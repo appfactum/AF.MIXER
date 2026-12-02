@@ -1,0 +1,882 @@
+<UserControl x:Class="AF.Mixer.App.Views.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+             xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+             xmlns:converters="clr-namespace:AF.Mixer.App.Converters"
+             xmlns:devices="clr-namespace:AF.Mixer.ViewModels.Devices;assembly=AF.Mixer.ViewModels">
+  <!-- DataContext: DevicesViewModel. Links die Kanäle, rechts die Geräte des gewählten Kanals in Signalreihenfolge. -->
+  <UserControl.Resources>
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:FractionToLengthConverter x:Key="FractionToLength" />
+
+    <!-- Gerätekarte: alle Maße hier anpassbar. -->
+    <!-- Standard: etwas größere Karten; Experte (Bereich Editor): dichter. -->
+    <Style x:Key="Border.DeviceCard" TargetType="Border">
+      <!-- Tiefe wie im Entwurf: Verlauf, Lichtkante oben, weicher Schatten (controls:Plate). -->
+      <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
+      <Setter Property="controls:Plate.ShadowDepth" Value="4" />
+      <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
+      <Setter Property="MinWidth" Value="200" />
+      <Setter Property="MaxWidth" Value="420" />
+      <Setter Property="Margin" Value="0,0,0,0" />
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding DataContext.Complexity.Editor.IsExpert, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+          <Setter Property="Padding" Value="8,6" />
+          <Setter Property="MinWidth" Value="170" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Umgangener Effekt: Karte abgeblendet. -->
+    <!-- Ein ausgeschalteter Effekt ist zusammengeklappt (siehe Karte) – das zeigt den Zustand; abgedunkelt wird nichts mehr. -->
+    <!-- Karte, die ausgeschaltet zusammenklappt: dann keine Mindestbreite mehr, sondern Schalter (36 px) plus 10 px je Seite
+         (9 px Innenabstand + 1 px Rand) = 56 px. -->
+    <Style x:Key="Border.DeviceCard.Folding" TargetType="Border" BasedOn="{StaticResource Border.DeviceCard}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+          <Setter Property="MinWidth" Value="0" />
+          <Setter Property="Padding" Value="9,10" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Border.EffectCard" TargetType="Border" BasedOn="{StaticResource Border.DeviceCard}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsActive}" Value="False">
+          <Setter Property="MinWidth" Value="0" />
+          <Setter Property="Padding" Value="9,10" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Symbol des Effekts unten auf der zusammengeklappten Karte: kleines dunkles Display wie die Effektbilder. -->
+    <Style x:Key="Border.GlyphTile" TargetType="Border">
+      <Setter Property="controls:DisplayScope.IsScreen" Value="True" />
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Display.Background}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Depth.Inset.Edge}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Margin" Value="0,10,0,0" />
+    </Style>
+
+    <!-- Bildlauf innerhalb einer Karte: Jede Karte nutzt die volle Höhe des Docks; reicht sie nicht, scrollt die Karte selbst. -->
+    <Style x:Key="ScrollViewer.Card" TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="PanningMode" Value="VerticalOnly" />
+    </Style>
+
+    <!-- Pfeil für den Signalfluss zwischen den Karten. -->
+    <Style x:Key="Text.SignalArrow" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+      <Setter Property="Text" Value="→" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.Title}" />
+      <Setter Property="Margin" Value="6,40,6,0" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <!-- Ein Drehregler mit Name und Wert. -->
+    <DataTemplate x:Key="EffectKnobTemplate" DataType="{x:Type devices:EffectParameterViewModel}">
+      <StackPanel Width="64" Margin="0,0,4,6" loc:ContextHelp.Key="Help_EffectKnob">
+        <StackPanel.ContextMenu>
+          <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+        </StackPanel.ContextMenu>
+        <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Grid HorizontalAlignment="Center" Margin="0,4,0,4">
+          <!-- LFO auf dem Regler: der gerade klingende Wert als wandernder Punkt (wie bei den Reglern der Instrumente) -->
+          <controls:ModulationRing Width="40" Height="40" Margin="-4" Position="{Binding KnobPosition, Mode=OneWay}" LivePosition="{Binding LiveKnobPosition, Mode=OneWay}"
+                                   Stroke="{DynamicResource Brush.Modulation}" LiveOutline="{DynamicResource Brush.Surface.Panel}" IsHitTestVisible="False"
+                                   Visibility="{Binding HasLiveMotion, Converter={StaticResource BooleanToVisibility}}" />
+          <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1"
+                               DefaultValue="{Binding DefaultKnobPosition}" Value="{Binding KnobPosition}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
+                               AutomationProperties.Name="{Binding Name}"
+                               Visibility="{Binding IsRotary, Converter={StaticResource BooleanToVisibility}}" />
+          <!-- Zweistufige Parameter (z. B. Plugin-Ein/Aus) als Schalter -->
+          <CheckBox Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsOn}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,8"
+                    AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsToggle, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PluginToggle" />
+          <!-- Violett: ein LFO bewegt den Regler; Akzent: eine Automationskurve steuert ihn -->
+          <Ellipse Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-2,0" Fill="{DynamicResource Brush.Modulation}"
+                   Stroke="{DynamicResource Brush.Surface.Raised}" StrokeThickness="2"
+                   Visibility="{Binding IsModulated, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_KnobModulated" />
+          <Ellipse Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-2,-2,0,0" Fill="{DynamicResource Brush.Accent}"
+                   Stroke="{DynamicResource Brush.Surface.Raised}" StrokeThickness="2"
+                   Visibility="{Binding IsAutomated, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_KnobAutomated" />
+        </Grid>
+        <TextBlock Text="{Binding ValueText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- Schnellregler des Instruments. -->
+    <DataTemplate x:Key="MacroKnobTemplate" DataType="{x:Type devices:InstrumentMacroViewModel}">
+      <StackPanel Width="60" Margin="0,0,4,6" loc:ContextHelp.Key="Help_InstrumentMacro" loc:ContextHelp.Title="{Binding Name}">
+        <StackPanel.ContextMenu>
+          <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+        </StackPanel.ContextMenu>
+        <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Grid HorizontalAlignment="Center" Margin="0,3,0,3">
+          <!-- Bewegung beim Abspielen (Automation, Modulator) als wandernder Punkt -->
+          <controls:ModulationRing Width="40" Height="40" Margin="-4" Position="{Binding KnobPosition, Mode=OneWay}"
+                                   Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}"
+                                   LivePosition="{Binding LiveKnobPosition, Mode=OneWay}" LiveOutline="{DynamicResource Brush.Surface.Panel}"
+                                   Visibility="{Binding HasLiveMotion, Converter={StaticResource BooleanToVisibility}}" />
+          <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1"
+                               DefaultValue="{Binding DefaultKnobPosition}" Value="{Binding KnobPosition}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
+                               AutomationProperties.Name="{Binding Name}"
+                               Visibility="{Binding IsRotary, Converter={StaticResource BooleanToVisibility}}" />
+          <!-- Zweistufige Parameter (z. B. Plugin-Ein/Aus) als Schalter -->
+          <CheckBox Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsOn}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,8"
+                    AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsToggle, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PluginToggle" />
+          <Ellipse Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-2,0" Fill="{DynamicResource Brush.Modulation}"
+                   Stroke="{DynamicResource Brush.Surface.Raised}" StrokeThickness="2"
+                   Visibility="{Binding IsModulated, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_KnobModulated" />
+          <Ellipse Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-2,-2,0,0" Fill="{DynamicResource Brush.Accent}"
+                   Stroke="{DynamicResource Brush.Surface.Raised}" StrokeThickness="2"
+                   Visibility="{Binding IsAutomated, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_KnobAutomated" />
+        </Grid>
+        <TextBlock Text="{Binding ValueText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- Ein Auswahl-Parameter (Typ, Notenwert …) als Menüknopf. -->
+    <DataTemplate x:Key="EffectChoiceTemplate" DataType="{x:Type devices:EffectParameterViewModel}">
+      <DockPanel Margin="0,0,0,6">
+        <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Style="{StaticResource Text.Caption}" Width="72" VerticalAlignment="Center" />
+        <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Key="Help_DeviceAddMenu">
+          <Button.ContextMenu>
+            <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ChoiceMenu}" />
+          </Button.ContextMenu>
+          <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ValueText, Mode=OneWay}" /></TextBlock>
+        </Button>
+      </DockPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <!-- DataContext: DevicesViewModel. Geräte-Kette des gewählten Kanals im Dock: MIDI-Effekte, Humanizer, Groove, Arpeggiator, Instrument, Modulatoren, Effekte, „+“. -->
+  <DockPanel Background="{DynamicResource Brush.Surface.Base}">
+    <!-- Kopf: Kanal wählen, Signalfluss -->
+    <DockPanel DockPanel.Dock="Top" Margin="12,6,12,4" LastChildFill="False">
+      <Button DockPanel.Dock="Left" Style="{StaticResource Button.MenuText}" loc:DropDownMenu.OpensOnClick="True"
+              AutomationProperties.Name="{loc:Loc Devices_Channels}" loc:ContextHelp.Title="{loc:Loc Devices_Channels}" loc:ContextHelp.Key="Help_DeviceTargets">
+        <Button.ContextMenu>
+          <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding TargetMenu}" />
+        </Button.ContextMenu>
+        <StackPanel Orientation="Horizontal" DataContext="{Binding SelectedTarget}">
+          <Border Width="4" Height="16" CornerRadius="2" Margin="0,0,8,0" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+          <TextBlock Style="{StaticResource Text.BodyStrong}"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" ▾" /></TextBlock>
+        </StackPanel>
+      </Button>
+      <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Devices_SignalFlowHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0"
+                 Visibility="{Binding DataContext.Complexity.Hints.IsAtMostStandard, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibility}}" />
+    </DockPanel>
+
+    <ScrollViewer DataContext="{Binding SelectedTarget}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Padding="12,2,12,8">
+      <StackPanel Orientation="Horizontal">
+
+        <!-- MIDI-Effekte (vor dem Arpeggiator): Transponieren, Akkord, Tonart, Anschlag -->
+        <controls:Plate Style="{StaticResource Border.DeviceCard.Folding}" DataContext="{Binding MidiEffects}"
+                Visibility="{Binding DataContext.IsTrack, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Key="Help_MidiEffects">
+          <Grid>
+            <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
+                 So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
+            <DockPanel Width="36" Visibility="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+              <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc MidiFx_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
+              <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+                <controls:EffectGlyph Width="24" Height="24" Kind="midifx" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
+              </Border>
+              <TextBlock Text="{loc:Loc MidiFx_Title}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
+                <TextBlock.LayoutTransform>
+                  <RotateTransform Angle="-90" />
+                </TextBlock.LayoutTransform>
+              </TextBlock>
+            </DockPanel>
+            <ScrollViewer Style="{StaticResource ScrollViewer.Card}" Width="206" Visibility="{Binding IsEnabled, Converter={StaticResource BooleanToVisibility}}">
+              <StackPanel>
+                <DockPanel>
+                  <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{loc:Loc MidiFx_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" />
+                  <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="↺" Command="{Binding ResetCommand}" Margin="0,0,4,0"
+                          loc:ContextHelp.Title="{loc:Loc MidiFx_Reset}" AutomationProperties.Name="{loc:Loc MidiFx_Reset}" />
+                  <TextBlock Text="{loc:Loc MidiFx_Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+                </DockPanel>
+                <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
+                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
+                        loc:ContextHelp.Title="{loc:Loc MidiFx_Title}" loc:ContextHelp.Key="Help_MidiFxDisplay">
+                  <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
+                </Border>
+                <DockPanel Margin="0,8,0,4">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc MidiFx_Chord}" Style="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
+                  <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc MidiFx_Chord}"
+                          loc:ContextHelp.Key="Help_MidiFxChord">
+                    <Button.ContextMenu>
+                      <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ChordMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ChordText, Mode=OneWay}" /></TextBlock>
+                  </Button>
+                </DockPanel>
+                <!-- Strumming: den Akkord anschlagen statt alle Töne gleichzeitig -->
+                <DockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_MidiFxStrum">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc MidiFx_Strum}" Style="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding StrumText}" Style="{StaticResource Text.Value}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                  <Slider Minimum="0" Maximum="120" SmallChange="1" LargeChange="10" Value="{Binding StrumMilliseconds}" VerticalAlignment="Center"
+                          AutomationProperties.Name="{loc:Loc MidiFx_Strum}" loc:ContextHelp.Key="Help_MidiFxStrum" />
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_MidiFxStrum">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc MidiFx_StrumDirection}" Style="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
+                  <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc MidiFx_StrumDirection}">
+                    <Button.ContextMenu>
+                      <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding StrumDirectionMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding StrumDirectionText, Mode=OneWay}" /></TextBlock>
+                  </Button>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_MidiFxScaleLock">
+                  <CheckBox DockPanel.Dock="Left" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsScaleLocked}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{loc:Loc MidiFx_ScaleLock}" />
+                  <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                    <Run Text="{loc:Loc MidiFx_ScaleLock}" /><Run Text=" " /><Run Text="{Binding KeyText, Mode=OneWay}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                  </TextBlock>
+                </DockPanel>
+                <StackPanel Orientation="Horizontal">
+                  <StackPanel Width="52" Margin="0,0,2,0">
+                    <TextBlock Text="{loc:Loc MidiFx_Transpose}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="-24" Maximum="24" SmallChange="1" LargeChange="12" DefaultValue="0" Margin="0,3"
+                                         Value="{Binding TransposeSemitones}" AutomationProperties.Name="{loc:Loc MidiFx_Transpose}" loc:ContextHelp.Key="Help_MidiFxTranspose" />
+                    <TextBlock Text="{Binding TransposeText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Width="52" Margin="0,0,2,0">
+                    <TextBlock Text="{loc:Loc MidiFx_Curve}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="-100" Maximum="100" SmallChange="1" LargeChange="10" DefaultValue="0" Margin="0,3"
+                                         Value="{Binding VelocityCurvePercent}" AutomationProperties.Name="{loc:Loc MidiFx_Curve}" loc:ContextHelp.Key="Help_MidiFxVelocity" />
+                    <TextBlock Text="{Binding VelocityCurveText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Width="52" Margin="0,0,2,0">
+                    <TextBlock Text="{loc:Loc MidiFx_Random}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" DefaultValue="0" Margin="0,3"
+                                         Value="{Binding VelocityRandomPercent}" AutomationProperties.Name="{loc:Loc MidiFx_Random}" loc:ContextHelp.Key="Help_MidiFxVelocity" />
+                    <TextBlock Text="{Binding VelocityRandomText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Width="56">
+                    <TextBlock Text="{loc:Loc MidiFx_Range}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="1" Maximum="127" SmallChange="1" LargeChange="10" DefaultValue="127" Margin="0,3"
+                                         Value="{Binding VelocityMaximum}" AutomationProperties.Name="{loc:Loc MidiFx_Maximum}" loc:ContextHelp.Key="Help_MidiFxVelocity" />
+                    <TextBlock Text="{Binding VelocityRangeText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
+                <DockPanel Margin="0,4,0,0">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc MidiFx_Minimum}" Style="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
+                  <Slider Minimum="0" Maximum="127" SmallChange="1" LargeChange="10" Value="{Binding VelocityMinimum}" VerticalAlignment="Center"
+                          AutomationProperties.Name="{loc:Loc MidiFx_Minimum}" loc:ContextHelp.Key="Help_MidiFxVelocity" />
+                </DockPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </controls:Plate>
+
+        <TextBlock Style="{StaticResource Text.SignalArrow}" Visibility="{Binding IsTrack, Converter={StaticResource BooleanToVisibility}}" />
+
+        <!-- Humanizer: kleine zufällige Abweichungen in Zeit, Anschlag und Länge -->
+        <controls:Plate Style="{StaticResource Border.DeviceCard.Folding}" DataContext="{Binding Humanizer}"
+                Visibility="{Binding DataContext.IsTrack, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Key="Help_Humanizer">
+          <Grid>
+            <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
+                 So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
+            <DockPanel Width="36" Visibility="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+              <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc Humanizer_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
+              <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+                <controls:EffectGlyph Width="24" Height="24" Kind="humanizer" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
+              </Border>
+              <TextBlock Text="{loc:Loc Humanizer_Title}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
+                <TextBlock.LayoutTransform>
+                  <RotateTransform Angle="-90" />
+                </TextBlock.LayoutTransform>
+              </TextBlock>
+            </DockPanel>
+            <ScrollViewer Style="{StaticResource ScrollViewer.Card}" Width="206" Visibility="{Binding IsEnabled, Converter={StaticResource BooleanToVisibility}}">
+              <StackPanel>
+                <DockPanel>
+                  <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{loc:Loc Humanizer_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" />
+                  <TextBlock Text="{loc:Loc Humanizer_Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+                </DockPanel>
+                <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
+                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
+                        loc:ContextHelp.Title="{loc:Loc Humanizer_Title}" loc:ContextHelp.Key="Help_HumanizerDisplay">
+                  <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
+                </Border>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                  <StackPanel Width="60" Margin="0,0,4,0">
+                    <TextBlock Text="{loc:Loc Humanizer_Timing}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="0" Maximum="50" SmallChange="1" LargeChange="10" DefaultValue="12" Margin="0,3"
+                                         Value="{Binding TimingMilliseconds}" AutomationProperties.Name="{loc:Loc Humanizer_Timing}" loc:ContextHelp.Key="Help_HumanizerTiming" />
+                    <TextBlock Text="{Binding TimingText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Width="60" Margin="0,0,4,0">
+                    <TextBlock Text="{loc:Loc Humanizer_Velocity}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" DefaultValue="35" Margin="0,3"
+                                         Value="{Binding VelocityPercent}" AutomationProperties.Name="{loc:Loc Humanizer_Velocity}" loc:ContextHelp.Key="Help_HumanizerVelocity" />
+                    <TextBlock Text="{Binding VelocityText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Width="60" Margin="0,0,4,0">
+                    <TextBlock Text="{loc:Loc Humanizer_Length}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" DefaultValue="20" Margin="0,3"
+                                         Value="{Binding LengthPercent}" AutomationProperties.Name="{loc:Loc Humanizer_Length}" loc:ContextHelp.Key="Help_HumanizerLength" />
+                    <TextBlock Text="{Binding LengthText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </controls:Plate>
+
+        <TextBlock Style="{StaticResource Text.SignalArrow}" Visibility="{Binding IsTrack, Converter={StaticResource BooleanToVisibility}}" />
+
+        <!-- Groove: Swing und Betonung nach einer Vorlage, am Raster der Wiedergabe -->
+        <controls:Plate Style="{StaticResource Border.DeviceCard.Folding}" DataContext="{Binding Groove}"
+                Visibility="{Binding DataContext.IsTrack, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Key="Help_Groove">
+          <Grid>
+            <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
+                 So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
+            <DockPanel Width="36" Visibility="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+              <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc Groove_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
+              <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+                <controls:EffectGlyph Width="24" Height="24" Kind="groove" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
+              </Border>
+              <TextBlock Text="{loc:Loc Groove_Title}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
+                <TextBlock.LayoutTransform>
+                  <RotateTransform Angle="-90" />
+                </TextBlock.LayoutTransform>
+              </TextBlock>
+            </DockPanel>
+            <ScrollViewer Style="{StaticResource ScrollViewer.Card}" Width="206" Visibility="{Binding IsEnabled, Converter={StaticResource BooleanToVisibility}}">
+              <StackPanel>
+                <DockPanel>
+                  <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{loc:Loc Groove_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" />
+                  <TextBlock Text="{loc:Loc Groove_Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+                </DockPanel>
+                <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
+                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
+                        loc:ContextHelp.Title="{loc:Loc Groove_Title}" loc:ContextHelp.Key="Help_GrooveDisplay">
+                  <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
+                </Border>
+                <DockPanel Margin="0,6,0,6" loc:ContextHelp.Key="Help_GrooveTemplate">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Groove_Template}" Style="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
+                  <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Groove_Template}">
+                    <Button.ContextMenu>
+                      <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding TemplateMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding TemplateText, Mode=OneWay}" /></TextBlock>
+                  </Button>
+                </DockPanel>
+                <StackPanel Orientation="Horizontal">
+                  <StackPanel Width="60" Margin="0,0,4,0">
+                    <TextBlock Text="{loc:Loc Groove_Amount}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" DefaultValue="50" Margin="0,3"
+                                         Value="{Binding AmountPercent}" AutomationProperties.Name="{loc:Loc Groove_Amount}" loc:ContextHelp.Key="Help_GrooveAmount" />
+                    <TextBlock Text="{Binding AmountText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Width="60" Margin="0,0,4,0">
+                    <TextBlock Text="{loc:Loc Groove_Accent}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" DefaultValue="50" Margin="0,3"
+                                         Value="{Binding AccentPercent}" AutomationProperties.Name="{loc:Loc Groove_Accent}" loc:ContextHelp.Key="Help_GrooveAccent" />
+                    <TextBlock Text="{Binding AccentText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </controls:Plate>
+
+        <TextBlock Style="{StaticResource Text.SignalArrow}" Visibility="{Binding IsTrack, Converter={StaticResource BooleanToVisibility}}" />
+
+        <!-- Arpeggiator -->
+        <controls:Plate Style="{StaticResource Border.DeviceCard.Folding}" DataContext="{Binding Arpeggiator}"
+                Visibility="{Binding DataContext.IsTrack, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Key="Help_Arpeggiator">
+          <Grid>
+            <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
+                 So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
+            <DockPanel Width="36" Visibility="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+              <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc Arp_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
+              <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+                <controls:EffectGlyph Width="24" Height="24" Kind="arp" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
+              </Border>
+              <TextBlock Text="{loc:Loc Arp_Title}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
+                <TextBlock.LayoutTransform>
+                  <RotateTransform Angle="-90" />
+                </TextBlock.LayoutTransform>
+              </TextBlock>
+            </DockPanel>
+            <ScrollViewer Style="{StaticResource ScrollViewer.Card}" Width="206" Visibility="{Binding IsEnabled, Converter={StaticResource BooleanToVisibility}}">
+              <StackPanel>
+                <DockPanel>
+                  <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{loc:Loc Arp_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" />
+                  <TextBlock Text="{loc:Loc Arp_Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+                </DockPanel>
+                <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
+                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
+                        loc:ContextHelp.Title="{loc:Loc Arp_Title}" loc:ContextHelp.Key="Help_ArpDisplay">
+                  <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
+                </Border>
+                <DockPanel Margin="0,8,0,4">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Arp_Mode}" Style="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
+                  <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Arp_Mode}">
+                    <Button.ContextMenu>
+                      <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ModeMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ModeText, Mode=OneWay}" /></TextBlock>
+                  </Button>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Arp_Rate}" Style="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
+                  <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Arp_Rate}">
+                    <Button.ContextMenu>
+                      <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding RateMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding RateText, Mode=OneWay}" /></TextBlock>
+                  </Button>
+                </DockPanel>
+                <StackPanel Orientation="Horizontal">
+                  <StackPanel Width="60" Margin="0,0,6,0">
+                    <TextBlock Text="{loc:Loc Arp_Octaves}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="1" Maximum="4" SmallChange="1" LargeChange="1" DefaultValue="1" Margin="0,3"
+                                         Value="{Binding Octaves}" AutomationProperties.Name="{loc:Loc Arp_Octaves}" />
+                    <TextBlock Text="{Binding OctavesText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Width="60">
+                    <TextBlock Text="{loc:Loc Arp_Gate}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                    <controls:RotaryKnob Minimum="5" Maximum="100" SmallChange="1" LargeChange="10" DefaultValue="70" Margin="0,3"
+                                         Value="{Binding GatePercent}" AutomationProperties.Name="{loc:Loc Arp_Gate}" />
+                    <TextBlock Text="{Binding GateText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </controls:Plate>
+
+        <TextBlock Style="{StaticResource Text.SignalArrow}" Visibility="{Binding IsTrack, Converter={StaticResource BooleanToVisibility}}" />
+
+        <!-- Instrument: Klang, Wellenform, Schnellregler. Steht hinter den MIDI-Effekten: die spielen das Instrument,
+             statt seinen Klang zu verändern. -->
+        <controls:Plate Style="{StaticResource Border.DeviceCard}" Width="300" DataContext="{Binding InstrumentCard}"
+                Visibility="{Binding DataContext.IsTrack, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Key="Help_InstrumentCard">
+          <ScrollViewer Style="{StaticResource ScrollViewer.Card}">
+            <DockPanel>
+              <DockPanel DockPanel.Dock="Top">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Command="{Binding OpenWindowCommand}" VerticalAlignment="Top"
+                        loc:ContextHelp.Title="{loc:Loc Menu_InstrumentEditor}" AutomationProperties.Name="{loc:Loc Menu_InstrumentEditor}" loc:ContextHelp.Key="Help_InstrumentEditor"
+                        loc:ContextHelp.CommandId="track.instrumentEditor">
+                  <!-- Dasselbe Klaviatur-Symbol wie die Schaltfläche im Spurkopf -->
+                  <controls:EffectGlyph Width="18" Height="18" Kind="keyboard" Stroke="{DynamicResource Brush.Text.Secondary}" Accent="{DynamicResource Brush.Accent}" />
+                </Button>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="↺" Command="{Binding ResetCommand}" VerticalAlignment="Top"
+                        loc:ContextHelp.Title="{loc:Loc Devices_ResetMacros}" AutomationProperties.Name="{loc:Loc Devices_ResetMacros}" loc:ContextHelp.Key="Help_ResetMacros" />
+                <StackPanel Background="Transparent" MouseLeftButtonDown="InstrumentCardHeader_MouseLeftButtonDown">
+                  <TextBlock Text="{Binding InstrumentName}" Style="{StaticResource Text.Caption}" />
+                  <Button Style="{StaticResource Button.MenuText}" HorizontalAlignment="Left" Padding="0" loc:DropDownMenu.OpensOnClick="True"
+                          AutomationProperties.Name="{loc:Loc Sound_MenuTooltip}" loc:ContextHelp.Key="Help_SoundMenu">
+                    <Button.ContextMenu>
+                      <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SoundMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis"><Run Text="{Binding PresetName, Mode=OneWay}" /><Run Text=" ▾" /></TextBlock>
+                  </Button>
+                </StackPanel>
+              </DockPanel>
+              <!-- Instrument-Plugin: Zustand der Sandbox, eigene Oberfläche, Regler-Suche -->
+              <StackPanel DockPanel.Dock="Top" Margin="0,6,0,0" Visibility="{Binding IsPlugin, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PluginCard">
+                <!-- Die Oberfläche des Plugins ist der Hauptweg zum Klang: groß und zuerst -->
+                <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Plugins_OpenEditor}" Margin="0,4,0,0" HorizontalAlignment="Stretch" Command="{Binding OpenEditorCommand}"
+                        Visibility="{Binding HasPluginEditor, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PluginEditor" />
+                <DockPanel Margin="0,4,0,0">
+                  <TextBlock Text="{Binding PluginStatusText}" TextWrapping="Wrap" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Small}">
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding IsPluginCrashed}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Warn.Text}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </DockPanel>
+                <TextBox Style="{StaticResource TextBox.Search}" Margin="0,6,0,0" Text="{Binding MacroFilter, UpdateSourceTrigger=PropertyChanged}"
+                         Visibility="{Binding HasManyMacros, Converter={StaticResource BooleanToVisibility}}"
+                         AutomationProperties.Name="{loc:Loc Plugins_SearchParameters}" loc:ContextHelp.Title="{loc:Loc Plugins_SearchParameters}" loc:ContextHelp.Key="Help_PluginParameterSearch" />
+                <!-- Treffer der Suche: Name und „Anheften“ (angeheftete stehen als Regler auf der Karte) -->
+                <ItemsControl ItemsSource="{Binding PluginSearchResults}" Margin="0,4,0,0" MaxHeight="220"
+                              Visibility="{Binding HasPluginSearchResults, Converter={StaticResource BooleanToVisibility}}">
+                  <ItemsControl.Template>
+                    <ControlTemplate TargetType="ItemsControl">
+                      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter /></ScrollViewer>
+                    </ControlTemplate>
+                  </ItemsControl.Template>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <DockPanel Margin="0,1">
+                        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToggleButton.Small}" Padding="8,0" IsChecked="{Binding IsPinned, Mode=OneWay}" Command="{Binding TogglePinCommand}"
+                                      Content="{loc:Loc Plugins_Pin}" AutomationProperties.Name="{loc:Loc Plugins_Pin}" loc:ContextHelp.Key="Help_PluginPin" />
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <TextBlock DockPanel.Dock="Bottom" Text="{Binding HiddenMacroText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+              <Border controls:DisplayScope.IsScreen="True" DockPanel.Dock="Top" Height="44" Margin="0,6,0,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+                      loc:ContextHelp.Key="Help_Waveform">
+                <controls:WaveformView Samples="{Binding Waveform}" Stroke="{DynamicResource Brush.Accent}" Margin="4,2" />
+              </Border>
+              <ItemsControl ItemsSource="{Binding KnobMacros}" ItemTemplate="{StaticResource MacroKnobTemplate}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </DockPanel>
+          </ScrollViewer>
+        </controls:Plate>
+
+        <TextBlock Style="{StaticResource Text.SignalArrow}" Visibility="{Binding IsTrack, Converter={StaticResource BooleanToVisibility}}" />
+
+        <!-- Modulatoren (LFO) der Spur -->
+        <ItemsControl ItemsSource="{Binding ModulatorCards}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type devices:ModulatorViewModel}">
+              <StackPanel Orientation="Horizontal">
+                <controls:Plate Style="{StaticResource Border.DeviceCard.Folding}" BorderBrush="{DynamicResource Brush.Modulation}" loc:ContextHelp.Key="Help_Modulator">
+                  <Grid>
+                    <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
+                         So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
+                    <DockPanel Width="36" Visibility="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+                      <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
+                                AutomationProperties.Name="{loc:Loc Modulator_Enable}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
+                      <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+                        <controls:EffectGlyph Width="24" Height="24" Kind="modulator" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
+                      </Border>
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
+                        <TextBlock.LayoutTransform>
+                          <RotateTransform Angle="-90" />
+                        </TextBlock.LayoutTransform>
+                      </TextBlock>
+                    </DockPanel>
+                    <ScrollViewer Style="{StaticResource ScrollViewer.Card}" Width="170" Visibility="{Binding IsEnabled, Converter={StaticResource BooleanToVisibility}}">
+                      <DockPanel>
+                        <DockPanel DockPanel.Dock="Top">
+                          <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" Margin="4,0,0,0"
+                                    loc:ContextHelp.Title="{loc:Loc Modulator_Enable}" AutomationProperties.Name="{loc:Loc Modulator_Enable}" />
+                          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="✕" Command="{Binding RemoveCommand}"
+                                  loc:ContextHelp.Title="{loc:Loc Modulator_Remove}" AutomationProperties.Name="{loc:Loc Modulator_Remove}" loc:ContextHelp.Key="Help_ModulatorRemove" />
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding KindText}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Modulation.Text}" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <Border controls:DisplayScope.IsScreen="True" DockPanel.Dock="Top" Height="44" Margin="0,8,0,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}">
+                          <controls:ModulatorShapeView Shape="{Binding Shape}" Stroke="{DynamicResource Brush.Modulation}" Margin="6,2" />
+                        </Border>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                          <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Modulator_Rate}" Style="{StaticResource Text.Caption}" Width="48" VerticalAlignment="Center" />
+                          <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Modulator_SyncShort}" IsChecked="{Binding IsSynced}"
+                                        loc:ContextHelp.Title="{loc:Loc Modulator_Synced}" AutomationProperties.Name="{loc:Loc Modulator_Synced}" loc:ContextHelp.Key="Help_ModulatorSync" />
+                          <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Modulator_Rate}">
+                            <Button.ContextMenu>
+                              <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding PeriodMenu}" />
+                            </Button.ContextMenu>
+                            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding RateText, Mode=OneWay}" /></TextBlock>
+                          </Button>
+                        </DockPanel>
+                        <Slider DockPanel.Dock="Top" Minimum="0" Maximum="1" Value="{Binding RatePosition}" Margin="48,0,0,4"
+                                AutomationProperties.Name="{loc:Loc Modulator_Rate}" loc:ContextHelp.Key="Help_ModulatorRate">
+                          <Slider.Style>
+                            <Style TargetType="Slider" BasedOn="{StaticResource Slider.Volume}">
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSynced}" Value="True">
+                                  <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Slider.Style>
+                        </Slider>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                          <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Modulator_Shape}" Style="{StaticResource Text.Caption}" Width="48" VerticalAlignment="Center" />
+                          <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Modulator_Shape}">
+                            <Button.ContextMenu>
+                              <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ShapeMenu}" />
+                            </Button.ContextMenu>
+                            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ShapeText, Mode=OneWay}" /></TextBlock>
+                          </Button>
+                        </DockPanel>
+                        <!-- Ziele mit Tiefe -->
+                        <Border Padding="6" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Base}" loc:ContextHelp.Key="Help_ModulatorTargets">
+                          <StackPanel>
+                            <DockPanel>
+                              <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="{loc:Loc Modulator_AddTarget}" loc:DropDownMenu.OpensOnClick="True" Padding="2,0">
+                                <Button.ContextMenu>
+                                  <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding AddTargetMenu}" />
+                                </Button.ContextMenu>
+                              </Button>
+                              <TextBlock Text="{loc:Loc Modulator_Targets}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <TextBlock Text="{loc:Loc Modulator_NoTargets}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"
+                                       Visibility="{Binding HasNoTargets, Converter={StaticResource BooleanToVisibility}}" />
+                            <ItemsControl ItemsSource="{Binding Targets}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type devices:ModulatorTargetViewModel}">
+                                  <StackPanel Margin="0,4,0,0">
+                                    <DockPanel>
+                                      <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="✕" Command="{Binding RemoveCommand}" Padding="2,0"
+                                              AutomationProperties.Name="{loc:Loc Modulator_RemoveTarget}" />
+                                      <TextBlock DockPanel.Dock="Right" Text="{Binding DepthText}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" Margin="4,0" />
+                                      <TextBlock Style="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"><Run Text="→ " /><Run Text="{Binding Name, Mode=OneWay}" /></TextBlock>
+                                    </DockPanel>
+                                    <!-- Abstand zur Zeile darüber: Knopf und Schatten des Schiebers ragen sonst in den Namen des Ziels. -->
+                                    <Slider Style="{StaticResource Slider.Volume}" Margin="0,4,0,0" Minimum="0" Maximum="1" Value="{Binding Depth}"
+                                            AutomationProperties.Name="{loc:Loc Modulator_Depth}" loc:ContextHelp.Key="Help_ModulatorDepth" />
+                                  </StackPanel>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </Border>
+                      </DockPanel>
+                    </ScrollViewer>
+                  </Grid>
+                </controls:Plate>
+                <TextBlock Style="{StaticResource Text.SignalArrow}" Text="·" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Effektkette -->
+        <ItemsControl ItemsSource="{Binding Effects}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type devices:EffectViewModel}">
+              <StackPanel Orientation="Horizontal">
+                <controls:Plate x:Name="EffectCard" Style="{StaticResource Border.EffectCard}" AllowDrop="True"
+                        DragEnter="EffectCard_DragOver" DragOver="EffectCard_DragOver" DragLeave="EffectCard_DragLeave" Drop="EffectCard_Drop">
+                  <Grid>
+                    <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
+                         So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
+                    <DockPanel Width="36" Visibility="{Binding IsActive, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+                      <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsActive}" Width="36" HorizontalAlignment="Center"
+                                AutomationProperties.Name="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
+                      <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+                        <controls:EffectGlyph Width="24" Height="24" Kind="{Binding KindInfo.Identifier}" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
+                      </Border>
+                    <Button DockPanel.Dock="Bottom" Style="{StaticResource Button.Icon}" Content="✕" Command="{Binding RemoveCommand}" Margin="0,10,0,0" VerticalAlignment="Bottom" HorizontalAlignment="Center" loc:ContextHelp.Key="Help_EffectRemove"
+                            loc:ContextHelp.Title="{loc:Loc Effect_Remove}" AutomationProperties.Name="{loc:Loc Effect_Remove}" />
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Cursor="SizeAll" Background="Transparent"
+                               PreviewMouseLeftButtonDown="EffectDragHandle_PreviewMouseLeftButtonDown" MouseMove="EffectDragHandle_MouseMove">
+                        <TextBlock.LayoutTransform>
+                          <RotateTransform Angle="-90" />
+                        </TextBlock.LayoutTransform>
+                      </TextBlock>
+                    </DockPanel>
+                    <DockPanel Visibility="{Binding IsActive, Converter={StaticResource BooleanToVisibility}}">
+                      <!-- Kopf: Name (zum Ziehen), Ein/Aus-Schalter am Ende; darunter Presets, Reihenfolge, Entfernen -->
+                      <StackPanel DockPanel.Dock="Top">
+                        <DockPanel>
+                          <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsActive}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                    loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" AutomationProperties.Name="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectPower" />
+                          <TextBlock Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Cursor="SizeAll" Background="Transparent"
+                                     PreviewMouseLeftButtonDown="EffectDragHandle_PreviewMouseLeftButtonDown" MouseMove="EffectDragHandle_MouseMove"
+                                     loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_EffectCard">
+                            <Run Text="{Binding PositionText, Mode=OneWay}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text="  " /><Run Text="{Binding Name, Mode=OneWay}" />
+                          </TextBlock>
+                        </DockPanel>
+                        <DockPanel Margin="0,4,0,0">
+                          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="✕" loc:ContextHelp.Key="Help_EffectRemove" Command="{Binding RemoveCommand}" Margin="2,0,0,0"
+                                  loc:ContextHelp.Title="{loc:Loc Effect_Remove}" AutomationProperties.Name="{loc:Loc Effect_Remove}" />
+                          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="›" loc:ContextHelp.Key="Help_EffectMove" Command="{Binding MoveDownCommand}"
+                                  IsEnabled="{Binding CanMoveDown}" loc:ContextHelp.Title="{loc:Loc Effect_MoveLater}" AutomationProperties.Name="{loc:Loc Effect_MoveLater}" />
+                          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="‹" loc:ContextHelp.Key="Help_EffectMove" Command="{Binding MoveUpCommand}"
+                                  IsEnabled="{Binding CanMoveUp}" loc:ContextHelp.Title="{loc:Loc Effect_MoveEarlier}" AutomationProperties.Name="{loc:Loc Effect_MoveEarlier}" />
+                          <Button Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left" MinHeight="28" Padding="10,0" loc:DropDownMenu.OpensOnClick="True"
+                                  Visibility="{Binding HasPresets, Converter={StaticResource BooleanToVisibility}}"
+                                  loc:ContextHelp.Title="{loc:Loc Effect_Presets}" AutomationProperties.Name="{loc:Loc Effect_Presets}" loc:ContextHelp.Key="Help_EffectPresets">
+                            <Button.ContextMenu>
+                              <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding PresetMenu}" />
+                            </Button.ContextMenu>
+                            <TextBlock Style="{StaticResource Text.Small}"><Run Text="{loc:Loc Effect_Presets}" /><Run Text="  ▾" /></TextBlock>
+                          </Button>
+                        </DockPanel>
+                      </StackPanel>
+
+                      <!-- Inhalt: reicht die Höhe des Docks nicht, scrollt die Karte, damit alle Einstellungen erreichbar bleiben -->
+                      <ScrollViewer Style="{StaticResource ScrollViewer.Card}">
+                        <StackPanel>
+                          <!-- Plugin: Hersteller, Zustand der Sandbox (CPU, Latenz, Absturz), eigene Oberfläche, Suche -->
+                          <StackPanel Margin="0,4,0,0" Visibility="{Binding IsPlugin, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PluginCard">
+                            <TextBlock Text="{Binding PluginSource}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                            <!-- Die Oberfläche des Plugins ist der Hauptweg zum Klang: groß und zuerst -->
+                            <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Plugins_OpenEditor}" Margin="0,4,0,0" HorizontalAlignment="Stretch" Command="{Binding OpenEditorCommand}"
+                                    Visibility="{Binding HasPluginEditor, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PluginEditor" />
+                            <DockPanel Margin="0,4,0,0">
+                              <TextBlock Text="{Binding PluginStatusText}" TextWrapping="Wrap" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PluginStatus">
+                                <TextBlock.Style>
+                                  <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Small}">
+                                    <Style.Triggers>
+                                      <DataTrigger Binding="{Binding IsPluginCrashed}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Warn.Text}" />
+                                      </DataTrigger>
+                                    </Style.Triggers>
+                                  </Style>
+                                </TextBlock.Style>
+                              </TextBlock>
+                            </DockPanel>
+                            <TextBox Style="{StaticResource TextBox.Search}" Margin="0,6,0,0" Text="{Binding ParameterFilter, UpdateSourceTrigger=PropertyChanged}"
+                                     Visibility="{Binding HasManyParameters, Converter={StaticResource BooleanToVisibility}}"
+                                     AutomationProperties.Name="{loc:Loc Plugins_SearchParameters}" loc:ContextHelp.Title="{loc:Loc Plugins_SearchParameters}" loc:ContextHelp.Key="Help_PluginParameterSearch" />
+                            <!-- Treffer der Suche: Name und „Anheften“ (angeheftete stehen als Regler auf der Karte) -->
+                            <ItemsControl ItemsSource="{Binding PluginSearchResults}" Margin="0,4,0,0" MaxHeight="220"
+                                          Visibility="{Binding HasPluginSearchResults, Converter={StaticResource BooleanToVisibility}}">
+                              <ItemsControl.Template>
+                                <ControlTemplate TargetType="ItemsControl">
+                                  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter /></ScrollViewer>
+                                </ControlTemplate>
+                              </ItemsControl.Template>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                  <DockPanel Margin="0,1">
+                                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToggleButton.Small}" Padding="8,0" IsChecked="{Binding IsPinned, Mode=OneWay}" Command="{Binding TogglePinCommand}"
+                                                  Content="{loc:Loc Plugins_Pin}" AutomationProperties.Name="{loc:Loc Plugins_Pin}" loc:ContextHelp.Key="Help_PluginPin" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                  </DockPanel>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+
+                          <!-- Equalizer: Kurve mit ziehbaren Punkten über dem Spektrum -->
+                          <Border controls:DisplayScope.IsScreen="True" Width="272" Height="160" Margin="0,6,0,4" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
+                                  Visibility="{Binding IsEqualizer, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_EqCurve">
+                            <controls:EqCurveView Effect="{Binding}" Response="{Binding ResponseCurve}" Spectrum="{Binding Spectrum}" />
+                          </Border>
+
+                          <!-- Bild des Effekts: was die Einstellungen bewirken, beim Abspielen was gerade passiert; Griffe zum Ziehen -->
+                          <Border controls:DisplayScope.IsScreen="True" Width="272" Height="160" Margin="0,6,0,4" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
+                                  Visibility="{Binding HasDisplay, Converter={StaticResource BooleanToVisibility}}"
+                                  loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="{Binding DisplayHelpKey}">
+                            <controls:EffectDisplayView Scene="{Binding DisplayScene}" Effect="{Binding}" />
+                          </Border>
+
+                          <ItemsControl ItemsSource="{Binding ChoiceParameters}" ItemTemplate="{StaticResource EffectChoiceTemplate}" Margin="0,6,0,0" />
+                          <ItemsControl ItemsSource="{Binding KnobParameters}" ItemTemplate="{StaticResource EffectKnobTemplate}" MaxWidth="280" HorizontalAlignment="Left">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                              </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.Style>
+                              <Style TargetType="ItemsControl">
+                                <Style.Triggers>
+                                  <!-- Equalizer im Standard: nur die Kurve; Experte zusätzlich die Zahlenregler. -->
+                                  <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                      <Condition Binding="{Binding IsEqualizer}" Value="True" />
+                                      <Condition Binding="{Binding DataContext.Complexity.Editor.IsExpert, RelativeSource={RelativeSource AncestorType=Window}}" Value="False" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                  </MultiDataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </ItemsControl.Style>
+                          </ItemsControl>
+
+                          <!-- Sidechain (Kompressor): eine andere Spur steuert die Pegelreduktion -->
+                          <StackPanel Margin="0,6,0,0" Visibility="{Binding HasSidechain, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_Sidechain">
+                            <DockPanel>
+                              <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Sidechain_Label}" Style="{StaticResource Text.Caption}" Width="72" VerticalAlignment="Center" />
+                              <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Sidechain_Label}">
+                                <Button.ContextMenu>
+                                  <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SidechainSourceMenu}" />
+                                </Button.ContextMenu>
+                                <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding SidechainSourceText, Mode=OneWay}" /></TextBlock>
+                              </Button>
+                            </DockPanel>
+                            <StackPanel Orientation="Horizontal" Margin="72,2,0,0" Visibility="{Binding IsSidechainActive, Converter={StaticResource BooleanToVisibility}}">
+                              <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Sidechain_PreFaderShort}" IsChecked="{Binding IsSidechainPreFader}"
+                                            loc:ContextHelp.Title="{loc:Loc Sidechain_PreFader}" AutomationProperties.Name="{loc:Loc Sidechain_PreFader}" loc:ContextHelp.Key="Help_SidechainPreFader" />
+                              <Button Style="{StaticResource Button.Dropdown}" Margin="6,0,0,0" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Sidechain_FilterLabel}"
+                                      loc:ContextHelp.Key="Help_SidechainFilter">
+                                <Button.ContextMenu>
+                                  <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SidechainFilterMenu}" />
+                                </Button.ContextMenu>
+                                <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding SidechainFilterText, Mode=OneWay}" /></TextBlock>
+                              </Button>
+                            </StackPanel>
+                          </StackPanel>
+                          <TextBlock Text="{Binding HiddenParameterText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" MaxWidth="280" HorizontalAlignment="Left" />
+                        </StackPanel>
+                      </ScrollViewer>
+                    </DockPanel>
+                  </Grid>
+                </controls:Plate>
+                <TextBlock Style="{StaticResource Text.SignalArrow}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Effekt hinzufügen -->
+        <controls:Plate Style="{StaticResource Border.DeviceCard}" MinWidth="140" Width="150" BorderBrush="{DynamicResource Brush.Accent}">
+          <ScrollViewer Style="{StaticResource ScrollViewer.Card}">
+            <StackPanel>
+              <Button Style="{StaticResource Button.Primary}" HorizontalAlignment="Stretch" Content="{loc:Loc Effect_Add}"
+                      loc:DropDownMenu.OpensOnClick="True" loc:ContextHelp.Key="Help_AddEffect" AutomationProperties.Name="{loc:Loc Effect_Add}">
+                <Button.ContextMenu>
+                  <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding AddEffectMenu}" />
+                </Button.ContextMenu>
+              </Button>
+              <TextBlock Text="{loc:Loc Effect_AddHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                         Visibility="{Binding HasEffects, Converter={StaticResource InverseBooleanToVisibility}}" />
+              <!-- Ablagefläche für Plugins aus dem Browser oder .vst3/.clap-Dateien aus dem Explorer -->
+              <Border x:Name="PluginDropZone" Margin="0,8,0,0" Padding="8,10" CornerRadius="{StaticResource Radius.Md}" BorderThickness="1"
+                      BorderBrush="{DynamicResource Brush.Border}" Background="{DynamicResource Brush.Surface.Base}" AllowDrop="True"
+                      DragEnter="PluginDropZone_DragOver" DragOver="PluginDropZone_DragOver" DragLeave="PluginDropZone_DragLeave" Drop="PluginDropZone_Drop"
+                      loc:BrowserDropTarget.Kinds="Plugin,Chain"
+                      loc:ContextHelp.Key="Help_PluginDropZone">
+                <TextBlock Text="{loc:Loc Plugins_DropHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextAlignment="Center" />
+              </Border>
+              <Button Style="{StaticResource Button.Secondary}" HorizontalAlignment="Stretch" Content="{loc:Loc Modulator_Add}" Margin="0,8,0,0"
+                      Command="{Binding AddModulatorCommand}" BorderBrush="{DynamicResource Brush.Modulation}"
+                      Visibility="{Binding CanHaveModulators, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_ModulatorAdd" />
+            </StackPanel>
+          </ScrollViewer>
+        </controls:Plate>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

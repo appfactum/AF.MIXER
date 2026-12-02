@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Anbindung an Audiogeräte über NAudio 3: WASAPI und ASIO. Nur Windows. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>AF.Mixer.Audio</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio" />
+    <PackageReference Include="NAudio.Asio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AF.Mixer.ViewModels\AF.Mixer.ViewModels.csproj" />
+  </ItemGroup>
+</Project>

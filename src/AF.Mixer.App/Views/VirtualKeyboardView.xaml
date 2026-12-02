@@ -1,0 +1,152 @@
+﻿<UserControl x:Class="AF.Mixer.App.Views.VirtualKeyboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+             xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+             Focusable="False">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+  </UserControl.Resources>
+  <!-- DataContext: VirtualKeyboardViewModel. Links die Räder, daneben Oktave, Transponierung, Anschlag, Pedal und
+       „Alle Noten aus“, rechts die ganze Klaviatur. Eingeblendet, solange das virtuelle Keyboard eingeschaltet ist. -->
+  <Border Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="10,6,10,8"
+          AutomationProperties.Name="{loc:Loc VirtualKeyboard_Title}">
+    <DockPanel>
+      <!-- Kopfzeile: Titel, Ziel-Spur, Tastenhilfe, Schließen -->
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Command="{Binding CloseCommand}" Content="✕"
+                ToolTip="{loc:Loc VirtualKeyboard_Close}" AutomationProperties.Name="{loc:Loc VirtualKeyboard_Close}" loc:ContextHelp.Key="Help_VirtualKeyboardClose" />
+        <TextBlock Text="{loc:Loc VirtualKeyboard_Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding TargetText}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        <TextBlock Text="{loc:Loc VirtualKeyboard_KeysHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="16,0,8,0"
+                   TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+
+      <!-- Höhe richtet sich nach dem Bedienfeld (nichts wird abgeschnitten); Räder und Klaviatur füllen sie aus. -->
+      <Grid MinHeight="120">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Pitch-Bend (federt zurück) und Modulation -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,10,0">
+          <DockPanel Margin="0,0,8,0" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_PitchBend}" loc:ContextHelp.Key="Help_VirtualKeyboard_PitchBend">
+            <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc VirtualKeyboard_PitchShort}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+            <controls:PerformanceWheel Width="26" MinHeight="80" Minimum="-1" IsSpringLoaded="True" Value="{Binding PitchBend}"
+                                       WheelBrush="{DynamicResource Brush.Surface.Lane}" Accent="{DynamicResource Brush.Accent}"
+                                       AutomationProperties.Name="{loc:Loc VirtualKeyboard_PitchBend}" />
+          </DockPanel>
+          <DockPanel loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Modulation}" loc:ContextHelp.Key="Help_VirtualKeyboard_Modulation">
+            <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc VirtualKeyboard_ModShort}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+            <controls:PerformanceWheel Width="26" MinHeight="80" Minimum="0" Value="{Binding Modulation}"
+                                       WheelBrush="{DynamicResource Brush.Surface.Lane}" Accent="{DynamicResource Brush.Accent}"
+                                       AutomationProperties.Name="{loc:Loc VirtualKeyboard_Modulation}" />
+          </DockPanel>
+        </StackPanel>
+
+        <!-- Bedienfeld: Oktave, Transponierung, Anschlag, Pedal, Panik -->
+        <Grid Grid.Column="1" Width="236" Margin="0,0,10,0" VerticalAlignment="Top">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <TextBlock Grid.Row="0" Text="{loc:Loc VirtualKeyboard_Octave}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Octave}" loc:ContextHelp.Key="Help_VirtualKeyboard_Octave">
+            <Button Style="{StaticResource Button.Secondary}" Content="−" MinWidth="28" Command="{Binding OctaveDownCommand}" AutomationProperties.Name="{loc:Loc VirtualKeyboard_OctaveDown}" />
+            <TextBlock Text="{Binding OctaveText}" Style="{StaticResource Text.BodyStrong}" Width="40" TextAlignment="Center" VerticalAlignment="Center" />
+            <Button Style="{StaticResource Button.Secondary}" Content="+" MinWidth="28" Command="{Binding OctaveUpCommand}" AutomationProperties.Name="{loc:Loc VirtualKeyboard_OctaveUp}" />
+          </StackPanel>
+
+          <TextBlock Grid.Row="1" Text="{loc:Loc VirtualKeyboard_Transpose}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Transpose}" loc:ContextHelp.Key="Help_VirtualKeyboard_Transpose">
+            <Button Style="{StaticResource Button.Secondary}" Content="−" MinWidth="28" Command="{Binding TransposeDownCommand}" AutomationProperties.Name="{loc:Loc VirtualKeyboard_TransposeDown}" />
+            <Button Style="{StaticResource Button.Icon}" Width="40" Command="{Binding ResetTransposeCommand}" ToolTip="{loc:Loc VirtualKeyboard_TransposeReset}"
+                    AutomationProperties.Name="{loc:Loc VirtualKeyboard_TransposeReset}">
+              <TextBlock Text="{Binding TransposeText}" Style="{StaticResource Text.BodyStrong}" />
+            </Button>
+            <Button Style="{StaticResource Button.Secondary}" Content="+" MinWidth="28" Command="{Binding TransposeUpCommand}" AutomationProperties.Name="{loc:Loc VirtualKeyboard_TransposeUp}" />
+          </StackPanel>
+
+          <TextBlock Grid.Row="2" Text="{loc:Loc VirtualKeyboard_Velocity}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <DockPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,6" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Velocity}" loc:ContextHelp.Key="Help_VirtualKeyboard_Velocity">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Velocity}" Style="{StaticResource Text.Value}" Width="30" TextAlignment="Right" VerticalAlignment="Center" />
+            <Slider Style="{StaticResource Slider.Volume}" Minimum="1" Maximum="127" SmallChange="1" LargeChange="16" IsSnapToTickEnabled="True" TickFrequency="1"
+                    Value="{Binding Velocity}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc VirtualKeyboard_Velocity}" />
+          </DockPanel>
+
+          <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal">
+            <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc VirtualKeyboard_Sustain}" IsChecked="{Binding IsSustainOn}" Margin="0,0,6,0"
+                          AutomationProperties.Name="{loc:Loc VirtualKeyboard_Sustain}"
+                          loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Sustain}" loc:ContextHelp.Key="Help_VirtualKeyboard_Sustain" />
+            <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc VirtualKeyboard_Panic}" Command="{Binding PanicCommand}"
+                    AutomationProperties.Name="{loc:Loc VirtualKeyboard_Panic}"
+                    loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Panic}" loc:ContextHelp.Key="Help_VirtualKeyboard_Panic" />
+          </StackPanel>
+        </Grid>
+
+        <!-- Die Klaviatur: 88 Tasten -->
+        <controls:VirtualPianoKeys Grid.Column="2" Keyboard="{Binding}" Accent="{DynamicResource Brush.Accent}" RangeBrush="{DynamicResource Brush.Accent}"
+                                   AutomationProperties.Name="{loc:Loc VirtualKeyboard_Keys}"
+                                   loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Keys}" loc:ContextHelp.Key="Help_VirtualKeyboard_Keys" />
+
+        <!-- Akkord-Spieler (nur Einsteiger): sieben Felder mit den Akkorden der Tonart und ein Schalter „Ein Finger“ -->
+        <Border Grid.Column="3" Margin="10,0,0,0" Padding="10,8" Style="{StaticResource Border.RaisedGroup}" VerticalAlignment="Stretch"
+                Visibility="{Binding IsChordPlayerVisible, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Title="{loc:Loc ChordPlayer_Name}" loc:ContextHelp.Key="Help_ChordPlayer">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc ChordPlayer_OneFinger}" IsChecked="{Binding IsOneFingerOn}"
+                        Foreground="{DynamicResource Brush.Text.Primary}" Margin="16,0,0,0" VerticalAlignment="Center"
+                        loc:ContextHelp.Title="{loc:Loc ChordPlayer_OneFinger}" loc:ContextHelp.Key="Help_ChordPlayerOneFinger" />
+              <TextBlock Text="{Binding ChordPlayerTitle}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding ChordPads}" Focusable="False">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Rows="1" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border x:Name="Pad" Width="56" MinHeight="72" Margin="0,0,4,0" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="1" Cursor="Hand"
+                          Background="{DynamicResource Brush.Depth.Button}" BorderBrush="{DynamicResource Brush.Border}"
+                          MouseLeftButtonDown="ChordPad_MouseDown" MouseEnter="ChordPad_MouseEnter" MouseLeftButtonUp="ChordPad_MouseRelease" MouseLeave="ChordPad_MouseRelease"
+                          AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_ChordPlayerPad">
+                    <DockPanel Margin="4,6">
+                      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Number}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource FontFamily.Mono}" HorizontalAlignment="Center" />
+                      <TextBlock DockPanel.Dock="Bottom" x:Name="Roman" Text="{Binding RomanNumeral}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                      <TextBlock x:Name="ChordName" Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource Brush.Text.Primary}" />
+                    </DockPanel>
+                  </Border>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsTonic}" Value="True">
+                      <Setter TargetName="Pad" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                      <Setter TargetName="ChordName" Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsPressed}" Value="True">
+                      <Setter TargetName="Pad" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                      <Setter TargetName="Pad" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                      <Setter TargetName="ChordName" Property="Foreground" Value="{DynamicResource Brush.On.Accent}" />
+                      <Setter TargetName="Roman" Property="Foreground" Value="{DynamicResource Brush.On.Accent}" />
+                    </DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </DockPanel>
+  </Border>
+</UserControl>

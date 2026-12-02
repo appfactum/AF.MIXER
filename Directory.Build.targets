@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    WPF-Projekte (UseWPF) entfernen System.IO aus den globalen Usings, weil System.Windows.Shapes.Path
+    mit System.IO.Path kollidieren kann. Unsere Regel lautet: System.IO ist in jedem Projekt eingebunden.
+    Dieses Ziel fügt es deshalb unmittelbar vor dem Erzeugen der globalen Usings wieder hinzu.
+    In WPF-Code gilt: Path ist immer System.IO.Path; Formen werden in XAML gezeichnet, nicht per using System.Windows.Shapes.
+
+    WPF projects (UseWPF) drop System.IO from the global usings; our rule is that every project has it.
+    This target adds it back right before the global usings file is generated.
+  -->
+  <Target Name="AfMixerRestoreSystemIoGlobalUsing" BeforeTargets="GenerateGlobalUsings" Condition="'$(ImplicitUsings)' == 'enable' or '$(ImplicitUsings)' == 'true'">
+    <ItemGroup>
+      <Using Remove="System.IO" />
+      <Using Include="System.IO" />
+    </ItemGroup>
+  </Target>
+</Project>

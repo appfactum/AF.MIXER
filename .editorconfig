@@ -1,0 +1,56 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{xml,xaml,csproj,props,targets,resx,json,slnx}]
+indent_size = 2
+
+[*.cs]
+# ---- Sprache / Language -------------------------------------------------
+csharp_style_namespace_declarations = file_scoped:error
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_prefer_braces = true:error
+dotnet_style_readonly_field = true:error
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+
+# ---- Benennung / Naming -------------------------------------------------
+# Richtlinie: sprechende Namen, keine Ein-Buchstaben-Bezeichner (i, x, y ...).
+# Guideline: descriptive names, no single-letter identifiers.
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private, private_protected
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = error
+
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_style.pascal.capitalization = pascal_case
+dotnet_naming_rule.constants_pascal.symbols = constants
+dotnet_naming_rule.constants_pascal.style = pascal
+dotnet_naming_rule.constants_pascal.severity = error
+
+dotnet_naming_symbols.locals_and_parameters.applicable_kinds = local, parameter
+dotnet_naming_style.camel.capitalization = camel_case
+dotnet_naming_rule.locals_camel.symbols = locals_and_parameters
+dotnet_naming_rule.locals_camel.style = camel
+dotnet_naming_rule.locals_camel.severity = error
+
+# Analysen, die in Echtzeit-DSP-Code bewusst anders gelöst werden
+dotnet_diagnostic.CA1814.severity = none   # mehrdimensionale Arrays (nicht verwendet)
+dotnet_diagnostic.CA1819.severity = none   # Arrays als Eigenschaften für Presets erlaubt
+dotnet_diagnostic.CA1062.severity = none   # Nullable-Annotationen ersetzen Argumentprüfung
+dotnet_diagnostic.CA1303.severity = none   # Texte kommen aus Ressourcen, Konsole der Demo ausgenommen
+dotnet_diagnostic.CA1707.severity = none   # Unterstriche in Testnamen erlaubt
+dotnet_diagnostic.CA5394.severity = none   # Zufall für Klang (Drift), nicht für Sicherheit
+dotnet_diagnostic.CA2000.severity = suggestion
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1515.severity = none   # öffentliche Typen in Bibliotheken gewollt
+dotnet_diagnostic.IDE0005.severity = none  # globale Usings sind gewollt vorhanden

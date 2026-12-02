@@ -1,0 +1,22 @@
+<Project>
+  <!-- Zentrale Paketversionen (Central Package Management). Nur GPLv3-kompatible Lizenzen. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- MIT -->
+    <PackageVersion Include="NAudio" Version="3.3.0" />
+    <!-- MIT; ASIO ist nicht im NAudio-Metapaket enthalten -->
+    <PackageVersion Include="NAudio.Asio" Version="3.3.0" />
+    <!-- MIT -->
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <!-- MIT; Ogg-Vorbis-Dekoder für komprimierte Klangbänke (.sf3) des AF GMSynth -->
+    <PackageVersion Include="NVorbis" Version="0.10.5" />
+    <!-- MIT; ONNX Runtime mit DirectML für die Stem-Trennung (Helfer-Prozess AF.Mixer.StemsHost) -->
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.24.4" />
+    <!-- Apache 2.0 / MIT (nur Tests) -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.0.2" />
+  </ItemGroup>
+</Project>

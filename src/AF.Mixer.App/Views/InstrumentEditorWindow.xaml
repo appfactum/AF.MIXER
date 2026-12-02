@@ -1,0 +1,521 @@
+﻿<controls:ChromeWindow x:Class="AF.Mixer.App.Views.InstrumentEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+        xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+        xmlns:views="clr-namespace:AF.Mixer.App.Views"
+        xmlns:converters="clr-namespace:AF.Mixer.App.Converters"
+        xmlns:devices="clr-namespace:AF.Mixer.ViewModels.Devices;assembly=AF.Mixer.ViewModels"
+        Style="{DynamicResource Window.Chrome}"
+        Title="{Binding Title}"
+        MinWidth="520" MinHeight="360" ShowInTaskbar="False" ShowsLogo="False">
+  <!-- DataContext: InstrumentEditorViewModel. Rahmen für alle Instrumente: Spur, Preset, Vergleich, Inhalt; Hilfe als Super-Tipps. -->
+  <controls:ChromeWindow.Resources>
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+
+    <!-- Ein Regler mit Name und Wert (wie auf der Instrument-Karte, etwas breiter). -->
+    <DataTemplate x:Key="EditorKnobTemplate" DataType="{x:Type devices:InstrumentMacroViewModel}">
+      <StackPanel Width="76" Margin="0,0,8,12" loc:ContextHelp.Key="Help_InstrumentMacro" loc:ContextHelp.Title="{Binding Name}">
+        <StackPanel.ContextMenu>
+          <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+        </StackPanel.ContextMenu>
+        <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Grid HorizontalAlignment="Center" Margin="0,4,0,4">
+          <!-- Bewegung beim Abspielen (Automation, Modulator) als wandernder Punkt -->
+          <controls:ModulationRing Width="40" Height="40" Margin="-4" Position="{Binding KnobPosition, Mode=OneWay}"
+                                   Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}"
+                                   LivePosition="{Binding LiveKnobPosition, Mode=OneWay}" LiveOutline="{DynamicResource Brush.Surface.Panel}"
+                                   Visibility="{Binding HasLiveMotion, Converter={StaticResource BooleanToVisibility}}" />
+          <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1"
+                               DefaultValue="{Binding DefaultKnobPosition}" Value="{Binding KnobPosition}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
+                               AutomationProperties.Name="{Binding Name}"
+                               Visibility="{Binding IsRotary, Converter={StaticResource BooleanToVisibility}}" />
+          <CheckBox Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsOn}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,8"
+                    AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsToggle, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PluginToggle" />
+          <Ellipse Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-2,0" Fill="{DynamicResource Brush.Modulation}"
+                   Stroke="{DynamicResource Brush.Surface.Panel}" StrokeThickness="2"
+                   Visibility="{Binding IsModulated, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_KnobModulated" />
+          <Ellipse Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-2,-2,0,0" Fill="{DynamicResource Brush.Accent}"
+                   Stroke="{DynamicResource Brush.Surface.Panel}" StrokeThickness="2"
+                   Visibility="{Binding IsAutomated, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_KnobAutomated" />
+        </Grid>
+        <TextBlock Text="{Binding ValueText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- Abschnitt im Inhalt: Karte auf der Panel-Fläche. -->
+    <Style x:Key="Border.EditorSection" TargetType="Border">
+      <!-- Tiefe wie im Entwurf: Verlauf, Lichtkante oben, weicher Schatten (controls:Plate). -->
+      <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
+      <Setter Property="controls:Plate.ShadowDepth" Value="4" />
+      <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
+      <Setter Property="controls:FreeLayout.IsItem" Value="True" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Depth.Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+  </controls:ChromeWindow.Resources>
+
+  <controls:ChromeWindow.TitleBarContent>
+    <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
+      <Border Width="6" Height="18" CornerRadius="{StaticResource Radius.Xs}" Background="{Binding TrackColorKey, Converter={StaticResource ResourceKeyToBrush}}" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="8,0,0,0" />
+    </StackPanel>
+  </controls:ChromeWindow.TitleBarContent>
+
+  <!-- Titelzeile rechts: Layout-Modus (Kästen frei anordnen) und – im Modus – Standard-Anordnung -->
+  <controls:ChromeWindow.TitleBarTrailingContent>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Button Command="{Binding Layout.ResetCommand}" Margin="2,0"
+              Visibility="{Binding Layout.IsLayoutMode, Converter={StaticResource BooleanToVisibility}}"
+              AutomationProperties.Name="{loc:Loc Layout_Reset}" loc:ContextHelp.Title="{loc:Loc Layout_Reset}" loc:ContextHelp.Key="Help_Layout_Reset">
+        <Button.Style>
+          <Style TargetType="Button" BasedOn="{StaticResource Button.TitleBarIcon}" />
+        </Button.Style>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="↺" FontSize="15" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:Loc Layout_ResetShort}" Margin="6,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <ToggleButton IsChecked="{Binding Layout.IsLayoutMode}"
+                    AutomationProperties.Name="{loc:Loc Layout_Mode}" loc:ContextHelp.Title="{loc:Loc Layout_Mode}" loc:ContextHelp.Key="Help_Layout_Mode">
+        <ToggleButton.Style>
+          <Style TargetType="ToggleButton" BasedOn="{StaticResource Button.TitleBarIcon}">
+            <Style.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+              </Trigger>
+            </Style.Triggers>
+          </Style>
+        </ToggleButton.Style>
+        <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE80A;" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+      </ToggleButton>
+      <Border Width="1" Height="20" Margin="8,0,2,0" Background="{DynamicResource Brush.Border}" />
+    </StackPanel>
+  </controls:ChromeWindow.TitleBarTrailingContent>
+
+  <Grid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
+    <DockPanel>
+      <!-- Virtuelles Keyboard (DataContext im Code: VirtualKeyboard des Hauptfensters) -->
+      <views:VirtualKeyboardView x:Name="VirtualKeyboardPanel" DockPanel.Dock="Bottom" />
+      <!-- Kopf: Spur, Preset mit Vor/Zurück, Vergleich, Zurücksetzen, Ausgang -->
+      <Border DockPanel.Dock="Top" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="14,8">
+        <DockPanel LastChildFill="False">
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Width="8" Height="32" CornerRadius="{StaticResource Radius.Xs}" Background="{Binding TrackColorKey, Converter={StaticResource ResourceKeyToBrush}}" />
+            <StackPanel Margin="10,0,16,0" VerticalAlignment="Center" MinWidth="110">
+              <TextBlock Text="{Binding TrackName}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" MaxWidth="180" />
+              <TextBlock Text="{Binding Card.InstrumentName}" Style="{StaticResource Text.Caption}" />
+            </StackPanel>
+          </StackPanel>
+
+          <Border DockPanel.Dock="Left" CornerRadius="{StaticResource Radius.Md}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                  Background="{DynamicResource Brush.Surface.Base}" Padding="2" VerticalAlignment="Center" loc:ContextHelp.Key="Help_InstrumentEditorPreset">
+            <StackPanel Orientation="Horizontal">
+              <Button Style="{StaticResource Button.MenuText}" Content="‹" Command="{Binding PreviousPresetCommand}" MinWidth="28"
+                      AutomationProperties.Name="{loc:Loc InstrumentEditor_PreviousPreset}" loc:ContextHelp.Title="{loc:Loc InstrumentEditor_PreviousPreset}" loc:ContextHelp.Key="Help_InstrumentEditorPreset" />
+              <Button Style="{StaticResource Button.MenuText}" loc:DropDownMenu.OpensOnClick="True" MinWidth="200" HorizontalContentAlignment="Left"
+                      AutomationProperties.Name="{loc:Loc Sound_MenuTooltip}" loc:ContextHelp.Key="Help_SoundMenu">
+                <Button.ContextMenu>
+                  <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Track.SoundMenu}" />
+                </Button.ContextMenu>
+                <StackPanel>
+                  <TextBlock Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" MaxWidth="260"><Run Text="{Binding Card.PresetName, Mode=OneWay}" /><Run Text=" ▾" /></TextBlock>
+                  <TextBlock Text="{Binding PresetPositionText}" Style="{StaticResource Text.Caption}" />
+                </StackPanel>
+              </Button>
+              <Button Style="{StaticResource Button.MenuText}" Content="›" Command="{Binding NextPresetCommand}" MinWidth="28"
+                      AutomationProperties.Name="{loc:Loc InstrumentEditor_NextPreset}" loc:ContextHelp.Title="{loc:Loc InstrumentEditor_NextPreset}" loc:ContextHelp.Key="Help_InstrumentEditorPreset" />
+            </StackPanel>
+          </Border>
+
+          <ToggleButton DockPanel.Dock="Left" Style="{StaticResource ToggleButton.Option}" Margin="12,0,0,0" VerticalAlignment="Center"
+                        Content="{loc:Loc InstrumentEditor_Compare}" IsChecked="{Binding Card.IsComparingWithPreset}" IsEnabled="{Binding Card.CanCompareWithPreset}"
+                        Visibility="{Binding IsBuiltInInstrument, Converter={StaticResource BooleanToVisibility}}"
+                        AutomationProperties.Name="{loc:Loc InstrumentEditor_Compare}" loc:ContextHelp.Title="{loc:Loc InstrumentEditor_Compare}" loc:ContextHelp.Key="Help_InstrumentEditorCompare" />
+          <Button DockPanel.Dock="Left" Style="{StaticResource Button.MenuText}" Margin="6,0,0,0" VerticalAlignment="Center" Command="{Binding ResetCommand}"
+                  Visibility="{Binding IsBuiltInInstrument, Converter={StaticResource BooleanToVisibility}}"
+                  AutomationProperties.Name="{loc:Loc Devices_ResetMacros}" loc:ContextHelp.Title="{loc:Loc Devices_ResetMacros}" loc:ContextHelp.Key="Help_ResetMacros">
+            <TextBlock VerticalAlignment="Center"><Run Text="↺" FontSize="17" BaselineAlignment="Center" /><Run Text=" " /><Run Text="{loc:Loc InstrumentEditor_Reset}" BaselineAlignment="Center" /></TextBlock>
+          </Button>
+
+          <!--
+            Klangbeispiele: drei kurze Phrasen, passend zum Instrument. Klick spielt eines in Schleife (mit den aktuellen
+            Einstellungen und durch die Effekte der Spur), noch ein Klick hält an; unten läuft der Balken wie im Clip-Starter.
+          -->
+          <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Demos}" Margin="18,0,0,0" VerticalAlignment="Center" Focusable="False"
+                        AutomationProperties.Name="{loc:Loc Demo_GroupName}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Command="{Binding ToggleCommand}" Width="104" Height="34" Margin="0,0,4,0" Padding="0"
+                        controls:ButtonContent.Fills="True"
+                        AutomationProperties.Name="{Binding Title}" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Note="{Binding HelpText}" loc:ContextHelp.Key="Help_InstrumentDemo">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+                      <Setter Property="MinHeight" Value="0" />
+                      <Style.Triggers>
+                        <!-- Läuft: der ganze Knopf in der Akzentfarbe, plastisch wie ein belegter Slot im Clip-Starter -->
+                        <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                          <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                          <Setter Property="Foreground" Value="{DynamicResource Brush.On.Accent}" />
+                          <Setter Property="controls:Relief.Kind" Value="RaisedFilled" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Button.Style>
+                  <Grid>
+                    <DockPanel Margin="8,0,8,3" HorizontalAlignment="Center">
+                      <TextBlock x:Name="Glyph" DockPanel.Dock="Left" Text="▶" Style="{StaticResource Text.Small}" Margin="0,0,6,0" VerticalAlignment="Center"
+                                 Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                      <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Small}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                 Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </DockPanel>
+                    <!-- Abspiel-Linie am unteren Rand der Schaltfläche, unter dem Text (der Inhalt füllt den Knopf). -->
+                    <ProgressBar VerticalAlignment="Bottom" Height="3" Margin="3,0,3,2" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" BorderThickness="0"
+                                 Background="#66000000" Foreground="{DynamicResource Brush.On.Scrim}" Visibility="{Binding IsPlaying, Converter={StaticResource BooleanToVisibility}}" />
+                  </Grid>
+                </Button>
+                <DataTemplate.Triggers>
+                  <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                    <Setter TargetName="Glyph" Property="Text" Value="■" />
+                  </DataTrigger>
+                </DataTemplate.Triggers>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Bedienhinweise als Super-Tipp (statt Fußzeile): Computer-Tastatur, Leertaste, Rechts-/Doppelklick auf Regler -->
+          <Border DockPanel.Dock="Right" Width="30" Height="30" Margin="10,0,0,0" VerticalAlignment="Center" loc:PillShape.IsPill="True"
+                  Background="{DynamicResource Brush.Surface.Base}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                  loc:ContextHelp.Title="{loc:Loc InstrumentEditor_HintsTitle}" loc:ContextHelp.Key="Help_InstrumentEditorHints"
+                  AutomationProperties.Name="{loc:Loc InstrumentEditor_HintsTitle}">
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE765;" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <Border controls:DisplayScope.IsScreen="True" DockPanel.Dock="Right" Width="180" Height="40" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+                  VerticalAlignment="Center" loc:ContextHelp.Key="Help_Waveform">
+            <controls:WaveformView Samples="{Binding Card.Waveform}" Stroke="{DynamicResource Brush.Accent}" Margin="4,2" />
+          </Border>
+        </DockPanel>
+      </Border>
+
+
+      <Grid>
+      <!-- FM-Synth: eigener Editor auf allen Stufen (Einsteiger: große Regler der Karte und Pad) -->
+      <!-- Seite Klang mit fester Mindestbreite (elf Felder, 1320 px): in schmalen Fenstern waagerecht scrollen; auf der Klänge-Seite
+           kein senkrechtes Scrollen außen – die Seite bekommt die Fensterhöhe, die Listen scrollen selbst. -->
+      <ScrollViewer x:Name="FmScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsFmEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding FmEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding FmEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:FmEditorView DataContext="{Binding FmEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
+      <!-- AF Mono: eigener Editor auf allen Stufen (Einsteiger: große Regler und Pad) -->
+      <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
+      <ScrollViewer x:Name="MonoScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsMonoEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding MonoEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding MonoEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:MonoEditorView DataContext="{Binding MonoEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
+      <!-- AF Organ: eigener Editor auf allen Stufen (Einsteiger: oberes Manual, Leslie und Pad) -->
+      <!-- Seite Klang mit fester Mindestbreite wie bei AF Mono: in schmalen Fenstern waagerecht scrollen. -->
+      <ScrollViewer x:Name="OrganScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsOrganEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding OrganEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding OrganEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:OrganEditorView DataContext="{Binding OrganEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
+      <!-- AF Keys: eigener Editor auf allen Stufen (Einsteiger: Modelle, große Regler und Pad) -->
+      <!-- Seite Klang mit fester Mindestbreite wie bei AF Organ: in schmalen Fenstern waagerecht scrollen. -->
+      <ScrollViewer x:Name="KeysScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsKeysEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding KeysEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding KeysEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:KeysEditorView DataContext="{Binding KeysEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
+      <!-- AF Wave: eigener Editor auf allen Stufen (Einsteiger: große Regler, Wellen und Pad) -->
+      <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
+      <ScrollViewer x:Name="WaveScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsWaveEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding WaveEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding WaveEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:WaveEditorView DataContext="{Binding WaveEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
+      <!-- AF Poly: eigener Editor auf allen Stufen (Einsteiger: große Regler, Stimmen und Pad) -->
+      <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
+      <ScrollViewer x:Name="PolyScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsPolyEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding PolyEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding PolyEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:PolyEditorView DataContext="{Binding PolyEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
+      <!-- AF Saw: eigener Editor auf allen Stufen (Einsteiger: große Regler, Stimmen und Pad) -->
+      <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
+      <ScrollViewer x:Name="SawScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsSawEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SawEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding SawEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:SawEditorView DataContext="{Binding SawEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
+      <!-- AF Pads: eigener Editor auf allen Stufen (Einsteiger: Bank A, vier große Regler, Kits) -->
+      <ScrollViewer x:Name="PadsScroller" HorizontalScrollBarVisibility="Disabled" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsPadsEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding PadsEditor.IsKitsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <views:PadsEditorView DataContext="{Binding PadsEditor}" />
+      </ScrollViewer>
+
+      <!-- AF Sampler: Seite Sample (Variante A „Wellenform oben“) mit Art Zonen bzw. Chops, auf allen Stufen -->
+      <ScrollViewer x:Name="SamplerScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsSamplerEditor, Converter={StaticResource BooleanToVisibility}}">
+        <views:SamplerEditorView DataContext="{Binding SamplerEditor}" />
+      </ScrollViewer>
+
+      <!-- AF GMSynth: Klangbank, Klanggruppen, Klangliste und Formung, auf allen Stufen -->
+      <Grid Visibility="{Binding ShowsGmEditor, Converter={StaticResource BooleanToVisibility}}">
+        <views:GmEditorView DataContext="{Binding GmEditor}" />
+      </Grid>
+
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="16,14,16,4"
+                    Visibility="{Binding ShowsGenericContent, Converter={StaticResource BooleanToVisibility}}">
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+        <StackPanel>
+          <!-- Eingebautes Instrument: alle Regler und Auswahlen -->
+          <StackPanel Visibility="{Binding ShowsParameterList, Converter={StaticResource BooleanToVisibility}}">
+            <controls:Plate Style="{StaticResource Border.EditorSection}" loc:ContextHelp.Key="Help_InstrumentEditorParameters">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding ParameterCountText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:Loc InstrumentEditor_Parameters}" Style="{StaticResource Text.Heading}" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Card.AllKnobMacros}" ItemTemplate="{StaticResource EditorKnobTemplate}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <TextBlock Text="{loc:Loc InstrumentEditor_NoParameters}" Style="{StaticResource Text.Caption}"
+                           Visibility="{Binding HasNoParameters, Converter={StaticResource BooleanToVisibility}}" />
+              </StackPanel>
+            </controls:Plate>
+
+            <controls:Plate Style="{StaticResource Border.EditorSection}" Visibility="{Binding Card.HasChoiceMacros, Converter={StaticResource BooleanToVisibility}}"
+                    loc:ContextHelp.Key="Help_InstrumentEditorChoices">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc InstrumentEditor_Choices}" Style="{StaticResource Text.Heading}" Margin="0,0,0,10" />
+                <ItemsControl ItemsSource="{Binding Card.ChoiceMacros}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type devices:InstrumentMacroViewModel}">
+                      <DockPanel Margin="0,0,0,8">
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Style="{StaticResource Text.Caption}" Width="110" VerticalAlignment="Center" />
+                        <ItemsControl ItemsSource="{Binding ChoiceOptions}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type devices:InstrumentChoiceOptionViewModel}">
+                              <ToggleButton Style="{StaticResource ToggleButton.Option}" Margin="0,0,6,0" Content="{Binding Name}"
+                                            IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}" AutomationProperties.Name="{Binding Name}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </controls:Plate>
+          </StackPanel>
+
+          <!-- Instrument-Plugin: Zustand, Oberfläche (angedockt oder frei), Parametersuche, angeheftete Regler -->
+          <StackPanel Visibility="{Binding IsPlugin, Converter={StaticResource BooleanToVisibility}}">
+            <controls:Plate Style="{StaticResource Border.EditorSection}" loc:ContextHelp.Key="Help_PluginCard">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc InstrumentEditor_PluginInterface}" Style="{StaticResource Text.Heading}" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding Card.PluginStatusText}" TextWrapping="Wrap" Margin="0,0,0,10">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Small}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Card.IsPluginCrashed}" Value="True">
+                          <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Warn.Text}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <StackPanel Orientation="Horizontal">
+                  <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Plugins_OpenEditor}" Click="OpenPluginEditor_Click" MinWidth="160"
+                          IsEnabled="{Binding Card.HasPluginEditor}" loc:ContextHelp.Key="Help_PluginEditor" />
+                  <CheckBox Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsPluginEditorDocked}" Margin="16,0,8,0" VerticalAlignment="Center"
+                            AutomationProperties.Name="{loc:Loc InstrumentEditor_DockPlugin}" loc:ContextHelp.Title="{loc:Loc InstrumentEditor_DockPlugin}" loc:ContextHelp.Key="Help_InstrumentEditorDock" />
+                  <TextBlock Text="{loc:Loc InstrumentEditor_DockPlugin}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+            </controls:Plate>
+
+            <controls:Plate Style="{StaticResource Border.EditorSection}" loc:ContextHelp.Key="Help_PluginParameterSearch">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding ParameterCountText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:Loc InstrumentEditor_Parameters}" Style="{StaticResource Text.Heading}" />
+                </DockPanel>
+                <TextBox Style="{StaticResource TextBox.Search}" Text="{Binding Card.MacroFilter, UpdateSourceTrigger=PropertyChanged}" MaxWidth="360" HorizontalAlignment="Left" MinWidth="260"
+                         Visibility="{Binding Card.HasManyMacros, Converter={StaticResource BooleanToVisibility}}"
+                         AutomationProperties.Name="{loc:Loc Plugins_SearchParameters}" loc:ContextHelp.Title="{loc:Loc Plugins_SearchParameters}" loc:ContextHelp.Key="Help_PluginParameterSearch" />
+                <ItemsControl ItemsSource="{Binding Card.PluginSearchResults}" Margin="0,6,0,6" MaxWidth="360" HorizontalAlignment="Left" MinWidth="260"
+                              Visibility="{Binding Card.HasPluginSearchResults, Converter={StaticResource BooleanToVisibility}}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <DockPanel Margin="0,1">
+                        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToggleButton.Small}" Padding="8,0" IsChecked="{Binding IsPinned, Mode=OneWay}" Command="{Binding TogglePinCommand}"
+                                      Content="{loc:Loc Plugins_Pin}" AutomationProperties.Name="{loc:Loc Plugins_Pin}" loc:ContextHelp.Key="Help_PluginPin" />
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Card.KnobMacros}" ItemTemplate="{StaticResource EditorKnobTemplate}" Margin="0,8,0,0">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <TextBlock Text="{Binding Card.HiddenMacroText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+              </StackPanel>
+            </controls:Plate>
+          </StackPanel>
+        </StackPanel>
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+      </Grid>
+    </DockPanel>
+  </Grid>
+</controls:ChromeWindow>

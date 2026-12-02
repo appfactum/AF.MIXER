@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Plugins in AF.MIXER: Sandbox-Prozess je Instanz (Start, gemeinsamer Speicher, Absturz-Erkennung mit
+    Neustart), Effekte und Instrumente für die Engine, Prüfung der Plugin-Ordner und Plugin-Liste.
+  -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.Plugins</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AF.Mixer.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AF.Mixer.Engine\AF.Mixer.Engine.csproj" />
+    <ProjectReference Include="..\AF.Mixer.PluginInterop\AF.Mixer.PluginInterop.csproj" />
+  </ItemGroup>
+</Project>

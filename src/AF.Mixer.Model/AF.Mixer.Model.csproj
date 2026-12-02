@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Projektdokument, Spuren, Clips und Serialisierung. -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.Model</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

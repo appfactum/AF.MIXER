@@ -1,0 +1,129 @@
+<UserControl x:Class="AF.Mixer.App.Views.FmPresetsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+             xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+             xmlns:instruments="clr-namespace:AF.Mixer.ViewModels.Instruments;assembly=AF.Mixer.ViewModels">
+  <!-- DataContext: SoundPresetBrowserViewModel. Links Kategorien, Mitte Suche und Liste (Auswahl lädt), rechts Speichern und Import. -->
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Views/FmEditorResources.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <Grid MinHeight="320">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="240" />
+      <ColumnDefinition Width="*" MinWidth="380" />
+      <ColumnDefinition Width="300" />
+    </Grid.ColumnDefinitions>
+
+    <!-- Kategorien -->
+    <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_Categories" Margin="0,0,8,0" loc:ContextHelp.Key="{Binding CategoriesHelpKey}">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc FmPresets_Categories}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" />
+        <ListBox Style="{StaticResource ListBox.Plain}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
+                 AutomationProperties.Name="{loc:Loc FmPresets_Categories}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type instruments:FmPresetCategoryViewModel}">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Small}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsOwnGroup}" Value="True">
+                          <Setter Property="Margin" Value="14,0,0,0" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </controls:Plate>
+
+    <!-- Suche und Liste -->
+    <controls:Plate Grid.Column="1" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_List" Margin="0,0,8,0" loc:ContextHelp.Key="Help_FmPresetList">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+          <TextBox Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="{loc:Loc FmPresets_Search}" loc:ContextHelp.Title="{loc:Loc FmPresets_Search}" loc:ContextHelp.Key="Help_FmPresetSearch" />
+          <TextBlock Text="{loc:Loc FmPresets_SearchPlaceholder}" IsHitTestVisible="False" Margin="34,0,0,0" VerticalAlignment="Center" Style="{StaticResource Text.Caption}"
+                     Visibility="{Binding HasSearchText, Converter={StaticResource InverseBooleanToVisibility}}" />
+        </Grid>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding CountText}" Style="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+        <Grid>
+          <ListBox Style="{StaticResource ListBox.Plain}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+                   VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                   AutomationProperties.Name="{loc:Loc FmPresets_List}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type instruments:FmPresetItemViewModel}">
+                <DockPanel Background="Transparent" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_FmPresetList">
+                  <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="✕" MinWidth="22" Command="{Binding DeleteCommand}"
+                          Visibility="{Binding IsOwn, Converter={StaticResource BooleanToVisibility}}"
+                          AutomationProperties.Name="{loc:Loc FmPresets_Delete}" loc:ContextHelp.Title="{loc:Loc FmPresets_Delete}" loc:ContextHelp.Key="Help_FmPresetDelete" />
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Category}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" MaxWidth="160" />
+                  <TextBlock Text="●" Width="14" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}"
+                             Visibility="{Binding IsCurrent, Converter={StaticResource BooleanToVisibility}}" />
+                  <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Text="{loc:Loc FmPresets_NoMatch}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Visibility="{Binding HasNoItems, Converter={StaticResource BooleanToVisibility}}" />
+        </Grid>
+      </DockPanel>
+    </controls:Plate>
+
+    <!-- Speichern, Import, Meldung und Ordner: EIN Kasten. Im Layout-Modus lässt er sich als Ganzes verschieben und in der
+         Größe ändern – Meldung und Ordner-Anzeige gehören dazu und bleiben an ihrem Platz. Der Rollbalken liegt im Kasten
+         (ein Rollbereich um frei anordenbare Kästen würde sie beim Verschieben abschneiden). -->
+    <controls:Plate Grid.Column="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_Save" VerticalAlignment="Top" loc:ContextHelp.Key="Help_FmPresetSave">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel>
+          <StackPanel IsEnabled="{Binding HasLibrary}">
+            <TextBlock Text="{loc:Loc FmPresets_SaveTitle}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Loc FmEditor_Name}" Style="{StaticResource Text.Caption}" />
+            <TextBox Style="{StaticResource TextBox.Field}" Text="{Binding SaveName, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"
+                     AutomationProperties.Name="{loc:Loc FmEditor_Name}" />
+            <TextBlock Text="{loc:Loc FmPresets_Category}" Style="{StaticResource Text.Caption}" />
+            <DockPanel Margin="0,2,0,10">
+              <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="▾" MinWidth="24" loc:DropDownMenu.OpensOnClick="True"
+                      AutomationProperties.Name="{loc:Loc FmPresets_Category}">
+                <Button.ContextMenu>
+                  <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SaveCategoryMenu}" />
+                </Button.ContextMenu>
+              </Button>
+              <TextBox Style="{StaticResource TextBox.Field}" Text="{Binding SaveCategory, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc FmPresets_Category}" />
+            </DockPanel>
+            <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc FmPresets_Save}" Command="{Binding SaveCommand}" HorizontalAlignment="Left"
+                    AutomationProperties.Name="{loc:Loc FmPresets_Save}" />
+          </StackPanel>
+
+          <!-- Import einer Klangbank (nur wo es das gibt), mit Trennlinie abgesetzt -->
+          <StackPanel Margin="0,12,0,0" loc:ContextHelp.Key="Help_FmPresetImport"
+                      Visibility="{Binding CanImportBank, Converter={StaticResource BooleanToVisibility}}">
+            <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,0,0,10" />
+            <TextBlock Text="{loc:Loc FmPresets_ImportTitle}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Loc FmPresets_ImportHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc FmPresets_Import}" Command="{Binding ImportBankCommand}" HorizontalAlignment="Left"
+                    AutomationProperties.Name="{loc:Loc FmPresets_Import}" />
+          </StackPanel>
+
+          <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,10,0,0" />
+          <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,10,0,8" />
+          <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" ToolTip="{Binding FolderText}">
+            <Run Text="{loc:Loc FmPresets_Folder}" /><Run Text=" " /><Run Text="{Binding FolderText, Mode=OneWay}" />
+          </TextBlock>
+        </StackPanel>
+      </ScrollViewer>
+    </controls:Plate>
+  </Grid>
+</UserControl>

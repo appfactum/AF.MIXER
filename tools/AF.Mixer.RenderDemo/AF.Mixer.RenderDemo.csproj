@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rendert das Demo-Projekt offline in eine WAV-Datei (läuft auch ohne Audio-Gerät). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AF.Mixer.RenderDemo</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AF.Mixer.Engine\AF.Mixer.Engine.csproj" />
+  </ItemGroup>
+</Project>

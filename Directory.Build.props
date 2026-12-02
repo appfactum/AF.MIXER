@@ -1,0 +1,40 @@
+<Project>
+  <!--
+    Zentrale Build-Einstellungen für alle Projekte von AF.MIXER.
+    Central build settings for every AF.MIXER project.
+  -->
+  <PropertyGroup>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Streng in den hier verifizierten Kernbibliotheken (siehe deren .csproj). -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Fehlende XML-Kommentare an internen Typen sind kein Build-Fehler. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Deterministic>true</Deterministic>
+    <Company>Heiko Mueller, Softwareentwicklung</Company>
+    <Product>AF.MIXER</Product>
+    <Copyright>Copyright (C) 2026 Heiko Mueller, Softwareentwicklung. Licensed under GPL-3.0-or-later.</Copyright>
+    <Version>1.1.0</Version>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <!--
+    Globale Usings für alle Projekte. System.IO ist hier bewusst zentral eingebunden,
+    damit es in keinem Projekt fehlen kann.
+    Global usings for all projects; System.IO is included centrally on purpose.
+  -->
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Buffers" />
+    <Using Include="System.Diagnostics" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.Runtime.CompilerServices" />
+    <Using Include="System.Runtime.InteropServices" />
+  </ItemGroup>
+</Project>

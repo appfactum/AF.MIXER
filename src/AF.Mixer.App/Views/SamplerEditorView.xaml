@@ -1,0 +1,789 @@
+﻿<UserControl x:Class="AF.Mixer.App.Views.SamplerEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+             xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+             xmlns:converters="clr-namespace:AF.Mixer.App.Converters"
+             xmlns:instruments="clr-namespace:AF.Mixer.ViewModels.Instruments;assembly=AF.Mixer.ViewModels"
+             xmlns:views="clr-namespace:AF.Mixer.App.Views"
+             AllowDrop="True" PreviewDragEnter="OnPreviewDragEnter" PreviewDragLeave="OnPreviewDragLeave" Drop="OnFallbackDrop" DragOver="OnFallbackDragOver">
+  <!-- DataContext: SamplerEditorViewModel. Seite Sample nach Variante A „Wellenform oben“ (Leinwand „AF Sampler – Vorschläge
+       für die Oberfläche“). Kopf: Art (Zonen, Chops), Name und Kurzinfo, Stimmen (Poly/Mono), Anschlag, laufende Stimmen.
+       Art Zonen: oben die gewählte Zone (Wellenform mit Ausschnitt und Schleife, Menü „Bearbeiten“), rechts ihre Werte,
+       darunter beim Hineinziehen (und solange noch nichts da ist) vier Ablageflächen, unten das Raster Taste × Anschlag mit
+       den Tasten. Art Chops: Song mit Tempo und Tonart, Projekttonart und -tempo, die vier Stems mit der Trennung.
+       Seite Klang: Signalweg Quelle → Tonhöhe → Filter → Verstärker → Ausgang mit Detailfeld, X/Y-Pad mit vier
+       Morph-Ecken, Modulation (LFO, Mod-Hüllkurve, Plätze). Seite Effekte: drei Plätze. Seite Klänge: Werks- und eigene
+       Klänge. -->
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Views/SoundEditorResources.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+
+      <!-- Überschrift eines Werts in der rechten Spalte („TASTEN“). -->
+      <Style x:Key="Text.SamplerLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.Overline}">
+        <Setter Property="Margin" Value="0,10,0,3" />
+      </Style>
+
+      <!-- Auswahl als Segment-Knopf (Spielweise, Schleife, Anschlag, Füllen). -->
+      <DataTemplate x:Key="SamplerChoiceTemplate" DataType="{x:Type instruments:SamplerChoiceViewModel}">
+        <RadioButton Style="{StaticResource RadioButton.Segment}" Content="{Binding Name}" IsChecked="{Binding IsSelected}"
+                     GroupName="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                     AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="{Binding HelpKey}" />
+      </DataTemplate>
+
+      <ItemsPanelTemplate x:Key="SegmentRow">
+        <StackPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+
+      <!-- Eine Ablagefläche: gestrichelter Rahmen, beim Darüberziehen in Akzentfarbe. -->
+      <DataTemplate x:Key="DropAreaTemplate" DataType="{x:Type instruments:SamplerDropAreaViewModel}">
+        <Grid Margin="0,0,8,0" MinHeight="74" Background="Transparent" AllowDrop="True"
+              DragEnter="OnDropAreaDragEnter" DragLeave="OnDropAreaDragLeave" DragOver="OnDropAreaDragOver" Drop="OnDropAreaDrop"
+              AutomationProperties.Name="{Binding Title}" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+          <!-- Beim Darüberziehen (Ansicht) in Akzentfarbe gefüllt. -->
+          <Rectangle x:Name="AreaFill" RadiusX="8" RadiusY="8" Fill="Transparent" />
+          <Rectangle RadiusX="8" RadiusY="8" StrokeDashArray="4 3" StrokeThickness="1.5" Stroke="{DynamicResource Brush.Text.Secondary}" />
+          <StackPanel Margin="12,10">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.BodyStrong}" />
+            <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="0,3,0,0" />
+          </StackPanel>
+        </Grid>
+      </DataTemplate>
+
+      <!-- Ein Pad der Art Chops: Farbstreifen, Nummer, Taste, Lage und Länge, Punkte der Stems; gewählt mit Akzentrand,
+           beim Anschlagen in seiner Farbe umrandet. Klick spielt (je höher, desto lauter), Ziehen tauscht (Strg: kopiert). -->
+      <DataTemplate x:Key="ChopPadTemplate" DataType="{x:Type instruments:SamplerChopPadViewModel}">
+        <Border x:Name="Pad" Margin="3" Padding="8,5,8,6" MinHeight="78" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="1"
+                Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" Cursor="Hand" AllowDrop="True" Tag="{Binding}"
+                MouseLeftButtonDown="OnChopPadMouseDown" MouseLeftButtonUp="OnChopPadMouseUp" MouseMove="OnChopPadMouseMove" DragOver="OnChopPadDragOver" Drop="OnChopPadDrop"
+                AutomationProperties.Name="{Binding AccessibleName}">
+          <Border.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{loc:Loc Sampler_ClearPad}" Command="{Binding ClearCommand}" loc:ContextHelp.Key="Help_Sampler_ClearPad" />
+            </ContextMenu>
+          </Border.ContextMenu>
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Border Height="3" CornerRadius="1.5" Margin="0,0,0,4" Background="{Binding ColorKey, Converter={StaticResource ResourceKeyToBrush}}"
+                    Visibility="{Binding HasChop, Converter={StaticResource BooleanToVisibility}}" />
+            <DockPanel Grid.Row="1">
+              <TextBlock DockPanel.Dock="Right" Text="{Binding NoteText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+              <TextBlock Text="{Binding Number}" Style="{StaticResource Text.BodyStrong}" FontSize="15" />
+            </DockPanel>
+            <StackPanel Grid.Row="2" Visibility="{Binding HasChop, Converter={StaticResource BooleanToVisibility}}">
+              <TextBlock Text="{Binding PositionText}" Style="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding LengthText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding HasChop, Converter={StaticResource BooleanToVisibility}}">
+              <Ellipse Width="6" Height="6" Margin="0,0,3,0" Fill="{DynamicResource Brush.Stem.Vocals}" Visibility="{Binding HasVocals, Converter={StaticResource BooleanToVisibility}}" />
+              <Ellipse Width="6" Height="6" Margin="0,0,3,0" Fill="{DynamicResource Brush.Stem.Melody}" Visibility="{Binding HasMelody, Converter={StaticResource BooleanToVisibility}}" />
+              <Ellipse Width="6" Height="6" Margin="0,0,3,0" Fill="{DynamicResource Brush.Stem.Bass}" Visibility="{Binding HasBass, Converter={StaticResource BooleanToVisibility}}" />
+              <Ellipse Width="6" Height="6" Margin="0,0,3,0" Fill="{DynamicResource Brush.Stem.Drums}" Visibility="{Binding HasDrums, Converter={StaticResource BooleanToVisibility}}" />
+              <TextBlock Text="⌨" FontSize="10" Margin="2,-2,0,0" Foreground="{DynamicResource Brush.Accent.Text}" Visibility="{Binding IsKeyboardMode, Converter={StaticResource BooleanToVisibility}}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <DataTemplate.Triggers>
+          <DataTrigger Binding="{Binding HasChop}" Value="False">
+            <Setter TargetName="Pad" Property="Opacity" Value="0.45" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding IsSelected}" Value="True">
+            <Setter TargetName="Pad" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+            <Setter TargetName="Pad" Property="BorderThickness" Value="2" />
+            <Setter TargetName="Pad" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding IsFlashing}" Value="True">
+            <Setter TargetName="Pad" Property="BorderBrush" Value="{Binding ColorKey, Converter={StaticResource ResourceKeyToBrush}}" />
+            <Setter TargetName="Pad" Property="BorderThickness" Value="3" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+
+      <!-- Regler des gewählten Chops. -->
+      <DataTemplate x:Key="ChopKnobTemplate" DataType="{x:Type instruments:SamplerKnobViewModel}">
+        <StackPanel HorizontalAlignment="Center" Background="Transparent" loc:ContextHelp.Title="{Binding Label}" loc:ContextHelp.Key="{Binding HelpKey}">
+          <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="32" Height="32" Margin="0,2" HorizontalAlignment="Center"
+                               DefaultValue="{Binding DefaultPosition, Mode=OneWay}" Value="{Binding Position}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
+                               AutomationProperties.Name="{Binding Label}" />
+          <TextBlock Text="{Binding ValueText}" Style="{StaticResource Text.Small}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DataTemplate>
+
+      <!-- Ein Stem des Songs: farbiger Schalter (Umschalt+Klick: allein hören). -->
+      <DataTemplate x:Key="StemToggleTemplate" DataType="{x:Type instruments:SamplerStemToggleViewModel}">
+        <ToggleButton Style="{StaticResource ToggleButton.Option}" IsChecked="{Binding IsOn}" Margin="0,0,6,0" Padding="10,4" Tag="{Binding}"
+                      PreviewMouseLeftButtonDown="OnStemToggleMouseDown"
+                      AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_Sampler_Stems">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse Width="9" Height="9" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{Binding ColorKey, Converter={StaticResource ResourceKeyToBrush}}" />
+            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+          </StackPanel>
+        </ToggleButton>
+      </DataTemplate>
+      <!-- ===== Seite Klang ===== -->
+
+      <!-- Regler der Seite Klang und der Effekte: gedimmt, solange er nicht wirkt (Filter aus, Glide in Poly). -->
+      <DataTemplate x:Key="ToneKnobTemplate" DataType="{x:Type instruments:SamplerValueKnobViewModel}">
+        <StackPanel x:Name="Body" Width="64" Margin="2,0,2,6" Background="Transparent" loc:ContextHelp.Title="{Binding Label}" loc:ContextHelp.Key="{Binding HelpKey}">
+          <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="32" Height="32" Margin="0,2" HorizontalAlignment="Center"
+                               DefaultValue="{Binding DefaultPosition, Mode=OneWay}" Value="{Binding Position}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
+                               AutomationProperties.Name="{Binding Label}" />
+          <TextBlock Text="{Binding ValueText}" Style="{StaticResource Text.Small}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+          <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+            <Setter TargetName="Body" Property="Opacity" Value="0.4" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+
+      <ItemsPanelTemplate x:Key="KnobWrap">
+        <WrapPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+
+      <!-- Feld eines Moduls im Signalweg: Rahmen in Akzentfarbe, wenn gewählt. -->
+      <Style x:Key="Button.SamplerModule" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface.Panel}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                      CornerRadius="{StaticResource Radius.Lg}" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Stretch" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding IsSelected}" Value="True">
+            <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+            <Setter Property="BorderThickness" Value="2" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+
+      <DataTemplate x:Key="ToneModuleTemplate" DataType="{x:Type instruments:SamplerToneModuleViewModel}">
+        <Button Style="{StaticResource Button.SamplerModule}" Command="{Binding SelectCommand}" Margin="3,0" MinHeight="58"
+                AutomationProperties.Name="{Binding Title}" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+          <StackPanel>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Overline}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Summary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Button>
+      </DataTemplate>
+
+      <!-- Ein Platz der Modulation: Quelle → Ziel, Stärke, leeren. -->
+      <DataTemplate x:Key="ModSlotTemplate" DataType="{x:Type instruments:SamplerModSlotViewModel}">
+        <DockPanel Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Sampler_Modulation}" loc:ContextHelp.Key="Help_Sampler_ModSlot">
+          <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="16" VerticalAlignment="Center" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="×" FontSize="13" MinWidth="22" MinHeight="22" Command="{Binding RemoveCommand}"
+                  ToolTip="{loc:Loc Sampler_ModRemove}" AutomationProperties.Name="{loc:Loc Sampler_ModRemove}" VerticalAlignment="Center" />
+          <ContentControl DockPanel.Dock="Right" Content="{Binding Amount}" ContentTemplate="{StaticResource ToneKnobTemplate}" Focusable="False" />
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <ComboBox Style="{StaticResource ComboBox.Compact}" ItemsSource="{Binding SourceNames}" SelectedIndex="{Binding SourceIndex}" Width="118" AutomationProperties.Name="{loc:Loc Sampler_ModSource}" />
+            <TextBlock Text="→" Margin="6,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Secondary}" />
+            <ComboBox Style="{StaticResource ComboBox.Compact}" ItemsSource="{Binding TargetNames}" SelectedIndex="{Binding TargetIndex}" Width="110" AutomationProperties.Name="{loc:Loc Sampler_ModTarget}"
+                      IsEnabled="{Binding IsUsed}" />
+          </StackPanel>
+        </DockPanel>
+      </DataTemplate>
+
+      <!-- Eine Morph-Ecke: Name, übernehmen, laden, leeren. -->
+      <DataTemplate x:Key="MorphCornerTemplate" DataType="{x:Type instruments:SamplerMorphCornerViewModel}">
+        <Border Style="{StaticResource Border.RaisedGroup}" Padding="8,5" Margin="0,0,4,4" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_Sampler_MorphCorner">
+          <StackPanel>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Overline}" />
+            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" Margin="0,2,0,4" />
+            <StackPanel Orientation="Horizontal">
+              <Button Style="{StaticResource Button.MenuText}" Content="{loc:Loc Sampler_CornerStore}" Command="{Binding StoreCommand}" Padding="4,0" />
+              <Button Style="{StaticResource Button.MenuText}" Content="{loc:Loc Sampler_CornerLoad}" Command="{Binding LoadCommand}" Padding="4,0" />
+              <Button Style="{StaticResource Button.Icon}" Content="×" FontSize="12" MinWidth="20" MinHeight="20" Command="{Binding ClearCommand}"
+                      ToolTip="{loc:Loc Sampler_CornerClear}" AutomationProperties.Name="{loc:Loc Sampler_CornerClear}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </DataTemplate>
+
+      <!-- Ein Effektplatz: Art als Menü, umgehen, darunter die Regler des Effekts. -->
+      <DataTemplate x:Key="SamplerEffectSlotTemplate" DataType="{x:Type instruments:SamplerEffectSlotViewModel}">
+        <controls:Plate Style="{StaticResource Border.FmSection}" Padding="12,10" Margin="0,0,0,8" IsEnabled="{Binding IsAvailable}"
+                loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_Sampler_EffectSlot">
+          <StackPanel>
+            <DockPanel>
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_EffectBypass}" IsChecked="{Binding IsBypassed}" VerticalAlignment="Center" Margin="8,0,0,0"
+                        Visibility="{Binding HasEffect, Converter={StaticResource BooleanToVisibility}}" />
+              <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <ComboBox Style="{StaticResource ComboBox.Compact}" ItemsSource="{Binding KindNames}" SelectedIndex="{Binding SelectedKindIndex}" Width="180" HorizontalAlignment="Left"
+                        AutomationProperties.Name="{Binding Title}" />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Knobs}" ItemTemplate="{StaticResource ToneKnobTemplate}" ItemsPanel="{StaticResource KnobWrap}" Focusable="False" Margin="0,10,0,0"
+                          Visibility="{Binding HasEffect, Converter={StaticResource BooleanToVisibility}}" />
+          </StackPanel>
+        </controls:Plate>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <DockPanel Background="{DynamicResource Brush.Surface.Base}" MinWidth="1100">
+    <!-- ===== Kopf ===== -->
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="True">
+      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Sampler_Pages">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageSample}" IsChecked="{Binding IsSamplePage}" />
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageTone}" IsChecked="{Binding IsTonePage}" />
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageSounds}" IsChecked="{Binding IsSoundsPage}" />
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Sampler_Mode}" loc:ContextHelp.Key="Help_Sampler_Mode">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerMode" Content="{loc:Loc Sampler_ModeZones}" IsChecked="{Binding IsZonesMode}" />
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerMode" Content="{loc:Loc Sampler_ModeChops}" IsChecked="{Binding IsChopsMode}" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="12,0,0,0" loc:ContextHelp.Title="{loc:Loc Sampler_Voices}" loc:ContextHelp.Key="Help_Sampler_Voices">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerVoices" Content="{loc:Loc Sampler_Poly}" IsChecked="{Binding IsPolyphonic}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerVoices" Content="{loc:Loc Sampler_Mono}" IsChecked="{Binding IsMonophonic}" />
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center"
+                    Visibility="{Binding IsMonophonic, Converter={StaticResource BooleanToVisibility}}">
+          <controls:RotaryKnob Minimum="0" Maximum="500" SmallChange="5" LargeChange="50" Width="24" Height="24" DefaultValue="0" Value="{Binding GlideMilliseconds}"
+                               AutomationProperties.Name="{loc:Loc Sampler_Glide}" loc:ContextHelp.Title="{loc:Loc Sampler_Glide}" loc:ContextHelp.Key="Help_Sampler_Glide" />
+          <TextBlock Text="{Binding GlideText}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="6,0,0,0" />
+        </StackPanel>
+        <TextBlock Text="{loc:Loc Sampler_Velocity}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="14,0,6,0" />
+        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Title="{loc:Loc Sampler_Velocity}" loc:ContextHelp.Key="Help_Sampler_Velocity">
+          <ItemsControl ItemsSource="{Binding VelocityChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerVelocity" Focusable="False" />
+        </Border>
+        <TextBlock Text="{Binding VoicesText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="14,0,0,0" MinWidth="96" />
+      </StackPanel>
+
+      <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+        <TextBox Style="{StaticResource TextBox.Field}" Text="{Binding SoundName, UpdateSourceTrigger=LostFocus}" MaxWidth="320" HorizontalAlignment="Left" MinWidth="200"
+                 AutomationProperties.Name="{loc:Loc Sampler_SoundName}" loc:ContextHelp.Title="{loc:Loc Sampler_SoundName}" loc:ContextHelp.Key="Help_Sampler_SoundName" />
+        <TextBlock Text="{Binding SoundSummary}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="2,3,0,0" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </DockPanel>
+
+    <!-- Arbeit im Hintergrund und Ladeprobleme -->
+    <StackPanel DockPanel.Dock="Top">
+      <Border Padding="10,6" Margin="0,0,0,8" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Accent.Soft}"
+              Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibility}}">
+        <DockPanel>
+          <ProgressBar DockPanel.Dock="Right" Width="120" Height="4" IsIndeterminate="True" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding BusyText}" Foreground="{DynamicResource Brush.Accent.Text}" />
+        </DockPanel>
+      </Border>
+      <Border Padding="10,6" Margin="0,0,0,8" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+              Visibility="{Binding ShowsProblem, Converter={StaticResource BooleanToVisibility}}">
+        <TextBlock Text="{Binding ProblemText}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" />
+      </Border>
+    </StackPanel>
+
+    <Grid>
+    <!-- ===== Seite Klänge ===== -->
+    <Grid Visibility="{Binding IsSoundsPage, Converter={StaticResource BooleanToVisibility}}">
+      <views:FmPresetsView DataContext="{Binding Presets}" />
+    </Grid>
+
+    <!-- ===== Seite Effekte: drei Plätze hintereinander ===== -->
+    <Grid Visibility="{Binding IsEffectsPage, Converter={StaticResource BooleanToVisibility}}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="300" />
+      </Grid.ColumnDefinitions>
+      <ItemsControl ItemsSource="{Binding EffectSlots}" ItemTemplate="{StaticResource SamplerEffectSlotTemplate}" Focusable="False" />
+      <StackPanel Grid.Column="1" Margin="16,0,0,0">
+        <TextBlock Text="{loc:Loc Sampler_EffectsChain}" Style="{StaticResource Text.Overline}" />
+        <TextBlock Text="{Binding EffectsSummary}" Margin="0,4,0,0" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:Loc Sampler_EffectsNote}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,8,0,0" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+
+    <!-- ===== Seite Klang: Signalweg, Detailfeld, X/Y-Pad, Modulation ===== -->
+    <Grid Visibility="{Binding IsTonePage, Converter={StaticResource BooleanToVisibility}}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="330" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <!-- Signalweg -->
+      <DockPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,8">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc Sampler_ResetTone}" Command="{Binding ResetToneCommand}" VerticalAlignment="Center" Margin="8,0,0,0"
+                loc:ContextHelp.Key="Help_Sampler_ResetTone" />
+        <ItemsControl ItemsSource="{Binding ToneModules}" ItemTemplate="{StaticResource ToneModuleTemplate}" Focusable="False"
+                      loc:ContextHelp.Title="{loc:Loc Sampler_SignalPath}" loc:ContextHelp.Key="Help_Sampler_SignalPath">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </DockPanel>
+
+      <!-- Detailfeld des gewählten Moduls -->
+      <controls:Plate Grid.Row="1" Grid.Column="0" Style="{StaticResource Border.FmSection}" Padding="12,10" Margin="0,0,8,8" MinHeight="190"
+              DataContext="{Binding SelectedModule}" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+        <StackPanel>
+          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" HorizontalAlignment="Left"
+                  Visibility="{Binding HasChoices, Converter={StaticResource BooleanToVisibility}}">
+            <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerModuleChoice" Focusable="False" />
+          </Border>
+          <ItemsControl ItemsSource="{Binding VisibleKnobs}" ItemTemplate="{StaticResource ToneKnobTemplate}" ItemsPanel="{StaticResource KnobWrap}" Focusable="False" Margin="0,10,0,0" />
+          <TextBlock Text="{Binding Note}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0"
+                     Visibility="{Binding HasNote, Converter={StaticResource BooleanToVisibility}}" />
+        </StackPanel>
+      </controls:Plate>
+
+      <!-- X/Y-Pad mit vier Morph-Ecken -->
+      <controls:Plate Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Style="{StaticResource Border.FmSection}" Padding="12,10" Margin="0,0,0,8"
+              loc:ContextHelp.Title="{loc:Loc Sampler_Morph}" loc:ContextHelp.Key="Help_Sampler_Morph">
+        <StackPanel>
+          <DockPanel>
+            <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_MorphOn}" IsChecked="{Binding IsMorphing}" IsEnabled="{Binding CanMorph}" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Loc Sampler_Morph}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </DockPanel>
+          <controls:SamplerMorphPadView Height="190" Margin="0,8,0,6" X="{Binding PadX}" Y="{Binding PadY}" CornerNames="{Binding MorphCornerNames}" IsActive="{Binding IsMorphing}"
+                                        AutomationProperties.Name="{loc:Loc Sampler_Morph}" />
+          <TextBlock Text="{Binding MorphNote}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <ItemsControl ItemsSource="{Binding MorphCorners}" ItemTemplate="{StaticResource MorphCornerTemplate}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="2" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
+      </controls:Plate>
+
+      <!-- Modulation: LFO, Mod-Hüllkurve, Plätze -->
+      <controls:Plate Grid.Row="2" Grid.Column="0" Style="{StaticResource Border.FmSection}" Padding="12,10" Margin="0,0,8,8"
+              loc:ContextHelp.Title="{loc:Loc Sampler_Modulation}" loc:ContextHelp.Key="Help_Sampler_Modulation">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" Margin="0,0,16,0" loc:ContextHelp.Title="{loc:Loc Sampler_Lfo}" loc:ContextHelp.Key="Help_Sampler_Lfo">
+            <TextBlock Text="{loc:Loc Sampler_Lfo}" Style="{StaticResource Text.Overline}" />
+            <ItemsControl ItemsSource="{Binding LfoShapeChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" Tag="SamplerLfoShape" Focusable="False" Margin="0,6,0,0" MaxWidth="250">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+              <ItemsControl ItemsSource="{Binding LfoKnobs}" ItemTemplate="{StaticResource ToneKnobTemplate}" ItemsPanel="{StaticResource KnobWrap}" Focusable="False" />
+              <StackPanel VerticalAlignment="Center" Margin="8,0,0,0">
+                <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_LfoSync}" IsChecked="{Binding IsLfoSynced}" Margin="0,0,0,6" />
+                <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_LfoRetrigger}" IsChecked="{Binding IsLfoRetriggered}" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="0,0,16,0" loc:ContextHelp.Title="{loc:Loc Sampler_ModEnvelope}" loc:ContextHelp.Key="Help_Sampler_ModEnvelope">
+            <TextBlock Text="{loc:Loc Sampler_ModEnvelope}" Style="{StaticResource Text.Overline}" />
+            <ItemsControl ItemsSource="{Binding ModEnvelopeKnobs}" ItemTemplate="{StaticResource ToneKnobTemplate}" ItemsPanel="{StaticResource KnobWrap}" Focusable="False" Margin="0,6,0,0" />
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc Sampler_AddModulation}" Command="{Binding AddModulationCommand}"
+                      loc:ContextHelp.Key="Help_Sampler_AddModulation" />
+              <TextBlock VerticalAlignment="Center">
+                <Run Text="{loc:Loc Sampler_ModSlots}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding ModulationSummary, Mode=OneWay}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+              </TextBlock>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding VisibleModSlots}" ItemTemplate="{StaticResource ModSlotTemplate}" Focusable="False" Margin="0,8,0,0" />
+          </StackPanel>
+        </Grid>
+      </controls:Plate>
+    </Grid>
+
+    <!-- ===== Seite Sample ===== -->
+    <Grid Visibility="{Binding IsSamplePage, Converter={StaticResource BooleanToVisibility}}">
+      <!-- ===== Art Zonen ===== -->
+      <Grid Visibility="{Binding IsZonesMode, Converter={StaticResource BooleanToVisibility}}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Gewählte Zone: Wellenform links, Werte rechts -->
+        <Grid Grid.Row="0" Margin="0,0,0,8" Visibility="{Binding HasSelectedZone, Converter={StaticResource BooleanToVisibility}}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="320" />
+          </Grid.ColumnDefinitions>
+
+          <controls:Plate Style="{StaticResource Border.FmSection}" Padding="12,10" Margin="0,0,8,0" loc:ContextHelp.Title="{loc:Loc Sampler_Waveform}" loc:ContextHelp.Key="Help_Sampler_Waveform">
+            <DockPanel>
+              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Dropdown}" loc:DropDownMenu.OpensOnClick="True" VerticalAlignment="Top"
+                        Visibility="{Binding ShowsStandardValues, Converter={StaticResource BooleanToVisibility}}"
+                        AutomationProperties.Name="{loc:Loc Sampler_Edit}" loc:ContextHelp.Key="Help_Sampler_EditMenu">
+                  <Button.ContextMenu>
+                    <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ZoneMenu}" />
+                  </Button.ContextMenu>
+                  <TextBlock Text="{loc:Loc Sampler_Edit}" />
+                </Button>
+                <StackPanel>
+                  <TextBlock Text="{Binding ZoneFileText}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,2,0,0">
+                    <Run Text="{Binding ZoneFileInfo, Mode=OneWay}" /><Run Text="   " /><Run Text="{Binding ZoneRootText, Mode=OneWay}" Foreground="{DynamicResource Brush.Accent.Text}" />
+                  </TextBlock>
+                </StackPanel>
+              </DockPanel>
+              <Border controls:DisplayScope.IsScreen="True" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True">
+                <controls:SamplerWaveformView Height="150" Peaks="{Binding ZoneWaveform}" Start="{Binding ZoneStart}" End="{Binding ZoneEnd}"
+                                              LoopStart="{Binding ZoneLoopStart}" LoopEnd="{Binding ZoneLoopEnd}" Crossfade="{Binding ZoneCrossfade}"
+                                              ShowsLoop="{Binding ShowsLoop}" IsEditable="{Binding IsSelectedZoneEditable}"
+                                              AutomationProperties.Name="{loc:Loc Sampler_Waveform}" />
+              </Border>
+            </DockPanel>
+          </controls:Plate>
+
+          <!-- Werte der Zone -->
+          <controls:Plate Grid.Column="1" Style="{StaticResource Border.FmSection}" Padding="14,4,14,12" loc:ContextHelp.Title="{loc:Loc Sampler_ZoneValues}" loc:ContextHelp.Key="Help_Sampler_ZoneValues"
+                  IsEnabled="{Binding IsSelectedZoneEditable}">
+            <StackPanel>
+              <TextBlock Text="{loc:Loc Sampler_Keys}" Style="{StaticResource Text.SamplerLabel}" />
+              <StackPanel Orientation="Horizontal">
+                <TextBox Style="{StaticResource TextBox.Field}" Width="58" Text="{Binding LowKeyText, UpdateSourceTrigger=LostFocus}"
+                         AutomationProperties.Name="{loc:Loc Sampler_LowKey}" loc:ContextHelp.Title="{loc:Loc Sampler_LowKey}" loc:ContextHelp.Key="Help_Sampler_Keys" />
+                <TextBlock Text="{loc:Loc Sampler_To}" VerticalAlignment="Center" Margin="6,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <TextBox Style="{StaticResource TextBox.Field}" Width="58" Text="{Binding HighKeyText, UpdateSourceTrigger=LostFocus}"
+                         AutomationProperties.Name="{loc:Loc Sampler_HighKey}" loc:ContextHelp.Title="{loc:Loc Sampler_HighKey}" loc:ContextHelp.Key="Help_Sampler_Keys" />
+                <TextBlock Text="{loc:Loc Sampler_Root}" VerticalAlignment="Center" Margin="12,0,6,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <TextBox Style="{StaticResource TextBox.Field}" Width="58" Text="{Binding RootKeyText, UpdateSourceTrigger=LostFocus}"
+                         AutomationProperties.Name="{loc:Loc Sampler_Root}" loc:ContextHelp.Title="{loc:Loc Sampler_Root}" loc:ContextHelp.Key="Help_Sampler_Root" />
+              </StackPanel>
+
+              <TextBlock Text="{loc:Loc Sampler_VelocityRange}" Style="{StaticResource Text.SamplerLabel}" />
+              <StackPanel Orientation="Horizontal">
+                <TextBox Style="{StaticResource TextBox.Field}" Width="48" Text="{Binding LowVelocity, UpdateSourceTrigger=LostFocus}"
+                         AutomationProperties.Name="{loc:Loc Sampler_LowVelocity}" loc:ContextHelp.Key="Help_Sampler_VelocityRange" />
+                <TextBlock Text="{loc:Loc Sampler_To}" VerticalAlignment="Center" Margin="6,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <TextBox Style="{StaticResource TextBox.Field}" Width="48" Text="{Binding HighVelocity, UpdateSourceTrigger=LostFocus}"
+                         AutomationProperties.Name="{loc:Loc Sampler_HighVelocity}" loc:ContextHelp.Key="Help_Sampler_VelocityRange" />
+                <TextBlock Text="{Binding LayerText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" />
+              </StackPanel>
+
+              <TextBlock Text="{loc:Loc Sampler_PitchMode}" Style="{StaticResource Text.SamplerLabel}" />
+              <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
+                <ItemsControl ItemsSource="{Binding PitchModeChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerPitch" Focusable="False" />
+              </Border>
+
+              <TextBlock Text="{loc:Loc Sampler_Loop}" Style="{StaticResource Text.SamplerLabel}" />
+              <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
+                <ItemsControl ItemsSource="{Binding LoopChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerLoop" Focusable="False" />
+              </Border>
+
+              <StackPanel Visibility="{Binding ShowsStandardValues, Converter={StaticResource BooleanToVisibility}}">
+                <TextBlock Text="{loc:Loc Sampler_Sequence}" Style="{StaticResource Text.SamplerLabel}" />
+                <TextBlock loc:ContextHelp.Key="Help_Sampler_Sequence">
+                  <Run Text="{Binding SequenceText, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding SequenceNote, Mode=OneWay}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                </TextBlock>
+
+                <TextBlock Text="{loc:Loc Sampler_LevelPan}" Style="{StaticResource Text.SamplerLabel}" />
+                <StackPanel Orientation="Horizontal">
+                  <controls:RotaryKnob Minimum="-24" Maximum="12" SmallChange="0.5" LargeChange="3" Width="30" Height="30" DefaultValue="0" Value="{Binding ZoneVolume}"
+                                       AutomationProperties.Name="{loc:Loc Sampler_Level}" loc:ContextHelp.Title="{loc:Loc Sampler_Level}" loc:ContextHelp.Key="Help_Sampler_Level" />
+                  <controls:RotaryKnob Minimum="-1" Maximum="1" SmallChange="0.02" LargeChange="0.2" Width="30" Height="30" DefaultValue="0" IsBipolar="True" Value="{Binding ZonePan}" Margin="8,0,0,0"
+                                       AutomationProperties.Name="{loc:Loc Sampler_Pan}" loc:ContextHelp.Title="{loc:Loc Sampler_Pan}" loc:ContextHelp.Key="Help_Sampler_Pan" />
+                  <TextBlock Text="{Binding LevelPanText}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                </StackPanel>
+              </StackPanel>
+
+              <!-- Experte: Feinstimmung, Blenden, Loslassen, Rückwärts, Gruppen -->
+              <StackPanel Visibility="{Binding IsExpert, Converter={StaticResource BooleanToVisibility}}">
+                <TextBlock Text="{loc:Loc Sampler_Fine}" Style="{StaticResource Text.SamplerLabel}" />
+                <StackPanel Orientation="Horizontal">
+                  <controls:RotaryKnob Minimum="-100" Maximum="100" SmallChange="1" LargeChange="10" Width="30" Height="30" DefaultValue="0" IsBipolar="True" Value="{Binding ZoneTune}"
+                                       AutomationProperties.Name="{loc:Loc Sampler_Fine}" loc:ContextHelp.Key="Help_Sampler_Fine" />
+                  <TextBlock Text="{Binding ZoneTuneText}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                </StackPanel>
+                <TextBlock Text="{loc:Loc Sampler_Fades}" Style="{StaticResource Text.SamplerLabel}" />
+                <StackPanel Orientation="Horizontal">
+                  <controls:RotaryKnob Minimum="0" Maximum="500" SmallChange="1" LargeChange="20" Width="30" Height="30" DefaultValue="0" Value="{Binding ZoneFadeIn}"
+                                       AutomationProperties.Name="{loc:Loc Sampler_FadeIn}" loc:ContextHelp.Key="Help_Sampler_Fades" />
+                  <controls:RotaryKnob Minimum="0" Maximum="2000" SmallChange="5" LargeChange="50" Width="30" Height="30" DefaultValue="0" Value="{Binding ZoneFadeOut}" Margin="8,0,0,0"
+                                       AutomationProperties.Name="{loc:Loc Sampler_FadeOut}" loc:ContextHelp.Key="Help_Sampler_Fades" />
+                  <controls:RotaryKnob Minimum="0" Maximum="500" SmallChange="1" LargeChange="20" Width="30" Height="30" DefaultValue="0" Value="{Binding ZoneLoopCrossfade}" Margin="8,0,0,0"
+                                       AutomationProperties.Name="{loc:Loc Sampler_Crossfade}" loc:ContextHelp.Key="Help_Sampler_Crossfade" />
+                  <TextBlock Text="{Binding ZoneFadeText}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="120" />
+                </StackPanel>
+                <WrapPanel Margin="0,10,0,0">
+                  <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_ReleaseZone}" IsChecked="{Binding IsReleaseZone}" Margin="0,0,14,6" loc:ContextHelp.Key="Help_Sampler_ReleaseZone" />
+                  <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_Reverse}" IsChecked="{Binding IsZoneReversed}" Margin="0,0,14,6" loc:ContextHelp.Key="Help_Sampler_Reverse" />
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" loc:ContextHelp.Key="Help_Sampler_Groups">
+                  <TextBlock Text="{loc:Loc Sampler_Group}" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                  <TextBox Style="{StaticResource TextBox.Field}" Width="40" Text="{Binding ZoneGroup, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Loc Sampler_Group}" />
+                  <TextBlock Text="{loc:Loc Sampler_OffBy}" VerticalAlignment="Center" Margin="12,0,6,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                  <TextBox Style="{StaticResource TextBox.Field}" Width="40" Text="{Binding ZoneOffByGroup, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Loc Sampler_OffBy}" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </controls:Plate>
+        </Grid>
+
+        <!-- Ablageflächen (beim Hineinziehen und solange noch keine Samples da sind) -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,8" Visibility="{Binding ShowsDropAreas, Converter={StaticResource BooleanToVisibility}}">
+          <DockPanel Margin="0,0,0,6">
+            <Border DockPanel.Dock="Right" Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Title="{loc:Loc Sampler_Fill}" loc:ContextHelp.Key="Help_Sampler_Fill">
+              <ItemsControl ItemsSource="{Binding FillChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerFill" Focusable="False" />
+            </Border>
+            <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Sampler_Fill}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBlock VerticalAlignment="Center">
+              <Run Text="{Binding DragFilesText, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{loc:Loc Sampler_DropHint}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+            </TextBlock>
+          </DockPanel>
+          <ItemsControl ItemsSource="{Binding DropAreas}" ItemTemplate="{StaticResource DropAreaTemplate}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Rows="1" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
+
+        <!-- Raster Taste × Anschlag mit den Tasten -->
+        <controls:Plate Grid.Row="2" Style="{StaticResource Border.FmSection}" Padding="8,8,8,6" loc:ContextHelp.Title="{loc:Loc Sampler_ZoneMap}" loc:ContextHelp.Key="Help_Sampler_ZoneMap"
+                AllowDrop="True" DragOver="OnMapDragOver" Drop="OnMapDrop">
+          <controls:SamplerZoneMapView x:Name="ZoneMap" Height="280" Zones="{Binding Zones}" LowKey="{Binding MapLowKey}" HighKey="{Binding MapHighKey}"
+                                       SelectedIndex="{Binding SelectedZoneIndex, Mode=OneWay}" Editor="{Binding}"
+                                       AutomationProperties.Name="{loc:Loc Sampler_ZoneMap}" />
+        </controls:Plate>
+
+        <!-- Laden, Bibliothek -->
+        <DockPanel Grid.Row="3" Margin="0,8,0,0">
+          <StackPanel Orientation="Horizontal">
+            <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Sampler_AddSamples}" Command="{Binding LoadFilesCommand}" Margin="0,0,8,0" loc:ContextHelp.Key="Help_Sampler_AddSamples" />
+            <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Sampler_LoadLibrary}" Command="{Binding LoadLibraryCommand}" Margin="0,0,8,0" loc:ContextHelp.Key="Help_Sampler_Library" />
+            <StackPanel Orientation="Horizontal" Visibility="{Binding IsLibrary, Converter={StaticResource BooleanToVisibility}}">
+              <TextBlock Text="{Binding LibraryName}" VerticalAlignment="Center" Margin="8,0" Style="{StaticResource Text.BodyStrong}" />
+              <ComboBox Style="{StaticResource ComboBox.Compact}" ItemsSource="{Binding LibraryPresets}" SelectedIndex="{Binding LibraryPresetIndex}" MinWidth="220"
+                        Visibility="{Binding HasLibraryPresets, Converter={StaticResource BooleanToVisibility}}" AutomationProperties.Name="{loc:Loc Sampler_LibrarySound}" loc:ContextHelp.Key="Help_Sampler_Library" />
+              <TextBlock Text="{loc:Loc Sampler_LibraryHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" />
+            </StackPanel>
+          </StackPanel>
+        </DockPanel>
+      </Grid>
+
+      <!-- ===== Art Chops: Song und Stems ===== -->
+      <StackPanel Visibility="{Binding IsChopsMode, Converter={StaticResource BooleanToVisibility}}" AllowDrop="True">
+        <controls:Plate Style="{StaticResource Border.FmSection}" Padding="14,12" Margin="0,0,0,8" loc:ContextHelp.Title="{loc:Loc Sampler_Song}" loc:ContextHelp.Key="Help_Sampler_Song">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Sampler_LoadSong}" Command="{Binding LoadSongCommand}" Margin="0,0,8,0" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Sampler_AnalyzeSong}" Command="{Binding AnalyzeSongCommand}" loc:ContextHelp.Key="Help_Sampler_Analyze" />
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="{Binding SongFileText}" Style="{StaticResource Text.BodyStrong}" FontSize="15" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding SongInfoText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,3,0,0" />
+              <TextBlock Text="{loc:Loc Sampler_SongDropHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,3,0,0"
+                         Visibility="{Binding HasSong, Converter={StaticResource InverseBooleanToVisibility}}" />
+              <WrapPanel Margin="0,10,0,0" Visibility="{Binding HasSong, Converter={StaticResource BooleanToVisibility}}">
+                <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_FollowProjectKey}" IsChecked="{Binding FollowsProjectKey}" Margin="0,0,16,4" loc:ContextHelp.Key="Help_Sampler_ProjectKey" />
+                <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_FollowProjectTempo}" IsChecked="{Binding FollowsProjectTempo}" Margin="0,0,16,4" loc:ContextHelp.Key="Help_Sampler_ProjectTempo" />
+                <TextBlock Text="{Binding ProjectKeyText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Accent.Text}" VerticalAlignment="Center" />
+              </WrapPanel>
+            </StackPanel>
+          </DockPanel>
+        </controls:Plate>
+
+        <!-- Stems: vier Schalter, Zustand, Trennung mit Fortschritt -->
+        <controls:Plate Style="{StaticResource Border.FmSection}" Padding="14,12" Margin="0,0,0,8" Visibility="{Binding HasSong, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Title="{loc:Loc Sampler_Stems}" loc:ContextHelp.Key="Help_Sampler_Stems">
+          <StackPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="{loc:Loc Sampler_SeparateStems}" Command="{Binding SeparateStemsCommand}" Padding="14,0"
+                      Visibility="{Binding CanSeparateStems, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_Sampler_Separate" />
+              <TextBlock Text="{loc:Loc Sampler_Stems}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <ItemsControl ItemsSource="{Binding SongStems}" ItemTemplate="{StaticResource StemToggleTemplate}" ItemsPanel="{StaticResource SegmentRow}" Focusable="False" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="{Binding StemsStatusText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,8,0,0" />
+            <TextBlock Text="{loc:Loc Sampler_StemSoloHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,2,0,0" />
+
+            <!-- Laufende Trennung -->
+            <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+                    Visibility="{Binding IsSeparating, Converter={StaticResource BooleanToVisibility}}">
+              <StackPanel>
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc Stems_Cancel}" Command="{Binding StemJob.CancelCommand}" />
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding StemJob.PercentText}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <TextBlock Text="{loc:Loc Stems_Working}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+                </DockPanel>
+                <ProgressBar Height="5" Margin="0,8,0,6" Minimum="0" Maximum="1" Value="{Binding StemJob.Fraction, Mode=OneWay}" />
+                <TextBlock Text="{Binding StemJob.StatusText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <TextBlock Text="{Binding StemJob.ReadyText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="0,3,0,0" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </controls:Plate>
+
+        <!-- Wellenform: Übersicht des ganzen Songs, darunter der Ausschnitt groß (Mausrad blättert, Strg+Mausrad zoomt) -->
+        <controls:Plate Style="{StaticResource Border.FmSection}" Padding="10,8" Margin="0,0,0,8" Visibility="{Binding HasSong, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Title="{loc:Loc Sampler_SongWaveform}" loc:ContextHelp.Key="Help_Sampler_SongWaveform">
+          <StackPanel>
+            <controls:SamplerSongWaveformView Height="18" IsOverview="True" Peaks="{Binding SongPeaks}" StemPeaks="{Binding StemPeaks}" StemMask="{Binding Sound.Song.StemMask}"
+                                              Chops="{Binding ChopMarkers}" SelectedIndex="{Binding SelectedChopIndex, Mode=OneWay}"
+                                              ViewStart="{Binding ViewStart}" ViewLength="{Binding ViewLength}" Editor="{Binding}"
+                                              AutomationProperties.Name="{loc:Loc Sampler_SongOverview}" />
+            <controls:SamplerSongWaveformView Height="150" Margin="0,4,0,0" Peaks="{Binding SongPeaks}" StemPeaks="{Binding StemPeaks}" StemMask="{Binding Sound.Song.StemMask}"
+                                              Chops="{Binding ChopMarkers}" SelectedIndex="{Binding SelectedChopIndex, Mode=OneWay}"
+                                              ViewStart="{Binding ViewStart}" ViewLength="{Binding ViewLength}"
+                                              FirstBeat="{Binding FirstBeatFraction}" BeatLength="{Binding BeatFraction}" IsManual="{Binding IsManualFind}" Editor="{Binding}"
+                                              AutomationProperties.Name="{loc:Loc Sampler_SongWaveform}" />
+            <!-- Finden -->
+            <DockPanel Margin="0,8,0,0">
+              <Button DockPanel.Dock="Right" Style="{StaticResource Button.Dropdown}" loc:DropDownMenu.OpensOnClick="True" Margin="8,0,0,0"
+                      AutomationProperties.Name="{loc:Loc Sampler_Reuse}" loc:ContextHelp.Key="Help_Sampler_Reuse">
+                <Button.ContextMenu>
+                  <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ReuseMenu}" />
+                </Button.ContextMenu>
+                <TextBlock Text="{loc:Loc Sampler_Reuse}" />
+              </Button>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{loc:Loc Sampler_Find}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Title="{loc:Loc Sampler_Find}" loc:ContextHelp.Key="Help_Sampler_Find">
+                  <ItemsControl ItemsSource="{Binding FindChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerFind" Focusable="False" />
+                </Border>
+                <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="8,0,0,0" Visibility="{Binding IsGridFind, Converter={StaticResource BooleanToVisibility}}"
+                        loc:ContextHelp.Key="Help_Sampler_Grid">
+                  <ItemsControl ItemsSource="{Binding GridChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerGrid" Focusable="False" />
+                </Border>
+                <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="8,0,0,0" Visibility="{Binding IsManualFind, Converter={StaticResource InverseBooleanToVisibility}}"
+                        loc:ContextHelp.Key="Help_Sampler_FindCount">
+                  <ItemsControl ItemsSource="{Binding FindCountChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerFindCount" Focusable="False" />
+                </Border>
+                <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Sampler_FindAgain}" Command="{Binding FindChopsCommand}" Margin="8,0,0,0"
+                        Visibility="{Binding IsManualFind, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_Sampler_FindAgain" />
+                <TextBlock Text="{loc:Loc Sampler_ManualHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0"
+                           Visibility="{Binding IsManualFind, Converter={StaticResource BooleanToVisibility}}" />
+              </StackPanel>
+            </DockPanel>
+          </StackPanel>
+        </controls:Plate>
+
+        <!-- Pads (zwei Reihen zu acht, Bänke A und B) und die Werte des gewählten Chops -->
+        <Grid Margin="0,0,0,8" Visibility="{Binding HasSong, Converter={StaticResource BooleanToVisibility}}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="380" />
+          </Grid.ColumnDefinitions>
+
+          <controls:Plate Style="{StaticResource Border.FmSection}" Padding="10,8" Margin="0,0,8,0" loc:ContextHelp.Title="{loc:Loc Sampler_Pads}" loc:ContextHelp.Key="Help_Sampler_Pads">
+            <DockPanel>
+              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Sampler_PadsHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="{loc:Loc Sampler_Pads}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Key="Help_Sampler_Banks">
+                    <ItemsControl ItemsSource="{Binding BankChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerBank" Focusable="False" />
+                  </Border>
+                </StackPanel>
+              </DockPanel>
+              <ItemsControl ItemsSource="{Binding BankPads}" ItemTemplate="{StaticResource ChopPadTemplate}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Rows="2" Columns="8" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </DockPanel>
+          </controls:Plate>
+
+          <controls:Plate Grid.Column="1" Style="{StaticResource Border.FmSection}" Padding="12,8" loc:ContextHelp.Title="{Binding SelectedChopTitle}" loc:ContextHelp.Key="Help_Sampler_ChopValues">
+            <StackPanel>
+              <DockPanel>
+                <Border DockPanel.Dock="Left" Width="6" CornerRadius="2" Margin="0,2,10,2" Background="{Binding SelectedChopColorKey, Converter={StaticResource ResourceKeyToBrush}}" />
+                <StackPanel>
+                  <TextBlock Text="{Binding SelectedChopTitle}" Style="{StaticResource Text.BodyStrong}" />
+                  <TextBlock Text="{Binding SelectedChopText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DockPanel>
+              <ItemsControl ItemsSource="{Binding ChopKnobs}" ItemTemplate="{StaticResource ChopKnobTemplate}" Focusable="False" Margin="0,8,0,0" IsEnabled="{Binding HasSelectedChop}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Columns="7" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+              <StackPanel IsEnabled="{Binding HasSelectedChop}">
+                <TextBlock Text="{loc:Loc Sampler_ChopStems}" Style="{StaticResource Text.SamplerLabel}" />
+                <ItemsControl ItemsSource="{Binding ChopStems}" ItemTemplate="{StaticResource StemToggleTemplate}" ItemsPanel="{StaticResource SegmentRow}" Focusable="False" />
+                <TextBlock Text="{Binding ChopStemsNote}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,4,0,0" />
+                <DockPanel Margin="0,8,0,0">
+                  <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_Reverse}" IsChecked="{Binding IsChopReversed}" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Sampler_Reverse" />
+                  <TextBlock Text="{loc:Loc Sampler_PlayMode}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
+                    <ItemsControl ItemsSource="{Binding ChopPlayChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerChopPlay" Focusable="False" />
+                  </Border>
+                </DockPanel>
+                <DockPanel Margin="0,8,0,0" loc:ContextHelp.Key="Help_Sampler_KeyboardMode">
+                  <CheckBox DockPanel.Dock="Left" Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_KeyboardMode}" IsChecked="{Binding IsKeyboardMode}" VerticalAlignment="Center" />
+                  <StackPanel Orientation="Horizontal" Margin="12,0,0,0" Visibility="{Binding IsKeyboardMode, Converter={StaticResource BooleanToVisibility}}">
+                    <TextBlock Text="{loc:Loc Sampler_Root}" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                    <TextBox Style="{StaticResource TextBox.Field}" Width="52" Text="{Binding KeyboardRootText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Loc Sampler_Root}" />
+                    <TextBlock Text="{Binding KeyboardRangeText}" VerticalAlignment="Center" Margin="10,0,0,0" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                  </StackPanel>
+                </DockPanel>
+              </StackPanel>
+            </StackPanel>
+          </controls:Plate>
+        </Grid>
+
+        <!-- Tasten: Chop 1 = C1 … -->
+        <controls:Plate Style="{StaticResource Border.FmSection}" Padding="10,6,10,8" Visibility="{Binding HasSong, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Title="{loc:Loc Sampler_ChopKeys}" loc:ContextHelp.Key="Help_Sampler_ChopKeys">
+          <StackPanel>
+            <TextBlock Margin="0,0,0,4">
+              <Run Text="{loc:Loc Sampler_ChopKeys}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding ChopKeysText, Mode=OneWay}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+            </TextBlock>
+            <controls:SamplerChopKeysView Height="56" Chops="{Binding ChopPads}" SelectedIndex="{Binding SelectedChopIndex, Mode=OneWay}" BaseNote="{Binding Sound.ChopBaseNote}"
+                                          ShowsKeyboardRange="{Binding IsKeyboardMode}" KeyboardLow="{Binding Sound.KeyboardModeLowNote}" KeyboardHigh="{Binding Sound.KeyboardModeHighNote}"
+                                          Editor="{Binding}" AutomationProperties.Name="{loc:Loc Sampler_ChopKeys}" />
+          </StackPanel>
+        </controls:Plate>
+      </StackPanel>
+    </Grid>
+    </Grid>
+  </DockPanel>
+</UserControl>

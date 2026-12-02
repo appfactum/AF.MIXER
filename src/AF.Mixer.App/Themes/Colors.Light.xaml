@@ -1,0 +1,326 @@
+<!--
+  Farben des AF.MIXER Design Systems, Thema: Hell / Light (Design „Atelier“).
+  Automatisch erzeugt aus design/tokens.json – nicht von Hand ändern, sondern die Tokens anpassen.
+  Generated from design/tokens.json; edit the tokens, not this file.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Color x:Key="Color.Surface.Base">#FFD3CFC7</Color>
+  <Color x:Key="Color.Surface.Panel">#FFF4F2EE</Color>
+  <Color x:Key="Color.Surface.Raised">#FFE8E5DF</Color>
+  <Color x:Key="Color.Surface.Lane">#FFE3E0D9</Color>
+  <Color x:Key="Color.Lane.Line">#FFD5D1C9</Color>
+  <Color x:Key="Color.Lane.Out.Of.Scale">#FFDAD6CE</Color>
+  <Color x:Key="Color.Border">#FFC4BFB5</Color>
+  <Color x:Key="Color.Text.Primary">#FF23211D</Color>
+  <Color x:Key="Color.Text.Secondary">#FF5C574F</Color>
+  <Color x:Key="Color.Accent">#FFE39A2B</Color>
+  <Color x:Key="Color.Accent.Text">#FF8A5200</Color>
+  <Color x:Key="Color.Accent.Soft">#FFF6E2BD</Color>
+  <Color x:Key="Color.On.Accent">#FF1D1404</Color>
+  <Color x:Key="Color.Status.Ok">#FF2C9A57</Color>
+  <Color x:Key="Color.Status.Ok.Text">#FF1F7A45</Color>
+  <Color x:Key="Color.Status.Ok.Soft">#FFDFF0E3</Color>
+  <Color x:Key="Color.Status.Warn">#FFC9A200</Color>
+  <Color x:Key="Color.Status.Warn.Text">#FF7A5C00</Color>
+  <Color x:Key="Color.Status.Warn.Soft">#FFF7EDC4</Color>
+  <Color x:Key="Color.Status.Error">#FFD4352D</Color>
+  <Color x:Key="Color.Status.Error.Text">#FFB3261F</Color>
+  <Color x:Key="Color.Status.Error.Soft">#FFF9E1DE</Color>
+  <Color x:Key="Color.Record">#FFD4352D</Color>
+  <Color x:Key="Color.Modulation">#FF8C6BE0</Color>
+  <Color x:Key="Color.Modulation.Text">#FF6245C4</Color>
+  <Color x:Key="Color.Modulation.Soft">#1A8C6BE0</Color>
+  <Color x:Key="Color.Modulation.Strong">#388C6BE0</Color>
+  <Color x:Key="Color.Scrim">#73211E18</Color>
+  <Color x:Key="Color.Track.Orange">#FFE07A3A</Color>
+  <Color x:Key="Color.Track.Green">#FF3FA862</Color>
+  <Color x:Key="Color.Track.Amber">#FFD9A520</Color>
+  <Color x:Key="Color.Track.Violet">#FF8C6BE0</Color>
+  <Color x:Key="Color.Track.Blue">#FF3F86DC</Color>
+  <Color x:Key="Color.Track.Teal">#FF22A8A0</Color>
+  <Color x:Key="Color.Track.Red">#FFE0566A</Color>
+  <Color x:Key="Color.Track.Grey">#FF8E887E</Color>
+  <Color x:Key="Color.Meter.Safe">#FF2FA85E</Color>
+  <Color x:Key="Color.Meter.Hot">#FFE0A800</Color>
+  <Color x:Key="Color.Meter.Clip">#FFD4352D</Color>
+
+  <Color x:Key="Color.Meter.Off">#FFCBC6BC</Color>
+  <Color x:Key="Color.Display.Base">#FFFBF9F4</Color>
+  <Color x:Key="Color.Display.Deep">#FFF1EEE7</Color>
+  <Color x:Key="Color.Display.Text">#FF23211D</Color>
+  <Color x:Key="Color.Display.Label">#FF5C574F</Color>
+  <Color x:Key="Color.Display.Line">#FFDCD7CC</Color>
+  <Color x:Key="Color.On.Color">#FF1D1404</Color>
+  <Color x:Key="Color.On.Scrim">#FFFFFFFF</Color>
+  <SolidColorBrush x:Key="Brush.Surface.Base" Color="{StaticResource Color.Surface.Base}" />
+  <SolidColorBrush x:Key="Brush.Surface.Panel" Color="{StaticResource Color.Surface.Panel}" />
+  <SolidColorBrush x:Key="Brush.Surface.Raised" Color="{StaticResource Color.Surface.Raised}" />
+  <SolidColorBrush x:Key="Brush.Surface.Lane" Color="{StaticResource Color.Surface.Lane}" />
+  <SolidColorBrush x:Key="Brush.Lane.Line" Color="{StaticResource Color.Lane.Line}" />
+  <SolidColorBrush x:Key="Brush.Lane.Out.Of.Scale" Color="{StaticResource Color.Lane.Out.Of.Scale}" />
+  <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Border}" />
+  <SolidColorBrush x:Key="Brush.Text.Primary" Color="{StaticResource Color.Text.Primary}" />
+  <SolidColorBrush x:Key="Brush.Text.Secondary" Color="{StaticResource Color.Text.Secondary}" />
+  <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+  <SolidColorBrush x:Key="Brush.Accent.Text" Color="{StaticResource Color.Accent.Text}" />
+  <SolidColorBrush x:Key="Brush.Accent.Soft" Color="{StaticResource Color.Accent.Soft}" />
+  <SolidColorBrush x:Key="Brush.On.Accent" Color="{StaticResource Color.On.Accent}" />
+  <!-- Schrift und Icons auf farbigen Flächen (Spurfarben, Aufnahme-Rot, Status): dunkel, unabhängig von der Akzentfarbe. -->
+  <SolidColorBrush x:Key="Brush.On.Color" Color="{StaticResource Color.On.Color}" />
+  <!-- Schrift und Linien auf abgedunkelten Flächen (Scrim, Fenster-Schließen in Rot). -->
+  <SolidColorBrush x:Key="Brush.On.Scrim" Color="{StaticResource Color.On.Scrim}" />
+  <SolidColorBrush x:Key="Brush.Status.Ok" Color="{StaticResource Color.Status.Ok}" />
+  <SolidColorBrush x:Key="Brush.Status.Ok.Text" Color="{StaticResource Color.Status.Ok.Text}" />
+  <SolidColorBrush x:Key="Brush.Status.Ok.Soft" Color="{StaticResource Color.Status.Ok.Soft}" />
+  <SolidColorBrush x:Key="Brush.Status.Warn" Color="{StaticResource Color.Status.Warn}" />
+  <SolidColorBrush x:Key="Brush.Status.Warn.Text" Color="{StaticResource Color.Status.Warn.Text}" />
+  <SolidColorBrush x:Key="Brush.Status.Warn.Soft" Color="{StaticResource Color.Status.Warn.Soft}" />
+  <SolidColorBrush x:Key="Brush.Status.Error" Color="{StaticResource Color.Status.Error}" />
+  <SolidColorBrush x:Key="Brush.Status.Error.Text" Color="{StaticResource Color.Status.Error.Text}" />
+  <SolidColorBrush x:Key="Brush.Status.Error.Soft" Color="{StaticResource Color.Status.Error.Soft}" />
+  <SolidColorBrush x:Key="Brush.Record" Color="{StaticResource Color.Record}" />
+  <SolidColorBrush x:Key="Brush.Modulation" Color="{StaticResource Color.Modulation}" />
+  <SolidColorBrush x:Key="Brush.Modulation.Text" Color="{StaticResource Color.Modulation.Text}" />
+  <SolidColorBrush x:Key="Brush.Modulation.Soft" Color="{StaticResource Color.Modulation.Soft}" />
+  <SolidColorBrush x:Key="Brush.Modulation.Strong" Color="{StaticResource Color.Modulation.Strong}" />
+  <SolidColorBrush x:Key="Brush.Scrim" Color="{StaticResource Color.Scrim}" />
+  <SolidColorBrush x:Key="Brush.Track.Orange" Color="{StaticResource Color.Track.Orange}" />
+  <SolidColorBrush x:Key="Brush.Track.Green" Color="{StaticResource Color.Track.Green}" />
+  <SolidColorBrush x:Key="Brush.Track.Amber" Color="{StaticResource Color.Track.Amber}" />
+  <SolidColorBrush x:Key="Brush.Track.Violet" Color="{StaticResource Color.Track.Violet}" />
+  <SolidColorBrush x:Key="Brush.Track.Blue" Color="{StaticResource Color.Track.Blue}" />
+  <SolidColorBrush x:Key="Brush.Track.Teal" Color="{StaticResource Color.Track.Teal}" />
+  <SolidColorBrush x:Key="Brush.Track.Red" Color="{StaticResource Color.Track.Red}" />
+  <SolidColorBrush x:Key="Brush.Track.Grey" Color="{StaticResource Color.Track.Grey}" />
+  <!-- Stems des AF Sampler: immer dieselben Farben (Wellenform, Schalter, Punkte auf den Pads). -->
+  <SolidColorBrush x:Key="Brush.Stem.Vocals" Color="{StaticResource Color.Track.Blue}" />
+  <SolidColorBrush x:Key="Brush.Stem.Melody" Color="{StaticResource Color.Track.Amber}" />
+  <SolidColorBrush x:Key="Brush.Stem.Bass" Color="{StaticResource Color.Track.Green}" />
+  <SolidColorBrush x:Key="Brush.Stem.Drums" Color="{StaticResource Color.Track.Orange}" />
+  <SolidColorBrush x:Key="Brush.Meter.Safe" Color="{StaticResource Color.Meter.Safe}" />
+  <SolidColorBrush x:Key="Brush.Meter.Hot" Color="{StaticResource Color.Meter.Hot}" />
+  <SolidColorBrush x:Key="Brush.Meter.Clip" Color="{StaticResource Color.Meter.Clip}" />
+
+  <SolidColorBrush x:Key="Brush.Meter.Off" Color="{StaticResource Color.Meter.Off}" />
+  <SolidColorBrush x:Key="Brush.Display.Base" Color="{StaticResource Color.Display.Base}" />
+  <SolidColorBrush x:Key="Brush.Display.Deep" Color="{StaticResource Color.Display.Deep}" />
+  <SolidColorBrush x:Key="Brush.Display.Text" Color="{StaticResource Color.Display.Text}" />
+  <SolidColorBrush x:Key="Brush.Display.Label" Color="{StaticResource Color.Display.Label}" />
+  <SolidColorBrush x:Key="Brush.Display.Line" Color="{StaticResource Color.Display.Line}" />
+  <!-- Display-Grund: dunkel in beiden Themen, leichter Verlauf nach unten. -->
+  <LinearGradientBrush x:Key="Brush.Display.Background" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Offset="0" Color="{StaticResource Color.Display.Base}" />
+    <GradientStop Offset="1" Color="{StaticResource Color.Display.Deep}" />
+  </LinearGradientBrush>
+  <!-- Meter: grün bis −12 dBFS, gelb bis −3 dBFS, rot darüber (Skala −60 … +6 dB). -->
+  <LinearGradientBrush x:Key="Brush.Meter.Gradient" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Offset="0.0" Color="{StaticResource Color.Meter.Safe}" />
+    <GradientStop Offset="0.72" Color="{StaticResource Color.Meter.Safe}" />
+    <GradientStop Offset="0.73" Color="{StaticResource Color.Meter.Hot}" />
+    <GradientStop Offset="0.86" Color="{StaticResource Color.Meter.Hot}" />
+    <GradientStop Offset="0.87" Color="{StaticResource Color.Meter.Clip}" />
+    <GradientStop Offset="1.0" Color="{StaticResource Color.Meter.Clip}" />
+  </LinearGradientBrush>
+
+  <!-- Relief (3D-Stil E · Feine Kappe), erzeugt aus design/tokens.json, Gruppe „relief“: Schichten über den Flächen, die Maße bleiben. -->
+  <!-- relief-sheen: Kurzer Verlauf über neutralen Knöpfen, Umschaltern, Auswahlfeldern und dem gewählten Segment: oben heller, unten dunkler (liegt über der Fläche, ändert ihre Farbe nicht). -->
+  <LinearGradientBrush x:Key="Brush.Relief.Sheen" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#BFFFFFFF" />
+    <GradientStop Offset="0.55" Color="#00FFFFFF" />
+    <GradientStop Offset="0.55" Color="#00000000" />
+    <GradientStop Offset="1" Color="#1446371E" />
+  </LinearGradientBrush>
+  <!-- relief-edge: Lichtkante innen: 1 px hell oben, 1 px dunkel unten – innerhalb der Kontur, der Rand bleibt. -->
+  <LinearGradientBrush x:Key="Brush.Relief.Edge" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Offset="0" Color="#FFFFFFFF" />
+    <GradientStop Offset="0.5" Color="#FFFFFFFF" />
+    <GradientStop Offset="0.5" Color="#2E46371E" />
+    <GradientStop Offset="1" Color="#2E46371E" />
+  </LinearGradientBrush>
+  <!-- relief-sheen-sunken: Gedrückt und eingeschaltet: der Verlauf kehrt sich um, das Element sinkt ein. -->
+  <LinearGradientBrush x:Key="Brush.Relief.Sheen.Sunken" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#0D000000" />
+    <GradientStop Offset="0.6" Color="#00000000" />
+    <GradientStop Offset="0.6" Color="#00FFFFFF" />
+    <GradientStop Offset="1" Color="#80FFFFFF" />
+  </LinearGradientBrush>
+  <!-- relief-edge-sunken: Gedrückt und eingeschaltet: schmaler Innenschatten oben statt der Lichtkante. -->
+  <LinearGradientBrush x:Key="Brush.Relief.Edge.Sunken" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Offset="0" Color="#1F101828" />
+    <GradientStop Offset="0.5" Color="#1F101828" />
+    <GradientStop Offset="0.5" Color="#00000000" />
+    <GradientStop Offset="1" Color="#00000000" />
+  </LinearGradientBrush>
+  <!-- relief-sheen-filled: Verlauf über farbigen Flächen (Hauptknopf, Wiedergabe, Aufnahme): kräftiger, weil die Farbe dunkler ist. -->
+  <LinearGradientBrush x:Key="Brush.Relief.Sheen.Filled" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#1FFFFFFF" />
+    <GradientStop Offset="0.55" Color="#00FFFFFF" />
+    <GradientStop Offset="0.55" Color="#00000000" />
+    <GradientStop Offset="1" Color="#1F000000" />
+  </LinearGradientBrush>
+  <!-- relief-edge-filled: Lichtkante innen auf farbigen Flächen. -->
+  <LinearGradientBrush x:Key="Brush.Relief.Edge.Filled" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Offset="0" Color="#38FFFFFF" />
+    <GradientStop Offset="0.5" Color="#38FFFFFF" />
+    <GradientStop Offset="0.5" Color="#40000000" />
+    <GradientStop Offset="1" Color="#40000000" />
+  </LinearGradientBrush>
+  <!-- relief-sheen-filled-sunken: Farbige Fläche gedrückt oder eingeschaltet (Stumm, Solo, Aufnahmebereit, gewähltes Segment in Akzentfarbe): der Verlauf kehrt sich um. -->
+  <LinearGradientBrush x:Key="Brush.Relief.Sheen.Filled.Sunken" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#1F000000" />
+    <GradientStop Offset="0.55" Color="#00000000" />
+    <GradientStop Offset="0.55" Color="#00FFFFFF" />
+    <GradientStop Offset="1" Color="#1AFFFFFF" />
+  </LinearGradientBrush>
+  <!-- relief-edge-filled-sunken: Farbige Fläche gedrückt oder eingeschaltet: schmaler Innenschatten oben. -->
+  <LinearGradientBrush x:Key="Brush.Relief.Edge.Filled.Sunken" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Offset="0" Color="#4C000000" />
+    <GradientStop Offset="0.5" Color="#4C000000" />
+    <GradientStop Offset="0.5" Color="#00000000" />
+    <GradientStop Offset="1" Color="#00000000" />
+  </LinearGradientBrush>
+  <!-- relief-knob: Schräger Verlauf auf der Kappe der Drehregler (Licht von oben links). -->
+  <LinearGradientBrush x:Key="Brush.Relief.Knob" StartPoint="0.15,0" EndPoint="0.85,1">
+    <GradientStop Offset="0" Color="#FFFFFFFF" />
+    <GradientStop Offset="0.5" Color="#00FFFFFF" />
+    <GradientStop Offset="0.5" Color="#00000000" />
+    <GradientStop Offset="1" Color="#1A000000" />
+  </LinearGradientBrush>
+  <!-- relief-knob-bevel: Fase der Drehregler: heller Innenring 1,6 px innerhalb der Kappe (1 px Strich). -->
+  <SolidColorBrush x:Key="Brush.Relief.Knob.Bevel" Color="#E6FFFFFF" />
+  <!-- relief-knob-edge: Fase der Drehregler: dunkle Kante am Rand der Kappe (1 px Strich). -->
+  <SolidColorBrush x:Key="Brush.Relief.Knob.Edge" Color="#1A101828" />
+  <!-- relief-cap: Verlauf auf den Kappen der Fader und waagerechten Schieber (über text-primary). -->
+  <LinearGradientBrush x:Key="Brush.Relief.Cap" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#40FFFFFF" />
+    <GradientStop Offset="0.375" Color="#00FFFFFF" />
+    <GradientStop Offset="0.375" Color="#00000000" />
+    <GradientStop Offset="0.45" Color="#0D000000" />
+    <GradientStop Offset="1" Color="#38000000" />
+  </LinearGradientBrush>
+  <!-- relief-cap-edge: Lichtkante oben auf den Fader- und Schieber-Kappen. -->
+  <LinearGradientBrush x:Key="Brush.Relief.Cap.Edge" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Offset="0" Color="#59FFFFFF" />
+    <GradientStop Offset="0.5" Color="#59FFFFFF" />
+    <GradientStop Offset="0.5" Color="#00000000" />
+    <GradientStop Offset="1" Color="#00000000" />
+  </LinearGradientBrush>
+  <!-- relief-groove: Eingelassene Bahn (Schalter, Schieber, Segment-Schalter): Innenschatten 2 px von oben, unabhängig von der Höhe. -->
+  <LinearGradientBrush x:Key="Brush.Relief.Groove" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
+    <GradientStop Offset="0" Color="#4C3C2D14" />
+    <GradientStop Offset="1" Color="#003C2D14" />
+  </LinearGradientBrush>
+  <!-- relief-groove-side: Eingelassene senkrechte Bahn (Fader): Innenschatten 2 px von links. -->
+  <LinearGradientBrush x:Key="Brush.Relief.Groove.Side" MappingMode="Absolute" StartPoint="0,0" EndPoint="2,0">
+    <GradientStop Offset="0" Color="#4C3C2D14" />
+    <GradientStop Offset="1" Color="#003C2D14" />
+  </LinearGradientBrush>
+  <!-- relief-groove-lip: Helle Unterkante einer eingelassenen Bahn (1 px). -->
+  <SolidColorBrush x:Key="Brush.Relief.Groove.Lip" Color="#FFFFFFFF" />
+  <!-- relief-thumb: Runder Knopf im Ein/Aus-Schalter: gedrehte Kappe mit Licht von oben. -->
+  <RadialGradientBrush x:Key="Brush.Relief.Thumb" Center="0.5,0.35" GradientOrigin="0.5,0.35" RadiusX="0.82" RadiusY="0.82">
+    <GradientStop Offset="0" Color="#FFFFFFFF" />
+    <GradientStop Offset="0.6" Color="#FFF5F5F5" />
+    <GradientStop Offset="1" Color="#FFD6D6D6" />
+  </RadialGradientBrush>
+  <!-- relief-thumb-edge: Feine Kante um den Schalter-Knopf (0,5 px). -->
+  <SolidColorBrush x:Key="Brush.Relief.Thumb.Edge" Color="#40000000" />
+  <!-- Relief: Ende -->
+  <!-- Tiefe (Atelier): Flächen mit Verlauf, Lichtkante oben und weichem Schatten – wie im Entwurf. Gezeichnet von controls:Plate. -->
+  <SolidColorBrush x:Key="Brush.Depth.Shadow" Color="#3D463720" />
+  <SolidColorBrush x:Key="Brush.Depth.Shadow.Small" Color="#4746371E" />
+  <SolidColorBrush x:Key="Brush.Depth.Highlight" Color="#F2FFFFFF" />
+  <SolidColorBrush x:Key="Brush.Depth.Highlight.Strong" Color="#FFFFFFFF" />
+  <LinearGradientBrush x:Key="Brush.Depth.Sheen" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#33FFFFFF" />
+    <GradientStop Offset="0.12" Color="#00FFFFFF" />
+    <GradientStop Offset="0.5" Color="#00000000" />
+    <GradientStop Offset="1" Color="#0F3C2D14" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Depth.Panel" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FFFAF8F5" />
+    <GradientStop Offset="1" Color="#FFEEEBE5" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Depth.Card" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FFFDFCFA" />
+    <GradientStop Offset="1" Color="#FFEAE7E0" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Depth.Card.Selected" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FFFBECCD" />
+    <GradientStop Offset="1" Color="#FFF1E2C4" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Depth.Button" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FFFFFFFF" />
+    <GradientStop Offset="1" Color="#FFE4E0D8" />
+  </LinearGradientBrush>
+  <!-- Eingelassen: Mulde (Felder, Reiter-Leisten, Fader-Bahn) mit Innenschatten von oben und heller Unterkante. -->
+  <SolidColorBrush x:Key="Brush.Depth.Well" Color="#FFD9D5CC" />
+  <LinearGradientBrush x:Key="Brush.Depth.Inset" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,4">
+    <GradientStop Offset="0" Color="#573C2D14" />
+    <GradientStop Offset="1" Color="#003C2D14" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Depth.Inset.Edge" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Offset="0" Color="#4D3C2D14" />
+    <GradientStop Offset="0.5" Color="#4D3C2D14" />
+    <GradientStop Offset="0.5" Color="#E6FFFFFF" />
+    <GradientStop Offset="1" Color="#E6FFFFFF" />
+  </LinearGradientBrush>
+  <!-- Mixer-Fader (Entwurf „Kanalzüge“): Mulde mit Skala, Kappe mit Griffrillen. -->
+  <SolidColorBrush x:Key="Brush.Fader.Well" Color="#FFD9D5CC" />
+  <SolidColorBrush x:Key="Brush.Fader.Well.Edge" Color="#663C2D14" />
+  <SolidColorBrush x:Key="Brush.Fader.Slot" Color="#FF6D675C" />
+  <SolidColorBrush x:Key="Brush.Fader.Tick" Color="#FF5C574F" />
+  <SolidColorBrush x:Key="Brush.Fader.Tick.Minor" Color="#FF8D877B" />
+  <LinearGradientBrush x:Key="Brush.Fader.Cap" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FFFFFFFF" />
+    <GradientStop Offset="0.46" Color="#FFE3DFD7" />
+    <GradientStop Offset="0.54" Color="#FFF4F1EB" />
+    <GradientStop Offset="1" Color="#FFC8C3B9" />
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="Brush.Fader.Cap.Edge" Color="#FF8E887C" />
+  <SolidColorBrush x:Key="Brush.Fader.Cap.Highlight" Color="#F2FFFFFF" />
+  <SolidColorBrush x:Key="Brush.Fader.Cap.Groove" Color="#663C2D14" />
+  <SolidColorBrush x:Key="Brush.Fader.Cap.Shadow" Color="#52463720" />
+  <!-- Namensschild eines Kanalzugs: Verlauf über der Spurfarbe (oben heller, unten dunkler). -->
+  <LinearGradientBrush x:Key="Brush.Plate.Sheen" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#29FFFFFF" />
+    <GradientStop Offset="1" Color="#29000000" />
+  </LinearGradientBrush>
+  <!-- Gravierte Trennlinie zwischen den Abschnitten eines Kanalzugs: dunkel, darunter hell. -->
+  <SolidColorBrush x:Key="Brush.Engrave.Dark" Color="#333C2D14" />
+  <SolidColorBrush x:Key="Brush.Engrave.Light" Color="#E6FFFFFF" />
+  <LinearGradientBrush x:Key="Brush.Engrave" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Offset="0" Color="#333C2D14" />
+    <GradientStop Offset="0.5" Color="#333C2D14" />
+    <GradientStop Offset="0.5" Color="#E6FFFFFF" />
+    <GradientStop Offset="1" Color="#E6FFFFFF" />
+  </LinearGradientBrush>
+  <!-- Waagerechte Schieberegler (Entwurf „Bedienelemente“): eingelassene Rille, runder Knopf. -->
+  <SolidColorBrush x:Key="Brush.Slider.Groove" Color="#FFBCB6AB" />
+  <LinearGradientBrush x:Key="Brush.Slider.Groove.Shade" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#733C2D14" />
+    <GradientStop Offset="0.6" Color="#00000000" />
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="Brush.Slider.Groove.Lip" Color="#E6FFFFFF" />
+  <LinearGradientBrush x:Key="Brush.Slider.Knob" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FFFFFFFF" />
+    <GradientStop Offset="1" Color="#FFD2CDC4" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Slider.Knob.Highlight" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FFFFFFFF" />
+    <GradientStop Offset="0.35" Color="#00FFFFFF" />
+  </LinearGradientBrush>
+  <RadialGradientBrush x:Key="Brush.Slider.Knob.Shadow">
+    <GradientStop Offset="0" Color="#66463720" />
+    <GradientStop Offset="0.55" Color="#66463720" />
+    <GradientStop Offset="1" Color="#00000000" />
+  </RadialGradientBrush>
+  <SolidColorBrush x:Key="Brush.Slider.Knob.Hover" Color="#14000000" />
+  <!-- Schalter eingeschaltet: leichter Schatten oben über der Akzentfarbe. -->
+  <LinearGradientBrush x:Key="Brush.Switch.On.Shade" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#593C2D14" />
+    <GradientStop Offset="0.5" Color="#00000000" />
+  </LinearGradientBrush>
+  <!-- Tiefe: Ende -->
+</ResourceDictionary>

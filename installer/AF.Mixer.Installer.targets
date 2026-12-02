@@ -1,0 +1,104 @@
+<Project>
+  <!--
+    Setup von AF.MIXER als Teil des Release-Builds (Visual Studio oder dotnet build -c Release), eingebunden in
+    src/AF.Mixer.App/AF.Mixer.App.csproj. Nach dem Build von AF.Mixer.App:
+
+      1. AF.Mixer und der Plugin-Host werden selbstständig (mit .NET-Laufzeit) veröffentlicht,
+         nach artifacts\publish\AF.MIXER-<Version>-win-x64.
+      2. Dieser Ordner wird als portable ZIP-Datei gepackt.
+      3. Inno Setup übersetzt installer\AF.MIXER.iss zu artifacts\installer\AF.MIXER-<Version>-setup-x64.exe.
+
+    Inno Setup (6.6 oder neuer): Pfad zu ISCC.exe (oder zum Inno-Setup-Ordner) in der Umgebungsvariablen
+    INNOSETUP_ISCC. Fehlt sie, meldet der Build eine Warnung und erstellt kein Setup.
+    Schritte 2 und 3 laufen nur, wenn sich etwas geändert hat.
+
+    Schalter (z. B. dotnet build -c Release -p:AfMixerBuildInstaller=false):
+      AfMixerBuildInstaller   false = kein Setup
+      AfMixerReadyToRun       false = ohne ReadyToRun (schnellerer Build, langsamerer Programmstart)
+
+    Setup of AF.MIXER as part of the Release build; requires INNOSETUP_ISCC (path to ISCC.exe).
+  -->
+  <PropertyGroup>
+    <AfMixerRepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</AfMixerRepositoryRoot>
+    <AfMixerInstallerRuntime Condition="'$(AfMixerInstallerRuntime)' == ''">win-x64</AfMixerInstallerRuntime>
+    <AfMixerReadyToRun Condition="'$(AfMixerReadyToRun)' == ''">true</AfMixerReadyToRun>
+
+    <!-- Nur im eigentlichen Release-Build unter Windows, nicht in der Veröffentlichung selbst und nicht im Designer. -->
+    <AfMixerBuildInstaller Condition="'$(AfMixerBuildInstaller)' == '' and '$(Configuration)' == 'Release' and '$(OS)' == 'Windows_NT' and '$(AfMixerInstallerStage)' == '' and '$(RuntimeIdentifier)' == '' and '$(DesignTimeBuild)' != 'true'">true</AfMixerBuildInstaller>
+
+    <!-- INNOSETUP_ISCC: ISCC.exe oder der Ordner von Inno Setup, Anführungszeichen erlaubt. -->
+    <AfMixerIscc>$(INNOSETUP_ISCC)</AfMixerIscc>
+    <AfMixerIscc>$(AfMixerIscc.Trim().Trim('"'))</AfMixerIscc>
+    <AfMixerIscc Condition="'$(AfMixerIscc)' != '' and Exists('$(AfMixerIscc)\ISCC.exe')">$(AfMixerIscc.TrimEnd('\'))\ISCC.exe</AfMixerIscc>
+
+    <AfMixerPublishDir>$(AfMixerRepositoryRoot)\artifacts\publish\AF.MIXER-$(Version)-$(AfMixerInstallerRuntime)\</AfMixerPublishDir>
+    <AfMixerInstallerOutputDir>$(AfMixerRepositoryRoot)\artifacts\installer</AfMixerInstallerOutputDir>
+    <AfMixerSetupFile>$(AfMixerInstallerOutputDir)\AF.MIXER-$(Version)-setup-x64.exe</AfMixerSetupFile>
+    <AfMixerPortableFile>$(AfMixerInstallerOutputDir)\AF.MIXER-$(Version)-$(AfMixerInstallerRuntime)-portable.zip</AfMixerPortableFile>
+    <!-- Dateiversion des Setups nur aus Ziffern: 0.2.0-beta → 0.2.0. -->
+    <AfMixerNumericVersion>$([System.Text.RegularExpressions.Regex]::Replace('$(Version)', '[-+].*$', ''))</AfMixerNumericVersion>
+  </PropertyGroup>
+
+  <Target Name="AfMixerInstaller" AfterTargets="Build" Condition="'$(AfMixerBuildInstaller)' == 'true' and '$(AfMixerInstallerStage)' == ''"
+          DependsOnTargets="_AfMixerFindInnoSetup;_AfMixerPublishForInstaller;_AfMixerPackInstaller" />
+
+  <Target Name="_AfMixerFindInnoSetup">
+    <PropertyGroup>
+      <_AfMixerInnoSetupFound Condition="'$(AfMixerIscc)' != '' and Exists('$(AfMixerIscc)')">true</_AfMixerInnoSetupFound>
+    </PropertyGroup>
+    <Warning Condition="'$(_AfMixerInnoSetupFound)' != 'true'" Code="AFMIXER001"
+             Text="Setup wird nicht erstellt: Die Umgebungsvariable INNOSETUP_ISCC fehlt oder zeigt nicht auf ISCC.exe ('$(AfMixerIscc)'). Inno Setup 6.6 oder neuer installieren (winget install --id JRSoftware.InnoSetup -e), INNOSETUP_ISCC auf ISCC.exe setzen und Visual Studio neu starten. Abschalten: -p:AfMixerBuildInstaller=false." />
+  </Target>
+
+  <!-- 1. Selbstständig veröffentlichen: erst die Anwendung, dann der Plugin-Host und der Stem-Helfer in denselben Ordner. -->
+  <Target Name="_AfMixerPublishForInstaller" Condition="'$(_AfMixerInnoSetupFound)' == 'true'">
+    <PropertyGroup>
+      <!-- BuildingInsideVisualStudio=false: Die Veröffentlichung baut ihre Projektverweise selbst (Plugin-Host für win-x64). -->
+      <_AfMixerPublishProperties>Configuration=$(Configuration);RuntimeIdentifier=$(AfMixerInstallerRuntime);SelfContained=true;PublishReadyToRun=$(AfMixerReadyToRun);PublishDir=$(AfMixerPublishDir);PublishDocumentationFile=false;PublishDocumentationFiles=false;PublishReferencesDocumentationFiles=false;BuildingInsideVisualStudio=false;AfMixerInstallerStage=publish</_AfMixerPublishProperties>
+    </PropertyGroup>
+    <Message Importance="high" Text="AF.MIXER $(Version): veröffentliche für $(AfMixerInstallerRuntime) nach $(AfMixerPublishDir)" />
+
+    <!-- Der Plugin-Host wird im zweiten Schritt selbst selbstständig veröffentlicht; die Gleichheitsprüfung entfällt hier. -->
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish"
+             Properties="$(_AfMixerPublishProperties);ValidateExecutableReferencesMatchSelfContained=false" />
+    <MSBuild Projects="$(AfMixerRepositoryRoot)\src\AF.Mixer.PluginHost\AF.Mixer.PluginHost.csproj" Targets="Publish"
+             Properties="$(_AfMixerPublishProperties)" />
+    <!-- Stem-Trennung des AF Sampler (ONNX Runtime mit DirectML); die Modelle werden nicht mitgeliefert. -->
+    <MSBuild Projects="$(AfMixerRepositoryRoot)\src\AF.Mixer.StemsHost\AF.Mixer.StemsHost.csproj" Targets="Publish"
+             Properties="$(_AfMixerPublishProperties)" />
+
+    <Copy SourceFiles="$(AfMixerRepositoryRoot)\LICENSE" DestinationFiles="$(AfMixerPublishDir)LICENSE.txt" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(AfMixerRepositoryRoot)\THIRD-PARTY-NOTICES.md;$(AfMixerRepositoryRoot)\README.md;$(AfMixerRepositoryRoot)\CHANGELOG.md"
+          DestinationFolder="$(AfMixerPublishDir)" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <_AfMixerDocumentationFiles Include="$(AfMixerPublishDir)**\*.xml" />
+    </ItemGroup>
+    <Delete Files="@(_AfMixerDocumentationFiles)" />
+
+    <!-- Alle drei Programme müssen ohne installierte .NET-Laufzeit starten. -->
+    <Error Condition="!Exists('$(AfMixerPublishDir)AF.Mixer.exe') or !Exists('$(AfMixerPublishDir)AF.Mixer.PluginHost.exe') or !Exists('$(AfMixerPublishDir)AF.Mixer.StemsHost.exe')"
+           Text="AF.Mixer.exe, AF.Mixer.PluginHost.exe oder AF.Mixer.StemsHost.exe fehlt in $(AfMixerPublishDir)." />
+    <Error Condition="!$([System.IO.File]::ReadAllText('$(AfMixerPublishDir)AF.Mixer.runtimeconfig.json').Contains('includedFrameworks')) or !$([System.IO.File]::ReadAllText('$(AfMixerPublishDir)AF.Mixer.PluginHost.runtimeconfig.json').Contains('includedFrameworks')) or !$([System.IO.File]::ReadAllText('$(AfMixerPublishDir)AF.Mixer.StemsHost.runtimeconfig.json').Contains('includedFrameworks'))"
+           Text="AF.Mixer, der Plugin-Host oder der Stem-Helfer ist nicht selbstständig veröffentlicht ($(AfMixerPublishDir))." />
+    <Error Condition="!Exists('$(AfMixerPublishDir)onnxruntime.dll') or !Exists('$(AfMixerPublishDir)DirectML.dll')"
+           Text="onnxruntime.dll oder DirectML.dll fehlt in $(AfMixerPublishDir) (Paket Microsoft.ML.OnnxRuntime.DirectML)." />
+
+    <ItemGroup>
+      <_AfMixerInstallerInputs Include="$(AfMixerPublishDir)**\*" />
+      <_AfMixerInstallerInputs Include="$(MSBuildThisFileDirectory)AF.MIXER.iss;$(MSBuildThisFileDirectory)assets\*;$(MSBuildThisFileFullPath)" />
+      <_AfMixerInstallerInputs Include="$(AfMixerRepositoryRoot)\src\AF.Mixer.App\Assets\*.ico" />
+    </ItemGroup>
+  </Target>
+
+  <!-- 2. und 3. Portable ZIP-Datei und Setup, nur wenn sich Programmdateien, Skript oder Bilder geändert haben. -->
+  <Target Name="_AfMixerPackInstaller" Condition="'$(_AfMixerInnoSetupFound)' == 'true'"
+          Inputs="@(_AfMixerInstallerInputs)" Outputs="$(AfMixerSetupFile);$(AfMixerPortableFile)">
+    <MakeDir Directories="$(AfMixerInstallerOutputDir)" />
+    <ZipDirectory SourceDirectory="$(AfMixerPublishDir)" DestinationFile="$(AfMixerPortableFile)" Overwrite="true" />
+    <Message Importance="high" Text="AF.MIXER $(Version): Inno Setup ($(AfMixerIscc)) …" />
+    <Exec Command="&quot;$(AfMixerIscc)&quot; /Qp &quot;/DAppVersion=$(Version)&quot; &quot;/DNumericVersion=$(AfMixerNumericVersion)&quot; &quot;/DPublishDir=$(AfMixerPublishDir.TrimEnd('\'))&quot; &quot;/DOutputDir=$(AfMixerInstallerOutputDir)&quot; &quot;/DRepoRoot=$(AfMixerRepositoryRoot)&quot; &quot;$(MSBuildThisFileDirectory)AF.MIXER.iss&quot;"
+          IgnoreStandardErrorWarningFormat="true" />
+    <Message Importance="high" Text="AF.MIXER $(Version): Setup $(AfMixerSetupFile)" />
+    <Message Importance="high" Text="AF.MIXER $(Version): portabel $(AfMixerPortableFile)" />
+  </Target>
+</Project>

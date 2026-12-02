@@ -1,0 +1,648 @@
+<UserControl x:Class="AF.Mixer.App.Views.BrowserView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+             xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+             xmlns:converters="clr-namespace:AF.Mixer.App.Converters"
+             xmlns:viewModels="clr-namespace:AF.Mixer.ViewModels;assembly=AF.Mixer.ViewModels"
+             xmlns:loops="clr-namespace:AF.Mixer.ViewModels.Loops;assembly=AF.Mixer.ViewModels"
+             xmlns:plugins="clr-namespace:AF.Mixer.ViewModels.PluginBrowser;assembly=AF.Mixer.ViewModels">
+  <!--
+    DataContext: BrowserViewModel (rechte Seite). Reiter Klänge, Loops, Dateien und Plugins, alle gleich aufgebaut: Suche bzw.
+    Ordnerzeile, Chips, Liste, Karte des gewählten Eintrags. Kein Baum: Unterordner sind Listeneinträge, der erste Eintrag
+    führt eine Ebene höher. Klänge auf eine Spur ziehen ersetzt deren Klang, auf freie Fläche ziehen legt eine neue Spur an.
+  -->
+  <UserControl.Resources>
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:NotNullToVisibilityConverter x:Key="NotNullToVisibility" />
+    <converters:EnumEqualsConverter x:Key="EnumEquals" />
+
+    <!-- Vorhören: Knopf, der während des Vorhörens hervorgehoben ist -->
+    <Style x:Key="Button.Preview" TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+      <Setter Property="Padding" Value="0" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsPreviewing}" Value="True">
+          <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.On.Accent}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+
+    <!-- Eine Zeile „Klang“: Farbe, Name, Kategorie, Vorhören, Stern -->
+    <DataTemplate x:Key="SoundRowTemplate" DataType="{x:Type viewModels:SoundItemViewModel}">
+      <DockPanel Background="Transparent" PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown" MouseMove="SoundItem_MouseMove"
+                 loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserSound">
+        <DockPanel.InputBindings>
+          <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.ApplyToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+        </DockPanel.InputBindings>
+        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToggleButton.Small}" Width="24" Height="24" IsChecked="{Binding IsFavorite}" Margin="4,0,0,0"
+                      loc:ContextHelp.Title="{loc:Loc Browser_Favorite}" AutomationProperties.Name="{loc:Loc Browser_Favorite}" loc:ContextHelp.Key="Help_Favorite">
+          <TextBlock FontSize="12">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                <Setter Property="Text" Value="&#xE734;" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                    <Setter Property="Text" Value="&#xE735;" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </ToggleButton>
+        <!-- Vorhören ganz vorn, wie bei den Loops -->
+        <Button DockPanel.Dock="Left" Style="{StaticResource Button.Preview}" Width="26" Height="26" MinHeight="26" Margin="0,0,6,0"
+                Command="{Binding DataContext.PreviewCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                loc:ContextHelp.Title="{loc:Loc Browser_Preview}" AutomationProperties.Name="{loc:Loc Browser_Preview}" loc:ContextHelp.Key="Help_Preview">
+          <TextBlock FontSize="11">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                <Setter Property="Text" Value="&#xE768;" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsPreviewing}" Value="True">
+                    <Setter Property="Text" Value="&#xE71A;" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Button>
+        <Border DockPanel.Dock="Left" Width="4" Height="22" CornerRadius="2" Margin="0,0,8,0" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DockPanel>
+    </DataTemplate>
+
+    <!-- Eine Zeile „Loop“: Farbe, Name, Takte/Tempo, „passt zur Tonart“, Vorhören, Einfügen -->
+    <!-- Plugin-Zeile: Doppelklick legt es auf die gewählte Spur, ziehen auf eine Spur oder in die Geräte-Kette. -->
+    <DataTemplate x:Key="PluginRowTemplate" DataType="{x:Type plugins:PluginItemViewModel}">
+      <DockPanel Background="Transparent" PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown" MouseMove="PluginItem_MouseMove"
+                 loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserPlugin">
+        <DockPanel.InputBindings>
+          <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.Plugins.AddToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+        </DockPanel.InputBindings>
+        <!-- Stern ganz rechts, wie bei den Klängen -->
+        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToggleButton.Small}" Width="24" Height="24" IsChecked="{Binding IsFavorite}" Margin="4,0,0,0"
+                      loc:ContextHelp.Title="{loc:Loc Browser_Favorite}" AutomationProperties.Name="{loc:Loc Browser_Favorite}" loc:ContextHelp.Key="Help_FavoritePlugin">
+          <TextBlock FontSize="12">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                <Setter Property="Text" Value="&#xE734;" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                    <Setter Property="Text" Value="&#xE735;" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </ToggleButton>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Width="24" Height="24" MinHeight="24" Padding="0" Margin="4,0,0,0" Content="+"
+                Command="{Binding DataContext.Plugins.AddToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                loc:ContextHelp.Title="{loc:Loc Plugins_AddToTrack}" AutomationProperties.Name="{loc:Loc Plugins_AddToTrack}" loc:ContextHelp.Key="Help_BrowserPluginAdd" />
+        <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="{StaticResource Radius.Md}" Margin="0,0,8,0" Background="{DynamicResource Brush.Accent.Soft}">
+          <TextBlock Text="{Binding Glyph}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Accent.Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DockPanel>
+    </DataTemplate>
+
+    <!-- Eigener Effekt bzw. eigene Kette: Doppelklick hängt sie an die gewählte Spur, ziehen auf eine Spur oder in die Geräte-Kette. -->
+    <DataTemplate x:Key="ChainRowTemplate" DataType="{x:Type plugins:EffectChainItemViewModel}">
+      <DockPanel Background="Transparent" PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown" MouseMove="ChainItem_MouseMove"
+                 loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserChain">
+        <DockPanel.InputBindings>
+          <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.Plugins.AddChainToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+        </DockPanel.InputBindings>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Width="24" Height="24" MinHeight="24" Padding="0" Margin="4,0,0,0" Content="+"
+                Command="{Binding DataContext.Plugins.AddChainToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                loc:ContextHelp.Title="{loc:Loc Plugins_AddToTrack}" AutomationProperties.Name="{loc:Loc Plugins_AddToTrack}" loc:ContextHelp.Key="Help_BrowserChain" />
+        <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="{StaticResource Radius.Md}" Margin="0,0,8,0" Background="{DynamicResource Brush.Accent.Soft}">
+          <TextBlock Text="{Binding Glyph}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Accent.Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="LoopRowTemplate" DataType="{x:Type loops:LoopItemViewModel}">
+      <DockPanel Background="Transparent" PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown" MouseMove="LoopItem_MouseMove"
+                 loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserLoop">
+        <DockPanel.InputBindings>
+          <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.Loops.AddToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+        </DockPanel.InputBindings>
+        <!-- Stern ganz rechts, wie bei den Klängen -->
+        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToggleButton.Small}" Width="24" Height="24" IsChecked="{Binding IsFavorite}" Margin="4,0,0,0"
+                      loc:ContextHelp.Title="{loc:Loc Browser_Favorite}" AutomationProperties.Name="{loc:Loc Browser_Favorite}" loc:ContextHelp.Key="Help_FavoriteLoop">
+          <TextBlock FontSize="12">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                <Setter Property="Text" Value="&#xE734;" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                    <Setter Property="Text" Value="&#xE735;" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </ToggleButton>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Width="24" Height="24" MinHeight="24" Padding="0" Margin="4,0,0,0" Content="+"
+                Command="{Binding DataContext.Loops.AddToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                loc:ContextHelp.Title="{loc:Loc Loops_Insert}" AutomationProperties.Name="{loc:Loc Loops_Insert}" loc:ContextHelp.Key="Help_LoopInsert" />
+        <!-- Das kleine Bild des Loops: Noten oder Wellenform; leuchtet beim Vorhören in der Akzentfarbe -->
+        <controls:LoopThumbnailView DockPanel.Dock="Right" Height="26" Margin="6,0,0,0" VerticalAlignment="Center" Thumbnail="{Binding Thumbnail}" IsActive="{Binding IsPreviewing}" />
+        <!-- Vorhören ganz vorn: Abspielen, beim Rechnen die Sanduhr, beim Spielen Stopp -->
+        <Button DockPanel.Dock="Left" Style="{StaticResource Button.Preview}" Width="26" Height="26" MinHeight="26" Margin="0,0,6,0"
+                Command="{Binding DataContext.Loops.PreviewCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                loc:ContextHelp.Title="{loc:Loc Browser_Preview}" AutomationProperties.Name="{loc:Loc Browser_Preview}" loc:ContextHelp.Key="Help_LoopPreview">
+          <TextBlock FontSize="11">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                <Setter Property="Text" Value="&#xE768;" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsPreviewing}" Value="True">
+                    <Setter Property="Text" Value="&#xE71A;" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsRendering}" Value="True">
+                    <Setter Property="Text" Value="&#xE916;" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Button>
+        <Border DockPanel.Dock="Left" Width="4" Height="28" CornerRadius="2" Margin="0,0,8,0" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+        <StackPanel VerticalAlignment="Center">
+          <DockPanel>
+            <Border DockPanel.Dock="Right" loc:PillShape.IsPill="True" Padding="6,0" Margin="4,0,0,0" Background="{DynamicResource Brush.Status.Ok.Soft}"
+                    Visibility="{Binding MatchesKey, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_LoopKeyMatch">
+              <TextBlock Text="♪" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Ok.Text}" />
+            </Border>
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+          <DockPanel>
+            <!-- Kennzeichen: MIDI (hat Noten, passt auch auf Instrument-Spuren) oder Audio (eigene Datei) -->
+            <Border DockPanel.Dock="Left" CornerRadius="2" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="3,0" Margin="0,0,5,0" VerticalAlignment="Center"
+                    loc:ContextHelp.Title="{Binding KindText}" loc:ContextHelp.Key="Help_LoopKind">
+              <TextBlock Text="{Binding KindText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="9" Foreground="{DynamicResource Brush.Text.Secondary}" />
+            </Border>
+            <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </StackPanel>
+      </DockPanel>
+    </DataTemplate>
+
+    <!-- Eine Zeile „Datei“: Ordner, „Eine Ebene höher“ oder Klangdatei (gleicher Aufbau wie Loops und Plugins) -->
+    <DataTemplate x:Key="FileRowTemplate" DataType="{x:Type viewModels:FileEntryViewModel}">
+      <DockPanel Background="Transparent" PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown" MouseMove="FileItem_MouseMove"
+                 loc:ContextHelp.Title="{Binding FullPath}" loc:ContextHelp.Key="Help_BrowserFile">
+        <DockPanel.InputBindings>
+          <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+        </DockPanel.InputBindings>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Width="24" Height="24" MinHeight="24" Padding="0" Margin="4,0,0,0" Content="+"
+                Command="{Binding DataContext.ApplyFileToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                Visibility="{Binding IsFile, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Title="{loc:Loc Browser_ApplyToTrack}" AutomationProperties.Name="{loc:Loc Browser_ApplyToTrack}" loc:ContextHelp.Key="Help_BrowserApply" />
+        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Icon}" FontSize="10" Text="&#xE76C;" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="4,0,2,0"
+                   Visibility="{Binding IsFolder, Converter={StaticResource BooleanToVisibility}}" />
+        <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="{StaticResource Radius.Md}" Margin="0,0,8,0">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                  <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
+          <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                <Setter Property="Text" Value="&#xE8D6;" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                    <Setter Property="Text" Value="&#xE8B7;" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsParentEntry}" Value="True">
+                    <Setter Property="Text" Value="&#xE74A;" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Border>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DockPanel>
+    </DataTemplate>
+
+    <!-- Filter-Chip zum Umschalten (gleiches Aussehen wie die Kategorie-Chips) -->
+    <Style x:Key="RadioButton.Chip" TargetType="RadioButton" BasedOn="{StaticResource Button.Base}">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="{StaticResource Border.Hairline}" />
+      <Setter Property="controls:Relief.Kind" Value="Raised" />
+      <Style.Triggers>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Eintrag eines Filter-Auswahlfelds: Name links, Trefferzahl rechts; ohne Treffer blass. -->
+    <DataTemplate x:Key="FilterOptionTemplate" DataType="{x:Type viewModels:BrowserFilterOption}">
+      <DockPanel x:Name="OptionRow">
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource Text.Value}" FontSize="{DynamicResource FontSize.Caption}" Margin="12,0,0,0" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      </DockPanel>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+          <Setter TargetName="OptionRow" Property="Opacity" Value="0.45" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Rahmen um ein Filter-Auswahlfeld: in der Akzentfarbe, sobald das Feld etwas einschränkt (Tag = true). -->
+    <Style x:Key="Border.FilterField" TargetType="Border">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Karte unter der Liste (Klang, Loop, Plugin, Datei) -->
+    <Style x:Key="Border.BrowserCard" TargetType="Border">
+      <!-- Tiefe wie im Entwurf: Verlauf, Lichtkante oben, weicher Schatten (controls:Plate). -->
+      <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
+      <Setter Property="controls:Plate.ShadowDepth" Value="4" />
+      <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
+      <Setter Property="DockPanel.Dock" Value="Bottom" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+      <Setter Property="Padding" Value="10" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
+    </Style>
+  </UserControl.Resources>
+
+  <Grid AllowDrop="True" DragOver="Browser_DragOver" DragLeave="Browser_DragLeave" Drop="Browser_Drop">
+  <Border Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <!-- Alle Reiter gleich aufgebaut: Suche bzw. Ordnerzeile, Chips, Liste, Karte des gewählten Eintrags. Nie ein Baum. -->
+    <DockPanel Margin="12,10">
+      <!-- Reiter: füllen die volle Breite -->
+      <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3">
+        <UniformGrid Rows="1">
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Sounds}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Sounds}}" loc:ContextHelp.Key="Help_BrowserSounds" />
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Loops}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Loops}}" loc:ContextHelp.Key="Help_BrowserLoops" />
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Files}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Files}}" loc:ContextHelp.Key="Help_BrowserFiles" />
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Plugins}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Plugins}}" loc:ContextHelp.Key="Help_BrowserPlugins" />
+        </UniformGrid>
+      </Border>
+
+      <!-- Die vier Reiter liegen übereinander in einem Raster und füllen immer die volle Breite
+           (in der äußeren DockPanel würden sie sonst links andocken und sich nach ihrem Inhalt richten). -->
+      <Grid>
+      <!-- ===== Klänge ===== -->
+      <DockPanel Margin="0,10,0,0" Visibility="{Binding IsSoundsTab, Converter={StaticResource BooleanToVisibility}}">
+        <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
+        <!-- Dreier-Wahl: alle, Favoriten, eigene – je mit Trefferzahl -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Browser_SourceTitle}" loc:ContextHelp.Key="Help_BrowserSource">
+        <UniformGrid Rows="1">
+          <RadioButton Style="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
+                       IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.All}}">
+            <TextBlock><Run Text="{loc:Loc Browser_All}" /><Run Text=" " /><Run Text="{Binding AllSoundsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
+          </RadioButton>
+          <RadioButton Style="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
+                       IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.Favorites}}">
+            <TextBlock><Run Text="{loc:Loc Browser_Favorites}" /><Run Text=" " /><Run Text="{Binding FavoriteSoundsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
+          </RadioButton>
+          <RadioButton Style="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
+                       IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.Own}}">
+            <TextBlock><Run Text="{loc:Loc Browser_OwnSounds}" /><Run Text=" " /><Run Text="{Binding OwnSoundsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
+          </RadioButton>
+        </UniformGrid>
+        </Border>
+        <!-- Zwei Auswahlfelder nebeneinander; ein gesetztes Feld ist in der Akzentfarbe gerahmt -->
+        <Grid DockPanel.Dock="Top" Margin="0,8,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" Margin="0,0,4,0" loc:ContextHelp.Title="{loc:Loc Browser_FilterInstrument}" loc:ContextHelp.Key="Help_BrowserFilterInstrument">
+            <TextBlock Text="{loc:Loc Browser_FilterInstrument}" Style="{StaticResource Text.Overline}" Margin="0,0,0,3" />
+            <Border Style="{StaticResource Border.FilterField}" Tag="{Binding HasInstrumentFilter}">
+              <ComboBox Style="{StaticResource ComboBox.Compact}" ItemsSource="{Binding InstrumentOptions}" SelectedItem="{Binding SelectedInstrumentOption}"
+                        ItemTemplate="{StaticResource FilterOptionTemplate}" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{loc:Loc Browser_FilterInstrument}" />
+            </Border>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="4,0,0,0" loc:ContextHelp.Title="{loc:Loc Browser_FilterArt}" loc:ContextHelp.Key="Help_BrowserFilterArt">
+            <TextBlock Text="{loc:Loc Browser_FilterArt}" Style="{StaticResource Text.Overline}" Margin="0,0,0,3" />
+            <Border Style="{StaticResource Border.FilterField}" Tag="{Binding HasArtFilter}">
+              <ComboBox Style="{StaticResource ComboBox.Compact}" ItemsSource="{Binding ArtOptions}" SelectedItem="{Binding SelectedArtOption}"
+                        ItemTemplate="{StaticResource FilterOptionTemplate}" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{loc:Loc Browser_FilterArt}" />
+            </Border>
+          </StackPanel>
+        </Grid>
+        <!-- Trefferzahl und „Filter zurücksetzen“ -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,6,0,2" MinHeight="24">
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="{loc:Loc Browser_ResetFilters}" Padding="6,0" Command="{Binding ResetSoundFiltersCommand}"
+                  Visibility="{Binding HasSoundFilter, Converter={StaticResource BooleanToVisibility}}"
+                  loc:ContextHelp.Title="{loc:Loc Browser_ResetFilters}" loc:ContextHelp.Key="Help_BrowserResetFilters" />
+          <TextBlock Text="{Binding SoundResultText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <controls:Plate Style="{StaticResource Border.BrowserCard}" DataContext="{Binding SelectedSound}" Visibility="{Binding Converter={StaticResource NotNullToVisibility}}" loc:ContextHelp.Key="Help_BrowserPreviewCard">
+          <StackPanel>
+            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+            <WrapPanel Margin="0,8,0,0">
+              <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Browser_ApplyToTrack}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.ApplyToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Key="Help_BrowserApply" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Browser_NewTrack}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.AddAsNewTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Key="Help_BrowserNewTrack" />
+            </WrapPanel>
+          </StackPanel>
+        </controls:Plate>
+
+        <ListBox Style="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredSounds}" SelectedItem="{Binding SelectedSound}"
+                 ItemTemplate="{StaticResource SoundRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Sounds}" loc:ContextHelp.Key="Help_BrowserSounds" />
+      </DockPanel>
+
+      <!-- ===== Loops ===== -->
+      <DockPanel Margin="0,10,0,0" DataContext="{Binding Loops}"
+                 Visibility="{Binding DataContext.IsLoopsTab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibility}}">
+        <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
+        <!-- Dreier-Wahl: alle, Favoriten, eigene – je mit Trefferzahl -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Browser_SourceTitle}" loc:ContextHelp.Key="Help_BrowserSource">
+        <UniformGrid Rows="1">
+          <RadioButton Style="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
+                       IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.All}}">
+            <TextBlock><Run Text="{loc:Loc Browser_All}" /><Run Text=" " /><Run Text="{Binding AllLoopsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
+          </RadioButton>
+          <RadioButton Style="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
+                       IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.Favorites}}">
+            <TextBlock><Run Text="{loc:Loc Browser_Favorites}" /><Run Text=" " /><Run Text="{Binding FavoriteLoopsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
+          </RadioButton>
+          <RadioButton Style="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
+                       IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.Own}}">
+            <TextBlock><Run Text="{loc:Loc Browser_OwnSounds}" /><Run Text=" " /><Run Text="{Binding OwnLoopsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
+          </RadioButton>
+        </UniformGrid>
+        </Border>
+        <!-- Zwei Auswahlfelder nebeneinander; ein gesetztes Feld ist in der Akzentfarbe gerahmt -->
+        <Grid DockPanel.Dock="Top" Margin="0,8,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" Margin="0,0,4,0" loc:ContextHelp.Title="{loc:Loc Browser_FilterArt}" loc:ContextHelp.Key="Help_LoopFilterArt">
+            <TextBlock Text="{loc:Loc Browser_FilterArt}" Style="{StaticResource Text.Overline}" Margin="0,0,0,3" />
+            <Border Style="{StaticResource Border.FilterField}" Tag="{Binding HasArtFilter}">
+              <ComboBox Style="{StaticResource ComboBox.Compact}" ItemsSource="{Binding ArtOptions}" SelectedItem="{Binding SelectedArtOption}"
+                        ItemTemplate="{StaticResource FilterOptionTemplate}" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{loc:Loc Browser_FilterArt}" />
+            </Border>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="4,0,0,0" loc:ContextHelp.Title="{loc:Loc Browser_FilterStyle}" loc:ContextHelp.Key="Help_LoopFilterStyle">
+            <TextBlock Text="{loc:Loc Browser_FilterStyle}" Style="{StaticResource Text.Overline}" Margin="0,0,0,3" />
+            <Border Style="{StaticResource Border.FilterField}" Tag="{Binding HasStyleFilter}">
+              <ComboBox Style="{StaticResource ComboBox.Compact}" ItemsSource="{Binding StyleOptions}" SelectedItem="{Binding SelectedStyleOption}"
+                        ItemTemplate="{StaticResource FilterOptionTemplate}" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{loc:Loc Browser_FilterStyle}" />
+            </Border>
+          </StackPanel>
+        </Grid>
+        <!-- Als was Loops eingefügt werden: Die Spur entscheidet, immer Audio oder immer MIDI (dann nur Loops mit Noten) -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Loops_InsertAs}" loc:ContextHelp.Key="Help_LoopForm">
+          <TextBlock Text="{loc:Loc Loops_InsertAs}" Style="{StaticResource Text.Overline}" Margin="0,0,0,3" />
+          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="2*" />
+              </Grid.ColumnDefinitions>
+              <RadioButton Grid.Column="0" Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Loops_FormAuto}"
+                           IsChecked="{Binding InsertForm, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static loops:LoopInsertForm.Auto}}" loc:ContextHelp.Key="Help_LoopForm" />
+              <RadioButton Grid.Column="1" Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Loops_FormAudio}"
+                           IsChecked="{Binding InsertForm, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static loops:LoopInsertForm.Audio}}" loc:ContextHelp.Key="Help_LoopForm" />
+              <RadioButton Grid.Column="2" Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Loops_FormMidi}"
+                           IsChecked="{Binding InsertForm, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static loops:LoopInsertForm.Midi}}" loc:ContextHelp.Key="Help_LoopForm" />
+            </Grid>
+          </Border>
+        </StackPanel>
+        <!-- „Passt zu …“: folgt der Tonart des Projekts; eingeschaltet zeigt die Liste nur passende Loops -->
+        <ToggleButton DockPanel.Dock="Top" HorizontalAlignment="Left" Style="{StaticResource ToggleButton.Option}" Height="24" Margin="0,8,0,0"
+                      Visibility="{Binding CanFilterByKey, Converter={StaticResource BooleanToVisibility}}"
+                      IsChecked="{Binding IsKeyFilterActive}" loc:ContextHelp.Title="{Binding KeyChipText}" loc:ContextHelp.Key="Help_LoopKeyFilter"
+                      AutomationProperties.Name="{Binding KeyChipText}">
+          <TextBlock Style="{StaticResource Text.Small}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" TextTrimming="CharacterEllipsis"><Run Text="♪ " /><Run Text="{Binding KeyChipText, Mode=OneWay}" /></TextBlock>
+        </ToggleButton>
+
+        <!-- Trefferzahl und „Filter zurücksetzen“ -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,6,0,2" MinHeight="24">
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="{loc:Loc Browser_ResetFilters}" Padding="6,0" Command="{Binding ResetLoopFiltersCommand}"
+                  Visibility="{Binding HasLoopFilter, Converter={StaticResource BooleanToVisibility}}"
+                  loc:ContextHelp.Title="{loc:Loc Browser_ResetFilters}" loc:ContextHelp.Key="Help_BrowserResetFilters" />
+          <TextBlock Text="{Binding LoopResultText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <!-- Fußzeile beim Vorhören -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" Visibility="{Binding IsPreviewing, Converter={StaticResource BooleanToVisibility}}">
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="■" Command="{Binding StopPreviewCommand}"
+                  loc:ContextHelp.Title="{loc:Loc Browser_StopPreview}" AutomationProperties.Name="{loc:Loc Browser_StopPreview}" loc:ContextHelp.Key="Help_LoopPreview" />
+          <TextBlock Text="{Binding PreviewFooterText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <controls:Plate Style="{StaticResource Border.BrowserCard}" DataContext="{Binding SelectedLoop}" Visibility="{Binding Converter={StaticResource NotNullToVisibility}}" loc:ContextHelp.Key="Help_BrowserLoop">
+          <StackPanel>
+            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+            <WrapPanel Margin="0,8,0,0">
+              <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Loops_Insert}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.Loops.AddToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Key="Help_LoopInsert" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{Binding DataContext.Loops.NewTrackButtonText, RelativeSource={RelativeSource AncestorType=UserControl}}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.Loops.AddAsNewTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Key="Help_LoopNewTrack" />
+              <!-- Nur eigene Loops: umbenennen und Datei löschen (mit Rückfrage) -->
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Browser_Rename}" Padding="10,0" Margin="0,0,6,4"
+                      Visibility="{Binding IsUserLoop, Converter={StaticResource BooleanToVisibility}}"
+                      Command="{Binding DataContext.Loops.RenameLoopCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Title="{loc:Loc Browser_Rename}" loc:ContextHelp.Key="Help_LoopRename" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Loops_Delete}" Padding="10,0" Margin="0,0,6,4"
+                      Visibility="{Binding IsUserLoop, Converter={StaticResource BooleanToVisibility}}"
+                      Command="{Binding DataContext.Loops.DeleteLoopCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Key="Help_LoopDelete" />
+            </WrapPanel>
+          </StackPanel>
+        </controls:Plate>
+
+        <ListBox Style="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredLoops}" SelectedItem="{Binding SelectedLoop}"
+                 ItemTemplate="{StaticResource LoopRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Loops}" loc:ContextHelp.Key="Help_BrowserLoops" />
+      </DockPanel>
+
+      <!-- ===== Plugins ===== -->
+      <DockPanel Margin="0,10,0,0" DataContext="{Binding Plugins}"
+                 Visibility="{Binding DataContext.IsPluginsTab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibility}}">
+        <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
+        <!-- Zweier-Wahl: Plugins oder eigene Ketten – zwei getrennte Listen, je mit Anzahl. Die Filter darunter gehören
+             nur zu den Plugins und sind bei den Ketten nicht zu sehen. -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Plugins_SourceTitle}" loc:ContextHelp.Key="Help_PluginSource">
+          <UniformGrid Rows="1">
+            <RadioButton Style="{StaticResource RadioButton.Segment}" IsChecked="{Binding IsPluginsSource}" loc:ContextHelp.Key="Help_PluginSource">
+              <TextBlock><Run Text="{loc:Loc Browser_Plugins}" /><Run Text=" " /><Run Text="{Binding PluginCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
+            </RadioButton>
+            <RadioButton Style="{StaticResource RadioButton.Segment}" IsChecked="{Binding IsChainsSource}" loc:ContextHelp.Key="Help_ChainsFilter">
+              <TextBlock><Run Text="{loc:Loc Chains_Filter}" /><Run Text=" " /><Run Text="{Binding ChainCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
+            </RadioButton>
+          </UniformGrid>
+        </Border>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,8,0,0" Visibility="{Binding IsPluginList, Converter={StaticResource BooleanToVisibility}}">
+          <RadioButton Style="{StaticResource RadioButton.Chip}" GroupName="PluginFilter" Content="{loc:Loc Plugins_FilterAll}" loc:ContextHelp.Key="Help_PluginFilter"
+                       IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static plugins:PluginFilter.All}}" />
+          <RadioButton Style="{StaticResource RadioButton.Chip}" GroupName="PluginFilter" Content="{loc:Loc Browser_Favorites}" loc:ContextHelp.Key="Help_PluginFilter"
+                       IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static plugins:PluginFilter.Favorites}}" />
+          <RadioButton Style="{StaticResource RadioButton.Chip}" GroupName="PluginFilter" Content="{loc:Loc Plugins_FilterEffects}" loc:ContextHelp.Key="Help_PluginFilter"
+                       IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static plugins:PluginFilter.Effects}}" />
+          <RadioButton Style="{StaticResource RadioButton.Chip}" GroupName="PluginFilter" Content="{loc:Loc Plugins_FilterInstruments}" loc:ContextHelp.Key="Help_PluginFilter"
+                       IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static plugins:PluginFilter.Instruments}}" />
+        </WrapPanel>
+        <!-- Eigene Ketten: woher sie kommen -->
+        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Chains_SourceHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="2,8,0,4"
+                   Visibility="{Binding IsChainsFilter, Converter={StaticResource BooleanToVisibility}}" />
+        <!-- Stand der Prüfung -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,4,0,6" loc:ContextHelp.Key="Help_PluginScan"
+                   Visibility="{Binding IsPluginList, Converter={StaticResource BooleanToVisibility}}">
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="&#xE72C;" FontFamily="{StaticResource FontFamily.Icons}" Command="{Binding ScanCommand}"
+                  loc:ContextHelp.Title="{loc:Loc Settings_PluginScanNow}" AutomationProperties.Name="{loc:Loc Settings_PluginScanNow}" />
+          <TextBlock Text="{Binding ScanText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+        <Border DockPanel.Dock="Top" Margin="0,0,0,6" Padding="8,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+                Visibility="{Binding HasVst2Notice, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PluginVst2">
+          <TextBlock Text="{Binding Vst2NoticeText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- Karte der gewählten eigenen Kette -->
+        <controls:Plate Style="{StaticResource Border.BrowserCard}" DataContext="{Binding SelectedChain}" Visibility="{Binding Converter={StaticResource NotNullToVisibility}}" loc:ContextHelp.Key="Help_BrowserChain">
+          <StackPanel>
+            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+            <WrapPanel Margin="0,8,0,0">
+              <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Plugins_AddToTrack}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.Plugins.AddChainToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Key="Help_BrowserChain" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Browser_Rename}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.Plugins.RenameChainCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Title="{loc:Loc Browser_Rename}" loc:ContextHelp.Key="Help_ChainRename" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Loops_Delete}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.Plugins.DeleteChainCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Key="Help_BrowserChain" />
+            </WrapPanel>
+          </StackPanel>
+        </controls:Plate>
+
+        <controls:Plate Style="{StaticResource Border.BrowserCard}" DataContext="{Binding SelectedPlugin}" Visibility="{Binding Converter={StaticResource NotNullToVisibility}}" loc:ContextHelp.Key="Help_BrowserPluginCard">
+          <StackPanel>
+            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding DetailText}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,2,0,0" />
+            <WrapPanel Margin="0,8,0,0">
+              <Button Style="{StaticResource Button.Primary}" Content="{Binding DataContext.Plugins.ApplyButtonText, RelativeSource={RelativeSource AncestorType=UserControl}}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.Plugins.AddToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Key="Help_BrowserPluginAdd" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Browser_NewTrack}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.Plugins.AddAsNewTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      Visibility="{Binding IsInstrument, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_BrowserNewTrack" />
+            </WrapPanel>
+          </StackPanel>
+        </controls:Plate>
+
+        <Grid>
+        <!-- Eigene Ketten (statt der Plugin-Liste) -->
+        <Grid Visibility="{Binding IsChainsFilter, Converter={StaticResource BooleanToVisibility}}">
+          <TextBlock Text="{loc:Loc Chains_Empty}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,12,0,0"
+                     Visibility="{Binding HasNoChains, Converter={StaticResource BooleanToVisibility}}" />
+          <ListBox Style="{StaticResource ListBox.Plain}" ItemsSource="{Binding Chains}" SelectedItem="{Binding SelectedChain}"
+                   ItemTemplate="{StaticResource ChainRowTemplate}" AutomationProperties.Name="{loc:Loc Chains_Filter}" loc:ContextHelp.Key="Help_BrowserChain" />
+        </Grid>
+        <Grid Visibility="{Binding IsPluginList, Converter={StaticResource BooleanToVisibility}}">
+          <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,12,0,0"
+                     Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibility}}" />
+          <ListBox Style="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredPlugins}" SelectedItem="{Binding SelectedPlugin}"
+                   ItemTemplate="{StaticResource PluginRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Plugins}"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_BrowserPlugins" />
+        </Grid>
+        </Grid>
+      </DockPanel>
+
+      <!-- ===== Dateien: immer eine Liste; Unterordner sind Einträge, der erste Eintrag führt eine Ebene höher ===== -->
+      <DockPanel Margin="0,10,0,0" Visibility="{Binding IsFilesTab, Converter={StaticResource BooleanToVisibility}}">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6" loc:ContextHelp.Title="{Binding CurrentFolder}" loc:ContextHelp.Key="Help_BrowserFiles">
+          <TextBlock DockPanel.Dock="Left" Style="{StaticResource Text.Icon}" FontSize="13" Text="&#xE8B7;" Foreground="{DynamicResource Brush.Accent.Text}" VerticalAlignment="Center" Margin="2,0,8,0" />
+          <TextBlock Text="{Binding CurrentFolderTitle}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <controls:Plate Style="{StaticResource Border.BrowserCard}" DataContext="{Binding SelectedFile}" loc:ContextHelp.Key="Help_BrowserFile">
+          <controls:Plate.Visibility>
+            <Binding Path="IsFile" FallbackValue="Collapsed" Converter="{StaticResource BooleanToVisibility}" />
+          </controls:Plate.Visibility>
+          <StackPanel>
+            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+            <WrapPanel Margin="0,8,0,0">
+              <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Browser_ApplyToTrack}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.ApplyFileToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Key="Help_BrowserApply" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Browser_NewTrack}" Padding="10,0" Margin="0,0,6,4"
+                      Command="{Binding DataContext.AddFileAsNewTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                      loc:ContextHelp.Key="Help_BrowserNewTrack" />
+            </WrapPanel>
+          </StackPanel>
+        </controls:Plate>
+
+        <ListBox Style="{StaticResource ListBox.Plain}" ItemsSource="{Binding FileEntries}" SelectedItem="{Binding SelectedFile}"
+                 ItemTemplate="{StaticResource FileRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Files}" loc:ContextHelp.Key="Help_BrowserFiles" />
+      </DockPanel>
+      </Grid>
+    </DockPanel>
+  </Border>
+  <!-- Etwas aus dem Arrangement (Clip, Spur, Effekt) schwebt über dem Browser: Rahmen in Akzentfarbe und was das Ablegen bewirkt -->
+  <Border IsHitTestVisible="False" Margin="4" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Accent}"
+          Background="{DynamicResource Brush.Accent.Soft}" Visibility="{Binding HasDropHint, Converter={StaticResource BooleanToVisibility}}">
+    <Border VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" Padding="14,10" CornerRadius="{StaticResource Radius.Md}"
+            Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1">
+      <TextBlock Text="{Binding DropHintText}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" TextAlignment="Center" />
+    </Border>
+  </Border>
+  </Grid>
+</UserControl>

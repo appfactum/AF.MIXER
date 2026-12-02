@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Gemeinsame Teile von AF.MIXER und dem Plugin-Host-Prozess (Sandbox): Beschreibung eines Plugins,
+    gemeinsamer Speicher für Audio und Ereignisse, Steuernachrichten über eine Named Pipe.
+  -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.PluginInterop</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AF.Mixer.Tests" />
+  </ItemGroup>
+</Project>

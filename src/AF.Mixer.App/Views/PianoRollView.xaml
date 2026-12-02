@@ -1,0 +1,486 @@
+<UserControl x:Class="AF.Mixer.App.Views.PianoRollView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+             xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+             xmlns:converters="clr-namespace:AF.Mixer.App.Converters"
+             xmlns:viewModels="clr-namespace:AF.Mixer.ViewModels;assembly=AF.Mixer.ViewModels">
+  <!-- DataContext: PianoRollViewModel -->
+  <UserControl.Resources>
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:FractionTimesWidthConverter x:Key="FractionTimesWidth" />
+    <converters:EnumEqualsConverter x:Key="EnumEquals" />
+    <converters:BeatToPixelConverter x:Key="BeatToPixel" />
+    <converters:BeatsToWidthConverter x:Key="BeatsToWidth" />
+    <GridLength x:Key="KeyboardWidth">104</GridLength>
+    <GridLength x:Key="VelocityLaneHeight">84</GridLength>
+
+    <!-- Werkzeug-Knopf (Segment). -->
+    <Style x:Key="RadioButton.Tool" TargetType="RadioButton" BasedOn="{StaticResource RadioButton.Segment}">
+      <Setter Property="MinWidth" Value="34" />
+      <Setter Property="Padding" Value="8,0" />
+    </Style>
+
+    <!-- Akkord im Helfer: Klick fügt ein, Rechtsklick hört vor. -->
+    <DataTemplate x:Key="ChordChoiceTemplate" DataType="{x:Type viewModels:ChordChoiceViewModel}">
+      <Button Style="{StaticResource Button.Secondary}" Margin="0,0,6,6" MinWidth="58" Padding="8,4"
+              Command="{Binding DataContext.InsertChordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+              loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_ChordChoice" AutomationProperties.Name="{Binding Name}">
+        <Button.InputBindings>
+          <MouseBinding Gesture="RightClick" Command="{Binding DataContext.AuditionChordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+        </Button.InputBindings>
+        <StackPanel>
+          <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding RomanNumeral}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+
+  <Grid Background="{DynamicResource Brush.Surface.Base}">
+    <!-- Hinweis, solange kein Clip geöffnet ist -->
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"
+                Visibility="{Binding HasClip, Converter={StaticResource InverseBooleanToVisibility}}">
+      <TextBlock Text="{loc:Loc Editor_EmptyTitle}" Style="{StaticResource Text.Heading}" HorizontalAlignment="Center" />
+      <TextBlock Text="{loc:Loc Editor_EmptyBody}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" />
+    </StackPanel>
+
+    <Grid x:Name="EditorGrid" Visibility="{Binding HasClip, Converter={StaticResource BooleanToVisibility}}"
+          PreviewMouseWheel="EditorGrid_PreviewMouseWheel">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="{StaticResource KeyboardWidth}" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="28" />
+        <RowDefinition Height="36" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="{StaticResource VelocityLaneHeight}" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <!-- ===== Werkzeugleiste ===== -->
+      <Border Grid.Row="0" Grid.ColumnSpan="4" Background="{DynamicResource Brush.Surface.Panel}"
+              BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="12,8">
+        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+            <Border Width="6" Height="24" CornerRadius="2" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="10,0,0,0" />
+            <!-- Launcher-Clip: Kennzeichen, dass dieser Clip im Clip-Launcher liegt (nicht im Arrangement) -->
+            <Border Margin="10,0,0,0" Padding="8,2" loc:PillShape.IsPill="True" Background="{DynamicResource Brush.Accent.Soft}" VerticalAlignment="Center"
+                    Visibility="{Binding IsLauncherClip, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_LauncherClipInEditor">
+              <TextBlock Text="{loc:Loc View_ClipLauncher}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Accent.Text}" />
+            </Border>
+          </StackPanel>
+
+          <!-- Werkzeuge (Einstieg ohne Schere) -->
+          <Border Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,12,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PianoRollTools">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Style="{StaticResource RadioButton.Tool}" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:PianoRollTool.Select}}"
+                           loc:ContextHelp.Title="{loc:Loc Tool_Select}" AutomationProperties.Name="{loc:Loc Tool_Select}" loc:ContextHelp.Key="Help_ToolSelect">
+                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE8B0;" />
+              </RadioButton>
+              <RadioButton Style="{StaticResource RadioButton.Tool}" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:PianoRollTool.Pencil}}"
+                           loc:ContextHelp.Title="{loc:Loc Tool_Pencil}" AutomationProperties.Name="{loc:Loc Tool_Pencil}" loc:ContextHelp.Key="Help_ToolPencil">
+                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xED63;" />
+              </RadioButton>
+              <RadioButton Style="{StaticResource RadioButton.Tool}" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:PianoRollTool.Eraser}}"
+                           loc:ContextHelp.Title="{loc:Loc Tool_Eraser}" AutomationProperties.Name="{loc:Loc Tool_Eraser}" loc:ContextHelp.Key="Help_ToolEraser">
+                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE75C;" />
+              </RadioButton>
+              <RadioButton Style="{StaticResource RadioButton.Tool}" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:PianoRollTool.Scissors}}"
+                           Visibility="{Binding IsAtLeastStandard, Converter={StaticResource BooleanToVisibility}}"
+                           loc:ContextHelp.Title="{loc:Loc Tool_Scissors}" AutomationProperties.Name="{loc:Loc Tool_Scissors}" loc:ContextHelp.Key="Help_ToolScissors">
+                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE8C6;" />
+              </RadioButton>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="{loc:Loc Editor_GridLabel}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ListBox Style="{StaticResource ListBox.Segments}" ItemsSource="{Binding GridDivisions}" SelectedItem="{Binding SelectedGridDivision}"
+                   VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Editor_GridLabel}" loc:ContextHelp.Key="Help_Grid" />
+
+          <!-- Tonart und Tonleiter-Fang -->
+          <TextBlock Text="{Binding ScaleText}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="12,0,6,0" loc:ContextHelp.Key="Help_ScaleDisplay" />
+          <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Editor_ScaleLock}" IsChecked="{Binding IsScaleLockEnabled}"
+                        VerticalAlignment="Center" loc:ContextHelp.Key="Help_ScaleLock" />
+          <ToggleButton Style="{StaticResource ToggleButton.Option}" IsChecked="{Binding IsLoopEnabled}" Margin="8,0,0,0" VerticalAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc Editor_Loop}" loc:ContextHelp.Title="{loc:Loc Editor_Loop}" loc:ContextHelp.Key="Help_EditorLoop">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE8EE;" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Loc Editor_Loop}" Margin="6,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </ToggleButton>
+          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Editor_Quantize}" Command="{Binding QuantizeCommand}"
+                  Margin="8,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Quantize" />
+          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Editor_Humanize}" Command="{Binding HumanizeCommand}"
+                  Margin="4,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Humanize"
+                  Visibility="{Binding IsAtLeastStandard, Converter={StaticResource BooleanToVisibility}}" />
+
+          <!-- Akkord-Stempel (Standard, Experte) -->
+          <Button Style="{StaticResource Button.Dropdown}" Margin="8,0,0,0" VerticalAlignment="Center" loc:DropDownMenu.OpensOnClick="True"
+                  loc:ContextHelp.Title="{loc:Loc Editor_ChordStamp}" loc:ContextHelp.Key="Help_ChordStamp" AutomationProperties.Name="{loc:Loc Editor_ChordStamp}"
+                  Visibility="{Binding IsAtLeastStandard, Converter={StaticResource BooleanToVisibility}}">
+            <Button.ContextMenu>
+              <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ChordStampMenu}" />
+            </Button.ContextMenu>
+            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{loc:Loc Editor_ChordStamp}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text=": " /><Run Text="{Binding ChordStampText, Mode=OneWay}" /></TextBlock>
+          </Button>
+
+          <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Editor_GhostNotes}" IsChecked="{Binding ShowGhostNotes}"
+                        Margin="8,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_GhostNotes" />
+          <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Editor_ChordHelper}" IsChecked="{Binding IsChordHelperOpen}"
+                        Margin="4,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_ChordHelper" />
+
+          <StackPanel Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Transpose">
+            <Button Style="{StaticResource Button.Secondary}" Content="−12" loc:ContextHelp.Key="Help_Transpose" MinWidth="40" Padding="6,0" Command="{Binding OctaveDownCommand}"
+                    loc:ContextHelp.Title="{loc:Loc Editor_OctaveDown}" AutomationProperties.Name="{loc:Loc Editor_OctaveDown}" />
+            <Button Style="{StaticResource Button.Secondary}" Content="−1" loc:ContextHelp.Key="Help_Transpose" MinWidth="36" Padding="6,0" Margin="4,0,0,0" Command="{Binding TransposeDownCommand}"
+                    loc:ContextHelp.Title="{loc:Loc Editor_TransposeDown}" AutomationProperties.Name="{loc:Loc Editor_TransposeDown}" />
+            <Button Style="{StaticResource Button.Secondary}" Content="+1" loc:ContextHelp.Key="Help_Transpose" MinWidth="36" Padding="6,0" Margin="4,0,0,0" Command="{Binding TransposeUpCommand}"
+                    loc:ContextHelp.Title="{loc:Loc Editor_TransposeUp}" AutomationProperties.Name="{loc:Loc Editor_TransposeUp}" />
+            <Button Style="{StaticResource Button.Secondary}" Content="+12" loc:ContextHelp.Key="Help_Transpose" MinWidth="40" Padding="6,0" Margin="4,0,0,0" Command="{Binding OctaveUpCommand}"
+                    loc:ContextHelp.Title="{loc:Loc Editor_OctaveUp}" AutomationProperties.Name="{loc:Loc Editor_OctaveUp}" />
+          </StackPanel>
+
+          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Editor_Duplicate}" Command="{Binding DuplicateSelectedCommand}"
+                  Margin="12,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_DuplicateNotes" />
+          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Editor_Delete}" Command="{Binding DeleteSelectedCommand}"
+                  Margin="4,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_DeleteNotes" />
+
+          <StackPanel Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Zoom">
+            <Button Style="{StaticResource Button.Secondary}" Content="−" Width="32" loc:ContextHelp.Key="Help_Zoom" Padding="0" Command="{Binding ZoomOutCommand}"
+                    loc:ContextHelp.Title="{loc:Loc Arrangement_ZoomOut}" AutomationProperties.Name="{loc:Loc Arrangement_ZoomOut}" />
+            <Button Style="{StaticResource Button.Secondary}" Content="+" Width="32" loc:ContextHelp.Key="Help_Zoom" Padding="0" Margin="4,0,0,0" Command="{Binding ZoomInCommand}"
+                    loc:ContextHelp.Title="{loc:Loc Arrangement_ZoomIn}" AutomationProperties.Name="{loc:Loc Arrangement_ZoomIn}" />
+            <Button Style="{StaticResource Button.Secondary}" Content="↔" Width="32" loc:ContextHelp.Key="Help_Zoom" Padding="0" Margin="4,0,0,0" Command="{Binding ZoomToFitCommand}"
+                    loc:ContextHelp.Title="{loc:Loc Editor_ZoomToFit}" AutomationProperties.Name="{loc:Loc Editor_ZoomToFit}" />
+          </StackPanel>
+        </WrapPanel>
+      </Border>
+
+      <!-- ===== Song-Übersicht: wo liegt der Clip im Song ===== -->
+      <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,1">
+        <TextBlock Text="{loc:Loc Editor_SongOverview}" Style="{StaticResource Text.Caption}" Margin="8,0" VerticalAlignment="Center" />
+      </Border>
+      <Border Grid.Row="1" Grid.Column="1" Height="16" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
+              Background="{DynamicResource Brush.Surface.Lane}" loc:ContextHelp.Key="Help_SongOverview">
+        <ItemsControl ItemsSource="{Binding SongOverview}" x:Name="SongOverviewItems">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <Canvas />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemContainerStyle>
+            <Style TargetType="ContentPresenter">
+              <Setter Property="Canvas.Left">
+                <Setter.Value>
+                  <MultiBinding Converter="{StaticResource FractionTimesWidth}">
+                    <Binding Path="StartFraction" />
+                    <Binding Path="ActualWidth" ElementName="SongOverviewItems" />
+                  </MultiBinding>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </ItemsControl.ItemContainerStyle>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type viewModels:OverviewClip}">
+              <Border Height="10" Margin="0,2" CornerRadius="2">
+                <Border.Width>
+                  <MultiBinding Converter="{StaticResource FractionTimesWidth}">
+                    <Binding Path="LengthFraction" />
+                    <Binding Path="ActualWidth" ElementName="SongOverviewItems" />
+                  </MultiBinding>
+                </Border.Width>
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource Brush.Text.Secondary}" />
+                    <Setter Property="Opacity" Value="0.4" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                        <Setter Property="Opacity" Value="1" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Border.Style>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <!-- ===== Lineal ===== -->
+      <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,1" />
+      <Border Grid.Row="2" Grid.Column="1" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
+        <controls:TimelineRuler PixelsPerBeat="{Binding PixelsPerBeat}"
+                                HorizontalOffsetBeats="{Binding HorizontalOffsetBeats}"
+                                BeatsPerBar="{Binding BeatsPerBar}"
+                                SeekCommand="{Binding SeekCommand}"
+                                IsLoopEnabled="{Binding IsLoopEnabled, Mode=OneWay}"
+                                LoopStartBeat="{Binding LoopStartBeat, Mode=OneWay}"
+                                LoopEndBeat="{Binding LoopEndBeat, Mode=OneWay}"
+                                LoopRangeCommand="{Binding SetLoopRangeCommand}"
+                                LoopSnapBeats="{Binding GridBeats}"
+                                SectionBandHeight="0"
+                                loc:ContextHelp.Key="Help_Ruler" />
+      </Border>
+
+      <!-- ===== Akkordspur: erkannte Akkorde aller Spuren je Takt ===== -->
+      <Border Grid.Row="3" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,1">
+        <TextBlock Text="{loc:Loc Editor_ChordTrack}" Style="{StaticResource Text.Caption}" Margin="8,0" VerticalAlignment="Center" />
+      </Border>
+      <Border Grid.Row="3" Grid.Column="1" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" ClipToBounds="True" loc:ContextHelp.Key="Help_ChordTrack">
+        <ItemsControl ItemsSource="{Binding ChordTrack}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <Canvas />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemContainerStyle>
+            <Style TargetType="ContentPresenter">
+              <Setter Property="Canvas.Left">
+                <Setter.Value>
+                  <MultiBinding Converter="{StaticResource BeatToPixel}">
+                    <Binding Path="StartBeat" />
+                    <Binding Path="DataContext.HorizontalOffsetBeats" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                    <Binding Path="DataContext.PixelsPerBeat" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                  </MultiBinding>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </ItemsControl.ItemContainerStyle>
+          <ItemsControl.ItemTemplate>
+            <!-- Ein Akkord je Takt als Kachel (Name, Stufe); der aktuelle ist hervorgehoben (wie im UI-Konzept). -->
+            <DataTemplate DataType="{x:Type viewModels:ChordTrackEntry}">
+              <Border Height="28" Margin="1.5,4,0,0" CornerRadius="{StaticResource Radius.Md}" Padding="8,0" ClipToBounds="True">
+                <Border.Width>
+                  <MultiBinding Converter="{StaticResource BeatsToWidth}" ConverterParameter="3">
+                    <Binding Path="LengthBeats" />
+                    <Binding Path="DataContext.PixelsPerBeat" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                  </MultiBinding>
+                </Border.Width>
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+                    <Setter Property="BorderThickness" Value="1" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                        <Setter Property="BorderThickness" Value="2" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Border.Style>
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                  <Run Text="{Binding Name, Mode=OneWay}" FontWeight="Bold" /><Run Text="  " /><Run Text="{Binding RomanNumeral, Mode=OneWay}" FontSize="{DynamicResource FontSize.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                </TextBlock>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <!-- ===== Klaviatur und Noten ===== -->
+      <controls:PianoKeyboard x:Name="PianoKeys" Grid.Row="4" Grid.Column="0"
+                              Editor="{Binding}"
+                              RowHeight="{Binding RowHeight}"
+                              TopNoteNumber="{Binding TopNoteNumber}"
+                              loc:ContextHelp.Key="Help_PianoKeyboard" />
+      <controls:PianoRollGrid x:Name="NoteGrid" Grid.Row="4" Grid.Column="1"
+                              Editor="{Binding}"
+                              PixelsPerBeat="{Binding PixelsPerBeat}"
+                              HorizontalOffsetBeats="{Binding HorizontalOffsetBeats}"
+                              BeatsPerBar="{Binding BeatsPerBar}"
+                              RowHeight="{Binding RowHeight}"
+                              TopNoteNumber="{Binding TopNoteNumber}"
+                              ClipLengthBeats="{Binding ClipLengthBeats}"
+                              GridBeats="{Binding GridBeats}"
+                              NoteBrush="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
+                              SizeChanged="NoteGrid_SizeChanged" IsVisibleChanged="NoteGrid_IsVisibleChanged"
+                              loc:ContextHelp.Key="Help_PianoRoll" />
+      <ScrollBar Grid.Row="4" Grid.Column="2" Style="{StaticResource ScrollBar.Vertical}"
+                 Minimum="0" Maximum="{Binding VerticalScrollMaximumRows}" ViewportSize="{Binding VisibleRowCount}"
+                 Value="{Binding VerticalScrollRows, Mode=TwoWay}" SmallChange="1" LargeChange="12" />
+
+      <!-- Abspiellinie über Lineal und Noten -->
+      <Canvas Grid.Row="2" Grid.RowSpan="4" Grid.Column="1" IsHitTestVisible="False" ClipToBounds="True">
+        <Rectangle Width="2" Fill="{DynamicResource Brush.Accent}"
+                   Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Canvas}}"
+                   Canvas.Left="{Binding PlayheadPixelX}" />
+      </Canvas>
+
+      <!-- ===== Anschlagstärke ===== -->
+      <Border Grid.Row="5" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,1,0">
+        <TextBlock Text="{loc:Loc Editor_Velocity}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="8,6" />
+      </Border>
+      <Border Grid.Row="5" Grid.Column="1" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0">
+        <controls:VelocityLane Editor="{Binding}"
+                               PixelsPerBeat="{Binding PixelsPerBeat}"
+                               HorizontalOffsetBeats="{Binding HorizontalOffsetBeats}"
+                               BeatsPerBar="{Binding BeatsPerBar}"
+                               NoteBrush="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
+                               loc:ContextHelp.Key="Help_Velocity" />
+      </Border>
+
+      <!-- ===== Horizontaler Ausschnitt ===== -->
+      <Border Grid.Row="6" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}">
+        <TextBlock Text="{Binding HoverText}" Style="{StaticResource Text.Small}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </Border>
+      <ScrollBar Grid.Row="6" Grid.Column="1" Style="{StaticResource ScrollBar.Timeline}"
+                 Minimum="0" Maximum="{Binding HorizontalScrollMaximumBeats}" ViewportSize="{Binding VisibleBeats}"
+                 Value="{Binding HorizontalOffsetBeats, Mode=TwoWay}" SmallChange="0.25" LargeChange="4" />
+
+      <!-- ===== Akkord-Helfer (rechts; im Einstieg offen) – Aufbau wie im UI-Konzept ===== -->
+      <Border Grid.Row="1" Grid.RowSpan="6" Grid.Column="3" Width="290" Background="{DynamicResource Brush.Surface.Panel}"
+              BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
+              Visibility="{Binding IsChordHelperOpen, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_ChordHelper">
+        <DockPanel>
+          <!-- Melodie-Tipp unten -->
+          <Border DockPanel.Dock="Bottom" Margin="16,8,16,16" Padding="12" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Accent.Soft}">
+            <TextBlock Style="{StaticResource Text.Small}" TextWrapping="Wrap">
+              <Run Text="{loc:Loc ChordHelper_MelodyTipTitle}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{loc:Loc ChordHelper_MelodyTip}" />
+            </TextBlock>
+          </Border>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="16,14,16,0">
+            <StackPanel>
+              <TextBlock Text="{loc:Loc Editor_ChordHelper}" Style="{StaticResource Text.Heading}" />
+
+              <!-- Aktueller Akkord mit kleiner Klaviatur -->
+              <Border Margin="0,12,0,0" Padding="12" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}" loc:ContextHelp.Key="Help_CurrentChord">
+                <StackPanel>
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{loc:Loc ChordHelper_CurrentChord}" Style="{StaticResource Text.Caption}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                      <Run Text="{Binding CurrentChordName, Mode=OneWay}" FontSize="22" FontWeight="Bold" /><Run Text=" " /><Run Text="{Binding CurrentChordRoman, Mode=OneWay}" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                    </TextBlock>
+                  </DockPanel>
+                  <ItemsControl x:Name="ChordKeys" ItemsSource="{Binding CurrentChordKeys}" Height="64" Margin="0,10,0,0" Focusable="False"
+                                AutomationProperties.Name="{Binding CurrentChordTonesText}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <Canvas />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                      <Style TargetType="ContentPresenter">
+                        <Setter Property="Canvas.Left">
+                          <Setter.Value>
+                            <MultiBinding Converter="{StaticResource FractionTimesWidth}">
+                              <Binding Path="Left" />
+                              <Binding Path="ActualWidth" ElementName="ChordKeys" />
+                            </MultiBinding>
+                          </Setter.Value>
+                        </Setter>
+                      </Style>
+                    </ItemsControl.ItemContainerStyle>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="{x:Type viewModels:ChordKeyViewModel}">
+                        <Border CornerRadius="0,0,3,3" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border}">
+                          <Border.Width>
+                            <MultiBinding Converter="{StaticResource FractionTimesWidth}">
+                              <Binding Path="Width" />
+                              <Binding Path="ActualWidth" ElementName="ChordKeys" />
+                            </MultiBinding>
+                          </Border.Width>
+                          <Border.Style>
+                            <Style TargetType="Border">
+                              <Setter Property="Height" Value="64" />
+                              <Setter Property="Background" Value="{DynamicResource Brush.Surface.Base}" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBlack}" Value="True">
+                                  <Setter Property="Height" Value="38" />
+                                  <Setter Property="Background" Value="{DynamicResource Brush.Text.Primary}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsChordTone}" Value="True">
+                                  <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Border.Style>
+                          <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,3" FontSize="10" FontWeight="SemiBold">
+                            <TextBlock.Style>
+                              <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                                <Style.Triggers>
+                                  <DataTrigger Binding="{Binding IsBlack}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                  </DataTrigger>
+                                  <DataTrigger Binding="{Binding IsChordTone}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.On.Accent}" />
+                                  </DataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </TextBlock.Style>
+                          </TextBlock>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="{loc:Loc ChordHelper_CurrentChordHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,10,0,0"
+                             Visibility="{Binding HasCurrentChord, Converter={StaticResource BooleanToVisibility}}" />
+                  <TextBlock Text="{loc:Loc ChordHelper_NoChordYet}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,10,0,0"
+                             Visibility="{Binding HasCurrentChord, Converter={StaticResource InverseBooleanToVisibility}}" />
+                </StackPanel>
+              </Border>
+
+              <!-- Was passt als Nächstes? -->
+              <TextBlock Text="{loc:Loc ChordHelper_Suggestions}" Style="{StaticResource Text.BodyStrong}" Margin="0,16,0,6" />
+              <ItemsControl ItemsSource="{Binding SuggestedChords}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type viewModels:ChordChoiceViewModel}">
+                    <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="{StaticResource Radius.Lg}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                            loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_ChordChoice">
+                      <DockPanel>
+                        <Button DockPanel.Dock="Left" Style="{StaticResource Button.Secondary}" Width="28" Height="28" MinHeight="28" Padding="0" Margin="0,0,10,0" VerticalAlignment="Center"
+                                Command="{Binding DataContext.AuditionChordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                loc:ContextHelp.Title="{loc:Loc ChordHelper_Listen}" AutomationProperties.Name="{loc:Loc ChordHelper_Listen}">
+                          <TextBlock Style="{StaticResource Text.Icon}" FontSize="10" Text="&#xE768;" />
+                        </Button>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc ChordHelper_Insert}" Padding="8,0" MinHeight="26" VerticalAlignment="Center"
+                                Command="{Binding DataContext.InsertChordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding RomanNumeral, Mode=OneWay}" FontSize="{DynamicResource FontSize.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                          </TextBlock>
+                          <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc ChordHelper_SuggestProgression}" Command="{Binding SuggestProgressionCommand}"
+                      HorizontalAlignment="Stretch" Margin="0,6,0,0" loc:ContextHelp.Key="Help_SuggestProgression" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc ChordHelper_GenerateAccompaniment}" Command="{Binding GenerateAccompanimentCommand}"
+                      HorizontalAlignment="Stretch" Margin="0,6,0,0" loc:ContextHelp.Key="Help_GenerateAccompaniment" />
+
+              <!-- Alle Akkorde der Tonart (zum Nachschlagen, eingeklappt) -->
+              <ToggleButton x:Name="KeyChordsToggle" Style="{StaticResource ToggleButton.Option}" Margin="0,12,0,6" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_ChordChoice">
+                <TextBlock><Run Text="{loc:Loc ChordHelper_InKey}" /><Run Text=" " /><Run Text="{Binding ScaleText, Mode=OneWay}" /></TextBlock>
+              </ToggleButton>
+              <ItemsControl ItemsSource="{Binding DiatonicChords}" ItemTemplate="{StaticResource ChordChoiceTemplate}" Margin="0,0,0,8"
+                            Visibility="{Binding IsChecked, ElementName=KeyChordsToggle, Converter={StaticResource BooleanToVisibility}}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

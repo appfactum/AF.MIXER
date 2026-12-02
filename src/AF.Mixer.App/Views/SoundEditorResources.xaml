@@ -1,0 +1,677 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+                    xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+                    xmlns:converters="clr-namespace:AF.Mixer.App.Converters"
+                    xmlns:devices="clr-namespace:AF.Mixer.ViewModels.Devices;assembly=AF.Mixer.ViewModels"
+                    xmlns:instruments="clr-namespace:AF.Mixer.ViewModels.Instruments;assembly=AF.Mixer.ViewModels">
+  <!-- Gemeinsame Vorlagen der Klang-Editoren AF Mono, AF Organ, AF Keys, AF Poly und AF Wave: Regler, Auswahl, Schalter, Kästen,
+       große Regler der Gerätekarte, das X/Y-Pad mit Physik-Modus und der Reiter „Pad-Ziele“ der Leiste. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/Views/FmEditorResources.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+
+  <!-- Gesperrtes Bedienelement: unsichtbare Fläche über dem gedimmten Element. Klick (oder Leertaste) klappt die
+       Erklärung mit Grund und Ein-Klick-Lösung auf; der Super-Tipp nennt den Grund schon beim Darüberfahren. -->
+  <Style x:Key="ToggleButton.LockOverlay" TargetType="ToggleButton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Cursor" Value="Help" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="Frame" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="{StaticResource Radius.Md}">
+            <TextBlock Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Top"
+                       Margin="0,2,3,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.Status.Warn.Text}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+              <Setter TargetName="Frame" Property="BorderThickness" Value="2" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Fläche und Erklärung eines gesperrten Bedienelements (DataContext: MonoControlViewModel). -->
+  <DataTemplate x:Key="LockOverlayTemplate" DataType="{x:Type instruments:MonoControlViewModel}">
+    <Grid Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}">
+      <ToggleButton x:Name="LockButton" Style="{StaticResource ToggleButton.LockOverlay}" IsChecked="{Binding IsExplanationOpen}"
+                    AutomationProperties.Name="{Binding LockedName}" AutomationProperties.HelpText="{Binding InactiveReason}"
+                    loc:ContextHelp.Title="{Binding Label}" loc:ContextHelp.Key="{Binding HelpKey}" loc:ContextHelp.Note="{Binding InactiveNote}" />
+      <Popup IsOpen="{Binding IsExplanationOpen}" StaysOpen="False" PlacementTarget="{Binding ElementName=LockButton}" Placement="Bottom"
+             AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="4">
+        <Border Style="{StaticResource Border.MenuPopup}" Padding="12,10,12,12" MaxWidth="300">
+          <StackPanel>
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="13" Margin="0,1,8,0"
+                         Foreground="{DynamicResource Brush.Status.Warn.Text}" />
+              <TextBlock Text="{Binding Label}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
+            </DockPanel>
+            <TextBlock Text="{Binding InactiveReason}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                       TextWrapping="Wrap" Margin="0,6,0,0" />
+            <Button Style="{StaticResource Button.Primary}" Content="{Binding FixText}" Command="{Binding FixCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                    Visibility="{Binding HasFix, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_SectionFix" />
+          </StackPanel>
+        </Border>
+      </Popup>
+    </Grid>
+    <DataTemplate.Triggers>
+      <!-- Solange die Erklärung offen ist, schließt ein Klick auf die Fläche sie nur (statt sie gleich wieder zu öffnen). -->
+      <DataTrigger Binding="{Binding IsExplanationOpen}" Value="True">
+        <Setter TargetName="LockButton" Property="IsHitTestVisible" Value="False" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- Bedienelemente der Kästen (Vorlage je Typ). Gesperrt: gedimmt, Wert „—“, darüber die Erklärungsfläche. -->
+  <DataTemplate DataType="{x:Type instruments:MonoKnobViewModel}">
+    <Grid>
+      <StackPanel x:Name="Body" Style="{StaticResource StackPanel.Knob}" Background="Transparent" loc:ModulationDrag.IsTarget="{Binding IsModulatable, Mode=OneTime}" loc:ContextHelp.Title="{Binding Label}" loc:ContextHelp.Key="{Binding HelpKey}">
+        <TextBlock Text="{Binding Label}" Style="{StaticResource Text.KnobCaption}" />
+        <!-- Ring mit negativem Rand: zeigt Modulation und Bewegung beim Spielen, ohne den Platz des Reglers zu ändern -->
+        <Grid Width="34" Height="34" Margin="0,2" HorizontalAlignment="Center">
+          <controls:ModulationRing Width="42" Height="42" Margin="-4" Position="{Binding Position, Mode=OneWay}" Amount="{Binding ModulationAmount, Mode=OneWay}"
+                                 Stroke="{DynamicResource Brush.Modulation}" IsHighlighted="{Binding IsModulationHighlighted, Mode=OneWay}"
+                                 LivePosition="{Binding LivePosition, Mode=OneWay}" LiveOutline="{DynamicResource Brush.Surface.Panel}"
+                                 Visibility="{Binding ShowsRing, Converter={StaticResource BooleanToVisibility}}" />
+          <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="34" Height="34"
+                               DefaultValue="{Binding DefaultPosition, Mode=OneWay}" Value="{Binding Position}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
+                               AutomationProperties.Name="{Binding Label}" />
+        </Grid>
+        <TextBlock Text="{Binding ShownValueText}" Style="{StaticResource Text.KnobValue}" />
+      </StackPanel>
+      <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource LockOverlayTemplate}" />
+    </Grid>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsLocked}" Value="True">
+        <Setter TargetName="Body" Property="Opacity" Value="0.38" />
+        <Setter TargetName="Body" Property="IsHitTestVisible" Value="False" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type instruments:MonoChoiceViewModel}">
+    <Grid Width="96" Margin="0,0,6,6">
+      <StackPanel x:Name="Body" loc:ContextHelp.Title="{Binding Label}" loc:ContextHelp.Key="{Binding HelpKey}">
+        <TextBlock Text="{Binding Label}" Style="{StaticResource Text.KnobCaption}" />
+        <Button Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" Margin="0,4,0,0" loc:DropDownMenu.OpensOnClick="True"
+                AutomationProperties.Name="{Binding Label}">
+          <Button.ContextMenu>
+            <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Menu}" />
+          </Button.ContextMenu>
+          <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ValueText, Mode=OneWay}" /></TextBlock>
+        </Button>
+      </StackPanel>
+      <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource LockOverlayTemplate}" />
+    </Grid>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsLocked}" Value="True">
+        <Setter TargetName="Body" Property="Opacity" Value="0.38" />
+        <Setter TargetName="Body" Property="IsHitTestVisible" Value="False" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type instruments:MonoToggleViewModel}">
+    <Grid Width="70" Margin="0,0,4,6">
+      <StackPanel x:Name="Body" loc:ContextHelp.Title="{Binding Label}" loc:ContextHelp.Key="{Binding HelpKey}">
+        <TextBlock Text="{Binding Label}" Style="{StaticResource Text.KnobCaption}" />
+        <CheckBox Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsChecked}" HorizontalAlignment="Center" Margin="0,8,0,0"
+                  AutomationProperties.Name="{Binding Label}" />
+      </StackPanel>
+      <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource LockOverlayTemplate}" />
+    </Grid>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsLocked}" Value="True">
+        <Setter TargetName="Body" Property="Opacity" Value="0.38" />
+        <Setter TargetName="Body" Property="IsHitTestVisible" Value="False" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- Ein Platz mit zwei Bedeutungen (Rate oder Takt): immer gleich breit, zeigt die gerade gültige. -->
+  <DataTemplate DataType="{x:Type instruments:MonoSharedSlotViewModel}">
+    <ContentControl Content="{Binding Current}" Width="96" Focusable="False" HorizontalContentAlignment="Center" />
+  </DataTemplate>
+
+  <!-- Ein Kasten mit Überschrift und seinen Reglern; gesperrt mit Grund und Lösung unter der Überschrift. -->
+  <DataTemplate x:Key="SectionTemplate" DataType="{x:Type instruments:MonoSectionViewModel}">
+    <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="{Binding LayoutKey}"
+            loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+      <StackPanel>
+        <TextBlock Text="{Binding Title}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" />
+        <DockPanel Margin="0,0,0,8" Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}">
+          <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,1,6,0" VerticalAlignment="Top"
+                     Foreground="{DynamicResource Brush.Status.Warn.Text}" />
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{Binding FixText}" Command="{Binding FixCommand}" Margin="8,0,0,0"
+                  VerticalAlignment="Top" Visibility="{Binding HasFix, Converter={StaticResource BooleanToVisibility}}" />
+          <TextBlock Text="{Binding InactiveReason}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" />
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding VisibleControls}" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </StackPanel>
+    </controls:Plate>
+  </DataTemplate>
+
+  <!-- Ein eingebauter Effekt als Gerät, gestaltet wie die Karten der Effekt-Kette: Kopf mit Name und Ein/Aus-Schalter,
+       darunter das Bild des Effekts (immer vorhanden, gleiche Größe wie in der Kette), darunter die Regler. Alle Geräte
+       sind gleich groß – auch ausgeschaltet (dann ist das Bild abgedunkelt, die Regler sind gesperrt). -->
+  <Style x:Key="Border.EffectDevice" TargetType="Border">
+    <!-- Tiefe und Maße wie Border.DeviceCard der Effekt-Kette. -->
+    <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
+    <Setter Property="controls:Plate.ShadowDepth" Value="4" />
+    <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
+    <Setter Property="Width" Value="298" />
+    <Setter Property="Height" Value="380" />
+    <Setter Property="Margin" Value="0,0,8,8" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+
+  <DataTemplate x:Key="EffectDeviceTemplate" DataType="{x:Type instruments:MonoSectionViewModel}">
+    <controls:Plate Style="{StaticResource Border.EffectDevice}" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+      <DockPanel>
+        <!-- Kopf: Name, Ein/Aus-Schalter am Ende (wie in der Effekt-Kette) -->
+        <!-- Keine feste Höhe: der Schalter braucht mit Knopf und Schatten 28 px – sonst wird er oben und unten abgeschnitten. -->
+        <DockPanel DockPanel.Dock="Top" MinHeight="28">
+          <CheckBox x:Name="PowerSwitch" DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding Power.IsChecked}" VerticalAlignment="Center" Margin="8,0,0,0"
+                    loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" AutomationProperties.Name="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="{Binding Power.HelpKey}" />
+          <TextBlock Text="{Binding Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <!-- Bild des Effekts: dasselbe wie auf der Karte der Effekt-Kette, gespeist mit den Werten des Instruments -->
+        <Border x:Name="Screen" DockPanel.Dock="Top" controls:DisplayScope.IsScreen="True" Width="272" Height="160" Margin="0,6,0,6" HorizontalAlignment="Left"
+                CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+          <controls:EffectDisplayView x:Name="Picture" Scene="{Binding DisplayScene}" />
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <ItemsControl ItemsSource="{Binding DeviceControls}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </controls:Plate>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Power}" Value="{x:Null}">
+        <Setter TargetName="PowerSwitch" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsOn}" Value="False">
+        <Setter TargetName="Picture" Property="Opacity" Value="0.35" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- Geräte nebeneinander wie in der Effekt-Kette; reicht die Breite nicht, geht es in der nächsten Reihe weiter. -->
+  <ItemsPanelTemplate x:Key="EffectDeviceRow">
+    <WrapPanel Orientation="Horizontal" />
+  </ItemsPanelTemplate>
+
+  <!-- Kästen in Spalten: unsichtbare Kästen nehmen keinen Platz ein. -->
+  <Style x:Key="SectionContainer" TargetType="ContentPresenter">
+    <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource BooleanToVisibility}}" />
+  </Style>
+
+  <ItemsPanelTemplate x:Key="SectionColumns">
+    <controls:MasonryPanel MinimumColumnWidth="300" MaximumColumns="4" Spacing="8" />
+  </ItemsPanelTemplate>
+
+  <!-- Großer Regler der Einsteiger-Ansicht (Regler der Gerätekarte: automatisierbar, Rechtsklick für LFO). -->
+  <DataTemplate x:Key="BigMacroTemplate" DataType="{x:Type devices:InstrumentMacroViewModel}">
+    <StackPanel Margin="10,6" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="{Binding Identifier, StringFormat='Help_MonoMacro_{0}'}">
+      <StackPanel.ContextMenu>
+        <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+      </StackPanel.ContextMenu>
+      <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" HorizontalAlignment="Center" />
+      <Grid Width="72" Height="72" Margin="0,6" HorizontalAlignment="Center">
+        <!-- Bewegung beim Abspielen (Automation, Modulator) als wandernder Punkt -->
+        <controls:ModulationRing Width="84" Height="84" Margin="-6" Position="{Binding KnobPosition, Mode=OneWay}"
+                                 Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}"
+                                 LivePosition="{Binding LiveKnobPosition, Mode=OneWay}" LiveOutline="{DynamicResource Brush.Surface.Panel}"
+                                 Visibility="{Binding HasLiveMotion, Converter={StaticResource BooleanToVisibility}}" />
+        <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="72" Height="72" RingThickness="6"
+                             DefaultValue="{Binding DefaultKnobPosition, Mode=OneWay}" Value="{Binding KnobPosition}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
+                             AutomationProperties.Name="{Binding Name}" />
+      </Grid>
+      <TextBlock Text="{Binding ValueText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- Das Pad mit Beschriftung der Achsen. -->
+  <!-- Kompakte Auswahl (Menü-Schaltfläche) für den Pad-Kasten. -->
+  <DataTemplate x:Key="CompactChoiceTemplate" DataType="{x:Type instruments:MonoChoiceViewModel}">
+    <Button Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+            AutomationProperties.Name="{Binding Label}" loc:ContextHelp.Title="{Binding Label}" loc:ContextHelp.Key="{Binding HelpKey}">
+      <Button.ContextMenu>
+        <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Menu}" />
+      </Button.ContextMenu>
+      <DockPanel>
+        <TextBlock Text="{Binding ValueText}" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Button>
+  </DataTemplate>
+
+  <!-- Ziel einer Achse: Auswahl links, Stärke rechts. -->
+  <DataTemplate x:Key="AxisTargetTemplate" DataType="{x:Type instruments:MonoPadAssignmentViewModel}">
+    <DockPanel Margin="0,2,0,8" loc:ContextHelp.Key="Help_Mono_PadAssignment">
+      <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
+        <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="30" Height="30" IsBipolar="True"
+                             DefaultValue="{Binding Amount.DefaultPosition, Mode=OneWay}" Value="{Binding Amount.Position}"
+                             AutomationProperties.Name="{loc:Loc Mono_Amount}" />
+        <TextBlock Text="{Binding Amount.ValueText}" Style="{StaticResource Text.KnobValue}" />
+      </StackPanel>
+      <ContentControl Content="{Binding Destination}" ContentTemplate="{StaticResource CompactChoiceTemplate}" VerticalAlignment="Top" Focusable="False" />
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- Der Pad-Kasten: links das Feld, rechts Achsen, HOLD und „Pad spielt“. -->
+  <DataTemplate x:Key="PadTemplate" DataType="{x:Type instruments:SoundPadViewModel}">
+    <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" loc:ContextHelp.Title="{loc:Loc Mono_Pad}" loc:ContextHelp.Key="Help_Mono_Pad">
+      <StackPanel>
+        <TextBlock Text="{loc:Loc Mono_Pad}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="176" />
+          </Grid.ColumnDefinitions>
+          <StackPanel>
+            <controls:XyPad Width="260" Height="260" Pad="{Binding}" X="{Binding DisplayX, Mode=OneWay}" Y="{Binding DisplayY, Mode=OneWay}" Z="{Binding Z, Mode=OneWay}"
+                            CornerNames="{Binding CornerNames, Mode=OneWay}" ShowsCorners="{Binding IsMorph, Mode=OneWay}"
+                            XLabel="{Binding XLabel, Mode=OneWay}" YLabel="{Binding YLabel, Mode=OneWay}" HintText="{Binding HintText, Mode=OneWay}"
+                            ScaleZones="{Binding ScaleZones, Mode=OneWay}"
+                            ShowsPoint="{Binding ShowsPoint, Mode=OneWay}"
+                            Surface="{Binding Surface, Mode=OneWay}" IsPhysics="{Binding IsPhysics, Mode=OneWay}"
+                            Background="{DynamicResource Brush.Surface.Lane}" Accent="{DynamicResource Brush.Accent}" GuideBrush="{DynamicResource Brush.Text.Secondary}"
+                            AutomationProperties.Name="{loc:Loc Mono_Pad}">
+              <controls:XyPad.ContextMenu>
+                <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+              </controls:XyPad.ContextMenu>
+            </controls:XyPad>
+            <TextBlock Text="{Binding ZText}" Style="{StaticResource Text.Caption}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" MaxWidth="260" HorizontalAlignment="Left" />
+
+            <!-- Physik-Modus (Experte): rollende Kugel über Hügel oder Mulde. -->
+            <StackPanel Width="260" Margin="0,10,0,0" HorizontalAlignment="Left"
+                        Visibility="{Binding ShowsPhysicsOptions, Converter={StaticResource BooleanToVisibility}}"
+                        loc:ContextHelp.Title="{loc:Loc Mono_PadPhysics}" loc:ContextHelp.Key="Help_Mono_PadPhysics">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc Mono_PadPhysicsKick}" Command="{Binding KickCommand}"
+                        Margin="8,0,0,0" Visibility="{Binding ShowsPhysicsControls, Converter={StaticResource BooleanToVisibility}}"
+                        AutomationProperties.Name="{loc:Loc Mono_PadPhysicsKick}"
+                        loc:ContextHelp.Title="{loc:Loc Mono_PadPhysicsKick}" loc:ContextHelp.Key="Help_Mono_PadPhysicsKick" />
+                <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Mono_PadPhysics}" IsChecked="{Binding PhysicsEnabled.IsChecked}"
+                              HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:Loc Mono_PadPhysics}"
+                              loc:ContextHelp.Title="{loc:Loc Mono_PadPhysics}" loc:ContextHelp.Key="Help_Mono_PadPhysics" />
+              </DockPanel>
+              <StackPanel Margin="0,8,0,0" Visibility="{Binding ShowsPhysicsControls, Converter={StaticResource BooleanToVisibility}}">
+                <WrapPanel>
+                  <ContentControl Content="{Binding PhysicsShape}" Focusable="False" />
+                  <ContentControl Content="{Binding PhysicsWalls}" Focusable="False" />
+                  <ContentControl Content="{Binding PhysicsLaunchOnNote}" Focusable="False" />
+                </WrapPanel>
+                <ItemsControl ItemsSource="{Binding PhysicsKnobs}" Focusable="False">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Margin="12,0,0,0">
+            <TextBlock Text="{loc:Loc Mono_PadXAxis}" Style="{StaticResource Text.Overline}" />
+            <ContentControl Content="{Binding XAssignment}" ContentTemplate="{StaticResource AxisTargetTemplate}" Focusable="False" />
+            <TextBlock Text="{loc:Loc Mono_PadYAxis}" Style="{StaticResource Text.Overline}" />
+            <ContentControl Content="{Binding YAssignment}" ContentTemplate="{StaticResource AxisTargetTemplate}" Focusable="False" />
+
+            <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Mono_PadHold}" IsChecked="{Binding IsHold}" HorizontalAlignment="Stretch"
+                          Margin="0,2,0,12" AutomationProperties.Name="{loc:Loc Mono_PadHold}"
+                          loc:ContextHelp.Title="{loc:Loc Mono_PadHold}" loc:ContextHelp.Key="Help_Mono_PadHold" />
+
+            <TextBlock Text="{loc:Loc Mono_PadPlays}" Style="{StaticResource Text.Overline}" />
+            <ContentControl Content="{Binding PlayMode}" ContentTemplate="{StaticResource CompactChoiceTemplate}" Margin="0,2,0,6" Focusable="False" />
+            <ContentControl Content="{Binding Scale}" ContentTemplate="{StaticResource CompactChoiceTemplate}" Margin="0,0,0,6" Focusable="False"
+                            Visibility="{Binding IsScaleMode, Converter={StaticResource BooleanToVisibility}}" />
+            <DockPanel Visibility="{Binding PlaysNotes, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_Mono_PadNote">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                <Button Style="{StaticResource Button.Icon}" Content="◂" Command="{Binding OctaveDownCommand}" AutomationProperties.Name="{loc:Loc Mono_OctaveDown}"
+                        loc:ContextHelp.Title="{loc:Loc Mono_OctaveDown}" />
+                <Border Style="{StaticResource Border.RaisedGroup}" Padding="8,2" MinWidth="40" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding NoteText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+                </Border>
+                <Button Style="{StaticResource Button.Icon}" Content="▸" Command="{Binding OctaveUpCommand}" AutomationProperties.Name="{loc:Loc Mono_OctaveUp}"
+                        loc:ContextHelp.Title="{loc:Loc Mono_OctaveUp}" />
+              </StackPanel>
+              <ContentControl Content="{Binding Root}" ContentTemplate="{StaticResource CompactChoiceTemplate}" VerticalAlignment="Center" Focusable="False" />
+            </DockPanel>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </controls:Plate>
+  </DataTemplate>
+
+  <!-- ===== Reiter „Pad-Ziele“ der Leiste (AF Poly, AF Wave, AF Mono, AF Organ) ===== -->
+
+  <!-- Ein Ziel einer Achse, kompakt: Ziel ▾, kleiner Stärke-Regler, Wert. Leere Zeilen gedimmt, gesperrte (Morph hält X und Y)
+       gedimmt mit Erklärung per Klick. -->
+  <DataTemplate x:Key="PadTargetRowTemplate" DataType="{x:Type instruments:MonoPadAssignmentViewModel}">
+    <Grid Margin="0,0,0,3">
+      <Border x:Name="Row" Height="25" Padding="6,0,4,0" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+              BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" loc:ContextHelp.Title="{Binding Destination.Label}" loc:ContextHelp.Key="{Binding Destination.HelpKey}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="24" />
+            <ColumnDefinition Width="44" />
+          </Grid.ColumnDefinitions>
+          <Button Style="{StaticResource Button.MenuText}" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" loc:DropDownMenu.OpensOnClick="True"
+                  AutomationProperties.Name="{Binding Destination.Label}">
+            <Button.ContextMenu>
+              <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Destination.Menu}" />
+            </Button.ContextMenu>
+            <TextBlock Style="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Destination.ValueText, Mode=OneWay}" /><Run Text=" ▾" /></TextBlock>
+          </Button>
+          <controls:RotaryKnob Grid.Column="1" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="18" Height="18" RingThickness="2" IsBipolar="True"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" DefaultValue="{Binding Amount.DefaultPosition, Mode=OneWay}" Value="{Binding Amount.Position}"
+                               AutomationProperties.Name="{loc:Loc Mono_Amount}" loc:ContextHelp.Title="{loc:Loc Mono_Amount}" loc:ContextHelp.Key="Help_Mono_ModAmount" />
+          <TextBlock Grid.Column="2" Text="{Binding Amount.ValueText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}"
+                     TextAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+      <ContentPresenter Content="{Binding Destination}" ContentTemplate="{StaticResource LockOverlayTemplate}" />
+    </Grid>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+        <Setter TargetName="Row" Property="Opacity" Value="0.5" />
+        <Setter TargetName="Row" Property="Background" Value="Transparent" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Destination.IsLocked}" Value="True">
+        <Setter TargetName="Row" Property="Opacity" Value="0.38" />
+        <Setter TargetName="Row" Property="IsHitTestVisible" Value="False" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- Eine Achse: oben Buchstabe und die Achse als Quelle zum Ziehen (auf einen Regler ziehen legt dort ein Pad-Ziel an), darunter ihre Ziele. -->
+  <DataTemplate x:Key="PadAxisColumnTemplate" DataType="{x:Type instruments:OrganPadAxisGroup}">
+    <StackPanel Width="236" Margin="0,0,18,0">
+      <StackPanel Orientation="Horizontal" Height="24" Margin="0,0,0,4">
+        <TextBlock Text="{Binding AxisName}" FontSize="15" FontWeight="Bold" Width="16" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Track.Blue}" />
+        <Border DataContext="{Binding Source}" loc:ModulationDrag.IsSource="True" Height="22" Padding="8,0" Margin="8,0,0,0" CornerRadius="{StaticResource Radius.Md}"
+                Background="{DynamicResource Brush.Accent.Soft}" BorderBrush="{DynamicResource Brush.Track.Blue}" BorderThickness="1" Cursor="SizeAll" VerticalAlignment="Center"
+                Visibility="{Binding DataContext.HasSource, RelativeSource={RelativeSource AncestorType=StackPanel}, Converter={StaticResource BooleanToVisibility}}"
+                AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_Pad_AxisSource">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="⠿" Foreground="{DynamicResource Brush.Track.Blue}" Margin="0,0,6,0" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Small}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding Assignments}" ItemTemplate="{StaticResource PadTargetRowTemplate}" Focusable="False" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- Physik aus: Regler und Auswahlen bleiben sichtbar, aber ausgegraut. -->
+  <Style x:Key="Panel.PhysicsDimmed" TargetType="FrameworkElement">
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsPhysics}" Value="False">
+        <Setter Property="Opacity" Value="0.45" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Reiter „Pad-Ziele“: nur die Achsen X, Y und Z mit ihren Zielen. -->
+  <DataTemplate DataType="{x:Type instruments:PadModulationTabViewModel}">
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <ItemsControl ItemsSource="{Binding AxisGroups}" ItemTemplate="{StaticResource PadAxisColumnTemplate}" Focusable="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+    </ScrollViewer>
+  </DataTemplate>
+
+  <!-- Reiter „Pad-Modus“: links Pad-Modus und Zurückfedern, rechts (abgetrennt, Experte) die Physik. Die Physik ist immer
+       zu sehen und ausgegraut, solange sie aus ist; ihre Regler stehen in zwei Zeilen. -->
+  <DataTemplate DataType="{x:Type instruments:PadModeTabViewModel}">
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel Orientation="Horizontal">
+        <StackPanel VerticalAlignment="Top" loc:ContextHelp.Title="{Binding Settings.Title}" loc:ContextHelp.Key="{Binding Settings.HelpKey}">
+          <TextBlock Text="{Binding Settings.Title}" Style="{StaticResource Text.Overline}" Margin="0,0,0,4" />
+          <ItemsControl ItemsSource="{Binding Settings.VisibleControls}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
+        <!-- Physik (Experte): rollende Kugel über Hügel oder Mulde -->
+        <Border DataContext="{Binding Pad}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0" Padding="14,0,0,0" Margin="18,0,0,0" VerticalAlignment="Top"
+                Visibility="{Binding ShowsPhysicsOptions, Converter={StaticResource BooleanToVisibility}}"
+                loc:ContextHelp.Title="{loc:Loc Mono_PadPhysics}" loc:ContextHelp.Key="Help_Mono_PadPhysics">
+          <StackPanel>
+            <!-- Zeile 1: Schalter, Fläche, Ränder, Anstoß bei Noten, Anstoßen -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+              <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Mono_PadPhysics}" IsChecked="{Binding PhysicsEnabled.IsChecked}" VerticalAlignment="Top" Margin="0,0,12,0"
+                            AutomationProperties.Name="{loc:Loc Mono_PadPhysics}" loc:ContextHelp.Title="{loc:Loc Mono_PadPhysics}" loc:ContextHelp.Key="Help_Mono_PadPhysics" />
+              <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsPhysics}" Style="{StaticResource Panel.PhysicsDimmed}">
+                <ContentControl Content="{Binding PhysicsShape}" Focusable="False" />
+                <ContentControl Content="{Binding PhysicsWalls}" Focusable="False" />
+                <ContentControl Content="{Binding PhysicsLaunchOnNote}" Focusable="False" />
+                <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Mono_PadPhysicsKick}" Command="{Binding KickCommand}" Margin="8,0,0,0" VerticalAlignment="Top"
+                        AutomationProperties.Name="{loc:Loc Mono_PadPhysicsKick}" loc:ContextHelp.Title="{loc:Loc Mono_PadPhysicsKick}" loc:ContextHelp.Key="Help_Mono_PadPhysicsKick" />
+              </StackPanel>
+            </StackPanel>
+            <!-- Zeile 2 und 3 der Regler: zwei Zeilen (bisher drei) -->
+            <ItemsControl ItemsSource="{Binding PhysicsKnobs}" Focusable="False" IsEnabled="{Binding IsPhysics}" HorizontalAlignment="Left" Style="{StaticResource Panel.PhysicsDimmed}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Rows="2" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DataTemplate>
+  <!-- ===== Reiter Morph-Ecken (AF Poly, AF Wave, AF Mono, FM-Synth, AF Keys, AF Organ) =====
+       Die vier Ecken liegen wie auf dem Pad (oben links oben und rechts oben, unten die unteren), dazwischen ein kleines Pad
+       mit Lage und Anteilen, rechts der Schalter „Ecken behalten“. Jede Ecke: ‹ Preset-Feld › · Aktuellen übernehmen · ×.
+       Das Feld öffnet die Liste aller Klänge (Kategorien links, Suche und Klänge rechts); jede Wahl klingt sofort,
+       Enter oder Klick daneben behält sie, Esc stellt die vorherige zurück. Außerhalb des Pad-Modus Morph gesperrt. -->
+  <DataTemplate x:Key="MorphCornerCardTemplate" DataType="{x:Type instruments:MorphCornerPickerViewModel}">
+    <Border Padding="10,7" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+          <TextBlock DockPanel.Dock="Right" Text="{Binding WeightText}" Style="{StaticResource Text.Value}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
+                     AutomationProperties.Name="{loc:Loc Morph_Weight}" loc:ContextHelp.Title="{loc:Loc Morph_Weight}" loc:ContextHelp.Key="Help_Morph_Weight" />
+          <TextBlock Text="{Binding Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+        </DockPanel>
+        <DockPanel Height="32" LastChildFill="True">
+          <Button DockPanel.Dock="Left" Style="{StaticResource Button.Secondary}" Content="‹" Command="{Binding PreviousCommand}" Width="26" Padding="0" Margin="0,0,4,0"
+                  AutomationProperties.Name="{loc:Loc Morph_PreviousPreset}" loc:ContextHelp.Title="{loc:Loc Morph_PreviousPreset}" loc:ContextHelp.Key="Help_Morph_CornerPreset" />
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="×" Command="{Binding ClearCommand}" Margin="4,0,0,0"
+                  AutomationProperties.Name="{loc:Loc Mono_CornerClear}" loc:ContextHelp.Title="{loc:Loc Mono_CornerClear}" loc:ContextHelp.Key="Help_Morph_ClearCorner" />
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc Mono_CornerStore}" Command="{Binding StoreCurrentCommand}" Margin="6,0,0,0"
+                  AutomationProperties.Name="{loc:Loc Mono_CornerStore}" loc:ContextHelp.Title="{loc:Loc Mono_CornerStore}" loc:ContextHelp.Key="Help_Morph_CornerPreset" />
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="›" Command="{Binding NextCommand}" Width="26" Padding="0" Margin="4,0,0,0"
+                  AutomationProperties.Name="{loc:Loc Morph_NextPreset}" loc:ContextHelp.Title="{loc:Loc Morph_NextPreset}" loc:ContextHelp.Key="Help_Morph_CornerPreset" />
+          <Grid>
+            <Button x:Name="Field" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    AutomationProperties.Name="{loc:Loc Morph_ChoosePreset}" loc:ContextHelp.Title="{loc:Loc Morph_ChoosePreset}" loc:ContextHelp.Key="Help_Morph_CornerPreset">
+              <Button.Style>
+                <!-- Offen: das Feld nimmt keinen Klick an, sonst öffnete der Klick, der die Liste schließt, sie gleich wieder. -->
+                <Style TargetType="Button" BasedOn="{StaticResource Button.Dropdown}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                      <Setter Property="IsHitTestVisible" Value="False" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Button.Style>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="CornerName" Text="{Binding NameText}" Style="{StaticResource Text.Small}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding CategoryText}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="8,0,0,0"
+                           TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Button>
+            <Popup IsOpen="{Binding IsOpen}" PlacementTarget="{Binding ElementName=Field}" Placement="Bottom" VerticalOffset="4" StaysOpen="False" AllowsTransparency="True"
+                   PopupAnimation="None">
+              <Border Width="460" Height="330" Margin="0,0,8,8" Padding="8" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Panel}"
+                      BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" AutomationProperties.Name="{loc:Loc Morph_ChoosePreset}">
+                <Border.InputBindings>
+                  <KeyBinding Key="Enter" Command="{Binding CloseCommand}" />
+                  <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
+                </Border.InputBindings>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc Morph_ListHint}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                             TextWrapping="Wrap" Margin="4,6,4,0" />
+                  <Button DockPanel.Dock="Top" Style="{StaticResource Button.MenuText}" Command="{Binding StoreCurrentCommand}" HorizontalAlignment="Left" Margin="0,0,0,6"
+                          Foreground="{DynamicResource Brush.Modulation.Text}" AutomationProperties.Name="{loc:Loc Morph_StoreCurrent}" loc:ContextHelp.Key="Help_Morph_StoreCurrent">
+                    <TextBlock Text="{loc:Loc Morph_StoreCurrent}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Modulation.Text}" />
+                  </Button>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ListBox Style="{StaticResource ListBox.Plain}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" Margin="0,0,8,0"
+                             AutomationProperties.Name="{loc:Loc FmPresets_Categories}" loc:ContextHelp.Key="Help_PresetCategories">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type instruments:FmPresetCategoryViewModel}">
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          </DockPanel>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <DockPanel Grid.Column="1">
+                      <TextBox x:Name="Search" DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,6"
+                               loc:FocusWhenShown.IsEnabled="True" AutomationProperties.Name="{loc:Loc FmPresets_Search}" loc:ContextHelp.Key="Help_PresetSearch">
+                        <TextBox.InputBindings>
+                          <KeyBinding Key="Down" Command="{Binding SelectNextCommand}" />
+                          <KeyBinding Key="Up" Command="{Binding SelectPreviousCommand}" />
+                        </TextBox.InputBindings>
+                      </TextBox>
+                      <Grid>
+                        <ListBox Style="{StaticResource ListBox.Plain}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+                                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="{loc:Loc Morph_ChoosePreset}" loc:ContextHelp.Key="Help_Morph_CornerPreset">
+                          <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type instruments:MorphCornerPresetItemViewModel}">
+                              <DockPanel Background="Transparent">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                                           VerticalAlignment="Center" Margin="8,0,0,0" MaxWidth="120" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="✓" Width="14" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent.Text}"
+                                           Visibility="{Binding IsCurrent, Converter={StaticResource BooleanToVisibility}}" />
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                              </DockPanel>
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Text="{loc:Loc FmPresets_NoMatch}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Visibility="{Binding HasNoItems, Converter={StaticResource BooleanToVisibility}}" />
+                      </Grid>
+                    </DockPanel>
+                  </Grid>
+                </DockPanel>
+              </Border>
+            </Popup>
+          </Grid>
+        </DockPanel>
+      </DockPanel>
+    </Border>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+        <Setter TargetName="CornerName" Property="FontWeight" Value="Normal" />
+        <Setter TargetName="CornerName" Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type instruments:MorphCornersTabViewModel}">
+    <DockPanel>
+      <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,5" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+              Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,1,8,0" VerticalAlignment="Center"
+                     Foreground="{DynamicResource Brush.Status.Warn.Text}" />
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{Binding FixText}" Command="{Binding FixCommand}" Margin="8,0,0,0" loc:ContextHelp.Key="Help_SectionFix" />
+          <TextBlock Text="{Binding InactiveReason}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </DockPanel>
+      </Border>
+      <Grid x:Name="Corners">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MinWidth="300" />
+          <ColumnDefinition Width="136" />
+          <ColumnDefinition Width="*" MinWidth="300" />
+          <ColumnDefinition Width="220" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <!-- oben die oberen Ecken, unten die unteren – wie auf dem Pad -->
+        <ContentControl Grid.Column="0" Grid.Row="0" Content="{Binding Pickers[2]}" ContentTemplate="{StaticResource MorphCornerCardTemplate}" Focusable="False" Margin="0,0,12,10" />
+        <ContentControl Grid.Column="2" Grid.Row="0" Content="{Binding Pickers[3]}" ContentTemplate="{StaticResource MorphCornerCardTemplate}" Focusable="False" Margin="12,0,0,10" />
+        <ContentControl Grid.Column="0" Grid.Row="1" Content="{Binding Pickers[0]}" ContentTemplate="{StaticResource MorphCornerCardTemplate}" Focusable="False" Margin="0,0,12,0" />
+        <ContentControl Grid.Column="2" Grid.Row="1" Content="{Binding Pickers[1]}" ContentTemplate="{StaticResource MorphCornerCardTemplate}" Focusable="False" Margin="12,0,0,0" />
+        <controls:MorphMiniPad Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" PadX="{Binding PadX}" PadY="{Binding PadY}"
+                               Weight0="{Binding Pickers[0].Weight}" Weight1="{Binding Pickers[1].Weight}" Weight2="{Binding Pickers[2].Weight}" Weight3="{Binding Pickers[3].Weight}"
+                               IsEmpty0="{Binding Pickers[0].IsEmpty}" IsEmpty1="{Binding Pickers[1].IsEmpty}" IsEmpty2="{Binding Pickers[2].IsEmpty}" IsEmpty3="{Binding Pickers[3].IsEmpty}"
+                               Background="{DynamicResource Brush.Surface.Lane}" GridBrush="{DynamicResource Brush.Lane.Line}" BorderBrush="{DynamicResource Brush.Border}"
+                               CornerBrush="{DynamicResource Brush.Modulation}" PositionBrush="{DynamicResource Brush.Track.Blue}"
+                               AutomationProperties.Name="{Binding PadDescription}" loc:ContextHelp.Key="Help_Morph_Pad" />
+        <Border Grid.Column="3" Grid.Row="0" Grid.RowSpan="2" Margin="12,0,0,0" Padding="12,4,0,0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
+                loc:ContextHelp.Title="{loc:Loc Morph_KeepCorners}" loc:ContextHelp.Key="Help_Morph_KeepCorners">
+          <StackPanel>
+            <DockPanel>
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding KeepsCorners}" VerticalAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc Morph_KeepCorners}" />
+              <TextBlock x:Name="KeepLock" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"
+                         Foreground="{DynamicResource Brush.Text.Secondary}" />
+              <TextBlock Text="{loc:Loc Morph_KeepCorners}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="{Binding KeepsCornersText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="0,8,0,0" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </DockPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsLocked}" Value="True">
+        <Setter TargetName="Corners" Property="Opacity" Value="0.45" />
+        <Setter TargetName="Corners" Property="IsEnabled" Value="False" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding KeepsCorners}" Value="True">
+        <Setter TargetName="KeepLock" Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+</ResourceDictionary>

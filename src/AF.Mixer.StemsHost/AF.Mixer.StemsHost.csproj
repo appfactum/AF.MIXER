@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Helfer-Prozess für die Stem-Trennung des AF Sampler: lädt ein ONNX-Modell (HTDemucs) mit ONNX Runtime und rechnet
+    auf der Grafikkarte (DirectML, jede DirectX-12-Karte) oder dem Prozessor. Eigener Prozess, damit bis zu 4 GB
+    Speicher und ein möglicher Absturz den Audio-Prozess nicht berühren. Meldet sich zeilenweise (JSON) auf der
+    Standardausgabe; siehe StemHostMessage in AF.Mixer.Engine.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AF.Mixer.StemsHost</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ApplicationIcon>..\AF.Mixer.App\Assets\AF.Mixer.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- MIT; enthält den Prozessor- und den DirectML-Ausführungsanbieter. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AF.Mixer.Engine\AF.Mixer.Engine.csproj" />
+  </ItemGroup>
+</Project>

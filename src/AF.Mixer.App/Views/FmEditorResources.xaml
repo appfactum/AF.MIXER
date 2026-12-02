@@ -1,0 +1,43 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:AF.Mixer.App.Converters"
+                    xmlns:controls="clr-namespace:AF.Mixer.App.Controls">
+  <!-- Gemeinsame Bausteine aller Seiten des FM-Editors. -->
+  <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+  <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+
+    <!-- Ein Kasten: im Layout-Modus des Instrument-Fensters frei verschieb- und in der Größe änderbar. -->
+    <Style x:Key="Border.FmSection" TargetType="Border">
+      <!-- Tiefe wie im Entwurf: Verlauf, Lichtkante oben, weicher Schatten (controls:Plate). -->
+      <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
+      <Setter Property="controls:Plate.ShadowDepth" Value="4" />
+      <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
+      <Setter Property="controls:FreeLayout.IsItem" Value="True" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Depth.Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="Padding" Value="10,8" />
+    </Style>
+
+    <!-- Kleiner Drehregler mit Beschriftung oben und Wert unten. -->
+    <Style x:Key="StackPanel.Knob" TargetType="StackPanel">
+      <Setter Property="Width" Value="62" />
+      <Setter Property="Margin" Value="0,0,4,6" />
+    </Style>
+
+    <Style x:Key="Text.KnobCaption" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <Style x:Key="Text.KnobValue" TargetType="TextBlock" BasedOn="{StaticResource Text.Value}">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+  <!-- Kopf eines Feldes: Titel, „wirkt auf …“ und „+ Ziel“. -->
+  <Style x:Key="Text.FmRoutes" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="Margin" Value="0,2,0,6" />
+  </Style>
+</ResourceDictionary>

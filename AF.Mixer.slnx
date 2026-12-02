@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AF.Mixer.App/AF.Mixer.App.csproj" />
+    <Project Path="src/AF.Mixer.Audio/AF.Mixer.Audio.csproj" />
+    <Project Path="src/AF.Mixer.Dsp/AF.Mixer.Dsp.csproj" />
+    <Project Path="src/AF.Mixer.Engine/AF.Mixer.Engine.csproj" />
+    <Project Path="src/AF.Mixer.Model/AF.Mixer.Model.csproj" />
+    <Project Path="src/AF.Mixer.PluginHost/AF.Mixer.PluginHost.csproj" />
+    <Project Path="src/AF.Mixer.StemsHost/AF.Mixer.StemsHost.csproj" />
+    <Project Path="src/AF.Mixer.PluginInterop/AF.Mixer.PluginInterop.csproj" />
+    <Project Path="src/AF.Mixer.Plugins/AF.Mixer.Plugins.csproj" />
+    <Project Path="src/AF.Mixer.ViewModels/AF.Mixer.ViewModels.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/AF.Mixer.RenderDemo/AF.Mixer.RenderDemo.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path=".editorconfig" />
+    <File Path="README.md" />
+  </Folder>
+</Solution>

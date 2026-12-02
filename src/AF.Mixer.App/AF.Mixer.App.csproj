@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- WPF-Oberfläche von AF.MIXER. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>AF.Mixer.App</RootNamespace>
+    <AssemblyName>AF.Mixer</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
+    <!-- Programm-Icon (Explorer, Taskleiste, Alt+Tab); erzeugt von design/brand/generate_assets.py. -->
+    <ApplicationIcon>Assets\AF.Mixer.ico</ApplicationIcon>
+    <!--
+      Speicherbereinigung für Echtzeit-Audio: Arbeitsplatz-Modus mit Hintergrund-Bereinigung (große Läufe halten die
+      Threads nur kurz an). Zusammen mit GCLatencyMode.SustainedLowLatency in App.OnStartup.
+    -->
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <!--
+    Für das Setup im Release-Build (installer/AF.Mixer.Installer.targets): Laufzeit- und ReadyToRun-Pakete für win-x64
+    schon beim Wiederherstellen laden, damit die selbstständige Veröffentlichung ohne eigenes Restore läuft.
+  -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AF.Mixer.Audio\AF.Mixer.Audio.csproj" />
+    <ProjectReference Include="..\AF.Mixer.ViewModels\AF.Mixer.ViewModels.csproj" />
+    <ProjectReference Include="..\AF.Mixer.Model\AF.Mixer.Model.csproj" />
+    <!-- Plugin-Sandbox: das Programm AF.Mixer.PluginHost wird neben AF.Mixer.exe kopiert (ein Prozess je Plugin). -->
+    <ProjectReference Include="..\AF.Mixer.PluginHost\AF.Mixer.PluginHost.csproj" />
+    <!-- Stem-Trennung des AF Sampler: AF.Mixer.StemsHost wird neben AF.Mixer.exe kopiert (ONNX Runtime, DirectML). -->
+    <ProjectReference Include="..\AF.Mixer.StemsHost\AF.Mixer.StemsHost.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Lizenz und Drittanbieter-Hinweise neben das Programm: „Über AF.MIXER“ öffnet sie. -->
+    <None Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Freie Klangbank des AF GMSynth (MIT) samt Lizenztext: liegt als „Sounds\GM“ neben dem Programm. -->
+    <Content Include="Sounds\GM\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="..\..\installer\AF.Mixer.Installer.targets" />
+</Project>

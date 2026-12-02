@@ -1,0 +1,108 @@
+<controls:ChromeWindow x:Class="AF.Mixer.App.Views.StemModelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+        xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+        xmlns:stems="clr-namespace:AF.Mixer.ViewModels.Stems;assembly=AF.Mixer.ViewModels"
+        Style="{DynamicResource Window.Chrome.Dialog}" Title="{loc:Loc Stems_DialogTitle}"
+        Width="560" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- DataContext: StemModelDialogViewModel. „Modell für Stems laden“: drei Möglichkeiten, Herkunft und Lizenz, Rechengerät,
+       „Laden und trennen“ mit Fortschritt. Alles läuft auf diesem Rechner; danach geht nichts ins Internet. -->
+  <controls:ChromeWindow.Resources>
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+  </controls:ChromeWindow.Resources>
+  <StackPanel Margin="24,18,24,20">
+    <TextBlock Text="{loc:Loc Stems_DialogTitle}" Style="{StaticResource Text.Heading}" />
+    <TextBlock Text="{loc:Loc Stems_DialogIntro}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,6,0,14" />
+
+    <ItemsControl ItemsSource="{Binding Options}" Focusable="False">
+      <ItemsControl.Style>
+        <Style TargetType="ItemsControl">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsDownloading}" Value="True">
+              <Setter Property="IsEnabled" Value="False" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </ItemsControl.Style>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="{x:Type stems:StemOptionViewModel}">
+          <RadioButton GroupName="StemModel" IsChecked="{Binding IsSelected}" Margin="0,0,0,6" Cursor="Hand" AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Key="Help_Stems_Models">
+            <RadioButton.Template>
+              <ControlTemplate TargetType="RadioButton">
+                <Border x:Name="Card" CornerRadius="{StaticResource Radius.Lg}" Padding="12,9" BorderThickness="1.5"
+                        BorderBrush="{DynamicResource Brush.Border}" Background="Transparent">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" />
+                      <TextBlock Text="{Binding Note}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsChecked" Value="True">
+                    <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                    <Setter TargetName="Card" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                  </Trigger>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </RadioButton.Template>
+          </RadioButton>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- Eigene Datei -->
+    <DockPanel Margin="0,2,0,8" Visibility="{Binding IsCustomSelected, Converter={StaticResource BooleanToVisibility}}">
+      <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc Stems_Choose}" Command="{Binding ChooseFileCommand}" loc:ContextHelp.Key="Help_StemsChooseFile" />
+      <TextBlock Text="{Binding CustomFileText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+
+    <!-- Herkunft und Lizenz -->
+    <Border Padding="12,8" Margin="0,4,0,10" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}">
+      <StackPanel>
+        <TextBlock Text="{Binding LicenseNote}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" />
+        <TextBlock Margin="0,4,0,0" Visibility="{Binding HasLicenseUrl, Converter={StaticResource BooleanToVisibility}}">
+          <Hyperlink NavigateUri="{Binding LicenseUrl}" RequestNavigate="OnLicenseLink" loc:ContextHelp.Key="Help_StemsLicense"><Run Text="{loc:Loc Stems_ReadLicense}" /></Hyperlink>
+        </TextBlock>
+      </StackPanel>
+    </Border>
+
+    <!-- Rechengerät -->
+    <DockPanel Margin="0,0,0,12">
+      <TextBlock Text="{loc:Loc Stems_SettingsDevice}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,10,0" />
+      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
+        <ItemsControl ItemsSource="{Binding Devices}" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type stems:StemOptionViewModel}">
+              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="StemDevice" Content="{Binding Name}" IsChecked="{Binding IsSelected}" ToolTip="{Binding Note}" loc:ContextHelp.Key="Help_Stems_Device" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </DockPanel>
+
+    <!-- Laden -->
+    <StackPanel Margin="0,0,0,10" Visibility="{Binding IsDownloading, Converter={StaticResource BooleanToVisibility}}">
+      <ProgressBar Height="5" Minimum="0" Maximum="1" Value="{Binding DownloadFraction, Mode=OneWay}" />
+      <TextBlock Text="{Binding DownloadText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,4,0,0" />
+    </StackPanel>
+    <TextBlock Text="{Binding ErrorText}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" Margin="0,0,0,10"
+               Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibility}}" />
+
+    <TextBlock Text="{loc:Loc Stems_RightsNote}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Stems_Cancel}" Command="{Binding CancelCommand}" MinWidth="96" loc:ContextHelp.Key="Help_DialogCancel" />
+      <Button Style="{StaticResource Button.Primary}" Content="{Binding StartText}" Command="{Binding StartCommand}" MinWidth="140" Margin="8,0,0,0" IsDefault="True" loc:ContextHelp.Key="Help_StemsStart" />
+    </StackPanel>
+  </StackPanel>
+</controls:ChromeWindow>

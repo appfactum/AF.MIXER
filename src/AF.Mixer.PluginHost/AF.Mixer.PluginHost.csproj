@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Plugin-Host-Prozess (Sandbox): lädt genau ein VST3- oder CLAP-Plugin, rechnet es über gemeinsamen Speicher
+    und zeigt seine Oberfläche in einem eigenen Fenster. Stürzt das Plugin ab, stirbt nur dieser Prozess.
+    Ohne Windows-Zielplattform, damit die Tests den Host auch unter Linux mit Testplugins prüfen können;
+    Fenster nur unter Windows (Win32).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AF.Mixer.PluginHost</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <!-- Icon der Plugin-Fenster (Taskleiste) wie bei AF.MIXER. -->
+    <ApplicationIcon>..\AF.Mixer.App\Assets\AF.Mixer.ico</ApplicationIcon>
+  </PropertyGroup>
+  <!-- Für das Setup im Release-Build (siehe AF.Mixer.App.csproj): Pakete für win-x64 beim Wiederherstellen laden. -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AF.Mixer.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AF.Mixer.PluginInterop\AF.Mixer.PluginInterop.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Audio-Engine: Verarbeitungsgraph, Mehrkern-Scheduler, Wiedergabe, Offline-Rendering. -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.Engine</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AF.Mixer.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NVorbis" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AF.Mixer.Dsp\AF.Mixer.Dsp.csproj" />
+    <ProjectReference Include="..\AF.Mixer.Model\AF.Mixer.Model.csproj" />
+  </ItemGroup>
+</Project>

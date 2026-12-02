@@ -1,0 +1,339 @@
+using AF.Mixer.Dsp;
+using AF.Mixer.Dsp.Instruments;
+using AF.Mixer.Engine.Graph;
+
+namespace AF.Mixer.Engine.Nodes;
+
+/// <summary>
+/// Knoten, der ein Instrument spielt. Ereignisse eines Blocks werden sample-genau ausgeführt:
+/// Der Block wird an jeder Ereignisposition geteilt und abschnittsweise gerendert.
+/// </summary>
+public sealed class InstrumentNode : AudioNode
+{
+    private const int MaximumEventsPerBlock = 512;
+
+    private readonly MidiEvent[] _pendingEvents = new MidiEvent[MaximumEventsPerBlock];
+    private readonly MidiEvent[] _arpeggiatedEvents = new MidiEvent[MaximumEventsPerBlock * 2];
+    private readonly Arpeggiator _arpeggiator = new();
+    private readonly MidiEffectProcessor _midiEffects = new();
+    private readonly MidiEvent[] _midiEffectEvents = new MidiEvent[MaximumEventsPerBlock * MidiEffectProcessor.MaximumNotesPerKey];
+    private readonly MidiTimingProcessor _midiTiming = new();
+    private readonly MidiEvent[] _midiTimingEvents = new MidiEvent[MaximumEventsPerBlock * MidiEffectProcessor.MaximumNotesPerKey];
+    private MidiEffectSettings _midiEffectSettings = MidiEffectSettings.Disabled;
+    private MidiTimingSettings _midiTimingSettings = MidiTimingSettings.Neutral;
+    private ArpeggiatorSettings _arpeggiatorSettings = ArpeggiatorSettings.Default;
+    private bool _wasArpeggiatorEnabled;
+    private bool _hasMidiEffectState;
+    private int _pendingEventCount;
+    private IInstrument _instrument;
+    private IInstrument? _replacementInstrument;
+    private object? _pendingParameters;
+    private float _levelTrim = 1f;
+    private float _replacementLevelTrim = 1f;
+    private int _noteOnCount;
+
+    /// <summary>Erzeugt den Knoten für ein Instrument.</summary>
+    public InstrumentNode(string name, IInstrument instrument)
+        : base(name)
+    {
+        _instrument = instrument;
+    }
+
+    /// <summary>Das gespielte Instrument.</summary>
+    public IInstrument Instrument => Volatile.Read(ref _instrument);
+
+    /// <summary>Verzögerung des Instruments (Plugins in der Sandbox), für den Latenzausgleich.</summary>
+    public int LatencySamples => Instrument is ILatencyReporting reporting ? reporting.LatencySamples : 0;
+
+    /// <summary>
+    /// Tauscht das Instrument während der Wiedergabe: Das neue Instrument muss bereits vorbereitet sein
+    /// (<see cref="IInstrument.Prepare"/>); übernommen wird es zu Beginn des nächsten Blocks im Audio-Thread.
+    /// </summary>
+    /// <summary>Einstellungen des Arpeggiators (beliebiger Thread; wirkt ab dem nächsten Block).</summary>
+    public ArpeggiatorSettings ArpeggiatorSettings
+    {
+        get => Volatile.Read(ref _arpeggiatorSettings);
+        set => Volatile.Write(ref _arpeggiatorSettings, value);
+    }
+
+    /// <summary>Einstellungen für Humanizer, Groove und Strumming (beliebiger Thread; wirkt ab dem nächsten Block).</summary>
+    public MidiTimingSettings MidiTimingSettings
+    {
+        get => Volatile.Read(ref _midiTimingSettings);
+        set => Volatile.Write(ref _midiTimingSettings, value);
+    }
+
+    /// <summary>MIDI-Effekte dieser Spur – nur zum Ablesen für die Displays.</summary>
+    public MidiEffectProcessor MidiEffectsState => _midiEffects;
+
+    /// <summary>Humanizer, Groove und Strumming dieser Spur – nur zum Ablesen für die Displays.</summary>
+    public MidiTimingProcessor MidiTimingState => _midiTiming;
+
+    /// <summary>Arpeggiator dieser Spur – nur zum Ablesen für die Displays.</summary>
+    public Arpeggiator ArpeggiatorState => _arpeggiator;
+
+    /// <summary>Einstellungen der MIDI-Effekte (beliebiger Thread; wirkt ab dem nächsten Block).</summary>
+    public MidiEffectSettings MidiEffectSettings
+    {
+        get => Volatile.Read(ref _midiEffectSettings);
+        set => Volatile.Write(ref _midiEffectSettings, value);
+    }
+
+    /// <summary>
+    /// Pegel-Abgleich des Presets (linear, siehe <see cref="Playback.InstrumentLevelCalibration"/>): alle Werksklänge
+    /// sind damit gleich laut. Nur beim Erzeugen setzen; beim Tausch über <see cref="ScheduleInstrumentReplacement"/>.
+    /// </summary>
+    public float LevelTrim
+    {
+        get => Volatile.Read(ref _levelTrim);
+        init => _levelTrim = value;
+    }
+
+    /// <summary>Tauscht das Instrument (vorbereitet) zum nächsten Block, mit dem Pegel-Abgleich des neuen Klangs.</summary>
+    public void ScheduleInstrumentReplacement(IInstrument preparedInstrument, float levelTrim = 1f)
+    {
+        Volatile.Write(ref _replacementLevelTrim, levelTrim);
+        Interlocked.Exchange(ref _replacementInstrument, preparedInstrument);
+    }
+
+    /// <summary>
+    /// Übergibt neue Klangparameter (aus <see cref="Playback.InstrumentFactory.CreateParameters"/>); sie werden am
+    /// Anfang des nächsten Blocks im Audio-Thread geladen. Laufende Töne klingen weiter.
+    /// </summary>
+    public void ScheduleParameterUpdate(object parameters) => Interlocked.Exchange(ref _pendingParameters, parameters);
+
+    /// <summary>
+    /// Zahl der bisher gespielten Anschläge (läuft über; nur auf Änderung prüfen). Die Oberfläche fragt sie ab, z. B. damit
+    /// der Physik-Modus des Pads die Kugel bei jeder neuen Note anstößt.
+    /// </summary>
+    public int NoteOnCount => Volatile.Read(ref _noteOnCount);
+
+    /// <summary>Ausgang des Instruments für die Wellenform-Vorschau der Instrument-Karte.</summary>
+    public Dsp.Analysis.SampleTap OutputTap { get; } = new(2_048);
+
+    private volatile bool _isSuspended;
+
+    /// <summary>Spur ist vorausberechnet: das Instrument wird nicht gerechnet.</summary>
+    public bool IsSuspended
+    {
+        get => _isSuspended;
+        set => _isSuspended = value;
+    }
+
+    /// <inheritdoc />
+    public override void Prepare(double sampleRate, int maximumBlockSize)
+    {
+        base.Prepare(sampleRate, maximumBlockSize);
+        _instrument.Prepare(sampleRate, maximumBlockSize);
+        _pendingEventCount = 0;
+    }
+
+    /// <summary>
+    /// Merkt ein Ereignis für den nächsten Block vor. Wird vom Audio-Thread vor der Graph-Verarbeitung aufgerufen.
+    /// Ereignisse müssen nach <see cref="MidiEvent.SampleOffset"/> aufsteigend eingereiht werden.
+    /// </summary>
+    public bool TryQueueEvent(in MidiEvent midiEvent)
+    {
+        if (_pendingEventCount >= MaximumEventsPerBlock)
+        {
+            return false;
+        }
+
+        _pendingEvents[_pendingEventCount] = midiEvent;
+        _pendingEventCount++;
+        return true;
+    }
+
+    /// <inheritdoc />
+    public override void Process(in ProcessContext context)
+    {
+        IInstrument? replacementInstrument = Interlocked.Exchange(ref _replacementInstrument, null);
+        if (replacementInstrument is not null)
+        {
+            if (_instrument is IDisposable retired)
+            {
+                ThreadPool.UnsafeQueueUserWorkItem(static state => ((IDisposable)state!).Dispose(), retired);
+            }
+
+            Volatile.Write(ref _instrument, replacementInstrument);
+            Volatile.Write(ref _levelTrim, Volatile.Read(ref _replacementLevelTrim));
+        }
+
+        IInstrument instrument = _instrument;
+        if (Interlocked.Exchange(ref _pendingParameters, null) is object pendingParameters)
+        {
+            Playback.InstrumentMacros.LoadInto(instrument, pendingParameters);
+        }
+
+        if (instrument is ITempoAwareInstrument tempoAware)
+        {
+            tempoAware.SetTempo(context.TempoBeatsPerMinute);
+        }
+
+        if (instrument is ITransportAwareInstrument transportAware)
+        {
+            transportAware.SetTransport(context.StartBeat, context.IsPlaying);
+        }
+
+        int frameCount = context.FrameCount;
+        Span<float> leftChannel = OutputBuffer.GetChannel(0, frameCount);
+        Span<float> rightChannel = OutputBuffer.GetChannel(1, frameCount);
+
+        ReadOnlySpan<MidiEvent> blockEvents = ApplyArpeggiator(context, frameCount);
+        CountNoteOns(blockEvents);
+        if (_isSuspended)
+        {
+            // Vorausberechnet: Ereignisse übernehmen (Zustand bleibt stimmig), aber nicht rechnen.
+            foreach (ref readonly MidiEvent midiEvent in blockEvents)
+            {
+                instrument.HandleEvent(in midiEvent);
+            }
+
+            leftChannel.Clear();
+            rightChannel.Clear();
+            _pendingEventCount = 0;
+            return;
+        }
+
+        if (instrument is IBlockInstrument blockInstrument)
+        {
+            blockInstrument.RenderBlock(blockEvents, leftChannel, rightChannel, context.EffectTiming());
+            ApplyLevelTrim(leftChannel, rightChannel, frameCount);
+            OutputTap.Write(leftChannel, rightChannel);
+            _pendingEventCount = 0;
+            return;
+        }
+
+        int renderedFrameCount = 0;
+        for (int eventIndex = 0; eventIndex < blockEvents.Length; eventIndex++)
+        {
+            ref readonly MidiEvent midiEvent = ref blockEvents[eventIndex];
+            int eventFrame = Math.Clamp(midiEvent.SampleOffset, renderedFrameCount, frameCount);
+            if (eventFrame > renderedFrameCount)
+            {
+                instrument.Render(leftChannel[renderedFrameCount..eventFrame], rightChannel[renderedFrameCount..eventFrame]);
+                renderedFrameCount = eventFrame;
+            }
+
+            instrument.HandleEvent(in midiEvent);
+        }
+
+        if (renderedFrameCount < frameCount)
+        {
+            instrument.Render(leftChannel[renderedFrameCount..], rightChannel[renderedFrameCount..]);
+        }
+
+        ApplyLevelTrim(leftChannel, rightChannel, frameCount);
+        OutputTap.Write(leftChannel, rightChannel);
+        _pendingEventCount = 0;
+    }
+
+    private void CountNoteOns(ReadOnlySpan<MidiEvent> blockEvents)
+    {
+        int count = 0;
+        foreach (ref readonly MidiEvent midiEvent in blockEvents)
+        {
+            if (midiEvent.EventType == MidiEventType.NoteOn && midiEvent.Velocity > 0f)
+            {
+                count++;
+            }
+        }
+
+        if (count > 0)
+        {
+            Volatile.Write(ref _noteOnCount, unchecked(_noteOnCount + count));
+        }
+    }
+
+    private ReadOnlySpan<MidiEvent> ApplyArpeggiator(in ProcessContext context, int frameCount)
+    {
+        ArpeggiatorSettings settings = Volatile.Read(ref _arpeggiatorSettings);
+        ReadOnlySpan<MidiEvent> pendingEvents = ApplyMidiTiming(ApplyMidiEffects(), context, frameCount);
+        if (settings.IsEnabled)
+        {
+            int outputOffset = 0;
+            if (!_wasArpeggiatorEnabled)
+            {
+                // Einschalten: normal klingende Töne beenden, sonst blieben sie hängen.
+                _arpeggiatedEvents[outputOffset++] = new MidiEvent(0, MidiEventType.AllNotesOff, 0, 0f);
+                _wasArpeggiatorEnabled = true;
+            }
+
+            int generatedCount = _arpeggiator.Process(
+                pendingEvents,
+                frameCount,
+                settings,
+                context.SamplesPerBeat,
+
+                // Raster des Arpeggiators in Schlägen (auch nach Tempowechseln im Takt): Position als Samples beim Blocktempo.
+                (long)Math.Round(context.StartBeat * context.SamplesPerBeat),
+                context.IsPlaying,
+                _arpeggiatedEvents.AsSpan(outputOffset));
+            return _arpeggiatedEvents.AsSpan(0, outputOffset + generatedCount);
+        }
+
+        if (_wasArpeggiatorEnabled)
+        {
+            // Ausschalten: den Ton des Arpeggiators beenden, dann die normalen Ereignisse.
+            _wasArpeggiatorEnabled = false;
+            int flushedCount = _arpeggiator.Flush(_arpeggiatedEvents);
+            pendingEvents.CopyTo(_arpeggiatedEvents.AsSpan(flushedCount));
+            return _arpeggiatedEvents.AsSpan(0, flushedCount + pendingEvents.Length);
+        }
+
+        return pendingEvents;
+    }
+
+    // MIDI-Effekte vor dem Arpeggiator; ohne Einstellungen und ohne gemerkte Tasten unverändert (keine Kopie).
+    private ReadOnlySpan<MidiEvent> ApplyMidiEffects()
+    {
+        ReadOnlySpan<MidiEvent> pendingEvents = _pendingEvents.AsSpan(0, _pendingEventCount);
+        MidiEffectSettings settings = Volatile.Read(ref _midiEffectSettings);
+        if (pendingEvents.IsEmpty || (!settings.IsEnabled && !_hasMidiEffectState))
+        {
+            return pendingEvents;
+        }
+
+        int count = _midiEffects.Process(pendingEvents, settings, _midiEffectEvents);
+        _hasMidiEffectState = settings.IsEnabled || _midiEffects.HasHeldKeys;
+        return _midiEffectEvents.AsSpan(0, count);
+    }
+
+    // Humanizer, Groove und Strumming nach den MIDI-Effekten; ohne Einstellungen und ohne wartende Töne unverändert.
+    private ReadOnlySpan<MidiEvent> ApplyMidiTiming(ReadOnlySpan<MidiEvent> events, in ProcessContext context, int frameCount)
+    {
+        MidiTimingSettings settings = Volatile.Read(ref _midiTimingSettings);
+        if (!_midiTiming.HasPending && (!settings.IsActive || events.IsEmpty))
+        {
+            return events;
+        }
+
+        int count = _midiTiming.Process(
+            events, frameCount, settings.IsActive ? settings : MidiTimingSettings.Neutral, context.SampleRate, context.SamplesPerBeat, context.StartBeat, context.IsPlaying, _midiTimingEvents);
+        return _midiTimingEvents.AsSpan(0, count);
+    }
+
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && _instrument is IDisposable disposable)
+        {
+            disposable.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void ApplyLevelTrim(Span<float> leftChannel, Span<float> rightChannel, int frameCount)
+    {
+        float levelTrim = _levelTrim;
+        if (levelTrim != 1f)
+        {
+            for (int frameIndex = 0; frameIndex < frameCount; frameIndex++)
+            {
+                leftChannel[frameIndex] *= levelTrim;
+                rightChannel[frameIndex] *= levelTrim;
+            }
+        }
+    }
+}

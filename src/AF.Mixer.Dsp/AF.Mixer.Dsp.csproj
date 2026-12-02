@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Echtzeitfähige Klangerzeugung und Effekte, ohne Abhängigkeiten. -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.Dsp</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AF.Mixer.Tests" />
+  </ItemGroup>
+</Project>

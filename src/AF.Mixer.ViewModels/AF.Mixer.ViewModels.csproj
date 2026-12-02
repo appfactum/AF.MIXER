@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ViewModels und Dienst-Schnittstellen, ohne Abhängigkeit von WPF (testbar ohne Oberfläche). -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.ViewModels</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AF.Mixer.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AF.Mixer.Engine\AF.Mixer.Engine.csproj" />
+    <ProjectReference Include="..\AF.Mixer.Plugins\AF.Mixer.Plugins.csproj" />
+  </ItemGroup>
+</Project>

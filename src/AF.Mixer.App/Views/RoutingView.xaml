@@ -1,0 +1,128 @@
+<UserControl x:Class="AF.Mixer.App.Views.RoutingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+             xmlns:controls="clr-namespace:AF.Mixer.App.Controls">
+  <!--
+    DataContext: RoutingViewModel. Signalfluss von links nach rechts (Eingänge, Spuren, Busse und Effekte, Master, Ausgänge).
+    Rechts: gewählte Verbindung mit Wirkung, Anhören und Entfernen; Legende; Latenzausgleich; Bus erstellen, Send hinzufügen.
+  -->
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+
+    <Style x:Key="Text.DetailLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+      <Setter Property="Width" Value="64" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+  </UserControl.Resources>
+
+  <Grid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="{StaticResource GridLength.Routing.Panel}" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{StaticResource GridLength.Toolbar}" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Hinweis über der Fläche -->
+    <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="12,0">
+      <DockPanel VerticalAlignment="Center">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc Routing_Arrange}" Command="{Binding ArrangeCommand}"
+                Margin="12,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_RoutingArrange" />
+        <TextBlock DockPanel.Dock="Right" Text="{Binding HintText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Warn.Text}" />
+        <TextBlock Text="{loc:Loc Routing_TopHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+
+    <!-- Knoten und Verbindungen -->
+    <ScrollViewer x:Name="CanvasScroller" Grid.Row="1" Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False"
+                  SizeChanged="CanvasScroller_SizeChanged">
+      <controls:RoutingCanvas Routing="{Binding}" Margin="0,0,0,12" loc:ContextHelp.Key="Help_RoutingCanvas"
+                              NodeFill="{DynamicResource Brush.Surface.Raised}" NodeBorder="{DynamicResource Brush.Border}"
+                              TextBrush="{DynamicResource Brush.Text.Primary}" SecondaryTextBrush="{DynamicResource Brush.Text.Secondary}"
+                              AccentBrush="{DynamicResource Brush.Accent}" SidechainBrush="{DynamicResource Brush.Track.Orange}"
+                              LabelFill="{DynamicResource Brush.Surface.Base}" LabelFontSize="{DynamicResource FontSize.Small}" />
+    </ScrollViewer>
+
+    <!-- Fußzeile -->
+    <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="12,6">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+        <TextBlock Text="{loc:Loc Routing_FooterHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+
+    <!-- Rechts: Einzelheiten, Legende, Latenz, Aktionen -->
+    <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,14">
+        <StackPanel>
+          <TextBlock Text="{loc:Loc Routing_SelectedTitle}" Style="{StaticResource Text.Caption}" />
+          <TextBlock Text="{Binding SelectionTitle}" Style="{StaticResource Text.Heading}" TextWrapping="Wrap" Margin="0,2,0,8" />
+          <StackPanel Visibility="{Binding HasSelectedConnection, Converter={StaticResource BooleanToVisibility}}">
+            <DockPanel Margin="0,0,0,4">
+              <TextBlock Text="{loc:Loc Routing_Source}" Style="{StaticResource Text.DetailLabel}" />
+              <TextBlock Text="{Binding SelectionSourceText}" TextWrapping="Wrap" />
+            </DockPanel>
+            <DockPanel Margin="0,0,0,4">
+              <TextBlock Text="{loc:Loc Routing_Target}" Style="{StaticResource Text.DetailLabel}" />
+              <TextBlock Text="{Binding SelectionTargetText}" TextWrapping="Wrap" />
+            </DockPanel>
+          </StackPanel>
+          <TextBlock Text="{Binding SelectionExplanation}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,8" />
+          <StackPanel Orientation="Horizontal" Visibility="{Binding HasSelectedConnection, Converter={StaticResource BooleanToVisibility}}">
+            <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Routing_Listen}" Command="{Binding ListenCommand}" loc:ContextHelp.Key="Help_RoutingListen" />
+            <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Routing_Remove}" Command="{Binding DeleteSelectedCommand}" Margin="8,0,0,0" loc:ContextHelp.Key="Help_RoutingRemove" />
+          </StackPanel>
+
+          <!-- Legende -->
+          <TextBlock Text="{loc:Loc Routing_Legend}" Style="{StaticResource Text.Heading}" Margin="0,20,0,8" />
+          <StackPanel loc:ContextHelp.Key="Help_RoutingLegend">
+            <DockPanel Margin="0,0,0,6">
+              <Line DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Text.Secondary}" StrokeThickness="2" />
+              <TextBlock Text="{loc:Loc Routing_KindMain}" Margin="8,0,0,0" />
+            </DockPanel>
+            <DockPanel Margin="0,0,0,6">
+              <Line DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="2" StrokeDashArray="2.5 2" />
+              <TextBlock Text="{loc:Loc Routing_KindSend}" Margin="8,0,0,0" />
+            </DockPanel>
+            <DockPanel Margin="0,0,0,6">
+              <Line DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Track.Orange}" StrokeThickness="2" StrokeDashArray="1 1.5" />
+              <TextBlock Text="{loc:Loc Routing_KindSidechain}" Margin="8,0,0,0" />
+            </DockPanel>
+            <DockPanel>
+              <Line DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Border}" StrokeThickness="2" />
+              <TextBlock Text="{loc:Loc Routing_KindInput}" Margin="8,0,0,0" />
+            </DockPanel>
+          </StackPanel>
+
+          <!-- Latenzausgleich -->
+          <Border Margin="0,20,0,0" Padding="10,8" CornerRadius="{StaticResource Radius.Md}" loc:ContextHelp.Key="Help_RoutingLatency">
+            <Border.Style>
+              <Style TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsLatencyCompensating}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Brush.Status.Ok.Soft}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+            <StackPanel>
+              <TextBlock Text="{loc:Loc Routing_LatencyTitle}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Status.Ok.Text}" />
+              <TextBlock Text="{Binding LatencyText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+            </StackPanel>
+          </Border>
+
+          <!-- Aktionen -->
+          <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Bus_Create}" Command="{Binding CreateBusCommand}" HorizontalAlignment="Stretch" Margin="0,20,0,0"
+                  loc:ContextHelp.Key="Help_BusCreate" />
+          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Routing_AddSend}" Command="{Binding AddSendCommand}" HorizontalAlignment="Stretch" Margin="0,8,0,0"
+                  loc:ContextHelp.Key="Help_RoutingAddSend" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>
