@@ -8,6 +8,15 @@
 **Free, open-source digital audio workstation for Windows** · C# 14 · .NET 10 · WPF · GPL-3.0-or-later
 **Freie Open-Source-DAW für Windows**
 
+## Motivation
+
+
+
+## Screenshots
+
+<picture>
+  <img src="docs/screenshots/shot1.png" alt="AF.MIXER" width="100%">
+</picture>
 
 
 | Bereich | Inhalt | Status |
