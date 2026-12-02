@@ -6,13 +6,9 @@
 # AF.MIXER
 
 **Free, open-source digital audio workstation for Windows** · C# 14 · .NET 10 · WPF · GPL-3.0-or-later
-**Freie Open-Source-DAW für Windows** – professionell, aber von Anfang an verständlich.
+**Freie Open-Source-DAW für Windows**
 
-> Profi-Tiefe ist immer verfügbar, aber nie im Weg.
 
-## Stand: Etappe 17 – Assistenten
-
-Einsteiger-Hilfen, Engine, Plugin-Hosting, Komposition und acht eigene Instrumente sind gebaut. Seit Etappe 11 gibt es Tempo- und Taktartwechsel, seit Etappe 12 Export in WAV, AIFF, FLAC, MP3, Ogg und Opus mit Lautheitszielen, Stems und MIDI-Dateien, seit Etappe 13 Vorzähler, Punch, nachträgliche Aufnahme, Comping und Warp-Marker, seit Etappe 14 Gate, De-Esser, Multiband, Phaser, Faltungshall, Stimmgerät, Build-up, VCA-Gruppen und MIDI-Effekte, seit Etappe 15 MIDI-Learn, Mackie Control und Kürzel-Vorlagen (Ableton, Pro Tools, Logic), seit Etappe 16 die Instrumente AF Wave (Wavetable), AF Poly (polyfoner Analog-Synth) und AF Pads (Drum-Sampler mit Zerlegen, Aufnahme aufs Pad, 48 Kits und 24 Loops), seit Etappe 17 die Assistenten: Verlauf als Zeitleiste mit Projekt-Zeitreise, Master-Assistent mit Referenztrack, F1-Hilfe mit Hilfe-Center, Spielplatz-Projekt und die Startseite mit Einstieg nach Ziel. Danach haben alle sieben eigenen Klangerzeuger – AF Poly, AF Wave, AF Mono, AF Organ, AF Keys, der FM-Synth und AF Pads – eine kompakte Oberfläche bekommen: Signalweg mit sieben bis elf Feldern, Detailfeld und Leiste mit Modulation bzw. Pad-Zielen (Quellen und Pad X/Y/Z per Ziehen auf einen Regler; bei AF Pads stehen rechts die 16 Pads der Bank, und jedes Pad hat seine eigene Modulation); Regler, die gerade nicht wirken, sind gesperrt statt ausgeblendet, und beim Spielen zeigen sie ihre Bewegung. Aus dem einfachen Sampler ist der **AF Sampler** geworden: eigene Samples auf Tasten (vier Ablageflächen, Grundton-Erkennung), Songs in bis zu 32 Chops mit Tempo- und Tonart-Erkennung, Stem-Trennung mit einem lokalen KI-Modell (HTDemucs über ONNX Runtime, Grafikkarte oder Prozessor), Seite Klang mit Morph-Pad und Modulation, drei Effekte und 18 Werksklänge, gesampelt aus den eigenen Instrumenten. Audiospuren haben ein eigenes Fenster **„Aufnahme“** (Strg+Umschalt+R): Quelle wählen – Interface-Kanäle, weitere Eingänge, Mikrofone, Headsets und Webcams (auch mehrere gleichzeitig), ein einzelnes Programm, alles außer AF.MIXER, die gesamte Windows-Wiedergabe oder eine Audio-CD (bitgenau einlesen, auch Teilstücke, oder in Echtzeit) –, einpegeln mit Zielbereich und Urteil in Worten, „Probe 5 s“. Für Version 1.0 fehlt vor allem die vollständige Barrierefreiheit; Reihenfolge im Konzept, Abschnitt 10. Was sich wann geändert hat: [`CHANGELOG.md`](CHANGELOG.md).
 
 | Bereich | Inhalt | Status |
 | --- | --- | --- |
