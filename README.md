@@ -5,18 +5,86 @@
 
 # AF.MIXER
 
-**Free, open-source digital audio workstation for Windows** · C# 14 · .NET 10 · WPF · GPL-3.0-or-later
-**Freie Open-Source-DAW für Windows**
+**a free, open-source digital audio workstation for Windows** · C# 14 · .NET 10 · WPF · GPL-3.0-or-later
+
+Supports ARA, VST3, CLAP and MIDI. ASIO and WASAPI audio devices. 64-bit, 32-bit floating point, sample rates up to 384 kHz, low latency,
+multi-core scheduling, automation, tempo and time signature changes, stems export, DX7 import, SoundFonts and SFZ instruments, AI-assisted stem separation and many more.
 
 ## Motivation
 
 
 
+
 ## Screenshots
 
+Arrangement
 <picture>
   <img src="docs/screenshots/shot1.png" alt="AF.MIXER" width="100%">
 </picture>
+
+Mixer
+<picture>
+  <img src="docs/screenshots/shot2.png" alt="AF.MIXER" width="100%">
+</picture>
+
+Automation
+<picture>
+  <img src="docs/screenshots/shot3.png" alt="AF.MIXER" width="100%">
+</picture>
+
+Routing
+<picture>
+  <img src="docs/screenshots/shot3.png" alt="AF.MIXER" width="100%">
+</picture>
+
+### Comes with a wide range of instruments and effects. 
+
+AF.Mono - a monophonic analog synthesizer with four filter types, pad and morph; 64 presets.
+<picture>
+  <img src="docs/screenshots/af_mono.png" alt="AF.MIXER" width="100%">
+</picture>
+
+AF.Poly - a polyphonic analog synthesizer with the models P-5, JP-8, OB-X, JU-60; 130 presets, including 66 factory presets of the Juno-60.
+<picture>
+  <img src="docs/screenshots/af_poly.png" alt="AF.MIXER" width="100%">
+</picture>
+
+AF.Wave - a wavetable synthesizer with warps, two filters, matrix and wave editor; 120 wavetables, 64 presets.
+<picture>
+  <img src="docs/screenshots/af_wave.png" alt="AF.MIXER" width="100%">
+</picture>
+
+AF.Pads - a drum sampler with 64 pads, modulation per pad, slice, record to pad, busses and sound card; 400 one-shots, 48 kits, 24 loops.
+<picture>
+  <img src="docs/screenshots/af_pads.png" alt="AF.MIXER" width="100%">
+</picture>
+
+FM.Synth - an 8-operator FM synthesizer with free matrix, pad with morph, DX7 import, 193 ROM voices.
+<picture>
+  <img src="docs/screenshots/fm_synth.png" alt="AF.MIXER" width="100%">
+</picture>
+
+AF.Sampler - zones from WAV, AIFF, FLAC, MP3, SF2 and SFZ; chops from songs with stems; pitch with time-stretching; sound page with filter, morph pad and modulation; 16 sampled factory presets and 2 factory songs.
+<picture>
+  <img src="docs/screenshots/af_sampler.png" alt="AF.MIXER" width="100%">
+</picture>
+
+AF.Saw - a supersaw synthesizer.
+<picture>
+  <img src="docs/screenshots/supersaw.png" alt="AF.MIXER" width="100%">
+</picture>
+
+AF.Organ - a tonewheel organ with Leslie, Vox, Farfisa; 48 presets.
+<picture>
+  <img src="docs/screenshots/supersaw.png" alt="AF.MIXER" width="100%">
+</picture>
+
+AF.GMSynth - a general midi synthesizer with 128 instruments and 9 drum kits.
+<picture>
+  <img src="docs/screenshots/supersaw.png" alt="AF.MIXER" width="100%">
+</picture>
+
+
 
 
 | Bereich | Inhalt | Status |
