@@ -26,107 +26,114 @@ AF.Mixer is a WPF application for editing MIDI and audio data. It is a multiling
 
 Audio output is supported via WASAPI and ASIO with variable bit rates. You can record from any source, including CDs and any application that outputs audio (such as your browser playing music).
 
-Numerous built-in instruments and effects are available for creating music (various synthesizers and much more - all with a big bunch of presets and loops). ARA and VST3 plugins are also supported as instruments or effects.
+Numerous built-in instruments and effects are available for creating music (various synthesizers and much more - all with a big bunch of presets and loops). ARA, VST3 and CLAP plugins are also supported as instruments or effects.
+
+Input via MIDI controller including MIDI learn for mappings.
 
 ## Screenshots
 
-Arrangement
+#### Arrangement
 <picture>
   <img src="docs/screenshots/shot1.png" alt="AF.MIXER" width="100%">
 </picture>
 
-Mixer
+#### Mixer
 <picture>
   <img src="docs/screenshots/shot2.png" alt="AF.MIXER" width="100%">
 </picture>
 
-Automation
+#### Automation
 <picture>
   <img src="docs/screenshots/shot3.png" alt="AF.MIXER" width="100%">
 </picture>
 
-Routing
+#### Routing
 <picture>
   <img src="docs/screenshots/shot4.png" alt="AF.MIXER" width="100%">
 </picture>
 
 ### Comes with a wide range of instruments and effects. 
 
-AF.Mono - a monophonic analog synthesizer with four filter types, pad and morph; 64 presets.
+#### AF.Mono
+Monophonic analog synthesizer with four filter types, pad and morph; 64 presets.
 <picture>
   <img src="docs/screenshots/af_mono.png" alt="AF.MIXER" width="100%">
 </picture>
 
-AF.Poly - a polyphonic analog synthesizer with the models P-5, JP-8, OB-X, JU-60; 130 presets, including 66 factory presets of the Juno-60.
+#### AF.Poly 
+Polyphonic analog synthesizer with the models P-5, JP-8, OB-X, JU-60; 130 presets, including 66 factory presets of the Juno-60.
 <picture>
   <img src="docs/screenshots/af_poly.png" alt="AF.MIXER" width="100%">
 </picture>
 
-AF.Wave - a wavetable synthesizer with warps, two filters, matrix and wave editor; 120 wavetables, 64 presets.
+#### AF.Wave
+Wavetable synthesizer with warps, two filters, matrix and wave editor; 120 wavetables, 64 presets.
 <picture>
   <img src="docs/screenshots/af_wave.png" alt="AF.MIXER" width="100%">
 </picture>
 
-AF.Pads - a drum sampler with 64 pads, modulation per pad, slice, record to pad, busses and sound card; 400 one-shots, 48 kits, 24 loops.
+#### AF.Pads 
+Drum sampler with 64 pads, modulation per pad, slice, record to pad, busses and sound card; 400 one-shots, 48 kits, 24 loops.
 <picture>
   <img src="docs/screenshots/af_pads.png" alt="AF.MIXER" width="100%">
 </picture>
 
-FM.Synth - an 8-operator FM synthesizer with free matrix, pad with morph, DX7 import, 193 ROM voices.
+#### FM.Synth 
+8-operator FM synthesizer with free matrix, pad with morph, DX7 import, 193 ROM voices.
 <picture>
   <img src="docs/screenshots/fm_synth.png" alt="AF.MIXER" width="100%">
 </picture>
 
-AF.Sampler - zones from WAV, AIFF, FLAC, MP3, SF2 and SFZ; chops from songs with stems; pitch with time-stretching; sound page with filter, morph pad and modulation; 16 sampled factory presets and 2 factory songs.
+#### AF.Sampler 
+Keyboard sampler with zones from WAV, AIFF, FLAC, MP3, SF2 and SFZ; chops from songs with stems; pitch with time-stretching; sound page with filter, morph pad and modulation; 16 sampled factory presets and 2 factory songs.
 <picture>
   <img src="docs/screenshots/af_sampler.png" alt="AF.MIXER" width="100%">
 </picture>
 
-AF.Saw - a supersaw synthesizer.
+#### AF.Saw 
+Supersaw synthesizer.
 <picture>
   <img src="docs/screenshots/supersaw.png" alt="AF.MIXER" width="100%">
 </picture>
 
-AF.Organ - a tonewheel organ with Leslie, Vox, Farfisa; 48 presets.
+#### AF.Organ 
+Tonewheel organ with Leslie, Vox, Farfisa; 48 presets.
 <picture>
   <img src="docs/screenshots/af_organ.png" alt="AF.MIXER" width="100%">
 </picture>
 
-AF.GMSynth - a general midi synthesizer with 128 instruments and 9 drum kits.
+#### AF.GMSynth 
+General midi synthesizer with 128 instruments and 9 drum kits.
 <picture>
   <img src="docs/screenshots/af_gmsynth.png" alt="AF.MIXER" width="100%">
 </picture>
 
 
+| Project part | Description and state |
+| --- | --- | 
+| `src/AF.Mixer.Dsp` | **AF Keys** (grand piano, upright piano, electric pianos, Clavinet, harpsichord; two layers, 31 sounds), **AF Organ** (tonal wheel with Leslie, Vox, Farfisa; 48 sounds), **AF Mono** (analog mono synth with four filter characters, pad, and morph; 64 sounds), **FM Synth** (8 operators, free matrix, pad with morph, DX7 import, 193 ROM voices), **AF Wave** (wavetable synth with warps, two filters, matrix, and wave editor; 120 wavetables, 64 sounds), **AF Poly** (polyphonic analog synth featuring the P-5, JP-8, OB-X, and JU-60 models; 130 sounds, including 66 factory sounds from the Juno-60), **AF Pads** (drum sampler with 64 pads, modulation per pad, splitting, recording to pads, buses, and sound card; 400 one-shots, 48 kits, 24 loops), **Drum Machine**, **AF Sampler** (zones from WAV, AIFF, FLAC, MP3, SF2, and SFZ; chops from songs with stems; pitch with time stretching; side sound with filter, morph pad, and modulation; 16 sampled factory sounds and 2 factory songs), **Supersaw**, **Arpeggiator**; 16 effects, each with a thumbnail in the signal chain (EQ, compressor with sidechain, gate, de-esser, multiband, limiter, reverb, convolution reverb, delay, chorus, phaser, filter, saturation, build-up, sidechain pump, tuner); Analysis: Loudness according to EBU R128/ITU-R BS.1770 with True Peak, correlation, stereo width, FFT spectrum |
+| `src/AF.Mixer.Engine` | Tempo map (jumps and ramps) and time signature map for playback, metronome, automation, and plugin transport; Multi-core scheduler with load per audio thread, insert chains, sends, nested group buses, sidechain, latency compensation; automation (five modes), LFO also on instrument controls; pre-computation, freeze, headphone mix; WAV export faster than real time; conversion of old projects; recording with pre-count, pre-roll, and punch; Comping, crossfades, warp with tempo map and markers; export to WAV, AIFF, FLAC (proprietary encoder), MP3/Ogg/Opus (Windows or ffmpeg), regions, stems, loudness targets per platform |
+| `src/AF.Mixer.Model` | `.afmix` project format (JSON): tracks, clips with takes, automation, routing, scenes and launcher slots, song sections, tempo and time signature changes, mix snapshots; reads and writes standard MIDI files |
+| `src/AF.Mixer.ViewModels` | Settings, Control Levels by Area, Dock, Inspector, Browser, Command Search, Mix Check, Coach, Smart Doctor, Accompaniment, Editors for All Custom Instruments, Piano Roll, Drum Editor, Clip Launcher, Tempo Track, Export Dialog, MIDI Import/Export, Initial Setup; History and Project Timeline, Master Assistant, Help Center, Playground, Home Page | Built (based on a Toolkit clone), logic tested |
+| `src/AF.Mixer.Audio` | NAudio 3: WASAPI (shared or exclusive) and ASIO (duplex); selectable and savable sample rate and buffer size; audio input; MIDI inputs; Windows MP3 encoder; recording sources: additional WASAPI devices, program and system loopback, audio CD (bit-exact reading from the drive) |
+| `src/AF.Mixer.App` | WPF Interface: Workspace in UI Direction A, Instrument Window with Layout Mode, Virtual Keyboard, Light/Dark/High Contrast |
+| `src/AF.Mixer.PluginHost` | Plugin Sandbox: separate process for each plugin instance, VST3 and CLAP without SDK code, plugin window (Win32), test mode `--scan` |
+| `src/AF.Mixer.PluginInterop` / `src/AF.Mixer.Plugins` | Shared memory, control pipe, crash and freeze detection with restart (including state preservation), and plugin folder check |
+| `src/AF.Mixer.StemsHost` | Stem separation in the AF Sampler as a separate process: HTDemucs (ONNX) via ONNX Runtime using DirectML (graphics card) or CPU, line-by-line progress, can be canceled, low priority |
+| `tests/AF.Mixer.Tests` | Over 1,000 tests (sound, engine, plugins vs. test plugins, sample projects, ViewModels) |
+| `tools/AF.Mixer.RenderDemo` | Renders the demo project as WAV files (`--stems` per track); `--audit` measures all factory presets; `--calibrate` generates the level table |
+| `installer` | Setup as part of the release build (`AF.Mixer.Installer.targets`: standalone installer, portable ZIP, Inno Setup), `AF.MIXER.iss`, setup images |
+| `design/brand` | Icons (SVG), logo, `generate_assets.py` for program and project file icons, as well as setup images |
 
+## How to install
 
-| Bereich | Inhalt | Status |
-| --- | --- | --- |
-| `src/AF.Mixer.Dsp` | **AF Keys** (Flügel, Klavier, E-Pianos, Clavinet, Cembalo; zwei Schichten, 31 Klänge), **AF Organ** (Tonrad mit Leslie, Vox, Farfisa; 48 Klänge), **AF Mono** (Analog-Mono-Synth mit vier Filtercharakteren, Pad und Morph; 64 Klänge), **FM-Synth** (8 Operatoren, freie Matrix, Pad mit Morph, DX7-Import, 193 ROM-Voices), **AF Wave** (Wavetable-Synth mit Warps, zwei Filtern, Matrix und Wellen-Editor; 120 Wavetables, 64 Klänge), **AF Poly** (polyfoner Analog-Synth mit den Modellen P-5, JP-8, OB-X, JU-60; 130 Klänge, darunter 66 Werksklänge des Juno-60), **AF Pads** (Drum-Sampler mit 64 Pads, Modulation je Pad, Zerlegen, Aufnahme aufs Pad, Bussen und Klangkarte; 400 One-Shots, 48 Kits, 24 Loops), **Drum-Machine**, **AF Sampler** (Zonen aus WAV, AIFF, FLAC, MP3, SF2 und SFZ; Chops aus Songs mit Stems; Tonhöhe mit Zeitdehnung; Seite Klang mit Filter, Morph-Pad und Modulation; 16 gesampelte Werksklänge und 2 Werks-Songs), **Supersaw**, **Arpeggiator**; 16 Effekte, jeder mit Bild in der Gerätekette (EQ, Kompressor mit Sidechain, Gate, De-Esser, Multiband, Limiter, Hall, Faltungshall, Delay, Chorus, Phaser, Filter, Sättigung, Build-up, Sidechain-Pumpe, Stimmgerät); Analyse: Lautheit nach EBU R128/ITU-R BS.1770 mit True Peak, Korrelation, Stereobreite, FFT-Spektrum | gebaut und getestet |
-| `src/AF.Mixer.Engine` | Tempokarte (Sprünge und Rampen) und Taktartkarte für Wiedergabe, Metronom, Automation und Plugin-Transport; Mehrkern-Scheduler mit Last je Audio-Thread, Insert-Ketten, Sends, verschachtelte Gruppenbusse, Sidechain, Latenzausgleich; Automation (fünf Modi), LFO auch auf Instrument-Reglern; Vorausberechnung, Freeze, Kopfhörer-Mix; WAV-Export schneller als Echtzeit; Umstellung alter Projekte; Aufnahme mit Vorzähler, Vorlauf und Punch; Comping, Überblendungen, Warp mit Tempokarte und Markern; Export in WAV, AIFF, FLAC (eigener Encoder), MP3/Ogg/Opus (Windows bzw. ffmpeg), Bereiche, Stems, Lautheitsziele je Plattform | gebaut und getestet |
-| `src/AF.Mixer.Model` | Projektformat `.afmix` (JSON): Spuren, Clips mit Takes, Automation, Routing, Szenen und Launcher-Slots, Song-Abschnitte, Tempo- und Taktartwechsel, Mix-Schnappschüsse; Standard-MIDI-Dateien lesen und schreiben | gebaut und getestet |
-| `src/AF.Mixer.ViewModels` | Einstellungen, Bedienstufen je Bereich, Dock, Inspektor, Browser, Befehlssuche, Mix-Check, Coach, Smart Doctor, Begleitmusiker, Editoren aller eigenen Instrumente, Piano-Roll, Drum-Editor, Clip-Launcher, Tempospur, Export-Dialog, MIDI-Import/-Export, Ersteinrichtung; Verlauf und Projekt-Zeitreise, Master-Assistent, Hilfe-Center, Spielplatz, Startseite | gebaut (gegen Toolkit-Nachbau), Logik getestet |
-| `src/AF.Mixer.Audio` | NAudio 3: WASAPI (geteilt oder exklusiv) und ASIO (Duplex), Abtastrate und Puffergröße wählbar und gespeichert, Audio-Eingang, MIDI-Eingänge, MP3-Encoder von Windows; Aufnahmequellen: weitere WASAPI-Geräte, Programm- und System-Loopback, Audio-CD (bitgenaues Einlesen über das Laufwerk) | **unter Windows abnehmen** |
-| `src/AF.Mixer.App` | WPF-Oberfläche: Arbeitsplatz nach UI-Richtung A, Instrument-Fenster mit Layout-Modus, virtuelles Keyboard, Hell/Dunkel/Hochkontrast | **unter Windows abnehmen** |
-| `src/AF.Mixer.PluginHost` | Plugin-Sandbox: eigener Prozess je Plugin-Instanz, VST3 und CLAP ohne SDK-Code, Plugin-Fenster (Win32), Prüfmodus `--scan` | unter Linux mit Testplugins getestet; **Fenster und VST3 unter Windows abnehmen** |
-| `src/AF.Mixer.PluginInterop` / `src/AF.Mixer.Plugins` | Gemeinsamer Speicher, Steuer-Pipe, Absturz- und Hänger-Erkennung mit Neustart samt Zustand, Prüfung der Plugin-Ordner | gebaut und getestet |
-| `src/AF.Mixer.StemsHost` | Stem-Trennung des AF Sampler als eigener Prozess: HTDemucs (ONNX) über ONNX Runtime mit DirectML (Grafikkarte) oder Prozessor, Fortschritt zeilenweise, abbrechbar, niedrige Priorität | gebaut; unter Windows abzunehmen |
-| `tests/AF.Mixer.Tests` | 1055 Tests (Klang, Engine, Plugins gegen Testplugins, Beispielprojekte, ViewModels) | alle grün |
-| `tools/AF.Mixer.RenderDemo` | Rendert das Demo-Projekt als WAV (`--stems` je Spur), `--audit` misst alle Werks-Presets, `--calibrate` erzeugt die Pegel-Tabelle | läuft |
-| `installer` | Setup als Teil des Release-Builds (`AF.Mixer.Installer.targets`: selbstständig veröffentlichen, portable ZIP, Inno Setup), `AF.MIXER.iss`, Setup-Bilder | **unter Windows abnehmen** |
-| `design/brand` | Zeichen (SVG), Logo, `generate_assets.py` für Programm- und Projektdatei-Icon sowie Setup-Bilder | gebaut |
+- **Installer** `AF.MIXER-<Version>-setup-x64.exe`: German or English; installs to `%LOCALAPPDATA%\Programs\AF.MIXER` without administrator privileges (in the first dialog, select “For all users”). Optionally, create a desktop icon and associate `.afmix` files. A .NET installation is not required.
+- **Portable** `AF.MIXER-<Version>-win-x64-portable.zip`: Unzip and run `AF.Mixer.exe`.
+- Uninstalling (Windows Settings → Apps) only removes the program. Settings (`%APPDATA%\AF.MIXER`), diagnostics (`%LOCALAPPDATA%\AF.MIXER\diagnose.txt`), custom sounds, and projects remain.
 
-Die Abnahme unter Windows folgt der Checkliste [`docs/ABNAHME-WINDOWS.md`](docs/ABNAHME-WINDOWS.md).
+## Build
 
-## Installieren
-
-- **Installer** `AF.MIXER-<Version>-setup-x64.exe`: Deutsch oder Englisch, ohne Administratorrechte nach `%LOCALAPPDATA%\Programs\AF.MIXER` (im ersten Dialog auch für alle Benutzer). Optional Desktop-Symbol und Zuordnung der `.afmix`-Dateien. Eine .NET-Installation ist nicht nötig.
-- **Portabel** `AF.MIXER-<Version>-win-x64-portable.zip`: entpacken und `AF.Mixer.exe` starten.
-- Deinstallieren (Windows-Einstellungen → Apps) entfernt nur das Programm. Einstellungen (`%APPDATA%\AF.MIXER`), Diagnose (`%LOCALAPPDATA%\AF.MIXER\diagnose.txt`), eigene Klänge und Projekte bleiben.
-
-## Bauen und starten
-
-Voraussetzungen: Windows 10/11, .NET 10 SDK (Visual Studio 2026 oder `dotnet` CLI).
+Requirements: Windows 11, .NET 10 SDK (Visual Studio 2026 oder `dotnet` CLI). I recommend using Visual Studio 2026 (for example the community edition).
 
 ```powershell
 dotnet build AF.Mixer.slnx -c Release
@@ -135,7 +142,7 @@ dotnet run --project src/AF.Mixer.App -c Release
 dotnet run --project tools/AF.Mixer.RenderDemo -c Release -- .\out
 ```
 
-**Setup:** entsteht bei jedem **Release-Build** von `AF.Mixer.App` (Visual Studio oder `dotnet build -c Release`) in `artifacts\installer`, zusammen mit der portablen ZIP-Datei. Dafür muss [Inno Setup](https://jrsoftware.org/isinfo.php) 6.6 oder neuer installiert sein (`winget install --id JRSoftware.InnoSetup -e`) und die Umgebungsvariable `INNOSETUP_ISCC` auf `ISCC.exe` zeigen; Visual Studio nach dem Setzen neu starten. Fehlt sie, meldet der Build die Warnung AFMIXER001 und erstellt kein Setup. Debug-Builds bleiben unverändert.
+**Setup:** is created with every **release build** of `AF.Mixer.App` (Visual Studio or `dotnet build -c Release`) in `artifacts\installer`, along with the portable ZIP file. To do this, [Inno Setup](https://jrsoftware.org/isinfo.php) version 6.6 or later must be installed (`winget install --id JRSoftware.InnoSetup -e`), and the environment variable `INNOSETUP_ISCC` must point to `ISCC.exe`; restart Visual Studio after setting it. If it is missing, the build will report the AFMIXER001 warning and will not create a setup file. Debug builds remain unchanged.
 
 ```powershell
 setx INNOSETUP_ISCC "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"   # einmalig, Pfad anpassen
@@ -143,53 +150,35 @@ dotnet build AF.Mixer.slnx -c Release                                   # Progra
 dotnet build AF.Mixer.slnx -c Release -p:AfMixerBuildInstaller=false    # ohne Setup
 ```
 
-Die Veröffentlichung läuft bei jedem Release-Build; ZIP und Setup werden nur neu erstellt, wenn sich Programmdateien, Skript oder Bilder geändert haben. `-p:AfMixerReadyToRun=false` spart Bauzeit, das Programm startet dann etwas langsamer.
+The build runs with every release build; the ZIP and setup files are only regenerated if program files, scripts, or images have changed. `-p:AfMixerReadyToRun=false` saves build time, but the program will start up slightly slower.
 
 **Icons und Setup-Bilder** neu erzeugen (nur nach Änderungen am Zeichen; braucht rsvg-convert, ImageMagick und die Schrift Inter, z. B. unter WSL): `python3 design/brand/generate_assets.py`.
 
 In der Anwendung: **F1** zeigt alle Tastenkürzel. Die wichtigsten: **Leertaste** = Wiedergabe/Stopp, **Pos1** = zum Anfang, **Strg+1 … Strg+4** = Arrangement, Mixer, Piano-Roll, Geräte, **Strg+N/O/S** = Neu/Öffnen/Speichern, **Strg+Umschalt+S** = Speichern unter, **Strg+E** = Export, **C** = Metronom, **M** = Spur stumm, **Strg+↑/↓** = Spur wählen, **R** = Aufnahme, **Strg+Z/Strg+Y** = Rückgängig/Wiederholen, **Strg+Mausrad** = Zoom, **Umschalt+Mausrad** = waagerecht blättern. Rechts in der Titelzeile schalten Farbschema und Sprache ohne Neustart um; daneben liegen Audio-Einstellungen und Hilfe.
 
-## Verbindliche Regeln für den Code
+## Project structure
 
-- **C# 14 auf .NET 10**, zentral in `Directory.Build.props`. Dort sind auch die globalen Usings definiert – **`System.IO` ist immer eingebunden**. WPF entfernt es in seinen Projekten normalerweise; `Directory.Build.targets` fügt es dort wieder ein.
-- **Sprechende Namen** – keine Ein-Buchstaben-Variablen (`sampleIndex` statt `i`). Benennungsregeln in `.editorconfig`.
-- **Keine festen Farben oder Maße in der Oberfläche.** Alles kommt aus `src/AF.Mixer.App/Themes` (erzeugt aus `design/tokens.json`, dem AF.MIXER Design System). Farben immer als `DynamicResource`.
-- **Dezentes 3D (Stil E · Feine Kappe) nur über die Relief-Pinsel** (`Brush.Relief.*`, Gruppe `relief` in `design/tokens.json`): Verlauf und Lichtkante liegen in der Kontur, nie als Schatten nach außen, die Maße bleiben. Knöpfe mit eigener Fläche setzen `controls:Relief.Kind` (`Raised`, `RaisedFilled`, eingeschaltet `Sunken`/`SunkenFilled`), Text- und Symbolknöpfe bleiben flach.
-- **Tastenkürzel nur in `MainViewModel.Commands.cs`.** Daraus entstehen Tastaturbelegung, Menü-Anzeige, Tooltips und die Kürzel-Übersicht.
-- **Hilfe als Super-Tooltip:** `loc:ContextHelp.Key="Help_…"` (optional `loc:ContextHelp.Title`, `loc:ContextHelp.CommandId`). Fenster leiten von `ChromeWindow` ab.
-- **Alle Texte in `Resources/Strings.resx` (Englisch) und `Strings.de.resx` (Deutsch).** In XAML: `{loc:Loc Schluessel}`.
-- **Echtzeit-Code allokiert nicht** (Audio-Thread, Worker, `Process`, `Render`).
-- **Nur GPLv3-kompatible Abhängigkeiten.** Siehe `THIRD-PARTY-NOTICES.md`.
-
-## Projektstruktur
+All comments in source code are german (so far) - because i'm german ;-)
 
 ```
-design/tokens.json          Design-Tokens (Quelle für Themes/*.xaml)
-src/AF.Mixer.Dsp            Klangerzeugung und Effekte (ohne Abhängigkeiten)
-src/AF.Mixer.Model          Projektdaten und Dateiformat
-src/AF.Mixer.Engine         Graph, Scheduler, Wiedergabe, Export
-src/AF.Mixer.ViewModels     ViewModels (ohne WPF)
-src/AF.Mixer.Audio          Audiogeräte (NAudio, nur Windows)
-src/AF.Mixer.App            WPF-Oberfläche
-src/AF.Mixer.PluginHost     Plugin-Sandbox (eigener Prozess je Plugin)
-src/AF.Mixer.PluginInterop  Gemeinsamer Speicher und Pipe zwischen AF.MIXER und Sandbox
-src/AF.Mixer.Plugins        Plugin-Anbindung, Prüfung, Browser-Daten
+design/tokens.json          Design-Tokens (source for Themes/*.xaml)
+src/AF.Mixer.Dsp            Sound Generation and Effects (with no dependencies)
+src/AF.Mixer.Model          Project Data and File Format
+src/AF.Mixer.Engine         Graph, Scheduler, Playback, Export
+src/AF.Mixer.ViewModels     ViewModels (without WPF)
+src/AF.Mixer.Audio          Audio devices (NAudio, Windows only)
+src/AF.Mixer.App            WPF-UI
+src/AF.Mixer.PluginHost     Plugin-Sandbox (separate process for each plugin)
+src/AF.Mixer.PluginInterop  Shared memory and pipe between AF.MIXER and Sandbox
+src/AF.Mixer.Plugins        Plugin Integration, Testing, Browser Data
 tests/AF.Mixer.Tests        xUnit-Tests
-tools/AF.Mixer.RenderDemo   Offline-Rendering des Demo-Projekts
-installer                   Setup im Release-Build (Targets, Inno-Setup-Skript, Bilder)
-design/brand                Zeichen, Logo, Erzeugung der Icons und Setup-Bilder
-docs                        Abnahme-Checkliste
+tools/AF.Mixer.RenderDemo   Offline-Rendering of the demo project
+installer                   Setup in Release-Build (Targets, Inno-Setup-Script, Images)
+design/brand                Graphics, logo, icon design, and setup images
+docs                        Checklist
 ```
 
-## Lizenz
+## License
 
-AF.MIXER ist freie Software unter der **GNU General Public License v3.0 oder später** (siehe `LICENSE`). Die Software ist kostenlos und darf privat wie beruflich eingesetzt werden. Mit AF.MIXER erstellte Musik gehört ausschließlich ihren Urheberinnen und Urhebern.
+AF.MIXER is free software released under the **GNU General Public License v3.0 or later** (see `LICENSE`). The software is free of charge and may be used for both personal and professional purposes. Music created with AF.MIXER belongs exclusively to its creators.
 
-## Freie Klänge laden
-
-- **DX7-Klänge (.syx)** im FM-Synth: Klang-Menü der Spur → „DX7-Klang laden“. Bänke mit 32 Voices und Einzel-Voices werden erkannt.
-- **SoundFonts (.sf2), SFZ-Instrumente (.sfz) und Audiodateien (WAV, AIFF, FLAC, MP3)** im AF Sampler: auf die Seite Sample ziehen (auf eine Taste, verteilt, chromatisch oder nach Dateinamen) oder über das Klang-Menü der Spur laden. Songs zerlegt die Art Chops; Stems trennt ein KI-Modell, das AF.MIXER erst auf Wunsch lädt (Einstellungen › KI-Modelle, Lizenz wird angezeigt).
-- **Audiodateien (WAV, AIFF, FLAC, MP3, Ogg), Ordner, SFZ-Kits und SoundFonts (.sf2)** in AF Pads: auf ein Pad ziehen; Loops auf der Seite „Zerlegen“ in Stücke schneiden, SF2/SFZ dort Sample für Sample auf Pads legen.
-- **WAV-Wavetables** (2048 Samples je Welle, auch Serum-Tabellen) in AF Wave: im Wellen-Editor laden.
-  SFZ-Samples dürfen WAV, FLAC, AIFF oder MP3 sein.
-- Bitte die Lizenz der jeweiligen Klangbibliothek beachten; AF.MIXER liefert keine fremden Werksklänge mit.
