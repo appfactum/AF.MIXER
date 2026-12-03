@@ -12,8 +12,21 @@ multi-core scheduling, automation, tempo and time signature changes, stems expor
 
 ## Motivation
 
+This entire project is the result of an experiment: How far can I get with current AI models within a month on a project where my technical knowledge is very limited? This is **not** an attempt to replace all those professional, long-established DAWs for professional purposes. This project is aimed at hobbyist musicians and developers who simply want to make a bit of music or delve a little deeper into audio processing with .NET/C#. So, should you use this device for professional music production? — That's up to you, but personally, I wouldn't. 
 
+All of this was done - mostly, but not entirely - within Claude Chat (not Claude code or anything else on my PC, just the website - that was part of the challenge) using a Claude Max description for one month (at the time round about 90 EUR). 
 
+A little more background information: I have been working as a senior software developer for over 30 years now. I have always been interested in adopting new technologies and methods so that I can make the most of them in my daily work. I primarily develop enterprise software in the ERP/CRM sector. This solution was developed to test the best way to create software entirely with AI and to identify some best practices before I start using this type of development in my daily work. 
+
+Feel free to clone this and build on it—I'll be working on it a bit myself, but due to my limited time, those will only be small steps in the long run (mostly bug fixing).
+
+## What's included (so far)?
+
+AF.Mixer is a WPF application for editing MIDI and audio data. It is a multilingual Windows application (requires Windows 11) that currently supports English and German. The user interface supports light and dark modes, a built-in help system (press F1 when the mouse pointer is over any part of the user interface) and three different UI styles offer varying levels of control over all options (beginner, standard, advanced”).
+
+Audio output is supported via WASAPI and ASIO with variable bit rates. You can record from any source, including CDs and any application that outputs audio (such as your browser playing music).
+
+Numerous built-in instruments and effects are available for creating music (various synthesizers and much more - all with a big bunch of presets and loops). ARA and VST3 plugins are also supported as instruments or effects.
 
 ## Screenshots
 
@@ -34,7 +47,7 @@ Automation
 
 Routing
 <picture>
-  <img src="docs/screenshots/shot3.png" alt="AF.MIXER" width="100%">
+  <img src="docs/screenshots/shot4.png" alt="AF.MIXER" width="100%">
 </picture>
 
 ### Comes with a wide range of instruments and effects. 
@@ -76,12 +89,12 @@ AF.Saw - a supersaw synthesizer.
 
 AF.Organ - a tonewheel organ with Leslie, Vox, Farfisa; 48 presets.
 <picture>
-  <img src="docs/screenshots/supersaw.png" alt="AF.MIXER" width="100%">
+  <img src="docs/screenshots/af_organ.png" alt="AF.MIXER" width="100%">
 </picture>
 
 AF.GMSynth - a general midi synthesizer with 128 instruments and 9 drum kits.
 <picture>
-  <img src="docs/screenshots/supersaw.png" alt="AF.MIXER" width="100%">
+  <img src="docs/screenshots/af_gmsynth.png" alt="AF.MIXER" width="100%">
 </picture>
 
 
