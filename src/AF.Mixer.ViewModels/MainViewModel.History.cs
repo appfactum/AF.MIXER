@@ -123,6 +123,9 @@ public sealed partial class MainViewModel
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentNullException.ThrowIfNull(trackIndexToSelect);
+
+        // Das Projekt wird neu aufgebaut; dauert das, nennt „bitte warten“ den Schritt („Spur löschen“).
+        using IDisposable busy = BeginBusy(_localizationService[descriptionKey], _localizationService["Busy_RebuildingDetail"]);
         ProjectStateSnapshot before = CaptureProjectState();
         FreezeLiveHistory(before, includeRedo: false);
         change();

@@ -19658,4 +19658,19 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Edit_LauncherToTrack" xml:space="preserve">
     <value>Put launcher clip into the track</value>
   </data>
+  <data name="Busy_LoadingProject" xml:space="preserve">
+    <value>Loading project</value>
+  </data>
+  <data name="Busy_RebuildingTitle" xml:space="preserve">
+    <value>Rebuilding the project</value>
+  </data>
+  <data name="Busy_RebuildingDetail" xml:space="preserve">
+    <value>One moment – tracks, instruments and effects are being set up again.</value>
+  </data>
+  <data name="Busy_Undo" xml:space="preserve">
+    <value>Undo:</value>
+  </data>
+  <data name="Busy_Redo" xml:space="preserve">
+    <value>Redo:</value>
+  </data>
 </root>

@@ -347,7 +347,8 @@ public interface IDialogService
     void RunOnUiThread(Action uiAction);
 
     /// <summary>
-    /// Zeigt eine Anzeige „bitte warten“ für einen Vorgang, der die Oberfläche eine Weile beschäftigt (Projekt öffnen).
+    /// Zeigt eine Anzeige „bitte warten“ für einen Vorgang, der die Oberfläche eine Weile beschäftigt (Projekt öffnen,
+    /// Spur löschen, Rückgängig – alles, was das Projekt neu aufbaut).
     /// Sie bewegt sich auch, während die Oberfläche selbst arbeitet. Geschlossen wird sie durch Dispose.
     /// </summary>
     /// <param name="title">Was geschieht.</param>

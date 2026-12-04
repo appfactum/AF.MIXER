@@ -10,7 +10,8 @@ using AF.Mixer.App.Controls;
 namespace AF.Mixer.App.Services;
 
 /// <summary>
-/// Kleine Anzeige „bitte warten“ für Vorgänge, die den Hauptthread eine Weile beschäftigen (Projekt öffnen): Titel,
+/// Kleine Anzeige „bitte warten“ für Vorgänge, die den Hauptthread eine Weile beschäftigen (Projekt öffnen, Spur
+/// löschen, Rückgängig – alles, was das Projekt neu aufbaut): Titel,
 /// eine Zeile dazu (z. B. der Projektname) und eine laufende Linie in der Akzentfarbe. Wie der Startbildschirm läuft sie
 /// in einem eigenen Thread mit eigener Nachrichtenschleife, damit sich die Linie bewegt, während der Hauptthread
 /// arbeitet. Sie erscheint erst nach kurzer Zeit (schnelle Vorgänge blitzen nicht auf) und bleibt dann mindestens einen

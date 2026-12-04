@@ -2,6 +2,13 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## „Bitte warten“ bei Spur löschen, Rückgängig und Neuaufbau (04.12.2026)
+
+- Löschen einer Spur und alle anderen Schritte, die das Projekt neu aufbauen (Spur hinzufügen, Busse anlegen und löschen, Routing, Sidechain, MIDI-Import, Master-Assistent, gespeicherten Stand wiederherstellen), zeigen jetzt eine Anzeige „bitte warten“ über dem Hauptfenster. Ihr Titel nennt den Schritt („Spur löschen“), darunter steht, dass das Projekt neu aufgebaut wird; eine Linie in der Akzentfarbe läuft.
+- Ebenso Rückgängig und Wiederholen („Rückgängig: Spur löschen“) sowie das Laden eines Projekts (neues Projekt, Beispiele, Vorlagen, Spielplatz) mit dem Projektnamen.
+- Die Anzeige läuft in einem eigenen Thread mit eigener Nachrichtenschleife. Deshalb erscheint und bewegt sie sich auch, während das Hauptfenster beschäftigt ist und selbst nichts zeichnen kann. Schnelle Schritte (unter einer Viertelsekunde) zeigen nichts; erscheint sie, bleibt sie mindestens knapp eine halbe Sekunde stehen. Bei „Bewegung reduzieren“ steht die Linie still.
+- Mehrere ineinander laufende Vorgänge (Spur löschen → Projekt neu aufbauen → Projekt laden) zeigen eine einzige Anzeige mit dem Titel des äußersten.
+
 ## Windows-Build: Tests laufen auch unter Windows durch (04.12.2026)
 
 - Fehler behoben: Liefen zwei Speichervorgänge desselben Projekts gleichzeitig (etwa Speichern nach dem Projekt-Assistenten und automatisches Speichern), nutzten beide dieselbe temporäre Datei. Unter Windows scheiterte dann einer mit „Datei wird von einem anderen Prozess verwendet“, und die Statuszeile meldete „Speichern fehlgeschlagen“. Jetzt hat jeder Speichervorgang seine eigene temporäre Datei; scheitert einer, bleibt keine Datei liegen.

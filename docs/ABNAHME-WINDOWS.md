@@ -1621,3 +1621,14 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 149.1 Neues Projekt über den Assistenten anlegen und direkt danach Strg+S drücken: Die Statuszeile meldet „Gespeichert“, nicht „Speichern fehlgeschlagen“.
 - [ ] 149.2 Im Projektordner liegen danach nur die Projektdatei und die Unterordner – keine Dateien mit der Endung .tmp.
 - [ ] 149.3 Auf GitHub unter „Actions“ ist der Lauf „Windows-Build“ zu diesem Commit grün.
+
+## 150. „Bitte warten“ bei länger dauernden Aktionen
+
+- [ ] 150.1 Ein Projekt mit vielen Spuren öffnen (z. B. ein Beispiel). Eine Spur löschen und die Rückfrage bestätigen: Über dem Hauptfenster erscheint „Spur löschen“ mit der Zeile „Einen Moment bitte – Spuren, Instrumente und Effekte werden neu angelegt.“; die Linie läuft. Danach verschwindet die Anzeige.
+- [ ] 150.2 Strg+Z: Die Anzeige heißt „Rückgängig: Spur löschen“. Strg+Y: „Wiederholen: Spur löschen“.
+- [ ] 150.3 Eine Spur hinzufügen, einen Gruppenbus anlegen und wieder löschen: jeweils die Anzeige mit dem Namen des Schritts (bei sehr schnellem Rechner evtl. gar keine – das ist gewollt).
+- [ ] 150.4 Ein Beispielprojekt laden: „Projekt wird geladen“ mit dem Namen des Beispiels.
+- [ ] 150.5 Projekt öffnen (Strg+O): weiterhin „Projekt wird geöffnet“, nur eine Anzeige, nicht zwei übereinander.
+- [ ] 150.6 Einstellungen → „Bewegung reduzieren“ an: Die Anzeige erscheint, die Linie steht still.
+- [ ] 150.7 Die Anzeige liegt mittig über dem Hauptfenster, auch wenn es nicht maximiert ist oder auf einem zweiten Bildschirm liegt. Sie nimmt keinen Fokus und lässt sich nicht anklicken.
+- [ ] 150.8 Programmstart: kein „bitte warten“ (dafür gibt es den Startbildschirm).

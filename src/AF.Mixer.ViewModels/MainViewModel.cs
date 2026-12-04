@@ -243,7 +243,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _audioOutputService.DevicesChanged += (_, changeKind) => _dialogService.RunOnUiThread(() => RequestAudioRestart(changeKind));
         RefreshMidiInputs();
         _project = DemoProjectFactory.CreateInstrumentShowcase();
-        LoadProject(_project, projectFilePath: null);
+        loadProjectCore(_project, projectFilePath: null);
         SyncVirtualKeyboard();
 
         // Ohne MIDI-Keyboard gleich das Bildschirm-Keyboard zeigen: So lässt sich sofort spielen.
@@ -667,8 +667,16 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>Namen der geöffneten MIDI-Eingänge (Auswahl im Inspektor).</summary>
     public IReadOnlyList<string> MidiDeviceNames => _midiDeviceNames;
 
-    /// <summary>Lädt ein Projekt: neue Engine, neue Spuren, Audioausgabe neu starten.</summary>
+    /// <summary>Lädt ein Projekt: neue Engine, neue Spuren, Audioausgabe neu starten. Dauert es, erscheint „bitte warten“.</summary>
     public void LoadProject(ProjectDocument projectDocument, string? projectFilePath)
+    {
+        ArgumentNullException.ThrowIfNull(projectDocument);
+        using IDisposable busy = BeginBusy(_localizationService["Busy_LoadingProject"], projectDocument.Name);
+        loadProjectCore(projectDocument, projectFilePath);
+    }
+
+    // Lädt ein Projekt ohne Anzeige „bitte warten“ (beim Programmstart, bevor das Hauptfenster zu sehen ist).
+    private void loadProjectCore(ProjectDocument projectDocument, string? projectFilePath)
     {
         // Während des Aufbaus entstehen keine Rückgängig-Schritte; ein Neuaufbau behält den Verlauf, ein anderes Projekt leert ihn.
         bool keepHistory = _keepHistoryOnLoad;
@@ -1652,7 +1660,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         string projectName = Path.GetFileNameWithoutExtension(filePath);
         StatusText = string.Format(_localizationService.CurrentCulture, _localizationService["Status_OpeningProject"], projectName);
         IsOpeningProject = true;
-        using IDisposable busy = _dialogService.ShowBusy(_localizationService["Busy_OpeningProject"], projectName, !_settings.ReduceMotion);
+        using IDisposable busy = BeginBusy(_localizationService["Busy_OpeningProject"], projectName);
         try
         {
             ProjectDocument loadedProject = await ProjectSerializer.LoadAsync(filePath).ConfigureAwait(true);
@@ -1846,6 +1854,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void Undo()
     {
+        // Ein Schritt, der Spuren oder Routing betrifft, baut das Projekt neu auf: „bitte warten“ mit seinem Namen.
+        using IDisposable busy = beginHistoryBusy("Busy_Undo", UndoHistory.NextUndoDescriptionKey);
         string? undoneDescriptionKey = UndoHistory.Undo();
         if (undoneDescriptionKey is not null)
         {
@@ -1855,6 +1865,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void Redo()
     {
+        using IDisposable busy = beginHistoryBusy("Busy_Redo", UndoHistory.NextRedoDescriptionKey);
         string? redoneDescriptionKey = UndoHistory.Redo();
         if (redoneDescriptionKey is not null)
         {
@@ -2250,6 +2261,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         long rebuildStart = System.Diagnostics.Stopwatch.GetTimestamp();
         using IDisposable _ = new Model.SlowStepScope("RebuildProjectKeepingView", rebuildStart);
+        using IDisposable busy = BeginBusy(_localizationService["Busy_RebuildingTitle"], _localizationService["Busy_RebuildingDetail"]);
         WorkspaceView previousView = _activeView == WorkspaceView.PianoRoll ? WorkspaceView.Arrangement : _activeView;
         double previousPositionBeats = _playbackEngine?.PositionBeats ?? 0.0;
         FreezeBeforePlainRebuild();

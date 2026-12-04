@@ -19659,4 +19659,19 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Edit_LauncherToTrack" xml:space="preserve">
     <value>Launcher-Clip in die Spur legen</value>
   </data>
+  <data name="Busy_LoadingProject" xml:space="preserve">
+    <value>Projekt wird geladen</value>
+  </data>
+  <data name="Busy_RebuildingTitle" xml:space="preserve">
+    <value>Projekt wird neu aufgebaut</value>
+  </data>
+  <data name="Busy_RebuildingDetail" xml:space="preserve">
+    <value>Einen Moment bitte – Spuren, Instrumente und Effekte werden neu angelegt.</value>
+  </data>
+  <data name="Busy_Undo" xml:space="preserve">
+    <value>Rückgängig:</value>
+  </data>
+  <data name="Busy_Redo" xml:space="preserve">
+    <value>Wiederholen:</value>
+  </data>
 </root>
