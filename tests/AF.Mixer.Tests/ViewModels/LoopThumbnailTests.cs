@@ -67,18 +67,34 @@ public sealed class LoopThumbnailTests
             LoopLibrary.WriteWave(Ramp(24_000), path);
             LoopItemViewModel own = loops.CreateFileItem(path);
             Assert.NotEqual(shipped.KindText, own.KindText); // „MIDI“ gegenüber „Audio“
+            // Die Meldung kommt aus dem Hintergrund und kann kurz nach dem Bild selbst eintreffen: unter Sperre sammeln
+            // und auf beides warten.
             List<string> changed = [];
-            own.PropertyChanged += (_, arguments) => changed.Add(arguments.PropertyName ?? string.Empty);
+            own.PropertyChanged += (_, arguments) =>
+            {
+                lock (changed)
+                {
+                    changed.Add(arguments.PropertyName ?? string.Empty);
+                }
+            };
+            bool wasAnnounced()
+            {
+                lock (changed)
+                {
+                    return changed.Contains(nameof(LoopItemViewModel.Thumbnail));
+                }
+            }
+
             _ = own.Thumbnail; // erstes Hinsehen stößt das Lesen an
             await loops.ThumbnailsLoaded;
-            for (int attempt = 0; attempt < 200 && own.Thumbnail is null; attempt++)
+            for (int attempt = 0; attempt < 500 && (own.Thumbnail is null || !wasAnnounced()); attempt++)
             {
                 await Task.Delay(10);
             }
 
             Assert.True(own.Thumbnail is { IsNotes: false });
             Assert.Equal(LoopThumbnail.PeakCount, own.Thumbnail!.Peaks.Count);
-            Assert.Contains(nameof(LoopItemViewModel.Thumbnail), changed);
+            Assert.True(wasAnnounced());
 
             // Eine zweite Zeile zur selben Datei bekommt das Bild ohne erneutes Lesen.
             LoopItemViewModel again = loops.CreateFileItem(path);
