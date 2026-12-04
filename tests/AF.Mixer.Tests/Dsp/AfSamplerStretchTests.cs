@@ -9,6 +9,7 @@ using AF.Mixer.Model;
 
 namespace AF.Mixer.Tests.Dsp;
 
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfSamplerStretchTests
 {
     private const int Rate = 48_000;

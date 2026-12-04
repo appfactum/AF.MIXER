@@ -5,6 +5,7 @@ using AF.Mixer.Dsp.Instruments.Wave;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Warps von AF Wave (Etappe W2): Phase, Form, FM/Ring/AM, Spektrum, Charakter, Überabtastung.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfWaveWarpTests
 {
     private const double SampleRate = 48_000.0;

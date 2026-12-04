@@ -6,6 +6,7 @@ using AF.Mixer.Dsp.Instruments.MonoSynth;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Filtercharaktere und Dual-Modus von AF Mono (Etappe A2), gemessen mit Rauschen als Quelle.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfMonoFilterTests
 {
     private const double SampleRate = 48_000.0;

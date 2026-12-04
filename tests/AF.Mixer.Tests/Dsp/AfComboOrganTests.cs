@@ -5,6 +5,7 @@ using AF.Mixer.Dsp.Instruments.Organ;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Vox Continental und Farfisa Compact in AF Organ (Etappe O3) sowie live wirkende Zugriegel.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfComboOrganTests
 {
     private const double SampleRate = 48_000.0;

@@ -6,6 +6,7 @@ using AF.Mixer.Dsp.Instruments.MonoSynth;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Messbare Qualitätsziele des Klangkerns von AF Mono (Etappe A1).</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfMonoTests
 {
     private const double SampleRate = 48_000.0;

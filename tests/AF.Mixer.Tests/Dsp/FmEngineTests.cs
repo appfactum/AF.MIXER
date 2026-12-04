@@ -8,6 +8,7 @@ using AF.Mixer.Model;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Neuer FM-Kern (8 Operatoren, Matrix, Wellenformen, Modi): Gleichklang mit dem DX7-Kern und neue Funktionen.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class FmEngineTests
 {
     private const double SampleRate = 48_000.0;

@@ -5,6 +5,7 @@ using AF.Mixer.Dsp.Instruments.Poly;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Stimmen von AF Poly (Etappe P3): Unison bis 16, Poly-Glide, Panorama-Streuung, Binaural, Ebenen A und B.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfPolyVoiceTests
 {
     private const double SampleRate = 48_000.0;

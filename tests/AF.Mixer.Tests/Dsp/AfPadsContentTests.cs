@@ -8,6 +8,7 @@ using AF.Mixer.Model;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Werks-Inhalt von AF Pads (Etappe D6): 400 One-Shots, 48 Kits, 24 Loops, Pegel.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfPadsContentTests
 {
     private const int SampleRate = 48_000;

@@ -9,6 +9,7 @@ using AF.Mixer.Model;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Bewegung von AF Poly (Etappe P4): LFOs mit Verzögerung, Vibrato, Matrix, Makros, MPE, Pad, Effekte.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfPolyModulationTests
 {
     private const double SampleRate = 48_000.0;

@@ -4,6 +4,7 @@ using AF.Mixer.Dsp.Instruments.Keys;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>AF Keys: Klangkerne, Dämpfer und Pedale, Schichten, Stimmung, Resonanzen, Effekte.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfKeysTests
 {
     private const int SampleRate = 48_000;

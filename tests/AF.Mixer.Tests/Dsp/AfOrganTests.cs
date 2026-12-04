@@ -6,6 +6,7 @@ using AF.Mixer.Dsp.Instruments.Organ;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Messbare Ziele des Tonrad-Kerns von AF Organ (Etappe O1).</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfOrganTests
 {
     private const double SampleRate = 48_000.0;

@@ -10,6 +10,7 @@ using AF.Mixer.Model;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Stimme von AF Poly (Etappe P1): Klangkern, Modelle P-5 und JU-60, 16 Stimmen, Vintage, Stimmenklau.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfPolyCoreTests
 {
     private const double SampleRate = 48_000.0;

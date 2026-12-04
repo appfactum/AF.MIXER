@@ -1615,3 +1615,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 148.2 Im Lauf den Schritt „Tests ausführen“ öffnen: Alle Tests bestanden; die Plugin-Tests werden unter Windows übersprungen (sie brauchen einen C-Compiler).
 - [ ] 148.3 Unten im Lauf liegt das Artefakt „testergebnisse“ (tests.trx); es lässt sich in Visual Studio öffnen.
 - [ ] 148.4 Einen weiteren Push machen, während ein Lauf noch läuft: Der alte Lauf wird abgebrochen, der neue startet.
+
+## 149. Speichern: zwei Speichervorgänge zugleich
+
+- [ ] 149.1 Neues Projekt über den Assistenten anlegen und direkt danach Strg+S drücken: Die Statuszeile meldet „Gespeichert“, nicht „Speichern fehlgeschlagen“.
+- [ ] 149.2 Im Projektordner liegen danach nur die Projektdatei und die Unterordner – keine Dateien mit der Endung .tmp.
+- [ ] 149.3 Auf GitHub unter „Actions“ ist der Lauf „Windows-Build“ zu diesem Commit grün.

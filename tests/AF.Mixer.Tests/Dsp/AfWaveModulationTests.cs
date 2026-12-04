@@ -5,6 +5,7 @@ using AF.Mixer.Dsp.Instruments.Wave;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Filter und Modulation von AF Wave (Etappe W3).</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfWaveModulationTests
 {
     private const double SampleRate = 48_000.0;

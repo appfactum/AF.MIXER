@@ -6,6 +6,7 @@ using AF.Mixer.Dsp.Instruments.Poly;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Modelle von AF Poly (Etappe P2): JP-8 mit OTA 12/24 dB und Cross-Mod, OB-X mit SEM, Poly-Mod, Hüllkurvenform.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfPolyModelTests
 {
     private const double SampleRate = 48_000.0;

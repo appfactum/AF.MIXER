@@ -9,6 +9,7 @@ using AF.Mixer.Model;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Wavetable-Kern von AF Wave (Etappe W1): Tabellen, bandbegrenzte Stufen, Oszillatoren, Unison, Import.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfWaveCoreTests
 {
     private const double SampleRate = 48_000.0;

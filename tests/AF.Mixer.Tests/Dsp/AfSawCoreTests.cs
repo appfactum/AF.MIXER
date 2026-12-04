@@ -9,6 +9,7 @@ using Xunit;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>AF Saw, Klangkern: Stapel, Filter, Gate und Pumpen im Takt, Güte, Speichern, Schnellregler, Rechenlast.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfSawCoreTests
 {
     private const int SampleRate = 48_000;

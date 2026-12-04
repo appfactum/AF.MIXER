@@ -51,12 +51,32 @@ public static class ProjectSerializer
         return projectDocument;
     }
 
-    /// <summary>Speichert ein Projekt; schreibt erst in eine temporäre Datei, damit nie eine halbe Datei entsteht.</summary>
+    /// <summary>
+    /// Speichert ein Projekt; schreibt erst in eine temporäre Datei, damit nie eine halbe Datei entsteht. Jeder
+    /// Speichervorgang hat seine eigene temporäre Datei: Laufen zwei gleichzeitig (etwa Speichern und automatisches
+    /// Speichern), behindern sie sich unter Windows nicht – dort ist eine Datei, in die geschrieben wird, gesperrt.
+    /// </summary>
     public static async Task SaveAsync(ProjectDocument projectDocument, string filePath, CancellationToken cancellationToken = default)
     {
-        string temporaryFilePath = filePath + ".tmp";
-        await File.WriteAllTextAsync(temporaryFilePath, ToJson(projectDocument), cancellationToken).ConfigureAwait(false);
-        File.Move(temporaryFilePath, filePath, overwrite: true);
+        string temporaryFilePath = filePath + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+        try
+        {
+            await File.WriteAllTextAsync(temporaryFilePath, ToJson(projectDocument), cancellationToken).ConfigureAwait(false);
+            File.Move(temporaryFilePath, filePath, overwrite: true);
+        }
+        catch
+        {
+            // Bei einem Fehler keine Reste liegen lassen; der Fehler selbst geht an den Aufrufer.
+            try
+            {
+                File.Delete(temporaryFilePath);
+            }
+            catch (Exception cleanupException) when (cleanupException is IOException or UnauthorizedAccessException)
+            {
+            }
+
+            throw;
+        }
     }
 
     /// <summary>Lädt ein Projekt.</summary>

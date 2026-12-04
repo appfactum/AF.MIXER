@@ -53,18 +53,8 @@ public sealed class UiRoundThreeTests
         }
         finally
         {
-            // Hintergrundaufgaben (z. B. Plugin-Suche) können noch kurz in den Ordner schreiben: mehrmals versuchen.
-            for (int attempt = 0; attempt < 10 && Directory.Exists(root); attempt++)
-            {
-                try
-                {
-                    Directory.Delete(root, recursive: true);
-                }
-                catch (IOException) when (attempt < 9)
-                {
-                    Thread.Sleep(100);
-                }
-            }
+            // Hintergrundaufgaben (Speichern des neuen Projekts, Plugin-Suche) können noch kurz in den Ordner schreiben.
+            TestFiles.DeleteDirectory(root);
         }
     }
 

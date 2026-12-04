@@ -301,10 +301,11 @@ public sealed class AraEditTests
         }
         finally
         {
+            // Die Wellenform des Ergebnisses wird im Hintergrund geladen: Unter Windows ist die Datei so lange belegt.
             File.Delete(path);
             if (rendered is not null)
             {
-                File.Delete(rendered);
+                TestFiles.DeleteFile(rendered);
             }
         }
     }

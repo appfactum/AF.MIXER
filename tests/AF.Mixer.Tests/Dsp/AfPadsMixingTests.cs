@@ -9,6 +9,7 @@ using AF.Mixer.Model;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Mischen in AF Pads (Etappe D4): Pad-Effekte, Busse, Sends, Summe, Spielweisen, Parameter-Locks.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfPadsMixingTests
 {
     private const int SampleRate = 48_000;

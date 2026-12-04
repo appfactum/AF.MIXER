@@ -5,6 +5,7 @@ using AF.Mixer.Dsp.Instruments.Fm;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Etappe 4: Stimmenfilter, LFO 2/3, Modulations-Hüllkurven, Modulationsmatrix, Tonhöhenrad, Aftertouch und MPE.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class FmModulationTests
 {
     private const double SampleRate = 48_000.0;

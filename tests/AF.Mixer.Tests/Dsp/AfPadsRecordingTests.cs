@@ -8,6 +8,7 @@ using AF.Mixer.Model;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Aufnahme in AF Pads (Etappe D3): Rückblick 60 s, Aufnahme mit Schwelle, Aufräumen, Resampling, Engine.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfPadsRecordingTests
 {
     private const int SampleRate = 48_000;
@@ -22,10 +23,16 @@ public sealed class AfPadsRecordingTests
         long written = 0;
         bool isWriting = true;
         Exception? writerError = null;
+        // Der Schreiber wartet alle 15 Sekunden Audio auf eine weitere Kopie des Lesers. Sonst kann er auf einem
+        // schnellen Rechner fertig sein, bevor der Leser überhaupt einmal kopiert hat (unter Windows beobachtet).
+        int snapshots = 0;
+        long framesPerCheckpoint = 15L * SampleRate;
         Thread writer = new(() =>
         {
             try
             {
+                long nextCheckpoint = framesPerCheckpoint;
+                int checkpoint = 0;
                 float[] left = new float[480];
                 float[] right = new float[480];
                 Random random = new(1);
@@ -41,6 +48,12 @@ public sealed class AfPadsRecordingTests
 
                     buffer.Write(left.AsSpan(0, block), right.AsSpan(0, block));
                     written += block;
+                    if (written >= nextCheckpoint)
+                    {
+                        checkpoint++;
+                        nextCheckpoint += framesPerCheckpoint;
+                        SpinWait.SpinUntil(() => Volatile.Read(ref snapshots) >= checkpoint, TimeSpan.FromSeconds(10));
+                    }
                 }
             }
             catch (Exception exception)
@@ -55,7 +68,6 @@ public sealed class AfPadsRecordingTests
         writer.Start();
 
         // Während geschrieben wird, immer wieder kopieren: jede Kopie muss lückenlos sein.
-        int snapshots = 0;
         while (Volatile.Read(ref isWriting))
         {
             (float[] left, float[] right, long first) = buffer.Snapshot(60.0);
@@ -65,7 +77,7 @@ public sealed class AfPadsRecordingTests
                 Assert.Equal(-Code(first + index), right[index]);
             }
 
-            snapshots++;
+            Interlocked.Increment(ref snapshots);
         }
 
         writer.Join();

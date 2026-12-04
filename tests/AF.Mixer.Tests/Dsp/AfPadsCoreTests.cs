@@ -11,6 +11,7 @@ using AF.Mixer.Model.Interchange;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Pad-Engine von AF Pads (Etappe D1): Pads, Ebenen, Choke-Gruppen, Synth-Ebenen, Import, Leistung.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class AfPadsCoreTests
 {
     private const double SampleRate = 48_000.0;
