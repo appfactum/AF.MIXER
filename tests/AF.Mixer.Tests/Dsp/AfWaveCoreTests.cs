@@ -257,7 +257,7 @@ public sealed class AfWaveCoreTests
         }
 
         // Ziel ohne Filter: deutlich unter 6 % eines Kerns (hier mit Spielraum für ausgelastete Testrechner).
-        Assert.True(best < 0.10, $"{best * 100.0:F1} % of a core");
+        Assert.True(best < 0.10 * CpuBudgetGroup.Factor, $"{best * 100.0:F1} % of a core");
     }
 
     internal static float[] RenderOscillator(string tableIdentifier, double position, double frequency, int length, bool randomPhase = true)

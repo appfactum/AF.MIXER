@@ -289,7 +289,7 @@ public sealed class FmModulationTests
         }
 
         stopwatch.Stop();
-        Assert.True(stopwatch.Elapsed.TotalSeconds < 2.0, stopwatch.Elapsed.TotalSeconds.ToString("0.00", CultureInfo.InvariantCulture) + " s");
+        Assert.True(stopwatch.Elapsed.TotalSeconds < 2.0 * CpuBudgetGroup.Factor, stopwatch.Elapsed.TotalSeconds.ToString("0.00", CultureInfo.InvariantCulture) + " s");
     }
 
     internal static FmModulationSlot Slot(FmPatch patch, int index, FmModulationSource source, FmModulationDestination destination, double amount)

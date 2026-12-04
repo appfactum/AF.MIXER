@@ -453,7 +453,7 @@ public sealed class AfKeysTests
         });
         watch.Stop();
         Assert.True(audio.All(float.IsFinite));
-        Assert.True(watch.Elapsed.TotalSeconds < 3.0 / 2.0, $"{watch.Elapsed.TotalSeconds:0.00} s für 3 s Audio");
+        Assert.True(watch.Elapsed.TotalSeconds < 3.0 / 2.0 * CpuBudgetGroup.Factor, $"{watch.Elapsed.TotalSeconds:0.00} s für 3 s Audio");
     }
 
     internal static KeysParameters Sound(KeysModel model) => new KeysParameters

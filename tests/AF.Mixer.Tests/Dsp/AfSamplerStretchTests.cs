@@ -156,7 +156,7 @@ public sealed class AfSamplerStretchTests
         double share = watch.Elapsed.TotalSeconds / seconds;
         Console.WriteLine($"AF Sampler: 16 Stimmen mit gleicher Länge: {share * 100.0:0.0} % eines Kerns");
         Assert.Equal(16, sampler.ActiveVoiceCount);
-        Assert.True(share < 0.3, $"{share * 100.0:0.0} % eines Kerns");
+        Assert.True(share < 0.3 * CpuBudgetGroup.Factor, $"{share * 100.0:0.0} % eines Kerns");
     }
 
     private static SampleZone Zone(float[] samples, SamplerPitchMode mode)

@@ -391,6 +391,6 @@ public sealed class AfSawCoreTests
         }
 
         Console.WriteLine($"AF Saw CPU: 16 voices, two stacks of nine waves, high quality, gate, pump, delay and reverb: {best * 100.0:F1} % of one core");
-        Assert.True(best < 0.9, $"{best * 100.0:F1} %");
+        Assert.True(best < 0.9 * CpuBudgetGroup.Factor, $"{best * 100.0:F1} %");
     }
 }

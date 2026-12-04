@@ -233,7 +233,7 @@ public sealed class AfPadsContentTests
 
         Console.WriteLine($"AF Pads demo patterns: highest load {worstLoad:P1} of a core ({worstKit})");
         Assert.True(problems.Count == 0, string.Join(", ", problems));
-        Assert.True(worstLoad < 0.10, $"{worstKit}: {worstLoad:P1}");
+        Assert.True(worstLoad < 0.10 * CpuBudgetGroup.Factor, $"{worstKit}: {worstLoad:P1}");
     }
 
     private static PadsSoundCategory? CategoryOf(PadSettings pad)

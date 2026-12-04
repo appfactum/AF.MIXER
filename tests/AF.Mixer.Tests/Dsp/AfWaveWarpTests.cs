@@ -176,7 +176,7 @@ public sealed class AfWaveWarpTests
             best = Math.Min(best, stopwatch.Elapsed.TotalSeconds);
         }
 
-        Assert.True(best < 0.30, $"{best * 100.0:F1} % of a core");
+        Assert.True(best < 0.30 * CpuBudgetGroup.Factor, $"{best * 100.0:F1} % of a core");
     }
 
     // Oszillator A spielt genau die gewünschte Frequenz bei Note 83 (bzw. der übergebenen Note in RenderSteady).

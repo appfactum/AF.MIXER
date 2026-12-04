@@ -358,7 +358,7 @@ public sealed class AfPadsMixingTests
         }
 
         Console.WriteLine($"AF Pads CPU: 64 voices on 16 pads, filter + EQ + compressor per pad, bus reverb: {best * 100.0:F1} % of one core");
-        Assert.True(best < 0.10, $"load {best * 100.0:F1} %");
+        Assert.True(best < 0.10 * CpuBudgetGroup.Factor, $"load {best * 100.0:F1} %");
     }
 
     [Fact]

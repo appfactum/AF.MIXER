@@ -305,6 +305,6 @@ public sealed class AfPolyModelTests
         }
 
         Console.WriteLine($"AF Poly CPU with audio-rate poly-mod on pitch, pulse width and filter: {best * 100.0:F1} % of one core");
-        Assert.True(best < 0.20, $"load {best * 100.0:F1} %");
+        Assert.True(best < 0.20 * CpuBudgetGroup.Factor, $"load {best * 100.0:F1} %");
     }
 }

@@ -297,7 +297,7 @@ public sealed class AfOrganTests
         stopwatch.Stop();
         double percent = stopwatch.Elapsed.TotalSeconds / 10.0 * 100.0;
         Console.WriteLine($"AF Organ CPU: {percent:F2} % of one core");
-        Assert.True(percent < 4.0, $"{percent:F2} %");
+        Assert.True(percent < 4.0 * CpuBudgetGroup.Factor, $"{percent:F2} %");
     }
 
     [Fact]

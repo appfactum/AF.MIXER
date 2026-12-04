@@ -426,7 +426,7 @@ public sealed class AfPolyModulationTests
         }
 
         Console.WriteLine($"AF Poly CPU, 16 voices with 8 matrix slots, ensemble, delay and hall: {best * 100.0:F1} % of one core");
-        Assert.True(best < 0.20, $"load {best * 100.0:F1} %");
+        Assert.True(best < 0.20 * CpuBudgetGroup.Factor, $"load {best * 100.0:F1} %");
     }
 
     // Kleinste und größte Frequenz über Fenster von 20 ms.

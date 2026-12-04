@@ -426,7 +426,7 @@ public sealed class AfPadsCoreTests
         }
 
         Console.WriteLine($"AF Pads CPU: 64 voices, stereo, filter + drive: {best * 100.0:F1} % of one core");
-        Assert.True(best < 0.10, $"load {best * 100.0:F1} %");
+        Assert.True(best < 0.10 * CpuBudgetGroup.Factor, $"load {best * 100.0:F1} %");
     }
 
     [Fact]
@@ -464,7 +464,7 @@ public sealed class AfPadsCoreTests
             stopwatch.Stop();
             Assert.Equal(0, pads.MissingFileCount);
             Console.WriteLine($"AF Pads: 32 pads loaded in {stopwatch.Elapsed.TotalMilliseconds:F0} ms");
-            Assert.True(stopwatch.Elapsed.TotalSeconds < 1.0, $"{stopwatch.Elapsed.TotalMilliseconds:F0} ms");
+            Assert.True(stopwatch.Elapsed.TotalSeconds < 1.0 * CpuBudgetGroup.Factor, $"{stopwatch.Elapsed.TotalMilliseconds:F0} ms");
         }
         finally
         {

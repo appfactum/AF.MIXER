@@ -243,7 +243,7 @@ public sealed class AfWaveModulationTests
         }
 
         Console.WriteLine($"AF Wave: 8 voices, 3 oscillators, 2 filters: {best * 100.0:F1} % of a core");
-        Assert.True(best < 0.25, $"{best * 100.0:F1} % of a core");
+        Assert.True(best < 0.25 * CpuBudgetGroup.Factor, $"{best * 100.0:F1} % of a core");
     }
 
     internal static WaveParameters SawSound()

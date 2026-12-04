@@ -352,7 +352,7 @@ public sealed class AfPolyCoreTests
         }
 
         Console.WriteLine($"AF Poly CPU: 16 voices, 2 oscillators + sub, 2x oversampling: {best * 100.0:F1} % of one core");
-        Assert.True(best < 0.20, $"load {best * 100.0:F1} %");
+        Assert.True(best < 0.20 * CpuBudgetGroup.Factor, $"load {best * 100.0:F1} %");
     }
 
     [Fact]

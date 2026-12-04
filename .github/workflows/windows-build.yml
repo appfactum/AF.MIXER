@@ -53,6 +53,9 @@ jobs:
         run: dotnet build AF.Mixer.slnx --configuration Release --no-restore
 
       - name: Tests ausführen
+        env:
+          # Geteilte Build-Rechner sind langsamer als ein Arbeitsrechner: Rechenzeit-Grenzen doppelt so großzügig.
+          AFMIXER_CPU_BUDGET_FACTOR: "2"
         run: >
           dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj
           --configuration Release --no-build

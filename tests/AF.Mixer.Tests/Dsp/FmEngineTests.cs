@@ -327,7 +327,7 @@ public sealed class FmEngineTests
 
             stopwatch.Stop();
             Console.WriteLine($"FM CPU {patch.Name}: 1 s audio, 32 voices, oversampling {patch.NeedsOversampling}: {stopwatch.Elapsed.TotalMilliseconds:0} ms");
-            Assert.True(stopwatch.Elapsed.TotalSeconds < 1.0, patch.Name + " " + stopwatch.Elapsed.TotalMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms");
+            Assert.True(stopwatch.Elapsed.TotalSeconds < 1.0 * CpuBudgetGroup.Factor, patch.Name + " " + stopwatch.Elapsed.TotalMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms");
         }
     }
 

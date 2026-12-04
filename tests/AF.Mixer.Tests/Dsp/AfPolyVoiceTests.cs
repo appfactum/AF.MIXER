@@ -71,7 +71,7 @@ public sealed class AfPolyVoiceTests
         }
 
         Console.WriteLine($"AF Poly CPU, unison 16 on one key: {best * 100.0:F1} % of one core");
-        Assert.True(best < 0.20, $"load {best * 100.0:F1} %");
+        Assert.True(best < 0.20 * CpuBudgetGroup.Factor, $"load {best * 100.0:F1} %");
     }
 
     [Fact]

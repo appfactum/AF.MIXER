@@ -106,7 +106,7 @@ public sealed class AfPadsRecordingTests
 
         // 60 Sekunden Stereo in einem Bruchteil der Zeit: kein Aussetzer, auch bei voller Last.
         Console.WriteLine($"AF Pads retro: 60 s stereo written in {stopwatch.Elapsed.TotalMilliseconds:F1} ms");
-        Assert.True(stopwatch.Elapsed.TotalSeconds < 0.6, $"{stopwatch.Elapsed.TotalMilliseconds:F0} ms");
+        Assert.True(stopwatch.Elapsed.TotalSeconds < 0.6 * CpuBudgetGroup.Factor, $"{stopwatch.Elapsed.TotalMilliseconds:F0} ms");
     }
 
     [Fact]

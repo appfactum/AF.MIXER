@@ -281,6 +281,6 @@ public sealed class AfMonoFilterTests
 
         double share = stopwatch.Elapsed.TotalSeconds / 10.0;
         Console.WriteLine($"AF Mono CPU {character}{(character == FilterCharacter.Ladder ? " dual stereo" : string.Empty)}: {share * 100.0:F2} % of one core");
-        Assert.True(share < 0.3);
+        Assert.True(share < 0.3 * CpuBudgetGroup.Factor);
     }
 }

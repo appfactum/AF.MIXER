@@ -310,7 +310,7 @@ public sealed class AfMonoTests
         stopwatch.Stop();
         double realTimeShare = stopwatch.Elapsed.TotalSeconds / 10.0;
         Console.WriteLine($"AF Mono CPU {mode}: 10 s audio in {stopwatch.Elapsed.TotalMilliseconds:F0} ms ({realTimeShare * 100.0:F2} % of one core), oversampling {synthesizer.OversamplingFactor}x");
-        Assert.True(realTimeShare < 0.25);
+        Assert.True(realTimeShare < 0.25 * CpuBudgetGroup.Factor);
     }
 
     [Fact]

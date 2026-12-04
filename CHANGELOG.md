@@ -5,7 +5,7 @@ Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abs
 ## Windows-Build: Tests laufen auch unter Windows durch (04.12.2026)
 
 - Fehler behoben: Liefen zwei Speichervorgänge desselben Projekts gleichzeitig (etwa Speichern nach dem Projekt-Assistenten und automatisches Speichern), nutzten beide dieselbe temporäre Datei. Unter Windows scheiterte dann einer mit „Datei wird von einem anderen Prozess verwendet“, und die Statuszeile meldete „Speichern fehlgeschlagen“. Jetzt hat jeder Speichervorgang seine eigene temporäre Datei; scheitert einer, bleibt keine Datei liegen.
-- Windows-Build: Tests, die Rechenzeit messen, laufen jetzt allein statt parallel zu anderen Tests. Auf dem Build-Rechner mit wenigen Kernen lagen sie sonst weit über ihrem Budget, obwohl die Instrumente selbst nicht langsamer waren.
+- Windows-Build: Tests, die Rechenzeit messen, laufen jetzt allein statt parallel zu anderen Tests. Auf dem Build-Rechner mit wenigen Kernen lagen sie sonst weit über ihrem Budget, obwohl die Instrumente selbst nicht langsamer waren. Weil die geteilten Build-Rechner von GitHub zudem langsamer sind als ein Arbeitsrechner, gelten die Rechenzeit-Grenzen dort doppelt so großzügig (Umgebungsvariable AFMIXER_CPU_BUDGET_FACTOR); lokal bleiben sie unverändert.
 - Tests, die beim Aufräumen eine noch geöffnete Datei löschen wollten (unter Windows nicht erlaubt), warten jetzt, bis die Hintergrundaufgabe sie freigibt. Der Test des Rückblick-Puffers von AF Pads verzahnt Schreiben und Lesen fest, statt auf zufällige Abläufe zu hoffen.
 
 ## Windows-Build auf GitHub (04.12.2026)
