@@ -240,8 +240,8 @@ public sealed class AraEditTests
         }
         finally
         {
-            File.Delete(path);
-            created.ForEach(File.Delete);
+            TestFiles.DeleteFile(path);
+            created.ForEach(TestFiles.DeleteFile);
         }
     }
 
@@ -296,13 +296,13 @@ public sealed class AraEditTests
             }
             finally
             {
-                File.Delete(projectPath);
+                TestFiles.DeleteFile(projectPath);
             }
         }
         finally
         {
             // Die Wellenform des Ergebnisses wird im Hintergrund geladen: Unter Windows ist die Datei so lange belegt.
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
             if (rendered is not null)
             {
                 TestFiles.DeleteFile(rendered);
@@ -338,7 +338,7 @@ public sealed class AraEditTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -407,7 +407,7 @@ public sealed class AraEditTests
         finally
         {
             main.IsAraEditorInDock = true;
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -503,7 +503,7 @@ public sealed class AraEditTests
         {
             main.IsAraRealtime = true;
             main.IsAraEditorInDock = true;
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -538,7 +538,7 @@ public sealed class AraEditTests
         finally
         {
             main.IsAraEditorInDock = true;
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 }
