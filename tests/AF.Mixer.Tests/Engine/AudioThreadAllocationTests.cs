@@ -8,6 +8,11 @@ namespace AF.Mixer.Tests.Engine;
 /// Der Audio-Thread darf beim Abspielen keinen Speicher anfordern: Jede Anforderung führt früher oder später zu einer
 /// Speicherbereinigung, die alle Threads anhält – bei kleinen Puffern hörbar als Knackser.
 /// </summary>
+/// <remarks>
+/// Läuft allein (wie die Rechenzeit-Tests): Parallel zu anderen Tests braucht die Laufzeit länger, um den Code im
+/// Hintergrund fertig zu optimieren, und die Messung trifft dann noch vorübergehende Anforderungen.
+/// </remarks>
+[Collection(CpuBudgetGroup.Name)]
 public class AudioThreadAllocationTests
 {
     private const int SampleRate = 48_000;
@@ -32,14 +37,15 @@ public class AudioThreadAllocationTests
 
             // Gemessen wird der eingeschwungene Zustand. Läuft der Test mitten in einem großen Testlauf, ist der Code der
             // Wiedergabe manchmal noch nicht fertig optimiert (die Laufzeit übersetzt im Hintergrund nach) und legt dann
-            // vorübergehend kleine Objekte an, die optimiert auf dem Stack liegen. Deshalb: bis zu drei Messungen mit
-            // einer kurzen Pause davor; eine echte Zuweisung je Block fiele in jeder Messung auf.
+            // vorübergehend kleine Objekte an, die optimiert auf dem Stack liegen. Deshalb: mehrere Messungen mit
+            // einer kurzen Pause davor; eine echte Zuweisung je Block fiele in jeder Messung auf. Auf langsamen Build-Rechnern
+            // (Windows-Build auf GitHub) dauert das Nachübersetzen länger: deshalb bis zu fünf Messungen.
             long allocated = long.MaxValue;
-            for (int attempt = 0; attempt < 3 && allocated >= 2_048; attempt++)
+            for (int attempt = 0; attempt < 5 && allocated >= 2_048; attempt++)
             {
                 if (attempt > 0)
                 {
-                    Thread.Sleep(400);
+                    Thread.Sleep(500);
                 }
 
                 long before = GC.GetAllocatedBytesForCurrentThread();
