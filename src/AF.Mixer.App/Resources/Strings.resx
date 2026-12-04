@@ -19673,4 +19673,16 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Busy_Redo" xml:space="preserve">
     <value>Redo:</value>
   </data>
+  <data name="Help_EffectDisplay_overdrive" xml:space="preserve">
+    <value>Left: the curve at this drive – the flatter it gets at the edges, the more the sound breaks up; it is slightly lopsided, which adds warm even harmonics. Right: a sine before (dashed) and after. Drag the point sideways to set the drive.</value>
+  </data>
+  <data name="Help_EffectDisplay_distortion" xml:space="preserve">
+    <value>Left: the curve of the chosen diodes at this distortion – the harder the corner, the rougher the sound. Right: a sine before (dashed) and after; with a lot of distortion it turns almost square. Drag the point sideways to set the distortion.</value>
+  </data>
+  <data name="Help_EffectDisplay_amp" xml:space="preserve">
+    <value>Left: the speaker seen from the front with the microphone. Drag the microphone towards the centre for a brighter sound, towards the edge for a softer one. Right: the frequency response of the tone controls and the cabinet.</value>
+  </data>
+  <data name="Help_EffectDisplay_wah" xml:space="preserve">
+    <value>The filter at the current pedal position; dashed: the range it travels. Drag the point sideways to move the pedal – or automate the Pedal knob or assign it to a MIDI controller. With Envelope or Tempo, violet shows how far it moves and where it is right now.</value>
+  </data>
 </root>

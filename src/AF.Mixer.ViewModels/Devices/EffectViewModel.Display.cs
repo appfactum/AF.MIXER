@@ -161,6 +161,9 @@ public sealed partial class EffectViewModel
             case FilterEffect filter:
                 _liveState.CurrentCutoffHertz = filter.CurrentCutoffHertz;
                 break;
+            case WahEffect wah:
+                _liveState.CurrentCutoffHertz = wah.CurrentFrequencyHertz;
+                break;
             case ChorusEffect chorus:
                 _liveState.LfoPhase = chorus.LfoPhase;
                 break;

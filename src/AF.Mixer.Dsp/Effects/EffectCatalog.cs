@@ -161,6 +161,53 @@ public static class EffectCatalog
                 Preset("Hard clip", "Harter Clip", ("drive", 24), ("character", 2), ("tone", -3), ("output", -9)),
             ]),
         new(
+            OverdriveEffect.Kind,
+            new("Overdrive", "Overdrive"),
+            new("Soft overdrive with focused mids – the blues and rock classic. No drive: a clean booster.", "Weich übersteuert mit betonten Mitten – der Klassiker für Blues und Rock. Ohne Antrieb: sauberer Booster."),
+            () => new OverdriveEffect(),
+            [
+                Preset("Classic mid drive", "Klassischer Mitten-Drive"),
+                Preset("Clean boost", "Sauberer Booster", ("drive", 0), ("character", 2), ("level", 6)),
+                Preset("Warm blues", "Warmer Blues", ("drive", 12), ("character", 0), ("tone", -2)),
+                Preset("Crunchy rhythm", "Crunchiger Rhythmus", ("drive", 28), ("character", 2), ("tone", 2), ("level", -6)),
+            ]),
+        new(
+            DistortionEffect.Kind,
+            new("Distortion", "Distortion"),
+            new("Hard distortion for rock and metal; the diodes decide how early and how rough it breaks up.", "Harte Verzerrung für Rock und Metal; die Dioden bestimmen, wie früh und wie rau es kippt."),
+            () => new DistortionEffect(),
+            [
+                Preset("Rock", "Rock"),
+                Preset("Tight metal", "Straffer Metal", ("gain", 44), ("diode", 0), ("lows", 30), ("tone", 2), ("level", -8)),
+                Preset("Vintage germanium", "Vintage-Germanium", ("gain", 26), ("diode", 1), ("lows", 80), ("tone", -3)),
+                Preset("LED crunch", "LED-Crunch", ("gain", 34), ("diode", 2), ("lows", 60), ("tone", 1)),
+            ]),
+        new(
+            AmpEffect.Kind,
+            new("Amp", "Verstärker"),
+            new("Guitar or bass amp with cabinet and microphone – for playing straight into the interface.", "Gitarren- oder Bassverstärker mit Box und Mikrofon – zum Spielen direkt ins Interface."),
+            () => new AmpEffect(),
+            [
+                Preset("British crunch", "Britischer Crunch"),
+                Preset("Clean jazz", "Clean Jazz", ("model", 0), ("gain", 30), ("bass", 2), ("mid", -2), ("treble", -3), ("presence", 20), ("cabinet", 0), ("mic", 50), ("room", 25)),
+                Preset("Lead solo", "Lead-Solo", ("model", 2), ("gain", 70), ("mid", 3), ("presence", 55), ("cabinet", 2), ("mic", 20)),
+                Preset("High-gain rhythm", "High-Gain-Rhythmus", ("model", 2), ("gain", 85), ("bass", 3), ("mid", -4), ("treble", 2), ("cabinet", 2), ("mic", 35), ("master", -4)),
+                Preset("Bass amp", "Bassverstärker", ("model", 3), ("gain", 40), ("bass", 4), ("treble", -2), ("cabinet", 2), ("mic", 60), ("room", 0)),
+                Preset("Amp without cabinet", "Verstärker ohne Box", ("cabinet", 3), ("room", 0)),
+            ]),
+        new(
+            WahEffect.Kind,
+            new("Wah", "Wah"),
+            new("Sweeping resonant filter – played by the pedal knob, by your picking or in time.", "Wanderndes Resonanzfilter – gespielt mit dem Pedal-Regler, vom Anschlag oder im Takt."),
+            () => new WahEffect(),
+            [
+                Preset("Classic pedal", "Klassisches Pedal"),
+                Preset("Auto-wah funk", "Auto-Wah Funk", ("mode", 1), ("pedal", 10), ("movement", 85), ("resonance", 70)),
+                Preset("Wah in time 1/8", "Wah im Takt 1/8", ("mode", 2), ("pedal", 15), ("movement", 80), ("rate", 5)),
+                Preset("Bass envelope", "Bass-Hüllkurve", ("mode", 1), ("range", 1), ("pedal", 5), ("movement", 75), ("resonance", 55)),
+                Preset("Half-open pedal", "Halb offenes Pedal", ("pedal", 40), ("resonance", 75)),
+            ]),
+        new(
             FilterEffect.Kind,
             new("Filter", "Filter"),
             new("Resonant filter with tempo-synced wobble.", "Resonanzfilter mit Wobble im Takt."),

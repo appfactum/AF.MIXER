@@ -19674,4 +19674,16 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Busy_Redo" xml:space="preserve">
     <value>Wiederholen:</value>
   </data>
+  <data name="Help_EffectDisplay_overdrive" xml:space="preserve">
+    <value>Links die Kennlinie bei diesem Antrieb: Je flacher sie an den Rändern wird, desto stärker übersteuert der Klang; sie ist leicht schief, das bringt warme, geradzahlige Obertöne. Rechts ein Sinus davor (gestrichelt) und danach. Den Punkt zur Seite ziehen stellt den Antrieb.</value>
+  </data>
+  <data name="Help_EffectDisplay_distortion" xml:space="preserve">
+    <value>Links die Kennlinie der gewählten Dioden bei dieser Verzerrung – je eckiger das Knie, desto rauer der Klang. Rechts ein Sinus davor (gestrichelt) und danach; bei viel Verzerrung wird er fast zum Rechteck. Den Punkt zur Seite ziehen stellt die Verzerrung.</value>
+  </data>
+  <data name="Help_EffectDisplay_amp" xml:space="preserve">
+    <value>Links der Lautsprecher von vorn mit dem Mikrofon. Das Mikrofon zur Mitte ziehen klingt heller, zum Rand weicher. Rechts der Frequenzgang aus Klangregelung und Box.</value>
+  </data>
+  <data name="Help_EffectDisplay_wah" xml:space="preserve">
+    <value>Das Filter bei der aktuellen Pedalstellung, gestrichelt der Bereich, den es durchläuft. Den Punkt zur Seite ziehen bewegt das Pedal – oder den Pedal-Regler automatisieren bzw. einem MIDI-Regler zuweisen. Bei Hüllkurve oder Takt zeigt violett, wie weit es wandert und wo es gerade steht.</value>
+  </data>
 </root>

@@ -1637,3 +1637,16 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 
 - [ ] 151.1 Einen Audio-Clip an ein ARA-Plugin binden und im Plugin mehrmals etwas ändern. Im Audio-Ordner des Projekts (bzw. %LOCALAPPDATA%\AF.MIXER\Recordings bei ungespeicherten Projekten) liegt danach nur die jeweils neueste Datei „ARA … .wav“, keine älteren.
 - [ ] 151.2 Wiedergabe läuft dabei: Der Wechsel auf das neue Ergebnis klingt ohne Aussetzer.
+
+## 152. Gitarren-Effekte: Overdrive, Distortion, Verstärker, Wah
+
+- [ ] 152.1 Spur mit Gitarre (Audiospur oder Aufnahme) wählen, „Effekt hinzufügen“: Overdrive, Distortion, Verstärker und Wah stehen hinter „Sättigung“ im Menü.
+- [ ] 152.2 Overdrive einfügen: Die Karte zeigt links die Kennlinie, rechts einen Sinus davor und danach. Den Punkt nach links ziehen: Antrieb steigt, die Kurve wird flacher. Beim Abspielen läuft ein Punkt auf der Kennlinie mit.
+- [ ] 152.3 Vorlage „Sauberer Booster“: Der Klang wird lauter, aber nicht verzerrt.
+- [ ] 152.4 Distortion: Zwischen Silizium, Germanium und LED umschalten – die Kennlinie ändert sich sichtbar, der Klang hörbar. „Tiefen“ herunter: straffer, weniger Bass.
+- [ ] 152.5 Verstärker einfügen: links der Lautsprecher mit Mikrofon-Punkt, rechts der Frequenzgang. Den Punkt zum Rand ziehen: Die Kurve fällt in den Höhen, der Klang wird weicher. Box „Aus“: Lautsprecher blass, kein Punkt, Klang deutlich heller und kratziger.
+- [ ] 152.6 Gain von 0 auf 100 % drehen: Der Klang wird verzerrter, aber nicht wesentlich lauter. Modell „Bass“ mit einer Bassspur: volle Tiefen.
+- [ ] 152.7 Wah einfügen: Den Punkt in der Anzeige hin- und herziehen – der typische „Wa-Wa“-Klang. Den Pedal-Regler einem MIDI-Regler zuweisen (Rechtsklick → MIDI-Lernen) und mit einem Expression-Pedal spielen.
+- [ ] 152.8 Wah, Steuerung „Hüllkurve“: Hart anschlagen öffnet das Filter, leise spielen lässt es zu; violett zeigt die Bewegung. Steuerung „Takt“ bei laufender Wiedergabe: Das Filter wippt im eingestellten Notenwert.
+- [ ] 152.9 Die vier Effekte haben in der Effekt-Kette eigene Symbole (zugeklappte Karte prüfen).
+- [ ] 152.10 Projekt mit den vier Effekten speichern, schließen, wieder öffnen: alle Einstellungen sind wieder da.

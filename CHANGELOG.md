@@ -2,6 +2,16 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Gitarren-Effekte: Overdrive, Distortion, Verstärker, Wah (04.12.2026)
+
+- Neu in „Effekt hinzufügen“ (nach „Sättigung“): Overdrive, Distortion, Verstärker und Wah – jeweils mit Anzeige in der Karte, Vorlagen, Automation, LFO und MIDI-Lernen wie die übrigen Effekte.
+- Overdrive: weich übersteuert mit betonten Mitten; Charakter Warm, Mitten oder Offen; Antrieb, Klang, Pegel, Mischung. Ohne Antrieb ein sauberer Booster. Vorlagen: Klassischer Mitten-Drive, Sauberer Booster, Warmer Blues, Crunchiger Rhythmus.
+- Distortion: harte Verzerrung; Dioden Silizium, Germanium (unsymmetrisch, weicher) oder LED (später, härter); „Tiefen“ bestimmt, wie viel Bass vor der Verzerrung bleibt. Vorlagen: Rock, Straffer Metal, Vintage-Germanium, LED-Crunch.
+- Verstärker: Modelle Clean, Crunch, Lead (zweistufig) und Bass; Gain, Bässe, Mitten, Höhen, Präsenz, Master; Box 1×12, 2×12, 4×12 oder Aus; Mikrofon (in der Anzeige zur Mitte oder zum Rand ziehen); kleiner Raum. Die Vorstufe gleicht ihren Pegel selbst aus – mehr Gain wird nicht einfach lauter. Vorlagen: Britischer Crunch, Clean Jazz, Lead-Solo, High-Gain-Rhythmus, Bassverstärker, Verstärker ohne Box.
+- Wah: Steuerung per Pedal-Regler (automatisieren oder MIDI-Regler zuweisen), per Hüllkurve (Auto-Wah: der Anschlag öffnet das Filter) oder im Takt; Bereich Klassisch, Tief (Bass) oder Weit; Resonanz, Bewegung, Mischung. In der Anzeige den Punkt zur Seite ziehen bewegt das Pedal; bei Hüllkurve und Takt zeigt violett, wo das Filter gerade steht.
+- Die Verzerrer arbeiten mit vierfacher Überabtastung (wenig Aliasing). Rechenlast von Wah + Overdrive + Verstärker hintereinander: rund 2–3 % eines Kerns.
+- Abweichung vom Entwurf: Die Box „Eigene IR“ (eigene Impulsantwort laden) fehlt noch; stattdessen gibt es „Aus“, dann kann der Faltungshall dahinter eine Box-Impulsantwort übernehmen.
+
 ## ARA: alte Ergebnisse bleiben unter Windows nicht liegen (04.12.2026)
 
 - Fehler behoben: Nach jeder Änderung in einem ARA-Plugin entsteht eine neue Ergebnisdatei, die vorige wird gelöscht. Unter Windows war die vorige oft noch einen Moment geöffnet (Wiedergabe und Wellenform wechseln gerade), das Löschen scheiterte still, und die Datei blieb für immer im Aufnahme- bzw. Audio-Ordner liegen. Jetzt wird es in diesem Fall im Hintergrund noch bis zu zehn Sekunden lang versucht.

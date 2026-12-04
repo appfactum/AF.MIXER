@@ -50,6 +50,13 @@ public sealed class EffectGlyph : FrameworkElement
         ["deesser"] = ("M3 12C5 6 7 6 9 12S13 18 15 12", "M16 8.5L17.5 15.5L19 8.5L20.5 15.5"),
         ["saturation"] = ("M3 12H21", "M3 12C5 6 5.5 6 7 6H9C10.5 6 11 6 12 12S13.5 18 15 18H17C18.5 18 19 18 21 12"),
         ["filter"] = ("M3 20H21", "M3 9H11C15 9 16 11 18 19"),
+        // Overdrive: weich abgerundete Kuppen; Distortion: abgeschnittene, eckige Kuppen.
+        ["overdrive"] = ("M3 12H21", "M3 12C4.5 5.5 7.5 5.5 9 12S13.5 18.5 15 12 19.5 5.5 21 12"),
+        ["distortion"] = ("M3 12H21", "M3 12L4.5 6H9.5L11 12L12.5 18H17.5L19 12L21 6"),
+        // Verstärker: Gehäuse mit Lautsprecher, die Membran hervorgehoben.
+        ["amp"] = ("M4 5H20V19H4Z M4 8H20", "M12 11.5A3.5 3.5 0 1 1 11.99 11.5" + Dot(12, 15)),
+        // Wah: Pedal mit Resonanzspitze darüber.
+        ["wah"] = ("M4 19L19 15", "M3 11C8 11 9 4 11 4S14 11 21 11"),
         ["pump"] = ("M3 20H21", "M3 18C4 9 6 6 9 6 M9 18C10 9 12 6 15 6 M15 18C16 9 18 6 21 6"),
         ["reverb"] = ("M11 6.5A7.5 7.5 0 0 1 11 17.5 M15 3.5A12 12 0 0 1 15 20.5", Dot(4.5, 12) + "M7.5 9.5A4 4 0 0 1 7.5 14.5"),
         ["convolution"] = ("M4 20V9.5L12 4L20 9.5V20Z", "M10 16.5A3 3 0 0 1 14 16.5 M8 13.5A6 6 0 0 1 16 13.5"),
