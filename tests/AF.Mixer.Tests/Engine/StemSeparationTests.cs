@@ -275,7 +275,7 @@ public sealed class StemSeparationTests
             }
             try
             {
-                Directory.Delete(Path, recursive: true);
+                TestFiles.DeleteDirectory(Path);
             }
             catch (IOException)
             {

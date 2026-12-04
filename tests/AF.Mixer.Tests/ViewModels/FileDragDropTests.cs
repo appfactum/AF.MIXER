@@ -13,7 +13,7 @@ public sealed class FileDragDropTests : IDisposable
 
     public FileDragDropTests() => Directory.CreateDirectory(_folder);
 
-    public void Dispose() => Directory.Delete(_folder, recursive: true);
+    public void Dispose() => TestFiles.DeleteDirectory(_folder);
 
     private static (MainViewModel Main, TrackViewModel Audio, TrackViewModel Instrument) Create()
     {

@@ -233,7 +233,7 @@ public sealed class OrganEditorTests
         {
             if (Directory.Exists(Path))
             {
-                Directory.Delete(Path, recursive: true);
+                TestFiles.DeleteDirectory(Path);
             }
         }
     }

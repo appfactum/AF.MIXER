@@ -39,7 +39,7 @@ public sealed class BrowserFolderListTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestFiles.DeleteDirectory(root);
         }
     }
 }

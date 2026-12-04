@@ -94,7 +94,7 @@ public sealed class LoopThumbnailTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 

@@ -231,7 +231,7 @@ public sealed class AfPadsRecordingTests
         {
             if (Directory.Exists(folder))
             {
-                Directory.Delete(folder, recursive: true);
+                TestFiles.DeleteDirectory(folder);
             }
         }
     }

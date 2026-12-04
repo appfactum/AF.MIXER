@@ -587,7 +587,7 @@ public sealed class SamplerEditorTests
             SampleLibraryCache.Clear();
             try
             {
-                Directory.Delete(Path, recursive: true);
+                TestFiles.DeleteDirectory(Path);
             }
             catch (IOException)
             {

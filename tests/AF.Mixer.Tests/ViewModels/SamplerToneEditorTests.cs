@@ -293,7 +293,7 @@ public sealed class SamplerToneEditorTests
         {
             if (Directory.Exists(folder))
             {
-                Directory.Delete(folder, recursive: true);
+                TestFiles.DeleteDirectory(folder);
             }
         }
     }

@@ -97,7 +97,7 @@ public sealed class AudioEditorPitchTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -144,7 +144,7 @@ public sealed class AudioEditorPitchTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -169,7 +169,7 @@ public sealed class AudioEditorPitchTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 }

@@ -78,7 +78,7 @@ public sealed class AudioEditorTimingTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -120,7 +120,7 @@ public sealed class AudioEditorTimingTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -143,7 +143,7 @@ public sealed class AudioEditorTimingTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 }

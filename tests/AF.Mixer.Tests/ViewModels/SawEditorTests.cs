@@ -215,7 +215,7 @@ public sealed class SawEditorTests
         Assert.Contains(main.SawPresetLibrary.Presets, preset => preset.Name == "Mein Saw");
         Assert.True(Directory.EnumerateFiles(folder, "*.afpreset").Any());
         Assert.True(MainViewModel.SawPresetFolderFor("Work").EndsWith(Path.Combine("Presets", "Saw"), StringComparison.Ordinal));
-        Directory.Delete(folder, true);
+        TestFiles.DeleteDirectory(folder);
     }
 
     [Fact]

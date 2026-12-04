@@ -433,7 +433,7 @@ public sealed class AfSamplerEngineTests
             SampleLibraryCache.Clear();
             try
             {
-                Directory.Delete(Path, recursive: true);
+                TestFiles.DeleteDirectory(Path);
             }
             catch (IOException)
             {

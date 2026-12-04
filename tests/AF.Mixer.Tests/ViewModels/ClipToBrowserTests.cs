@@ -12,7 +12,7 @@ public sealed class ClipToBrowserTests : IDisposable
 
     public ClipToBrowserTests() => Directory.CreateDirectory(_folder);
 
-    public void Dispose() => Directory.Delete(_folder, recursive: true);
+    public void Dispose() => TestFiles.DeleteDirectory(_folder);
 
     private (MainViewModel Main, ClipViewModel Clip) Create()
     {

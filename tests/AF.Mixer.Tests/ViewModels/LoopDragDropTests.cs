@@ -202,7 +202,7 @@ public sealed class LoopDragDropTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 

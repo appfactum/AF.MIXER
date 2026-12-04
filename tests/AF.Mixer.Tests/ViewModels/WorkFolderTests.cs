@@ -61,7 +61,7 @@ public sealed class WorkFolderTests
         {
             foreach (string folder in new[] { oldRoot, newRoot }.Where(Directory.Exists))
             {
-                Directory.Delete(folder, recursive: true);
+                TestFiles.DeleteDirectory(folder);
             }
         }
     }
@@ -108,7 +108,7 @@ public sealed class WorkFolderTests
         {
             foreach (string folder in new[] { oldRoot, newRoot }.Where(Directory.Exists))
             {
-                Directory.Delete(folder, recursive: true);
+                TestFiles.DeleteDirectory(folder);
             }
         }
     }
@@ -141,7 +141,7 @@ public sealed class WorkFolderTests
         {
             if (Directory.Exists(root))
             {
-                Directory.Delete(root, recursive: true);
+                TestFiles.DeleteDirectory(root);
             }
         }
     }

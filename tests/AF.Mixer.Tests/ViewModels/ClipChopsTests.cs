@@ -75,7 +75,7 @@ public sealed class ClipChopsTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 
@@ -101,7 +101,7 @@ public sealed class ClipChopsTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 

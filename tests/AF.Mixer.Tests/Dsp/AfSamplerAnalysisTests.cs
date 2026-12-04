@@ -178,7 +178,7 @@ public sealed class AfSamplerAnalysisTests
         finally
         {
             SamplerZoneBuilder.ClearCache();
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 

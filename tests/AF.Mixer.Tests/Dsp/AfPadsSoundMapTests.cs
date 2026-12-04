@@ -79,7 +79,7 @@ public sealed class AfPadsSoundMapTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 

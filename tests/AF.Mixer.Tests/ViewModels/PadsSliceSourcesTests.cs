@@ -307,7 +307,7 @@ public sealed class PadsSliceSourcesTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 
@@ -341,7 +341,7 @@ public sealed class PadsSliceSourcesTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 
@@ -403,14 +403,14 @@ public sealed class PadsSliceSourcesTests
     {
         foreach (string file in files.Where(File.Exists))
         {
-            File.Delete(file);
+            TestFiles.DeleteFile(file);
         }
 
         SampleLibraryCache.Clear();
         PadSamples.ClearCache();
         if (Directory.Exists(folder))
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 

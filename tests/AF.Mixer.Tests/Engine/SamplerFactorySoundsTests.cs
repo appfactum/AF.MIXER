@@ -83,7 +83,7 @@ public sealed class SamplerFactorySoundsTests
             SamplerZoneBuilder.ClearCache();
             if (Directory.Exists(folder))
             {
-                Directory.Delete(folder, recursive: true);
+                TestFiles.DeleteDirectory(folder);
             }
         }
     }
@@ -167,7 +167,7 @@ public sealed class SamplerFactorySoundsTests
             SamplerZoneBuilder.ClearCache();
             if (Directory.Exists(project))
             {
-                Directory.Delete(project, recursive: true);
+                TestFiles.DeleteDirectory(project);
             }
         }
     }

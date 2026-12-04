@@ -393,7 +393,7 @@ public sealed class EffectTests
         }
         finally
         {
-            File.Delete(temporaryFilePath);
+            TestFiles.DeleteFile(temporaryFilePath);
         }
     }
 
@@ -417,7 +417,7 @@ public sealed class EffectTests
         }
         finally
         {
-            File.Delete(temporaryFilePath);
+            TestFiles.DeleteFile(temporaryFilePath);
         }
     }
 

@@ -187,7 +187,7 @@ public sealed class PolyEditorTests
         Assert.Contains(main.PolyPresetLibrary.Presets, preset => preset.Name == "Mein Poly");
         Assert.True(Directory.EnumerateFiles(folder, "*.afpreset").Any());
         Assert.True(MainViewModel.PolyPresetFolderFor("Work").EndsWith(Path.Combine("Presets", "Poly"), StringComparison.Ordinal));
-        Directory.Delete(folder, true);
+        TestFiles.DeleteDirectory(folder);
     }
 
     [Fact]

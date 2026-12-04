@@ -52,7 +52,7 @@ public sealed class OpenProjectFeedbackTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -73,7 +73,7 @@ public sealed class OpenProjectFeedbackTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 }

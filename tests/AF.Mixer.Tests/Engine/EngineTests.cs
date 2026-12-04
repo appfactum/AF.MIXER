@@ -178,7 +178,7 @@ public sealed class EngineTests
         }
         finally
         {
-            File.Delete(temporaryFilePath);
+            TestFiles.DeleteFile(temporaryFilePath);
         }
     }
 

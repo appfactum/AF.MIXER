@@ -285,7 +285,7 @@ public sealed class AfSamplerToneTests
             SamplerZoneBuilder.ClearCache();
             try
             {
-                Directory.Delete(Path, recursive: true);
+                TestFiles.DeleteDirectory(Path);
             }
             catch (IOException)
             {

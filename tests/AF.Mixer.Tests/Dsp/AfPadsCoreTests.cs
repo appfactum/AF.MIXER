@@ -468,7 +468,7 @@ public sealed class AfPadsCoreTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 
@@ -528,7 +528,7 @@ public sealed class AfPadsCoreTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 
@@ -566,7 +566,7 @@ public sealed class AfPadsCoreTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 

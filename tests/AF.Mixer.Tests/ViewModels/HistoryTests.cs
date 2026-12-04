@@ -292,7 +292,7 @@ public sealed class HistoryTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 
@@ -374,7 +374,7 @@ public sealed class HistoryTests
         {
             if (Directory.Exists(folder))
             {
-                Directory.Delete(folder, recursive: true);
+                TestFiles.DeleteDirectory(folder);
             }
         }
     }

@@ -189,7 +189,7 @@ public sealed class AfWaveCoreTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestFiles.DeleteDirectory(directory);
         }
     }
 

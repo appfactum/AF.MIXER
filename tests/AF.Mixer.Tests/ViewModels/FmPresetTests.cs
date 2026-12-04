@@ -242,7 +242,7 @@ public sealed class FmPresetTests
         {
             if (Directory.Exists(Path))
             {
-                Directory.Delete(Path, recursive: true);
+                TestFiles.DeleteDirectory(Path);
             }
         }
     }

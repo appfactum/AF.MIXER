@@ -193,7 +193,7 @@ public sealed class PadsEditorTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 
@@ -258,7 +258,7 @@ public sealed class PadsEditorTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 
@@ -448,7 +448,7 @@ public sealed class PadsEditorTests
         {
             foreach (string file in files.Where(File.Exists))
             {
-                File.Delete(file);
+                TestFiles.DeleteFile(file);
             }
         }
     }

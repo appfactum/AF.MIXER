@@ -90,7 +90,7 @@ public sealed class PlaygroundTests
         {
             if (Directory.Exists(root))
             {
-                Directory.Delete(root, recursive: true);
+                TestFiles.DeleteDirectory(root);
             }
         }
     }

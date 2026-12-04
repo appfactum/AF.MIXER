@@ -54,7 +54,7 @@ public sealed class LoadWithOpenEditorTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 
@@ -83,7 +83,7 @@ public sealed class LoadWithOpenEditorTests
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            TestFiles.DeleteDirectory(folder);
         }
     }
 }

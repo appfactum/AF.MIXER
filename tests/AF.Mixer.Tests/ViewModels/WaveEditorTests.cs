@@ -294,7 +294,7 @@ public sealed class WaveEditorTests
         Assert.Contains(main.WavePresetLibrary.Presets, preset => preset.Name == "Meine Welle");
         Assert.True(Directory.EnumerateFiles(folder, "*.afpreset").Any());
         Assert.True(MainViewModel.WavePresetFolderFor("Work").EndsWith(Path.Combine("Presets", "Wavetable"), StringComparison.Ordinal));
-        Directory.Delete(folder, true);
+        TestFiles.DeleteDirectory(folder);
     }
 
     [Fact]

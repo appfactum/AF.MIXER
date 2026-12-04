@@ -146,7 +146,7 @@ public sealed class GmEditorTests
                 Assert.True(track.HasLoadProblem);
 
                 // Datei verschwindet: Problem-Hinweis, die Vorgabe springt ein, wenn es eine gibt.
-                File.Delete(bankPath);
+                TestFiles.DeleteFile(bankPath);
                 main.ApplyGeneralMidi(main.GeneralMidi);
                 Assert.True(editor.HasBankProblem);
                 Assert.NotEqual(string.Empty, editor.BankProblemText);
@@ -154,7 +154,7 @@ public sealed class GmEditorTests
         }
         finally
         {
-            File.Delete(bankPath);
+            TestFiles.DeleteFile(bankPath);
         }
     }
 
@@ -183,7 +183,7 @@ public sealed class GmEditorTests
         }
         finally
         {
-            File.Delete(bankPath);
+            TestFiles.DeleteFile(bankPath);
         }
     }
 
@@ -316,13 +316,13 @@ public sealed class GmEditorTests
                 }
                 finally
                 {
-                    File.Delete(broken);
+                    TestFiles.DeleteFile(broken);
                 }
             }
         }
         finally
         {
-            File.Delete(bankPath);
+            TestFiles.DeleteFile(bankPath);
         }
     }
 

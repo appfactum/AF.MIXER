@@ -315,7 +315,7 @@ public sealed class TempoMapTests
         }
         finally
         {
-            File.Delete(temporaryFilePath);
+            TestFiles.DeleteFile(temporaryFilePath);
         }
     }
 

@@ -145,7 +145,7 @@ public sealed class GmMidiImportTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -179,8 +179,8 @@ public sealed class GmMidiImportTests
         }
         finally
         {
-            File.Delete(xgPath);
-            File.Delete(gm2Path);
+            TestFiles.DeleteFile(xgPath);
+            TestFiles.DeleteFile(gm2Path);
         }
     }
 
@@ -224,7 +224,7 @@ public sealed class GmMidiImportTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -265,7 +265,7 @@ public sealed class GmMidiImportTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 

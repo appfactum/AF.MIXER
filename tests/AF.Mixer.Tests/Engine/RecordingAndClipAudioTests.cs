@@ -18,7 +18,7 @@ public sealed class RecordingAndClipAudioTests : IDisposable
         foreach (string file in _files)
         {
             AudioSourceCache.Shared.Forget(file);
-            File.Delete(file);
+            TestFiles.DeleteFile(file);
         }
     }
 

@@ -75,7 +75,7 @@ public sealed class AudioEditorExtrasTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -97,7 +97,7 @@ public sealed class AudioEditorExtrasTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
 
         // Ein Ton von 440 Hz, auf 80 % der Länge gebracht: gedehnt bleibt die Tonhöhe, „wie Tonband“ steigt sie auf 550 Hz.
@@ -158,7 +158,7 @@ public sealed class AudioEditorExtrasTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -222,7 +222,7 @@ public sealed class AudioEditorExtrasTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -307,9 +307,9 @@ public sealed class AudioEditorExtrasTests
         }
         finally
         {
-            File.Delete(path);
-            File.Delete(second);
-            File.Delete(third);
+            TestFiles.DeleteFile(path);
+            TestFiles.DeleteFile(second);
+            TestFiles.DeleteFile(third);
         }
     }
 

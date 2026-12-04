@@ -298,7 +298,7 @@ public sealed class SamplerChopsTests
             SamplerZoneBuilder.ClearCache();
             try
             {
-                Directory.Delete(Path, recursive: true);
+                TestFiles.DeleteDirectory(Path);
             }
             catch (IOException)
             {

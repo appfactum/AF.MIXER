@@ -31,7 +31,7 @@ public sealed class AudioTrackTests
             }
             finally
             {
-                File.Delete(path);
+                TestFiles.DeleteFile(path);
             }
         }
     }
@@ -83,7 +83,7 @@ public sealed class AudioTrackTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
             AudioSourceCache.Shared.Forget(path);
         }
     }

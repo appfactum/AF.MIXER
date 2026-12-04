@@ -63,7 +63,7 @@ public sealed class AudioCdTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -85,7 +85,7 @@ public sealed class AudioCdTests
         }
         finally
         {
-            File.Delete(path);
+            TestFiles.DeleteFile(path);
         }
     }
 
@@ -110,8 +110,8 @@ public sealed class AudioCdTests
         }
         finally
         {
-            File.Delete(path);
-            File.Delete(path + "2.part");
+            TestFiles.DeleteFile(path);
+            TestFiles.DeleteFile(path + "2.part");
         }
     }
 

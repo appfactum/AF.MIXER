@@ -241,7 +241,7 @@ public sealed class StartPageTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestFiles.DeleteDirectory(root);
         }
     }
 
@@ -396,7 +396,7 @@ public sealed class StartPageTests
             Assert.Equal("Offen", main.Project.Name);
             Assert.Equal("Offen", Assert.Single(store.Load().RecentProjects).Name);
 
-            File.Delete(projectFile);
+            TestFiles.DeleteFile(projectFile);
             Assert.False(await main.OpenRecentProjectAsync(projectFile));
             Assert.Empty(store.Load().RecentProjects);
         }
@@ -444,7 +444,7 @@ public sealed class StartPageTests
         {
             try
             {
-                Directory.Delete(root, recursive: true);
+                TestFiles.DeleteDirectory(root);
             }
             catch (IOException) when (attempt < 9)
             {

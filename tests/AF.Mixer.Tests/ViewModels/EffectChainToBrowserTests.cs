@@ -14,7 +14,7 @@ public sealed class EffectChainToBrowserTests : IDisposable
 
     public EffectChainToBrowserTests() => Directory.CreateDirectory(_folder);
 
-    public void Dispose() => Directory.Delete(_folder, recursive: true);
+    public void Dispose() => TestFiles.DeleteDirectory(_folder);
 
     private (MainViewModel Main, DeviceTargetViewModel Source, DeviceTargetViewModel Other) Create()
     {

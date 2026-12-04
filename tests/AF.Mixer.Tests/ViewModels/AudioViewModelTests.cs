@@ -87,7 +87,7 @@ public sealed class AudioViewModelTests
         }
         finally
         {
-            File.Delete(filePath);
+            TestFiles.DeleteFile(filePath);
         }
     }
 
@@ -146,7 +146,7 @@ public sealed class AudioViewModelTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestFiles.DeleteDirectory(root);
         }
     }
 

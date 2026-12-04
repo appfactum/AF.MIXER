@@ -19,7 +19,7 @@ public sealed class AudioExportTests : IDisposable
     {
         try
         {
-            Directory.Delete(_folder, recursive: true);
+            TestFiles.DeleteDirectory(_folder);
         }
         catch (IOException)
         {
