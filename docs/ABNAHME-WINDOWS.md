@@ -1608,3 +1608,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 147.5 Zwei Projekte mit gleichem Namen in verschiedenen Ordnern: Hinter dem Namen steht jeweils der Ordner.
 - [ ] 147.6 Eine Projektdatei im Explorer umbenennen: Ihr Eintrag ist ausgegraut.
 - [ ] 147.7 „Liste leeren“: Danach steht nur „(noch keine Projekte)“ da; die Startseite zeigt ebenfalls keine mehr.
+
+## 148. Windows-Build auf GitHub
+
+- [ ] 148.1 Auf GitHub den Reiter „Actions“ öffnen: Der Lauf „Windows-Build“ zu diesem Commit ist grün.
+- [ ] 148.2 Im Lauf den Schritt „Tests ausführen“ öffnen: Alle Tests bestanden; die Plugin-Tests werden unter Windows übersprungen (sie brauchen einen C-Compiler).
+- [ ] 148.3 Unten im Lauf liegt das Artefakt „testergebnisse“ (tests.trx); es lässt sich in Visual Studio öffnen.
+- [ ] 148.4 Einen weiteren Push machen, während ein Lauf noch läuft: Der alte Lauf wird abgebrochen, der neue startet.

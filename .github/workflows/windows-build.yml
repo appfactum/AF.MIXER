@@ -1,0 +1,70 @@
+# Baut AF.MIXER bei jedem Push und Pull Request unter Windows und führt die Tests aus.
+# Hier wird auch das kompiliert, was nur unter Windows baut: die WPF-Oberfläche (AF.Mixer.App)
+# und die Audio-Anbindung (AF.Mixer.Audio).
+name: Windows-Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+# Ein neuer Push bricht den noch laufenden Build desselben Branches ab.
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  NUGET_PACKAGES: ${{ github.workspace }}\.nuget\packages
+
+jobs:
+  build:
+    name: Bauen und testen
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Quellcode holen
+        uses: actions/checkout@v4
+
+      - name: .NET 10 einrichten
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: NuGet-Pakete zwischenspeichern
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Pakete wiederherstellen
+        run: dotnet restore AF.Mixer.slnx
+
+      - name: Bauen (Release)
+        run: dotnet build AF.Mixer.slnx --configuration Release --no-restore
+
+      - name: Tests ausführen
+        run: >
+          dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj
+          --configuration Release --no-build
+          --logger "trx;LogFileName=tests.trx"
+          --logger "console;verbosity=minimal"
+          --results-directory TestResults
+
+      - name: Testergebnisse aufbewahren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testergebnisse
+          path: TestResults
+          if-no-files-found: ignore
+          retention-days: 14

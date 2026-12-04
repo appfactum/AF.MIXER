@@ -15,7 +15,7 @@ public sealed class AboutInfoTests
         Assert.Equal("48 kHz · 256 Samples · 5,3 ms", info.AudioText);
         Assert.Equal("Microsoft Windows 10.0.26100 · .NET 10.0.0", info.SystemText);
         string[] lines = info.ClipboardText.Split(Environment.NewLine);
-        Assert.Equal(["AF.MIXER 0.1.0+abc123", "License: GPL-3.0-or-later", "Audio: 48 kHz · 256 Samples · 5,3 ms", "System: Microsoft Windows 10.0.26100 · .NET 10.0.0"], lines);
+        Assert.Equal(["AF.MIXER 1.1.0+abc123", "License: GPL-3.0-or-later", "Audio: 48 kHz · 256 Samples · 5,3 ms", "System: Microsoft Windows 10.0.26100 · .NET 10.0.0"], lines);
     }
 
     [Fact]

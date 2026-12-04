@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Windows-Build auf GitHub (04.12.2026)
+
+- Neue GitHub Action „Windows-Build“ (.github/workflows/windows-build.yml): Bei jedem Push auf master und jedem Pull Request wird die ganze Lösung unter Windows gebaut – auch die WPF-Oberfläche und die Audio-Anbindung – und die Tests laufen. Die Testergebnisse liegen 14 Tage als Artefakt „testergebnisse“ bereit.
+- Fehler behoben: Nach der Umstellung auf Version 1.1.0 erwartete ein Test in AboutInfoTests noch „AF.MIXER 0.1.0“ in der kopierten Versionsangabe.
+
 ## Menü Projekt: „Zuletzt verwendete“ (02.12.2026)
 
 - Das Untermenü unter „Öffnen …“ heißt jetzt „Zuletzt verwendete“ (bisher „Zuletzt geöffnet“) und bietet bis zu zehn Projekte an, das neueste zuerst.
