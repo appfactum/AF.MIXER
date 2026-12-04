@@ -548,6 +548,45 @@ public sealed partial class MainViewModel
         }
     }
 
+    // Löscht ein nicht mehr gebrauchtes ARA-Ergebnis. Unter Windows ist die Datei oft noch einen Moment geöffnet (die
+    // Wiedergabe wechselt gerade auf das neue Ergebnis, die Wellenform wird geladen) und lässt sich dann nicht löschen.
+    // Bisher blieb sie in dem Fall für immer liegen; jetzt wird es im Hintergrund noch einige Sekunden lang versucht.
+    private static void deleteWhenReleased(string path)
+    {
+        if (tryDelete(path))
+        {
+            return;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                await Task.Delay(500).ConfigureAwait(false);
+                if (tryDelete(path))
+                {
+                    return;
+                }
+            }
+
+            DiagnosticsLog.Write("ARA: previous result still in use, kept: " + Path.GetFileName(path));
+        });
+    }
+
+    // Ein Löschversuch; false, wenn die Datei noch belegt ist.
+    private static bool tryDelete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     // Setzt das neue Ergebnis bei allen gebundenen Takes ein. Kein eigener Rückgängig-Schritt: Rückgängig für die
     // Bearbeitung selbst bietet das Plugin in seinem Editor.
     private void ApplyAraResult(string key, byte[] archive, string archiveId, string renderedPath)
@@ -583,13 +622,7 @@ public sealed partial class MainViewModel
         // Das vorige Ergebnis wird nicht mehr gebraucht. (Zeigt ein Rückgängig-Schritt noch darauf, spielt dort die Aufnahme.)
         foreach (string previous in previousFiles.Where(previous => !string.Equals(previous, renderedPath, StringComparison.OrdinalIgnoreCase)))
         {
-            try
-            {
-                File.Delete(previous);
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-            }
+            deleteWhenReleased(previous);
         }
 
         if (Arrangement.SelectedClip?.Definition.Audio?.Takes.Any(take => take.Ara?.SourceKey == key) == true)

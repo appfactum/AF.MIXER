@@ -1632,3 +1632,8 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 150.6 Einstellungen → „Bewegung reduzieren“ an: Die Anzeige erscheint, die Linie steht still.
 - [ ] 150.7 Die Anzeige liegt mittig über dem Hauptfenster, auch wenn es nicht maximiert ist oder auf einem zweiten Bildschirm liegt. Sie nimmt keinen Fokus und lässt sich nicht anklicken.
 - [ ] 150.8 Programmstart: kein „bitte warten“ (dafür gibt es den Startbildschirm).
+
+## 151. ARA: alte Ergebnisse werden gelöscht
+
+- [ ] 151.1 Einen Audio-Clip an ein ARA-Plugin binden und im Plugin mehrmals etwas ändern. Im Audio-Ordner des Projekts (bzw. %LOCALAPPDATA%\AF.MIXER\Recordings bei ungespeicherten Projekten) liegt danach nur die jeweils neueste Datei „ARA … .wav“, keine älteren.
+- [ ] 151.2 Wiedergabe läuft dabei: Der Wechsel auf das neue Ergebnis klingt ohne Aussetzer.

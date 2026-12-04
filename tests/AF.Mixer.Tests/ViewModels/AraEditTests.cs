@@ -206,6 +206,13 @@ public sealed class AraEditTests
             string second = Take(main).Ara!.RenderedFilePath;
             created.Add(second);
             Assert.NotEqual(first, second);
+
+            // Unter Windows kann die alte Datei noch kurz belegt sein; dann wird sie im Hintergrund gelöscht.
+            for (int wait = 0; wait < 100 && File.Exists(first); wait++)
+            {
+                await Task.Delay(50);
+            }
+
             Assert.False(File.Exists(first));
             Assert.InRange(AudioSourceCache.Decode(second).Left.Max(), 0.09f, 0.11f);
             main.AudioEditor.EditWithAraCommand.Execute(null);

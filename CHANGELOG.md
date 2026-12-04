@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## ARA: alte Ergebnisse bleiben unter Windows nicht liegen (04.12.2026)
+
+- Fehler behoben: Nach jeder Änderung in einem ARA-Plugin entsteht eine neue Ergebnisdatei, die vorige wird gelöscht. Unter Windows war die vorige oft noch einen Moment geöffnet (Wiedergabe und Wellenform wechseln gerade), das Löschen scheiterte still, und die Datei blieb für immer im Aufnahme- bzw. Audio-Ordner liegen. Jetzt wird es in diesem Fall im Hintergrund noch bis zu zehn Sekunden lang versucht.
+- Test zur Lebensdauer des Hauptmodells wartet bis zu fünf Sekunden auf Hintergrundaufgaben, bevor er eine Festhaltung meldet (im Windows-Build sporadisch zu früh).
+
 ## „Bitte warten“ bei Spur löschen, Rückgängig und Neuaufbau (04.12.2026)
 
 - Löschen einer Spur und alle anderen Schritte, die das Projekt neu aufbauen (Spur hinzufügen, Busse anlegen und löschen, Routing, Sidechain, MIDI-Import, Master-Assistent, gespeicherten Stand wiederherstellen), zeigen jetzt eine Anzeige „bitte warten“ über dem Hauptfenster. Ihr Titel nennt den Schritt („Spur löschen“), darunter steht, dass das Projekt neu aufgebaut wird; eine Linie in der Akzentfarbe läuft.
