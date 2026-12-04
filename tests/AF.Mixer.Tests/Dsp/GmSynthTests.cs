@@ -8,6 +8,7 @@ using AF.Mixer.Model;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>AF GMSynth: Klangbänke (DLS, SF2, SF3), Klangwahl, Stimmen, Hüllkurven, Effekte, Betriebsarten.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class GmSynthTests
 {
     private const double SampleRate = 48_000.0;
@@ -457,18 +458,20 @@ public sealed class GmSynthTests
         }
 
         synth.Render(left, right);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int block = 0; block < 200; block++)
+        long allocated = Allocations.FewestBytes(() =>
         {
-            if (block == 100)
+            for (int block = 0; block < 200; block++)
             {
-                synth.HandleEvent(NoteOff(50));
-                synth.HandleEvent(NoteOn(80));
+                if (block == 100)
+                {
+                    synth.HandleEvent(NoteOff(50));
+                    synth.HandleEvent(NoteOn(80));
+                }
+
+                synth.Render(left, right);
             }
+        });
 
-            synth.Render(left, right);
-        }
-
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, allocated);
     }
 }

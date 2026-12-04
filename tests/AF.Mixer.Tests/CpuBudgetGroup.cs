@@ -1,7 +1,8 @@
 ﻿namespace AF.Mixer.Tests;
 
 /// <summary>
-/// Sammlung für Tests, die Rechenzeit messen (Anteil eines Prozessorkerns, schneller als Echtzeit). Sie laufen nicht
+/// Sammlung für Tests, die Rechenzeit (Anteil eines Prozessorkerns, schneller als Echtzeit) oder Speicheranforderungen
+/// im Audio-Pfad messen. Sie laufen nicht
 /// parallel zu anderen Tests: Sonst teilen sie sich die Kerne mit ihnen, und die gemessene Zeit hängt davon ab, was
 /// gerade nebenher läuft – auf einem Build-Rechner mit wenigen Kernen schlugen sie deshalb fehl.
 /// </summary>

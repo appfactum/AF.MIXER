@@ -280,14 +280,30 @@ public sealed class SamplerEditorTests
         main.Stems.Settings.Location = StemStorageLocation.NextToSong;
         main.Stems.BackendFactory = (files, device) => new InProcessStemBackend(() => new LinearModel());
         List<StemJobState> states = [];
-        main.Stems.JobChanged += (_, job) => states.Add(job.State);
+        // Die Meldung kommt aus dem Hintergrund und kann kurz nach dem Zustand selbst eintreffen: unter Sperre sammeln
+        // und auf beides warten.
+        main.Stems.JobChanged += (_, job) =>
+        {
+            lock (states)
+            {
+                states.Add(job.State);
+            }
+        };
         Assert.True(editor.CanSeparateStems);
 
         editor.SeparateStems();
         StemJobViewModel job = editor.StemJob!;
-        for (int wait = 0; wait < 3_000 && job.IsRunning; wait++)
+        for (int wait = 0; wait < 3_000 && (job.IsRunning || lastState() != StemJobState.Done); wait++)
         {
             Thread.Sleep(20);
+        }
+
+        StemJobState? lastState()
+        {
+            lock (states)
+            {
+                return states.Count > 0 ? states[^1] : null;
+            }
         }
 
         Assert.True(job.State == StemJobState.Done, job.State + ": " + job.ErrorText);

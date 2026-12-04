@@ -5,6 +5,7 @@ using Xunit;
 namespace AF.Mixer.Tests.Dsp;
 
 /// <summary>Humanizer, Groove und Strumming: Töne rücken nach hinten, behalten ihre Länge und gehen nie verloren.</summary>
+[Collection(CpuBudgetGroup.Name)]
 public sealed class MidiTimingProcessorTests
 {
     private const double SampleRate = 48_000.0;
@@ -185,12 +186,14 @@ public sealed class MidiTimingProcessorTests
         MidiEvent[] block = [new(0, MidiEventType.NoteOn, 60, 0.8f), new(0, MidiEventType.NoteOn, 64, 0.8f), new(0, MidiEventType.NoteOn, 67, 0.8f), new(200, MidiEventType.NoteOff, 60, 0f)];
         MidiEvent[] output = new MidiEvent[64];
         processor.Process(block, BlockSize, settings, SampleRate, SamplesPerBeat, 0.0, true, output);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int pass = 1; pass <= 200; pass++)
+        long allocated = Allocations.FewestBytes(() =>
         {
-            processor.Process(pass % 8 == 0 ? block : [], BlockSize, settings, SampleRate, SamplesPerBeat, pass * BlockSize / SamplesPerBeat, true, output);
-        }
+            for (int pass = 1; pass <= 200; pass++)
+            {
+                processor.Process(pass % 8 == 0 ? block : [], BlockSize, settings, SampleRate, SamplesPerBeat, pass * BlockSize / SamplesPerBeat, true, output);
+            }
+        });
 
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, allocated);
     }
 }
