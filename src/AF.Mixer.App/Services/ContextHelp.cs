@@ -86,7 +86,11 @@ public static class ContextHelp
     private const int BetweenWindowMilliseconds = 700;
     private const int MaximumLogLines = 60;
     private static readonly DispatcherTimer s_showTimer = new(DispatcherPriority.Normal);
-    private static readonly DispatcherTimer s_pollTimer = new(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(40) };
+    // Niedrige Priorität: Die Abfrage wartet, bis Eingaben und Zeichnen erledigt sind, und hält nie etwas auf.
+    private static readonly DispatcherTimer s_pollTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(40) };
+    private static DependencyObject? s_lastOver;
+    private static Point s_lastMousePosition;
+    private static bool s_lastFoundNoTarget;
     private static Popup? s_popup;
     private static ContentControl? s_popupContent;
     private static FrameworkElement? s_current;
@@ -239,13 +243,26 @@ public static class ContextHelp
             Hide(suppressCurrent: true);
         }
 
+        bool hasPressChanged = isPressed != s_wasPressed;
         s_wasPressed = isPressed;
         if (s_current is { } shown && (!shown.IsVisible || PresentationSource.FromVisual(shown) is null))
         {
             Hide(suppressCurrent: false);
         }
 
+        // Maus steht still über demselben Element: nichts zu tun – die Trefferprüfung im Fenster spart sich die Abfrage.
+        DependencyObject? over = Mouse.DirectlyOver as DependencyObject;
+        Point mousePosition = over is IInputElement overElement ? Mouse.GetPosition(overElement) : default;
+        bool isUnchanged = !hasPressChanged && ReferenceEquals(over, s_lastOver) && mousePosition == s_lastMousePosition;
+        s_lastOver = over;
+        s_lastMousePosition = mousePosition;
+        if (isUnchanged && (s_current is not null || s_pending is not null || s_suppressed is not null || s_lastFoundNoTarget || over is null))
+        {
+            return;
+        }
+
         FrameworkElement? target = IsEnabled && !isPressed ? TargetUnderMouse() : null;
+        s_lastFoundNoTarget = target is null && !isPressed;
         if (target is null)
         {
             if (!isPressed)

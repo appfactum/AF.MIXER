@@ -1650,3 +1650,13 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 152.8 Wah, Steuerung „Hüllkurve“: Hart anschlagen öffnet das Filter, leise spielen lässt es zu; violett zeigt die Bewegung. Steuerung „Takt“ bei laufender Wiedergabe: Das Filter wippt im eingestellten Notenwert.
 - [ ] 152.9 Die vier Effekte haben in der Effekt-Kette eigene Symbole (zugeklappte Karte prüfen).
 - [ ] 152.10 Projekt mit den vier Effekten speichern, schließen, wieder öffnen: alle Einstellungen sind wieder da.
+
+## 153. Hintergrundarbeit nur auf Wunsch
+
+- [ ] 153.1 Neu installiert bzw. mit alten Einstellungen starten: Einstellungen → Erweitert → „Vorausberechnung“ und „Ausführliches Diagnoseprotokoll“ sind aus.
+- [ ] 153.2 %LOCALAPPDATA%\AF.MIXER\diagnose.txt löschen, Programm starten, arbeiten: Die Datei entsteht nicht (außer bei einem Fehler).
+- [ ] 153.3 Protokoll einschalten, ein Plugin laden: diagnose.txt enthält Einträge; ausschalten: keine neuen Einträge mehr.
+- [ ] 153.4 Vorausberechnung einschalten, Programm neu starten: bleibt eingeschaltet.
+- [ ] 153.5 Arrangement-Ansicht, ein größeres Projekt abspielen, Clips verschieben und Noten bearbeiten: spürbar flüssiger als vorher.
+- [ ] 153.6 In den Mixer wechseln, einige Sekunden abspielen: Mix-Vorschläge erscheinen wie gewohnt.
+- [ ] 153.7 Tooltips der Kontexthilfe erscheinen weiterhin beim Verweilen, verschwinden beim Klicken.

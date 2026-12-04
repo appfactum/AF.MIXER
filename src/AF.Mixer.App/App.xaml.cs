@@ -21,19 +21,19 @@ public partial class App : Application
         // fordert beim Abspielen keinen Speicher an; die Läufe entstehen durch die Oberfläche.)
         System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
 
-        // Diagnoseprotokoll (langsame Schritte, Plugin-Start und -Fenster) für die Fehlersuche.
+        // Diagnoseprotokoll: Fehler und Abstürze immer; das ausführliche Protokoll (langsame Schritte, Plugin-Start und
+        // -Fenster) nur, wenn es in den Einstellungen eingeschaltet ist (siehe unten).
         AF.Mixer.Model.DiagnosticsLog.UiThreadId = Environment.CurrentManagedThreadId;
         AF.Mixer.Model.DiagnosticsLog.FilePath = AF.Mixer.Model.DiagnosticsLog.DefaultFilePath;
-        AF.Mixer.Model.DiagnosticsLog.Write("start, AF.MIXER " + typeof(App).Assembly.GetName().Version);
 
         // Kein Absturz ohne Meldung: Fehler im UI-Thread werden protokolliert und gemeldet, das Programm läuft weiter;
         // Fehler in anderen Threads und unbeobachtete Aufgaben landen wenigstens im Protokoll.
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, unhandled) =>
-            AF.Mixer.Model.DiagnosticsLog.Write("FATAL (thread): " + unhandled.ExceptionObject);
+            AF.Mixer.Model.DiagnosticsLog.WriteError("FATAL (thread): " + unhandled.ExceptionObject);
         TaskScheduler.UnobservedTaskException += (_, unobserved) =>
         {
-            AF.Mixer.Model.DiagnosticsLog.Write("unobserved task: " + unobserved.Exception);
+            AF.Mixer.Model.DiagnosticsLog.WriteError("unobserved task: " + unobserved.Exception);
             unobserved.SetObserved();
         };
         Services.ContextHelp.Initialize();
@@ -41,6 +41,8 @@ public partial class App : Application
         // Einstellungen zuerst lesen, damit Farbschema und Akzent schon beim ersten Bild stimmen.
         JsonFileSettingsStore settingsStore = new(JsonFileSettingsStore.DefaultFilePath);
         AppSettings startupSettings = settingsStore.Load();
+        AF.Mixer.Model.DiagnosticsLog.IsEnabled = startupSettings.IsDiagnosticsLogEnabled;
+        AF.Mixer.Model.DiagnosticsLog.Write("start, AF.MIXER " + typeof(App).Assembly.GetName().Version);
         ThemeService themeService = new();
         themeService.ApplyAppearance(startupSettings.Accent, startupSettings.IsHighContrast);
         themeService.ApplyThemeMode(startupSettings.Theme);
@@ -100,7 +102,7 @@ public partial class App : Application
     // Fehler im UI-Thread: ins Diagnoseprotokoll (mit Stapel), kurz melden, weiterlaufen.
     private void OnDispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs eventArguments)
     {
-        AF.Mixer.Model.DiagnosticsLog.Write("ERROR (UI): " + eventArguments.Exception);
+        AF.Mixer.Model.DiagnosticsLog.WriteError("ERROR (UI): " + eventArguments.Exception);
         // Eine Fehlermeldung beim Start darf nicht hinter dem Startbildschirm liegen.
         SplashScreenHost.Close();
         eventArguments.Handled = true;

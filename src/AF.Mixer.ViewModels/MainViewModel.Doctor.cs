@@ -45,7 +45,8 @@ public sealed partial class MainViewModel
         }
 
         long now = Stopwatch.GetTimestamp();
-        if (Stopwatch.GetElapsedTime(_lastDoctorTimestamp, now).TotalSeconds < 0.1)
+        // Viermal je Sekunde genügt für Übersteuerung, Aussetzer und fehlende Dateien.
+        if (Stopwatch.GetElapsedTime(_lastDoctorTimestamp, now).TotalSeconds < 0.25)
         {
             return;
         }

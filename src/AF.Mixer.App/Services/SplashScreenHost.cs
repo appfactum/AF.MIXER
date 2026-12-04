@@ -132,7 +132,7 @@ public static class SplashScreenHost
         catch (Exception exception)
 #pragma warning restore CA1031
         {
-            AF.Mixer.Model.DiagnosticsLog.Write("splash: " + exception);
+            AF.Mixer.Model.DiagnosticsLog.WriteError("splash: " + exception);
         }
     }
 }

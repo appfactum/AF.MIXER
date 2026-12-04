@@ -101,6 +101,13 @@ public sealed partial class MainViewModel
             return;
         }
 
+        // Nur, wenn jemand die Vorschläge sehen kann (Mixer, einfacher Mix) oder der Smart Doctor sie zeigen soll: Die
+        // Analyse rechnet ein Spektrum je Spur, die Vorschläge bauen ihre Liste neu – im Hintergrund wäre das verlorene Zeit.
+        if (!IsMixAssistNeeded)
+        {
+            return;
+        }
+
         long now = Stopwatch.GetTimestamp();
         if (_playbackEngine.IsPlaying && Stopwatch.GetElapsedTime(_lastMeasureTimestamp, now).TotalSeconds >= MeasureIntervalSeconds)
         {
@@ -114,6 +121,9 @@ public sealed partial class MainViewModel
             RefreshMixSuggestions();
         }
     }
+
+    /// <summary>True, wenn Mix-Analyse und Vorschläge gebraucht werden (sichtbarer Mix oder Smart Doctor „Immer“).</summary>
+    internal bool IsMixAssistNeeded => IsMixerActive || IsSimpleMixVisible || _settings.SmartDoctor == Settings.SmartDoctorMode.Always;
 
     private void ResetMixAssist()
     {

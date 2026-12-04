@@ -3499,7 +3499,7 @@
     <value>Precompute idle tracks</value>
   </data>
   <data name="Settings_PrecomputeHint" xml:space="preserve">
-    <value>Tracks you are not working on are rendered in the background and played from memory. This saves CPU for more plug-ins and lower latency. Any change makes the track live again.</value>
+    <value>Off by default. When on, tracks you are not working on are rendered in the background and played from memory. That saves CPU for more plug-ins, but the background work itself costs time while you edit. Any change makes the track live again immediately.</value>
   </data>
   <data name="Cue_Title" xml:space="preserve">
     <value>Headphone mix (cue)</value>
@@ -19684,5 +19684,14 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Help_EffectDisplay_wah" xml:space="preserve">
     <value>The filter at the current pedal position; dashed: the range it travels. Drag the point sideways to move the pedal – or automate the Pedal knob or assign it to a MIDI controller. With Envelope or Tempo, violet shows how far it moves and where it is right now.</value>
+  </data>
+  <data name="Settings_DiagnosticsLog" xml:space="preserve">
+    <value>Detailed diagnostics log</value>
+  </data>
+  <data name="Settings_DiagnosticsLogHint" xml:space="preserve">
+    <value>Records slow steps, plug-in starts and dialogs in diagnose.txt for troubleshooting. Off by default because it costs time; errors and crashes are always recorded.</value>
+  </data>
+  <data name="Help_DiagnosticsLog" xml:space="preserve">
+    <value>Only switch this on when you are looking for the cause of a problem, and off again afterwards.</value>
   </data>
 </root>

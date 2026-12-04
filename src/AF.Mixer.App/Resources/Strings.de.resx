@@ -3499,7 +3499,7 @@
     <value>Ruhende Spuren vorausberechnen</value>
   </data>
   <data name="Settings_PrecomputeHint" xml:space="preserve">
-    <value>Spuren, an denen du gerade nicht arbeitest, werden im Hintergrund berechnet und aus dem Speicher gespielt. Das spart Rechenzeit für mehr Plugins und kleinere Latenz. Jede Änderung macht die Spur sofort wieder live.</value>
+    <value>Standardmäßig aus. Eingeschaltet werden Spuren, an denen du gerade nicht arbeitest, im Hintergrund berechnet und aus dem Speicher gespielt. Das spart Rechenzeit für mehr Plugins, die Arbeit im Hintergrund kostet aber selbst Zeit, während du bearbeitest. Jede Änderung macht die Spur sofort wieder live.</value>
   </data>
   <data name="Cue_Title" xml:space="preserve">
     <value>Kopfhörer-Mix (Cue)</value>
@@ -19685,5 +19685,14 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_EffectDisplay_wah" xml:space="preserve">
     <value>Das Filter bei der aktuellen Pedalstellung, gestrichelt der Bereich, den es durchläuft. Den Punkt zur Seite ziehen bewegt das Pedal – oder den Pedal-Regler automatisieren bzw. einem MIDI-Regler zuweisen. Bei Hüllkurve oder Takt zeigt violett, wie weit es wandert und wo es gerade steht.</value>
+  </data>
+  <data name="Settings_DiagnosticsLog" xml:space="preserve">
+    <value>Ausführliches Diagnoseprotokoll</value>
+  </data>
+  <data name="Settings_DiagnosticsLogHint" xml:space="preserve">
+    <value>Hält langsame Schritte, Plugin-Starts und Dialoge für die Fehlersuche in diagnose.txt fest. Standardmäßig aus, weil es Zeit kostet; Fehler und Abstürze werden immer festgehalten.</value>
+  </data>
+  <data name="Help_DiagnosticsLog" xml:space="preserve">
+    <value>Nur einschalten, wenn du die Ursache eines Problems suchst – und danach wieder aus.</value>
   </data>
 </root>

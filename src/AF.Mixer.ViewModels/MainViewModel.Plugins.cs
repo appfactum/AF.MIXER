@@ -215,7 +215,7 @@ public sealed partial class MainViewModel
             return;
         }
 
-        using Model.SlowStepScope slow = new("AddPluginTrack " + plugin.Name, System.Diagnostics.Stopwatch.GetTimestamp());
+        using Model.SlowStepScope slow = Model.DiagnosticsLog.IsEnabled ? new("AddPluginTrack " + plugin.Name, System.Diagnostics.Stopwatch.GetTimestamp()) : default;
         TrackDefinition newTrack = PluginRuntime.CreateTrackDefinition(plugin);
         int sameCount = _project.Tracks.Count(track => track.InstrumentKind == InstrumentKind.Plugin && track.PresetIdentifier == plugin.Key);
         if (sameCount > 0)

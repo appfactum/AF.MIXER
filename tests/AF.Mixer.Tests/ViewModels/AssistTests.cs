@@ -137,6 +137,8 @@ public sealed class AssistTests
     public async Task Precompute_FreezesIdleTracksAndSelectionMakesThemLive()
     {
         using MainViewModel mainViewModel = CreateMainViewModel(new FakeAudioOutputService());
+        // Voreinstellung ist aus (Hintergrundarbeit nur auf Wunsch): hier ausdrücklich einschalten.
+        mainViewModel.IsPrecomputeEnabled = true;
         mainViewModel.RefreshPrecompute(force: true);
         mainViewModel.RefreshPrecompute(force: true);
         await mainViewModel.WaitForPrecomputeAsync();

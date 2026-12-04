@@ -147,7 +147,7 @@ public static class BusyIndicatorHost
         catch (Exception exception)
 #pragma warning restore CA1031
         {
-            AF.Mixer.Model.DiagnosticsLog.Write("busy indicator: " + exception);
+            AF.Mixer.Model.DiagnosticsLog.WriteError("busy indicator: " + exception);
         }
     }
 

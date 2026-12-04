@@ -646,9 +646,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Model.DiagnosticsLog.WriteIfSlow("frame total", frameStart, 300);
     }
 
-    // Diagnose: meldet einzelne Schritte des Bild-Takts, die das Programm spürbar aufhalten.
+    // Diagnose: meldet einzelne Schritte des Bild-Takts, die das Programm spürbar aufhalten. Bei ausgeschaltetem
+    // Protokoll (Voreinstellung) entsteht hier nichts – auch kein Text je Schritt und Bild.
     private static void Step(string name, ref long stepStart)
     {
+        if (!Model.DiagnosticsLog.IsEnabled)
+        {
+            return;
+        }
+
         Model.DiagnosticsLog.WriteIfSlow("frame " + name, stepStart, 100);
         stepStart = System.Diagnostics.Stopwatch.GetTimestamp();
     }
@@ -2260,7 +2266,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void RebuildProjectKeepingView(int trackIndexToSelect)
     {
         long rebuildStart = System.Diagnostics.Stopwatch.GetTimestamp();
-        using IDisposable _ = new Model.SlowStepScope("RebuildProjectKeepingView", rebuildStart);
+        using Model.SlowStepScope _ = new("RebuildProjectKeepingView", rebuildStart);
         using IDisposable busy = BeginBusy(_localizationService["Busy_RebuildingTitle"], _localizationService["Busy_RebuildingDetail"]);
         WorkspaceView previousView = _activeView == WorkspaceView.PianoRoll ? WorkspaceView.Arrangement : _activeView;
         double previousPositionBeats = _playbackEngine?.PositionBeats ?? 0.0;

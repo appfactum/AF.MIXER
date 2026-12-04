@@ -143,6 +143,15 @@ public sealed class AppSettings
     /// <summary>Aktueller Stand des Designs (1 = „Atelier“, November 2026).</summary>
     public const int CurrentDesignGeneration = 1;
 
+    /// <summary>
+    /// Stand der Leistungs-Voreinstellungen, mit dem die Einstellungen zuletzt gespeichert wurden. Ältere Einstellungen
+    /// bekommen beim Lesen einmal die neuen Voreinstellungen (Hintergrundarbeit aus); danach gilt wieder die eigene Wahl.
+    /// </summary>
+    public int PerformanceGeneration { get; set; }
+
+    /// <summary>Aktueller Stand der Leistungs-Voreinstellungen (1 = Hintergrundarbeit nur auf Wunsch, Dezember 2026).</summary>
+    public const int CurrentPerformanceGeneration = 1;
+
     /// <summary>Oberflächengröße in Prozent (90 … 200).</summary>
     public int UiScalePercent { get; set; } = 100;
 
@@ -259,8 +268,11 @@ public sealed class AppSettings
     /// <summary>Plugins beim Start prüfen (nur neue oder geänderte Dateien).</summary>
     public bool ScanPluginsOnStart { get; set; } = true;
 
-    /// <summary>Vorausberechnung: ruhende Spuren im Hintergrund vorrechnen und aus dem Speicher spielen.</summary>
-    public bool IsPrecomputeEnabled { get; set; } = true;
+    /// <summary>Vorausberechnung: ruhende Spuren im Hintergrund vorrechnen und aus dem Speicher spielen (Voreinstellung: aus).</summary>
+    public bool IsPrecomputeEnabled { get; set; }
+
+    /// <summary>Ausführliches Diagnoseprotokoll für die Fehlersuche (Voreinstellung: aus; Fehler werden immer festgehalten).</summary>
+    public bool IsDiagnosticsLogEnabled { get; set; }
 
     /// <summary>Wann sich der Smart Doctor meldet.</summary>
     public SmartDoctorMode SmartDoctor { get; set; } = SmartDoctorMode.OnProblems;
@@ -337,6 +349,7 @@ public sealed class AppSettings
     public string ToJson()
     {
         DesignGeneration = CurrentDesignGeneration;
+        PerformanceGeneration = CurrentPerformanceGeneration;
         return JsonSerializer.Serialize(this, SerializerOptions);
     }
 
@@ -352,6 +365,14 @@ public sealed class AppSettings
                 // Neues Design: einmal dessen Akzentfarbe übernehmen (die alte Vorgabe Blau passt nicht zu den warmen Flächen).
                 settings.Accent = AccentColor.Amber;
                 settings.DesignGeneration = CurrentDesignGeneration;
+            }
+
+            if (settings.PerformanceGeneration < CurrentPerformanceGeneration)
+            {
+                // Früher liefen Vorausberechnung und Diagnoseprotokoll ungefragt mit: einmal auf die neuen Vorgaben (aus).
+                settings.IsPrecomputeEnabled = false;
+                settings.IsDiagnosticsLogEnabled = false;
+                settings.PerformanceGeneration = CurrentPerformanceGeneration;
             }
 
             return settings;

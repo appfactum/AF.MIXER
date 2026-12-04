@@ -795,6 +795,9 @@
                 <CheckBox Style="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_Precompute}" loc:ContextHelp.Key="Help_Precompute"
                           IsChecked="{Binding DataContext.IsPrecomputeEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 <TextBlock Text="{loc:Loc Settings_PrecomputeHint}" Style="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
+                <CheckBox Style="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_DiagnosticsLog}" loc:ContextHelp.Key="Help_DiagnosticsLog"
+                          IsChecked="{Binding DataContext.IsDiagnosticsLogEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <TextBlock Text="{loc:Loc Settings_DiagnosticsLogHint}" Style="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
                 <TextBlock Style="{StaticResource Text.SettingHint}">
                   <Run Text="{Binding AudioWorkerThreadCount, Mode=OneWay}" /><Run Text=" " /><Run Text="{loc:Loc Status_WorkerThreads}" />
                 </TextBlock>

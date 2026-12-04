@@ -643,7 +643,8 @@ public sealed class PluginSandbox : IDisposable
     {
         message.Id = Interlocked.Increment(ref _nextRequestId);
         long requestStart = Stopwatch.GetTimestamp();
-        using SlowStepScope slow = new("plugin request " + message.Command + " (" + Plugin.Name + ")", requestStart);
+        // Der Name des Schritts wird nur bei eingeschaltetem Protokoll gebildet (Anfragen kommen oft und schnell).
+        using SlowStepScope slow = DiagnosticsLog.IsEnabled ? new("plugin request " + message.Command + " (" + Plugin.Name + ")", requestStart) : default;
         TaskCompletionSource<ControlMessage> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         _pending[message.Id] = completion;
         try

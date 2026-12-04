@@ -2,6 +2,15 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Hintergrundarbeit nur auf Wunsch (04.12.2026)
+
+- Diagnoseprotokoll standardmäßig aus (Einstellungen → Erweitert → „Ausführliches Diagnoseprotokoll“). Es schrieb bisher bei jedem Programmstart ungefragt mit – im aufrufenden Thread, mit Dateizugriff und Größenprüfung je Zeile, auch im UI-Thread. Eingeschaltet sammelt es die Zeilen jetzt und schreibt sie im Hintergrund; Fehler und Abstürze werden weiterhin immer festgehalten.
+- Bild-Takt: Die Zeitmessung je Schritt (15 Schritte, 60-mal je Sekunde, jeweils mit neuem Text) entfällt bei ausgeschaltetem Protokoll ganz; ebenso die Texte für jede Plugin-Anfrage.
+- Vorausberechnung standardmäßig aus. Sie hat bisher zweimal je Sekunde für jede Spur alle Noten, Effekte und Automationen in JSON übersetzt und eine Prüfsumme gebildet – im UI-Thread – und im Hintergrund Spuren gerendert. Bestehende Einstellungen werden einmal umgestellt; wer sie wieder einschaltet, behält sie.
+- Mix-Assistent rechnet nur, wenn seine Vorschläge zu sehen sind (Mixer, einfacher Mix) oder der Smart Doctor auf „Immer“ steht. Bisher lief beim Abspielen zweimal je Sekunde eine Spektralanalyse jeder Spur, und alle zwei Sekunden wurde die Vorschlagsliste neu aufgebaut – auch in der Arrangement-Ansicht.
+- Kontexthilfe: Die Mausabfrage läuft mit niedriger Priorität und überspringt die Trefferprüfung, solange die Maus stillsteht.
+- Smart Doctor prüft viermal statt zehnmal je Sekunde; der Coach-Pegeltest läuft ohne LINQ und nur, bis er einmal bestanden ist.
+
 ## Gitarren-Effekte: Overdrive, Distortion, Verstärker, Wah (04.12.2026)
 
 - Neu in „Effekt hinzufügen“ (nach „Sättigung“): Overdrive, Distortion, Verstärker und Wah – jeweils mit Anzeige in der Karte, Vorlagen, Automation, LFO und MIDI-Lernen wie die übrigen Effekte.

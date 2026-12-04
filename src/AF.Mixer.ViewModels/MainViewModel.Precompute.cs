@@ -51,6 +51,22 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>Ausführliches Diagnoseprotokoll ein/aus (Einstellungen → Erweitert; Voreinstellung aus).</summary>
+    public bool IsDiagnosticsLogEnabled
+    {
+        get => _settings.IsDiagnosticsLogEnabled;
+        set
+        {
+            if (_settings.IsDiagnosticsLogEnabled != value)
+            {
+                _settings.IsDiagnosticsLogEnabled = value;
+                Model.DiagnosticsLog.IsEnabled = value;
+                SaveSettings();
+                OnPropertyChanged();
+            }
+        }
+    }
+
     /// <summary>Wartet, bis laufende Berechnungen fertig sind (Tests).</summary>
     public Task WaitForPrecomputeAsync() => Task.WhenAll([.. _precompute.Values.Select(state => state.Rendering ?? Task.CompletedTask)]);
 
@@ -58,6 +74,12 @@ public sealed partial class MainViewModel
     internal void RefreshPrecompute(bool force = false)
     {
         if (_playbackEngine is not PlaybackEngine engine || engine.SampleRate <= 0)
+        {
+            return;
+        }
+
+        // Ausgeschaltet (Voreinstellung) und nichts mehr vorausberechnet: gar keine Arbeit im Bild-Takt.
+        if (!_settings.IsPrecomputeEnabled && _precompute.Count == 0)
         {
             return;
         }

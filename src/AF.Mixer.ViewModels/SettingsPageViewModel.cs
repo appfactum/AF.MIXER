@@ -202,7 +202,7 @@ public sealed class SettingsPageViewModel : ObservableObject
         [SettingsCategory.Midi] = ["Midi_NoDevices", "Settings_MidiHint", "Mackie_Title", "MidiLearn_Title", "Settings_MidiLearnHint"],
         [SettingsCategory.Shortcuts] = ["Settings_ShortcutRecord", "Settings_ShortcutsHint", "Settings_KeymapTemplate", "Keymap_Ableton", "Keymap_ProTools", "Keymap_Logic"],
         [SettingsCategory.Plugins] = ["Settings_PluginFolders", "Settings_PluginProblems", "Settings_PluginRescanAll", "Settings_PluginScan", "Settings_PluginScanOnStart", "Settings_PluginStandardFolders", "Settings_PluginsIntro"],
-        [SettingsCategory.Advanced] = ["Settings_Engine", "Settings_File", "Settings_LoudnessTarget", "Settings_Precompute", "Settings_SoundFolders"],
+        [SettingsCategory.Advanced] = ["Settings_Engine", "Settings_File", "Settings_LoudnessTarget", "Settings_Precompute", "Settings_DiagnosticsLog", "Settings_SoundFolders"],
         [SettingsCategory.AiModels] = ["Stems_SettingsModels", "Stems_SettingsDevice", "Stems_SettingsLocation", "Stems_LocationProject", "Stems_LocationShared", "Stems_SettingsIntro"],
     };
 

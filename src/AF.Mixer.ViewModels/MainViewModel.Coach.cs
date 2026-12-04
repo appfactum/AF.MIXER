@@ -52,12 +52,16 @@ public sealed partial class MainViewModel
     private void RefreshCoach()
     {
         long now = Stopwatch.GetTimestamp();
-        foreach (TrackViewModel track in Tracks.Where(track => track.IsAudioTrack && track.IsRecordArmed && track.Runtime.AudioNode is not null))
+        // Läuft in jedem Bild: schlichte Schleife ohne LINQ, und nur, bis der Eingangspegel einmal gestimmt hat.
+        if (!_hasCheckedInputLevel)
         {
-            float peak = track.Runtime.AudioNode!.InputPeak;
-            if (peak is > 0.1f and < 0.98f)
+            foreach (TrackViewModel track in Tracks)
             {
-                _hasCheckedInputLevel = true;
+                if (track.IsAudioTrack && track.IsRecordArmed && track.Runtime.AudioNode is { InputPeak: > 0.1f and < 0.98f })
+                {
+                    _hasCheckedInputLevel = true;
+                    break;
+                }
             }
         }
 
