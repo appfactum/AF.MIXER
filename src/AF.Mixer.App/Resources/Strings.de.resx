@@ -250,7 +250,7 @@
     <value>Noten vom MIDI-Keyboard und von der Computer-Tastatur gehen an diese Spur. Klick auf einen Spurkopf wechselt sie.</value>
   </data>
   <data name="Help_Lane" xml:space="preserve">
-    <value>Klick wählt einen Clip, Ziehen verschiebt ihn, Ziehen am rechten Rand ändert die Länge. Doppelklick öffnet ihn, Rechtsklick zeigt sein Menü (öffnen, duplizieren, teilen, löschen …).</value>
+    <value>Klick wählt einen Clip, Ziehen verschiebt ihn, Ziehen am rechten Rand ändert die Länge. Audio-Clips: Alt + Rand ziehen (oder der Griff oben rechts) dehnt sie. Doppelklick öffnet einen Clip, Rechtsklick zeigt sein Menü (öffnen, duplizieren, teilen, dehnen, löschen …).</value>
   </data>
   <data name="Help_Language" xml:space="preserve">
     <value>Wechselt die Sprache zwischen Deutsch und Englisch – ohne Neustart.</value>
@@ -19799,5 +19799,95 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Edit_DrumRepeatBar" xml:space="preserve">
     <value>Takt wiederholen</value>
+  </data>
+  <data name="ClipMenu_Stretch" xml:space="preserve">
+    <value>Dehnen</value>
+  </data>
+  <data name="Stretch_HalfSpeed" xml:space="preserve">
+    <value>Halbe Geschwindigkeit (doppelte Länge)</value>
+  </data>
+  <data name="Stretch_DoubleSpeed" xml:space="preserve">
+    <value>Doppelte Geschwindigkeit (halbe Länge)</value>
+  </data>
+  <data name="Stretch_FitToBars" xml:space="preserve">
+    <value>Auf ganze Takte anpassen</value>
+  </data>
+  <data name="Stretch_ToLoop" xml:space="preserve">
+    <value>Auf Loop-Bereich dehnen</value>
+  </data>
+  <data name="Stretch_Reset" xml:space="preserve">
+    <value>Originallänge (×1)</value>
+  </data>
+  <data name="Stretch_ModeRhythmic" xml:space="preserve">
+    <value>Rhythmisch – Schlagzeug, Percussion</value>
+  </data>
+  <data name="Stretch_ModeTonal" xml:space="preserve">
+    <value>Tonal – Gesang, Flächen, Bass</value>
+  </data>
+  <data name="Stretch_ModeRepitch" xml:space="preserve">
+    <value>Band – Tonhöhe folgt der Geschwindigkeit</value>
+  </data>
+  <data name="Stretch_Bars" xml:space="preserve">
+    <value>{0} Takte</value>
+  </data>
+  <data name="Stretch_PitchFollows" xml:space="preserve">
+    <value>Tonhöhe folgt</value>
+  </data>
+  <data name="Stretch_PitchKept" xml:space="preserve">
+    <value>Tonhöhe bleibt</value>
+  </data>
+  <data name="Stretch_QualityHint" xml:space="preserve">
+    <value>Stark gedehnt: Der Klang leidet. Tipp: „Tonal“ oder „Band“.</value>
+  </data>
+  <data name="Stretch_HeardTempo" xml:space="preserve">
+    <value>Klingt wie {0} BPM</value>
+  </data>
+  <data name="Stretch_FitToBarsShort" xml:space="preserve">
+    <value>Ganze Takte</value>
+  </data>
+  <data name="Stretch_HalfSpeedShort" xml:space="preserve">
+    <value>×2 Länge</value>
+  </data>
+  <data name="Stretch_DoubleSpeedShort" xml:space="preserve">
+    <value>×½ Länge</value>
+  </data>
+  <data name="AudioClip_StretchTitle" xml:space="preserve">
+    <value>Tempo &amp; Dehnung</value>
+  </data>
+  <data name="AudioClip_StretchLength" xml:space="preserve">
+    <value>Länge</value>
+  </data>
+  <data name="AudioClip_StretchLonger" xml:space="preserve">
+    <value>Einen Schlag länger</value>
+  </data>
+  <data name="AudioClip_StretchShorter" xml:space="preserve">
+    <value>Einen Schlag kürzer</value>
+  </data>
+  <data name="AudioClip_StretchFactor" xml:space="preserve">
+    <value>Faktor</value>
+  </data>
+  <data name="AudioClip_DetectTempo" xml:space="preserve">
+    <value>Erkennen</value>
+  </data>
+  <data name="Help_ClipStretch" xml:space="preserve">
+    <value>Dehnt oder staucht den Clip samt Audio. Im Arranger: Alt + Rand ziehen oder den Griff oben rechts ziehen (Umschalt = ohne Raster). 100 % = Originallänge.</value>
+  </data>
+  <data name="Help_ClipStretchFitBars" xml:space="preserve">
+    <value>Rundet die Länge auf ganze Takte (1, 2, 4, 8 …) – praktisch für Loops mit leicht falschem Tempo.</value>
+  </data>
+  <data name="Help_ClipStretchToLoop" xml:space="preserve">
+    <value>Setzt den Clip an den Anfang des Loop-Bereichs und dehnt ihn genau auf dessen Länge.</value>
+  </data>
+  <data name="Help_ClipStretchMode" xml:space="preserve">
+    <value>Wie das Audio gedehnt wird: Automatisch passt für das meiste, Rhythmisch hält Anschläge knackig, Tonal gehaltene Töne ruhig, Band ändert die Tonhöhe mit der Geschwindigkeit (ohne Artefakte).</value>
+  </data>
+  <data name="Help_ClipDetectTempo" xml:space="preserve">
+    <value>Erkennt das Tempo der Aufnahme und übernimmt es als Quelltempo; der Clip folgt danach dem Projekttempo.</value>
+  </data>
+  <data name="Edit_StretchClip" xml:space="preserve">
+    <value>Clip dehnen</value>
+  </data>
+  <data name="Edit_DetectTempo" xml:space="preserve">
+    <value>Quelltempo erkennen</value>
   </data>
 </root>

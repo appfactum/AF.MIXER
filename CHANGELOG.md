@@ -2,6 +2,16 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Audio-Clips dehnen und stauchen (05.12.2026)
+
+- Im Arranger: Alt + Rand eines Audio-Clips ziehen – oder den neuen Griff oben rechts – dehnt bzw. staucht den Clip samt Audio, statt ihn zu kürzen. Rechter Rand: das Ende wandert; linker Rand (mit Alt): der Anfang wandert, das Ende bleibt. Rastet auf das Raster ein, Umschalt = frei. Der Mauszeiger zeigt dabei ↔.
+- Anzeige während des Ziehens: Faktor („×1,25“), Länge vorher → nachher in Takten, Dehn-Art und ob die Tonhöhe bleibt; außerhalb ×0,5 … ×2 farbig mit Hinweis zur Klangqualität. Grenzen ×0,25 … ×4.
+- Gedehnte Clips tragen das Kennzeichen „×1,25“ im Clip-Kopf; ein dünner Balken zeigt, solange die gedehnte Fassung im Hintergrund gerechnet wird (bis dahin spielt die alte). Die Wellenform zeigt die neue Länge sofort.
+- Clip-Menü → „Dehnen“: halbe/doppelte Geschwindigkeit, auf ganze Takte anpassen (1, 2, 4, 8 … Takte), auf Loop-Bereich dehnen, Originallänge, Dehn-Art (Automatisch, Rhythmisch, Tonal, Band).
+- Inspector → „Tempo & Dehnung“: Länge in Takten mit −/+, Faktor in Prozent eingeben, Schnellknöpfe, Quelltempo mit „Erkennen“ (Tempo-Erkennung; halbes/doppeltes Tempo wird zum Projekttempo hin korrigiert), „Klingt wie … BPM“, Dehn-Art.
+- Technik: neuer Dehnfaktor je Clip (StretchFactor, gespeichert; ältere Projekte = ×1). Wiedergabe, Wellenform, Teilen und Kürzen rechnen mit dem Quelltempo samt Faktor; Warp-Marker, Blenden, Pegelkurve und Comp-Bereiche rücken beim Dehnen mit. Ein noch nicht gewarpter Clip folgt ab dem ersten Dehnen dem Projekttempo – vorher klingt nichts anders. Jede Geste und jeder Befehl ist ein Rückgängig-Schritt („Clip dehnen“).
+- Tests: AudioClipStretchTests (14).
+
 ## Gleichzeitiges Speichern unter Windows (05.12.2026)
 
 - Fehler behoben: Liefen zwei Speichervorgänge auf dieselbe Datei gleichzeitig (Speichern und automatisches Sichern), konnte unter Windows einer mit „Zugriff verweigert“ scheitern – beide ersetzten die Zieldatei im selben Moment. Das Ersetzen geschieht jetzt je Datei nacheinander und wird bei kurzzeitigen Sperren (Virenscanner, Sicherungsprogramm) einige Male wiederholt. Gefunden vom Windows-Build.

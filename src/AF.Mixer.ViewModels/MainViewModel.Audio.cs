@@ -709,12 +709,62 @@ public sealed partial class MainViewModel
             return;
         }
 
-        _ = _playbackEngine.RefreshAudioClipsAsync(track.Runtime);
+        showRenderingWhile(track, _playbackEngine.RefreshAudioClipsAsync(track.Runtime));
         LoadWaveforms(track);
         if (SelectedAudioClip is { } editor && !track.Clips.Contains(editor.Clip))
         {
             RefreshSelectedAudioClip();
         }
+        else
+        {
+            // Gedehnt im Arranger, Rückgängig …: Der Inspector zeigt Faktor und Länge sofort neu.
+            SelectedAudioClip?.RefreshStretch();
+        }
+    }
+
+    private readonly Dictionary<TrackViewModel, int> _renderingVersions = [];
+
+    // Gedehnte Clips zeigen einen dünnen Balken, bis ihre Fassung fertig gerechnet ist (bis dahin spielt die alte).
+    private void showRenderingWhile(TrackViewModel track, Task loading)
+    {
+        List<ClipViewModel> stretchedClips = [.. track.Clips.Where(clip => clip.IsStretched)];
+        if (stretchedClips.Count == 0 || loading.IsCompleted)
+        {
+            return;
+        }
+
+        int version = _renderingVersions.GetValueOrDefault(track) + 1;
+        _renderingVersions[track] = version;
+        foreach (ClipViewModel clip in stretchedClips)
+        {
+            clip.IsRenderingAudio = true;
+        }
+
+        SynchronizationContext? context = SynchronizationContext.Current;
+        _ = loading.ContinueWith(_ =>
+        {
+            void finish()
+            {
+                if (_renderingVersions.GetValueOrDefault(track) != version)
+                {
+                    return;
+                }
+
+                foreach (ClipViewModel clip in stretchedClips)
+                {
+                    clip.IsRenderingAudio = false;
+                }
+            }
+
+            if (context is null)
+            {
+                finish();
+            }
+            else
+            {
+                context.Post(_ => finish(), null);
+            }
+        }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
     }
 
     /// <summary>Lädt die Wellenformen der Audio-Clips einer Spur (im Hintergrund, je Datei einmal).</summary>

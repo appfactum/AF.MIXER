@@ -250,7 +250,7 @@
     <value>Notes from your MIDI keyboard and the computer keyboard go to this track. Click a track header to change it.</value>
   </data>
   <data name="Help_Lane" xml:space="preserve">
-    <value>Click selects a clip, dragging moves it, dragging the right edge changes its length. Double-click opens it, right-click shows its menu (open, duplicate, split, delete …).</value>
+    <value>Click selects a clip, dragging moves it, dragging the right edge changes its length. Audio clips: Alt + drag an edge (or the handle at the top right) stretches them. Double-click opens a clip, right-click shows its menu (open, duplicate, split, stretch, delete …).</value>
   </data>
   <data name="Help_Language" xml:space="preserve">
     <value>Switches the language between English and German – without restarting.</value>
@@ -19798,5 +19798,95 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Edit_DrumRepeatBar" xml:space="preserve">
     <value>Repeat bar</value>
+  </data>
+  <data name="ClipMenu_Stretch" xml:space="preserve">
+    <value>Stretch</value>
+  </data>
+  <data name="Stretch_HalfSpeed" xml:space="preserve">
+    <value>Half speed (twice as long)</value>
+  </data>
+  <data name="Stretch_DoubleSpeed" xml:space="preserve">
+    <value>Double speed (half as long)</value>
+  </data>
+  <data name="Stretch_FitToBars" xml:space="preserve">
+    <value>Fit to whole bars</value>
+  </data>
+  <data name="Stretch_ToLoop" xml:space="preserve">
+    <value>Stretch to loop range</value>
+  </data>
+  <data name="Stretch_Reset" xml:space="preserve">
+    <value>Original length (×1)</value>
+  </data>
+  <data name="Stretch_ModeRhythmic" xml:space="preserve">
+    <value>Rhythmic – drums, percussion</value>
+  </data>
+  <data name="Stretch_ModeTonal" xml:space="preserve">
+    <value>Tonal – vocals, pads, bass</value>
+  </data>
+  <data name="Stretch_ModeRepitch" xml:space="preserve">
+    <value>Tape – pitch follows the speed</value>
+  </data>
+  <data name="Stretch_Bars" xml:space="preserve">
+    <value>{0} bars</value>
+  </data>
+  <data name="Stretch_PitchFollows" xml:space="preserve">
+    <value>pitch follows</value>
+  </data>
+  <data name="Stretch_PitchKept" xml:space="preserve">
+    <value>pitch stays</value>
+  </data>
+  <data name="Stretch_QualityHint" xml:space="preserve">
+    <value>Strongly stretched: the sound suffers. Tip: “Tonal” or “Tape”.</value>
+  </data>
+  <data name="Stretch_HeardTempo" xml:space="preserve">
+    <value>Sounds like {0} BPM</value>
+  </data>
+  <data name="Stretch_FitToBarsShort" xml:space="preserve">
+    <value>Whole bars</value>
+  </data>
+  <data name="Stretch_HalfSpeedShort" xml:space="preserve">
+    <value>×2 length</value>
+  </data>
+  <data name="Stretch_DoubleSpeedShort" xml:space="preserve">
+    <value>×½ length</value>
+  </data>
+  <data name="AudioClip_StretchTitle" xml:space="preserve">
+    <value>Tempo &amp; stretch</value>
+  </data>
+  <data name="AudioClip_StretchLength" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="AudioClip_StretchLonger" xml:space="preserve">
+    <value>One beat longer</value>
+  </data>
+  <data name="AudioClip_StretchShorter" xml:space="preserve">
+    <value>One beat shorter</value>
+  </data>
+  <data name="AudioClip_StretchFactor" xml:space="preserve">
+    <value>Factor</value>
+  </data>
+  <data name="AudioClip_DetectTempo" xml:space="preserve">
+    <value>Detect</value>
+  </data>
+  <data name="Help_ClipStretch" xml:space="preserve">
+    <value>Stretches or squeezes the clip together with its audio. In the arranger: Alt + drag an edge, or drag the handle at the top right (Shift = no snapping). 100 % = original length.</value>
+  </data>
+  <data name="Help_ClipStretchFitBars" xml:space="preserve">
+    <value>Rounds the length to whole bars (1, 2, 4, 8 …) – handy for loops with a slightly wrong tempo.</value>
+  </data>
+  <data name="Help_ClipStretchToLoop" xml:space="preserve">
+    <value>Moves the clip to the start of the loop range and stretches it to exactly its length.</value>
+  </data>
+  <data name="Help_ClipStretchMode" xml:space="preserve">
+    <value>How the audio is stretched: Automatic suits most material, Rhythmic keeps hits crisp, Tonal keeps held notes calm, Tape changes pitch with the speed (no artefacts).</value>
+  </data>
+  <data name="Help_ClipDetectTempo" xml:space="preserve">
+    <value>Detects the tempo of the recording and adopts it as source tempo; the clip then follows the project tempo.</value>
+  </data>
+  <data name="Edit_StretchClip" xml:space="preserve">
+    <value>Stretch clip</value>
+  </data>
+  <data name="Edit_DetectTempo" xml:space="preserve">
+    <value>Detect source tempo</value>
   </data>
 </root>

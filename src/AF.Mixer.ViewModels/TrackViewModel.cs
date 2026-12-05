@@ -15,7 +15,7 @@ namespace AF.Mixer.ViewModels;
 /// <summary>
 /// Eine Spur für Spurkopf, Arrangement und Mixer: Name, Preset, Lautstärke, Panorama, Stumm, Solo, Pegel, Clips.
 /// </summary>
-public sealed class TrackViewModel : ObservableObject, IDisposable
+public sealed partial class TrackViewModel : ObservableObject, IDisposable
 {
     private readonly TrackRuntime _trackRuntime;
     private readonly PlaybackEngine _playbackEngine;
@@ -676,7 +676,7 @@ public sealed class TrackViewModel : ObservableObject, IDisposable
         double lengthFactor = 1.0;
         if (origin.Audio is AudioClipContent originAudio && tempo > 0)
         {
-            lengthFactor = originAudio.IsWarped && originAudio.SourceTempoBeatsPerMinute > 0 ? originAudio.SourceTempoBeatsPerMinute / tempo : 1.0;
+            lengthFactor = originAudio.WarpLengthFactor(tempo);
             earliest = Math.Max(earliest, origin.StartBeat - (originAudio.SourceOffsetSeconds * tempo / 60.0 * lengthFactor));
         }
 
@@ -836,7 +836,7 @@ public sealed class TrackViewModel : ObservableObject, IDisposable
         if (front.Audio is AudioClipContent frontAudio && back.Audio is AudioClipContent backAudio)
         {
             double tempo = _playbackEngine.Project.TempoBeatsPerMinute;
-            double lengthFactor = frontAudio.IsWarped && frontAudio.SourceTempoBeatsPerMinute > 0 ? frontAudio.SourceTempoBeatsPerMinute / tempo : 1.0;
+            double lengthFactor = frontAudio.WarpLengthFactor(tempo);
             backAudio.SourceOffsetSeconds = frontAudio.SourceOffsetSeconds + (offset * 60.0 / tempo / lengthFactor);
             backAudio.FadeInBeats = 0;
             // Die Einstellungen der Überblendung gehören zum Anfang des Clips – der hintere Teil beginnt neu.
@@ -1455,6 +1455,22 @@ public sealed class ClipViewModel : ObservableObject
     /// <summary>Anzahl der Takes.</summary>
     public int TakeCount => Definition.Audio?.Takes.Count ?? 0;
 
+    /// <summary>Dehnung des Audio-Clips (1 = Originallänge; ohne Tempo-Folgen immer 1).</summary>
+    public double StretchFactor => Definition.Audio is { IsWarped: true } audio && audio.StretchFactor > 0 ? audio.StretchFactor : 1.0;
+
+    /// <summary>True, wenn der Audio-Clip gedehnt oder gestaucht ist (Kennzeichen „×1,25“ im Clip-Kopf).</summary>
+    public bool IsStretched => Math.Abs(StretchFactor - 1.0) > 1e-4;
+
+    /// <summary>Dehnung als Kennzeichen („×1,25“, „×0,5“).</summary>
+    public string StretchText(System.Globalization.CultureInfo culture) => "×" + StretchFactor.ToString("0.##", culture);
+
+    /// <summary>True, solange die gedehnte Fassung im Hintergrund gerechnet wird (bis dahin spielt die alte).</summary>
+    public bool IsRenderingAudio
+    {
+        get;
+        set => SetProperty(ref field, value);
+    }
+
     /// <summary>Spitzenwerte der Datei des aktiven Takes (je <see cref="WaveformFramesPerPeak"/> Frames) – vom Hauptfenster geladen.</summary>
     public IReadOnlyList<float> WaveformPeaks
     {
@@ -1518,7 +1534,7 @@ public sealed class ClipViewModel : ObservableObject
             return false;
         }
 
-        double lengthFactor = audio.IsWarped && audio.SourceTempoBeatsPerMinute > 0 ? audio.SourceTempoBeatsPerMinute / tempoBeatsPerMinute : 1.0;
+        double lengthFactor = audio.WarpLengthFactor(tempoBeatsPerMinute);
         double secondsPerBeat = 60.0 / tempoBeatsPerMinute;
         double startSeconds = take.FileOffsetSeconds + audio.SourceOffsetSeconds + (fromBeat * secondsPerBeat / lengthFactor);
         double endSeconds = take.FileOffsetSeconds + audio.SourceOffsetSeconds + (toBeat * secondsPerBeat / lengthFactor);
@@ -1571,6 +1587,8 @@ public sealed class ClipViewModel : ObservableObject
     /// <summary>Meldet geänderte Audio-Eigenschaften (Take, Lautstärke) an die Anzeige.</summary>
     public void RefreshAudio()
     {
+        OnPropertyChanged(nameof(StretchFactor));
+        OnPropertyChanged(nameof(IsStretched));
         OnPropertyChanged(nameof(TakeName));
         OnPropertyChanged(nameof(TakeCount));
         OnPropertyChanged(nameof(IsAudio));

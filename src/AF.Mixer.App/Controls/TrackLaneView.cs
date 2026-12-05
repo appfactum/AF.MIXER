@@ -61,6 +61,8 @@ public sealed partial class TrackLaneView : TimelineElementBase
     private const double GripMaximumHeight = 22.0;
     private const double SelectedClipBorderThickness = 2.0;
     private const double MinimumDragDistancePixels = 3.0;
+    private const double StretchHandleSize = 14.0;
+    private const double StretchHandleMinimumClipWidth = 64.0;
 
     private ClipViewModel? _draggedClip;
     private ClipDragMode _dragMode;
@@ -72,6 +74,7 @@ public sealed partial class TrackLaneView : TimelineElementBase
     private bool _hasDragMoved;
     private AF.Mixer.Model.MidiClipDefinition? _dragOriginDefinition;
     private ClipViewModel? _hoveredClip;
+    private bool _isAltReleaseSuppressed;
 
     /// <summary>Erzeugt die Lane.</summary>
     public TrackLaneView()
@@ -86,6 +89,8 @@ public sealed partial class TrackLaneView : TimelineElementBase
         Move,
         Resize,
         TrimStart,
+        Stretch,
+        StretchStart,
     }
 
     /// <summary>Arrangement (Auswahl, Raster, Befehle).</summary>
@@ -177,6 +182,7 @@ public sealed partial class TrackLaneView : TimelineElementBase
         }
 
         DrawClipDropState(drawingContext, laneWidth, laneHeight);
+        DrawStretchFeedback(drawingContext, laneHeight);
         drawingContext.Pop();
     }
 
@@ -223,7 +229,8 @@ public sealed partial class TrackLaneView : TimelineElementBase
 
         arrangement.SelectClip(clipUnderMouse);
         _draggedClip = clipUnderMouse;
-        _dragMode = EdgeHandleAt(clipUnderMouse, mousePosition.X);
+        _dragMode = StretchModeAt(clipUnderMouse, mousePosition) ?? EdgeHandleAt(clipUnderMouse, mousePosition.X);
+        _isAltReleaseSuppressed |= _dragMode is ClipDragMode.Stretch or ClipDragMode.StretchStart && (Keyboard.Modifiers & ModifierKeys.Alt) != 0;
         _dragOriginDefinition = clipUnderMouse.Definition.Clone();
         _dragStartBeat = mouseBeat;
         _dragStartPixelX = mousePosition.X;
@@ -271,6 +278,10 @@ public sealed partial class TrackLaneView : TimelineElementBase
         if (_dragMode == ClipDragMode.Move)
         {
             UpdateMoveDrag(mouseEventArguments, track, arrangement, EditGrid.SnapToNearest(_dragOriginStartBeat + deltaBeats, snapBeats));
+        }
+        else if (_dragMode is ClipDragMode.Stretch or ClipDragMode.StretchStart && _dragOriginDefinition is { } stretchOrigin)
+        {
+            UpdateStretchDrag(track, arrangement, stretchOrigin, PixelToBeat(mousePosition.X) - _dragStartBeat);
         }
         else if (_dragMode == ClipDragMode.TrimStart && _dragOriginDefinition is { } origin)
         {
@@ -662,7 +673,12 @@ public sealed partial class TrackLaneView : TimelineElementBase
         }
 
         SetLauncherDropSlot(null);
-        string descriptionKey = _dragMode is ClipDragMode.Resize or ClipDragMode.TrimStart ? "Edit_ResizeClip" : "Edit_MoveClip";
+        string descriptionKey = _dragMode switch
+        {
+            ClipDragMode.Resize or ClipDragMode.TrimStart => "Edit_ResizeClip",
+            ClipDragMode.Stretch or ClipDragMode.StretchStart => "Edit_StretchClip",
+            _ => "Edit_MoveClip",
+        };
         _draggedClip = null;
         _dragOriginDefinition = null;
         _dragMode = ClipDragMode.None;
@@ -730,12 +746,147 @@ public sealed partial class TrackLaneView : TimelineElementBase
         return mousePixelX < clipLeftPixel + handleWidth ? ClipDragMode.TrimStart : ClipDragMode.Move;
     }
 
+    // ===== Dehnen und Stauchen von Audio-Clips =====
+
+    // Dehnen beginnt am Griff oben rechts oder mit Alt an einem Rand (rechts: Ende, links: Anfang wandert, Ende bleibt).
+    private ClipDragMode? StretchModeAt(ClipViewModel clip, Point mousePosition)
+    {
+        if (!clip.IsAudio)
+        {
+            return null;
+        }
+
+        if (HasStretchHandle(clip) && StretchHandleRect(clip).Contains(mousePosition))
+        {
+            return ClipDragMode.Stretch;
+        }
+
+        if ((Keyboard.Modifiers & ModifierKeys.Alt) == 0)
+        {
+            return null;
+        }
+
+        return EdgeHandleAt(clip, mousePosition.X) switch
+        {
+            ClipDragMode.Resize => ClipDragMode.Stretch,
+            ClipDragMode.TrimStart => ClipDragMode.StretchStart,
+            _ => null,
+        };
+    }
+
+    private bool HasStretchHandle(ClipViewModel clip)
+        => clip.IsAudio && (BeatToPixel(clip.EndBeat) - BeatToPixel(clip.StartBeat)) >= StretchHandleMinimumClipWidth;
+
+    private Rect StretchHandleRect(ClipViewModel clip)
+    {
+        double right = BeatToPixel(clip.EndBeat);
+        double top = ClipVerticalInset + 0.5 + Math.Max(0, (ClipHeaderHeight - StretchHandleSize) / 2);
+        return new Rect(right - StretchHandleSize - 3, top, StretchHandleSize, StretchHandleSize);
+    }
+
+    // Kleines Feld mit Doppelpfeil: „hier ziehen dehnt“.
+    private void DrawStretchHandle(DrawingContext drawingContext, Rect handle)
+    {
+        drawingContext.DrawRoundedRectangle(SelectedClipBorderBrush, null, handle, 3, 3);
+        Pen arrowPen = CreateFrozenPen(HeaderDarkTextBrush, 1.4);
+        double middleY = handle.Top + (handle.Height / 2);
+        double left = handle.Left + 3;
+        double right = handle.Right - 3;
+        drawingContext.DrawLine(arrowPen, new Point(left, middleY), new Point(right, middleY));
+        drawingContext.DrawLine(arrowPen, new Point(left, middleY), new Point(left + 3, middleY - 3));
+        drawingContext.DrawLine(arrowPen, new Point(left, middleY), new Point(left + 3, middleY + 3));
+        drawingContext.DrawLine(arrowPen, new Point(right, middleY), new Point(right - 3, middleY - 3));
+        drawingContext.DrawLine(arrowPen, new Point(right, middleY), new Point(right - 3, middleY + 3));
+    }
+
+    // Beim Dehnen rastet die Länge auf das Raster ein; Umschalt = frei (Alt ist hier schon „dehnen“).
+    private void UpdateStretchDrag(TrackViewModel track, ArrangementViewModel arrangement, AF.Mixer.Model.MidiClipDefinition origin, double deltaBeats)
+    {
+        if (_draggedClip is null)
+        {
+            return;
+        }
+
+        double snapBeats = (Keyboard.Modifiers & ModifierKeys.Shift) == 0 ? arrangement.ClipSnapBeats : 0.0;
+        double originEnd = origin.StartBeat + origin.LengthBeats;
+        double newLength = _dragMode == ClipDragMode.StretchStart
+            ? originEnd - EditGrid.SnapToNearest(origin.StartBeat + deltaBeats, snapBeats)
+            : EditGrid.SnapToNearest(originEnd + deltaBeats, snapBeats) - origin.StartBeat;
+        track.StretchClip(_draggedClip, origin, Math.Max(ClipViewModel.MinimumLengthBeats, newLength), keepEnd: _dragMode == ClipDragMode.StretchStart);
+        InvalidateVisual();
+    }
+
+    // Anzeige während des Dehnens: Faktor, Länge vorher → nachher, Dehn-Art; außerhalb ×0,5 … ×2 ein Hinweis.
+    private void DrawStretchFeedback(DrawingContext drawingContext, double laneHeight)
+    {
+        if (_dragMode is not (ClipDragMode.Stretch or ClipDragMode.StretchStart) || !_hasDragMoved || _draggedClip is not { } clip
+            || _dragOriginDefinition is not { } origin || clip.Definition.Audio is not { } audio)
+        {
+            return;
+        }
+
+        Services.LocalizationService localization = Services.LocalizationService.Instance;
+        System.Globalization.CultureInfo culture = System.Globalization.CultureInfo.CurrentUICulture;
+        double beatsPerBar = clip.Track.BeatsPerBar;
+        string BarsText(double beats) => string.Format(culture, localization["Stretch_Bars"], (beats / beatsPerBar).ToString("0.##", culture));
+        double factor = clip.StretchFactor;
+        bool isExtreme = factor > TrackViewModel.StretchQualityLimit + 1e-6 || factor < (1.0 / TrackViewModel.StretchQualityLimit) - 1e-6;
+        string modeText = localization["AudioEditor_Stretch" + audio.StretchMode switch
+        {
+            AF.Mixer.Model.AudioStretchMode.Rhythmic => "Rhythmic",
+            AF.Mixer.Model.AudioStretchMode.Tonal => "Tonal",
+            AF.Mixer.Model.AudioStretchMode.Repitch => "Repitch",
+            _ => "Automatic",
+        }];
+        List<(string Text, bool IsStrong)> lines =
+        [
+            (clip.StretchText(culture), true),
+            (BarsText(origin.LengthBeats) + " → " + BarsText(clip.LengthBeats), false),
+            (modeText + " · " + localization[audio.StretchMode == AF.Mixer.Model.AudioStretchMode.Repitch ? "Stretch_PitchFollows" : "Stretch_PitchKept"], false),
+        ];
+        if (isExtreme)
+        {
+            lines.Add((localization["Stretch_QualityHint"], false));
+        }
+
+        List<FormattedText> labels = [.. lines.Select(line => CreateLabel(line.Text, line.IsStrong ? (isExtreme ? WarningBrush : SelectedClipBorderBrush) : TextBrush,
+            line.IsStrong ? LabelFontSize * 1.15 : LabelFontSize, line.IsStrong ? FontWeights.Bold : FontWeights.Normal))];
+        double width = labels.Max(label => label.Width) + 16;
+        double height = labels.Sum(label => label.Height) + 10;
+        double anchorX = _dragMode == ClipDragMode.StretchStart ? BeatToPixel(clip.StartBeat) - width - 8 : BeatToPixel(clip.EndBeat) + 8;
+        double boxLeft = Math.Clamp(anchorX, 2, Math.Max(2, ActualWidth - width - 2));
+        double boxTop = Math.Clamp((laneHeight - height) / 2, 0, Math.Max(0, laneHeight - height));
+        Brush boxFill = TryFindResource("Brush.Surface.Raised") as Brush ?? Brushes.Black;
+        drawingContext.DrawRoundedRectangle(boxFill, CreateFrozenPen(isExtreme ? WarningBrush : SelectedClipBorderBrush, 1.0), new Rect(boxLeft, boxTop, width, height), 4, 4);
+        double textTop = boxTop + 5;
+        foreach (FormattedText label in labels)
+        {
+            drawingContext.DrawText(label, new Point(boxLeft + 8, textTop));
+            textTop += label.Height;
+        }
+    }
+
+    private Brush WarningBrush => TryFindResource("Brush.Status.Warn") as Brush ?? Brushes.OrangeRed;
+
+    /// <inheritdoc />
+    protected override void OnPreviewKeyUp(KeyEventArgs keyEventArguments)
+    {
+        base.OnPreviewKeyUp(keyEventArguments);
+        // Alt war „dehnen“: Das Loslassen darf nicht das Hauptmenü aktivieren.
+        if (_isAltReleaseSuppressed && keyEventArguments.Key == Key.System && keyEventArguments.SystemKey is Key.LeftAlt or Key.RightAlt)
+        {
+            _isAltReleaseSuppressed = false;
+            keyEventArguments.Handled = true;
+        }
+    }
+
     private void UpdateHoverCursor(Point mousePosition)
     {
         ClipViewModel? clipUnderMouse = FindClipAt(mousePosition);
         SetHoveredClip(clipUnderMouse);
         Cursor = clipUnderMouse is null
             ? Cursors.Arrow
+            : StretchModeAt(clipUnderMouse, mousePosition) is not null ? Cursors.ScrollWE
             : EdgeHandleAt(clipUnderMouse, mousePosition.X) != ClipDragMode.Move ? Cursors.SizeWE : Cursors.SizeAll;
     }
 
@@ -789,6 +940,18 @@ public sealed partial class TrackLaneView : TimelineElementBase
         if (clip.IsSelected || ReferenceEquals(clip, _hoveredClip) || ReferenceEquals(clip, _draggedClip))
         {
             DrawEdgeGrips(drawingContext, clipRectangle);
+            if (HasStretchHandle(clip))
+            {
+                DrawStretchHandle(drawingContext, StretchHandleRect(clip));
+            }
+        }
+
+        if (clip.IsRenderingAudio && clipRectangle.Width > 16)
+        {
+            // Dünner Balken: Die gedehnte Fassung wird noch gerechnet, bis dahin spielt die alte.
+            Rect barRectangle = new(clipRectangle.Left + 6, clipRectangle.Bottom - 5, clipRectangle.Width - 12, 2.5);
+            drawingContext.DrawRoundedRectangle(WithOpacity(TextBrush, 0.25), null, barRectangle, 1.25, 1.25);
+            drawingContext.DrawRoundedRectangle(SelectedClipBorderBrush, null, new Rect(barRectangle.Left, barRectangle.Top, barRectangle.Width * 0.4, barRectangle.Height), 1.25, 1.25);
         }
     }
 
@@ -827,14 +990,18 @@ public sealed partial class TrackLaneView : TimelineElementBase
         double labelTop = headerRectangle.Top + Math.Max(0, (headerRectangle.Height - clipLabel.Height) / 2);
         double availableWidth = headerRectangle.Width - 12;
 
-        string rangeText = clip.IsAudio ? string.Empty : clip.PitchRangeText(System.Globalization.CultureInfo.CurrentUICulture);
+        string rangeText = clip.IsAudio
+            ? (clip.IsStretched ? clip.StretchText(System.Globalization.CultureInfo.CurrentUICulture) : string.Empty)
+            : clip.PitchRangeText(System.Globalization.CultureInfo.CurrentUICulture);
+        // Rechts im Kopf sitzt bei Audio-Clips der Dehn-Griff: Das Kennzeichen rückt davor.
+        double rightReserve = HasStretchHandle(clip) ? StretchHandleSize + 4 : 0;
         if (rangeText.Length > 0)
         {
             FormattedText rangeLabel = CreateLabel(rangeText, WithOpacity(headerTextBrush, 0.8), LabelFontSize * 0.92, FontWeights.Normal);
             rangeLabel.MaxLineCount = 1;
-            if (clipLabel.Width + rangeLabel.Width + 18 <= availableWidth)
+            if (clipLabel.Width + rangeLabel.Width + 18 + rightReserve <= availableWidth)
             {
-                drawingContext.DrawText(rangeLabel, new Point(headerRectangle.Right - 6 - rangeLabel.Width, headerRectangle.Top + Math.Max(0, (headerRectangle.Height - rangeLabel.Height) / 2)));
+                drawingContext.DrawText(rangeLabel, new Point(headerRectangle.Right - 6 - rightReserve - rangeLabel.Width, headerRectangle.Top + Math.Max(0, (headerRectangle.Height - rangeLabel.Height) / 2)));
             }
         }
 

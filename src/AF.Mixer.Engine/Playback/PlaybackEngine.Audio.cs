@@ -530,9 +530,7 @@ public sealed partial class PlaybackEngine
             }
 
             // Gleichbleibendes Tempo im Clip: gemeinsame Fassung, gedehnt auf das Tempo am Clipanfang.
-            double lengthFactor = audio.IsWarped && audio.SourceTempoBeatsPerMinute > 0
-                ? audio.SourceTempoBeatsPerMinute / tempoMap.TempoAt(clip.StartBeat)
-                : 1.0;
+            double lengthFactor = audio.WarpLengthFactor(tempoMap.TempoAt(clip.StartBeat));
             AudioStretchMode stretchMode = Math.Abs(lengthFactor - 1.0) > 1e-5 ? audio.StretchMode : AudioStretchMode.Automatic;
             AudioSource source = pitchKey.Length == 0 && stretchMode == AudioStretchMode.Automatic
                 ? AudioSourceCache.Shared.GetProcessed(filePath, sampleRate, lengthFactor, audio.TransposeSemitones)

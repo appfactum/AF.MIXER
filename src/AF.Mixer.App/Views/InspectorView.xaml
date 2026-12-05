@@ -207,7 +207,54 @@
               </DockPanel>
               <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc AudioClip_SoftFades}" IsChecked="{Binding HasSoftFades}" Foreground="{DynamicResource Brush.Text.Primary}"
                         Margin="0,0,0,8" loc:ContextHelp.Key="Help_ClipFades" />
-              <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc AudioClip_Warp}" IsChecked="{Binding IsWarped}" Foreground="{DynamicResource Brush.Text.Primary}" loc:ContextHelp.Key="Help_ClipWarp" />
+              <!-- ===== Tempo & Dehnung: Faktor, Länge, Schnellbefehle, Quelltempo, Dehn-Art ===== -->
+              <Border Margin="0,0,0,0" Padding="10,8" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}" loc:ContextHelp.Key="Help_ClipStretch">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,6">
+                    <Border DockPanel.Dock="Right" loc:PillShape.IsPill="True" Padding="7,1" Background="{DynamicResource Brush.Accent.Soft}" VerticalAlignment="Center"
+                            Visibility="{Binding IsStretched, Converter={StaticResource BooleanToVisibility}}">
+                      <TextBlock Text="{Binding StretchText}" Style="{StaticResource Text.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}" />
+                    </Border>
+                    <TextBlock Text="{loc:Loc AudioClip_StretchTitle}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc AudioClip_Warp}" IsChecked="{Binding IsWarped}" Foreground="{DynamicResource Brush.Text.Primary}" loc:ContextHelp.Key="Help_ClipWarp" />
+                  <DockPanel Margin="0,8,0,0" loc:ContextHelp.Key="Help_ClipStretch">
+                    <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_StretchLength}" Width="64" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="+" Width="28" Padding="0" Margin="4,0,0,0" Command="{Binding LengthenCommand}"
+                            AutomationProperties.Name="{loc:Loc AudioClip_StretchLonger}" loc:ContextHelp.Title="{loc:Loc AudioClip_StretchLonger}" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="−" Width="28" Padding="0" Command="{Binding ShortenCommand}"
+                            AutomationProperties.Name="{loc:Loc AudioClip_StretchShorter}" loc:ContextHelp.Title="{loc:Loc AudioClip_StretchShorter}" />
+                    <TextBlock Text="{Binding StretchLengthText}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <DockPanel Margin="0,6,0,0" loc:ContextHelp.Key="Help_ClipStretch">
+                    <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_StretchFactor}" Width="64" VerticalAlignment="Center" />
+                    <TextBlock DockPanel.Dock="Right" Text="%" Style="{StaticResource Text.Caption}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    <TextBox Style="{StaticResource TextBox.Field}" Text="{Binding StretchPercent, UpdateSourceTrigger=LostFocus}" HorizontalContentAlignment="Right"
+                             AutomationProperties.Name="{loc:Loc AudioClip_StretchFactor}" />
+                  </DockPanel>
+                  <WrapPanel Margin="0,8,0,0">
+                    <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Stretch_FitToBarsShort}" Command="{Binding FitToBarsCommand}" Margin="0,0,4,4" loc:ContextHelp.Key="Help_ClipStretchFitBars" />
+                    <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Stretch_HalfSpeedShort}" Command="{Binding HalfSpeedCommand}" Margin="0,0,4,4" loc:ContextHelp.Key="Help_ClipStretch"
+                            loc:ContextHelp.Title="{loc:Loc Stretch_HalfSpeed}" AutomationProperties.Name="{loc:Loc Stretch_HalfSpeed}" />
+                    <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Stretch_DoubleSpeedShort}" Command="{Binding DoubleSpeedCommand}" Margin="0,0,4,4" loc:ContextHelp.Key="Help_ClipStretch"
+                            loc:ContextHelp.Title="{loc:Loc Stretch_DoubleSpeed}" AutomationProperties.Name="{loc:Loc Stretch_DoubleSpeed}" />
+                    <Button Style="{StaticResource Button.MenuText}" Content="{loc:Loc Stretch_Reset}" Command="{Binding ResetStretchCommand}" Margin="0,0,0,4" loc:ContextHelp.Key="Help_ClipStretch" />
+                  </WrapPanel>
+                  <TextBlock Text="{loc:Loc Stretch_QualityHint}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" Margin="0,0,0,4"
+                             Visibility="{Binding IsStretchExtreme, Converter={StaticResource BooleanToVisibility}}" />
+                  <DockPanel Margin="0,4,0,0" loc:ContextHelp.Key="Help_ClipDetectTempo">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc AudioClip_DetectTempo}" Command="{Binding DetectTempoCommand}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding SourceTempoText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding HeardTempoText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DockPanel>
+                  <StackPanel Margin="0,8,0,0" loc:ContextHelp.Key="Help_ClipStretchMode">
+                    <TextBlock Text="{loc:Loc AudioEditor_StretchMode}" Style="{StaticResource Text.Caption}" Margin="0,0,0,3" />
+                    <ComboBox Style="{StaticResource ComboBox.Compact}" ItemsSource="{Binding StretchModeNames}" SelectedIndex="{Binding StretchModeIndex}" AutomationProperties.Name="{loc:Loc AudioEditor_StretchMode}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
               <!-- Warp-Marker (nur mit Tempo folgen) -->
               <DockPanel Margin="0,8,0,0" Visibility="{Binding IsWarped, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_ClipWarpMarkers">
                 <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="{loc:Loc AudioClip_WarpMarkerClear}" Command="{Binding ClearWarpMarkersCommand}" Margin="6,0,0,0" />
@@ -227,7 +274,6 @@
                 <Slider Style="{StaticResource Slider.Volume}" Minimum="-12" Maximum="12" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" TickFrequency="1"
                         Value="{Binding TransposeSemitones}" AutomationProperties.Name="{loc:Loc AudioClip_Transpose}" VerticalAlignment="Center" />
               </DockPanel>
-              <TextBlock Text="{Binding SourceTempoText}" Style="{StaticResource Text.Caption}" />
               <TextBlock Text="{Binding FileName}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FileName}" />
             </StackPanel>
           </StackPanel>

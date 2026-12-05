@@ -33,7 +33,7 @@ public static class ClipAudioRenderer
     public static double SourceSecondsPerBeat(AudioClipContent audio)
     {
         ArgumentNullException.ThrowIfNull(audio);
-        return 60.0 / (audio.SourceTempoBeatsPerMinute > 0 ? audio.SourceTempoBeatsPerMinute : DefaultSourceTempo);
+        return 60.0 / (audio.SourceTempoBeatsPerMinute > 0 ? audio.EffectiveSourceTempoBeatsPerMinute : DefaultSourceTempo * Math.Max(1e-3, audio.StretchFactor));
     }
 
     /// <summary>Schlag des Clips → Stelle in der Quelle (Sekunden ab Clip-Beginn in der Quelle).</summary>
@@ -222,7 +222,7 @@ public static class ClipAudioRenderer
         ArgumentNullException.ThrowIfNull(tempoMap);
         StringBuilder key = new();
         CultureInfo invariant = CultureInfo.InvariantCulture;
-        key.Append(invariant, $"{sampleRate:R}|{sourceStartSeconds:R}|{clipStartBeat:R}|{clipLengthBeats:R}|{audio.IsWarped}|{audio.IsReversed}|{audio.SourceTempoBeatsPerMinute:R}|{audio.TransposeSemitones}|");
+        key.Append(invariant, $"{sampleRate:R}|{sourceStartSeconds:R}|{clipStartBeat:R}|{clipLengthBeats:R}|{audio.IsWarped}|{audio.IsReversed}|{audio.EffectiveSourceTempoBeatsPerMinute:R}|{audio.TransposeSemitones}|");
         key.Append(invariant, $"s{(int)audio.StretchMode};");
         foreach (WarpMarker marker in EffectiveMarkers(audio))
         {

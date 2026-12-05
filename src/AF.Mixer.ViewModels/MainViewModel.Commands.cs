@@ -552,6 +552,7 @@ public sealed partial class MainViewModel
         {
             entries.Add(MenuEntryViewModel.Action(_localizationService["ClipMenu_SplitIntoChops"], new RelayCommand(
                 () => SplitClipIntoChops(clip), () => CanSplitClipIntoChops(clip)), string.Empty, "Help_ClipMenuSplitIntoChops"));
+            entries.Add(MenuEntryViewModel.Submenu(_localizationService["ClipMenu_Stretch"], BuildStretchMenu(clip)));
         }
 
         if (clip.IsAudio)
@@ -597,6 +598,59 @@ public sealed partial class MainViewModel
             clip.Track.DeleteClip(clip);
         }), ShortcutTextOf("edit.delete"), "Help_ClipMenuDelete"));
         return entries;
+    }
+
+    /// <summary>
+    /// Untermenü „Dehnen“ eines Audio-Clips: halbe/doppelte Geschwindigkeit, ganze Takte, auf den Loop-Bereich, Original,
+    /// Dehn-Art. Jeder Befehl ist ein eigener Rückgängig-Schritt.
+    /// </summary>
+    public IReadOnlyList<MenuEntryViewModel> BuildStretchMenu(ClipViewModel clip)
+    {
+        ArgumentNullException.ThrowIfNull(clip);
+        TrackViewModel track = clip.Track;
+        double factor = clip.StretchFactor;
+        bool hasLoop = _project.LoopEndBeat > _project.LoopStartBeat + 1e-6;
+        AF.Mixer.Model.AudioStretchMode currentMode = clip.Definition.Audio?.StretchMode ?? AF.Mixer.Model.AudioStretchMode.Automatic;
+        MenuEntryViewModel Mode(string titleKey, AF.Mixer.Model.AudioStretchMode mode) => Choice(
+            _localizationService[titleKey],
+            new RelayCommand(() => track.EditClip(clip, definition => definition.Audio!.StretchMode = mode, "Edit_StretchMode")),
+            () => currentMode == mode,
+            "Help_ClipStretchMode");
+        return
+        [
+            MenuEntryViewModel.Action(_localizationService["Stretch_HalfSpeed"], new RelayCommand(
+                () => track.SetClipStretchFactor(clip, factor * 2.0), () => factor * 2.0 <= TrackViewModel.MaximumStretchFactor + 1e-9), string.Empty, "Help_ClipStretch"),
+            MenuEntryViewModel.Action(_localizationService["Stretch_DoubleSpeed"], new RelayCommand(
+                () => track.SetClipStretchFactor(clip, factor / 2.0), () => factor / 2.0 >= TrackViewModel.MinimumStretchFactor - 1e-9), string.Empty, "Help_ClipStretch"),
+            MenuEntryViewModel.Action(_localizationService["Stretch_FitToBars"], new RelayCommand(() => track.FitClipToBars(clip)), string.Empty, "Help_ClipStretchFitBars"),
+            MenuEntryViewModel.Action(_localizationService["Stretch_ToLoop"], new RelayCommand(
+                () => StretchClipToRange(clip, _project.LoopStartBeat, _project.LoopEndBeat), () => hasLoop), string.Empty, "Help_ClipStretchToLoop"),
+            MenuEntryViewModel.Separator(),
+            MenuEntryViewModel.Action(_localizationService["Stretch_Reset"], new RelayCommand(
+                () => track.SetClipStretchFactor(clip, 1.0), () => clip.IsStretched), string.Empty, "Help_ClipStretch"),
+            MenuEntryViewModel.Separator(),
+            Mode("AudioEditor_StretchAutomatic", AF.Mixer.Model.AudioStretchMode.Automatic),
+            Mode("Stretch_ModeRhythmic", AF.Mixer.Model.AudioStretchMode.Rhythmic),
+            Mode("Stretch_ModeTonal", AF.Mixer.Model.AudioStretchMode.Tonal),
+            Mode("Stretch_ModeRepitch", AF.Mixer.Model.AudioStretchMode.Repitch),
+        ];
+    }
+
+    /// <summary>Dehnt einen Audio-Clip genau auf einen Bereich: Anfang an den Bereichsanfang, Länge = Bereich (ein Rückgängig-Schritt).</summary>
+    public static void StretchClipToRange(ClipViewModel clip, double startBeat, double endBeat)
+    {
+        ArgumentNullException.ThrowIfNull(clip);
+        if (clip.Definition.Audio is null || endBeat <= startBeat + 1e-6)
+        {
+            return;
+        }
+
+        TrackViewModel track = clip.Track;
+        track.BeginClipEdit();
+        AF.Mixer.Model.MidiClipDefinition origin = clip.Definition.Clone();
+        track.StretchClip(clip, origin, endBeat - startBeat, keepEnd: false);
+        track.MoveClip(clip, startBeat);
+        track.CommitClipEdit("Edit_StretchClip");
     }
 
     private MenuEntryViewModel Entry(string identifier, Func<bool>? isCheckedProvider = null, Func<string>? titleProvider = null)

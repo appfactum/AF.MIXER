@@ -245,6 +245,23 @@ public sealed class AudioClipContent
     /// <summary>Tempo der Quelle in BPM (für die Anpassung).</summary>
     public double SourceTempoBeatsPerMinute { get; set; }
 
+    /// <summary>
+    /// Dehnung im Arranger: 1 = Originallänge, 2 = doppelt so lang (halbe Geschwindigkeit), 0,5 = halb so lang. Wirkt nur
+    /// mit <see cref="IsWarped"/>; der Clip folgt weiterhin dem Projekttempo, im gedehnten Verhältnis.
+    /// </summary>
+    public double StretchFactor { get; set; } = 1.0;
+
+    /// <summary>Quelltempo samt Dehnung: so viele Schläge der Quelle füllen eine Minute des gedehnten Clips.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double EffectiveSourceTempoBeatsPerMinute => SourceTempoBeatsPerMinute * (StretchFactor > 0 ? StretchFactor : 1.0);
+
+    /// <summary>
+    /// Längenfaktor der Wiedergabe beim Tempo <paramref name="tempoBeatsPerMinute"/>: Sekunden der Quelle × Faktor =
+    /// Sekunden im Projekt (1 ohne Tempo-Anpassung).
+    /// </summary>
+    public double WarpLengthFactor(double tempoBeatsPerMinute)
+        => IsWarped && SourceTempoBeatsPerMinute > 0 && tempoBeatsPerMinute > 0 ? EffectiveSourceTempoBeatsPerMinute / tempoBeatsPerMinute : 1.0;
+
     /// <summary>Transposition in Halbtönen (Tempo bleibt).</summary>
     public int TransposeSemitones { get; set; }
 
@@ -328,6 +345,7 @@ public sealed class AudioClipContent
         FadeOutBeats = FadeOutBeats,
         IsWarped = IsWarped,
         SourceTempoBeatsPerMinute = SourceTempoBeatsPerMinute,
+        StretchFactor = StretchFactor,
         TransposeSemitones = TransposeSemitones,
         GeneratedLoopIdentifier = GeneratedLoopIdentifier,
         FadeInCurve = FadeInCurve,

@@ -1680,3 +1680,16 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 ## 155. Gleichzeitiges Speichern
 
 - [ ] 155.1 Projekt mit vielen Spuren öffnen, Strg+S drücken, während das automatische Sichern läuft (oder mehrmals schnell hintereinander Strg+S): keine Fehlermeldung, die Datei ist vollständig.
+
+## 156. Audio-Clips dehnen und stauchen
+
+- [ ] 156.1 Audio-Clip im Arranger wählen: oben rechts erscheint ein kleiner Griff mit Doppelpfeil (bei sehr schmalen Clips nicht).
+- [ ] 156.2 Griff nach rechts ziehen: Clip und Wellenform werden länger, daneben die Anzeige „×1,25 · 2 Takte → 2,5 Takte · Automatisch · Tonhöhe bleibt“. Loslassen: Kennzeichen im Clip-Kopf, kurz ein dünner Balken; abspielen – langsamer, gleiche Tonhöhe.
+- [ ] 156.3 Alt gedrückt halten und den rechten Rand ziehen: gleiches Verhalten. Nach dem Loslassen von Alt öffnet sich das Hauptmenü nicht.
+- [ ] 156.4 Alt + linken Rand ziehen: der Anfang wandert, das Ende bleibt stehen.
+- [ ] 156.5 Umschalt beim Ziehen: ohne Raster. Sehr weit ziehen: Faktor bleibt bei ×4, Anzeige farbig mit Hinweis.
+- [ ] 156.6 Ohne Alt am Rand ziehen: kürzt wie bisher (kein Dehnen).
+- [ ] 156.7 Rechtsklick → Dehnen → „Doppelte Geschwindigkeit“, „Auf ganze Takte anpassen“, „Auf Loop-Bereich dehnen“ (Loop setzen), „Originallänge“, Dehn-Art „Band“ (Tonhöhe ändert sich mit).
+- [ ] 156.8 Inspector: Faktor „150“ eingeben und Tab: Clip wird 1,5-mal so lang. −/+ ändern um einen Schlag. „Erkennen“ bei einem Loop mit anderem Tempo: Quelltempo erscheint, der Loop passt sich an.
+- [ ] 156.9 Strg+Z nach jeder Aktion: genau ein Schritt („Clip dehnen“) zurück; der Inspector zeigt sofort die alten Werte.
+- [ ] 156.10 Projekt speichern und neu laden: Dehnung bleibt erhalten.
