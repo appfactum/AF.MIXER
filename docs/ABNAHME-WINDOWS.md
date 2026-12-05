@@ -1676,3 +1676,7 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 154.11 Mehrere Schläge auswählen, in der Werte-Spur Anschlag an einem ausgewählten Schlag ziehen: alle ausgewählten werden mit lauter/leiser.
 - [ ] 154.12 „Takt wiederholen“: der Takt an der Markierung füllt den Rest des Clips.
 - [ ] 154.13 Strg+Z nach jeder Aktion: genau ein Schritt zurück, der Verlauf zeigt den Namen der Aktion.
+
+## 155. Gleichzeitiges Speichern
+
+- [ ] 155.1 Projekt mit vielen Spuren öffnen, Strg+S drücken, während das automatische Sichern läuft (oder mehrmals schnell hintereinander Strg+S): keine Fehlermeldung, die Datei ist vollständig.

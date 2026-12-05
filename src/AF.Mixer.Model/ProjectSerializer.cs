@@ -55,6 +55,9 @@ public static class ProjectSerializer
     /// Speichert ein Projekt; schreibt erst in eine temporäre Datei, damit nie eine halbe Datei entsteht. Jeder
     /// Speichervorgang hat seine eigene temporäre Datei: Laufen zwei gleichzeitig (etwa Speichern und automatisches
     /// Speichern), behindern sie sich unter Windows nicht – dort ist eine Datei, in die geschrieben wird, gesperrt.
+    /// Das Ersetzen der Zieldatei geschieht je Pfad nacheinander (zwei gleichzeitige Umbenennungen auf dieselbe Datei
+    /// scheitern unter Windows mit „Zugriff verweigert“) und wird bei kurzzeitigen Sperren (Virenscanner, Sicherung)
+    /// einige Male wiederholt.
     /// </summary>
     public static async Task SaveAsync(ProjectDocument projectDocument, string filePath, CancellationToken cancellationToken = default)
     {
@@ -62,7 +65,16 @@ public static class ProjectSerializer
         try
         {
             await File.WriteAllTextAsync(temporaryFilePath, ToJson(projectDocument), cancellationToken).ConfigureAwait(false);
-            File.Move(temporaryFilePath, filePath, overwrite: true);
+            SemaphoreSlim replaceGate = ReplaceGates.GetOrAdd(Path.GetFullPath(filePath), static _ => new SemaphoreSlim(1, 1));
+            await replaceGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await replaceWithRetryAsync(temporaryFilePath, filePath, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                replaceGate.Release();
+            }
         }
         catch
         {
@@ -76,6 +88,26 @@ public static class ProjectSerializer
             }
 
             throw;
+        }
+    }
+
+    private const int ReplaceAttempts = 6;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> ReplaceGates = new(StringComparer.OrdinalIgnoreCase);
+
+    // Ersetzt die Zieldatei; kurzzeitige Sperren durch andere Programme werden mit wachsender Pause abgewartet.
+    private static async Task replaceWithRetryAsync(string temporaryFilePath, string filePath, CancellationToken cancellationToken)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                File.Move(temporaryFilePath, filePath, overwrite: true);
+                return;
+            }
+            catch (Exception exception) when (attempt < ReplaceAttempts && exception is IOException or UnauthorizedAccessException)
+            {
+                await Task.Delay(40 * attempt, cancellationToken).ConfigureAwait(false);
+            }
         }
     }
 

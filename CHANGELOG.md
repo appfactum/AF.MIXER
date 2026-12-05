@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Gleichzeitiges Speichern unter Windows (05.12.2026)
+
+- Fehler behoben: Liefen zwei Speichervorgänge auf dieselbe Datei gleichzeitig (Speichern und automatisches Sichern), konnte unter Windows einer mit „Zugriff verweigert“ scheitern – beide ersetzten die Zieldatei im selben Moment. Das Ersetzen geschieht jetzt je Datei nacheinander und wird bei kurzzeitigen Sperren (Virenscanner, Sicherungsprogramm) einige Male wiederholt. Gefunden vom Windows-Build.
+- Test: Der Pad-Regler-Test wartet unter Last länger auf das verzögerte Nachziehen.
+
 ## Drum-Editor: Auswahl, Zwischenablage und Spur-Befehle (05.12.2026)
 
 - Auswahl: Umschalt+Ziehen zieht einen Rahmen, Umschalt+Klick nimmt einen Schlag auf oder heraus, Strg+Klick auf den Zeilenkopf wählt alle Schläge eines Sounds, Strg+A alles, Esc hebt auf. Neues Werkzeug „Auswählen“ (V) neben „Malen“ (B): dort genügt Ziehen bzw. Klicken. Ausgewählte Schläge haben einen Rahmen, die Fußzeile zählt sie.
