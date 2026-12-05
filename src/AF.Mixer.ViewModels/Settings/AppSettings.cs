@@ -271,6 +271,9 @@ public sealed class AppSettings
     /// <summary>Vorausberechnung: ruhende Spuren im Hintergrund vorrechnen und aus dem Speicher spielen (Voreinstellung: aus).</summary>
     public bool IsPrecomputeEnabled { get; set; }
 
+    /// <summary>Abstand der Prüfrunden der Vorausberechnung in Sekunden (2 … 120; Voreinstellung 10).</summary>
+    public int PrecomputeCheckIntervalSeconds { get; set; } = 10;
+
     /// <summary>Ausführliches Diagnoseprotokoll für die Fehlersuche (Voreinstellung: aus; Fehler werden immer festgehalten).</summary>
     public bool IsDiagnosticsLogEnabled { get; set; }
 
@@ -389,6 +392,7 @@ public sealed class AppSettings
         UiScalePercent = Math.Clamp(UiScalePercent, MinimumUiScalePercent, MaximumUiScalePercent);
         FontScalePercent = Math.Clamp(FontScalePercent, 90, 150);
         AutosaveIntervalMinutes = Math.Clamp(AutosaveIntervalMinutes, 1, 60);
+        PrecomputeCheckIntervalSeconds = Math.Clamp(PrecomputeCheckIntervalSeconds, 2, 120);
         BackupCount = Math.Clamp(BackupCount, 0, 100);
         LoudnessTargetLufs = Math.Clamp(LoudnessTargetLufs, -30.0, -5.0);
         AreaLevels ??= [];

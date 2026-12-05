@@ -350,7 +350,7 @@ public sealed partial class MainViewModel
         }
 
         // Gleich anlegen, damit Aufnahmen und Autosave einen Ort haben.
-        _hasUnsavedChanges = true;
+        markEdited();
         _ = SaveProjectAsync(alwaysAskForPath: false);
     }
 

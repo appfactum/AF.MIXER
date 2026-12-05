@@ -90,7 +90,7 @@ public sealed partial class MainViewModel
             new MasterSnapshot([.. _project.MasterEffects], [.. _project.MasterAutomation], lane, Automation.AutomationLaneState.Of(lane)));
         ApplyMasterSnapshotChanges();
         UndoHistory.Record(edit);
-        _hasUnsavedChanges = true;
+        markEdited();
         StatusText = string.Format(_localizationService.CurrentCulture, _localizationService["Status_BuildUpInserted"], bars, dropBar + 1);
         return buildUp;
     }
@@ -138,7 +138,7 @@ public sealed partial class MainViewModel
         _project.MasterAutomation.AddRange(snapshot.Lanes);
         snapshot.AmountPoints.ApplyTo(snapshot.AmountLane);
         ApplyMasterSnapshotChanges();
-        _hasUnsavedChanges = true;
+        markEdited();
     }
 
     // Stand des Masters vor bzw. nach dem Einfügen; die Objekte bleiben dieselben, damit ältere Schritte weiter passen.

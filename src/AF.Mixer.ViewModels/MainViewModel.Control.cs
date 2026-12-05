@@ -415,7 +415,7 @@ public sealed partial class MainViewModel
     private void OnMidiMappingsChanged()
     {
         Volatile.Write(ref _mappingSnapshot, [.. _project.MidiMappings]);
-        _hasUnsavedChanges = true;
+        markEdited();
         RefreshMidiLearnMenu();
         OnPropertyChanged(nameof(MidiMappings));
         OnPropertyChanged(nameof(MidiMappingCountText));

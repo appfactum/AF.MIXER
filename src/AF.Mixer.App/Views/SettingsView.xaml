@@ -795,6 +795,15 @@
                 <CheckBox Style="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_Precompute}" loc:ContextHelp.Key="Help_Precompute"
                           IsChecked="{Binding DataContext.IsPrecomputeEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 <TextBlock Text="{loc:Loc Settings_PrecomputeHint}" Style="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
+                <DockPanel Margin="0,8,0,0" IsEnabled="{Binding DataContext.IsPrecomputeEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Settings_PrecomputeInterval}" Width="150" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Value}" Width="60" TextAlignment="Right" VerticalAlignment="Center">
+                    <Run Text="{Binding PrecomputeCheckIntervalSeconds, Mode=OneWay}" /><Run Text=" s" />
+                  </TextBlock>
+                  <Slider Style="{StaticResource Slider.Volume}" Minimum="2" Maximum="120" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="1"
+                          Value="{Binding PrecomputeCheckIntervalSeconds}" loc:ContextHelp.Key="Help_PrecomputeInterval"
+                          AutomationProperties.Name="{loc:Loc Settings_PrecomputeInterval}" />
+                </DockPanel>
                 <CheckBox Style="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_DiagnosticsLog}" loc:ContextHelp.Key="Help_DiagnosticsLog"
                           IsChecked="{Binding DataContext.IsDiagnosticsLogEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 <TextBlock Text="{loc:Loc Settings_DiagnosticsLogHint}" Style="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />

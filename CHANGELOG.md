@@ -2,6 +2,14 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Vorausberechnung: Prüfen nur nach Änderungen, Freeze-Symbol, einstellbarer Abstand (06.12.2026)
+
+- Eingeschaltete Vorausberechnung bremst nicht mehr: Bisher bildete sie zweimal je Sekunde für jede Spur eine Prüfsumme über alle Clips, Noten, Effekte und Automationen (JSON + SHA-256 im UI-Thread). Jetzt zählt jede Bearbeitung einen Änderungsstand hoch (zentral über die Stelle, die das Projekt als ungesichert markiert – Verlauf, Rückgängig, Mischpult, Routing, Tempo …). Ohne Änderung wird nichts serialisiert.
+- Nach einer Änderung prüft die Vorausberechnung beim nächsten Bild (höchstens viermal je Sekunde) nur die vorausberechneten Spuren: Stimmt ihr Inhalt nicht mehr, spielen sie sofort wieder live. Ob eine Spur noch in Frage kommt (gewählt, aufnahmebereit, Launcher …), wird ebenso schnell geprüft – ohne Prüfsumme.
+- Neue Kandidaten sucht eine Prüfrunde im einstellbaren Abstand: Einstellungen → Erweitert → Engine → „Prüfen alle“ (2 … 120 s, Voreinstellung 10 s). Prüfsummen bildet die Runde nur, wenn sich seit der letzten etwas geändert haben kann; vorausberechnete Spuren prüft sie zur Sicherheit immer mit. Eine Spur wird frühestens nach zwei Runden ohne Änderung vorausberechnet; vor dem Einsetzen der fertigen Fassung wird noch einmal verglichen.
+- Spurkopf: ❄ vor dem Namen, solange die Spur aus ihrer vorausberechneten Fassung spielt (in allen Stufen), mit erklärender Hilfe; verschwindet, sobald die Spur wieder live spielt.
+- Tests: AssistTests (neuer Test: keine Prüfsummen ohne Änderung, sofort live nach Änderung; Symbol).
+
 ## Startseite: Leeres Projekt (05.12.2026)
 
 - Neuer Knopf „Leeres Projekt“ unten auf der Startseite (neben „Eigenes Projekt …“): startet sofort ohne Ziel und ohne Assistent mit einem Projekt ohne Spuren (120 BPM, 4/4, C-Dur, keine Abschnitte). Es liegt wie die Ziel-Projekte in einem eigenen Ordner im Arbeitsordner („Leeres Projekt“, „Leeres Projekt 2“ …), ist gleich gespeichert und steht in „Zuletzt verwendete“. Ein offenes Projekt mit Ordner wird vorher gesichert. Die Arrangement-Ansicht ist danach aktiv.

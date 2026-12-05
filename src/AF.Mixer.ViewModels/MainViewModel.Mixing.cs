@@ -94,7 +94,17 @@ public sealed partial class MainViewModel
     internal string OutputDeviceDescription => _audioOutputService.DeviceDescription;
 
     /// <summary>Markiert das Projekt als geändert (Änderungen ohne Rückgängig-Schritt, z. B. Knoten verschoben).</summary>
-    internal void MarkProjectChanged() => _hasUnsavedChanges = true;
+    internal void MarkProjectChanged() => markEdited();
+
+    /// <summary>
+    /// Merkt eine Änderung am Projekt: ungesichert, und die Vorausberechnung prüft vorausberechnete Spuren sofort
+    /// (gleich beim nächsten Bild), ob ihr Inhalt noch stimmt.
+    /// </summary>
+    private void markEdited()
+    {
+        _hasUnsavedChanges = true;
+        _precomputeEditVersion++;
+    }
 
     /// <summary>Leitet eine Spur in einen Gruppenbus oder den Master (baut das Projekt neu auf).</summary>
     public void SetTrackOutput(TrackViewModel track, Guid busIdentifier)
@@ -295,7 +305,7 @@ public sealed partial class MainViewModel
             track.Runtime.Definition.VcaGroupIdentifier = group.Identifier;
         }
 
-        _hasUnsavedChanges = true;
+        markEdited();
         RefreshVcaGroups();
         StatusText = string.Format(_localizationService.CurrentCulture, _localizationService["Status_VcaCreated"], name);
         return group;
@@ -315,7 +325,7 @@ public sealed partial class MainViewModel
             track.VcaGroupIdentifier = Guid.Empty;
         }
 
-        _hasUnsavedChanges = true;
+        markEdited();
         RefreshVcaGroups();
     }
 
@@ -333,7 +343,7 @@ public sealed partial class MainViewModel
         void Apply(Guid identifier)
         {
             definition.VcaGroupIdentifier = identifier;
-            _hasUnsavedChanges = true;
+            markEdited();
             RefreshVcaGroups();
         }
 

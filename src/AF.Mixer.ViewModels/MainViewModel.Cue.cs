@@ -51,7 +51,7 @@ public sealed partial class MainViewModel
             if (Math.Abs(_project.CueMix.VolumeDecibels - clamped) > 0.001)
             {
                 _project.CueMix.VolumeDecibels = clamped;
-                _hasUnsavedChanges = true;
+                markEdited();
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CueVolumeText));
             }
@@ -124,7 +124,7 @@ public sealed partial class MainViewModel
 
     private void ApplyCueStructure()
     {
-        _hasUnsavedChanges = true;
+        markEdited();
         RaiseCueChanged();
         if (_playbackEngine is not null && _isAudioOutputRunning)
         {
@@ -138,7 +138,7 @@ public sealed partial class MainViewModel
 
     private void RaiseCueChanged()
     {
-        _hasUnsavedChanges = true;
+        markEdited();
         _playbackEngine?.RefreshCueMix();
         OnPropertyChanged(nameof(IsCueMixEnabled));
         OnPropertyChanged(nameof(CueFollowsMaster));

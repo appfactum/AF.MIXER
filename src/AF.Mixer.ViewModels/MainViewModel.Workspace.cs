@@ -717,7 +717,7 @@ public sealed partial class MainViewModel
         Complexity.LevelsChanged += (_, _) => OnComplexityChanged();
         PianoRoll.Level = Complexity.Editor.Level;
         DrumEditor.Level = Complexity.Editor.Level;
-        UndoHistory.HistoryChanged += (_, _) => _hasUnsavedChanges = true;
+        UndoHistory.HistoryChanged += (_, _) => markEdited();
         ShowDockTabCommand = new RelayCommand<DockTab>(ShowDockTab);
         ToggleInspectorCommand = new RelayCommand(() => IsInspectorVisible = !IsInspectorVisible);
         ToggleBrowserCommand = new RelayCommand(() => IsBrowserVisible = !IsBrowserVisible);

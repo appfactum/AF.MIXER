@@ -3499,7 +3499,7 @@
     <value>Ruhende Spuren vorausberechnen</value>
   </data>
   <data name="Settings_PrecomputeHint" xml:space="preserve">
-    <value>Standardmäßig aus. Eingeschaltet werden Spuren, an denen du gerade nicht arbeitest, im Hintergrund berechnet und aus dem Speicher gespielt. Das spart Rechenzeit für mehr Plugins, die Arbeit im Hintergrund kostet aber selbst Zeit, während du bearbeitest. Jede Änderung macht die Spur sofort wieder live.</value>
+    <value>Standardmäßig aus. Eingeschaltet werden Spuren, an denen du gerade nicht arbeitest, im Hintergrund berechnet und aus dem Speicher gespielt (❄ im Spurkopf). Das spart Rechenzeit für mehr Plugins. Jede Änderung macht die Spur sofort wieder live; nach neuen Kandidaten sucht eine Prüfrunde im Abstand unten.</value>
   </data>
   <data name="Cue_Title" xml:space="preserve">
     <value>Kopfhörer-Mix (Cue)</value>
@@ -19898,5 +19898,17 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_StartPageEmpty" xml:space="preserve">
     <value>Startet sofort mit einem leeren Projekt – ohne Spuren, 120 BPM, 4/4 – gespeichert im Arbeitsordner. Spuren fügst du mit „+ Spur hinzufügen“ hinzu oder ziehst Klänge und Loops aus dem Browser hinein.</value>
+  </data>
+  <data name="Track_PrecomputedTitle" xml:space="preserve">
+    <value>Vorausberechnet (eingefroren)</value>
+  </data>
+  <data name="Help_TrackPrecomputed" xml:space="preserve">
+    <value>Diese Spur spielt gerade ihre vorausberechnete Fassung aus dem Speicher: Instrument und Insert-Effekte werden nicht live gerechnet, das spart Rechenzeit. Lautstärke, Panorama, Stumm, Solo und Sends bleiben live. Sobald du die Spur wählst oder änderst, spielt sie wieder live und das Symbol verschwindet.</value>
+  </data>
+  <data name="Settings_PrecomputeInterval" xml:space="preserve">
+    <value>Prüfen alle</value>
+  </data>
+  <data name="Help_PrecomputeInterval" xml:space="preserve">
+    <value>Wie oft AF.MIXER nach Spuren sucht, die unverändert geblieben sind und vorausberechnet werden können. Längere Abstände kosten beim Arbeiten weniger; eine vorausberechnete Spur, die du änderst, spielt trotzdem sofort wieder live.</value>
   </data>
 </root>

@@ -202,7 +202,7 @@ public sealed class SettingsPageViewModel : ObservableObject
         [SettingsCategory.Midi] = ["Midi_NoDevices", "Settings_MidiHint", "Mackie_Title", "MidiLearn_Title", "Settings_MidiLearnHint"],
         [SettingsCategory.Shortcuts] = ["Settings_ShortcutRecord", "Settings_ShortcutsHint", "Settings_KeymapTemplate", "Keymap_Ableton", "Keymap_ProTools", "Keymap_Logic"],
         [SettingsCategory.Plugins] = ["Settings_PluginFolders", "Settings_PluginProblems", "Settings_PluginRescanAll", "Settings_PluginScan", "Settings_PluginScanOnStart", "Settings_PluginStandardFolders", "Settings_PluginsIntro"],
-        [SettingsCategory.Advanced] = ["Settings_Engine", "Settings_File", "Settings_LoudnessTarget", "Settings_Precompute", "Settings_DiagnosticsLog", "Settings_SoundFolders"],
+        [SettingsCategory.Advanced] = ["Settings_Engine", "Settings_File", "Settings_LoudnessTarget", "Settings_Precompute", "Settings_PrecomputeInterval", "Settings_DiagnosticsLog", "Settings_SoundFolders"],
         [SettingsCategory.AiModels] = ["Stems_SettingsModels", "Stems_SettingsDevice", "Stems_SettingsLocation", "Stems_LocationProject", "Stems_LocationShared", "Stems_SettingsIntro"],
     };
 
@@ -595,6 +595,17 @@ public sealed class SettingsPageViewModel : ObservableObject
     {
         get => Settings.IsMonitorProtectionEnabled;
         set => SetSetting(Settings.IsMonitorProtectionEnabled, value, newValue => Settings.IsMonitorProtectionEnabled = newValue, nameof(IsMonitorProtectionEnabled));
+    }
+
+    /// <summary>Abstand der Prüfrunden der Vorausberechnung in Sekunden (2 … 120).</summary>
+    public int PrecomputeCheckIntervalSeconds
+    {
+        get => Settings.PrecomputeCheckIntervalSeconds;
+        set
+        {
+            Settings.PrecomputeCheckIntervalSeconds = Math.Clamp(value, 2, 120);
+            SaveAndNotify(nameof(PrecomputeCheckIntervalSeconds));
+        }
     }
 
     /// <summary>Abstand des automatischen Speicherns in Minuten.</summary>

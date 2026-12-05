@@ -8,16 +8,24 @@ namespace AF.Mixer.ViewModels;
 /// <summary>
 /// Etappe 9: Vorausberechnung (Auto-Einfrieren). Spuren, die gerade nicht bearbeitet werden, nicht aufnahmebereit sind und
 /// nicht vom Clip-Launcher gespielt werden, rechnet AF.MIXER im Hintergrund vor (Instrument und Inserts, vor dem Fader)
-/// und spielt sie aus dem Speicher. Jede Änderung macht die Spur sofort wieder live; Fader, Panorama, Mute, Solo und
-/// Sends bleiben immer live.
+/// und spielt sie aus dem Speicher. Fader, Panorama, Mute, Solo und Sends bleiben immer live.
+/// Ablauf: Jede Bearbeitung zählt einen Änderungsstand hoch. Beim nächsten Bild (höchstens viermal je Sekunde) prüft
+/// die Vorausberechnung dann nur die vorausberechneten Spuren – stimmt ihr Inhalt nicht mehr, spielen sie sofort wieder
+/// live. Ob weitere Spuren vorausberechnet werden, entscheidet eine Prüfrunde im einstellbaren Abstand (Voreinstellung
+/// 10 s); Prüfsummen werden dabei nur für Spuren gebildet, an denen sich seit der letzten Runde etwas geändert haben kann.
 /// </summary>
 public sealed partial class MainViewModel
 {
     private const double PrecomputeStableSeconds = 3.0;
     private const long PrecomputeMemoryBudgetBytes = 1L << 30;
 
+    private const double FrozenCheckSeconds = 0.25;
+
     private readonly Dictionary<Guid, PrecomputeState> _precompute = [];
     private long _lastPrecomputeTimestamp;
+    private long _lastFrozenCheckTimestamp;
+    private long _precomputeEditVersion;
+    private long _verifiedEditVersion;
     private string _precomputeText = string.Empty;
 
     /// <summary>„Vorausberechnet: 4 von 9 Spuren“ (Fußzeile, Experte).</summary>
@@ -70,7 +78,14 @@ public sealed partial class MainViewModel
     /// <summary>Wartet, bis laufende Berechnungen fertig sind (Tests).</summary>
     public Task WaitForPrecomputeAsync() => Task.WhenAll([.. _precompute.Values.Select(state => state.Rendering ?? Task.CompletedTask)]);
 
-    /// <summary>Etwa zweimal pro Sekunde: Spuren prüfen, live schalten oder vorausberechnen.</summary>
+    /// <summary>Abstand der Prüfrunden in Sekunden (Einstellungen → Erweitert; Voreinstellung 10).</summary>
+    public int PrecomputeCheckIntervalSeconds => Math.Clamp(_settings.PrecomputeCheckIntervalSeconds, 2, 120);
+
+    /// <summary>
+    /// Im Bild-Takt: vorausberechnete Spuren nach Bearbeitungen sofort prüfen (höchstens viermal je Sekunde), und im
+    /// eingestellten Abstand eine Prüfrunde, die weitere Spuren vorausberechnet. <paramref name="force"/> (Tests) macht
+    /// beides sofort und sieht jede Spur als ruhig an.
+    /// </summary>
     internal void RefreshPrecompute(bool force = false)
     {
         if (_playbackEngine is not PlaybackEngine engine || engine.SampleRate <= 0)
@@ -85,7 +100,13 @@ public sealed partial class MainViewModel
         }
 
         long now = Stopwatch.GetTimestamp();
-        if (!force && Stopwatch.GetElapsedTime(_lastPrecomputeTimestamp, now).TotalSeconds < 0.5)
+        if (force || Stopwatch.GetElapsedTime(_lastFrozenCheckTimestamp, now).TotalSeconds >= FrozenCheckSeconds)
+        {
+            _lastFrozenCheckTimestamp = now;
+            verifyFrozenTracks(engine, now);
+        }
+
+        if (!force && Stopwatch.GetElapsedTime(_lastPrecomputeTimestamp, now).TotalSeconds < PrecomputeCheckIntervalSeconds)
         {
             return;
         }
@@ -107,7 +128,12 @@ public sealed partial class MainViewModel
                 continue;
             }
 
-            string key = PrecomputeKey(definition, engine);
+            // Prüfsumme nur, wenn sich seit der letzten Berechnung etwas geändert haben kann – vorausberechnete Spuren
+            // prüft die Runde zur Sicherheit immer (falls eine Änderung am Änderungsstand vorbeiging).
+            string key = state.Frozen is null && state.KeyVersion == _precomputeEditVersion && state.LastKey.Length > 0
+                ? state.LastKey
+                : precomputeKeyCounted(definition, engine);
+            state.KeyVersion = _precomputeEditVersion;
             if (state.Frozen is not null && state.Frozen.ContentKey != key)
             {
                 MakeLive(track, state);
@@ -130,6 +156,49 @@ public sealed partial class MainViewModel
         RefreshPrecomputeText();
     }
 
+    // Nach einer Bearbeitung (und laufend für die Eignung): Vorausberechnete Spuren, deren Inhalt nicht mehr stimmt
+    // oder die nicht mehr in Frage kommen (gewählt, aufnahmebereit, Launcher), spielen sofort wieder live.
+    private void verifyFrozenTracks(PlaybackEngine engine, long now)
+    {
+        bool hasEdits = _verifiedEditVersion != _precomputeEditVersion;
+        _verifiedEditVersion = _precomputeEditVersion;
+        bool changed = false;
+        foreach (TrackViewModel track in Tracks)
+        {
+            if (!_precompute.TryGetValue(track.Runtime.Definition.Identifier, out PrecomputeState? state) || state.Frozen is null)
+            {
+                continue;
+            }
+
+            if (!IsPrecomputeEligible(track, engine))
+            {
+                MakeLive(track, state);
+                changed = true;
+                continue;
+            }
+
+            if (!hasEdits)
+            {
+                continue;
+            }
+
+            string key = precomputeKeyCounted(track.Runtime.Definition, engine);
+            state.KeyVersion = _precomputeEditVersion;
+            if (key != state.Frozen.ContentKey)
+            {
+                MakeLive(track, state);
+                state.LastKey = key;
+                state.StableSince = now;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            RefreshPrecomputeText();
+        }
+    }
+
     private void ResetPrecompute()
     {
         foreach (PrecomputeState state in _precompute.Values)
@@ -140,6 +209,7 @@ public sealed partial class MainViewModel
         foreach (TrackViewModel track in Tracks)
         {
             _playbackEngine?.SetFrozenAudio(track.Runtime, null);
+            track.IsPrecomputed = false;
         }
 
         _precompute.Clear();
@@ -165,6 +235,8 @@ public sealed partial class MainViewModel
             _playbackEngine?.SetFrozenAudio(track.Runtime, null);
             state.Frozen = null;
         }
+
+        track.IsPrecomputed = false;
     }
 
     private bool IsPrecomputeEligible(TrackViewModel track, PlaybackEngine engine)
@@ -186,6 +258,16 @@ public sealed partial class MainViewModel
     }
 
     // Alles, was den Klang vor dem Fader bestimmt – ohne Lautstärke, Panorama, Mute, Solo, Sends und deren Automation.
+    /// <summary>Wie oft eine Prüfsumme gebildet wurde (Tests: ohne Änderungen bleibt die Zahl stehen).</summary>
+    internal int PrecomputeKeyCount { get; private set; }
+
+    // Zählt mit, damit Tests sehen, dass ohne Änderungen nichts serialisiert wird.
+    private string precomputeKeyCounted(TrackDefinition definition, PlaybackEngine engine)
+    {
+        PrecomputeKeyCount++;
+        return PrecomputeKey(definition, engine);
+    }
+
     private static string PrecomputeKey(TrackDefinition definition, PlaybackEngine engine)
     {
         object[] parts =
@@ -228,10 +310,11 @@ public sealed partial class MainViewModel
             {
                 state.FailedKey = key;
             }
-            else if (ReferenceEquals(engine, _playbackEngine) && state.LastKey == key && IsPrecomputeEligible(track, engine) && PrecomputeKey(track.Runtime.Definition, engine) == key)
+            else if (ReferenceEquals(engine, _playbackEngine) && state.LastKey == key && IsPrecomputeEligible(track, engine) && precomputeKeyCounted(track.Runtime.Definition, engine) == key)
             {
                 engine.SetFrozenAudio(track.Runtime, audio);
                 state.Frozen = audio;
+                track.IsPrecomputed = true;
             }
         }
         catch (OperationCanceledException)
@@ -264,6 +347,8 @@ public sealed partial class MainViewModel
         public string LastKey { get; set; } = string.Empty;
 
         public long StableSince { get; set; }
+
+        public long KeyVersion { get; set; } = -1;
 
         public FrozenTrackAudio? Frozen { get; set; }
 

@@ -265,7 +265,7 @@ public sealed partial class MainViewModel
             return;
         }
 
-        _hasUnsavedChanges = true;
+        markEdited();
         await SaveProjectAsync(alwaysAskForPath: false).ConfigureAwait(true);
         StatusText = string.Format(_localizationService.CurrentCulture, _localizationService["Status_ProjectCreated"], name, folder);
     }

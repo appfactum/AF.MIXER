@@ -129,9 +129,9 @@ public sealed partial class MainViewModel
         ProjectStateSnapshot before = CaptureProjectState();
         FreezeLiveHistory(before, includeRedo: false);
         change();
-        _hasUnsavedChanges = true;
+        markEdited();
         RebuildKeepingHistory(trackIndexToSelect());
-        _hasUnsavedChanges = true;
+        markEdited();
         ProjectStateSnapshot after = _historyCheckpoint ?? CaptureProjectState();
         if (!after.HasSameContent(before))
         {
@@ -217,7 +217,7 @@ public sealed partial class MainViewModel
         int selectedIndex = SelectedTrackIndex;
         _project = restored;
         RebuildKeepingHistory(Math.Clamp(selectedIndex, 0, Math.Max(0, restored.Tracks.Count - 1)));
-        _hasUnsavedChanges = true;
+        markEdited();
     }
 
     // Nach jedem Laden und Neuaufbau: Ausgangspunkt der an der Oberfläche hängenden Schritte.
@@ -237,7 +237,7 @@ public sealed partial class MainViewModel
             ? ProjectFolders.ProjectFilePath(document)
             : originalFile is null ? null : Path.Combine(Path.GetDirectoryName(originalFile) ?? string.Empty, ProjectFolders.SafeName(copyName) + ProjectSerializer.FileExtension);
         LoadProject(document, copyPath);
-        _hasUnsavedChanges = true;
+        markEdited();
         StatusText = string.Format(_localizationService.CurrentCulture, _localizationService["Status_SnapshotCopyOpened"], timeText, copyName);
     }
 

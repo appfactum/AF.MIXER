@@ -1700,3 +1700,12 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 157.2 Klick: Startseite schließt, Arrangement ohne Spuren, Titel „Leeres Projekt“; im Arbeitsordner liegt der Ordner „Leeres Projekt“ mit Projektdatei.
 - [ ] 157.3 Nochmals Strg+N → „Leeres Projekt“: „Leeres Projekt 2“ in eigenem Ordner; das vorige Projekt wurde gesichert.
 - [ ] 157.4 „+ Spur hinzufügen“ funktioniert wie gewohnt.
+
+## 158. Vorausberechnung: Änderungsstand, Freeze-Symbol, Prüfabstand
+
+- [ ] 158.1 Einstellungen → Erweitert → Engine: „Vorausberechnung“ einschalten; darunter „Prüfen alle 10 s“ (Regler 2 … 120 s, nur bei eingeschalteter Vorausberechnung bedienbar).
+- [ ] 158.2 Projekt mit mehreren MIDI-Spuren abspielen, eine Spur gewählt lassen: nach etwa 10–20 s erscheint bei den anderen Spuren ❄ vor dem Namen. Hilfe (Maus über ❄): erklärt die Vorausberechnung.
+- [ ] 158.3 Eine Spur mit ❄ anklicken: ❄ verschwindet sofort.
+- [ ] 158.4 Bei einer nicht gewählten Spur mit ❄ im Arranger einen Clip verschieben: ❄ verschwindet sofort, der Klang folgt der Änderung; nach der nächsten ruhigen Runde kommt ❄ wieder.
+- [ ] 158.5 Mit eingeschalteter Vorausberechnung Noten bearbeiten, Clips schieben, Regler drehen: kein Ruckeln mehr wie früher.
+- [ ] 158.6 Prüfabstand auf 2 s stellen: ❄ erscheint entsprechend schneller.

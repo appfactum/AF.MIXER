@@ -148,10 +148,45 @@ public sealed class AssistTests
         TrackViewModel frozenTrack = mainViewModel.Tracks.First(track => track.Runtime.ChannelStrip.FrozenAudio is not null);
         Assert.True(frozenTrack.Runtime.InstrumentNode.IsSuspended);
 
+        Assert.True(frozenTrack.IsPrecomputed);
         mainViewModel.SelectTrack(frozenTrack);
         Assert.Null(frozenTrack.Runtime.ChannelStrip.FrozenAudio);
         Assert.False(frozenTrack.Runtime.InstrumentNode.IsSuspended);
+        Assert.False(frozenTrack.IsPrecomputed);
         Assert.Equal(frozen - 1, mainViewModel.PrecomputedTrackCount);
+    }
+
+    /// <summary>
+    /// Ohne Änderungen bildet die Vorausberechnung keine Prüfsummen; nach einer Änderung prüft sie die
+    /// vorausberechneten Spuren gleich beim nächsten Bild und schaltet eine geänderte Spur sofort live.
+    /// </summary>
+    [Fact]
+    public async Task Precompute_ChecksOnlyAfterEdits_AndEditedTracksGoLiveAtOnce()
+    {
+        using MainViewModel mainViewModel = CreateMainViewModel(new FakeAudioOutputService());
+        mainViewModel.IsPrecomputeEnabled = true;
+        Assert.Equal(10, mainViewModel.PrecomputeCheckIntervalSeconds);
+        mainViewModel.RefreshPrecompute(force: true);
+        mainViewModel.RefreshPrecompute(force: true);
+        await mainViewModel.WaitForPrecomputeAsync();
+        TrackViewModel frozenTrack = mainViewModel.Tracks.First(track => track.IsPrecomputed);
+
+        // Ruhe: Weder die schnelle Prüfung noch die (noch nicht fällige) Runde rechnet eine Prüfsumme.
+        Thread.Sleep(300);
+        int keysBefore = mainViewModel.PrecomputeKeyCount;
+        mainViewModel.RefreshPrecompute();
+        Thread.Sleep(300);
+        mainViewModel.RefreshPrecompute();
+        Assert.Equal(keysBefore, mainViewModel.PrecomputeKeyCount);
+
+        // Änderung am Inhalt (ohne die Spur zu wählen): beim nächsten Bild wieder live, Symbol weg.
+        frozenTrack.Runtime.Definition.Clips[0].Notes.Add(new NoteDefinition { NoteNumber = 72, StartBeat = 0.5, LengthBeats = 0.25, Velocity = 0.7 });
+        mainViewModel.MarkProjectChanged();
+        Thread.Sleep(300);
+        mainViewModel.RefreshPrecompute();
+        Assert.False(frozenTrack.IsPrecomputed);
+        Assert.Null(frozenTrack.Runtime.ChannelStrip.FrozenAudio);
+        Assert.True(mainViewModel.PrecomputeKeyCount > keysBefore);
     }
 
     private static SampleTap Sine(double frequency, double amplitude)

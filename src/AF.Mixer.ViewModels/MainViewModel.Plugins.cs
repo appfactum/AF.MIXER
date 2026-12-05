@@ -525,7 +525,7 @@ public sealed partial class MainViewModel
                 _devices?.NotePluginParametersTouched(effectDefinition.Identifier, [.. changes.Select(change => change.Key)]);
             }
 
-            _hasUnsavedChanges = true;
+            markEdited();
             return;
         }
 
@@ -533,7 +533,7 @@ public sealed partial class MainViewModel
             && _devices?.TargetFor(track)?.InstrumentCard is InstrumentCardViewModel card)
         {
             card.ChangeMacrosFromPlugin(changes, isBulk);
-            _hasUnsavedChanges = true;
+            markEdited();
         }
     }
 

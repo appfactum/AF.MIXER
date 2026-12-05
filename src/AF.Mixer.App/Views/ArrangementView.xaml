@@ -514,6 +514,10 @@
                             <ToggleButton Style="{StaticResource ToggleButton.Arm}" Content="{loc:Loc Track_ArmShort}" IsChecked="{Binding IsRecordArmed}" Margin="4,0,0,0"
                                           loc:ContextHelp.Title="{loc:Loc Track_ArmTooltip}" AutomationProperties.Name="{loc:Loc Track_ArmTooltip}" loc:ContextHelp.Key="Help_RecordArmBeginner" />
                           </StackPanel>
+                          <!-- Vorausberechnet: spielt gerade aus dem Speicher -->
+                          <TextBlock DockPanel.Dock="Left" Text="&#x2744;" FontFamily="Segoe UI Symbol" FontSize="13" Foreground="{DynamicResource Brush.Accent.Text}" VerticalAlignment="Center" Margin="0,0,5,0"
+                                     Visibility="{Binding IsPrecomputed, Converter={StaticResource BooleanToVisibility}}" AutomationProperties.Name="{loc:Loc Track_PrecomputedTitle}"
+                                     loc:ContextHelp.Title="{loc:Loc Track_PrecomputedTitle}" loc:ContextHelp.Key="Help_TrackPrecomputed" />
                           <Grid VerticalAlignment="Center">
                             <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" FontSize="{DynamicResource FontSize.Heading}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                                        loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_TrackName">
@@ -549,6 +553,10 @@
                       <StackPanel Grid.Column="1" Margin="10,0,0,0">
                         <DockPanel>
                           <ContentControl DockPanel.Dock="Right" Content="{Binding}" ContentTemplate="{StaticResource SoundButtonTemplate}" Focusable="False" />
+                          <!-- Vorausberechnet: spielt gerade aus dem Speicher -->
+                          <TextBlock DockPanel.Dock="Left" Text="&#x2744;" FontFamily="Segoe UI Symbol" FontSize="13" Foreground="{DynamicResource Brush.Accent.Text}" VerticalAlignment="Center" Margin="0,0,5,0"
+                                     Visibility="{Binding IsPrecomputed, Converter={StaticResource BooleanToVisibility}}" AutomationProperties.Name="{loc:Loc Track_PrecomputedTitle}"
+                                     loc:ContextHelp.Title="{loc:Loc Track_PrecomputedTitle}" loc:ContextHelp.Key="Help_TrackPrecomputed" />
                           <Grid VerticalAlignment="Center">
                             <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                                        loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_TrackName">
