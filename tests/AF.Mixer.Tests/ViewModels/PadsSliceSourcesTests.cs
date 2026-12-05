@@ -226,7 +226,8 @@ public sealed class PadsSliceSourcesTests
 
             // Zehn Schritte ohne Neurechnen des Klangs; das Instrument folgt nach kurzer Ruhe über den Oberflächen-Thread.
             Assert.True(watch.ElapsedMilliseconds < 250, $"{watch.ElapsedMilliseconds} ms");
-            Assert.True(SpinWait.SpinUntil(() => context.Posted >= 10, 3_000));
+            // Großzügig warten: Unter Last (paralleler Testlauf auf dem Build-Server) kommen die Task.Delay-Fortsetzungen spät.
+            Assert.True(SpinWait.SpinUntil(() => context.Posted >= 10, 15_000), $"{context.Posted} von 10");
         }
         finally
         {
