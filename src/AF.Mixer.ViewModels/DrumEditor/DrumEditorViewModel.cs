@@ -158,7 +158,7 @@ public sealed record DrumTemplateViewModel(DrumGrooveTemplate Template, string T
 /// (waagerecht blätterbar, gleicher Ausschnitt und gleiches Rückgängig wie die Piano-Roll), darunter Lautstärke,
 /// Wahrscheinlichkeit, Verschiebung und Wirbel der gewählten Zeile, rechts der Groove-Helfer.
 /// </summary>
-public sealed class DrumEditorViewModel : ObservableObject
+public sealed partial class DrumEditorViewModel : ObservableObject
 {
     /// <summary>Höhe einer Zeile in Pixeln.</summary>
     public const double RowHeight = 36.0;
@@ -214,6 +214,13 @@ public sealed class DrumEditorViewModel : ObservableObject
         PreviewTemplateCommand = new RelayCommand<DrumTemplateViewModel>(TogglePreview);
         AddVariationCommand = new RelayCommand(() => Editor.ApplyBulkEdit(clip => DrumGrooves.AddVariation(clip, Editor.BeatsPerBar), "Edit_DrumVariation"), () => IsActive);
         AddFillCommand = new RelayCommand(() => Editor.ApplyBulkEdit(DrumGrooves.AddFill, "Edit_DrumFill"), () => IsActive);
+        CopySelectionCommand = new RelayCommand(CopySelection, () => IsActive && HasHitSelection);
+        CutSelectionCommand = new RelayCommand(CutSelection, () => IsActive && HasHitSelection);
+        PasteCommand = new RelayCommand(PasteAtCursor, () => IsActive && DrumClipboard.Hits.Count > 0);
+        DuplicateSelectionCommand = new RelayCommand(DuplicateSelection, () => IsActive && HasHitSelection);
+        DeleteSelectionCommand = new RelayCommand(DeleteSelectionOrCursor, () => IsActive);
+        SelectAllHitsCommand = new RelayCommand(SelectAllHits, () => IsActive && Editor.Notes.Count > 0);
+        RepeatBarCommand = new RelayCommand(() => RepeatBarAtCursor(), () => IsActive && Editor.ClipLengthBeats > Editor.BeatsPerBar + 1e-9);
         BuildStyles();
     }
 
@@ -484,8 +491,9 @@ public sealed class DrumEditorViewModel : ObservableObject
     /// <summary>Schritt unter der Tastatur-Markierung.</summary>
     public int CursorStep => _cursorStep;
 
-    /// <summary>Fußzeile: gewählte Zeile und Zahl ihrer Schläge.</summary>
-    public string StatusText => _selectedRow is null ? string.Empty
+    /// <summary>Fußzeile: Zahl der ausgewählten Schläge, sonst gewählte Zeile und Zahl ihrer Schläge.</summary>
+    public string StatusText => SelectedHitCount is int selectedCount and > 0 ? selectionStatusText(selectedCount)
+        : _selectedRow is null ? string.Empty
         : string.Format(CultureInfo.CurrentCulture, _localizationService["DrumEditor_Status"], _selectedRow.Name, _selectedRow.HitCount, Math.Max(1, (int)Math.Ceiling(Editor.ClipLengthBeats / Math.Max(1, Editor.BeatsPerBar))));
 
     // ===== Raster =====
@@ -511,6 +519,12 @@ public sealed class DrumEditorViewModel : ObservableObject
         SelectedRow = Rows[rowIndex];
         _cursorRowIndex = rowIndex;
         _cursorStep = step;
+        // Malen beginnt ohne Auswahl: Entf und Werte wirken danach wieder auf die Markierung.
+        if (clearSelectionCore())
+        {
+            onSelectionChanged();
+        }
+
         Editor.BeginGesture();
         _paintAdds = !erase && HitAt(rowIndex, step) is null;
         _paintedRowIndex = rowIndex;
@@ -655,11 +669,16 @@ public sealed class DrumEditorViewModel : ObservableObject
     }
 
     /// <summary>Beginnt das Zeichnen in der Werte-Spur.</summary>
-    public void BeginLaneEdit() => Editor.BeginGesture();
+    public void BeginLaneEdit()
+    {
+        beginLaneGroupCheck();
+        Editor.BeginGesture();
+    }
 
     /// <summary>Setzt den Wert eines Schritts (0 … 1); leere Schritte bleiben leer.</summary>
     public void SetLaneValue(int step, double normalizedValue)
     {
+        bool isGroupEdit = tryApplyLaneGroup(ref step);
         if (_selectedRow is null || !_hits.TryGetValue((_selectedRow.NoteNumber, step), out PianoNoteViewModel? hit))
         {
             return;
@@ -687,11 +706,22 @@ public sealed class DrumEditorViewModel : ObservableObject
                 break;
         }
 
+        if (isGroupEdit)
+        {
+            propagateLaneGroup();
+        }
+
         Editor.NotifyNotesEditedDuringGesture();
     }
 
     /// <summary>Schließt das Zeichnen in der Werte-Spur ab.</summary>
-    public void EndLaneEdit() => Editor.CompleteGesture(_activeLane switch
+    public void EndLaneEdit()
+    {
+        beginLaneGroupCheck();
+        completeLaneGesture();
+    }
+
+    private void completeLaneGesture() => Editor.CompleteGesture(_activeLane switch
     {
         DrumValueLane.Velocity => "Edit_DrumVelocity",
         DrumValueLane.Probability => "Edit_DrumProbability",
@@ -968,6 +998,7 @@ public sealed class DrumEditorViewModel : ObservableObject
         AddVariationCommand.NotifyCanExecuteChanged();
         AddFillCommand.NotifyCanExecuteChanged();
         InsertTemplateCommand.NotifyCanExecuteChanged();
+        notifyEditCommands();
         RebuildRows();
     }
 
@@ -1007,6 +1038,9 @@ public sealed class DrumEditorViewModel : ObservableObject
 
         RefreshRowStates();
         OnPropertyChanged(nameof(StepCount));
+        OnPropertyChanged(nameof(SelectedHitCount));
+        OnPropertyChanged(nameof(HasHitSelection));
+        notifyEditCommands();
         RaiseStepsChanged();
     }
 

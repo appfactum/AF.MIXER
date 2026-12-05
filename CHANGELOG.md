@@ -2,6 +2,16 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Drum-Editor: Auswahl, Zwischenablage und Spur-Befehle (05.12.2026)
+
+- Auswahl: Umschalt+Ziehen zieht einen Rahmen, Umschalt+Klick nimmt einen Schlag auf oder heraus, Strg+Klick auf den Zeilenkopf wählt alle Schläge eines Sounds, Strg+A alles, Esc hebt auf. Neues Werkzeug „Auswählen“ (V) neben „Malen“ (B): dort genügt Ziehen bzw. Klicken. Ausgewählte Schläge haben einen Rahmen, die Fußzeile zählt sie.
+- Verschieben: ausgewählte Schläge ziehen – waagerecht in Schritten, senkrecht in andere Sounds; Alt oder Strg kopiert. Eine gestrichelte Vorschau zeigt das Ziel (rot, wenn es das Raster verlassen würde). Strg+Pfeile verschieben um einen Schritt bzw. Sound. Feine Verschiebung, Anschlag, Wahrscheinlichkeit, Wirbel und Panorama bleiben erhalten; was am Ziel liegt, wird ersetzt.
+- Zwischenablage: Strg+C/X/V, Strg+D dupliziert direkt dahinter (auf ganze Schläge gerundet, der Clip wächst bei Bedarf), Entf löscht die Auswahl. Einfügen an der Markierung; Schläge eines Sounds landen in der Zeile der Markierung, sonst behält jeder seinen Sound; die Markierung rückt weiter. Funktioniert auch zwischen Clips und Drum-Spuren. Knöpfe dafür in der Werkzeugleiste.
+- Werte-Spur: Beginnt das Zeichnen auf einem ausgewählten Schlag, ändern sich alle ausgewählten gemeinsam (Anschlag, Wahrscheinlichkeit, Panorama relativ; Verschiebung und Wirbel gleich).
+- Zeilenkopf (Rechtsklick): Alle Schläge auswählen, Schläge verschieben nach …, kopieren nach …, Tauschen mit …, um einen Schritt nach links/rechts drehen, Takt bis zum Ende wiederholen (dieser Sound), Alle Schläge entfernen. Zeilenkopf auf eine andere Zeile ziehen verschiebt (Strg: kopiert) die Schläge.
+- „Takt wiederholen“ in der Werkzeugleiste: kopiert den Takt an der Markierung bis zum Clip-Ende (alle Sounds).
+- Jede Aktion ist ein eigener, benannter Rückgängig-Schritt. Neu: DrumPatternEditing (Musteroperationen am Clip), 9 Tests.
+
 ## Hintergrundarbeit nur auf Wunsch (04.12.2026)
 
 - Diagnoseprotokoll standardmäßig aus (Einstellungen → Erweitert → „Ausführliches Diagnoseprotokoll“). Es schrieb bisher bei jedem Programmstart ungefragt mit – im aufrufenden Thread, mit Dateizugriff und Größenprüfung je Zeile, auch im UI-Thread. Eingeschaltet sammelt es die Zeilen jetzt und schreibt sie im Hintergrund; Fehler und Abstürze werden weiterhin immer festgehalten.

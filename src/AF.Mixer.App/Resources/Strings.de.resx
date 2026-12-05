@@ -3934,7 +3934,7 @@
     <value>Nur benutzte Sounds</value>
   </data>
   <data name="DrumEditor_MouseHint" xml:space="preserve">
-    <value>Klick setzt · Ziehen malt · Rechtsklick löscht</value>
+    <value>Klick setzt · Ziehen malt · Rechtsklick löscht · Umschalt+Ziehen wählt aus</value>
   </data>
   <data name="DrumEditor_Sound" xml:space="preserve">
     <value>Sound</value>
@@ -3949,7 +3949,7 @@
     <value>Werte für</value>
   </data>
   <data name="DrumEditor_KeyHint" xml:space="preserve">
-    <value>Pfeiltasten wandern · Eingabe setzt Schritt · 1–4 = leise bis betont · R = Wirbel · Strg+Mausrad zoomt</value>
+    <value>Pfeile wandern · Eingabe setzt · 1–4 leise bis betont · R Wirbel · Strg+C/X/V/D kopieren, ausschneiden, einfügen, duplizieren · Strg+Pfeile verschieben die Auswahl · V/B Werkzeug</value>
   </data>
   <data name="Groove_Title" xml:space="preserve">
     <value>Groove</value>
@@ -4150,7 +4150,7 @@
     <value>Swing ändern</value>
   </data>
   <data name="Help_DrumRow" xml:space="preserve">
-    <value>Ein Drum-Sound. Klick auf den Namen wählt die Zeile; ihre Werte stehen unter dem Raster.</value>
+    <value>Ein Drum-Sound. Klick auf den Namen wählt die Zeile; ihre Werte stehen unter dem Raster. Rechtsklick: Schläge verschieben, kopieren, tauschen, drehen oder entfernen. Strg+Klick wählt alle Schläge. Auf eine andere Zeile ziehen verschiebt sie dorthin (Strg: kopieren).</value>
   </data>
   <data name="Help_DrumSolo" xml:space="preserve">
     <value>Nur Solo-Sounds erklingen in diesem Clip, solange er im Editor offen ist (nicht gespeichert).</value>
@@ -4171,7 +4171,7 @@
     <value>Zeigt nur Sounds mit Schlägen (und die hinzugefügten). Aus zeigt das ganze Kit.</value>
   </data>
   <data name="Help_DrumGrid" xml:space="preserve">
-    <value>Der ganze Clip in Schritten. Klick setzt einen Schlag, Ziehen malt weiter, Klick auf einen gesetzten Schritt oder Rechtsklick löscht. Helligkeit = Lautstärke, gestrichelt = Wahrscheinlichkeit, Striche = Wirbel.</value>
+    <value>Der ganze Clip in Schritten. Klick setzt einen Schlag, Ziehen malt weiter, Klick auf einen gesetzten Schritt oder Rechtsklick löscht. Umschalt+Ziehen wählt aus, ausgewählte Schläge ziehen verschiebt sie (Alt: kopieren). Helligkeit = Lautstärke, gestrichelt = Wahrscheinlichkeit, Striche = Wirbel.</value>
   </data>
   <data name="Help_DrumAddSound" xml:space="preserve">
     <value>Fügt eine Zeile für einen weiteren Sound des Kits hinzu.</value>
@@ -19694,5 +19694,110 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_DiagnosticsLog" xml:space="preserve">
     <value>Nur einschalten, wenn du die Ursache eines Problems suchst – und danach wieder aus.</value>
+  </data>
+  <data name="DrumEditor_SelectionStatus" xml:space="preserve">
+    <value>{0} Schläge ausgewählt · Strg+Pfeile verschieben · Alt+Ziehen kopiert</value>
+  </data>
+  <data name="DrumEditor_SelectRowHits" xml:space="preserve">
+    <value>Alle Schläge auswählen</value>
+  </data>
+  <data name="DrumEditor_MoveHitsTo" xml:space="preserve">
+    <value>Schläge verschieben nach</value>
+  </data>
+  <data name="DrumEditor_CopyHitsTo" xml:space="preserve">
+    <value>Schläge kopieren nach</value>
+  </data>
+  <data name="DrumEditor_SwapWith" xml:space="preserve">
+    <value>Tauschen mit</value>
+  </data>
+  <data name="DrumEditor_RotateLeft" xml:space="preserve">
+    <value>Um einen Schritt nach links drehen</value>
+  </data>
+  <data name="DrumEditor_RotateRight" xml:space="preserve">
+    <value>Um einen Schritt nach rechts drehen</value>
+  </data>
+  <data name="DrumEditor_RepeatBarRow" xml:space="preserve">
+    <value>Takt bis zum Ende wiederholen (dieser Sound)</value>
+  </data>
+  <data name="DrumEditor_ClearRow" xml:space="preserve">
+    <value>Alle Schläge entfernen</value>
+  </data>
+  <data name="DrumEditor_ToolPaint" xml:space="preserve">
+    <value>Malen (B)</value>
+  </data>
+  <data name="DrumEditor_ToolSelect" xml:space="preserve">
+    <value>Auswählen (V)</value>
+  </data>
+  <data name="DrumEditor_Copy" xml:space="preserve">
+    <value>Kopieren (Strg+C)</value>
+  </data>
+  <data name="DrumEditor_Paste" xml:space="preserve">
+    <value>An der Markierung einfügen (Strg+V)</value>
+  </data>
+  <data name="DrumEditor_Duplicate" xml:space="preserve">
+    <value>Direkt dahinter wiederholen (Strg+D)</value>
+  </data>
+  <data name="DrumEditor_DeleteHits" xml:space="preserve">
+    <value>Löschen (Entf)</value>
+  </data>
+  <data name="DrumEditor_RepeatBar" xml:space="preserve">
+    <value>Takt wiederholen</value>
+  </data>
+  <data name="Help_DrumToolPaint" xml:space="preserve">
+    <value>Klick setzt Schläge, Ziehen malt. Umschalt+Ziehen zieht trotzdem einen Auswahlrahmen.</value>
+  </data>
+  <data name="Help_DrumToolSelect" xml:space="preserve">
+    <value>Klick wählt einen Schlag, Ziehen über leere Schritte zieht einen Rahmen, Ziehen ausgewählter Schläge verschiebt sie – auch in andere Sounds. Alt oder Strg beim Ziehen kopiert.</value>
+  </data>
+  <data name="Help_DrumCopy" xml:space="preserve">
+    <value>Kopiert die ausgewählten Schläge mit allen Werten. Einfügen geht in jedem Drum-Clip.</value>
+  </data>
+  <data name="Help_DrumPaste" xml:space="preserve">
+    <value>Fügt an der Markierung ein. Schläge eines einzigen Sounds landen in der Zeile der Markierung, sonst behält jeder seinen Sound. Danach rückt die Markierung dahinter – nochmal einfügen reiht an.</value>
+  </data>
+  <data name="Help_DrumDuplicate" xml:space="preserve">
+    <value>Wiederholt die Auswahl direkt dahinter (auf ganze Schläge gerundet). Der Clip wächst bei Bedarf.</value>
+  </data>
+  <data name="Help_DrumDeleteHits" xml:space="preserve">
+    <value>Löscht die ausgewählten Schläge, ohne Auswahl den Schlag an der Markierung.</value>
+  </data>
+  <data name="Help_DrumRepeatBar" xml:space="preserve">
+    <value>Kopiert den Takt an der Markierung bis zum Clip-Ende – alles dahinter wird ersetzt.</value>
+  </data>
+  <data name="Edit_DrumMoveHits" xml:space="preserve">
+    <value>Schläge verschieben</value>
+  </data>
+  <data name="Edit_DrumCopyHits" xml:space="preserve">
+    <value>Schläge kopieren</value>
+  </data>
+  <data name="Edit_DrumCutHits" xml:space="preserve">
+    <value>Schläge ausschneiden</value>
+  </data>
+  <data name="Edit_DrumPaste" xml:space="preserve">
+    <value>Schläge einfügen</value>
+  </data>
+  <data name="Edit_DrumDuplicateHits" xml:space="preserve">
+    <value>Schläge duplizieren</value>
+  </data>
+  <data name="Edit_DrumDeleteHits" xml:space="preserve">
+    <value>Schläge löschen</value>
+  </data>
+  <data name="Edit_DrumMoveSound" xml:space="preserve">
+    <value>Schläge in anderen Sound verschieben</value>
+  </data>
+  <data name="Edit_DrumCopySound" xml:space="preserve">
+    <value>Schläge in anderen Sound kopieren</value>
+  </data>
+  <data name="Edit_DrumSwapSounds" xml:space="preserve">
+    <value>Drum-Sounds tauschen</value>
+  </data>
+  <data name="Edit_DrumClearSound" xml:space="preserve">
+    <value>Alle Schläge eines Sounds entfernen</value>
+  </data>
+  <data name="Edit_DrumRotate" xml:space="preserve">
+    <value>Drum-Muster drehen</value>
+  </data>
+  <data name="Edit_DrumRepeatBar" xml:space="preserve">
+    <value>Takt wiederholen</value>
   </data>
 </root>

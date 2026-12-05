@@ -19,8 +19,15 @@
 
     <!-- Kopf einer Zeile: Farbe, Name, Anhören, Stumm, Solo -->
     <DataTemplate x:Key="DrumRowHeaderTemplate" DataType="{x:Type drums:DrumRowViewModel}">
-      <Border Height="36" BorderBrush="{DynamicResource Brush.Lane.Line}" BorderThickness="0,0,0,1"
-              loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_DrumRow">
+      <!-- Rechtsklick: Spur-Befehle; Strg+Klick: alle Schläge wählen; Ziehen auf eine andere Zeile: verschieben (Strg: kopieren) -->
+      <Border Height="36" BorderBrush="{DynamicResource Brush.Lane.Line}" BorderThickness="0,0,0,1" AllowDrop="True"
+              loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_DrumRow"
+              ContextMenuOpening="RowHeader_ContextMenuOpening"
+              PreviewMouseLeftButtonDown="RowHeader_PreviewMouseLeftButtonDown" PreviewMouseMove="RowHeader_PreviewMouseMove"
+              DragOver="RowHeader_DragOver" Drop="RowHeader_Drop">
+        <Border.ContextMenu>
+          <ContextMenu Style="{StaticResource ContextMenu.Bound}" />
+        </Border.ContextMenu>
         <Border.Style>
           <Style TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource Brush.Surface.Panel}" />
@@ -161,6 +168,36 @@
                   Value="{Binding SwingPercent}" AutomationProperties.Name="{loc:Loc DrumEditor_Swing}"
                   Thumb.DragStarted="SwingSlider_DragStarted" Thumb.DragCompleted="SwingSlider_DragCompleted" />
           <TextBlock Text="{Binding SwingText}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" MinWidth="36" Margin="8,0,0,0" />
+        </StackPanel>
+
+        <!-- Werkzeug: Malen (B) oder Auswählen (V); Bearbeiten der Auswahl -->
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+          <ToggleButton Style="{StaticResource ToggleButton.Option}" IsChecked="{Binding IsPaintMode}" VerticalAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc DrumEditor_ToolPaint}" loc:ContextHelp.Title="{loc:Loc DrumEditor_ToolPaint}" loc:ContextHelp.Key="Help_DrumToolPaint">
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE70F;" VerticalAlignment="Center" />
+          </ToggleButton>
+          <ToggleButton Style="{StaticResource ToggleButton.Option}" IsChecked="{Binding IsSelectMode}" Margin="4,0,0,0" VerticalAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc DrumEditor_ToolSelect}" loc:ContextHelp.Title="{loc:Loc DrumEditor_ToolSelect}" loc:ContextHelp.Key="Help_DrumToolSelect">
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE8B3;" VerticalAlignment="Center" />
+          </ToggleButton>
+          <Button Style="{StaticResource Button.Secondary}" Width="32" Padding="0" Margin="10,0,0,0" Command="{Binding CopySelectionCommand}"
+                  AutomationProperties.Name="{loc:Loc DrumEditor_Copy}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Copy}" loc:ContextHelp.Key="Help_DrumCopy">
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE8C8;" />
+          </Button>
+          <Button Style="{StaticResource Button.Secondary}" Width="32" Padding="0" Margin="4,0,0,0" Command="{Binding PasteCommand}"
+                  AutomationProperties.Name="{loc:Loc DrumEditor_Paste}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Paste}" loc:ContextHelp.Key="Help_DrumPaste">
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE77F;" />
+          </Button>
+          <Button Style="{StaticResource Button.Secondary}" Width="32" Padding="0" Margin="4,0,0,0" Command="{Binding DuplicateSelectionCommand}"
+                  AutomationProperties.Name="{loc:Loc DrumEditor_Duplicate}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Duplicate}" loc:ContextHelp.Key="Help_DrumDuplicate">
+            <TextBlock Text="2×" FontWeight="SemiBold" />
+          </Button>
+          <Button Style="{StaticResource Button.Secondary}" Width="32" Padding="0" Margin="4,0,0,0" Command="{Binding DeleteSelectionCommand}"
+                  AutomationProperties.Name="{loc:Loc DrumEditor_DeleteHits}" loc:ContextHelp.Title="{loc:Loc DrumEditor_DeleteHits}" loc:ContextHelp.Key="Help_DrumDeleteHits">
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE74D;" />
+          </Button>
+          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc DrumEditor_RepeatBar}" Margin="8,0,0,0" Command="{Binding RepeatBarCommand}"
+                  loc:ContextHelp.Key="Help_DrumRepeatBar" />
         </StackPanel>
 
         <ToggleButton Style="{StaticResource ToggleButton.Option}" IsChecked="{Binding Editor.IsLoopEnabled}" Margin="12,0,0,0" VerticalAlignment="Center"

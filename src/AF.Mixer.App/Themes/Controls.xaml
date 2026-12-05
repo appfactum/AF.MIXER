@@ -1021,6 +1021,7 @@
     <Setter Property="AlternateEmptyCellBrush" Value="{DynamicResource Brush.Lane.Out.Of.Scale}" />
     <Setter Property="SelectedRowBrush" Value="{DynamicResource Brush.Accent.Soft}" />
     <Setter Property="CursorBrush" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Brush.Text.Primary}" />
     <Setter Property="BarLineBrush" Value="{DynamicResource Brush.Text.Secondary}" />
     <Setter Property="BeatLineBrush" Value="{DynamicResource Brush.Lane.Line}" />
     <Setter Property="TextBrush" Value="{DynamicResource Brush.Text.Primary}" />

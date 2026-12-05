@@ -1660,3 +1660,19 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 153.5 Arrangement-Ansicht, ein größeres Projekt abspielen, Clips verschieben und Noten bearbeiten: spürbar flüssiger als vorher.
 - [ ] 153.6 In den Mixer wechseln, einige Sekunden abspielen: Mix-Vorschläge erscheinen wie gewohnt.
 - [ ] 153.7 Tooltips der Kontexthilfe erscheinen weiterhin beim Verweilen, verschwinden beim Klicken.
+
+## 154. Drum-Editor: Auswahl, Zwischenablage und Spur-Befehle
+
+- [ ] 154.1 Drum-Clip öffnen, Umschalt gedrückt halten und einen Rahmen über einige Schläge ziehen: Sie bekommen einen Rahmen, die Fußzeile zeigt „n Schläge ausgewählt“.
+- [ ] 154.2 Umschalt+Klick auf einen ausgewählten Schlag: er fällt aus der Auswahl. Esc: Auswahl weg.
+- [ ] 154.3 Ausgewählte Schläge ziehen: gestrichelte Vorschau folgt; loslassen verschiebt. Nach oben/unten in einen anderen Sound ziehen: Schläge wechseln den Sound. Mit gedrückter Alt-Taste ziehen: Kopie, Original bleibt; das Hauptmenü öffnet sich dabei nicht.
+- [ ] 154.4 Über den Rand ziehen: Vorschau rot, loslassen ändert nichts.
+- [ ] 154.5 Strg+Pfeile: Auswahl wandert schrittweise bzw. in den Sound darüber/darunter.
+- [ ] 154.6 Strg+C, Markierung (Pfeiltasten) woandershin, Strg+V mehrmals: Muster wird aneinandergereiht. In einem anderen Drum-Clip Strg+V: geht ebenfalls.
+- [ ] 154.7 Strg+D: Auswahl erscheint direkt dahinter; am Clip-Ende wächst der Clip.
+- [ ] 154.8 Werkzeug „Auswählen“ (V) einschalten: Ziehen über leere Felder zieht Rahmen, Klick wählt einen Schlag; B schaltet zurück auf Malen.
+- [ ] 154.9 Rechtsklick auf einen Zeilenkopf: alle Befehle vorhanden; „Tauschen mit → Clap“, „Alle Schläge entfernen“, „Drehen“ wirken wie beschrieben. Ein Zeilenkopf auf einen anderen gezogen verschiebt die Schläge, mit Strg kopiert.
+- [ ] 154.10 Strg+Klick auf einen Zeilenkopf wählt alle Schläge des Sounds.
+- [ ] 154.11 Mehrere Schläge auswählen, in der Werte-Spur Anschlag an einem ausgewählten Schlag ziehen: alle ausgewählten werden mit lauter/leiser.
+- [ ] 154.12 „Takt wiederholen“: der Takt an der Markierung füllt den Rest des Clips.
+- [ ] 154.13 Strg+Z nach jeder Aktion: genau ein Schritt zurück, der Verlauf zeigt den Namen der Aktion.
