@@ -104,6 +104,40 @@ public sealed class StartPageTests
         }
     }
 
+    /// <summary>„Leeres Projekt“: sofort ein Projekt ohne Spuren im eigenen Ordner, gespeichert und gemerkt.</summary>
+    [Fact]
+    public async Task EmptyProject_StartsWithoutTracks_InOwnFolder()
+    {
+        string root = NewRoot();
+        try
+        {
+            InMemorySettingsStore settings = new();
+            using MainViewModel main = CreateMain(settings, new FakeFileDialogService(), new FakeAudioOutputService());
+            main.SettingsPage.ProjectsFolder = root;
+            main.StartPage.Open();
+            Assert.True(main.StartPage.EmptyProjectCommand.CanExecute(null));
+            await main.StartPage.EmptyProjectCommand.ExecuteAsync(null);
+
+            Assert.False(main.StartPage.IsOpen);
+            Assert.Empty(main.Tracks);
+            Assert.Equal("Project_EmptyName", main.Project.Name);
+            Assert.Equal(120.0, main.Project.TempoBeatsPerMinute, 9);
+            Assert.Empty(main.Project.Sections);
+            Assert.True(File.Exists(ProjectFolders.ProjectFilePath(main.Project)));
+            Assert.Equal(WorkspaceView.Arrangement, main.ActiveView);
+            Assert.Single(settings.Load().RecentProjects);
+
+            // Ein zweites leeres Projekt bekommt einen eigenen Ordner mit Nummer.
+            main.StartPage.Open();
+            await main.StartPage.StartEmptyAsync();
+            Assert.Equal("Project_EmptyName 2", main.Project.Name);
+        }
+        finally
+        {
+            DeleteRoot(root);
+        }
+    }
+
     [Fact]
     public async Task RecordGoal_ArmsVocals_TurnsOnClick_AndUsesOneInputWhenThereIsOnlyOne()
     {

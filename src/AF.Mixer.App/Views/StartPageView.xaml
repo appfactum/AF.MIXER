@@ -132,6 +132,13 @@
                   loc:ContextHelp.Key="Help_StartPageOpen" />
           <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc Start_Custom}" Command="{Binding CustomProjectCommand}" Margin="0,0,8,0"
                   loc:ContextHelp.Key="Help_StartPageCustom" />
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Command="{Binding EmptyProjectCommand}" Margin="0,0,8,0" MinWidth="110"
+                  IsEnabled="{Binding IsIdle}" AutomationProperties.Name="{loc:Loc Start_Empty}" loc:ContextHelp.Title="{loc:Loc Start_Empty}" loc:ContextHelp.Key="Help_StartPageEmpty">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Text.Icon}" FontSize="12" Text="&#xE8A5;" VerticalAlignment="Center" Margin="0,0,6,0" />
+              <TextBlock Text="{loc:Loc Start_Empty}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
           <CheckBox DockPanel.Dock="Left" Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Start_ShowOnStartup}" IsChecked="{Binding ShowOnStartup}" VerticalAlignment="Center"
                     loc:ContextHelp.Key="Help_StartPageShowOnStartup" />
           <CheckBox DockPanel.Dock="Left" Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Start_OpenLastOnStart}" IsChecked="{Binding OpenLastProjectOnStart}" VerticalAlignment="Center"

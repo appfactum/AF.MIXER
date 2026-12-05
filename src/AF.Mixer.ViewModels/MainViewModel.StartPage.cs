@@ -106,6 +106,17 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>
+    /// Startet direkt mit einem leeren Projekt (keine Spuren, 120 BPM, 4/4, C-Dur) im Arbeitsordner – ohne Ziel und ohne
+    /// Assistent. Ein offenes Projekt mit Ordner wird vorher gesichert.
+    /// </summary>
+    internal async Task StartWithEmptyProjectAsync()
+    {
+        await SaveBeforeLeavingAsync().ConfigureAwait(true);
+        await createProjectInWorkingFolderAsync(ProjectPurpose.Mixing, _localizationService["Project_EmptyName"]).ConfigureAwait(true);
+        ActiveView = WorkspaceView.Arrangement;
+    }
+
     /// <summary>Öffnet ein Projekt aus „Zuletzt geöffnet“; fehlt die Datei, verschwindet der Eintrag.</summary>
     /// <returns>True, wenn das Projekt geladen wurde.</returns>
     public async Task<bool> OpenRecentProjectAsync(string filePath)
@@ -225,10 +236,14 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Legt das Projekt eines Ziels im Arbeitsordner an („Neuer Beat“, „Neuer Beat 2“ …).</summary>
-    private async Task CreateGoalProjectAsync(StartGoalDefinition definition)
+    private Task CreateGoalProjectAsync(StartGoalDefinition definition)
+        => createProjectInWorkingFolderAsync(definition.Purpose, _localizationService[definition.ProjectNameKey]);
+
+    /// <summary>Legt ein Projekt aus einer Vorlage im Arbeitsordner an, lädt und speichert es.</summary>
+    private async Task createProjectInWorkingFolderAsync(ProjectPurpose purpose, string baseName)
     {
-        (string name, string folder) = UniqueProjectLocation(_localizationService[definition.ProjectNameKey]);
-        ProjectDocument project = ProjectTemplates.Create(definition.Purpose, name, _localizationService.CurrentCulture);
+        (string name, string folder) = UniqueProjectLocation(baseName);
+        ProjectDocument project = ProjectTemplates.Create(purpose, name, _localizationService.CurrentCulture);
         project.WorkingDirectory = folder;
         if (_audioOutputService.InputChannelNames.Count < 2)
         {

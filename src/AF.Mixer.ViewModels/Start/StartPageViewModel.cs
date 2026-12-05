@@ -181,6 +181,7 @@ public sealed class StartPageViewModel : ObservableObject
         _localizationService = localizationService;
         OpenFileCommand = new AsyncRelayCommand(OpenFileAsync);
         CustomProjectCommand = new RelayCommand(() => _main.OpenNewProjectWizard());
+        EmptyProjectCommand = new AsyncRelayCommand(StartEmptyAsync);
         CloseCommand = new RelayCommand(Close);
         ContinueCommand = new AsyncRelayCommand(() => OpenRecentAsync(_continueProject?.FilePath), () => _continueProject is not null);
         ClearRecentCommand = new RelayCommand(ClearRecent, () => RecentProjects.Count > 0);
@@ -330,6 +331,9 @@ public sealed class StartPageViewModel : ObservableObject
     /// <summary>Neues Projekt mit allen Einstellungen (Assistent: Name, Ordner, Tempo, Tonart, Vorlage).</summary>
     public IRelayCommand CustomProjectCommand { get; }
 
+    /// <summary>Direkt mit einem leeren Projekt beginnen (keine Spuren, kein Assistent).</summary>
+    public IAsyncRelayCommand EmptyProjectCommand { get; }
+
     /// <summary>Schließt die Startseite (das offene Projekt bleibt).</summary>
     public IRelayCommand CloseCommand { get; }
 
@@ -352,6 +356,26 @@ public sealed class StartPageViewModel : ObservableObject
 
     /// <summary>Schließt die Startseite.</summary>
     public void Close() => IsOpen = false;
+
+    /// <summary>Beginnt mit einem leeren Projekt (keine Spuren, kein Assistent).</summary>
+    public async Task StartEmptyAsync()
+    {
+        if (_isBusy)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            Close();
+            await _main.StartWithEmptyProjectAsync().ConfigureAwait(true);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     /// <summary>Legt das Projekt eines Ziels an (wie ein Klick auf die Kachel).</summary>
     public async Task ChooseAsync(StartGoal goal)

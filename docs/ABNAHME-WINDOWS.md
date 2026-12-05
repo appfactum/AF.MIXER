@@ -1693,3 +1693,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 156.8 Inspector: Faktor „150“ eingeben und Tab: Clip wird 1,5-mal so lang. −/+ ändern um einen Schlag. „Erkennen“ bei einem Loop mit anderem Tempo: Quelltempo erscheint, der Loop passt sich an.
 - [ ] 156.9 Strg+Z nach jeder Aktion: genau ein Schritt („Clip dehnen“) zurück; der Inspector zeigt sofort die alten Werte.
 - [ ] 156.10 Projekt speichern und neu laden: Dehnung bleibt erhalten.
+
+## 157. Startseite: Leeres Projekt
+
+- [ ] 157.1 Startseite (Strg+N): unten „Leeres Projekt“ sichtbar, in allen drei Stufen.
+- [ ] 157.2 Klick: Startseite schließt, Arrangement ohne Spuren, Titel „Leeres Projekt“; im Arbeitsordner liegt der Ordner „Leeres Projekt“ mit Projektdatei.
+- [ ] 157.3 Nochmals Strg+N → „Leeres Projekt“: „Leeres Projekt 2“ in eigenem Ordner; das vorige Projekt wurde gesichert.
+- [ ] 157.4 „+ Spur hinzufügen“ funktioniert wie gewohnt.

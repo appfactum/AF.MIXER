@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Startseite: Leeres Projekt (05.12.2026)
+
+- Neuer Knopf „Leeres Projekt“ unten auf der Startseite (neben „Eigenes Projekt …“): startet sofort ohne Ziel und ohne Assistent mit einem Projekt ohne Spuren (120 BPM, 4/4, C-Dur, keine Abschnitte). Es liegt wie die Ziel-Projekte in einem eigenen Ordner im Arbeitsordner („Leeres Projekt“, „Leeres Projekt 2“ …), ist gleich gespeichert und steht in „Zuletzt verwendete“. Ein offenes Projekt mit Ordner wird vorher gesichert. Die Arrangement-Ansicht ist danach aktiv.
+- Intern: CreateGoalProjectAsync und das leere Projekt teilen sich das Anlegen im Arbeitsordner. Test in StartPageTests.
+
 ## Audio-Clips dehnen und stauchen (05.12.2026)
 
 - Im Arranger: Alt + Rand eines Audio-Clips ziehen – oder den neuen Griff oben rechts – dehnt bzw. staucht den Clip samt Audio, statt ihn zu kürzen. Rechter Rand: das Ende wandert; linker Rand (mit Alt): der Anfang wandert, das Ende bleibt. Rastet auf das Raster ein, Umschalt = frei. Der Mauszeiger zeigt dabei ↔.

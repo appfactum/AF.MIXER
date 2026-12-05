@@ -19890,4 +19890,13 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Edit_DetectTempo" xml:space="preserve">
     <value>Quelltempo erkennen</value>
   </data>
+  <data name="Start_Empty" xml:space="preserve">
+    <value>Leeres Projekt</value>
+  </data>
+  <data name="Project_EmptyName" xml:space="preserve">
+    <value>Leeres Projekt</value>
+  </data>
+  <data name="Help_StartPageEmpty" xml:space="preserve">
+    <value>Startet sofort mit einem leeren Projekt – ohne Spuren, 120 BPM, 4/4 – gespeichert im Arbeitsordner. Spuren fügst du mit „+ Spur hinzufügen“ hinzu oder ziehst Klänge und Loops aus dem Browser hinein.</value>
+  </data>
 </root>
