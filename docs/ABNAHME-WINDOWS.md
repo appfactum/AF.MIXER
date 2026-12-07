@@ -1715,3 +1715,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 159.1 Hilfe → Über AF.MIXER: „Version 1.2.0“; „Kopieren“ liefert „AF.MIXER 1.2.0+…“.
 - [ ] 159.2 Startbild beim Programmstart zeigt „Version 1.2.0“.
 - [ ] 159.3 Release-Build mit Installer: artifacts\installer enthält AF.MIXER-1.2.0-setup-x64.exe und AF.MIXER-1.2.0-win-x64-portable.zip; die Setup-Datei zeigt in den Eigenschaften die Version 1.2.0.
+
+## 160. Startseite: Leeres Projekt als Eintrag
+
+- [ ] 160.1 Startseite (Strg+N): In „Neues Projekt“ steht als letzter Eintrag „Leeres Projekt“ mit Dokument-Symbol und „Keine Spuren · 4/4 · 120 BPM“; die Fußzeile zeigt nur noch „Eigenes Projekt …“, „Öffnen …“ und „Schließen“.
+- [ ] 160.2 Klick auf „Leeres Projekt“: Startseite schließt, Arrangement ohne Spuren, eigener Ordner „Leeres Projekt“ im Arbeitsordner.
+- [ ] 160.3 „?“ in der Zeile öffnet die Hilfe „Erste Schritte“; mit eingeschaltetem „Mit Lernpfad starten“ startet der Lernpfad „Erster Song“.

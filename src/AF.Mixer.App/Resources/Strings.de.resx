@@ -19890,15 +19890,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Edit_DetectTempo" xml:space="preserve">
     <value>Quelltempo erkennen</value>
   </data>
-  <data name="Start_Empty" xml:space="preserve">
-    <value>Leeres Projekt</value>
-  </data>
-  <data name="Project_EmptyName" xml:space="preserve">
-    <value>Leeres Projekt</value>
-  </data>
-  <data name="Help_StartPageEmpty" xml:space="preserve">
-    <value>Startet sofort mit einem leeren Projekt – ohne Spuren, 120 BPM, 4/4 – gespeichert im Arbeitsordner. Spuren fügst du mit „+ Spur hinzufügen“ hinzu oder ziehst Klänge und Loops aus dem Browser hinein.</value>
-  </data>
   <data name="Track_PrecomputedTitle" xml:space="preserve">
     <value>Vorausberechnet (eingefroren)</value>
   </data>
@@ -19910,5 +19901,17 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_PrecomputeInterval" xml:space="preserve">
     <value>Wie oft AF.MIXER nach Spuren sucht, die unverändert geblieben sind und vorausberechnet werden können. Längere Abstände kosten beim Arbeiten weniger; eine vorausberechnete Spur, die du änderst, spielt trotzdem sofort wieder live.</value>
+  </data>
+  <data name="Start_Goal_Empty" xml:space="preserve">
+    <value>Leeres Projekt</value>
+  </data>
+  <data name="Start_Goal_EmptyHint" xml:space="preserve">
+    <value>Bei null anfangen – keine Spuren, keine Vorlage. Du fügst genau hinzu, was du brauchst.</value>
+  </data>
+  <data name="Start_Goal_EmptyDetail" xml:space="preserve">
+    <value>Keine Spuren · 4/4 · 120 BPM</value>
+  </data>
+  <data name="Start_Goal_EmptyName" xml:space="preserve">
+    <value>Leeres Projekt</value>
   </data>
 </root>

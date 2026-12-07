@@ -28,6 +28,9 @@ public enum StartGoal
 
     /// <summary>Einfach spielen: Spielplatz im Clip-Launcher.</summary>
     Play,
+
+    /// <summary>Leeres Projekt: keine Spuren, 120 BPM, 4/4 – ohne Vorlage und ohne Assistent.</summary>
+    Empty,
 }
 
 /// <summary>Was ein Ziel anlegt und öffnet: Vorlage, Ansicht, Coach-Lernpfad und Hilfe-Artikel.</summary>
@@ -52,7 +55,7 @@ public sealed record StartGoalDefinition(StartGoal Goal, ProjectPurpose Purpose,
     public string ProjectNameKey => TitleKey + "Name";
 }
 
-/// <summary>Die sechs Ziele in Anzeigereihenfolge.</summary>
+/// <summary>Die Ziele in Anzeigereihenfolge (das leere Projekt zuletzt).</summary>
 public static class StartGoals
 {
     /// <summary>Alle Ziele.</summary>
@@ -64,6 +67,8 @@ public static class StartGoals
         new(StartGoal.Record, ProjectPurpose.Recording, WorkspaceView.Arrangement, "vocals", "recording", ""),
         new(StartGoal.MixMaster, ProjectPurpose.Mixing, WorkspaceView.Mixer, "mix", "export", ""),
         new(StartGoal.Play, ProjectPurpose.Empty, WorkspaceView.Arrangement, "loops", "launcher", ""),
+        // Leeres Projekt: die Vorlage „Mischen“ legt keine Spuren an (120 BPM, 4/4, C-Dur).
+        new(StartGoal.Empty, ProjectPurpose.Mixing, WorkspaceView.Arrangement, "first-song", "start", "\uE8A5"),
     ];
 
     /// <summary>Definition eines Ziels.</summary>
@@ -181,7 +186,6 @@ public sealed class StartPageViewModel : ObservableObject
         _localizationService = localizationService;
         OpenFileCommand = new AsyncRelayCommand(OpenFileAsync);
         CustomProjectCommand = new RelayCommand(() => _main.OpenNewProjectWizard());
-        EmptyProjectCommand = new AsyncRelayCommand(StartEmptyAsync);
         CloseCommand = new RelayCommand(Close);
         ContinueCommand = new AsyncRelayCommand(() => OpenRecentAsync(_continueProject?.FilePath), () => _continueProject is not null);
         ClearRecentCommand = new RelayCommand(ClearRecent, () => RecentProjects.Count > 0);
@@ -331,9 +335,6 @@ public sealed class StartPageViewModel : ObservableObject
     /// <summary>Neues Projekt mit allen Einstellungen (Assistent: Name, Ordner, Tempo, Tonart, Vorlage).</summary>
     public IRelayCommand CustomProjectCommand { get; }
 
-    /// <summary>Direkt mit einem leeren Projekt beginnen (keine Spuren, kein Assistent).</summary>
-    public IAsyncRelayCommand EmptyProjectCommand { get; }
-
     /// <summary>Schließt die Startseite (das offene Projekt bleibt).</summary>
     public IRelayCommand CloseCommand { get; }
 
@@ -356,26 +357,6 @@ public sealed class StartPageViewModel : ObservableObject
 
     /// <summary>Schließt die Startseite.</summary>
     public void Close() => IsOpen = false;
-
-    /// <summary>Beginnt mit einem leeren Projekt (keine Spuren, kein Assistent).</summary>
-    public async Task StartEmptyAsync()
-    {
-        if (_isBusy)
-        {
-            return;
-        }
-
-        IsBusy = true;
-        try
-        {
-            Close();
-            await _main.StartWithEmptyProjectAsync().ConfigureAwait(true);
-        }
-        finally
-        {
-            IsBusy = false;
-        }
-    }
 
     /// <summary>Legt das Projekt eines Ziels an (wie ein Klick auf die Kachel).</summary>
     public async Task ChooseAsync(StartGoal goal)

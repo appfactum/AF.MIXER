@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Startseite: Leeres Projekt als Eintrag in der Liste (07.12.2026)
+
+- „Leeres Projekt“ ist jetzt ein Eintrag in der Liste „Neues Projekt“ (unter „Einfach spielen“) – mit Symbol, Inhalt („Keine Spuren · 4/4 · 120 BPM“), Hilfe-Knopf und auf Wunsch mit Lernpfad, wie die anderen Ziele. Der Knopf „Leeres Projekt“ in der Fußzeile entfällt.
+- Intern: neues Ziel StartGoal.Empty (Vorlage ohne Spuren); der eigene Startweg und seine Texte sind entfernt. Test in StartPageTests angepasst.
+- Tests für den Windows-Build robuster: Der Vorausberechnungs-Test wartet Änderungen aus dem Hochfahren ab, bevor er „ohne Änderung keine Prüfsumme“ prüft; der CD-Import-Test schreibt echte (kurze) Dateien, damit das Nachladen der Audio-Clips im Hintergrund keine „Datei fehlt“-Meldung über die erwartete setzt.
+
 ## Version 1.2.0 (07.12.2026)
 
 - Versionsnummer auf 1.2.0 angehoben (Directory.Build.props). Programm, Über-Dialog, Startbild, Installer und portable ZIP übernehmen sie von dort.

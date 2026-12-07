@@ -106,17 +106,6 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>
-    /// Startet direkt mit einem leeren Projekt (keine Spuren, 120 BPM, 4/4, C-Dur) im Arbeitsordner – ohne Ziel und ohne
-    /// Assistent. Ein offenes Projekt mit Ordner wird vorher gesichert.
-    /// </summary>
-    internal async Task StartWithEmptyProjectAsync()
-    {
-        await SaveBeforeLeavingAsync().ConfigureAwait(true);
-        await createProjectInWorkingFolderAsync(ProjectPurpose.Mixing, _localizationService["Project_EmptyName"]).ConfigureAwait(true);
-        ActiveView = WorkspaceView.Arrangement;
-    }
-
     /// <summary>Öffnet ein Projekt aus „Zuletzt geöffnet“; fehlt die Datei, verschwindet der Eintrag.</summary>
     /// <returns>True, wenn das Projekt geladen wurde.</returns>
     public async Task<bool> OpenRecentProjectAsync(string filePath)

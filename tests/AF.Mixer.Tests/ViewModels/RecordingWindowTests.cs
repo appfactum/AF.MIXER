@@ -722,6 +722,11 @@ public sealed class RecordingWindowTests
             ReadRequests.Add(request);
             double end = request.EndSeconds > 0 ? request.EndSeconds : request.Track.Seconds;
             long frames = (long)Math.Round((end - request.StartSeconds) * 44_100);
+            // Eine echte (kurze, stille) Datei: Das Programm lädt Audio-Clips im Hintergrund nach; fehlt die Datei, meldet es
+            // „Datei fehlt“ in der Statuszeile – je nach Zeitpunkt über die erwartete Meldung hinweg (Windows-Build).
+            Directory.CreateDirectory(Path.GetDirectoryName(request.TargetFilePath)!);
+            float[] silence = new float[441];
+            AF.Mixer.ViewModels.Loops.LoopLibrary.WriteWave(new AF.Mixer.Engine.Audio.AudioSource(silence, (float[])silence.Clone(), 44_100), request.TargetFilePath);
             return Task.FromResult(new AudioCdReadResult(request.TargetFilePath, frames, UncertainTracks.Contains(request.Track.Number) ? 2 : 0));
         }
 

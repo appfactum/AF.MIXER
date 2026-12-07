@@ -32,7 +32,8 @@ public sealed class StartPageTests
 
         main.StartPage.Open();
         Assert.True(main.StartPage.IsOpen);
-        Assert.Equal(6, main.StartPage.Goals.Count);
+        Assert.Equal(7, main.StartPage.Goals.Count);
+        Assert.Equal(StartGoal.Empty, main.StartPage.Goals[^1].Goal);
         Assert.All(main.StartPage.Goals, goal => Assert.True(goal.LearningPathText.StartsWith("Start_LearningPathFormat", StringComparison.Ordinal), goal.Title));
         Assert.NotEmpty(main.StartPage.Examples);
     }
@@ -104,7 +105,7 @@ public sealed class StartPageTests
         }
     }
 
-    /// <summary>„Leeres Projekt“: sofort ein Projekt ohne Spuren im eigenen Ordner, gespeichert und gemerkt.</summary>
+    /// <summary>Ziel „Leeres Projekt“: sofort ein Projekt ohne Spuren im eigenen Ordner, gespeichert und gemerkt.</summary>
     [Fact]
     public async Task EmptyProject_StartsWithoutTracks_InOwnFolder()
     {
@@ -115,12 +116,11 @@ public sealed class StartPageTests
             using MainViewModel main = CreateMain(settings, new FakeFileDialogService(), new FakeAudioOutputService());
             main.SettingsPage.ProjectsFolder = root;
             main.StartPage.Open();
-            Assert.True(main.StartPage.EmptyProjectCommand.CanExecute(null));
-            await main.StartPage.EmptyProjectCommand.ExecuteAsync(null);
+            await main.StartPage.ChooseAsync(StartGoal.Empty);
 
             Assert.False(main.StartPage.IsOpen);
             Assert.Empty(main.Tracks);
-            Assert.Equal("Project_EmptyName", main.Project.Name);
+            Assert.Equal("Start_Goal_EmptyName", main.Project.Name);
             Assert.Equal(120.0, main.Project.TempoBeatsPerMinute, 9);
             Assert.Empty(main.Project.Sections);
             Assert.True(File.Exists(ProjectFolders.ProjectFilePath(main.Project)));
@@ -129,8 +129,8 @@ public sealed class StartPageTests
 
             // Ein zweites leeres Projekt bekommt einen eigenen Ordner mit Nummer.
             main.StartPage.Open();
-            await main.StartPage.StartEmptyAsync();
-            Assert.Equal("Project_EmptyName 2", main.Project.Name);
+            await main.StartPage.ChooseAsync(StartGoal.Empty);
+            Assert.Equal("Start_Goal_EmptyName 2", main.Project.Name);
         }
         finally
         {

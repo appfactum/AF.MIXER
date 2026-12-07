@@ -19889,15 +19889,6 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Edit_DetectTempo" xml:space="preserve">
     <value>Detect source tempo</value>
   </data>
-  <data name="Start_Empty" xml:space="preserve">
-    <value>Empty project</value>
-  </data>
-  <data name="Project_EmptyName" xml:space="preserve">
-    <value>Empty project</value>
-  </data>
-  <data name="Help_StartPageEmpty" xml:space="preserve">
-    <value>Starts right away with an empty project – no tracks, 120 BPM, 4/4 – saved in your work folder. Add tracks with “+ Add track” or by dragging sounds and loops from the browser.</value>
-  </data>
   <data name="Track_PrecomputedTitle" xml:space="preserve">
     <value>Precomputed (frozen)</value>
   </data>
@@ -19909,5 +19900,17 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Help_PrecomputeInterval" xml:space="preserve">
     <value>How often AF.MIXER looks for tracks that have stayed unchanged and can be precomputed. Longer intervals cost less while you work; a precomputed track you change still plays live again immediately.</value>
+  </data>
+  <data name="Start_Goal_Empty" xml:space="preserve">
+    <value>Empty project</value>
+  </data>
+  <data name="Start_Goal_EmptyHint" xml:space="preserve">
+    <value>Start from scratch – no tracks, no template. Add exactly what you need.</value>
+  </data>
+  <data name="Start_Goal_EmptyDetail" xml:space="preserve">
+    <value>No tracks · 4/4 · 120 BPM</value>
+  </data>
+  <data name="Start_Goal_EmptyName" xml:space="preserve">
+    <value>Empty project</value>
   </data>
 </root>

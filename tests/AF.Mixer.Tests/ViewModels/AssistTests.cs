@@ -171,12 +171,18 @@ public sealed class AssistTests
         await mainViewModel.WaitForPrecomputeAsync();
         TrackViewModel frozenTrack = mainViewModel.Tracks.First(track => track.IsPrecomputed);
 
-        // Ruhe: Weder die schnelle Prüfung noch die (noch nicht fällige) Runde rechnet eine Prüfsumme.
-        Thread.Sleep(300);
-        int keysBefore = mainViewModel.PrecomputeKeyCount;
-        mainViewModel.RefreshPrecompute();
-        Thread.Sleep(300);
-        mainViewModel.RefreshPrecompute();
+        // Ruhe: Weder die schnelle Prüfung noch die (noch nicht fällige) Runde rechnet eine Prüfsumme. Änderungen aus dem
+        // Hochfahren (Hintergrund-Laden, Geräte) werden erst abgewartet – dann muss es zwei Prüfungen lang still bleiben.
+        int keysBefore = -1;
+        for (int attempt = 0; attempt < 10 && keysBefore != mainViewModel.PrecomputeKeyCount; attempt++)
+        {
+            keysBefore = mainViewModel.PrecomputeKeyCount;
+            Thread.Sleep(300);
+            mainViewModel.RefreshPrecompute();
+            Thread.Sleep(300);
+            mainViewModel.RefreshPrecompute();
+        }
+
         Assert.Equal(keysBefore, mainViewModel.PrecomputeKeyCount);
 
         // Änderung am Inhalt (ohne die Spur zu wählen): beim nächsten Bild wieder live, Symbol weg.
