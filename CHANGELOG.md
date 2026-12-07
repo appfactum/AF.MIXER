@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Version 1.2.0 (07.12.2026)
+
+- Versionsnummer auf 1.2.0 angehoben (Directory.Build.props). Programm, Über-Dialog, Startbild, Installer und portable ZIP übernehmen sie von dort.
+- Enthält seit 1.1.0 u. a.: Gitarren-Effekte (Overdrive, Distortion, Verstärker, Wah), Drum-Editor mit Auswahl, Zwischenablage und Spur-Befehlen, Dehnen und Stauchen von Audio-Clips im Arranger, „Leeres Projekt“ auf der Startseite, Hintergrundarbeit nur auf Wunsch (Diagnoseprotokoll, Vorausberechnung mit ❄ im Spurkopf), Wartehinweis bei längeren Aktionen.
+
 ## Vorausberechnung: Prüfen nur nach Änderungen, Freeze-Symbol, einstellbarer Abstand (06.12.2026)
 
 - Eingeschaltete Vorausberechnung bremst nicht mehr: Bisher bildete sie zweimal je Sekunde für jede Spur eine Prüfsumme über alle Clips, Noten, Effekte und Automationen (JSON + SHA-256 im UI-Thread). Jetzt zählt jede Bearbeitung einen Änderungsstand hoch (zentral über die Stelle, die das Projekt als ungesichert markiert – Verlauf, Rückgängig, Mischpult, Routing, Tempo …). Ohne Änderung wird nichts serialisiert.

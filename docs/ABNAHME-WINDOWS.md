@@ -1709,3 +1709,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 158.4 Bei einer nicht gewählten Spur mit ❄ im Arranger einen Clip verschieben: ❄ verschwindet sofort, der Klang folgt der Änderung; nach der nächsten ruhigen Runde kommt ❄ wieder.
 - [ ] 158.5 Mit eingeschalteter Vorausberechnung Noten bearbeiten, Clips schieben, Regler drehen: kein Ruckeln mehr wie früher.
 - [ ] 158.6 Prüfabstand auf 2 s stellen: ❄ erscheint entsprechend schneller.
+
+## 159. Version 1.2.0
+
+- [ ] 159.1 Hilfe → Über AF.MIXER: „Version 1.2.0“; „Kopieren“ liefert „AF.MIXER 1.2.0+…“.
+- [ ] 159.2 Startbild beim Programmstart zeigt „Version 1.2.0“.
+- [ ] 159.3 Release-Build mit Installer: artifacts\installer enthält AF.MIXER-1.2.0-setup-x64.exe und AF.MIXER-1.2.0-win-x64-portable.zip; die Setup-Datei zeigt in den Eigenschaften die Version 1.2.0.

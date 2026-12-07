@@ -26,7 +26,7 @@ public static class SplashScreenHost
     /// <summary>Öffnet den Startbildschirm (kehrt sofort zurück).</summary>
     /// <param name="palette">Farben des Farbschemas und der Akzentfarbe.</param>
     /// <param name="statusText">Ladezeile („Wird geladen“).</param>
-    /// <param name="versionText">Version („Version 1.1.0“).</param>
+    /// <param name="versionText">Version („Version 1.2.0“).</param>
     /// <param name="isAnimated">False: ohne Bewegung (Einstellung „Bewegung reduzieren“).</param>
     public static void Show(BrandPalette palette, string statusText, string versionText, bool isAnimated)
     {
