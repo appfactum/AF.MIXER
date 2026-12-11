@@ -16,6 +16,10 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
     private const double MaximumDriftCents = 6.0;
     private const double MaximumNoteVarianceCents = 2.5;
     private const double OscillatorMixHeadroom = 0.55;
+    private const double MixerKnee = 0.6;
+    private const double MixerCeiling = 1.0;
+    private const double OutputKnee = 0.6;
+    private static readonly double[] StartPhases = [0.0, 0.06, 0.12];
     private const double MaximumFmDepth = 3.0;
     private const double FeedbackGain = 1.6;
     private const double HighRateThreshold = 80_000.0;
@@ -73,6 +77,13 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
     /// <summary>Erzeugt den Synthesizer mit den übergebenen (oder Standard-)Parametern.</summary>
     public MonoSynthesizer(MonoSynthParameters? parameters = null)
     {
+        // Puls gleichphasig zum Sägezahn: Sägezahn und Rechteck verstärken sich statt sich auszulöschen.
+        foreach (AnalogOscillator oscillator in _oscillators)
+        {
+            oscillator.IsPulseAlignedWithSaw = true;
+        }
+
+        _subOscillator.IsPulseAlignedWithSaw = true;
         _parameters = MonoSynthMorph.Resolve(parameters ?? new MonoSynthParameters());
     }
 
@@ -225,7 +236,6 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
         OutputColor color = parameters.OutputColor;
         bool isSynced = parameters.Oscillator2Sync;
         double subDivider = parameters.SubOscillatorMode == SubOscillatorMode.SquareOneOctaveDown ? 0.5 : 0.25;
-        double levelSum = SumOfLevels(oscillatorSettings) + parameters.NoiseLevel + parameters.SubOscillatorLevel + parameters.RingModulatorLevel;
         _noise.Color = parameters.NoiseColor;
         MonoModulationSlot[] slots = parameters.ModulationSlots;
         PadAssignment[] padAssignments = parameters.PadAssignments;
@@ -304,7 +314,7 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
             double ringLevel = Math.Clamp(parameters.RingModulatorLevel, 0.0, 1.0);
             double feedbackLevel = Math.Clamp(parameters.FeedbackLevel + Destination(MonoModulationDestination.Feedback), 0.0, 1.0);
             double fmDepth = Math.Clamp(parameters.Oscillator2FmAmount + Destination(MonoModulationDestination.Oscillator2Fm), 0.0, 1.0) * MaximumFmDepth;
-            MixerStage mixer = MixerStage.Create(parameters.MixerDrive + Destination(MonoModulationDestination.MixerDrive), levelSum);
+            MixerStage mixer = MixerStage.Create(parameters.MixerDrive + Destination(MonoModulationDestination.MixerDrive));
 
             // ---- Filter ----
             double keyTrackingOctaves = parameters.FilterKeyTracking * (_keyNote - 60.0) / 12.0;
@@ -428,9 +438,11 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
         _sideSecondLowPassState = 0.0;
         _oscillator3Value = 0.0;
         Array.Clear(_destinations);
-        foreach (AnalogOscillator oscillator in _oscillators)
+        // Frei laufende Oszillatoren starten wie bei echter Hardware nicht exakt gleichphasig, aber nah beieinander:
+        // Gleich gestimmte Oszillatoren verstärken sich zu Beginn, statt starr wie einer zu klingen.
+        for (int oscillatorIndex = 0; oscillatorIndex < _oscillators.Length; oscillatorIndex++)
         {
-            oscillator.Reset();
+            _oscillators[oscillatorIndex].Reset(StartPhases[oscillatorIndex]);
         }
 
         _subOscillator.Reset();
@@ -607,51 +619,44 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
         SetTargets(PriorityNote(), shouldGlide);
     }
 
-    private static double SumOfLevels(OscillatorSettings[] oscillatorSettings)
+    /// <summary>Bis zum Knick linear, darüber weich (tanh) gegen die Obergrenze – analoge Sättigung ohne harte Kante.</summary>
+    private static double softKnee(double sample, double knee, double ceiling)
     {
-        double levelSum = 0.0;
-        foreach (OscillatorSettings settings in oscillatorSettings)
+        double magnitude = Math.Abs(sample);
+        if (magnitude <= knee)
         {
-            levelSum += Math.Clamp(settings.Level, 0.0, 1.0);
+            return sample;
         }
 
-        return levelSum;
+        double range = ceiling - knee;
+        return Math.CopySign(knee + (range * AudioMath.FastTanh((magnitude - knee) / range)), sample);
     }
 
     /// <summary>
-    /// Mixer-Summe: ohne Drive sauber und auf die Pegelsumme normiert, mit Drive ohne Normierung in eine tanh-Stufe –
-    /// hohe Pegel verdichten und übersteuern dann wie der Mixer des Model D.
+    /// Analoger Mixer wie bei Grandmother und Model D: Die Pegel addieren sich (ein zweiter Oszillator macht lauter und
+    /// dichter, statt die anderen leiser zu rechnen). Ein einzelner voller Oszillator bleibt sauber; darüber biegt eine
+    /// weiche Kennlinie die Spitzen gegen die Obergrenze – der Filtereingang wird angefahren. „Mixer-Drive“ hebt den
+    /// Pegel in diese Stufe weiter an (bis vierfach) und gleicht den Ausgang dabei nur teilweise aus.
     /// </summary>
     private readonly struct MixerStage
     {
-        private readonly double _scale;
         private readonly double _preGain;
         private readonly double _postGain;
-        private readonly bool _isSaturating;
 
-        private MixerStage(double scale, double preGain, double postGain, bool isSaturating)
+        private MixerStage(double preGain, double postGain)
         {
-            _scale = scale;
             _preGain = preGain;
             _postGain = postGain;
-            _isSaturating = isSaturating;
         }
 
-        public static MixerStage Create(double mixerDrive, double levelSum)
+        public static MixerStage Create(double mixerDrive)
         {
             double drive = Math.Clamp(mixerDrive, 0.0, 1.0);
-            if (drive <= 0.0)
-            {
-                return new MixerStage(OscillatorMixHeadroom / Math.Max(1.0, levelSum), 1.0, 1.0, false);
-            }
-
-            // Ein einzelner Oszillator auf vollem Pegel erreicht etwa denselben Spitzenwert wie ohne Drive.
-            double preGain = 0.5 * (1.0 + (3.0 * drive));
-            return new MixerStage(1.0, preGain, OscillatorMixHeadroom / AudioMath.FastTanh(preGain), true);
+            double preGain = OscillatorMixHeadroom * (1.0 + (3.0 * drive));
+            return new MixerStage(preGain / MixerCeiling, MixerCeiling / Math.Sqrt(1.0 + drive));
         }
 
-        public double Process(double sum)
-            => _isSaturating ? AudioMath.FastTanh(sum * _preGain) * _postGain : sum * _scale;
+        public double Process(double sum) => softKnee(sum * _preGain, MixerKnee, MixerCeiling) * _postGain;
     }
 
     /// <summary>Ein Kanal des Klangkerns: Mixer-Bandbreite, Filter, Verstärker, Färbung, Dezimierung.</summary>
@@ -668,7 +673,7 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
         private double _tapeCoefficient;
         private bool _hasBandwidth;
 
-        public NonlinearLadderFilter Ladder { get; } = new();
+        public NonlinearLadderFilter Ladder { get; } = new() { IsWarmDrive = true };
 
         public MultimodeFilter SerialHighPass { get; } = new() { Morph = 2.0 };
 
@@ -743,7 +748,9 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
             };
         }
 
-        public double FinishOutput(double sample) => _dcBlocker.Process(sample);
+        // Ausgangsstufe: bis 0,6 unverändert, darüber weich gegen 1 (0 dBFS) – verdichtet Spitzen wie der analoge
+        // Ausgangsverstärker, statt hart zu übersteuern.
+        public double FinishOutput(double sample) => softKnee(_dcBlocker.Process(sample), OutputKnee, 1.0);
 
         public void Reset()
         {

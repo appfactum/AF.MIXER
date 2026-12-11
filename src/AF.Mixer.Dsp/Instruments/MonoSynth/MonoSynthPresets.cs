@@ -70,7 +70,8 @@ public static partial class MonoSynthPresets
             [
                 new OscillatorSettings { Waveform = Waveform.Sawtooth, OctaveOffset = -1, Level = 1.0 },
                 new OscillatorSettings { Waveform = Waveform.Pulse, OctaveOffset = -1, FineTuneCents = -6.0, Level = 0.6, PulseWidth = 0.42 },
-                new OscillatorSettings { Waveform = Waveform.Triangle, OctaveOffset = -2, Level = 0.35 },
+                // Dreieck eine Oktave tiefer stützt den Grundton; zwei Oktaven tiefer lag er unhörbar bei 16 Hz.
+                new OscillatorSettings { Waveform = Waveform.Triangle, OctaveOffset = -1, FineTuneCents = 3.0, Level = 0.4 },
             ],
             FilterCutoffHz = 260.0,
             FilterResonance = 0.22,
@@ -82,6 +83,65 @@ public static partial class MonoSynthPresets
             GlideMode = GlideMode.LegatoOnly,
             GlideMilliseconds = 35.0,
             OutputGainDecibels = 0.0,
+        },
+        MonoPresetCategories.Bass);
+
+    /// <summary>
+    /// Runder, tiefer Bass wie aus einem halbmodularen Moog-Pult: zwei Sägezähne wenige Cent auseinander, der Mixer
+    /// leicht übersteuert, das Filter tief und fast ohne Resonanz.
+    /// </summary>
+    public static MonoSynthPreset FatBass { get; } = new(
+        "mono.fat-bass",
+        new LocalizedName("Fat Bass", "Fetter Bass"),
+        () => new MonoSynthParameters
+        {
+            Oscillators =
+            [
+                new OscillatorSettings { Waveform = Waveform.Sawtooth, OctaveOffset = -1, Level = 1.0 },
+                new OscillatorSettings { Waveform = Waveform.Sawtooth, OctaveOffset = -1, FineTuneCents = 4.0, Level = 1.0 },
+                new OscillatorSettings { Level = 0.0 },
+            ],
+            MixerDrive = 0.3,
+            FilterCutoffHz = 420.0,
+            FilterResonance = 0.12,
+            FilterDrive = 2.5,
+            FilterEnvelopeAmountOctaves = 1.8,
+            FilterKeyTracking = 0.4,
+            FilterEnvelope = new EnvelopeSettings { AttackMilliseconds = 1.0, DecayMilliseconds = 420.0, SustainLevel = 0.3, ReleaseMilliseconds = 160.0 },
+            AmplitudeEnvelope = new EnvelopeSettings { AttackMilliseconds = 2.0, DecayMilliseconds = 800.0, SustainLevel = 0.9, ReleaseMilliseconds = 110.0 },
+            GlideMode = GlideMode.LegatoOnly,
+            GlideMilliseconds = 40.0,
+            OutputGainDecibels = -7.0,
+        },
+        MonoPresetCategories.Bass);
+
+    /// <summary>
+    /// Gefahrener Bass: Sägezahn und Rechteck gleichphasig in den übersteuerten Mixer, das Filter mit viel Drive –
+    /// knurrig, dicht und mit kräftigem Grundton.
+    /// </summary>
+    public static MonoSynthPreset DrivenBass { get; } = new(
+        "mono.driven-bass",
+        new LocalizedName("Driven Bass", "Gefahrener Bass"),
+        () => new MonoSynthParameters
+        {
+            Oscillators =
+            [
+                new OscillatorSettings { Waveform = Waveform.Sawtooth, OctaveOffset = -1, Level = 1.0 },
+                new OscillatorSettings { Waveform = Waveform.Pulse, OctaveOffset = -1, FineTuneCents = 5.0, Level = 0.9, PulseWidth = 0.5 },
+                new OscillatorSettings { Level = 0.0 },
+            ],
+            MixerDrive = 0.7,
+            FilterCutoffHz = 330.0,
+            FilterResonance = 0.25,
+            FilterDrive = 3.0,
+            FilterEnvelopeAmountOctaves = 2.4,
+            FilterKeyTracking = 0.4,
+            FilterEnvelope = new EnvelopeSettings { AttackMilliseconds = 0.8, DecayMilliseconds = 260.0, SustainLevel = 0.22, ReleaseMilliseconds = 140.0 },
+            AmplitudeEnvelope = new EnvelopeSettings { AttackMilliseconds = 1.0, DecayMilliseconds = 700.0, SustainLevel = 0.85, ReleaseMilliseconds = 90.0 },
+            GlideMode = GlideMode.LegatoOnly,
+            GlideMilliseconds = 30.0,
+            OutputColor = OutputColor.Warm,
+            OutputGainDecibels = -4.0,
         },
         MonoPresetCategories.Bass);
 
@@ -362,7 +422,7 @@ public static partial class MonoSynthPresets
     // Erst beim ersten Zugriff gebaut: die Listen der weiteren Klänge stehen in einer anderen Teil-Datei, deren
     // statische Initialisierer in keiner festen Reihenfolge zu diesen laufen.
     public static IReadOnlyList<MonoSynthPreset> All => s_all ??=
-        [WarmBass, AcidBass, SineSub, LadderBass, FeedbackGrowl, .. MoreBasses, ClassicLead, SyncLead, MsScreamer, .. MoreLeads,
+        [WarmBass, FatBass, DrivenBass, AcidBass, SineSub, LadderBass, FeedbackGrowl, .. MoreBasses, ClassicLead, SyncLead, MsScreamer, .. MoreLeads,
          CurtisSequence, BandpassPluck, .. MoreSequences, StereoDrone, .. MorePadsAndDrones, .. PercussionPresets, .. EffectPresets];
 
     /// <summary>Sucht ein Preset über seinen Bezeichner.</summary>

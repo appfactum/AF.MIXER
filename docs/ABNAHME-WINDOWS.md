@@ -1721,3 +1721,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 160.1 Startseite (Strg+N): In „Neues Projekt“ steht als letzter Eintrag „Leeres Projekt“ mit Dokument-Symbol und „Keine Spuren · 4/4 · 120 BPM“; die Fußzeile zeigt nur noch „Eigenes Projekt …“, „Öffnen …“ und „Schließen“.
 - [ ] 160.2 Klick auf „Leeres Projekt“: Startseite schließt, Arrangement ohne Spuren, eigener Ordner „Leeres Projekt“ im Arbeitsordner.
 - [ ] 160.3 „?“ in der Zeile öffnet die Hilfe „Erste Schritte“; mit eingeschaltetem „Mit Lernpfad starten“ startet der Lernpfad „Erster Song“.
+
+## 161. AF Mono klingt fetter
+
+- [ ] 161.1 AF Mono mit „Warmer Bass“ auf C1–C2 spielen: deutlich mehr Grundton und Druck als vorher, ohne Übersteuerungsknacken.
+- [ ] 161.2 Neue Presets „Fetter Bass“ und „Gefahrener Bass“ in der Kategorie Bass auswählen und anspielen; Lautstärke entspricht den anderen Bass-Presets.
+- [ ] 161.3 Eigenen Klang mit Oszillator 1 Sägezahn und Oszillator 2 Rechteck (gleiche Oktave) bauen: der Ton wird mit dem zweiten Oszillator voller und lauter, nicht dünner.
+- [ ] 161.4 Mixer-Drive und Filter-Drive aufdrehen: Klang wird dichter und knurriger, der Ausgangspegel bleibt unter 0 dBFS.
+- [ ] 161.5 Ein bestehendes Projekt mit AF Wave öffnen: klingt unverändert.

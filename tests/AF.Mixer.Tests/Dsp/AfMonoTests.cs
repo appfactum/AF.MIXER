@@ -337,4 +337,56 @@ public sealed class AfMonoTests
         synthesizer.Render(left, right);
         Assert.True(left.Max(MathF.Abs) > 0.1f);
     }
+
+    /// <summary>Pegel des Grundtons (dBFS) eines gerenderten Tons, ermittelt am Spektrum nach dem Einschwingen.</summary>
+    private static double fundamentalLevel(MonoSynthParameters parameters, int noteNumber)
+    {
+        float[] output = Render(parameters, noteNumber, 1.0);
+        const int size = 32_768;
+        double[] levels = SpectrumDb(output, 12_000, size);
+        int fundamentalBin = (int)Math.Round(AudioMath.NoteNumberToFrequency(noteNumber) / (SampleRate / size));
+        return Enumerable.Range(fundamentalBin - 2, 5).Max(bin => levels[bin]);
+    }
+
+    [Fact]
+    public void SawAndSquare_ReinforceTheFundamental_InsteadOfCancellingIt()
+    {
+        // Grandmother-Klang: Sägezahn und Rechteck zusammen tragen einen kräftigeren Grundton als der Sägezahn allein.
+        MonoSynthParameters sawOnly = CleanSaw(2_000.0);
+        MonoSynthParameters sawAndSquare = CleanSaw(2_000.0);
+        sawAndSquare.Oscillators[1] = new OscillatorSettings { Waveform = Waveform.Pulse, PulseWidth = 0.5, Level = 1.0 };
+
+        double sawLevel = fundamentalLevel(sawOnly, 48);
+        double combinedLevel = fundamentalLevel(sawAndSquare, 48);
+        Console.WriteLine($"AF Mono fundamental: saw {sawLevel:F1} dBFS, saw + square {combinedLevel:F1} dBFS");
+        Assert.True(combinedLevel > sawLevel + 4.0, $"saw {sawLevel:F1} dBFS, saw + square {combinedLevel:F1} dBFS");
+    }
+
+    [Fact]
+    public void SecondOscillator_MakesTheMixLouder_LikeAnAnalogMixer()
+    {
+        MonoSynthParameters oneSaw = CleanSaw(2_000.0);
+        MonoSynthParameters twoSaws = CleanSaw(2_000.0);
+        twoSaws.Oscillators[1] = new OscillatorSettings { Shape = 2.0, Level = 1.0 };
+
+        double oneLevel = fundamentalLevel(oneSaw, 48);
+        double twoLevel = fundamentalLevel(twoSaws, 48);
+        Assert.True(twoLevel > oneLevel + 3.0, $"one {oneLevel:F1} dBFS, two {twoLevel:F1} dBFS");
+    }
+
+    [Fact]
+    public void HotMix_StaysBelowFullScale()
+    {
+        // Drei volle Oszillatoren, Mixer- und Filter-Drive am Anschlag, +12 dB Ausgang: die Ausgangsstufe sättigt weich.
+        MonoSynthParameters parameters = CleanSaw(8_000.0);
+        parameters.Oscillators[1] = new OscillatorSettings { Waveform = Waveform.Pulse, PulseWidth = 0.5, Level = 1.0 };
+        parameters.Oscillators[2] = new OscillatorSettings { Shape = 2.0, OctaveOffset = -1, Level = 1.0 };
+        parameters.MixerDrive = 1.0;
+        parameters.FilterDrive = 4.0;
+        parameters.OutputGainDecibels = 12.0;
+
+        float[] output = Render(parameters, 36, 1.0);
+        Assert.True(output.Max(MathF.Abs) <= 1.0f);
+        Assert.True(output.Max(MathF.Abs) > 0.6f);
+    }
 }

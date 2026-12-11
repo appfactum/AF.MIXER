@@ -2,6 +2,15 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF Mono: fetterer, tieferer Analog-Klang (11.12.2026)
+
+- Sägezahn und Rechteck schwingen jetzt gleichphasig: zusammen verstärken sie den Grundton, statt ihn auszulöschen (Säge + Rechteck: Grundton von −15,8 auf −0,2 dBFS). Die drei Oszillatoren starten zudem mit leicht versetzter Phase.
+- Analoger Mixer wie bei Grandmother und Model D: Oszillator-Pegel addieren sich, statt auf die Summe normiert zu werden; über einem vollen Oszillator sättigt der Mixer weich und fährt das Filter an. Mixer-Drive hebt den Pegel bis vierfach in diese Stufe.
+- Filter-Drive: Übersteuern wird nur noch über die vierte statt die zweite Wurzel ausgeglichen und erzeugt ab Drive 1 leichte gerade Obertöne (nur AF Mono; AF Wave bleibt unverändert).
+- Weiche Ausgangsstufe: bis −4,4 dBFS unverändert, darüber weich gegen 0 dBFS, kein hartes Clipping.
+- Presets: Warmer Bass mit Dreieck eine statt zwei Oktaven tiefer (16 Hz waren unhörbar); neu „Fetter Bass“ (zwei Sägezähne 4 Cent auseinander) und „Gefahrener Bass“ (Säge + Rechteck in den übersteuerten Mixer). Pegelabgleich aller 66 AF-Mono-Klänge neu gemessen (alle wieder −20 LUFS).
+- Bestehende Projekte mit AF Mono klingen dadurch anders (fetter); selbst bearbeitete AF-Mono-Klänge können lauter werden.
+
 ## Startseite: Leeres Projekt als Eintrag in der Liste (07.12.2026)
 
 - „Leeres Projekt“ ist jetzt ein Eintrag in der Liste „Neues Projekt“ (unter „Einfach spielen“) – mit Symbol, Inhalt („Keine Spuren · 4/4 · 120 BPM“), Hilfe-Knopf und auf Wunsch mit Lernpfad, wie die anderen Ziele. Der Knopf „Leeres Projekt“ in der Fußzeile entfällt.

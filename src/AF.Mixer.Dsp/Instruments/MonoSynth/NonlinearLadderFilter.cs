@@ -15,6 +15,16 @@ public sealed class NonlinearLadderFilter : IMonoFilterCore
     private const double ResonanceTaperRangeHz = 110.0;
     private const double ResonanceTaperDepth = 0.3;
 
+
+    // Leichte Unsymmetrie des Differenzverstärkers am Leiterfuß: gerade Obertöne, die Wärme gefahrener Moog-Filter.
+    private const double InputAsymmetry = 0.08;
+
+    /// <summary>
+    /// Warme Drive-Stimmung (AF Mono): schwächerer Pegelausgleich des Drives und leichte Unsymmetrie am Eingang für
+    /// gerade Obertöne. Aus (AF Wave) bleibt das Filter neutral wie bisher.
+    /// </summary>
+    public bool IsWarmDrive { get; set; }
+
     private readonly double[] _stageStates = new double[StageCount];
     private readonly double[] _stageOutputs = new double[StageCount];
 
@@ -77,7 +87,10 @@ public sealed class NonlinearLadderFilter : IMonoFilterCore
         double tuningWeight = Math.Clamp((feedback - 3.0) / 1.0, 0.0, 1.0);
         double gain = _warpedGain / (1.0 + ((_averageSlope - 1.0) * tuningWeight));
         double safeDrive = Math.Max(0.1, drive);
-        double input = inputSample * safeDrive * (1.0 + (BassCompensation * feedback));
+        // Unsymmetrie wächst mit dem Drive: bei Drive 1 bleibt das Filter sauber, ab Drive 2 wirkt sie voll.
+        double driven = inputSample * safeDrive;
+        double asymmetry = IsWarmDrive ? InputAsymmetry * Math.Clamp(safeDrive - 1.0, 0.0, 1.0) : 0.0;
+        double input = (driven + (asymmetry * driven * driven / (1.0 + Math.Abs(driven)))) * (1.0 + (BassCompensation * feedback));
 
         // Jede Stufe: y = a·(Eingang) + c mit a = g·s(Eingang)/(1 + g·s(Ausgang)), c = Zustand/(1 + g·s(Ausgang)).
         double chainGain = 1.0;
@@ -121,7 +134,15 @@ public sealed class NonlinearLadderFilter : IMonoFilterCore
             LadderFilterSlope.ThreePole => _stageOutputs[2],
             _ => _stageOutputs[3],
         };
-        return output / Math.Sqrt(Math.Max(1.0, safeDrive));
+        // Pegelausgleich des Drives: neutral über die Wurzel, „warm“ nur über die vierte Wurzel – Übersteuern macht dann
+        // wie beim echten Ladder dichter und lauter, statt nur zu verzerren.
+        double driveCompensation = Math.Sqrt(Math.Max(1.0, safeDrive));
+        if (IsWarmDrive)
+        {
+            driveCompensation = Math.Sqrt(driveCompensation);
+        }
+
+        return output / driveCompensation;
     }
 
     // tanh(v)/v: 1 bei kleinen Pegeln, kleiner bei großen – die Steilheit der Transistorkennlinie.

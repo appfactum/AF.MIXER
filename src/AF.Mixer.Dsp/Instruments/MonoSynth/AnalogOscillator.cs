@@ -101,6 +101,24 @@ public sealed class AnalogOscillator
         }
     }
 
+    /// <summary>
+    /// Puls der Formreihe gleichphasig zum Sägezahn (AF Mono): Der Grundton des Pulses verstärkt den des Sägezahns,
+    /// statt ihn auszulöschen – zwischen Sägezahn und Rechteck (Form 2 … 3) und wenn zwei Oszillatoren Sägezahn und
+    /// Rechteck spielen. Allein klingt der Puls gleich.
+    /// </summary>
+    public bool IsPulseAlignedWithSaw
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                _isWaveformDirty = true;
+            }
+        }
+    }
+
     /// <summary>Reiner Sinus statt der Formreihe (für alte Presets).</summary>
     public bool IsSine { get; set; }
 
@@ -346,6 +364,12 @@ public sealed class AnalogOscillator
             _sawWeight = 0.0;
             _pulseWeight = 1.0;
             basePulseWidth = 0.5 - (0.42 * (shape - 3.0));
+        }
+
+        if (!_isMixed && IsPulseAlignedWithSaw)
+        {
+            // Erst tief, dann hoch: Grundton in Phase mit dem steigenden Sägezahn.
+            _pulseWeight = -_pulseWeight;
         }
 
         _pulseWidth = Math.Clamp(basePulseWidth + _pulseWidthOffset, 0.04, 0.96);
