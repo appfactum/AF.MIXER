@@ -61,16 +61,14 @@ public enum ExampleProjectKind
 public sealed record ExampleProjectInfo(ExampleProjectKind Kind, string TitleKey, string DescriptionKey);
 
 /// <summary>
-/// Beispielprojekte in verschiedenen Stilen: fünf aus Etappe 9, drei im Stil der mittleren 80er aus Etappe 16
-/// (siehe ExampleProjects.Songs80s.cs) ein TV-Thema der 80er (ExampleProjects.TvTheme.cs) Hi-NRG (ExampleProjects.HiNrg.cs) und ein schlankes Synth-Instrumental (ExampleProjects.SynthInstrumental.cs). Jedes zeigt andere Funktionen: Abschnitte, Begleitmusiker,
-/// Sends, Automation, LFO auf Instrument-Reglern, Sidechain, Arpeggiator, Effektketten und Swing. Harmonie und Melodie
-/// sind ausgeschrieben; Schlagzeug, Bass und Flächen spielt der Begleitmusiker zu den Akkorden.
+/// Beispielprojekte in verschiedenen Stilen: Pop, Elektronisch, Lo-Fi, Funk und Jazz (ExampleProjects.Classics.cs), drei
+/// im Stil der mittleren 80er (ExampleProjects.Songs80s.cs), ein TV-Thema der 80er (ExampleProjects.TvTheme.cs), Hi-NRG
+/// (ExampleProjects.HiNrg.cs), ein schlankes Synth-Instrumental (ExampleProjects.SynthInstrumental.cs), Nacht-Pop und
+/// Industrial. Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
+/// Arpeggiator, Effektketten, Swing, Parameter-Locks und die Kits von AF Pads. Alle Spuren sind ausgeschrieben.
 /// </summary>
 public static partial class ExampleProjects
 {
-    private static readonly int[] DropBars = [16, 32];
-    private static readonly int[] BreakdownSections = [1, 3];
-
     /// <summary>Alle Beispiele in der Reihenfolge der Menüs.</summary>
     public static IReadOnlyList<ExampleProjectInfo> All { get; } =
     [
@@ -114,247 +112,13 @@ public static partial class ExampleProjects
         return project;
     }
 
-    // ── Pop ───────────────────────────────────────────────────────────────────────────────────────────────────────
-    private static ProjectDocument CreatePop(Func<string, string> text)
-    {
-        ExampleBuilder builder = new(text, tempo: 104, keyRoot: 0, isMinor: false);
-        builder.Section("intro", "C G Am F");
-        builder.Section("verse", "Am F C G Am F C G");
-        builder.Section("chorus", "C G Am F C G Am F");
-        builder.Section("bridge", "F G Em Am");
-        builder.Section("chorus", "C G Am F C G Am F");
-        builder.Section("outro", "F G C C");
-
-        TrackDefinition piano = builder.ChordTrack("Example_Track_Piano", InstrumentKind.Keys, AfKeysPresets.BrightPop.Identifier, "track-blue", -6.0, 62, ChordPattern.PopPiano);
-        piano.SendLevels = [0.25, 0.0];
-
-        TrackDefinition melody = builder.Melody("Example_Track_Melody", InstrumentKind.MonoSynth, MonoSynthPresets.ClassicLead.Identifier, "track-green", -7.0);
-        melody.Effects = [Effect("chorus", ("mix", 30))];
-        melody.SendLevels = [0.3, 0.25];
-        const string verse = "0:0.5:E4 0.5:0.5:G4 1:1:A4 2:0.5:G4 2.5:1.5:E4 4:0.5:F4 4.5:0.5:A4 5:1:C5 6:0.5:A4 6.5:1.5:F4 8:0.5:E4 8.5:0.5:G4 9:1:C5 10:0.5:D5 10.5:1.5:E5 12:1:D5 13:1:B4 14:2:G4";
-        const string verseAnswer = "0:0.5:E4 0.5:0.5:G4 1:1:A4 2:0.5:G4 2.5:1.5:E4 4:0.5:F4 4.5:0.5:A4 5:1:C5 6:0.5:A4 6.5:1.5:F4 8:0.5:G4 8.5:0.5:C5 9:1:E5 10:0.5:D5 10.5:1.5:C5 12:1:B4 13:1:C5 14:2:D5";
-        const string chorus = "0:1.5:G5 1.5:0.5:E5 2:1:E5 3:1:D5 4:1.5:D5 5.5:0.5:B4 6:1:B4 7:1:C5 8:1.5:C5 9.5:0.5:A4 10:1:A4 11:1:C5 12:1:A4 13:1:F4 14:2:C5";
-        const string chorusEnd = "0:1.5:G5 1.5:0.5:E5 2:1:E5 3:1:D5 4:1.5:D5 5.5:0.5:B4 6:1:B4 7:1:C5 8:1.5:C5 9.5:0.5:A4 10:1:A4 11:1:E5 12:1:F5 13:1:E5 14:2:C5";
-        const string bridge = "0:2:A4 2:2:C5 4:2:B4 6:2:D5 8:2:G4 10:2:B4 12:4:A4";
-        builder.Play(melody, 4, verse);
-        builder.Play(melody, 8, verseAnswer);
-        builder.Play(melody, 12, chorus);
-        builder.Play(melody, 16, chorusEnd);
-        builder.Play(melody, 20, bridge);
-        builder.Play(melody, 24, chorus);
-        builder.Play(melody, 28, chorusEnd);
-        builder.Play(melody, 32, "0:4:E5 4:4:D5 8:8:C5");
-
-        builder.Accompany(AccompanimentStyle.Pop, [AccompanistPart.Drums, AccompanistPart.Bass, AccompanistPart.Pad], seed: 11);
-
-        // Ausblenden im Schluss: Master-Automation.
-        double outroStart = builder.SectionStart(5);
-        builder.Project.MasterAutomation.Add(new AutomationLaneDefinition
-        {
-            TargetKey = RoutingKeys.Volume,
-            Points =
-            [
-                new AutomationPoint { Beat = outroStart, Value = 0.0 },
-                new AutomationPoint { Beat = outroStart + 16, Value = -24.0, Shape = AutomationCurveShape.Curve, Tension = 0.4 },
-            ],
-        });
-        return builder.Finish();
-    }
-
-    // ── Elektronisch ──────────────────────────────────────────────────────────────────────────────────────────────
-    private static ProjectDocument CreateElectronic(Func<string, string> text)
-    {
-        ExampleBuilder builder = new(text, tempo: 124, keyRoot: 9, isMinor: true);
-        builder.Section("intro", "Am F C G Am F C G");
-        builder.Section("breakdown", "F G Am Am F G E E");
-        builder.Section("drop", "Am F C G Am F C G");
-        builder.Section("breakdown", "F G Am Am F G E E");
-        builder.Section("drop", "Am F C G Am F C G");
-        builder.Section("outro", "Am F C G");
-
-        // Arpeggiator auf gehaltenen Akkorden.
-        TrackDefinition arp = builder.ChordTrack("Example_Track_Arp", InstrumentKind.Supersaw, SawPresets.PluckIdentifier, "track-violet", -9.0, 64, ChordPattern.Sustain);
-        arp.Arpeggiator = new ArpeggiatorDefinition { IsEnabled = true, Mode = 2, RateIndex = 2, Octaves = 2, Gate = 0.55 };
-        arp.SendLevels = [0.2, 0.35];
-
-        // Lead mit LFO auf dem Cutoff (Instrument-Regler) im Drop.
-        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Supersaw, SawPresets.TranceLeadIdentifier, "track-orange", -9.0);
-        lead.InstrumentMacros["cutoff"] = 4_000;
-        ModulatorDefinition wobble = new() { Name = "LFO 1", Shape = ModulatorShape.Triangle, PeriodBeats = 2.0 };
-        wobble.Targets.Add(new ModulatorTarget { TargetKey = RoutingKeys.InstrumentMacro("cutoff"), Depth = 0.35 });
-        lead.Modulators.Add(wobble);
-        lead.SendLevels = [0.25, 0.3];
-        const string hook = "0:0.75:E5 0.75:0.75:C5 1.5:0.5:A4 2:1:E5 3:0.5:D5 3.5:0.5:C5 4:0.75:C5 4.75:0.75:A4 5.5:0.5:F4 6:2:A4 8:0.75:G5 8.75:0.75:E5 9.5:0.5:C5 10:1:G5 11:0.5:F5 11.5:0.5:E5 12:0.75:D5 12.75:0.75:B4 13.5:0.5:G4 14:2:B4";
-        foreach (int dropBar in DropBars)
-        {
-            builder.Play(lead, dropBar, hook);
-            builder.Play(lead, dropBar + 4, hook);
-        }
-
-        builder.Play(lead, 8, "0:4:C5 4:4:D5 8:8:E5 16:4:C5 20:4:D5 24:8:G#4");
-        builder.Play(lead, 24, "0:4:C5 4:4:D5 8:8:E5 16:4:C5 20:4:D5 24:8:G#4");
-
-        builder.Accompany(AccompanimentStyle.Edm, [AccompanistPart.Drums, AccompanistPart.Bass, AccompanistPart.Pad], seed: 7);
-        TrackDefinition drums = builder.Generated(AccompanistPart.Drums);
-        TrackDefinition pad = builder.Generated(AccompanistPart.Pad);
-        builder.Generated(AccompanistPart.Bass).PresetIdentifier = MonoSynthPresets.AcidBass.Identifier;
-
-        // Sidechain: die Bassdrum duckt die Fläche (klassischer Pump).
-        pad.Effects =
-        [
-            new EffectDefinition
-            {
-                Kind = "compressor",
-                SidechainSourceIdentifier = drums.Identifier,
-                SidechainFilter = SidechainFilter.LowPass,
-                Parameters = new() { ["threshold"] = -30, ["ratio"] = 8, ["attack"] = 2, ["release"] = 140, ["makeup"] = 2 },
-            },
-        ];
-        pad.SendLevels = [0.35, 0.0];
-
-        // Hochpass-Aufbau am Ende jedes Breakdowns (Automation eines Effektparameters).
-        EffectDefinition buildFilter = Effect("filter", ("type", 1), ("cutoff", 20), ("resonance", 30));
-        arp.Effects = [buildFilter];
-        AutomationLaneDefinition sweep = new() { TargetKey = RoutingKeys.EffectParameter(buildFilter.Identifier, "cutoff") };
-        foreach (int breakdownIndex in BreakdownSections)
-        {
-            double end = builder.SectionStart(breakdownIndex + 1);
-            sweep.Points.Add(new AutomationPoint { Beat = end - 16, Value = 20 });
-            sweep.Points.Add(new AutomationPoint { Beat = end - 0.01, Value = 2_500, Shape = AutomationCurveShape.Curve, Tension = 0.6 });
-            sweep.Points.Add(new AutomationPoint { Beat = end, Value = 20 });
-        }
-
-        arp.AutomationLanes.Add(sweep);
-        return builder.Finish();
-    }
-
-    // ── Lo-Fi ─────────────────────────────────────────────────────────────────────────────────────────────────────
-    private static ProjectDocument CreateLoFi(Func<string, string> text)
-    {
-        ExampleBuilder builder = new(text, tempo: 84, keyRoot: 2, isMinor: true);
-        builder.Section("intro", "Dm7 Gm7 Cmaj7 Fmaj7");
-        builder.Section("verse", "Dm7 Gm7 Cmaj7 Fmaj7 Bbmaj7 Gm7 A7 A7");
-        builder.Section("chorus", "Gm7 A7 Dm7 Dm7 Gm7 A7 Dm7 Dm7");
-        builder.Section("verse", "Dm7 Gm7 Cmaj7 Fmaj7 Bbmaj7 Gm7 A7 A7");
-        builder.Section("outro", "Dm7 Gm7 Cmaj7 Fmaj7");
-
-        // E-Piano durch Band-Sättigung, Tiefpass und Chorus: der warme, leicht verwaschene Klang.
-        TrackDefinition keys = builder.ChordTrack("Example_Track_Keys", InstrumentKind.Keys, AfKeysPresets.MellowTine.Identifier, "track-teal", -5.0, 60, ChordPattern.LaidBack);
-        keys.Effects = [Effect("saturation", ("drive", 8), ("character", 0), ("tone", -2)), Effect("filter", ("type", 0), ("cutoff", 3_200), ("resonance", 10)), Effect("chorus", ("rate", 0.35), ("depth", 6), ("mix", 40))];
-        keys.SendLevels = [0.3, 0.0];
-
-        TrackDefinition melody = builder.Melody("Example_Track_Melody", InstrumentKind.FmSynth, FmPresets.Marimba.Identifier, "track-amber", -9.0);
-        melody.SendLevels = [0.35, 0.3];
-        const string phrase = "0.5:0.5:A4 1:0.5:C5 1.5:1:D5 3:0.5:F5 3.5:0.5:E5 4.5:0.5:D5 5:1.5:C5 7:0.5:A4 8.5:0.5:G4 9:0.5:A4 9.5:1:C5 11:1:E5 12.5:0.5:D5 13:2:C5";
-        const string answer = "0.5:0.5:D5 1:0.5:F5 1.5:1:A5 3:0.5:G5 3.5:0.5:F5 4.5:0.5:D5 5:1.5:Bb4 7:0.5:D5 8.5:0.5:E5 9:0.5:G5 9.5:1:E5 11:1:C#5 12.5:0.5:A4 13:2:E5";
-        builder.Play(melody, 4, phrase);
-        builder.Play(melody, 8, answer);
-        builder.Play(melody, 12, "0:2:D5 2:2:A4 4:2:C#5 6:2:E5 8:4:F5 12:4:D5 16:2:D5 18:2:A4 20:2:E5 22:2:G5 24:8:F5");
-        builder.Play(melody, 20, phrase);
-        builder.Play(melody, 24, answer);
-
-        builder.Accompany(AccompanimentStyle.HipHop, [AccompanistPart.Drums, AccompanistPart.Bass, AccompanistPart.Pad], seed: 5);
-        builder.Generated(AccompanistPart.Pad).VolumeDecibels = -16.0;
-        TrackDefinition drums = builder.Generated(AccompanistPart.Drums);
-        drums.PresetIdentifier = DrumKitPresets.ClassicAnalog.Identifier;
-        drums.Effects = [Effect("filter", ("type", 0), ("cutoff", 6_500), ("resonance", 0)), Effect("saturation", ("drive", 6), ("character", 0))];
-        return builder.Finish();
-    }
-
-    // ── Funk ──────────────────────────────────────────────────────────────────────────────────────────────────────
-    private static ProjectDocument CreateFunk(Func<string, string> text)
-    {
-        ExampleBuilder builder = new(text, tempo: 108, keyRoot: 4, isMinor: true);
-        builder.Section("intro", "Em7 Em7 A7 A7");
-        builder.Section("verse", "Em7 Em7 A7 A7 Em7 Em7 A7 A7");
-        builder.Section("chorus", "Cmaj7 D7 Em7 Em7 Cmaj7 D7 B7 B7");
-        builder.Section("verse", "Em7 Em7 A7 A7 Em7 Em7 A7 A7");
-        builder.Section("chorus", "Cmaj7 D7 Em7 Em7 Cmaj7 D7 B7 B7");
-        builder.Section("outro", "Em7 Em7 Em7 Em7");
-
-        // Orgel-Stabs auf der Zählzeit „und“, mit Leslie.
-        TrackDefinition organ = builder.ChordTrack("Example_Track_Organ", InstrumentKind.Organ, OrganPresets.JazzPercussion.Identifier, "track-amber", -9.0, 64, ChordPattern.FunkStabs);
-        organ.Pan = -0.25;
-        organ.SendLevels = [0.15, 0.0];
-
-        // Bläser-Riffs (FM) im Refrain.
-        TrackDefinition brass = builder.Melody("Example_Track_Brass", InstrumentKind.FmSynth, FmPresets.BrassSection.Identifier, "track-orange", -8.0);
-        brass.Pan = 0.2;
-        brass.SendLevels = [0.25, 0.15];
-        // Erste Hälfte des Refrains über Cmaj7 D7 Em7 Em7, zweite über Cmaj7 D7 B7 B7.
-        const string riffHome = "0:0.25:G5 0.5:0.25:G5 0.75:0.5:E5 1.5:0.5:G5 2.5:0.25:A5 2.75:0.75:B5 4:0.25:A5 4.5:0.25:A5 4.75:0.5:F#5 5.5:0.5:A5 6.5:1.5:E5 8:0.25:G5 8.5:0.25:G5 8.75:0.5:E5 9.5:0.5:G5 10.5:0.25:A5 10.75:0.75:B5 12:0.5:E5 12.5:0.5:G5 13:1:B5 14:1:A5 15:1:G5";
-        const string riffTurn = "0:0.25:G5 0.5:0.25:G5 0.75:0.5:E5 1.5:0.5:G5 2.5:0.25:A5 2.75:0.75:B5 4:0.25:A5 4.5:0.25:A5 4.75:0.5:F#5 5.5:0.5:A5 6.5:1.5:E5 8:0.25:F#5 8.5:0.25:F#5 8.75:0.5:D#5 9.5:0.5:F#5 10.5:0.25:A5 10.75:0.75:B5 12:0.5:D#5 12.5:0.5:F#5 13:1:B5 14:1:A5 15:1:F#5";
-        builder.Play(brass, 12, riffHome);
-        builder.Play(brass, 16, riffTurn);
-        builder.Play(brass, 28, riffHome);
-        builder.Play(brass, 32, riffTurn);
-        builder.Play(brass, 36, "0:0.25:E5 0.5:0.25:E5 0.75:0.5:G5 1.5:0.5:B5 2.5:5.5:E6");
-
-        builder.Accompany(AccompanimentStyle.Funk, [AccompanistPart.Drums, AccompanistPart.Bass, AccompanistPart.Keys], seed: 3);
-        TrackDefinition drums = builder.Generated(AccompanistPart.Drums);
-        drums.Effects = [Effect("compressor", ("threshold", -20), ("ratio", 4), ("attack", 15), ("release", 80), ("makeup", 3))];
-        builder.Generated(AccompanistPart.Bass).PresetIdentifier = MonoSynthPresets.WarmBass.Identifier;
-        TrackDefinition keys = builder.Generated(AccompanistPart.Keys);
-        keys.Pan = 0.3;
-        keys.Effects = [Effect("delay", ("sync", 5), ("feedback", 20), ("mix", 15))];
-        return builder.Finish();
-    }
-
-    // ── Jazz ──────────────────────────────────────────────────────────────────────────────────────────────────────
-    private static ProjectDocument CreateJazz(Func<string, string> text)
-    {
-        ExampleBuilder builder = new(text, tempo: 132, keyRoot: 5, isMinor: false);
-        builder.Section("intro", "Gm7 C7 Fmaj7 Fmaj7");
-        builder.Section("verse", "Gm7 C7 Fmaj7 Dm7 Gm7 C7 Am7 D7");
-        builder.Section("verse", "Gm7 C7 Fmaj7 Dm7 Bbmaj7 C7 Fmaj7 Fmaj7");
-        builder.Section("chorus", "Am7 D7 Gm7 C7 Am7 D7 Gm7 C7");
-        builder.Section("verse", "Gm7 C7 Fmaj7 Dm7 Bbmaj7 C7 Fmaj7 Fmaj7");
-        builder.Section("outro", "Gm7 C7 Fmaj7 Fmaj7");
-
-        // Orgel-Trio: Melodie auf der Tonrad-Orgel, Klavier begleitet, Bass und Schlagzeug swingen.
-        TrackDefinition organ = builder.Melody("Example_Track_Organ", InstrumentKind.Organ, OrganPresets.JazzPercussion.Identifier, "track-amber", -6.0);
-        organ.SendLevels = [0.2, 0.0];
-
-        // Swing-Achtel: die zweite Achtel jeder Zählzeit liegt auf der dritten Triole (0,67).
-        const string head = "0:0.67:D5 0.67:0.33:F5 1:1:A5 2:0.67:G5 2.67:1.33:F5 4:0.67:E5 4.67:0.33:G5 5:1:Bb5 6:0.67:A5 6.67:1.33:G5 8:3:A5 11:0.67:C5 11.67:0.33:D5 12:0.67:F5 12.67:0.33:E5 13:1:D5 14:2:A4";
-        const string headEnd = "0:0.67:D5 0.67:0.33:F5 1:1:A5 2:0.67:G5 2.67:1.33:F5 4:0.67:E5 4.67:0.33:G5 5:1:Bb5 6:0.67:A5 6.67:1.33:G5 8:1:A5 9:1:F5 10:0.67:E5 10.67:0.33:D5 11:1:C5 12:4:F5";
-        const string bridge = "0:0.67:E5 0.67:0.33:G5 1:1:C6 2:1:B5 3:1:A5 4:0.67:F#5 4.67:0.33:A5 5:1:C6 6:2:A5 8:0.67:D5 8.67:0.33:F5 9:1:Bb5 10:1:A5 11:1:G5 12:0.67:E5 12.67:0.33:G5 13:1:Bb5 14:2:G5";
-        builder.Play(organ, 4, head);
-        builder.Play(organ, 8, "0:0.67:D5 0.67:0.33:F5 1:1:A5 2:0.67:G5 2.67:1.33:F5 4:0.67:E5 4.67:0.33:G5 5:1:Bb5 6:0.67:A5 6.67:1.33:G5 8:1:E5 9:1:G5 10:2:C5 12:0.67:F#5 12.67:0.33:A5 13:1:C6 14:2:A5");
-        builder.Play(organ, 12, head);
-        builder.Play(organ, 16, headEnd);
-        builder.Play(organ, 20, bridge);
-        builder.Play(organ, 24, bridge);
-        builder.Play(organ, 28, head);
-        builder.Play(organ, 32, headEnd);
-        builder.Play(organ, 36, "0:2:Bb5 2:2:A5 4:2:G5 6:2:E5 8:8:F5");
-
-        // Vibraphon (FM-Marimba) legt im Mittelteil gebrochene Akkorde unter die Orgel.
-        TrackDefinition vibes = builder.Melody("Example_Track_Vibes", InstrumentKind.FmSynth, FmPresets.Marimba.Identifier, "track-teal", -10.0);
-        vibes.Pan = -0.3;
-        vibes.SendLevels = [0.35, 0.0];
-        const string broken = "0:1:C4 1:1:E4 2:2:G4 4:1:C4 5:1:F#4 6:2:A4 8:1:Bb3 9:1:D4 10:2:F4 12:1:Bb3 13:1:E4 14:2:G4";
-        builder.Play(vibes, 20, broken);
-        builder.Play(vibes, 24, broken);
-        builder.Play(vibes, 36, "0:1:Bb3 1:1:D4 2:2:F4 4:1:Bb3 5:1:E4 6:2:G4 8:8:A4");
-
-        builder.Accompany(AccompanimentStyle.Jazz, [AccompanistPart.Drums, AccompanistPart.Bass, AccompanistPart.Keys], seed: 9);
-        TrackDefinition piano = builder.Generated(AccompanistPart.Keys);
-        piano.PresetIdentifier = AfKeysPresets.ConcertGrand.Identifier;
-        piano.Pan = 0.25;
-        piano.SendLevels = [0.3, 0.0];
-        builder.Generated(AccompanistPart.Drums).SendLevels = [0.15, 0.0];
-        builder.Project.ReturnBuses[0].Effects = [Effect("reverb", ("size", 50), ("decay", 1.8), ("damping", 20), ("preDelay", 10), ("lowCut", 250), ("mix", 100))];
-        return builder.Finish();
-    }
-
     // Mastering: Eingangspegel des Limiters, gemessen auf etwa −14 LUFS (Lo-Fi und Jazz bewusst leiser, mehr Dynamik).
     private static double MasterGainDecibels(ExampleProjectKind kind) => kind switch
     {
-        ExampleProjectKind.Pop => 9.0,
-        ExampleProjectKind.Electronic => 10.0,
-        ExampleProjectKind.LoFi => 10.0,
-        ExampleProjectKind.Funk => 10.0,
+        ExampleProjectKind.Pop => 10.0,
+        ExampleProjectKind.Electronic => 11.0,
+        ExampleProjectKind.LoFi => 11.5,
+        ExampleProjectKind.Funk => 9.0,
         ExampleProjectKind.SynthPop => 9.0,
         ExampleProjectKind.NewWave => 10.0,
         ExampleProjectKind.Ballad => 9.0,
@@ -363,7 +127,7 @@ public static partial class ExampleProjects
         ExampleProjectKind.SynthInstrumental => 12.5,
         ExampleProjectKind.NightPop => 11.5,
         ExampleProjectKind.Industrial => 12.5,
-        _ => 10.0,
+        _ => 11.5,
     };
 
     private static EffectDefinition Effect(string kind, params (string Name, double Value)[] parameters)
@@ -401,12 +165,24 @@ internal enum ChordPattern
 
     /// <summary>Ballade: Akkord auf 1 und 3, lang ausklingend.</summary>
     Ballad,
+
+    /// <summary>House: kurze Akkorde auf jedem „und“.</summary>
+    Offbeat,
+
+    /// <summary>Funk-Clavinet: kurze, gedämpfte Sechzehntel-Akkorde.</summary>
+    Clav16,
+
+    /// <summary>Jazz-Klavier: Charleston-Rhythmus (1, „und“ von 2 im Triolen-Swing, Vorhalt vor der nächsten Eins).</summary>
+    Charleston,
 }
 
 /// <summary>Baut ein Beispielprojekt: Abschnitte mit Akkorden je Takt, Akkord- und Melodiespuren, Begleitmusiker.</summary>
 internal sealed class ExampleBuilder
 {
     private const int BeatsPerBar = 4;
+
+    // Funk-Clavinet: Sechzehntel-Positionen und Anschläge eines Takts.
+    private static readonly (double Offset, double Velocity)[] ClavHits = [(0, 0.9), (0.5, 0.55), (0.75, 0.8), (1.25, 0.7), (1.75, 0.6), (2, 0.85), (2.5, 0.55), (2.75, 0.8), (3.25, 0.7), (3.5, 0.6)];
 
     private static readonly Dictionary<string, string> SectionColors = new(StringComparer.Ordinal)
     {
@@ -593,6 +369,7 @@ internal sealed class ExampleBuilder
     public void Drums(TrackDefinition track, int fromBar, int toBar, params (int Note, string Pattern)[] rows)
     {
         List<(double Beat, double Length, int Note, double Velocity, NoteArticulation Articulation)> hits = [];
+        List<(double Beat, int Note)> rolls = [];
         for (int bar = fromBar; bar < Math.Min(toBar, _bars.Count); bar++)
         {
             (double start, double beats, _) = _bars[bar];
@@ -610,11 +387,16 @@ internal sealed class ExampleBuilder
                         'g' => (0.4, NoteArticulation.None),
                         'F' => (0.9, NoteArticulation.Flam),
                         'D' => (0.9, NoteArticulation.Drag),
+                        'R' => (0.85, NoteArticulation.None),
                         _ => (0.0, NoteArticulation.None),
                     };
                     if (velocity > 0.0)
                     {
                         hits.Add((start + (step * 0.25), 0.2, note, velocity, articulation));
+                        if (symbol == 'R')
+                        {
+                            rolls.Add((start + (step * 0.25), note));
+                        }
                     }
                 }
             }
@@ -624,6 +406,101 @@ internal sealed class ExampleBuilder
         foreach ((double beat, _, int note, _, NoteArticulation articulation) in hits.Where(hit => hit.Articulation != NoteArticulation.None))
         {
             NoteAt(track, beat, note).Locks = new NoteParameterLocks { Articulation = articulation };
+        }
+
+        foreach ((double beat, int note) in rolls)
+        {
+            NoteAt(track, beat, note).Repeats = 2;
+        }
+    }
+
+    /// <summary>
+    /// Einzelne Schläge frei gesetzt („Schlag:Note:Anschlag …“ ab Takt <paramref name="bar"/>), auch zwischen den
+    /// Sechzehnteln – etwa die Triolen eines Jazz-Rides.
+    /// </summary>
+    public void Hits(TrackDefinition track, int bar, string hits)
+    {
+        List<(double Beat, double Length, int Note, double Velocity)> notes = [];
+        foreach (string token in hits.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] parts = token.Split(':');
+            double velocity = parts.Length > 2 ? double.Parse(parts[2], CultureInfo.InvariantCulture) : 0.8;
+            notes.Add((BarStart(bar) + double.Parse(parts[0], CultureInfo.InvariantCulture), 0.2, int.Parse(parts[1], CultureInfo.InvariantCulture), velocity));
+        }
+
+        AddNotes(track, notes);
+    }
+
+    /// <summary>
+    /// Gebrochene Akkorde (ein Zeichen je Sechzehntel, wiederholt): 0 … 9 = Ton des Akkords von unten (über die Zahl der
+    /// Töne hinaus eine Oktave höher), . Pause, - verlängert. Lage um <paramref name="center"/>; Takte von
+    /// <paramref name="fromBar"/> bis vor <paramref name="toBar"/>.
+    /// </summary>
+    public void Arpeggio(TrackDefinition track, int fromBar, int toBar, string pattern, int center, double velocity = 0.78)
+    {
+        List<(double Beat, double Length, int Note, double Velocity)> notes = [];
+        for (int bar = fromBar; bar < Math.Min(toBar, _bars.Count); bar++)
+        {
+            (double start, double beats, Chord chord) = _bars[bar];
+            int[] tones = [.. chord.Voicing(center).Order()];
+            int steps = (int)Math.Round(beats * 4.0);
+            for (int step = 0; step < steps; step++)
+            {
+                char symbol = pattern[((bar - fromBar) * 16 + step) % pattern.Length];
+                if (symbol is < '0' or > '9')
+                {
+                    continue;
+                }
+
+                int index = symbol - '0';
+                int note = tones[index % tones.Length] + (12 * (index / tones.Length));
+                int length = 1;
+                while (step + length < steps && pattern[((bar - fromBar) * 16 + step + length) % pattern.Length] == '-')
+                {
+                    length++;
+                }
+
+                notes.Add((start + (step * 0.25), (length * 0.25) - 0.03, note, velocity * (step % 4 == 0 ? 1.0 : 0.86)));
+            }
+        }
+
+        AddNotes(track, notes);
+    }
+
+    /// <summary>
+    /// Laufender Bass in Vierteln (Jazz): Grundton auf der Eins, dann Akkordtöne, zum nächsten Akkord ein Halbton als
+    /// Leitton. Takte von <paramref name="fromBar"/> bis vor <paramref name="toBar"/>; Grundton ab <paramref name="lowestRoot"/>.
+    /// </summary>
+    public void Walk(TrackDefinition track, int fromBar, int toBar, int lowestRoot)
+    {
+        List<(double Beat, double Length, int Note, double Velocity)> notes = [];
+        for (int bar = fromBar; bar < Math.Min(toBar, _bars.Count); bar++)
+        {
+            (double start, double beats, Chord chord) = _bars[bar];
+            int root = lowestRoot + (((chord.RootPitchClass - lowestRoot) % 12) + 12) % 12;
+            int third = chord.Quality is ChordQuality.Minor or ChordQuality.Minor7 or ChordQuality.HalfDiminished7 or ChordQuality.Diminished ? 3 : 4;
+            int fifth = chord.Quality is ChordQuality.HalfDiminished7 or ChordQuality.Diminished ? 6 : 7;
+            Chord next = bar + 1 < _bars.Count ? _bars[bar + 1].Chord : chord;
+            int nextRoot = lowestRoot + (((next.RootPitchClass - lowestRoot) % 12) + 12) % 12;
+            int approach = nextRoot + (nextRoot > root ? -1 : 1);
+
+            // Abwechselnd aufwärts (Terz, Quinte) und abwärts (Oktave, Quinte), damit die Linie nicht stehen bleibt.
+            int[] line = bar % 2 == 0 ? [root, root + third, root + fifth, approach] : [root, root + 12, root + fifth, approach];
+            for (int beat = 0; beat < (int)beats; beat++)
+            {
+                notes.Add((start + beat, 0.9, line[Math.Min(beat, line.Length - 1)], beat == 0 ? 0.86 : 0.74));
+            }
+        }
+
+        AddNotes(track, notes);
+    }
+
+    /// <summary>Setzt den Swing aller Clips einer Spur (50 = gerade, 66,7 = Triolen-Feeling).</summary>
+    public static void Swing(TrackDefinition track, double percent)
+    {
+        foreach (MidiClipDefinition clip in track.Clips)
+        {
+            clip.SwingPercent = percent;
         }
     }
 
@@ -772,6 +649,35 @@ internal sealed class ExampleBuilder
             case ChordPattern.Ballad:
                 yield return (0, 2.0, 0.72, false);
                 yield return (2, 1.95, 0.6, false);
+                break;
+            case ChordPattern.Offbeat when isQuiet:
+                yield return (0, 3.9, 0.65, false);
+                break;
+            case ChordPattern.Offbeat:
+                for (int beat = 0; beat < 4; beat++)
+                {
+                    yield return (beat + 0.5, 0.3, beat % 2 == 0 ? 0.82 : 0.74, false);
+                }
+
+                break;
+            case ChordPattern.Clav16 when isQuiet:
+                yield return (0, 0.2, 0.8, false);
+                yield return (2.5, 0.2, 0.7, false);
+                break;
+            case ChordPattern.Clav16:
+                foreach ((double offset, double velocity) in ClavHits)
+                {
+                    yield return (offset, 0.12, velocity, false);
+                }
+
+                break;
+            case ChordPattern.Charleston when isQuiet:
+                yield return (0, 3.9, 0.6, false);
+                break;
+            case ChordPattern.Charleston:
+                yield return (0, 0.6, 0.72, false);
+                yield return (1.67, 0.3, 0.62, false);
+                yield return (3.33, 0.5, 0.55, false);
                 break;
             default:
                 yield return (0, 3.95, 0.8, false);

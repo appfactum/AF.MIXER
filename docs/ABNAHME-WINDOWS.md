@@ -1844,3 +1844,13 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 171.5 Loop aus dem Browser auf eine leere Karte ziehen → Platz belegt.
 - [ ] 171.6 Länge 2 Takte, Note auf die letzte Sechzehntel setzen → Länge bleibt 2 Takte, Note endet am Loop-Ende.
 - [ ] 171.7 Doppelklick auf einen Klangkörper der Bühne → „Loops & Sequenz“ mit seinen Loops.
+
+## 172. Beispiel-Songs und Instrument-Demo neu
+
+- [ ] 172.1 Datei → Beispiele → Pop „Morgenlicht“: Schlagzeug ist AF Pads (Pop-Kit), Fills vor den Refrains, Juno-Streicher im Refrain, Ausblenden am Schluss.
+- [ ] 172.2 Elektronisch „Nachtfahrt“: Snare-Wirbel und Riser vor jedem Drop, Impact auf der Eins, Acid-Linie im zweiten Drop, Fläche pumpt mit der Bassdrum.
+- [ ] 172.3 Lo-Fi „Regentag“: geswingtes Lo-Fi-Kit, warmes E-Piano mit drei Effekten, Flöte im Refrain.
+- [ ] 172.4 Funk „Groove-Küche“: Clavinet-Sechzehntel, Ghost-Notes, Congas und Kuhglocke im Refrain, Breakdown nur Bass und Schlagzeug.
+- [ ] 172.5 Jazz „Spätvorstellung“: Ride im Swing, Walking Bass, Charleston-Klavier, Vibraphon-Solo nach der Bridge.
+- [ ] 172.6 Menü „Demo“: Instrument-Demo lädt ohne Fehlermeldung, Schlagzeug-Spur ist AF Pads, Juno-Streicher im Refrain.
+- [ ] 172.7 Alle Beispiele einmal ganz abspielen: keine stummen Spuren, keine Übersteuerung, Lautheit ähnlich.

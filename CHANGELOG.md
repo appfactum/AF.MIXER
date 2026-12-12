@@ -2,6 +2,15 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Beispiel-Songs und Instrument-Demo neu (12.12.2026)
+
+- Pop, Elektronisch, Lo-Fi, Funk und Jazz komplett neu geschrieben: Schlagzeug als Kit von AF Pads je Stil (Pop, Deep House, Lo-Fi, Vintage Funk, Jazz) statt der alten Drum-Machine, alle Spuren ausgeschrieben statt vom Begleitmusiker.
+- Grooves je Abschnitt mit Fills, Becken und Übergängen; Snare-Wirbel, Riser und Impacts vor den Drops; Ghost-Notes und Congas im Funk; Ride im Triolen-Swing und Walking Bass im Jazz; Swing im Lo-Fi.
+- Neue Klänge: AF Keys (Suitcase, Phaser-Tine, Funk- und Wah-Clav, Kammerflügel), AF Organ (Jazz-Trio, Jazz-Funk, Lo-Fi), AF Poly mit Juno-Chorus (Streicher, Flöte, House-Akkorde, OB-X-Bläser), AF Wave (Harfe, Mallet, Riser), AF Saw, AF Mono, FM-Spieluhr.
+- Neue Abschnitte: Pre-Chorus im Pop, längere Drops, Bridge im Lo-Fi, Breakdown im Funk, Vibraphon-Solo im Jazz.
+- Instrument-Demo (Startprojekt, Menü „Demo“): Schlagzeug auf AF Pads mit Becken und Fills, dazu Juno-Streicher (AF Poly) und eine Glas-Fläche (AF Wave).
+- Neue Begleitmuster (House-Offbeats, Clavinet-Sechzehntel, Charleston) und Bausteine (freie Schläge, Arpeggien, Walking Bass, Swing, Wirbel); Test: alle Klänge und Pads der Beispiele existieren, keine Drum-Machine mehr.
+
 ## Spielplatz: Loops neben der Sequenz, Länge wächst nicht mehr (12.12.2026)
 
 - Reiter „Loops“ und „Sequenz“ zusammengelegt zu „Loops & Sequenz“: rechts neben Piano-Roll bzw. Drum-Editor die 8 Loops des Klangkörpers als schmale Karten (Ecken 5 px), darüber der Startmodus.

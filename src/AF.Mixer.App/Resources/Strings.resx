@@ -3556,31 +3556,31 @@
     <value>Morning Light – Pop</value>
   </data>
   <data name="Example_Pop_Description" xml:space="preserve">
-    <value>Piano, lead and band in C major. Shows song sections, sends and a fade-out on the master.</value>
+    <value>Piano, singing lead and Juno strings in C major with a pre-chorus, fills from the AF Pads pop kit, music-box counter-melody and a fade-out on the master.</value>
   </data>
   <data name="Example_Electronic_Title" xml:space="preserve">
     <value>Night Drive – Electronic</value>
   </data>
   <data name="Example_Electronic_Description" xml:space="preserve">
-    <value>Arpeggiator, supersaw lead with an LFO on the cutoff, sidechain pumping and a filter build-up.</value>
+    <value>Deep-house kit with risers and snare rolls, rolling saw bass, acid line, Juno house chords, arpeggiator, lead with an LFO on the cutoff, sidechain pumping and a filter build.</value>
   </data>
   <data name="Example_LoFi_Title" xml:space="preserve">
     <value>Rainy Day – Lo-fi hip-hop</value>
   </data>
   <data name="Example_LoFi_Description" xml:space="preserve">
-    <value>Laid-back seventh chords on the electric piano through tape saturation, filter and chorus.</value>
+    <value>Laid-back seventh chords on a suitcase e-piano through tape saturation, filter and chorus, a swung lo-fi kit, mallets and a Juno flute.</value>
   </data>
   <data name="Example_Funk_Title" xml:space="preserve">
     <value>Groove Kitchen – Funk</value>
   </data>
   <data name="Example_Funk_Description" xml:space="preserve">
-    <value>Organ stabs with Leslie, FM brass riffs, compressed drums and an echo on the keys.</value>
+    <value>Vintage funk kit with ghost notes and congas, clavinet in sixteenths, phaser e-piano, organ, fat brass riffs, wah licks and a breakdown for bass and drums.</value>
   </data>
   <data name="Example_Jazz_Title" xml:space="preserve">
     <value>Late Show – Jazz</value>
   </data>
   <data name="Example_Jazz_Description" xml:space="preserve">
-    <value>Organ trio in swing: ii–V–I changes, comping piano, walking bass and a plate reverb.</value>
+    <value>Organ trio in swing: II–V–I harmonies, Charleston piano, walking bass, ride in triplet swing, a vibraphone solo chorus and plate reverb.</value>
   </data>
   <data name="Example_Track_Piano" xml:space="preserve">
     <value>Piano</value>
@@ -20307,5 +20307,23 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Play_SlotEmptyShort" xml:space="preserve">
     <value>Empty – drop a loop here or draw in the editor</value>
+  </data>
+  <data name="Example_Track_Harp" xml:space="preserve">
+    <value>Harp</value>
+  </data>
+  <data name="Example_Track_Acid" xml:space="preserve">
+    <value>Acid</value>
+  </data>
+  <data name="Example_Track_Chords" xml:space="preserve">
+    <value>Chords</value>
+  </data>
+  <data name="Example_Track_Riser" xml:space="preserve">
+    <value>Riser</value>
+  </data>
+  <data name="Example_Track_Flute" xml:space="preserve">
+    <value>Flute</value>
+  </data>
+  <data name="Example_Track_Clav" xml:space="preserve">
+    <value>Clavinet</value>
   </data>
 </root>

@@ -156,6 +156,27 @@ public sealed class ExampleProjectTests
         => track.Clips.Where(clip => Math.Abs(clip.StartBeat - section.StartBeat) < 1e-6).SelectMany(clip => clip.Notes).OrderBy(note => note.StartBeat).Select(note => note.NoteNumber);
 
     [Fact]
+    public void AllExamplesAndTheDemo_UseExistingSoundsAndAfPadsKits()
+    {
+        List<(string Name, ProjectDocument Project)> projects = [("Showcase", DemoProjectFactory.CreateInstrumentShowcase())];
+        projects.AddRange(ExampleProjects.All.Select(info => (info.Kind.ToString(), ExampleProjects.Create(info.Kind, key => key))));
+        foreach ((string name, ProjectDocument project) in projects)
+        {
+            foreach (TrackDefinition track in project.Tracks.Where(track => track.InstrumentKind != InstrumentKind.Audio))
+            {
+                Assert.Contains(InstrumentCatalog.PresetsFor(track.InstrumentKind), preset => preset.Identifier == track.PresetIdentifier);
+                Assert.NotEqual(InstrumentKind.DrumMachine, track.InstrumentKind);
+                if (track.InstrumentKind == InstrumentKind.Pads)
+                {
+                    // Jede gespielte Note trifft ein Pad mit Klang.
+                    PadsParameters kit = PadsSerializer.TryDecode(track.InstrumentData) ?? PadsKits.FindByIdentifier(track.PresetIdentifier)!.CreateParameters();
+                    Assert.All(AllNotes(track).Select(note => note.NoteNumber).Distinct(), note => Assert.True(kit.Pads[note - PadsParameters.FirstNote].HasSound, $"{name}: pad {note}"));
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void ExampleNotes_ParseCorrectly()
     {
         Assert.Equal(60, ExampleBuilderAccess.Note("C4"));

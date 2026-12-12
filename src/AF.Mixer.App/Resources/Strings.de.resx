@@ -3556,31 +3556,31 @@
     <value>Morgenlicht – Pop</value>
   </data>
   <data name="Example_Pop_Description" xml:space="preserve">
-    <value>Klavier, Lead und Band in C-Dur. Zeigt Song-Abschnitte, Sends und das Ausblenden am Master.</value>
+    <value>Klavier, singende Lead-Stimme und Juno-Streicher in C-Dur mit Pre-Chorus, Fills aus dem Pop-Kit von AF Pads, Spieluhr-Gegenstimme und Ausblenden am Master.</value>
   </data>
   <data name="Example_Electronic_Title" xml:space="preserve">
     <value>Nachtfahrt – Elektronisch</value>
   </data>
   <data name="Example_Electronic_Description" xml:space="preserve">
-    <value>Arpeggiator, Supersaw-Lead mit LFO auf dem Cutoff, Sidechain-Pumpen und Filter-Aufbau.</value>
+    <value>Deep-House-Kit mit Risern und Snare-Wirbeln, rollender Saw-Bass, Acid-Linie, Juno-House-Akkorde, Arpeggiator, Lead mit LFO auf dem Cutoff, Sidechain-Pumpen und Filter-Aufbau.</value>
   </data>
   <data name="Example_LoFi_Title" xml:space="preserve">
     <value>Regentag – Lo-Fi Hip-Hop</value>
   </data>
   <data name="Example_LoFi_Description" xml:space="preserve">
-    <value>Lässige Septakkorde auf dem E-Piano durch Bandsättigung, Filter und Chorus.</value>
+    <value>Lässige Septakkorde auf dem Suitcase-E-Piano durch Bandsättigung, Filter und Chorus, ein Lo-Fi-Kit mit Swing, Mallets und eine Juno-Flöte.</value>
   </data>
   <data name="Example_Funk_Title" xml:space="preserve">
     <value>Groove-Küche – Funk</value>
   </data>
   <data name="Example_Funk_Description" xml:space="preserve">
-    <value>Orgel-Stabs mit Leslie, FM-Bläser-Riffs, komprimiertes Schlagzeug und Echo auf den Tasten.</value>
+    <value>Vintage-Funk-Kit mit Ghost-Notes und Congas, Clavinet in Sechzehnteln, Phaser-E-Piano, Orgel, fette Bläser-Riffs, Wah-Licks und ein Breakdown für Bass und Schlagzeug.</value>
   </data>
   <data name="Example_Jazz_Title" xml:space="preserve">
     <value>Spätvorstellung – Jazz</value>
   </data>
   <data name="Example_Jazz_Description" xml:space="preserve">
-    <value>Orgel-Trio im Swing: II–V–I-Harmonien, begleitendes Klavier, Walking Bass und Plattenhall.</value>
+    <value>Orgel-Trio im Swing: II–V–I-Harmonien, Charleston-Klavier, Walking Bass, Ride im Triolen-Swing, ein Vibraphon-Solo-Chorus und Plattenhall.</value>
   </data>
   <data name="Example_Track_Piano" xml:space="preserve">
     <value>Klavier</value>
@@ -20308,5 +20308,23 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Play_SlotEmptyShort" xml:space="preserve">
     <value>Leer – Loop hierher ziehen oder im Editor zeichnen</value>
+  </data>
+  <data name="Example_Track_Harp" xml:space="preserve">
+    <value>Harfe</value>
+  </data>
+  <data name="Example_Track_Acid" xml:space="preserve">
+    <value>Acid</value>
+  </data>
+  <data name="Example_Track_Chords" xml:space="preserve">
+    <value>Akkorde</value>
+  </data>
+  <data name="Example_Track_Riser" xml:space="preserve">
+    <value>Riser</value>
+  </data>
+  <data name="Example_Track_Flute" xml:space="preserve">
+    <value>Flöte</value>
+  </data>
+  <data name="Example_Track_Clav" xml:space="preserve">
+    <value>Clavinet</value>
   </data>
 </root>

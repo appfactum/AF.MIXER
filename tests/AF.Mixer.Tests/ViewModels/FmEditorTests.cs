@@ -15,11 +15,12 @@ public sealed class FmEditorTests
     {
         using MainViewModel main = CreateMainViewModel();
         main.Complexity.SetAll(ComplexityLevel.Beginner);
+        main.AddTrack(InstrumentKind.DrumMachine);
         main.OpenInstrumentEditor(Track(main, InstrumentKind.FmSynth));
         main.OpenInstrumentEditor(Track(main, InstrumentKind.DrumMachine));
 
-        InstrumentEditorViewModel fm = main.InstrumentEditors[0];
-        InstrumentEditorViewModel drums = main.InstrumentEditors[1];
+        InstrumentEditorViewModel fm = main.InstrumentEditors.Single(editor => ReferenceEquals(editor.Track, Track(main, InstrumentKind.FmSynth)));
+        InstrumentEditorViewModel drums = main.InstrumentEditors.Single(editor => ReferenceEquals(editor.Track, Track(main, InstrumentKind.DrumMachine)));
         Assert.True(fm.HasFmEditor);
         Assert.True(fm.ShowsFmEditor);
         Assert.False(fm.ShowsParameterList);

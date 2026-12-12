@@ -10,8 +10,9 @@ public static class DemoProjectFactory
     private const double SixteenthNote = 0.25;
 
     /// <summary>
-    /// Demo der mitgelieferten Instrumente (Etappe 4): Flügel und Glocken im Intro, dann Drum-Machine, FM-Bass
-    /// und E-Piano, im Refrain Orgel und Mono-Lead, zum Schluss wieder Flügel. a-Moll, 124 BPM.
+    /// Demo der mitgelieferten Instrumente: Flügel, Glocken und eine Wave-Fläche im Intro, dann AF Pads, FM-Bass und
+    /// E-Piano, im Refrain Orgel, Mono-Lead, Juno-Streicher (AF Poly mit Chorus) und ein Saw-Arpeggio, zum Schluss wieder
+    /// Flügel. a-Moll, 124 BPM.
     /// </summary>
     public static ProjectDocument CreateInstrumentShowcase()
     {
@@ -37,8 +38,8 @@ public static class DemoProjectFactory
         {
             Name = "Drums",
             ColorToken = "track-red",
-            InstrumentKind = InstrumentKind.DrumMachine,
-            PresetIdentifier = "drums.punchy-club",
+            InstrumentKind = InstrumentKind.Pads,
+            PresetIdentifier = "pads.pop-dance",
             VolumeDecibels = -7.0,
             Effects = [new EffectDefinition { Kind = "compressor", Parameters = new() { ["threshold"] = -20, ["ratio"] = 4, ["attack"] = 15, ["release"] = 80, ["makeup"] = 4 } }],
             SendLevels = [0.15, 0.0],
@@ -111,6 +112,32 @@ public static class DemoProjectFactory
             Pan = 0.35,
             SendLevels = [0.5, 0.4],
             Clips = [CreateArpeggioClip(0, 16, chordVoicings), CreateArpeggioClip(80, 16, chordVoicings)],
+        });
+        projectDocument.Tracks.Add(new TrackDefinition
+        {
+            Name = "Juno Strings",
+            ColorToken = "track-teal",
+            InstrumentKind = InstrumentKind.Poly,
+            PresetIdentifier = "poly.juno60-strings-1",
+            VolumeDecibels = -13.0,
+            Pan = -0.25,
+            SendLevels = [0.35, 0.0],
+            Clips = [CreateSustainedChordClip(48, 32, chordVoicings, octaveShift: 0, "Strings")],
+        });
+        projectDocument.Tracks.Add(new TrackDefinition
+        {
+            Name = "Glass Pad",
+            ColorToken = "track-blue",
+            InstrumentKind = InstrumentKind.Wavetable,
+            PresetIdentifier = "wave.glass-pad",
+            VolumeDecibels = -16.0,
+            Pan = 0.2,
+            SendLevels = [0.4, 0.0],
+            Clips =
+            [
+                CreateSustainedChordClip(0, 16, chordVoicings, octaveShift: 12, "Pad Intro"),
+                CreateSustainedChordClip(80, 16, chordVoicings, octaveShift: 12, "Pad Outro"),
+            ],
         });
 
         projectDocument.Tracks.Add(new TrackDefinition
@@ -268,10 +295,26 @@ public static class DemoProjectFactory
     private static MidiClipDefinition CreateDrumClip(double startBeat, double lengthBeats)
     {
         const int kickNote = 36;
+        const int snareNote = 38;
         const int clapNote = 39;
         const int closedHatNote = 42;
         const int openHatNote = 46;
+        const int crashNote = 49;
+        int[] fillToms = [48, 48, 45, 45, 43, 43, 41, 41];
         MidiClipDefinition clip = new() { Name = "Groove", StartBeat = startBeat, LengthBeats = lengthBeats };
+
+        // Becken auf jedem Abschnittsanfang (alle 32 Schläge), Tom-Fill im letzten Takt davor.
+        for (int sectionBeat = 0; sectionBeat < (int)lengthBeats; sectionBeat += 32)
+        {
+            clip.Notes.Add(new NoteDefinition { StartBeat = sectionBeat, LengthBeats = 0.25, NoteNumber = crashNote, Velocity = 0.9 });
+            for (int fillIndex = 0; fillIndex < fillToms.Length && sectionBeat + 30 < lengthBeats; fillIndex++)
+            {
+                clip.Notes.Add(new NoteDefinition { StartBeat = sectionBeat + 30 + (fillIndex * 0.25), LengthBeats = 0.25, NoteNumber = fillToms[fillIndex], Velocity = 0.75 + (fillIndex * 0.03) });
+            }
+
+            clip.Notes.Add(new NoteDefinition { StartBeat = sectionBeat + 29.5, LengthBeats = 0.25, NoteNumber = snareNote, Velocity = 0.6 });
+        }
+
         for (int beatIndex = 0; beatIndex < (int)lengthBeats; beatIndex++)
         {
             clip.Notes.Add(new NoteDefinition { StartBeat = beatIndex, LengthBeats = 0.25, NoteNumber = kickNote, Velocity = 1.0 });

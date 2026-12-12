@@ -61,7 +61,7 @@ public sealed class PadsModulesTests
         Assert.Equal(PadsEditorViewModel.StandardSlotCount, editor.VisibleSlots.Count);
 
         // Das Fenster öffnet in der Größe der übrigen kompakten Editoren.
-        TrackViewModel track = main.Tracks.First(candidate => candidate.InstrumentKind == InstrumentKind.Pads);
+        TrackViewModel track = main.Tracks.Last(candidate => candidate.InstrumentKind == InstrumentKind.Pads);
         Assert.Equal(InstrumentEditorWindowState.PolyDefaultWidth, track.Runtime.Definition.InstrumentEditor.Width);
     }
 
@@ -179,7 +179,7 @@ public sealed class PadsModulesTests
         using MainViewModel main = CreateMainViewModel();
         main.Complexity.SetAll(ComplexityLevel.Standard);
         PadsEditorViewModel editor = OpenEditor(main);
-        TrackViewModel track = main.Tracks.First(candidate => candidate.InstrumentKind == InstrumentKind.Pads);
+        TrackViewModel track = main.Tracks.Last(candidate => candidate.InstrumentKind == InstrumentKind.Pads);
         editor.SelectedPadIndex = 0;
         ISoundModulationHost host = editor;
         MonoKnobViewModel pitch = (MonoKnobViewModel)Control(Section(editor, "Pads_SectionPitch"), "Pads_Pitch");
@@ -271,7 +271,7 @@ public sealed class PadsModulesTests
         using MainViewModel main = CreateMainViewModel();
         main.Complexity.SetAll(ComplexityLevel.Standard);
         PadsEditorViewModel editor = OpenEditor(main);
-        TrackViewModel track = main.Tracks.First(candidate => candidate.InstrumentKind == InstrumentKind.Pads);
+        TrackViewModel track = main.Tracks.Last(candidate => candidate.InstrumentKind == InstrumentKind.Pads);
         editor.SelectedPadIndex = 0;
         editor.Assign(PadModulationSource.Velocity, PadModulationTarget.Pitch);
         MonoKnobViewModel pitch = (MonoKnobViewModel)Control(Section(editor, "Pads_SectionPitch"), "Pads_Pitch");
