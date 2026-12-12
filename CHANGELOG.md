@@ -2,6 +2,18 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Die acht 80er- und Industrial-Beispiele erweitert (12.12.2026)
+
+- Neonherz (Synthpop): Chorus-E-Piano (AF Keys) nur in der zweiten Strophe, Juno-Celesta-Arpeggio im zweiten und letzten Refrain, Saw-Riser über die Bridge, Schimmer-Fläche eine Oktave höher am Ende.
+- Kalte Fenster (New Wave): Farfisa-Combo-Orgel in Achteln im Refrain, gezupfte Juno-Gitarre in den Strophen, spektraler Schimmer (AF Wave) im Breakdown.
+- Spiegelsaal (Ballade): Flügel (AF Keys) mit gebrochenen Akkorden in der zweiten Strophe und nach der Rückung, Gospel-Orgel in Bridge und letztem Refrain.
+- Neonküste (TV-Thema): Tape-Lead (AF Mono) als Gegenstimme in der zweiten Strophe, Riser in der Bridge, Gate-Akkorde (AF Saw) im letzten Refrain.
+- Drehmoment (Hi-NRG): Offbeat-Gate-Akkorde im Breakdown, Oktav-Lead als Gegenstimme im gerückten Schluss-Refrain.
+- Glasfassade (Instrumental): gläserne Mono-Sequenz hebt die letzte Runde an.
+- Sperrstunde (Nacht-Pop): Kristall-Pluck im zweiten und letzten Refrain, Phaser-E-Piano in zweiter Strophe und Breakdown, Abwärts-Effekt auf jedem Refrain-Anfang.
+- Maschinenhalle (Industrial): Kathedralen-Orgel im Breakdown, Metall-Atem (AF Wave) in Intro und Schluss, im Shuffle.
+- Test: jedes Beispiel nutzt mindestens vier verschiedene Instrumente.
+
 ## Beispiel-Songs und Instrument-Demo neu (12.12.2026)
 
 - Pop, Elektronisch, Lo-Fi, Funk und Jazz komplett neu geschrieben: Schlagzeug als Kit von AF Pads je Stil (Pop, Deep House, Lo-Fi, Vintage Funk, Jazz) statt der alten Drum-Machine, alle Spuren ausgeschrieben statt vom Begleitmusiker.

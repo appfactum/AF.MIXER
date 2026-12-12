@@ -20327,4 +20327,28 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Example_Track_Clav" xml:space="preserve">
     <value>Clavinet</value>
   </data>
+  <data name="Example_Track_Celesta" xml:space="preserve">
+    <value>Celesta</value>
+  </data>
+  <data name="Example_Track_Shimmer" xml:space="preserve">
+    <value>Schimmer</value>
+  </data>
+  <data name="Example_Track_Guitar" xml:space="preserve">
+    <value>Gitarre</value>
+  </data>
+  <data name="Example_Track_Counter" xml:space="preserve">
+    <value>Gegenstimme</value>
+  </data>
+  <data name="Example_Track_Gate" xml:space="preserve">
+    <value>Gate-Akkorde</value>
+  </data>
+  <data name="Example_Track_Sparkle" xml:space="preserve">
+    <value>Glitzer</value>
+  </data>
+  <data name="Example_Track_Fx" xml:space="preserve">
+    <value>Effekte</value>
+  </data>
+  <data name="Example_Track_Atmosphere" xml:space="preserve">
+    <value>Atmosphäre</value>
+  </data>
 </root>

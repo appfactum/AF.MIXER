@@ -108,6 +108,17 @@ public static partial class ExampleProjects
         builder.Play(lead, 64, "0:0.75:G#5 0.75:0.75:G#5 1.5:0.5:E5 2:2:C#5 4:2:D5 6:2:A4 8:8:C#5");
 
         PadsBusChannels.Set(builder.Project, drums, 0, true, string.Format(CultureInfo.CurrentCulture, text("Pads_BusChannelName"), drums.Name, 1));
+        // Breakdown: Gate-Akkorde aus AF Saw im Offbeat-Rhythmus.
+        TrackDefinition gate = builder.ChordTrack("Example_Track_Gate", InstrumentKind.Supersaw, "saw.gate.offbeat", "track-violet", -16.0, 64, ChordPattern.Sustain);
+        KeepSections(builder.Project, gate, "breakdown");
+        gate.SendLevels = [0.2, 0.25];
+
+        // Oktav-Lead (Saw) als Gegenstimme im letzten, gerückten Refrain.
+        TrackDefinition counter = builder.Melody("Example_Track_Counter", InstrumentKind.Supersaw, "saw.lead.octave", "track-blue", -17.0);
+        counter.Pan = 0.3;
+        counter.SendLevels = [0.2, 0.3];
+        int lastChorus = builder.SectionBar(8);
+        builder.Arpeggio(counter, lastChorus, lastChorus + 8, "0..1..2.3..2..1.", 76, 0.62);
         return builder.Finish();
     }
 

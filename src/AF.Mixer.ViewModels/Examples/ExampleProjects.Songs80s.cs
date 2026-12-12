@@ -104,6 +104,26 @@ public static partial class ExampleProjects
         // Bus 1 des Kits (Gated Room) als eigener Kanal im Mixer, direkt hinter dem Drumcomputer.
         PadsBusChannels.Set(builder.Project, drums, 0, true, string.Format(CultureInfo.CurrentCulture, text("Pads_BusChannelName"), drums.Name, 1));
         PadsBusChannels.FindChannel(builder.Project, drums, 0)!.VolumeDecibels = drums.VolumeDecibels + 3.0;
+        // Zweite Strophe: Chorus-E-Piano (AF Keys) auf dem „und“ – die Strophe klingt anders als die erste.
+        TrackDefinition keys = builder.ChordTrack("Example_Track_Keys", InstrumentKind.Keys, "keys.chorus-tine", "track-blue", -14.0, 62, ChordPattern.Offbeat);
+        KeepBars(builder, keys, 24);
+        keys.Pan = 0.3;
+        keys.SendLevels = [0.25, 0.15];
+
+        // Celesta-Arpeggio (Juno) in zweitem und letztem Refrain.
+        TrackDefinition celesta = builder.Melody("Example_Track_Celesta", InstrumentKind.Poly, "poly.juno60-celesta", "track-amber", -15.0);
+        celesta.Pan = -0.35;
+        celesta.SendLevels = [0.3, 0.3];
+        builder.Arpeggio(celesta, 36, 44, "0.1.2.3.2.1.2.1.", 76, 0.6);
+        builder.Arpeggio(celesta, 48, 56, "0.1.2.3.2.1.2.1.", 76, 0.66);
+
+        // Riser über die Bridge, dann ein Schimmer eine Oktave höher im letzten Refrain und im Schluss.
+        TrackDefinition riser = builder.Melody("Example_Track_Riser", InstrumentKind.Supersaw, "saw.fx.riser", "track-grey", -18.0);
+        riser.SendLevels = [0.3, 0.3];
+        builder.Play(riser, 44, "0:16:D4");
+        TrackDefinition shimmer = builder.ChordTrack("Example_Track_Shimmer", InstrumentKind.Supersaw, "saw.pad.shimmer", "track-teal", -19.0, 74, ChordPattern.Sustain);
+        KeepBars(builder, shimmer, 48, 56);
+        shimmer.SendLevels = [0.4, 0.0];
         return builder.Finish();
     }
 
@@ -224,6 +244,26 @@ public static partial class ExampleProjects
 
         builder.Play(lead, 62, riff);
         builder.Play(lead, 64, "0:8:E5");
+        // Combo-Orgel (Farfisa) in Achteln in den Refrains – der klassische New-Wave-Klang.
+        TrackDefinition organ = builder.ChordTrack("Example_Track_Organ", InstrumentKind.Organ, "organ.combo-farfisa-sixties", "track-amber", -15.0, 67, ChordPattern.Pulse8);
+        KeepSections(builder.Project, organ, "chorus");
+        organ.Pan = 0.35;
+        organ.SendLevels = [0.15, 0.0];
+
+        // Gezupfte Gitarre (Juno) als Gegenbewegung in den Strophen.
+        TrackDefinition guitar = builder.Melody("Example_Track_Guitar", InstrumentKind.Poly, "poly.juno60-guitar", "track-blue", -14.0);
+        guitar.Pan = -0.35;
+        guitar.SendLevels = [0.2, 0.25];
+        foreach (int verseSection in (int[])[1, 4])
+        {
+            int start = builder.SectionBar(verseSection);
+            builder.Arpeggio(guitar, start, start + 8, "0.1.2.1.0.1.2.3.", 62, 0.66);
+        }
+
+        // Breakdown: spektraler Schimmer aus AF Wave statt Gitarren.
+        TrackDefinition shimmer = builder.ChordTrack("Example_Track_Shimmer", InstrumentKind.Wavetable, "wave.spectral-shimmer", "track-teal", -16.0, 69, ChordPattern.Sustain);
+        KeepSections(builder.Project, shimmer, "breakdown", "outro");
+        shimmer.SendLevels = [0.4, 0.2];
         return builder.Finish();
     }
 
@@ -339,6 +379,18 @@ public static partial class ExampleProjects
         double outro = builder.SectionStart(7);
         builder.Project.TempoChanges.Add(new TempoChangeDefinition { Beat = outro, BeatsPerMinute = 92.0 });
         builder.Project.TempoChanges.Add(new TempoChangeDefinition { Beat = outro + 14.0, BeatsPerMinute = 70.0, IsRamp = true });
+        // Flügel (AF Keys) mit gebrochenen Akkorden in der zweiten Strophe und im letzten Refrain nach der Rückung.
+        TrackDefinition grand = builder.Melody("Example_Track_Piano", InstrumentKind.Keys, "keys.ballad-grand", "track-blue", -13.0);
+        grand.Pan = -0.2;
+        grand.SendLevels = [0.35, 0.0];
+        builder.Arpeggio(grand, 20, 28, "0...1...2...3.2.", 60, 0.6);
+        builder.Arpeggio(grand, 40, 52, "0.1.2.3.4.3.2.1.", 60, 0.62);
+
+        // Gospel-Orgel trägt Bridge und letzten Refrain.
+        TrackDefinition organ = builder.ChordTrack("Example_Track_Organ", InstrumentKind.Organ, "organ.gospel-soul-ballad", "track-amber", -17.0, 57, ChordPattern.Sustain);
+        KeepBars(builder, organ, 36, 40);
+        organ.Pan = 0.25;
+        organ.SendLevels = [0.3, 0.0];
         return builder.Finish();
     }
 
@@ -364,6 +416,13 @@ public static partial class ExampleProjects
         builder.Drums(drums, 48, 49, (Crash, "X..............."), (Kick, "X..............."));
         builder.Drums(drums, 49, 51, (Kick, "X.......X......."), (Snare, "........X......."));
         builder.Drums(drums, 51, 52, (Kick, "X..............."), (Crash, "X..............."));
+    }
+
+    // Behält nur die Clips (je Abschnitt einer), die an den genannten Takten beginnen.
+    private static void KeepBars(ExampleBuilder builder, TrackDefinition track, params int[] sectionStartBars)
+    {
+        double[] starts = [.. sectionStartBars.Select(builder.BarStart)];
+        track.Clips.RemoveAll(clip => !starts.Any(start => Math.Abs(start - clip.StartBeat) < 1e-6));
     }
 
     // Entfernt die Clips einer Spur außerhalb der genannten Abschnittsarten.

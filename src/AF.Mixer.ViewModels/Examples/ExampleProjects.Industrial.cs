@@ -101,6 +101,16 @@ public static partial class ExampleProjects
             clip.SwingPercent = ShuffleSwingPercent;
         }
 
+        // Kathedralen-Orgel im Breakdown, Metall-Atem (AF Wave) im Intro und Schluss – beide im Shuffle wie der Rest.
+        TrackDefinition organ = builder.ChordTrack("Example_Track_Organ", InstrumentKind.Organ, "organ.cathedral", "track-amber", -16.0, 55, ChordPattern.Sustain);
+        KeepSections(builder.Project, organ, "breakdown");
+        organ.SendLevels = [0.4, 0.0];
+        ExampleBuilder.Swing(organ, ShuffleSwingPercent);
+        TrackDefinition atmosphere = builder.Melody("Example_Track_Atmosphere", InstrumentKind.Wavetable, "wave.metal-breath", "track-grey", -17.0);
+        atmosphere.SendLevels = [0.4, 0.2];
+        builder.Play(atmosphere, 0, "0:16:C#3");
+        builder.Play(atmosphere, builder.SectionBar(7), "0:8:C#3");
+        ExampleBuilder.Swing(atmosphere, ShuffleSwingPercent);
         return builder.Finish();
     }
 

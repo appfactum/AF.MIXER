@@ -1854,3 +1854,14 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 172.5 Jazz „Spätvorstellung“: Ride im Swing, Walking Bass, Charleston-Klavier, Vibraphon-Solo nach der Bridge.
 - [ ] 172.6 Menü „Demo“: Instrument-Demo lädt ohne Fehlermeldung, Schlagzeug-Spur ist AF Pads, Juno-Streicher im Refrain.
 - [ ] 172.7 Alle Beispiele einmal ganz abspielen: keine stummen Spuren, keine Übersteuerung, Lautheit ähnlich.
+
+## 173. 80er- und Industrial-Beispiele erweitert
+
+- [ ] 173.1 Neonherz: zweite Strophe klingt anders als die erste (E-Piano auf dem „und“), Celesta im 2. und 3. Refrain, Riser über die Bridge.
+- [ ] 173.2 Kalte Fenster: Combo-Orgel in den Refrains, Gitarre in den Strophen, Schimmer im Breakdown.
+- [ ] 173.3 Spiegelsaal: Flügel-Arpeggien in der zweiten Strophe und nach der Rückung, Orgel ab der Bridge.
+- [ ] 173.4 Neonküste: Gegenstimme in der zweiten Strophe, Riser und Gate-Akkorde zum Schluss.
+- [ ] 173.5 Drehmoment: Gate-Akkorde im Breakdown, Oktav-Lead im letzten Refrain.
+- [ ] 173.6 Glasfassade: Sequenz nur in der letzten Runde, sonst bleibt es sparsam.
+- [ ] 173.7 Sperrstunde: Glitzer-Pluck, Phaser-E-Piano und Abwärts-Effekt an den Refrain-Anfängen.
+- [ ] 173.8 Maschinenhalle: Orgel im Breakdown, Atmosphäre in Intro und Schluss; alles im Shuffle.

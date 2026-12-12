@@ -101,6 +101,29 @@ public static partial class ExampleProjects
 
         PadsBusChannels.Set(builder.Project, drums, 0, true, string.Format(CultureInfo.CurrentCulture, text("Pads_BusChannelName"), drums.Name, 1));
         PadsBusChannels.FindChannel(builder.Project, drums, 0)!.VolumeDecibels = drums.VolumeDecibels + 3.0;
+        // Kristall-Pluck (AF Saw) als Glitzer in zweitem und letztem Refrain.
+        TrackDefinition sparkle = builder.Melody("Example_Track_Sparkle", InstrumentKind.Supersaw, "saw.pluck.crystal", "track-amber", -17.0);
+        sparkle.Pan = 0.35;
+        sparkle.SendLevels = [0.3, 0.35];
+        foreach (int chorusSection in (int[])[6, 8])
+        {
+            int start = builder.SectionBar(chorusSection);
+            builder.Arpeggio(sparkle, start, start + 8, "0..2..1..3..2...", 74, 0.62);
+        }
+
+        // Phaser-E-Piano (AF Keys) in der zweiten Strophe und im Breakdown.
+        TrackDefinition keys = builder.ChordTrack("Example_Track_Keys", InstrumentKind.Keys, "keys.phaser-tine", "track-blue", -14.0, 62, ChordPattern.LaidBack);
+        KeepBars(builder, keys, builder.SectionBar(4), builder.SectionBar(7));
+        keys.Pan = -0.3;
+        keys.SendLevels = [0.3, 0.0];
+
+        // Abwärts-Effekt (AF Wave) auf jeden Refrain-Anfang.
+        TrackDefinition fx = builder.Melody("Example_Track_Fx", InstrumentKind.Wavetable, "wave.crash-down", "track-grey", -18.0);
+        fx.SendLevels = [0.35, 0.2];
+        foreach (int chorusSection in (int[])[3, 6, 8])
+        {
+            builder.Play(fx, builder.SectionBar(chorusSection), "0:8:G4");
+        }
         return builder.Finish();
     }
 

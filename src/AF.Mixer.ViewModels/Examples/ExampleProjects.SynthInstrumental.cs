@@ -76,6 +76,11 @@ public static partial class ExampleProjects
         builder.Play(marimba, 24, "0:0.5:F5 0.5:0.5:C5 1:0.5:Ab4 1.5:0.5:C5 2:1:F5 4:0.5:D5 4.5:0.5:B4 5:0.5:G4 5.5:0.5:B4 6:1:D5"
             + " 8:0.5:Eb5 8.5:0.5:C5 9:0.5:Ab4 9.5:0.5:C5 10:1:Eb5 12:0.5:D5 12.5:0.5:B4 13:0.5:G4 13.5:0.5:F4 14:2:G4");
         builder.Play(marimba, 0, "0:0.5:C5 2:0.5:G4 4:0.5:Ab4 6:0.5:C5 8:0.5:Eb5 10:0.5:C5 12:0.5:D5 14:0.5:B4");
+        // Gläserne Sequenz (AF Mono) hebt die letzte Runde von Thema A an.
+        TrackDefinition sequence = builder.Melody("Example_Track_Sequence", InstrumentKind.MonoSynth, "mono.glass-sequence", "track-blue", -17.0);
+        sequence.Pan = -0.3;
+        sequence.SendLevels = [0.2, 0.3];
+        builder.Arpeggio(sequence, 32, 40, "0.2.1.2.0.2.1.2.", 67, 0.6);
         return builder.Finish();
     }
 

@@ -102,6 +102,21 @@ public static partial class ExampleProjects
         // Bus 1 des Kits (Gated Room) als eigener Kanal im Mixer.
         PadsBusChannels.Set(builder.Project, drums, 0, true, string.Format(CultureInfo.CurrentCulture, text("Pads_BusChannelName"), drums.Name, 1));
         PadsBusChannels.FindChannel(builder.Project, drums, 0)!.VolumeDecibels = drums.VolumeDecibels + 3.0;
+        // Gegenstimme (Tape-Lead aus AF Mono) beantwortet die Melodie in der zweiten Strophe.
+        TrackDefinition counter = builder.Melody("Example_Track_Counter", InstrumentKind.MonoSynth, "mono.tape-lead", "track-blue", -13.0);
+        counter.Pan = -0.3;
+        counter.SendLevels = [0.25, 0.35];
+        const string answer = "4:0.5:C5 4.5:0.5:Eb5 5:1:F5 6:2:Ab5 12:0.5:G5 12.5:0.5:F5 13:1:Eb5 14:2:C5";
+        builder.Play(counter, 24, answer);
+        builder.Play(counter, 28, answer);
+
+        // Riser in den letzten vier Takten der Bridge, Gate-Akkorde (Saw) im letzten Refrain.
+        TrackDefinition riser = builder.Melody("Example_Track_Riser", InstrumentKind.Supersaw, "saw.fx.riser", "track-grey", -18.0);
+        riser.SendLevels = [0.3, 0.3];
+        builder.Play(riser, 44, "0:16:F4");
+        TrackDefinition gate = builder.ChordTrack("Example_Track_Gate", InstrumentKind.Supersaw, "saw.gate.trance-1", "track-violet", -19.0, 65, ChordPattern.Sustain);
+        KeepBars(builder, gate, 48);
+        gate.SendLevels = [0.2, 0.2];
         return builder.Finish();
     }
 

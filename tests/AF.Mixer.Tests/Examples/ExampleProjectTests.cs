@@ -162,6 +162,8 @@ public sealed class ExampleProjectTests
         projects.AddRange(ExampleProjects.All.Select(info => (info.Kind.ToString(), ExampleProjects.Create(info.Kind, key => key))));
         foreach ((string name, ProjectDocument project) in projects)
         {
+            // Abwechslung: jedes Beispiel nutzt mindestens vier verschiedene Instrumente.
+            Assert.True(project.Tracks.Where(track => track.InstrumentKind != InstrumentKind.Audio).Select(track => track.InstrumentKind).Distinct().Count() >= 4, name);
             foreach (TrackDefinition track in project.Tracks.Where(track => track.InstrumentKind != InstrumentKind.Audio))
             {
                 Assert.Contains(InstrumentCatalog.PresetsFor(track.InstrumentKind), preset => preset.Identifier == track.PresetIdentifier);
