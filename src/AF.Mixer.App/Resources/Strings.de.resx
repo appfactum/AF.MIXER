@@ -20193,7 +20193,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Merkt den aktuellen Zustand als neue Szene.</value>
   </data>
   <data name="Help_PlayStage" xml:space="preserve">
-    <value>Jeder Körper ist ein Kern mit Lichthof; jeder laufende Loop ist ein Ring darum. Ziehen: links/rechts = Stereo, nach oben = hinten (leiser, mehr Hall). Mausrad = Lautstärke. Doppelklick öffnet die Loops, Rechtsklick das Menü. Loops aus dem Browser auf einen Körper ziehen.</value>
+    <value>Jeder Körper ist ein Kern mit Lichthof; jeder laufende Loop ist ein Ring darum. Klick auf den Kern: Instrument am nächsten Takt starten oder stoppen (F9). Mit der Maus über einem Körper erscheint der Kranz mit den Plätzen 1–8: Klick wählt einen Platz, Strg+Klick nur diesen, Doppelklick bearbeitet ihn. Ziehen: links/rechts = Stereo, nach oben = hinten. Mausrad = Lautstärke. Loops aus dem Browser auf einen Körper oder ein Segment ziehen.</value>
   </data>
   <data name="Help_PlayDock" xml:space="preserve">
     <value>Ein Instrument auf die Bühne ziehen (oder anklicken). „Bibliothek“ blendet rechts die Loops ein oder aus.</value>
@@ -20299,5 +20299,29 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_PlayFollowChords" xml:space="preserve">
     <value>Der Loop wird Takt für Takt mit der Akkordfolge transponiert.</value>
+  </data>
+  <data name="Play_BodyStopped" xml:space="preserve">
+    <value>gestoppt</value>
+  </data>
+  <data name="Play_BodyStoppedOne" xml:space="preserve">
+    <value>gestoppt · 1 Platz gewählt</value>
+  </data>
+  <data name="Play_BodyStoppedMany" xml:space="preserve">
+    <value>gestoppt · {0} Plätze gewählt</value>
+  </data>
+  <data name="Play_NothingToStart" xml:space="preserve">
+    <value>Dieses Instrument hat noch keinen Loop – zieh erst einen auf seine Plätze.</value>
+  </data>
+  <data name="Play_StartAll" xml:space="preserve">
+    <value>Alle starten</value>
+  </data>
+  <data name="Play_StopAll" xml:space="preserve">
+    <value>Alle stoppen</value>
+  </data>
+  <data name="Help_PlayStartAll" xml:space="preserve">
+    <value>Startet alle Instrumente mit gewählten Plätzen am nächsten Takt.</value>
+  </data>
+  <data name="Help_PlayStopAll" xml:space="preserve">
+    <value>Stoppt alle Instrumente am nächsten Takt; die Auswahl der Plätze bleibt. Umschalt+F9.</value>
   </data>
 </root>

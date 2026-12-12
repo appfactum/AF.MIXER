@@ -1799,3 +1799,17 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 167.7 Pfeil hoch/runter, Umschalt+Pfeil, Entf, Strg+A, Strg+D, Strg+Z im Reiter Sequenz wirken auf die Noten des Loops; Länge 1/2/4/8, Swing, Würfeln, Verschieben, Halbe/Doppelte Zeit und „Folgt den Akkorden“ wirken weiter.
 - [ ] 167.8 Gegenprobe im Arranger: Piano-Roll eines Clips und eines Clip-Launcher-Clips verhalten sich wie bisher (Springen, Schleife, Geisternoten, Rückgängig).
 - [ ] 167.9 Bereich unter der Bühne höher ziehen: die Piano-Roll wächst mit.
+
+## 168. Spielplatz: Platz-Kranz und Start/Stopp am Klangkörper
+
+- [ ] 168.1 Spielplatz öffnen: Körper zeigen im Kern ein kleines ▶ in ihrer Farbe.
+- [ ] 168.2 Mit der Maus über einen Körper fahren: der Kranz mit 1–8 erscheint, Name und Zustand rutschen darunter; belegte Plätze blass, leere gestrichelt. Maus weg (Körper nicht gewählt): der Kranz verschwindet.
+- [ ] 168.3 Auf den Kern klicken: Countdown um den Kern, ▶ blinkt im Akzent, am nächsten Takt setzt das Instrument ein; der Kern ist gefüllt und zeigt ■; die gewählten Plätze sind im Kranz gefüllt.
+- [ ] 168.4 Nochmals auf den Kern klicken: am nächsten Takt Stille; Zustand „gestoppt · n Plätze gewählt“, die Auswahl bleibt im Kranz sichtbar.
+- [ ] 168.5 Gestoppt Segmente anklicken: Auswahl ändert sich, es klingt nichts; Start spielt genau diese Plätze. Laufend Segment anklicken: der Loop wechselt am nächsten Takt; Strg+Klick lässt nur diesen Platz laufen; ein vierter Platz wird abgelehnt.
+- [ ] 168.6 Doppelklick auf ein belegtes Segment: Reiter Sequenz öffnet diesen Platz, die Auswahl ist unverändert; auf ein leeres: zeichnen.
+- [ ] 168.7 Loop aus dem Browser über einen Körper ziehen: der Kranz erscheint, das Segment unter dem Zeiger ist hervorgehoben; loslassen legt den Loop genau dort ab. Auf den Körper gezogen: nächster freier Platz.
+- [ ] 168.8 Körper am Lichthof oder am Kern ziehen: er wird verschoben, ohne zu starten oder zu stoppen.
+- [ ] 168.9 F9 startet/stoppt den gewählten Körper, Umschalt+F9 stoppt alle; „Alle starten“ / „Alle stoppen“ in der Leiste wirken ebenso.
+- [ ] 168.10 Szene merken, während ein Instrument gestoppt ist: beim späteren Start der Szene bleibt es still; eine Szene mit seinen Plätzen startet es wieder.
+- [ ] 168.11 Projekt speichern und neu öffnen: gestoppte Instrumente sind weiter gestoppt, ihre Auswahl ist erhalten.

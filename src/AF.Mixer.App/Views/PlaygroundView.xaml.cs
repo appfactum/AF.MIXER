@@ -46,7 +46,7 @@ public partial class PlaygroundView : UserControl
     public static string? TranslateKey(Key key) => key switch
     {
         >= Key.A and <= Key.Z => key.ToString(),
-        >= Key.F1 and <= Key.F8 => key.ToString(),
+        >= Key.F1 and <= Key.F9 => key.ToString(),
         >= Key.D1 and <= Key.D9 => key.ToString(),
         >= Key.NumPad1 and <= Key.NumPad9 => "D" + (key - Key.NumPad1 + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
         Key.Space => "Space",

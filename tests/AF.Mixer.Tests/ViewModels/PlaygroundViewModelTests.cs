@@ -426,6 +426,70 @@ public sealed class PlaygroundViewModelTests
     }
 
     [Fact]
+    public void Core_StartsAndStopsTheInstrument_KeepingTheSelection()
+    {
+        using Stage stage = new();
+        PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.Keys)!;
+        PlaygroundSlotViewModel first = body.Slots.First(slot => slot.HasLoop);
+
+        // Neuer Körper: läuft, aber noch kein Platz gewählt → Kern startet mit dem ersten belegten Platz.
+        Assert.True(body.IsRunning);
+        Assert.False(body.IsPlayingOrStarting);
+        stage.Playground.ToggleRunning(body);
+        Assert.True(first.Definition.IsActive);
+        Assert.True(body.IsPlayingOrStarting);
+        Assert.Equal(1 << first.Index, body.Runtime!.DesiredMask);
+
+        // Stoppen: nichts mehr gewünscht, die Auswahl bleibt.
+        stage.Playground.ToggleRunning(body);
+        Assert.False(body.IsRunning);
+        Assert.True(first.Definition.IsActive);
+        Assert.Equal(0, body.Runtime!.DesiredMask);
+        stage.Playground.IsActive = true;
+        stage.Playground.RefreshLive();
+        Assert.Equal("Play_BodyStoppedOne", body.StatusText);
+
+        // Gestoppt Plätze wählen: still; Start spielt die Auswahl.
+        PlaygroundSlotViewModel second = body.Slots.First(slot => !slot.HasLoop);
+        second.Definition.Notes = [new NoteDefinition { StartBeat = 0, LengthBeats = 0.25, NoteNumber = 60, Velocity = 0.8 }];
+        second.Definition.Source = PlaygroundSlotSource.Drawn;
+        stage.Playground.ToggleSlot(second, exclusive: false);
+        Assert.Equal(0, body.Runtime!.DesiredMask);
+        stage.Playground.ToggleRunning(body);
+        Assert.Equal((1 << first.Index) | (1 << second.Index), body.Runtime!.DesiredMask);
+        Assert.True(stage.Project.Playground.Bodies.Single(candidate => candidate.Identifier == body.Identifier).IsRunning);
+    }
+
+    [Fact]
+    public void StopAll_AndScenes_RespectTheRunningState()
+    {
+        using Stage stage = new();
+        stage.Playground.IsActive = true;
+        stage.Playground.StartScene(1);
+        Assert.Contains(stage.Playground.Bodies, body => body.IsPlayingOrStarting);
+
+        // F9 stoppt den gewählten Körper, Umschalt+F9 alle.
+        stage.Playground.SelectedBody = stage.Playground.Bodies.First(body => body.IsPlayingOrStarting);
+        PlaygroundBodyViewModel selected = stage.Playground.SelectedBody!;
+        Assert.True(stage.Playground.HandleKeyDown("F9", false, false, false));
+        Assert.False(selected.IsRunning);
+        Assert.True(stage.Playground.HandleKeyDown("F9", true, false, false));
+        Assert.DoesNotContain(stage.Playground.Bodies, body => body.IsPlayingOrStarting);
+        Assert.All(stage.Playground.Bodies, body => Assert.Equal(0, body.Runtime!.DesiredMask));
+
+        // Eine gemerkte Szene enthält gestoppte Instrumente nicht; Starten der Szene startet ihre Instrumente.
+        stage.Playground.SaveScene();
+        Assert.Empty(stage.Project.Playground.Scenes[^1].ActiveSlots);
+        stage.Playground.StartScene(1);
+        Assert.Contains(stage.Playground.Bodies, body => body.IsPlayingOrStarting);
+
+        stage.Playground.StopAll();
+        stage.Playground.StartAll();
+        Assert.Contains(stage.Playground.Bodies, body => body.IsPlayingOrStarting);
+        Assert.True(stage.Project.Playground.Clone().Bodies[0].IsRunning);
+    }
+
+    [Fact]
     public void Keyboard_PlaysTheStage()
     {
         using Stage stage = new();

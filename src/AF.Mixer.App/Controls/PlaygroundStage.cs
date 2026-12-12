@@ -75,13 +75,24 @@ public sealed class PlaygroundStage : FrameworkElement
     private const double CoreUnits = 30.0;
     private const double SelectedCoreUnits = 34.0;
     private const double CountdownUnits = 44.0;
-    private const double DropRingUnits = 128.0;
+    private const double DropRingUnits = 160.0;
     private const double HitUnits = 100.0;
+    private const double KranzInnerUnits = 124.0;
+    private const double KranzOuterUnits = 148.0;
+    private const double SegmentGapDegrees = 3.0;
+    private const double DragThreshold = 4.0;
     private const double VolumeStep = 0.05;
 
     private PlaygroundBodyViewModel? _draggedBody;
     private Vector _dragOffset;
+    private PlaygroundBodyViewModel? _hoverBody;
+    private PlaygroundSlotViewModel? _hoverSlot;
+    private PlaygroundSlotViewModel? _pressedSlot;
+    private bool _isCorePressed;
+    private bool _hasDragged;
+    private Point _pressPoint;
     private PlaygroundBodyViewModel? _dropBody;
+    private PlaygroundSlotViewModel? _dropSlot;
     private GeneratedLoopDefinition? _dragOverLoop;
     private bool _isRenderingHooked;
 
@@ -341,17 +352,27 @@ public sealed class PlaygroundStage : FrameworkElement
             PlaygroundRingView.drawArc(drawingContext, center, CountdownUnits * unit, waiting.Countdown, new Pen(colorBrush, 3 * Math.Max(0.6, unit)));
         }
 
-        // Kern: gefüllt, wenn es klingt; gewählt mit weißem Rand; atmet leicht im Takt.
+        // Platz-Kranz (Maus darüber, gewählt oder Ablageziel): 8 Segmente mit Nummern.
+        if (isKranzVisible(body) || acceptsDrop)
+        {
+            drawKranz(drawingContext, body, center, unit, colorBrush, color, time);
+        }
+
+        // Kern: gefüllt, wenn es klingt; gewählt mit weißem Rand; atmet leicht im Takt. Darin ▶ (starten) oder ■ (stoppen).
         double breathe = isPlaying ? 1.0 + (0.04 * Math.Sin(time * 4 * Math.PI)) : 1.0;
-        double coreRadius = (body.IsSelected ? SelectedCoreUnits : CoreUnits) * unit * breathe;
-        Pen coreStroke = new(body.IsSelected ? TextBrush : colorBrush, (body.IsSelected ? 3 : 2) * Math.Max(0.7, unit));
+        bool isEmphasized = body.IsSelected || ReferenceEquals(body, _hoverBody);
+        double coreRadius = (isEmphasized ? SelectedCoreUnits : CoreUnits) * unit * breathe;
+        Pen coreStroke = new(isEmphasized ? TextBrush : colorBrush, (isEmphasized ? 3 : 2) * Math.Max(0.7, unit));
         drawingContext.DrawEllipse(isPlaying ? colorBrush : BodyFill, coreStroke, center, coreRadius, coreRadius);
+        drawCoreGlyph(drawingContext, body, center, unit, colorBrush, isPlaying, isEmphasized, time);
 
         // Name und Zustand unten im Kasten.
-        double boxBottom = center.Y + (BoxUnits / 2 * unit) + 6;
+        // Ist der Kranz offen, rutschen Name und Zustand unter ihn.
         FormattedText name = createText(body.Name, TextBrush, 14, FontWeights.SemiBold);
         FormattedText status = createText(body.StatusText, SecondaryTextBrush, 11.5, FontWeights.Normal);
-        double nameTop = boxBottom - name.Height - status.Height;
+        double nameTop = isKranzVisible(body) || acceptsDrop
+            ? center.Y + ((KranzOuterUnits + 6) * unit)
+            : center.Y + (BoxUnits / 2 * unit) + 6 - name.Height - status.Height;
         drawingContext.DrawText(name, new Point(center.X - (name.Width / 2), nameTop));
         drawingContext.DrawText(status, new Point(center.X - (status.Width / 2), nameTop + name.Height));
 
@@ -380,6 +401,124 @@ public sealed class PlaygroundStage : FrameworkElement
         }
     }
 
+    // Kranz: leer = gestrichelt, belegt = blass, gewählt = voll mit hellem Rand, wartend = Akzent blinkend.
+    private void drawKranz(DrawingContext drawingContext, PlaygroundBodyViewModel body, Point center, double unit, Brush colorBrush, Color color, double time)
+    {
+        bool isBlinkOn = (time % 0.5) < 0.3;
+        SolidColorBrush filledBrush = new(Color.FromArgb(89, color.R, color.G, color.B));
+        filledBrush.Freeze();
+        Brush accentSoft = TryFindResource("Brush.Accent.Soft") as Brush ?? Brushes.Transparent;
+        Brush accentText = TryFindResource("Brush.Accent.Text") as Brush ?? AccentBrush;
+        Brush onColor = TryFindResource("Brush.Surface.Base") as Brush ?? Brushes.Black;
+        foreach (PlaygroundSlotViewModel slot in body.Slots)
+        {
+            bool isSelected = slot.HasLoop && slot.Definition.IsActive;
+            bool isHovered = ReferenceEquals(slot, _hoverSlot) || ReferenceEquals(slot, _dropSlot);
+            Brush? fill;
+            Pen stroke;
+            Brush textBrush;
+            if (slot.IsQueued)
+            {
+                fill = accentSoft;
+                stroke = new Pen(accentText, 2) { DashStyle = new DashStyle([2.5, 1.5], 0) };
+                textBrush = accentText;
+            }
+            else if (isSelected)
+            {
+                fill = colorBrush;
+                stroke = new Pen(TextBrush, 1.5);
+                textBrush = onColor;
+            }
+            else if (slot.HasLoop)
+            {
+                fill = filledBrush;
+                stroke = new Pen(colorBrush, 1);
+                textBrush = TextBrush;
+            }
+            else
+            {
+                fill = null;
+                stroke = new Pen(SecondaryTextBrush, 1.5) { DashStyle = new DashStyle([2.5, 2.5], 0) };
+                textBrush = SecondaryTextBrush;
+            }
+
+            if (isHovered)
+            {
+                stroke = new Pen(AccentBrush, 2.5);
+            }
+
+            double from = (slot.Index * 45.0) + SegmentGapDegrees;
+            double to = ((slot.Index + 1) * 45.0) - SegmentGapDegrees;
+            double opacity = slot.IsQueued && !isBlinkOn ? 0.6 : slot.IsMuted && isSelected ? 0.5 : 1.0;
+            drawingContext.PushOpacity(opacity);
+            drawingContext.DrawGeometry(fill, stroke, segmentGeometry(center, KranzInnerUnits * unit, KranzOuterUnits * unit, from, to));
+            double middle = ((from + to) / 2.0 - 90.0) * Math.PI / 180.0;
+            double labelRadius = (KranzInnerUnits + KranzOuterUnits) / 2.0 * unit;
+            FormattedText label = createMonoText((slot.Index + 1).ToString(CultureInfo.InvariantCulture), textBrush, Math.Max(8.5, 11 * Math.Min(1.0, unit * 1.1)));
+            drawingContext.DrawText(label, new Point(center.X + (Math.Cos(middle) * labelRadius) - (label.Width / 2), center.Y + (Math.Sin(middle) * labelRadius) - (label.Height / 2)));
+            drawingContext.Pop();
+        }
+    }
+
+    // ▶ zum Starten, ■ zum Stoppen; wartet der Einsatz, blinkt das Symbol im Akzent.
+    private void drawCoreGlyph(DrawingContext drawingContext, PlaygroundBodyViewModel body, Point center, double unit, Brush colorBrush, bool isPlaying, bool isEmphasized, double time)
+    {
+        bool showsStop = body.IsPlayingOrStarting;
+        bool isStarting = showsStop && !isPlaying;
+        Brush accentText = TryFindResource("Brush.Accent.Text") as Brush ?? AccentBrush;
+        Brush glyphBrush = isPlaying ? (TryFindResource("Brush.Surface.Base") as Brush ?? Brushes.Black)
+            : isStarting ? accentText
+            : isEmphasized ? TextBrush
+            : colorBrush;
+        double opacity = isStarting && (time % 0.5) >= 0.3 ? 0.45 : 1.0;
+        double scale = unit * (isEmphasized ? 1.0 : 0.8);
+        drawingContext.PushOpacity(opacity);
+        if (showsStop && !isStarting)
+        {
+            drawingContext.DrawRoundedRectangle(glyphBrush, null, new Rect(center.X - (12 * scale), center.Y - (12 * scale), 24 * scale, 24 * scale), 4 * scale, 4 * scale);
+        }
+        else
+        {
+            StreamGeometry triangle = new();
+            using (StreamGeometryContext context = triangle.Open())
+            {
+                context.BeginFigure(new Point(center.X - (8 * scale), center.Y - (14 * scale)), true, true);
+                context.LineTo(new Point(center.X - (8 * scale), center.Y + (14 * scale)), true, false);
+                context.LineTo(new Point(center.X + (16 * scale), center.Y), true, false);
+            }
+
+            triangle.Freeze();
+            drawingContext.DrawGeometry(glyphBrush, null, triangle);
+        }
+
+        drawingContext.Pop();
+    }
+
+    // Ringsegment von „from“ bis „to“ Grad (0 = oben, im Uhrzeigersinn).
+    private static StreamGeometry segmentGeometry(Point center, double inner, double outer, double from, double to)
+    {
+        static Point at(Point center, double radius, double degrees)
+        {
+            double radians = (degrees - 90.0) * Math.PI / 180.0;
+            return new Point(center.X + (radius * Math.Cos(radians)), center.Y + (radius * Math.Sin(radians)));
+        }
+
+        StreamGeometry geometry = new();
+        using (StreamGeometryContext context = geometry.Open())
+        {
+            context.BeginFigure(at(center, outer, from), true, true);
+            context.ArcTo(at(center, outer, to), new Size(outer, outer), 0, false, SweepDirection.Clockwise, true, false);
+            context.LineTo(at(center, inner, to), true, false);
+            context.ArcTo(at(center, inner, from), new Size(inner, inner), 0, false, SweepDirection.Counterclockwise, true, false);
+        }
+
+        geometry.Freeze();
+        return geometry;
+    }
+
+    // Kranz sichtbar: gewählter Körper oder Maus darüber.
+    private bool isKranzVisible(PlaygroundBodyViewModel body) => body.IsSelected || ReferenceEquals(body, _hoverBody);
+
     // ===== Lage =====
 
     private Rect stageRect() => new(70, 70, Math.Max(1, ActualWidth - 140), Math.Max(1, ActualHeight - 70 - BottomInset - 50));
@@ -398,23 +537,40 @@ public sealed class PlaygroundStage : FrameworkElement
         return Math.Min(size, limit);
     }
 
-    private PlaygroundBodyViewModel? hitTest(Point point)
+    private PlaygroundBodyViewModel? hitTest(Point point) => hitDetail(point, includeKranz: true).Body;
+
+    // Was unter dem Zeiger liegt: ein Segment des Kranzes, der Kern oder der Körper (vordere zuerst).
+    private (PlaygroundBodyViewModel? Body, PlaygroundSlotViewModel? Slot, bool IsCore) hitDetail(Point point, bool includeKranz, bool forceKranz = false)
     {
         if (Playground is not { } playground)
         {
-            return null;
+            return (null, null, false);
         }
 
         foreach (PlaygroundBodyViewModel body in playground.Bodies.OrderBy(candidate => candidate.Depth))
         {
             double unit = boxSizeOf(body) / BoxUnits;
-            if ((centerOf(body) - point).Length <= HitUnits * unit)
+            Vector offset = point - centerOf(body);
+            double distance = offset.Length;
+            if (includeKranz && (forceKranz || isKranzVisible(body)) && distance >= (KranzInnerUnits - 4) * unit && distance <= (KranzOuterUnits + 4) * unit)
             {
-                return body;
+                double degrees = (Math.Atan2(offset.Y, offset.X) * 180.0 / Math.PI) + 90.0;
+                degrees = ((degrees % 360.0) + 360.0) % 360.0;
+                return (body, body.Slots[Math.Clamp((int)(degrees / 45.0), 0, body.Slots.Count - 1)], false);
+            }
+
+            if (distance <= (SelectedCoreUnits + 6) * unit)
+            {
+                return (body, null, true);
+            }
+
+            if (distance <= HitUnits * unit)
+            {
+                return (body, null, false);
             }
         }
 
-        return null;
+        return (null, null, false);
     }
 
     // Stelle auf der Bühne → Stereo (−1 … 1) und Tiefe (0 vorne … 1 hinten).
@@ -437,19 +593,47 @@ public sealed class PlaygroundStage : FrameworkElement
         }
 
         Point point = e.GetPosition(this);
-        if (hitTest(point) is not { } body)
+        (PlaygroundBodyViewModel? body, PlaygroundSlotViewModel? slot, bool isCore) = hitDetail(point, includeKranz: true);
+        if (body is null)
         {
             return;
         }
 
         playground.SelectedBody = body;
-        if (e.ClickCount == 2)
+        _pressPoint = point;
+        _hasDragged = false;
+        _pressedSlot = null;
+        _isCorePressed = false;
+        if (slot is not null)
+        {
+            if (e.ClickCount == 2)
+            {
+                // Doppelklick: den ersten Klick zurücknehmen und den Platz bearbeiten (leer: zeichnen).
+                if (slot.HasLoop)
+                {
+                    playground.ToggleSlot(slot, exclusive: false);
+                }
+
+                playground.EditSlot(slot);
+            }
+            else
+            {
+                _pressedSlot = slot;
+                CaptureMouse();
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (e.ClickCount == 2 && !isCore)
         {
             playground.SelectedTab = PlaygroundTab.Loops;
             e.Handled = true;
             return;
         }
 
+        _isCorePressed = isCore && e.ClickCount == 1;
         _draggedBody = body;
         _dragOffset = centerOf(body) - point;
         CaptureMouse();
@@ -461,29 +645,82 @@ public sealed class PlaygroundStage : FrameworkElement
     {
         base.OnMouseMove(e);
         Point point = e.GetPosition(this);
+        if (IsMouseCaptured && (point - _pressPoint).Length > DragThreshold)
+        {
+            _hasDragged = true;
+        }
+
         if (_draggedBody is { } body && IsMouseCaptured)
         {
-            pointToPlacement(point + _dragOffset, out double pan, out double depth);
-            body.Pan = pan;
-            body.Depth = depth;
+            if (_hasDragged)
+            {
+                pointToPlacement(point + _dragOffset, out double pan, out double depth);
+                body.Pan = pan;
+                body.Depth = depth;
+            }
+
             return;
         }
 
-        PlaygroundBodyViewModel? hovered = hitTest(point);
-        Cursor = hovered is not null ? Cursors.SizeAll : null;
-        ToolTip = hovered is null ? null : hovered.Name + " · " + hovered.SoundText;
+        if (IsMouseCaptured)
+        {
+            return;
+        }
+
+        // Maus darüber: Kranz zeigen; ist er schon sichtbar, zählt auch sein Bereich außerhalb des Körpers.
+        (PlaygroundBodyViewModel? hovered, PlaygroundSlotViewModel? slot, bool isCore) = hitDetail(point, includeKranz: true);
+        _hoverBody = hovered;
+        _hoverSlot = slot;
+        Cursor = slot is not null || isCore ? Cursors.Hand : hovered is not null ? Cursors.SizeAll : null;
+        ToolTip = slot is not null ? slot.KeyText + " · " + (slot.HasLoop ? slot.Name + " · " + slot.StateText : slot.Name)
+            : hovered is null ? null
+            : hovered.Name + " · " + hovered.SoundText;
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseLeave(MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (!IsMouseCaptured)
+        {
+            _hoverBody = null;
+            _hoverSlot = null;
+        }
     }
 
     /// <inheritdoc />
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
-        if (_draggedBody is not null)
+        if (!IsMouseCaptured)
         {
-            _draggedBody = null;
-            ReleaseMouseCapture();
-            e.Handled = true;
+            return;
         }
+
+        ReleaseMouseCapture();
+        PlaygroundViewModel? playground = Playground;
+        if (!_hasDragged && playground is not null)
+        {
+            if (_pressedSlot is { } slot)
+            {
+                // Klick auf ein Segment: Platz wählen oder abwählen, Strg: nur dieser.
+                if (slot.HasLoop)
+                {
+                    playground.ToggleSlot(slot, exclusive: Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+                }
+            }
+            else if (_isCorePressed && _draggedBody is { } body)
+            {
+                // Klick auf den Kern: Instrument starten oder stoppen.
+                playground.ToggleRunning(body);
+            }
+        }
+
+        _draggedBody = null;
+        _pressedSlot = null;
+        _isCorePressed = false;
+        _hasDragged = false;
+        e.Handled = true;
     }
 
     /// <inheritdoc />
@@ -527,9 +764,12 @@ public sealed class PlaygroundStage : FrameworkElement
         else if (BrowserDragData.Loop(e.Data) is { } loop)
         {
             _dragOverLoop = loop.Generated;
-            if (hitTest(e.GetPosition(this)) is { } body && PlaygroundViewModel.CanAcceptLoop(body, loop.Generated))
+            _dropSlot = null;
+            (PlaygroundBodyViewModel? body, PlaygroundSlotViewModel? slot, _) = hitDetail(e.GetPosition(this), includeKranz: true, forceKranz: true);
+            if (body is not null && PlaygroundViewModel.CanAcceptLoop(body, loop.Generated))
             {
                 _dropBody = body;
+                _dropSlot = slot;
                 e.Effects = DragDropEffects.Copy;
             }
         }
@@ -542,6 +782,7 @@ public sealed class PlaygroundStage : FrameworkElement
     {
         base.OnDragLeave(e);
         _dropBody = null;
+        _dropSlot = null;
         _dragOverLoop = null;
     }
 
@@ -550,7 +791,9 @@ public sealed class PlaygroundStage : FrameworkElement
     {
         base.OnDrop(e);
         PlaygroundBodyViewModel? target = _dropBody;
+        PlaygroundSlotViewModel? targetSlot = _dropSlot;
         _dropBody = null;
+        _dropSlot = null;
         _dragOverLoop = null;
         if (Playground is not { } playground)
         {
@@ -574,7 +817,7 @@ public sealed class PlaygroundStage : FrameworkElement
         if (BrowserDragData.Loop(e.Data) is { Generated: { } loop } && (target ?? hitTest(e.GetPosition(this))) is { } body
             && PlaygroundViewModel.CanAcceptLoop(body, loop))
         {
-            playground.DropLoop(body, loop);
+            playground.DropLoop(body, loop, ReferenceEquals(targetSlot?.Body, body) ? targetSlot : null);
             e.Handled = true;
         }
     }
@@ -607,6 +850,11 @@ public sealed class PlaygroundStage : FrameworkElement
     }
 
     private void onRendering(object? sender, EventArgs eventArguments) => InvalidateVisual();
+
+    private FormattedText createMonoText(string text, Brush brush, double fontSize)
+        => new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            new Typeface(new FontFamily("JetBrains Mono, Consolas"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal),
+            fontSize, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
     private FormattedText createText(string text, Brush brush, double fontSize, FontWeight fontWeight)
         => new(text ?? string.Empty, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,

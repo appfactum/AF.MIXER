@@ -100,6 +100,12 @@ public sealed class PlaygroundBodyDefinition
     /// <summary>Lautstärke 0 … 1 (Größe des Körpers).</summary>
     public double Volume { get; set; } = 0.8;
 
+    /// <summary>
+    /// Instrument gestartet (Kern ■). Gestoppt klingt nichts, die Auswahl der Plätze bleibt erhalten; Start und Stopp
+    /// greifen am nächsten Takt.
+    /// </summary>
+    public bool IsRunning { get; set; } = true;
+
     /// <summary>Die acht Plätze des Schleifen-Fachs (leere Plätze haben keine Noten).</summary>
     public List<PlaygroundSlotDefinition> Slots { get; set; } = [];
 
@@ -140,6 +146,7 @@ public sealed class PlaygroundBodyDefinition
         Pan = Pan,
         Depth = Depth,
         Volume = Volume,
+        IsRunning = IsRunning,
         Slots = [.. Slots.Select(slot => slot.Clone())],
     };
 }

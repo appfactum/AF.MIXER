@@ -87,6 +87,9 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         ToggleMuteSlotCommand = new RelayCommand<PlaygroundSlotViewModel>(ToggleMute);
         CycleEnergyThresholdCommand = new RelayCommand<PlaygroundSlotViewModel>(CycleEnergyThreshold);
         ClearAllSlotsCommand = new RelayCommand<PlaygroundBodyViewModel>(ClearAllSlots);
+        ToggleRunningCommand = new RelayCommand<PlaygroundBodyViewModel>(ToggleRunning);
+        StartAllCommand = new RelayCommand(StartAll);
+        StopAllCommand = new RelayCommand(StopAll);
         ShowInstrumentCommand = new RelayCommand<PlaygroundBodyViewModel>(body => InstrumentPanelBody = body);
         CloseInstrumentPanelCommand = new RelayCommand(() => InstrumentPanelBody = null);
         ToggleBrowserCommand = new RelayCommand(() => IsBrowserVisible = !IsBrowserVisible);
@@ -326,6 +329,15 @@ public sealed partial class PlaygroundViewModel : ObservableObject
     /// <summary>Alle Plätze eines Körpers leeren.</summary>
     public IRelayCommand<PlaygroundBodyViewModel> ClearAllSlotsCommand { get; }
 
+    /// <summary>Instrument starten oder stoppen (Kern auf der Bühne, F9).</summary>
+    public IRelayCommand<PlaygroundBodyViewModel> ToggleRunningCommand { get; }
+
+    /// <summary>Alle Instrumente starten.</summary>
+    public IRelayCommand StartAllCommand { get; }
+
+    /// <summary>Alle Instrumente stoppen (Umschalt+F9).</summary>
+    public IRelayCommand StopAllCommand { get; }
+
     /// <summary>Instrument eines Körpers zeigen (Klang, Name, Aufstellung).</summary>
     public IRelayCommand<PlaygroundBodyViewModel> ShowInstrumentCommand { get; }
 
@@ -541,7 +553,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         for (int slotIndex = 0; slotIndex < body.Definition.Slots.Count && count < PlaygroundDefinition.MaximumActiveSlots; slotIndex++)
         {
             PlaygroundSlotDefinition slot = body.Definition.Slots[slotIndex];
-            if (slot.IsActive && slot.HasLoop && slot.EnergyThreshold <= _definition.Energy + EnergyEpsilon)
+            if (body.Definition.IsRunning && slot.IsActive && slot.HasLoop && slot.EnergyThreshold <= _definition.Energy + EnergyEpsilon)
             {
                 mask |= 1 << slotIndex;
                 count++;
@@ -692,6 +704,69 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
         int index = SelectedBody is null ? -1 : Bodies.IndexOf(SelectedBody);
         SelectedBody = Bodies[(((index + direction) % Bodies.Count) + Bodies.Count) % Bodies.Count];
+    }
+
+    // ===== Start und Stopp =====
+
+    /// <summary>
+    /// Kern angeklickt: läuft das Instrument (oder setzt es gleich ein), stoppt es am nächsten Takt – die Auswahl der
+    /// Plätze bleibt. Sonst startet es; ist noch kein Platz gewählt, wird der erste belegte gewählt.
+    /// </summary>
+    public void ToggleRunning(PlaygroundBodyViewModel? body)
+    {
+        if (body is null)
+        {
+            return;
+        }
+
+        if (body.IsPlayingOrStarting)
+        {
+            setRunning(body, false);
+            return;
+        }
+
+        if (!body.Definition.Slots.Any(slot => slot.IsActive && slot.HasLoop))
+        {
+            if (body.Slots.FirstOrDefault(slot => slot.HasLoop) is not { } first)
+            {
+                _context.ShowStatus(_localization["Play_NothingToStart"]);
+                return;
+            }
+
+            first.Definition.IsActive = true;
+        }
+
+        setRunning(body, true);
+    }
+
+    /// <summary>Startet alle Instrumente, die gewählte Plätze haben.</summary>
+    public void StartAll()
+    {
+        foreach (PlaygroundBodyViewModel body in Bodies.Where(body => body.Definition.Slots.Any(slot => slot.IsActive && slot.HasLoop)))
+        {
+            setRunning(body, true);
+        }
+    }
+
+    /// <summary>Stoppt alle Instrumente am nächsten Takt (die Auswahl bleibt).</summary>
+    public void StopAll()
+    {
+        foreach (PlaygroundBodyViewModel body in Bodies)
+        {
+            setRunning(body, false);
+        }
+    }
+
+    private void setRunning(PlaygroundBodyViewModel body, bool isRunning)
+    {
+        body.SetRunning(isRunning);
+        foreach (PlaygroundSlotViewModel slot in body.Slots)
+        {
+            slot.RefreshTexts(_localization);
+        }
+
+        PushMask(body);
+        MarkChanged();
     }
 
     // ===== Plätze =====
@@ -853,6 +928,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
             // Laufmarke der Piano-Roll (Stelle im Loop des offenen Platzes).
             Sequence.PianoRoll.UpdatePlayhead(0.0, Sequence.Slot?.IsPlaying == true);
         }
+
         RefreshScenes(beat);
         if (!IsActive && !IsRecording)
         {
@@ -865,6 +941,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         {
             BeatDots[dotIndex].IsCurrent = dotIndex == BeatInBar;
         }
+
         int chordCount = Math.Max(1, _definition.ChordDegrees.Count);
         int chordIndex = ((bar % chordCount) + chordCount) % chordCount;
         BarText = string.Format(_localization.CurrentCulture, _localization["Play_BarOf"], chordIndex + 1, chordCount);

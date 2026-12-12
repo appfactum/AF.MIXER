@@ -234,6 +234,24 @@ public sealed class PlaygroundBodyViewModel : ObservableObject
     /// <summary>Klingt gerade (mindestens ein Platz läuft).</summary>
     public bool IsSounding { get; private set => SetProperty(ref field, value); }
 
+    /// <summary>Instrument gestartet (Kern zeigt ■); gestoppt klingt nichts, die Auswahl bleibt.</summary>
+    public bool IsRunning => Definition.IsRunning;
+
+    /// <summary>Gestartet und mindestens ein belegter Platz gewählt: klingt oder setzt gleich ein.</summary>
+    public bool IsPlayingOrStarting => Definition.IsRunning && Definition.Slots.Any(slot => slot.IsActive && slot.HasLoop);
+
+    /// <summary>Startet oder stoppt (ohne Engine; die Maske schiebt der Spielplatz nach).</summary>
+    internal void SetRunning(bool isRunning)
+    {
+        if (Definition.IsRunning != isRunning)
+        {
+            Definition.IsRunning = isRunning;
+            OnPropertyChanged(nameof(IsRunning));
+        }
+
+        OnPropertyChanged(nameof(IsPlayingOrStarting));
+    }
+
     // Lage ändern, Engine nachführen, Projekt geändert.
     private void setPlacement(double pan, double depth, double volume)
     {
@@ -275,9 +293,17 @@ public sealed class PlaygroundBodyViewModel : ObservableObject
         CultureInfo culture = localization.CurrentCulture;
         string playingText = playing.Count == 0 ? string.Empty : string.Format(culture, localization["Play_BodySlots"], string.Join(" + ", playing));
         string waitingText = waiting is null ? string.Empty : string.Format(culture, localization["Play_BodyWaiting"], waiting.Index + 1, waiting.StateText);
+        int selected = Definition.Slots.Count(slot => slot.IsActive && slot.HasLoop);
+        string stoppedText = selected switch
+        {
+            0 => localization["Play_BodyStopped"],
+            1 => localization["Play_BodyStoppedOne"],
+            _ => string.Format(culture, localization["Play_BodyStoppedMany"], selected),
+        };
         StatusText = playingText.Length > 0 && waitingText.Length > 0 ? playingText + " · " + waitingText
             : playingText.Length > 0 ? playingText
             : waitingText.Length > 0 ? waitingText
+            : !Definition.IsRunning ? stoppedText
             : localization["Play_BodySilent"];
     }
 }

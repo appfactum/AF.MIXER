@@ -56,7 +56,8 @@ public sealed partial class PlaygroundViewModel
         {
             for (int slotIndex = 0; slotIndex < body.Definition.Slots.Count; slotIndex++)
             {
-                if (body.Definition.Slots[slotIndex].IsActive)
+                // Gestoppte Instrumente spielen in der Szene nicht mit.
+                if (body.Definition.IsRunning && body.Definition.Slots[slotIndex].IsActive)
                 {
                     scene.ActiveSlots.Add(new PlaygroundSceneSlot(body.Identifier, slotIndex));
                 }
@@ -98,6 +99,12 @@ public sealed partial class PlaygroundViewModel
             for (int slotIndex = 0; slotIndex < body.Definition.Slots.Count; slotIndex++)
             {
                 body.Definition.Slots[slotIndex].IsActive = scene.ActiveSlots.Contains(new PlaygroundSceneSlot(body.Identifier, slotIndex));
+            }
+
+            // Wer in der Szene spielt, wird gestartet; die übrigen behalten ihren Zustand (ohne Auswahl klingen sie nicht).
+            if (body.Definition.Slots.Any(slot => slot.IsActive))
+            {
+                body.SetRunning(true);
             }
 
             foreach (PlaygroundSlotViewModel slot in body.Slots)

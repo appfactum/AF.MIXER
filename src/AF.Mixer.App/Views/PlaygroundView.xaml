@@ -234,6 +234,8 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <Button Style="{StaticResource Button.Chip}" Content="{loc:Loc Play_StartAll}" Command="{Binding StartAllCommand}" Height="36" Margin="6,0,0,0" loc:ContextHelp.Key="Help_PlayStartAll" />
+                <Button Style="{StaticResource Button.Chip}" Content="{loc:Loc Play_StopAll}" Command="{Binding StopAllCommand}" Height="36" Margin="6,0,6,0" loc:ContextHelp.Key="Help_PlayStopAll" />
                 <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Play_Library}" Height="36" Padding="14,0"
                               IsChecked="{Binding IsBrowserVisible}" loc:ContextHelp.Key="Help_PlayLibrary" />
               </StackPanel>

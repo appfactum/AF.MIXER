@@ -20192,7 +20192,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Remembers the current state as a new scene.</value>
   </data>
   <data name="Help_PlayStage" xml:space="preserve">
-    <value>Each body is a core with a halo; every running loop is a ring around it. Drag: left/right = stereo, up = back (quieter, more reverb). Wheel = volume. Double-click opens the loops, right-click shows the menu. Drag loops from the browser onto a body.</value>
+    <value>Each body is a core with a halo; every running loop is a ring around it. Click the core: start or stop the instrument at the next bar (F9). Pointing at a body shows the wreath of slots 1–8: click selects a slot, Ctrl+click only this one, double-click edits it. Drag: left/right = stereo, up = back. Wheel = volume. Drag loops from the browser onto a body or a segment.</value>
   </data>
   <data name="Help_PlayDock" xml:space="preserve">
     <value>Drag an instrument onto the stage (or click it). “Library” shows or hides the loops on the right.</value>
@@ -20298,5 +20298,29 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Help_PlayFollowChords" xml:space="preserve">
     <value>The loop is transposed bar by bar with the chord progression.</value>
+  </data>
+  <data name="Play_BodyStopped" xml:space="preserve">
+    <value>stopped</value>
+  </data>
+  <data name="Play_BodyStoppedOne" xml:space="preserve">
+    <value>stopped · 1 slot selected</value>
+  </data>
+  <data name="Play_BodyStoppedMany" xml:space="preserve">
+    <value>stopped · {0} slots selected</value>
+  </data>
+  <data name="Play_NothingToStart" xml:space="preserve">
+    <value>This instrument has no loop yet – drag one onto its slots first.</value>
+  </data>
+  <data name="Play_StartAll" xml:space="preserve">
+    <value>Start all</value>
+  </data>
+  <data name="Play_StopAll" xml:space="preserve">
+    <value>Stop all</value>
+  </data>
+  <data name="Help_PlayStartAll" xml:space="preserve">
+    <value>Starts every instrument with selected slots at the next bar.</value>
+  </data>
+  <data name="Help_PlayStopAll" xml:space="preserve">
+    <value>Stops every instrument at the next bar; the slot selection stays. Shift+F9.</value>
   </data>
 </root>

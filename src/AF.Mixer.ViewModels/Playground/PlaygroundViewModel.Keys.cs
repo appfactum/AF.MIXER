@@ -82,6 +82,23 @@ public sealed partial class PlaygroundViewModel
                 break;
         }
 
+        if (key == "F9")
+        {
+            if (!isRepeat)
+            {
+                if (isShift)
+                {
+                    StopAll();
+                }
+                else
+                {
+                    ToggleRunning(SelectedBody);
+                }
+            }
+
+            return true;
+        }
+
         if (key.Length == 2 && key[0] == 'F' && key[1] is >= '1' and <= '8')
         {
             if (!isRepeat)

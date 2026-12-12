@@ -2,6 +2,16 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Plätze wählen, starten, stoppen auf der Bühne (12.12.2026)
+
+- Jeder Klangkörper auf der Bühne lässt sich jetzt direkt bedienen (Vorschlag A aus dem Entwurf):
+  - **Kern = Start/Stopp:** ▶ startet das Instrument, ■ stoppt es – jeweils am nächsten Takt. Bis zum Einsatz läuft der Countdown um den Kern und das ▶ blinkt. Beim Stoppen bleibt die Platz-Auswahl erhalten; ohne gewählten Platz startet der erste belegte.
+  - **Platz-Kranz:** Mit der Maus über einem Körper (oder bei gewähltem Körper) erscheint außen ein Kranz mit den Plätzen 1–8: gewählt = gefüllt mit hellem Rand, belegt = blass, leer = gestrichelt, wartend = blinkend im Akzent. Klick wählt oder ab, Strg+Klick nur diesen Platz, Doppelklick bearbeitet ihn (leer: zeichnen). Gestoppte Instrumente bleiben still, auch wenn Plätze gewählt werden.
+  - Loops aus dem Browser lassen sich auf ein Segment ziehen (genau dieser Platz) oder auf den Körper (nächster freier).
+- **Tastatur:** F9 startet oder stoppt den gewählten Körper, Umschalt+F9 stoppt alle.
+- In der Leiste unter der Bühne: **Alle starten** und **Alle stoppen**.
+- Szenen: gestoppte Instrumente werden nicht mitgemerkt; beim Start einer Szene werden ihre Instrumente gestartet. Der Zustand Gestartet/Gestoppt wird mit dem Projekt gespeichert (ältere Projekte: gestartet).
+
 ## Spielplatz: Sequenz in der Piano-Roll (12.12.2026)
 
 - Der Reiter **Sequenz** im Spielplatz verwendet jetzt **dieselbe Piano-Roll wie die Instrumente im Arranger** – mit allen Funktionen und derselben Darstellung: Raster und Rasterweite, Zeichnen, Verschieben, Länge ändern, Anschlag, Quantisieren, Transponieren, Tonleiter-Sperre, Zoom und der **Akkord-Helfer** (Akkorde vorhören und einsetzen mit dem Klang des Klangkörpers).
