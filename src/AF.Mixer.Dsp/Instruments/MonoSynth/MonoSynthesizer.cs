@@ -619,19 +619,6 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
         SetTargets(PriorityNote(), shouldGlide);
     }
 
-    /// <summary>Bis zum Knick linear, darüber weich (tanh) gegen die Obergrenze – analoge Sättigung ohne harte Kante.</summary>
-    private static double softKnee(double sample, double knee, double ceiling)
-    {
-        double magnitude = Math.Abs(sample);
-        if (magnitude <= knee)
-        {
-            return sample;
-        }
-
-        double range = ceiling - knee;
-        return Math.CopySign(knee + (range * AudioMath.FastTanh((magnitude - knee) / range)), sample);
-    }
-
     /// <summary>
     /// Analoger Mixer wie bei Grandmother und Model D: Die Pegel addieren sich (ein zweiter Oszillator macht lauter und
     /// dichter, statt die anderen leiser zu rechnen). Ein einzelner voller Oszillator bleibt sauber; darüber biegt eine
@@ -656,7 +643,7 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
             return new MixerStage(preGain / MixerCeiling, MixerCeiling / Math.Sqrt(1.0 + drive));
         }
 
-        public double Process(double sum) => softKnee(sum * _preGain, MixerKnee, MixerCeiling) * _postGain;
+        public double Process(double sum) => AudioMath.SoftKnee(sum * _preGain, MixerKnee, MixerCeiling) * _postGain;
     }
 
     /// <summary>Ein Kanal des Klangkerns: Mixer-Bandbreite, Filter, Verstärker, Färbung, Dezimierung.</summary>
@@ -750,7 +737,7 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
 
         // Ausgangsstufe: bis 0,6 unverändert, darüber weich gegen 1 (0 dBFS) – verdichtet Spitzen wie der analoge
         // Ausgangsverstärker, statt hart zu übersteuern.
-        public double FinishOutput(double sample) => softKnee(_dcBlocker.Process(sample), OutputKnee, 1.0);
+        public double FinishOutput(double sample) => AudioMath.SoftKnee(_dcBlocker.Process(sample), OutputKnee, 1.0);
 
         public void Reset()
         {

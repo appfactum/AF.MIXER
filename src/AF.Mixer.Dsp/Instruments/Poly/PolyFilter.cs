@@ -28,6 +28,11 @@ internal sealed class PolyFilter
     private double _feedback;
     private double _inverseDenominator = 1.0;
     private double _inputGain = 1.0;
+    private bool _isAnalogDrive;
+    private double _driveKnee;
+    private double _driveCeiling;
+    private double _asymmetry;
+    private double _bassCompensationGain = 1.0;
     private double _outputGain = 1.0;
     private double _driveSaturation;
     private double _inverseDriveSaturation = 1.0;
@@ -92,7 +97,12 @@ internal sealed class PolyFilter
     /// <param name="type">Filtermodell.</param>
     /// <param name="drive">Eingangssättigung 0 … 1.</param>
     /// <param name="mode">Modus des SEM 0 … 3 (Tiefpass, Bandpass, Hochpass, Kerbe).</param>
-    public void Configure(PolyFilterType type, double drive, double mode = 0.0)
+    /// <param name="isAnalogDrive">
+    /// Analoge Drive-Stimmung (P-5, JP-8, OB-X): Drive macht dichter und lauter (Ausgleich nur über die vierte Wurzel),
+    /// sättigt weich mit Knick statt den Sägezahn zu plätten und gibt Curtis und SSM leichte gerade Obertöne. Aus
+    /// (JU-60) bleibt das Filter wie kalibriert.
+    /// </param>
+    public void Configure(PolyFilterType type, double drive, double mode = 0.0, bool isAnalogDrive = false)
     {
         _isTwoPole = type == PolyFilterType.Ota12;
         _isStateVariable = type == PolyFilterType.Sem;
@@ -108,6 +118,15 @@ internal sealed class PolyFilter
         double safeDrive = Math.Clamp(double.IsFinite(drive) ? drive : 0.0, 0.0, 1.0);
         _inputGain = 1.0 + (3.0 * safeDrive);
         _outputGain = 1.0 / Math.Sqrt(_inputGain);
+        _isAnalogDrive = isAnalogDrive;
+        if (isAnalogDrive)
+        {
+            _outputGain = Math.Sqrt(_outputGain);
+            _driveKnee = 1.6;
+            _driveCeiling = 2.6;
+            _asymmetry = type is PolyFilterType.Curtis or PolyFilterType.Ssm ? 0.06 * safeDrive : 0.0;
+        }
+
         _driveSaturation = safeDrive > 0.0 ? 0.5 + safeDrive : 0.0;
         _inverseDriveSaturation = safeDrive > 0.0 ? 1.0 / _driveSaturation : 1.0;
         _saturation = saturation;
@@ -133,6 +152,7 @@ internal sealed class PolyFilter
         double safeResonance = Math.Clamp(double.IsFinite(resonance) ? resonance : 0.0, 0.0, 1.0);
         _feedback = safeResonance * MaximumFeedback;
         _inverseDenominator = 1.0 / (1.0 + (_feedback * _gain4));
+        _bassCompensationGain = 1.0 + (_bassCompensation * _feedback);
         if (_isStateVariable)
         {
             // Zustandsvariablenfilter (Topology-Preserving Transform): Dämpfung 2 … 0,04.
@@ -147,7 +167,18 @@ internal sealed class PolyFilter
     public double Process(double inputSample)
     {
         double input = inputSample * _inputGain;
-        if (_driveSaturation > 0.0)
+        if (_isAnalogDrive)
+        {
+            // Weicher Knick statt tanh über den ganzen Bereich: der Sägezahn bleibt ein Sägezahn, nur Spitzen sättigen.
+            // Der Bass-Ausgleich der Resonanz liegt vor dem Knick: auch bei voller Resonanz bleibt der Eingang begrenzt.
+            if (_asymmetry > 0.0)
+            {
+                input += _asymmetry * input * input / (1.0 + Math.Abs(input));
+            }
+
+            input = AudioMath.SoftKnee(input * _bassCompensationGain, _driveKnee, _driveCeiling);
+        }
+        else if (_driveSaturation > 0.0)
         {
             input = AudioMath.FastTanh(input * _driveSaturation) * _inverseDriveSaturation;
         }
@@ -157,7 +188,10 @@ internal sealed class PolyFilter
             return ProcessStateVariable(input) * _outputGain * SemLevel;
         }
 
-        input *= 1.0 + (_bassCompensation * _feedback);
+        if (!_isAnalogDrive)
+        {
+            input *= 1.0 + (_bassCompensation * _feedback);
+        }
         double gain = _gain;
         double state1 = _state1;
         double state2 = _state2;

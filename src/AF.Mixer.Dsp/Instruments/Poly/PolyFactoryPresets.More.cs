@@ -182,6 +182,23 @@ public static partial class PolyPresets
 
     private static void AddBrass(List<(InstrumentPreset<PolyParameters> Preset, string Category)> presets)
     {
+        // Fettes Oberheim-Brass: Säge und Puls im ersten Oszillator gleichphasig gemischt, zweiter Sägezahn verstimmt,
+        // der Mixer übersteuert ins SEM-Filter.
+        presets.Add(Preset("poly.obx-fat-brass", "Fat Brass", "Fettes Brass", PolyPresetCategories.Brass, PolyModel.Obx, sound =>
+        {
+            Osc(sound, 0, 1.0, 1.0, pulse: 0.7);
+            Osc(sound, 1, 1.0, 1.0).FineCents = 7.0;
+            sound.MixerDrive = 0.4;
+            sound.FilterDrive = 0.4;
+            sound.FilterCutoffHz = 600.0;
+            sound.FilterResonance = 0.15;
+            sound.FilterEnvelopeOctaves = 3.0;
+            Envelope(sound.FilterEnvelope, 45.0, 700.0, 0.45, 300.0);
+            Envelope(sound.AmplitudeEnvelope, 20.0, 500.0, 0.85, 300.0);
+            Hall(sound, 0.12);
+            sound.VelocityToAmplitude = 0.35;
+        }));
+
         presets.Add(Preset("poly.p5-soft-horn-brass", "Soft Horn", "Sanftes Horn", PolyPresetCategories.Brass, PolyModel.P5, sound =>
         {
             Osc(sound, 0, 1.0, 1.0);
@@ -494,6 +511,23 @@ public static partial class PolyPresets
 
     private static void AddBasses(List<(InstrumentPreset<PolyParameters> Preset, string Category)> presets)
     {
+        // Hohler Prophet-Bass: Säge und Puls im ersten Oszillator gleichphasig (kräftiger Grundton, betonte ungerade
+        // Obertöne), zweiter Sägezahn eine Oktave tiefer, Curtis-Filter mit Drive.
+        presets.Add(Preset("poly.p5-hollow-bass", "Hollow Bass", "Hohler Bass", PolyPresetCategories.Bass, PolyModel.P5, sound =>
+        {
+            Osc(sound, 0, 1.0, 1.0, pulse: 1.0);
+            Osc(sound, 1, 0.7, 1.0).Octave = -1;
+            sound.PlayMode = PolyphonicPlayMode.Mono;
+            sound.MixerDrive = 0.3;
+            sound.FilterDrive = 0.5;
+            sound.FilterCutoffHz = 280.0;
+            sound.FilterResonance = 0.2;
+            sound.FilterEnvelopeOctaves = 3.2;
+            Envelope(sound.FilterEnvelope, 1.0, 260.0, 0.25, 140.0);
+            Envelope(sound.AmplitudeEnvelope, 1.0, 700.0, 0.85, 110.0);
+            sound.VelocityToAmplitude = 0.35;
+        }));
+
         presets.Add(Preset("poly.p5-pluck-bass", "Pluck Bass", "Pluck-Bass", PolyPresetCategories.Bass, PolyModel.P5, sound =>
         {
             Osc(sound, 0, 1.0, 1.0);

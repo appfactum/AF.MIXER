@@ -24,6 +24,13 @@ public sealed partial class PolyVoice : PolyphonicVoice
     private const double DcoStability = 0.1;
     private const double StealFadeMilliseconds = 3.0;
     private const double MixerHeadroom = 0.55;
+    // Knick des analogen Mixers: ein voller Oszillator (0,6) bleibt linear, zwei addieren sich hörbar und sättigen weich.
+    private const double MixerKnee = 0.7;
+    private const double MixerCeiling = 1.6;
+
+    // Analoge Modelle (P-5, JP-8, OB-X): Pegel vor dem Filter (+6 dB, dahinter wieder ab), damit die Sättigung der
+    // Resonanz hörbar mitspielt.
+    private const double AnalogFilterLevel = 2.0;
     private const double SilentLevel = 0.001;
     private const double SelfOscillationStart = 0.25;
     private const double MinimumCutoffOctave = 3.0;
@@ -77,6 +84,7 @@ public sealed partial class PolyVoice : PolyphonicVoice
     private double _mixerPreGain = 1.0;
     private double _mixerPostGain = 1.0;
     private bool _isMixerSaturating;
+    private bool _isAnalogMixer;
     private double _firstLevel;
     private double _secondLevel;
     private double _subLevel;
@@ -407,7 +415,9 @@ public sealed partial class PolyVoice : PolyphonicVoice
                     sum += (_hasNoiseFilter ? _noiseFilter.LowPass(noise, _noiseFilterGain) : noise) * noiseLevel;
                 }
 
-                double mixed = _isMixerSaturating ? AudioMath.FastTanh(sum * _mixerPreGain) * _mixerPostGain : sum * _mixerScale;
+                double mixed = _isAnalogMixer
+                    ? AudioMath.SoftKnee(sum * _mixerPreGain, MixerKnee, MixerCeiling) * _mixerPostGain
+                    : _isMixerSaturating ? AudioMath.FastTanh(sum * _mixerPreGain) * _mixerPostGain : sum * _mixerScale;
                 if (hasHighPass)
                 {
                     mixed = _highPass.HighPass(mixed, highPassGain);
@@ -530,12 +540,17 @@ public sealed partial class PolyVoice : PolyphonicVoice
         double mixerDrive = Math.Clamp(parameters.MixerDrive + (warmth * 0.6), 0.0, 1.0);
         double filterDrive = Math.Clamp(parameters.FilterDrive + (warmth * 0.4), 0.0, 1.0);
         _baseCutoffOctave = Math.Log2(parameters.FilterCutoffHz) + (root.BrightnessOffset * 3.0) - (warmth * 0.5);
-        _filter.Configure(parameters.FilterType, filterDrive, parameters.FilterMode);
+        // P-5, JP-8 und OB-X klingen wie ihre analogen Vorbilder; das JU-60 bleibt bei seiner Juno-Kalibrierung.
+        bool isAnalogModel = parameters.Model != PolyModel.Ju60;
+        _filter.Configure(parameters.FilterType, filterDrive, parameters.FilterMode, isAnalogModel);
 
         PolyOscillatorSettings first = parameters.Oscillators[0];
         PolyOscillatorSettings second = parameters.Oscillators[1];
-        _first.IsPulseInverted = first.IsPulseInverted;
-        _second.IsPulseInverted = second.IsPulseInverted;
+
+        // Puls gleichphasig zum steigenden Sägezahn: Säge und Puls verstärken Grundton und ungerade Obertöne, statt
+        // zusammen nur einen gespiegelten Sägezahn zu ergeben.
+        _first.IsPulseInverted = isAnalogModel || first.IsPulseInverted;
+        _second.IsPulseInverted = isAnalogModel || second.IsPulseInverted;
         _first.SetMix(first.Triangle, first.Saw, first.Pulse, first.PulseWidth);
         _second.SetMix(second.Triangle, second.Saw, second.Pulse, second.PulseWidth);
         _firstLevel = first.Level;
@@ -546,7 +561,7 @@ public sealed partial class PolyVoice : PolyphonicVoice
         double levelSum = _firstLevel + _secondLevel + _subLevel + _noiseLevel;
         _isMixerSaturating = mixerDrive > 0.0;
         _mixerScale = parameters.IsMixerSumming ? MixerHeadroom : MixerHeadroom / Math.Max(1.0, levelSum);
-        _filterInputScale = AudioMath.DecibelsToGain(-parameters.FilterHeadroomDecibels);
+        _filterInputScale = AudioMath.DecibelsToGain(-parameters.FilterHeadroomDecibels) * (isAnalogModel ? AnalogFilterLevel : 1.0);
         _filterOutputScale = 1.0 / _filterInputScale;
         _hasNoiseFilter = parameters.NoiseCutoffHz < 19_999.0;
         double noiseGain = FilterMath.WarpedGain(parameters.NoiseCutoffHz, _owner.OversampledRate);
@@ -554,6 +569,20 @@ public sealed partial class PolyVoice : PolyphonicVoice
         _maximumCutoffOctave = Math.Log2(Math.Min(PolyParameters.MaximumCutoffHz, 0.45 * _owner.OversampledRate));
         _mixerPreGain = 0.5 * (1.0 + (3.0 * mixerDrive));
         _mixerPostGain = MixerHeadroom / AudioMath.FastTanh(_mixerPreGain);
+        _isAnalogMixer = isAnalogModel;
+        if (isAnalogModel)
+        {
+            // Analoger Mixer: Pegel addieren sich; ein voller Oszillator bleibt sauber, darüber sättigt der Mixer weich
+            // und fährt das Filter an. Das OB-X übersteuert am frühesten, das JP-8 bleibt am saubersten.
+            double heat = parameters.Model switch
+            {
+                PolyModel.Obx => 1.3,
+                PolyModel.Jp8 => 0.9,
+                _ => 1.1,
+            };
+            _mixerPreGain = MixerHeadroom * heat * (1.0 + (3.0 * mixerDrive));
+            _mixerPostGain = 1.0 / (heat * Math.Sqrt(1.0 + mixerDrive));
+        }
 
         _hasHighPass = parameters.HighPassHz > 10.5;
         double highPass = FilterMath.WarpedGain(parameters.HighPassHz, _owner.OversampledRate);

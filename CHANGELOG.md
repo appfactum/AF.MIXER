@@ -2,6 +2,16 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF Poly: fetterer Analog-Klang bei P-5, JP-8 und OB-X (12.12.2026)
+
+- Puls gleichphasig zum Sägezahn: Säge und Puls ergeben zusammen nicht mehr bloß einen gespiegelten Sägezahn, sondern den kräftigen Prophet-Mischklang (Grundton +9 dB; Säge auf Osz. 1 und Puls auf Osz. 2 löschen sich nicht mehr aus).
+- Analoger Mixer: Oszillator-Pegel addieren sich (zweiter Oszillator +4 bis +6 dB), ein voller Oszillator bleibt sauber, darüber sättigt der Mixer weich. OB-X übersteuert am frühesten, JP-8 bleibt am saubersten.
+- Filter-Drive macht dichter und lauter statt leiser und dumpfer: weicher Knick statt tanh über den ganzen Bereich, Ausgleich nur über die vierte Wurzel, leichte gerade Obertöne bei Curtis und SSM. Der Bass-Ausgleich der Resonanz liegt vor dem Knick, damit volle Resonanz begrenzt bleibt.
+- +6 dB Pegel ins Filter (dahinter wieder ab): die Sättigung der Resonanz spielt hörbar mit.
+- Gemeinsamer weicher Knick (AudioMath.SoftKnee, rational statt tanh) auch im AF Mono; die Rechenzeit von AF Poly ist dabei nicht gestiegen.
+- Neue Klänge „Hohler Bass“ (P-5) und „Fettes Brass“ (OB-X); Pegelabgleich aller 132 Poly-Klänge neu gemessen (alle −20 LUFS).
+- Das Modell JU-60 und die Juno-60-Klänge bleiben unverändert. Bestehende Projekte mit P-5-, JP-8- und OB-X-Klängen klingen dadurch anders.
+
 ## AF Mono: fetterer, tieferer Analog-Klang (11.12.2026)
 
 - Sägezahn und Rechteck schwingen jetzt gleichphasig: zusammen verstärken sie den Grundton, statt ihn auszulöschen (Säge + Rechteck: Grundton von −15,8 auf −0,2 dBFS). Die drei Oszillatoren starten zudem mit leicht versetzter Phase.

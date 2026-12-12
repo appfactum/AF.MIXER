@@ -87,6 +87,27 @@ public static class AudioMath
         return mantissa * BitConverter.Int64BitsToDouble((long)((int)whole + 1_023) << 52);
     }
 
+    /// <summary>
+    /// Weicher Knick: bis <paramref name="knee"/> linear, darüber weich gegen <paramref name="ceiling"/> – analoge
+    /// Sättigung ohne harte Kante, kleine Pegel bleiben unverändert und frei von Spiegelfrequenzen. Die Kurve über dem
+    /// Knick ist rational (t / (1 + t), Steigung 1 am Knick) und kostet je Sample nur eine Division.
+    /// </summary>
+    /// <param name="sample">Eingangswert.</param>
+    /// <param name="knee">Betrag, bis zu dem der Wert unverändert bleibt.</param>
+    /// <param name="ceiling">Obergrenze des Betrags (größer als der Knick).</param>
+    public static double SoftKnee(double sample, double knee, double ceiling)
+    {
+        double magnitude = Math.Abs(sample);
+        if (magnitude <= knee)
+        {
+            return sample;
+        }
+
+        double range = ceiling - knee;
+        double excess = magnitude - knee;
+        return Math.CopySign(knee + (range * excess / (range + excess)), sample);
+    }
+
     /// <summary>tanh über <see cref="FastExp2"/> (Fehler unter 10⁻⁷) – für Sättigung je Sample.</summary>
     public static double FastTanh(double inputValue)
     {

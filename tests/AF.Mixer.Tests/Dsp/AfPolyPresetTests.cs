@@ -10,18 +10,18 @@ namespace AF.Mixer.Tests.Dsp;
 public sealed class AfPolyPresetTests
 {
     [Fact]
-    public void Library_Has64SoundsInEightCategories_EveryModelInEveryCategory()
+    public void Library_Has66SoundsInEightCategories_EveryModelInEveryCategory()
     {
-        Assert.Equal(64 + 66, PolyPresets.All.Count);
+        Assert.Equal(66 + 66, PolyPresets.All.Count);
         Assert.Equal(66, PolyPresets.All.Count(preset => PolyPresets.CategoryOf(preset.Identifier) == PolyPresetCategories.Juno60));
         Assert.Equal(PolyPresets.All.Count, PolyPresets.All.Select(preset => preset.Identifier).Distinct().Count());
         Dictionary<string, int> expected = new()
         {
             [PolyPresetCategories.Pad] = 14,
-            [PolyPresetCategories.Brass] = 8,
+            [PolyPresetCategories.Brass] = 9,
             [PolyPresetCategories.KeysStabs] = 10,
             [PolyPresetCategories.Lead] = 8,
-            [PolyPresetCategories.Bass] = 8,
+            [PolyPresetCategories.Bass] = 9,
             [PolyPresetCategories.Sequence] = 8,
             [PolyPresetCategories.Layers] = 4,
             [PolyPresetCategories.Effects] = 4,

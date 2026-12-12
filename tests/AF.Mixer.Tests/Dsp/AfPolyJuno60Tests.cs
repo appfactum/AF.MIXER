@@ -151,6 +151,7 @@ public sealed class AfPolyJuno60Tests
             sound.Oscillators[0].Pulse = 1.0;
             sound.Oscillators[0].PulseWidth = 0.5;
             sound.Oscillators[0].IsPulseInverted = isInverted;
+            sound.Model = PolyModel.Ju60;
             float[] output = Play(sound, 57, 1.0);
             return Level(output, 12_000, 220.0) - Level(output, 12_000, 440.0);
         }
@@ -164,6 +165,47 @@ public sealed class AfPolyJuno60Tests
         Assert.InRange(inverted, 14.5, 17.0);
     }
 
+    [Theory]
+    [InlineData(PolyModel.P5)]
+    [InlineData(PolyModel.Jp8)]
+    [InlineData(PolyModel.Obx)]
+    public void AnalogModels_SawAndPulse_ReinforceTheFundamental(PolyModel model)
+    {
+        // P-5, JP-8, OB-X: Säge plus Puls ist kein gespiegelter Sägezahn mehr, sondern trägt einen kräftigeren Grundton.
+        double Fundamental(double pulse)
+        {
+            PolyParameters sound = AfPolyCoreTests.Clean(saw: 1.0);
+            sound.Model = model;
+            sound.Oscillators[0].Pulse = pulse;
+            sound.Oscillators[0].PulseWidth = 0.5;
+            return Level(Play(sound, 57, 1.0), 12_000, 220.0);
+        }
+
+        double sawOnly = Fundamental(0.0);
+        double sawAndPulse = Fundamental(1.0);
+        Console.WriteLine($"AF Poly {model} fundamental: saw {sawOnly:F1} dB, saw + pulse {sawAndPulse:F1} dB");
+        Assert.True(sawAndPulse > sawOnly + 4.0, $"saw {sawOnly:F1} dB, saw + pulse {sawAndPulse:F1} dB");
+    }
+
+    [Fact]
+    public void AnalogModels_SecondOscillator_MakesTheMixLouder()
+    {
+        double Loudness(double secondLevel)
+        {
+            PolyParameters sound = AfPolyCoreTests.Clean(saw: 1.0);
+            sound.Model = PolyModel.P5;
+            sound.Oscillators[1].Level = secondLevel;
+            sound.Oscillators[1].Saw = 1.0;
+
+            // Leicht verstimmt wie zwei echte VCOs: über die Messdauer schweben sie durch alle Phasenlagen.
+            sound.Oscillators[1].FineCents = 30.0;
+            return Rms(Play(sound, 57, 1.0).AsSpan(12_000));
+        }
+
+        double gain = 20.0 * Math.Log10(Loudness(1.0) / Loudness(0.0));
+        Assert.True(gain > 2.0, $"second oscillator: {gain:F1} dB");
+    }
+
     [Fact]
     public void SummingMixer_MakesThreeSourcesLouderThanOne()
     {
@@ -171,6 +213,7 @@ public sealed class AfPolyJuno60Tests
         {
             PolyParameters sound = AfPolyCoreTests.Clean(saw: 1.0);
             sound.IsMixerSumming = isSumming;
+            sound.Model = PolyModel.Ju60;
             if (isFull)
             {
                 sound.SubLevel = 1.0;

@@ -1729,3 +1729,12 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 161.3 Eigenen Klang mit Oszillator 1 Sägezahn und Oszillator 2 Rechteck (gleiche Oktave) bauen: der Ton wird mit dem zweiten Oszillator voller und lauter, nicht dünner.
 - [ ] 161.4 Mixer-Drive und Filter-Drive aufdrehen: Klang wird dichter und knurriger, der Ausgangspegel bleibt unter 0 dBFS.
 - [ ] 161.5 Ein bestehendes Projekt mit AF Wave öffnen: klingt unverändert.
+
+## 162. AF Poly klingt fetter (P-5, JP-8, OB-X)
+
+- [ ] 162.1 AF Poly, Modell P-5: Oszillator 1 Säge und Puls gemischt anspielen – deutlich hohler und kräftiger als Säge allein.
+- [ ] 162.2 Oszillator 2 zuschalten (Säge, leicht verstimmt): der Klang wird lauter und dichter, nicht gleich laut.
+- [ ] 162.3 Filter-Drive aufdrehen: der Klang wird dichter und knurriger statt leiser.
+- [ ] 162.4 Neue Klänge „Hohler Bass“ (Bass) und „Fettes Brass“ (Brass) auswählen; Lautstärke wie die übrigen Klänge der Kategorie.
+- [ ] 162.5 Einen Juno-60-Klang spielen: klingt wie bisher.
+- [ ] 162.6 16-stimmige Akkorde mit voller Resonanz: kein Knacken, keine Aussetzer.
