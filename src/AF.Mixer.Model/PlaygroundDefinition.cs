@@ -178,6 +178,10 @@ public sealed class PlaygroundSlotDefinition
     /// <summary>Stumm (läuft mit, ohne zu klingen).</summary>
     public bool IsMuted { get; set; }
 
+    /// <summary>Solo-Klänge aus dem Drum-Editor (nur zur Laufzeit, wird nicht gespeichert); leer = alle klingen.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public HashSet<int> SoloNoteNumbers { get; set; } = [];
+
     /// <summary>Transponiert mit der Akkordfolge (nur für Instrumente mit Tonhöhe).</summary>
     public bool FollowsChords { get; set; }
 

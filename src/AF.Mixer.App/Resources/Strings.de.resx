@@ -20172,7 +20172,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Folgt den Akkorden</value>
   </data>
   <data name="Play_SeqHint" xml:space="preserve">
-    <value>Dieselbe Piano-Roll wie im Arrangement, mit Akkord-Helfer · Änderungen klingen ab dem nächsten Durchlauf · Pfeil hoch/runter transponiert die Auswahl, Entf löscht, Strg+Z macht rückgängig</value>
+    <value>Derselbe Editor wie im Arrangement – Piano-Roll mit Akkord-Helfer, beim Schlagzeug der Drum-Editor · Änderungen klingen ab dem nächsten Durchlauf · Pfeil hoch/runter transponiert die Auswahl, Entf löscht, Strg+Z macht rückgängig</value>
   </data>
   <data name="Play_SeqEmpty" xml:space="preserve">
     <value>Im Reiter Loops einen Platz doppelklicken – oder einen Klangkörper auf der Bühne wählen.</value>
@@ -20238,7 +20238,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Würfeln behält den Groove und ändert Einzelheiten; halbe und doppelte Zeit dehnen den Loop; die Pfeile verschieben ihn um ein Sechzehntel.</value>
   </data>
   <data name="Help_PlaySequenceGrid" xml:space="preserve">
-    <value>Der Loop des Platzes in der Piano-Roll – mit denselben Werkzeugen wie im Arrangement: Raster, Anschlag, Quantisieren, Tonleiter-Sperre und Akkord-Helfer. Jede fertige Bearbeitung geht in den Platz.</value>
+    <value>Der Loop des Platzes im selben Editor wie im Arrangement: die Piano-Roll mit Akkord-Helfer oder beim Schlagzeug der Drum-Editor (Zeilen der Klänge, Swing, Wirbel, Stumm und Solo, Grooves). Jede fertige Bearbeitung geht in den Platz.</value>
   </data>
   <data name="Play_LoopsOf" xml:space="preserve">
     <value>Fach von</value>
@@ -20260,9 +20260,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Play_SeqShift" xml:space="preserve">
     <value>Verschieben</value>
-  </data>
-  <data name="Play_SeqRingCaption" xml:space="preserve">
-    <value>so erscheint er auf der Bühne</value>
   </data>
   <data name="Play_Library" xml:space="preserve">
     <value>Bibliothek</value>

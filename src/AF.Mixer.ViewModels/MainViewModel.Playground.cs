@@ -40,6 +40,7 @@ public sealed partial class MainViewModel
         pianoRoll.CultureProvider = () => _localizationService.CurrentCulture;
         pianoRoll.TextProvider = key => _localizationService[key];
         pianoRoll.Level = Complexity.Editor.Level;
+        playground.Sequence.DrumEditor.Level = Complexity.Editor.Level;
         return playground;
     }
 

@@ -596,6 +596,8 @@ public sealed partial class PianoRollViewModel : ObservableObject
         {
             LauncherSoloChanged?.Invoke(_track, _launcherSceneIndex, soloNoteNumbers);
         }
+
+        _external?.SoloChanged(soloNoteNumbers);
     }
 
     /// <summary>Öffnet einen Clip des Clip-Launchers (eine Kopie davon) im Editor.</summary>

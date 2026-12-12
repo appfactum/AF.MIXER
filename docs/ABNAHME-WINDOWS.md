@@ -1813,3 +1813,14 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 168.9 F9 startet/stoppt den gewählten Körper, Umschalt+F9 stoppt alle; „Alle starten“ / „Alle stoppen“ in der Leiste wirken ebenso.
 - [ ] 168.10 Szene merken, während ein Instrument gestoppt ist: beim späteren Start der Szene bleibt es still; eine Szene mit seinen Plätzen startet es wieder.
 - [ ] 168.11 Projekt speichern und neu öffnen: gestoppte Instrumente sind weiter gestoppt, ihre Auswahl ist erhalten.
+
+## 169. Spielplatz: Drum-Editor in der Sequenz
+
+- [ ] 169.1 Spielplatz → Schlagzeug auf die Bühne, Platz bearbeiten → Reiter Sequenz zeigt den Drum-Editor (Zeilen mit Drum-Namen), keine Piano-Roll.
+- [ ] 169.2 Keys-Klangkörper → Sequenz zeigt die Piano-Roll mit Akkord-Helfer.
+- [ ] 169.3 Kopf der Sequenz: Länge 1/2/4/8, dahinter Würfeln, Verschieben, Halbe Zeit, Doppelte Zeit; rechts keine Spalte mehr.
+- [ ] 169.4 Bei Keys zusätzlich Swing-Regler, Prozent und „Folgt den Akkorden“ im Kopf; beim Schlagzeug fehlen sie.
+- [ ] 169.5 Drum-Editor: Swing auf 62 % → Loop swingt hörbar ab dem nächsten Durchlauf.
+- [ ] 169.6 Drum-Editor: Solo auf Bassdrum → nur die Bassdrum spielt; Solo aus → alles wieder.
+- [ ] 169.7 Wirbel (Repeats) auf einer Snare-Note → im Spielplatz als schnelle Wiederholung hörbar.
+- [ ] 169.8 Groove-Vorlage im Drum-Editor vorhören und übernehmen → landet im Platz.

@@ -198,6 +198,37 @@ public sealed class PlaygroundViewModelTests
     }
 
     [Fact]
+    public void Sequence_ShowsTheDrumEditorOnlyForDrums_WithSwingAndSolo()
+    {
+        using Stage stage = new();
+        PlaygroundBodyViewModel keys = stage.Playground.AddBody(InstrumentKind.Keys)!;
+        stage.Playground.SelectedBody = keys;
+        stage.Playground.EditSlot(keys.Slots[0]);
+        Assert.False(stage.Playground.Sequence.IsDrumBody);
+        Assert.False(stage.Playground.Sequence.DrumEditor.IsActive);
+
+        PlaygroundBodyViewModel drums = stage.Playground.AddBody(InstrumentKind.Pads)!;
+        stage.Playground.SelectedBody = drums;
+        stage.Playground.EditSlot(drums.Slots[0]);
+        AF.Mixer.ViewModels.Drums.DrumEditorViewModel drumEditor = stage.Playground.Sequence.DrumEditor;
+        Assert.True(stage.Playground.Sequence.IsDrumBody);
+        Assert.True(drumEditor.IsActive);
+        Assert.NotEmpty(drumEditor.Rows);
+
+        // Swing des Drum-Editors landet als Anteil einer Sechzehntel im Platz.
+        drumEditor.SwingPercent = 62;
+        Assert.Equal(0.24, drums.Slots[0].Definition.Swing, 6);
+        Assert.Equal(62, drumEditor.SwingPercent, 6);
+
+        // Solo einer Zeile wirkt auf das Pattern des Platzes.
+        AF.Mixer.ViewModels.Drums.DrumRowViewModel row = drumEditor.Rows[0];
+        row.ToggleSoloCommand.Execute(null);
+        Assert.Contains(row.NoteNumber, drums.Slots[0].Definition.SoloNoteNumbers);
+        AF.Mixer.Engine.Playground.PlaygroundPattern pattern = new(drums.Slots[0].Definition);
+        Assert.All(pattern.Notes, note => Assert.Equal(row.NoteNumber, note.NoteNumber));
+    }
+
+    [Fact]
     public void Keyboard_EditsThePianoRollSelection()
     {
         using Stage stage = new();

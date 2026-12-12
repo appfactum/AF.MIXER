@@ -161,6 +161,22 @@ public sealed class PlaygroundEngineTests
     }
 
     [Fact]
+    public void Pattern_PlaysRollsAsRepeats_AndHonorsSolo()
+    {
+        PlaygroundSlotDefinition definition = slot(1, (0.0, 36), (1.0, 38));
+        definition.Notes[0].LengthBeats = 0.5;
+        definition.Notes[0].Repeats = 4;
+        PlaygroundPattern pattern = new(definition);
+        Assert.Equal(5, pattern.Notes.Length);
+        Assert.Equal(0.375, pattern.Notes[3].StartBeat, 6);
+
+        definition.SoloNoteNumbers = [38];
+        pattern = new PlaygroundPattern(definition);
+        Assert.Single(pattern.Notes);
+        Assert.Equal(38, pattern.Notes[0].NoteNumber);
+    }
+
+    [Fact]
     public void Output_IsARecordingSource_WithoutLatency()
     {
         ProjectDocument project = new();

@@ -30,6 +30,9 @@ public sealed class PianoRollExternalClip
     /// <summary>Klang für das Vorhören von Akkorden (Akkord-Helfer).</summary>
     public TrackDefinition? Sound { get; init; }
 
+    /// <summary>Solo im Drum-Editor geändert (wirkt sofort, ohne Rückgängig-Schritt).</summary>
+    public Action<HashSet<int>> SoloChanged { get; init; } = _ => { };
+
     /// <summary>Eine Bearbeitung ist fertig: der bearbeitete Clip (Arbeitskopie) und der Schlüssel der Beschreibung.</summary>
     public required Action<MidiClipDefinition, string> Commit { get; init; }
 }

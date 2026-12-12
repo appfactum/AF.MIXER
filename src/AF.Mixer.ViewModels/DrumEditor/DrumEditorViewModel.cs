@@ -424,7 +424,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         get => Editor.Clip?.Definition.SwingPercent ?? NoteTiming.StraightSwingPercent;
         set
         {
-            if (Editor.Clip is not { } clip || Editor.Track is not { } track)
+            if (Editor.Clip is not { } clip || (Editor.Track is null && !Editor.IsExternalClip))
             {
                 return;
             }
@@ -443,7 +443,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
             clip.Definition.SwingPercent = clampedValue;
             if (_isSwingGesture)
             {
-                track.RebuildNotePlayback();
+                Editor.Track?.RebuildNotePlayback();
             }
             else
             {
@@ -735,7 +735,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
     /// <summary>Beginn des Ziehens am Swing-Regler: Wiedergabe folgt live, ein Rückgängig-Schritt am Ende.</summary>
     public void BeginSwingGesture()
     {
-        if (Editor.Track is { } track && !_isSwingGesture)
+        if ((Editor.Track is not null || Editor.IsExternalClip) && !_isSwingGesture)
         {
             Editor.BeginEditSession();
             _isSwingGesture = true;
@@ -858,7 +858,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
 
     private void ToggleSolo(DrumRowViewModel row)
     {
-        if (Editor.Clip is not { } clip || Editor.Track is not { } track)
+        if (Editor.Clip is not { } clip || (Editor.Track is null && !Editor.IsExternalClip))
         {
             return;
         }
@@ -871,14 +871,15 @@ public sealed partial class DrumEditorViewModel : ObservableObject
 
         // Neue Menge statt Änderung: der Audio-Thread liest sie gleichzeitig.
         clip.Definition.SoloNoteNumbers = solo;
-        track.RebuildNotePlayback();
+        Editor.Track?.RebuildNotePlayback();
         Editor.ShareSoloWithLauncher(solo);
         RefreshRowStates();
     }
 
     private static void ClearSolo(ClipViewModel? clip)
     {
-        if (clip is not null && clip.Definition.SoloNoteNumbers.Count > 0)
+        // Clips ohne Spur (Spielplatz) haben ihr Solo beim Platz; dort bleibt es bis zum Wechsel des Platzes.
+        if (clip is not null && clip.Definition.SoloNoteNumbers.Count > 0 && clip.Track is not null)
         {
             clip.Definition.SoloNoteNumbers = [];
             clip.Track.RebuildNotePlayback();
@@ -908,7 +909,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
     {
         bool wasSameTemplate = ReferenceEquals(_previewingTemplate, template);
         StopPreview();
-        if (template is null || wasSameTemplate || Editor.Track is null)
+        if (template is null || wasSameTemplate || !Editor.HasClip)
         {
             return;
         }

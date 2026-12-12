@@ -1,6 +1,7 @@
 using AF.Mixer.Dsp.Instruments.Drums;
 using AF.Mixer.Dsp.Instruments.Pads;
 using AF.Mixer.Model;
+using AF.Mixer.ViewModels.Drums;
 using AF.Mixer.ViewModels.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -38,10 +39,17 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         UndoCommand = new RelayCommand(Undo);
         ClearCommand = new RelayCommand(Clear);
         SetBarsCommand = new RelayCommand<int>(bars => Bars = bars);
+        DrumEditor = new DrumEditorViewModel(PianoRoll, localization, () => _owner.Project.TempoBeatsPerMinute);
     }
 
     /// <summary>Die Piano-Roll des Spielplatzes (dieselbe Ansicht wie im Arrangement, eigene Instanz).</summary>
     public PianoRollViewModel PianoRoll { get; } = new();
+
+    /// <summary>Der Drum-Editor über derselben Piano-Roll (für Schlagzeug-Körper, wie im Arrangement).</summary>
+    public DrumEditorViewModel DrumEditor { get; }
+
+    /// <summary>True für einen Schlagzeug-Körper (Drum-Editor statt Piano-Roll; Swing sitzt dann im Drum-Editor).</summary>
+    public bool IsDrumBody => Body?.IsDrumKit == true;
 
     /// <summary>Klangkörper.</summary>
     public PlaygroundBodyViewModel? Body { get; private set => SetProperty(ref field, value); }
@@ -85,6 +93,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
             {
                 slot.Definition.Swing = Math.Clamp(value, 0.0, 0.5);
                 _owner.SlotContentChanged(slot);
+                PianoRoll.ReloadExternal(clipOf(slot.Definition));
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(SwingPercent));
             }
@@ -149,6 +158,11 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         }
 
         _undo.Clear();
+        if (slot is null || !ReferenceEquals(body, Body))
+        {
+            DrumEditor.StopPreview();
+        }
+
         OnPropertyChanged(nameof(HasSlot));
         openPianoRoll();
         raiseSlotProperties();
@@ -191,6 +205,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
             PlayheadBeat = () => editedSlot.IsPlaying ? editedSlot.Phase * editedSlot.Definition.LengthBeats : -1.0,
             Sound = body.Definition.ToSoundDefinition(),
             Commit = (clip, _) => takeFromPianoRoll(editedSlot, clip),
+            SoloChanged = solo => takeSolo(editedSlot, solo),
         };
         refreshTitle();
         PianoRoll.OpenExternal(external, clipOf(slot.Definition), _owner.Project);
@@ -207,13 +222,23 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         return PadsKits.GeneralMidiName(noteNumber) is { Length: > 0 } name ? name : null;
     }
 
+    // Swing des Platzes (0 … 0,5 eines Sechzehntels) entspricht dem Swing des Clips (50 … 75 %).
     private static MidiClipDefinition clipOf(PlaygroundSlotDefinition slot) => new()
     {
         Name = slot.Name,
         StartBeat = 0,
         LengthBeats = slot.LengthBeats,
+        SwingPercent = NoteTiming.StraightSwingPercent + (Math.Clamp(slot.Swing, 0.0, 0.5) * 50.0),
+        SoloNoteNumbers = [.. slot.SoloNoteNumbers],
         Notes = [.. slot.Notes.Select(note => note.Clone())],
     };
+
+    // Solo aus dem Drum-Editor: wirkt sofort im Spielplatz, ohne Rückgängig-Schritt.
+    private void takeSolo(PlaygroundSlotViewModel slot, HashSet<int> solo)
+    {
+        slot.Definition.SoloNoteNumbers = [.. solo];
+        _owner.SlotContentChanged(slot);
+    }
 
     // Eine Bearbeitung in der Piano-Roll ist fertig: Noten in den Platz, Länge in ganzen Takten (1, 2, 4, 8).
     private void takeFromPianoRoll(PlaygroundSlotViewModel slot, MidiClipDefinition clip)
@@ -226,6 +251,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         remember();
         PlaygroundSlotDefinition definition = slot.Definition;
         definition.Notes = [.. clip.Notes.Select(note => note.Clone())];
+        definition.Swing = Math.Clamp((clip.SwingPercent - NoteTiming.StraightSwingPercent) / 50.0, 0.0, 0.5);
         int bars = barsFor((int)Math.Ceiling((clip.LengthBeats - 1e-6) / 4.0));
         bool isLengthChanged = bars * 4.0 != clip.LengthBeats || bars != definition.Bars;
         definition.Bars = bars;
@@ -415,6 +441,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         OnPropertyChanged(nameof(Swing));
         OnPropertyChanged(nameof(SwingPercent));
         OnPropertyChanged(nameof(FollowsChords));
+        OnPropertyChanged(nameof(IsDrumBody));
         OnPropertyChanged(nameof(PianoRoll));
     }
 }

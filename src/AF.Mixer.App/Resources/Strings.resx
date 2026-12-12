@@ -20171,7 +20171,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Follows the chords</value>
   </data>
   <data name="Play_SeqHint" xml:space="preserve">
-    <value>The same piano roll as in the arrangement, including the chord helper · changes sound from the next pass · Up/Down transposes the selection, Del deletes, Ctrl+Z undoes</value>
+    <value>The same editor as in the arrangement – piano roll with chord helper, drum editor for drums · changes sound from the next pass · Up/Down transposes the selection, Del deletes, Ctrl+Z undoes</value>
   </data>
   <data name="Play_SeqEmpty" xml:space="preserve">
     <value>Double-click a slot in the Loops tab – or select a sound body on the stage.</value>
@@ -20237,7 +20237,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Vary keeps the groove and changes details; half and double time stretch the loop; the arrows shift it by a sixteenth.</value>
   </data>
   <data name="Help_PlaySequenceGrid" xml:space="preserve">
-    <value>The loop of the slot in the piano roll – with the same tools as in the arrangement: grid, velocity, quantize, scale lock and chord helper. Every finished edit goes into the slot.</value>
+    <value>The loop of the slot in the same editor as in the arrangement: the piano roll with chord helper, or the drum editor (rows of sounds, swing, rolls, mute and solo, grooves) for drums. Every finished edit goes into the slot.</value>
   </data>
   <data name="Play_LoopsOf" xml:space="preserve">
     <value>Slots of</value>
@@ -20259,9 +20259,6 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Play_SeqShift" xml:space="preserve">
     <value>Shift</value>
-  </data>
-  <data name="Play_SeqRingCaption" xml:space="preserve">
-    <value>this is how it appears on the stage</value>
   </data>
   <data name="Play_Library" xml:space="preserve">
     <value>Library</value>

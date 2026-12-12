@@ -2,6 +2,13 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Drum-Editor in der Sequenz, Werkzeuge im Kopf (12.12.2026)
+
+- Sequenz eines Schlagzeug-Klangkörpers zeigt jetzt den Drum-Editor wie im Arrangement (Zeilen, Swing, Wirbel, Stumm/Solo, Grooves); melodische Klangkörper behalten die Piano-Roll mit Akkord-Helfer.
+- Rechte Spalte der Sequenz (Ring-Vorschau, Würfeln, Verschieben, Halbe/Doppelte Zeit, Folgt den Akkorden) entfernt; die Schaltflächen sitzen im Kopf direkt hinter „Länge 1 2 4 8 Takte“.
+- Swing und „Folgt den Akkorden“ im Kopf nur bei Melodie; beim Schlagzeug gilt der Swing des Drum-Editors (50–75 % ↔ 0–½ Sechzehntel des Platzes).
+- Solo im Drum-Editor wirkt auf den Platz (nicht gespeichert); Wirbel werden im Spielplatz jetzt als Wiederholungen gespielt.
+
 ## Spielplatz: Plätze wählen, starten, stoppen auf der Bühne (12.12.2026)
 
 - Jeder Klangkörper auf der Bühne lässt sich jetzt direkt bedienen (Vorschlag A aus dem Entwurf):

@@ -100,11 +100,6 @@
       <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
     </Style>
 
-    <Style x:Key="Button.Tool" TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
-      <Setter Property="Height" Value="40" />
-      <Setter Property="Margin" Value="0,0,8,8" />
-      <Setter Property="HorizontalAlignment" Value="Stretch" />
-    </Style>
   </UserControl.Resources>
 
   <Grid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
@@ -367,16 +362,27 @@
                                      IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=8}" />
                       </StackPanel>
                     </Border>
-                    <TextBlock Text="{loc:Loc Play_SeqSwing}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <Slider Width="80" Minimum="0" Maximum="0.5" Value="{Binding Swing}" VerticalAlignment="Center" Margin="0,0,8,0" loc:ContextHelp.Key="Help_PlaySwing" />
-                    <Border Background="{DynamicResource Brush.Surface.Raised}" CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
-                      <TextBlock FontFamily="{StaticResource FontFamily.Mono}"><Run Text="{Binding SwingPercent, Mode=OneWay}" /><Run Text=" %" /></TextBlock>
-                    </Border>
+                    <!-- Werkzeuge der Sequenz direkt hinter der Länge -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0" loc:ContextHelp.Key="Help_PlaySequenceTools">
+                      <Button Style="{StaticResource Button.Chip}" Content="{loc:Loc Play_SeqRandomize}" Command="{Binding RandomizeCommand}" Margin="0,0,4,0" />
+                      <Button Style="{StaticResource Button.Chip}" Content="{loc:Loc Play_SeqShift}" Command="{Binding ShiftRightCommand}" Margin="0,0,4,0" />
+                      <Button Style="{StaticResource Button.Chip}" Content="{loc:Loc Play_SeqHalfTime}" Command="{Binding HalfTimeCommand}" Margin="0,0,4,0" />
+                      <Button Style="{StaticResource Button.Chip}" Content="{loc:Loc Play_SeqDoubleTime}" Command="{Binding DoubleTimeCommand}" />
+                    </StackPanel>
+                    <!-- Melodie: Swing und Akkorde hier; beim Schlagzeug sitzt der Swing im Drum-Editor -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsDrumBody, Converter={StaticResource InverseBooleanToVisibility}}">
+                      <TextBlock Text="{loc:Loc Play_SeqSwing}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                      <Slider Width="80" Minimum="0" Maximum="0.5" Value="{Binding Swing}" VerticalAlignment="Center" Margin="0,0,8,0" loc:ContextHelp.Key="Help_PlaySwing" />
+                      <Border Background="{DynamicResource Brush.Surface.Raised}" CornerRadius="10" Padding="10,4" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock FontFamily="{StaticResource FontFamily.Mono}"><Run Text="{Binding SwingPercent, Mode=OneWay}" /><Run Text=" %" /></TextBlock>
+                      </Border>
+                      <CheckBox Content="{loc:Loc Play_SeqFollowChords}" IsChecked="{Binding FollowsChords}" VerticalAlignment="Center" VerticalContentAlignment="Center" loc:ContextHelp.Key="Help_PlayFollowChords" />
+                    </StackPanel>
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse Width="12" Height="12" Margin="0,0,10,0" VerticalAlignment="Center" Fill="{Binding Body.ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
                              Visibility="{Binding HasSlot, Converter={StaticResource BooleanToVisibility}}" />
-                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{loc:Loc Play_SeqPlayingHint}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}" VerticalAlignment="Center"
                                Visibility="{Binding Slot.IsPlaying, Converter={StaticResource BooleanToVisibility}, FallbackValue=Collapsed}" />
                   </StackPanel>
@@ -531,33 +537,20 @@
               </ItemsControl>
             </DockPanel>
 
-            <!-- ===== Inhalt Sequenz: Raster mit Bahnen, rechts der Ring und die Werkzeuge ===== -->
+            <!-- ===== Inhalt Sequenz: Piano-Roll bzw. Drum-Editor wie im Arrangement ===== -->
             <DockPanel DataContext="{Binding Sequence}"
                        Visibility="{Binding DataContext.SelectedTab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumEqualsToVisibility}, ConverterParameter={x:Static playground:PlaygroundTab.Sequence}}">
               <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc Play_SeqHint}" FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" />
-              <StackPanel DockPanel.Dock="Right" Width="240" Margin="16,0,0,0" Visibility="{Binding HasSlot, Converter={StaticResource BooleanToVisibility}}">
-                <Border Background="{DynamicResource Brush.Surface.Raised}" CornerRadius="14" Padding="12" Margin="0,0,0,10">
-                  <StackPanel HorizontalAlignment="Center">
-                    <controls:PlaygroundRingView Slot="{Binding Slot}" IsPreview="True" Width="140" Height="140"
-                                                 DotBrush="{DynamicResource Brush.Text.Secondary}" PlayheadBrush="{DynamicResource Brush.Text.Primary}" CountdownBrush="{DynamicResource Brush.Accent.Text}" />
-                    <TextBlock Text="{loc:Loc Play_SeqRingCaption}" FontSize="12" Foreground="{DynamicResource Brush.Text.Secondary}" HorizontalAlignment="Center" Margin="0,6,0,0" />
-                  </StackPanel>
-                </Border>
-                <UniformGrid Columns="2" Margin="0,0,-8,0" loc:ContextHelp.Key="Help_PlaySequenceTools">
-                  <Button Style="{StaticResource Button.Tool}" Content="{loc:Loc Play_SeqRandomize}" Command="{Binding RandomizeCommand}" />
-                  <Button Style="{StaticResource Button.Tool}" Content="{loc:Loc Play_SeqShift}" Command="{Binding ShiftRightCommand}" />
-                  <Button Style="{StaticResource Button.Tool}" Content="{loc:Loc Play_SeqHalfTime}" Command="{Binding HalfTimeCommand}" />
-                  <Button Style="{StaticResource Button.Tool}" Content="{loc:Loc Play_SeqDoubleTime}" Command="{Binding DoubleTimeCommand}" />
-                </UniformGrid>
-                <Border Background="{DynamicResource Brush.Surface.Raised}" CornerRadius="10" Padding="10,8" Margin="0,2,0,0">
-                  <CheckBox Content="{loc:Loc Play_SeqFollowChords}" IsChecked="{Binding FollowsChords}" VerticalContentAlignment="Center" loc:ContextHelp.Key="Help_PlayFollowChords" />
-                </Border>
-              </StackPanel>
               <Grid>
-                <!-- Dieselbe Piano-Roll wie im Arrangement (Raster, Anschlag, Werkzeuge, Akkord-Helfer) -->
+                <!-- Dieselbe Piano-Roll wie im Arrangement (mit Akkord-Helfer); beim Schlagzeug der Drum-Editor -->
                 <Border CornerRadius="10" ClipToBounds="True" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                         Visibility="{Binding HasSlot, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PlaySequenceGrid">
-                  <views:PianoRollView DataContext="{Binding PianoRoll}" />
+                  <Grid>
+                    <views:PianoRollView DataContext="{Binding PianoRoll}"
+                                         Visibility="{Binding DataContext.DrumEditor.IsActive, RelativeSource={RelativeSource AncestorType=Border}, Converter={StaticResource InverseBooleanToVisibility}}" />
+                    <views:DrumEditorView DataContext="{Binding DrumEditor}"
+                                          Visibility="{Binding IsActive, Converter={StaticResource BooleanToVisibility}}" />
+                  </Grid>
                 </Border>
                 <TextBlock Text="{loc:Loc Play_SeqEmpty}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
                            Visibility="{Binding HasSlot, Converter={StaticResource InverseBooleanToVisibility}}" />

@@ -30,8 +30,11 @@ public sealed class PlaygroundPattern
         FollowsChords = slot.FollowsChords;
         IsMuted = slot.IsMuted;
         double swing = Math.Clamp(slot.Swing, 0.0, 0.5);
-        List<NoteDefinition> ordered = [.. slot.Notes.Where(note => !note.IsMuted && note.StartBeat < LengthBeats).OrderBy(note => note.StartBeat)];
-        PlaygroundPatternNote[] notes = new PlaygroundPatternNote[ordered.Count];
+        HashSet<int> solo = slot.SoloNoteNumbers;
+        List<NoteDefinition> ordered = [.. slot.Notes
+            .Where(note => !note.IsMuted && note.StartBeat < LengthBeats && (solo.Count == 0 || solo.Contains(note.NoteNumber)))
+            .OrderBy(note => note.StartBeat)];
+        List<PlaygroundPatternNote> notes = new(ordered.Count);
         for (int noteIndex = 0; noteIndex < ordered.Count; noteIndex++)
         {
             NoteDefinition note = ordered[noteIndex];
@@ -50,10 +53,18 @@ public sealed class PlaygroundPattern
                 length = Math.Max(length, nextStart - note.StartBeat + GlideOverlapBeats);
             }
 
-            notes[noteIndex] = new PlaygroundPatternNote(start, length, Math.Clamp(note.NoteNumber, 0, 127), (float)Math.Clamp(note.Velocity, 0.0, 1.0), (float)Math.Clamp(note.Probability, 0.0, 1.0));
+            // Wirbel (Drum-Editor): die Note in gleich lange Schläge teilen, wie bei der Wiedergabe im Arrangement.
+            int repeats = NoteTiming.RepeatCount(note);
+            double repeatLength = length / repeats;
+            for (int repeatIndex = 0; repeatIndex < repeats; repeatIndex++)
+            {
+                double repeatStart = start + (repeatIndex * repeatLength);
+                double repeatDuration = repeatIndex == repeats - 1 ? repeatLength : Math.Max(MinimumLengthBeats, repeatLength * 0.9);
+                notes.Add(new PlaygroundPatternNote(repeatStart, repeatDuration, Math.Clamp(note.NoteNumber, 0, 127), (float)Math.Clamp(note.Velocity, 0.0, 1.0), (float)Math.Clamp(note.Probability, 0.0, 1.0)));
+            }
         }
 
-        Notes = notes;
+        Notes = [.. notes];
     }
 
     /// <summary>Länge in Schlägen.</summary>

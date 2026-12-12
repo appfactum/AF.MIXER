@@ -929,6 +929,8 @@ public sealed partial class PlaygroundViewModel : ObservableObject
             Sequence.PianoRoll.UpdatePlayhead(0.0, Sequence.Slot?.IsPlaying == true);
         }
 
+        Sequence.DrumEditor.Tick();
+
         RefreshScenes(beat);
         if (!IsActive && !IsRecording)
         {

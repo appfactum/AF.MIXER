@@ -719,6 +719,7 @@ public sealed partial class MainViewModel
         if (_playground is { } playground)
         {
             playground.Sequence.PianoRoll.Level = Complexity.Editor.Level;
+            playground.Sequence.DrumEditor.Level = Complexity.Editor.Level;
         }
         DrumEditor.Level = Complexity.Editor.Level;
         UndoHistory.HistoryChanged += (_, _) => markEdited();
@@ -871,6 +872,7 @@ public sealed partial class MainViewModel
         if (_playground is { } playground)
         {
             playground.Sequence.PianoRoll.Level = Complexity.Editor.Level;
+            playground.Sequence.DrumEditor.Level = Complexity.Editor.Level;
         }
         DrumEditor.Level = Complexity.Editor.Level;
         SaveSettings();
