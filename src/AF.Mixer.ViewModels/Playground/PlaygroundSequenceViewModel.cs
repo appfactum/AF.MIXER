@@ -240,7 +240,8 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         _owner.SlotContentChanged(slot);
     }
 
-    // Eine Bearbeitung in der Piano-Roll ist fertig: Noten in den Platz, Länge in ganzen Takten (1, 2, 4, 8).
+    // Eine Bearbeitung in der Piano-Roll ist fertig: Noten in den Platz. Die Länge des Loops ändert nur „Länge“ –
+    // Noten hinter dem Ende fallen weg, überstehende werden am Ende gekürzt.
     private void takeFromPianoRoll(PlaygroundSlotViewModel slot, MidiClipDefinition clip)
     {
         if (!ReferenceEquals(slot, Slot))
@@ -250,13 +251,30 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
 
         remember();
         PlaygroundSlotDefinition definition = slot.Definition;
-        definition.Notes = [.. clip.Notes.Select(note => note.Clone())];
+        double lengthBeats = definition.LengthBeats;
+        bool isTrimmed = false;
+        List<NoteDefinition> notes = new(clip.Notes.Count);
+        foreach (NoteDefinition note in clip.Notes)
+        {
+            if (note.StartBeat >= lengthBeats - 1e-9)
+            {
+                isTrimmed = true;
+                continue;
+            }
+
+            NoteDefinition copy = note.Clone();
+            if (copy.StartBeat + copy.LengthBeats > lengthBeats + 1e-9)
+            {
+                copy.LengthBeats = lengthBeats - copy.StartBeat;
+                isTrimmed = true;
+            }
+
+            notes.Add(copy);
+        }
+
+        definition.Notes = notes;
         definition.Swing = Math.Clamp((clip.SwingPercent - NoteTiming.StraightSwingPercent) / 50.0, 0.0, 0.5);
-        int bars = barsFor((int)Math.Ceiling((clip.LengthBeats - 1e-6) / 4.0));
-        bool isLengthChanged = bars * 4.0 != clip.LengthBeats || bars != definition.Bars;
-        definition.Bars = bars;
-        definition.Notes.RemoveAll(note => note.StartBeat >= definition.LengthBeats);
-        commit(reloadPianoRoll: isLengthChanged);
+        commit(reloadPianoRoll: isTrimmed || Math.Abs(clip.LengthBeats - lengthBeats) > 1e-9);
     }
 
     private static int barsFor(int value) => value switch { <= 1 => 1, 2 => 2, <= 4 => 4, _ => 8 };

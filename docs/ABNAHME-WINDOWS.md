@@ -1834,3 +1834,13 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 170.5 Ton loslassen und ausklingen lassen: kein Rauschen bleibt stehen.
 - [ ] 170.6 Juno-60-Presets (z. B. „Strings 1“, „Strings 2“) klingen typisch nach Juno.
 - [ ] 170.7 AF Saw mit Chorus-Preset: klingt weiter stimmig.
+
+## 171. Spielplatz: Loops neben der Sequenz
+
+- [ ] 171.1 Spielplatz → unten Reiter „Play“ und „Loops & Sequenz“ (kein eigener Reiter „Loops“ mehr).
+- [ ] 171.2 Loops & Sequenz: rechts 8 Karten (F1–F8) mit Ecken von 5 px, darüber „Start“ (Nächster Takt / 2 Takte / Loop-Ende).
+- [ ] 171.3 Karte anklicken → Loop öffnet sich im Editor links, Karte ist umrandet.
+- [ ] 171.4 ▶ auf der Karte → Loop startet am nächsten Takt, im kleinen Ring läuft der Punkt mit; nochmal → stoppt.
+- [ ] 171.5 Loop aus dem Browser auf eine leere Karte ziehen → Platz belegt.
+- [ ] 171.6 Länge 2 Takte, Note auf die letzte Sechzehntel setzen → Länge bleibt 2 Takte, Note endet am Loop-Ende.
+- [ ] 171.7 Doppelklick auf einen Klangkörper der Bühne → „Loops & Sequenz“ mit seinen Loops.

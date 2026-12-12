@@ -271,11 +271,6 @@ public partial class PlaygroundView : UserControl
         _pressPoint = mouseEventArguments.GetPosition(this);
         _pressedSlot = slot;
         _wasDoubleClick = mouseEventArguments.ClickCount == 2;
-        if (_wasDoubleClick)
-        {
-            ViewModel?.EditSlot(slot);
-            mouseEventArguments.Handled = true;
-        }
     }
 
     private void SlotCard_MouseMove(object sender, MouseEventArgs mouseEventArguments)
@@ -297,11 +292,22 @@ public partial class PlaygroundView : UserControl
         }
 
         _pressedSlot = null;
-        if (slot.HasLoop && ViewModel is { } viewModel)
+        if (ViewModel is not { } viewModel)
         {
-            viewModel.ToggleSlot(slot, exclusive: Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
-            mouseEventArguments.Handled = true;
+            return;
         }
+
+        // Klick öffnet den Loop im Editor daneben; Strg+Klick startet ihn allein (die anderen hören auf).
+        if (slot.HasLoop && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            viewModel.ToggleSlot(slot, exclusive: true);
+        }
+        else
+        {
+            viewModel.EditSlot(slot);
+        }
+
+        mouseEventArguments.Handled = true;
     }
 
     private void SlotCard_MouseRightButtonUp(object sender, MouseButtonEventArgs mouseEventArguments)

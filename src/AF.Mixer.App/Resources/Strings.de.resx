@@ -20084,11 +20084,8 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Play_TabPlay" xml:space="preserve">
     <value>Spielen</value>
   </data>
-  <data name="Play_TabLoops" xml:space="preserve">
-    <value>Loops · 8 Plätze</value>
-  </data>
   <data name="Play_TabSequence" xml:space="preserve">
-    <value>Sequenz</value>
+    <value>Loops &amp; Sequenz</value>
   </data>
   <data name="Play_Capture" xml:space="preserve">
     <value>Das war gut!</value>
@@ -20128,9 +20125,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Play_LaunchLoopEnd" xml:space="preserve">
     <value>Ende des Loops</value>
-  </data>
-  <data name="Play_SlotsHint" xml:space="preserve">
-    <value>Klick = an oder aus am nächsten Takt · Strg+Klick = nur dieser Platz · Doppelklick = im Reiter Sequenz bearbeiten · Ziehen = verschieben, mit Strg kopieren · bis zu drei Plätze gleichzeitig · Rechtsklick für mehr</value>
   </data>
   <data name="Play_SlotEdit" xml:space="preserve">
     <value>Im Reiter Sequenz bearbeiten</value>
@@ -20175,7 +20169,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Derselbe Editor wie im Arrangement – Piano-Roll mit Akkord-Helfer, beim Schlagzeug der Drum-Editor · Änderungen klingen ab dem nächsten Durchlauf · Pfeil hoch/runter transponiert die Auswahl, Entf löscht, Strg+Z macht rückgängig</value>
   </data>
   <data name="Play_SeqEmpty" xml:space="preserve">
-    <value>Im Reiter Loops einen Platz doppelklicken – oder einen Klangkörper auf der Bühne wählen.</value>
+    <value>Einen Klangkörper auf der Bühne wählen – seine Loops erscheinen rechts.</value>
   </data>
   <data name="Help_PlayClock" xml:space="preserve">
     <value>Tempo, Tonart und der aktuelle Akkord. Der Spielplatz folgt dem Projekttempo; ohne Wiedergabe läuft er mit eigener Uhr.</value>
@@ -20207,11 +20201,8 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Help_PlayTabPlay" xml:space="preserve">
     <value>Den gewählten Körper live spielen, mit der Maus oder den Tasten Y … K.</value>
   </data>
-  <data name="Help_PlayTabLoops" xml:space="preserve">
-    <value>Die 8 Plätze des gewählten Körpers und die Bibliothek.</value>
-  </data>
   <data name="Help_PlayTabSequence" xml:space="preserve">
-    <value>Einen Platz als Schrittraster bearbeiten.</value>
+    <value>Rechts die 8 Loops des gewählten Klangkörpers, links der gewählte im Editor.</value>
   </data>
   <data name="Help_PlayCapture" xml:space="preserve">
     <value>Macht aus dem gerade Gespielten einen Loop im nächsten freien Platz – er läuft zum nächsten Takt mit. Leertaste.</value>
@@ -20229,7 +20220,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Wann ein geschalteter Platz einsetzt oder aufhört.</value>
   </data>
   <data name="Help_PlaySlots" xml:space="preserve">
-    <value>Acht Plätze je Körper, höchstens drei laufen gleichzeitig. Loops aus dem Browser auf eine Karte ziehen; Karten ziehen verschiebt sie (Strg kopiert).</value>
+    <value>Acht Loops je Klangkörper, höchstens drei laufen gleichzeitig. Klick = im Editor öffnen · ▶ = an oder aus am nächsten Takt · Strg+Klick = nur dieser · Ziehen = verschieben (Strg kopiert) · Loop aus dem Browser auf eine Karte ziehen · Rechtsklick für mehr.</value>
   </data>
   <data name="Help_PlayLibrary" xml:space="preserve">
     <value>Zeigt oder verbirgt rechts den Browser mit den Loops. Einen Loop auf einen Klangkörper ziehen: Er belegt den nächsten freien Platz. Körper ohne freien Platz nehmen ihn nicht an.</value>
@@ -20239,18 +20230,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_PlaySequenceGrid" xml:space="preserve">
     <value>Der Loop des Platzes im selben Editor wie im Arrangement: die Piano-Roll mit Akkord-Helfer oder beim Schlagzeug der Drum-Editor (Zeilen der Klänge, Swing, Wirbel, Stumm und Solo, Grooves). Jede fertige Bearbeitung geht in den Platz.</value>
-  </data>
-  <data name="Play_LoopsOf" xml:space="preserve">
-    <value>Fach von</value>
-  </data>
-  <data name="Play_StoredInProject" xml:space="preserve">
-    <value>gespeichert im Projekt</value>
-  </data>
-  <data name="Play_SlotEmptyDrop" xml:space="preserve">
-    <value>Loop hierher ziehen</value>
-  </data>
-  <data name="Play_SlotEmptyDraw" xml:space="preserve">
-    <value>oder doppelklicken zum Zeichnen</value>
   </data>
   <data name="Play_SeqPlayingHint" xml:space="preserve">
     <value>läuft · Änderungen klingen ab dem nächsten Durchlauf</value>
@@ -20320,5 +20299,14 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_PlayStopAll" xml:space="preserve">
     <value>Stoppt alle Instrumente am nächsten Takt; die Auswahl der Plätze bleibt. Umschalt+F9.</value>
+  </data>
+  <data name="Play_SlotToggle" xml:space="preserve">
+    <value>Loop starten oder stoppen</value>
+  </data>
+  <data name="Help_PlaySlotToggle" xml:space="preserve">
+    <value>Startet oder stoppt diesen Loop am nächsten Takt (bzw. wie unter „Start“ eingestellt).</value>
+  </data>
+  <data name="Play_SlotEmptyShort" xml:space="preserve">
+    <value>Leer – Loop hierher ziehen oder im Editor zeichnen</value>
   </data>
 </root>

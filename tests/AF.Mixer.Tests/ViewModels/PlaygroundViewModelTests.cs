@@ -156,21 +156,31 @@ public sealed class PlaygroundViewModelTests
         Assert.Equal(60, slot.Definition.Notes[0].NoteNumber);
         Assert.Equal(PlaygroundSlotSource.Drawn, slot.Definition.Source);
 
-        // Note hinter dem Takt: die Piano-Roll verlängert den Clip, der Platz wird 2 Takte lang.
+        // Note hinter dem Ende: fällt weg – der Loop wird nie von allein länger.
         pianoRoll.AddNoteAt(5.0, 62);
         pianoRoll.CompleteGesture("Edit_AddNote");
-        Assert.Equal(2, slot.Definition.Bars);
-        Assert.Equal(2, slot.Definition.Notes.Count);
+        Assert.Equal(1, slot.Definition.Bars);
+        Assert.Single(slot.Definition.Notes);
+        Assert.Equal(4.0, pianoRoll.ClipLengthBeats, 6);
 
-        // Länge im Kopf ändern lädt die Piano-Roll neu; Rückgängig stellt den Zustand davor her.
+        // Länge im Kopf ändern lädt die Piano-Roll neu; dann passt die Note in den zweiten Takt.
+        sequence.Bars = 2;
+        Assert.Equal(8.0, pianoRoll.ClipLengthBeats, 6);
+        pianoRoll.AddNoteAt(5.0, 62);
+        pianoRoll.CompleteGesture("Edit_AddNote");
+        Assert.Equal(2, slot.Definition.Notes.Count);
         sequence.Bars = 4;
         Assert.Equal(16.0, pianoRoll.ClipLengthBeats, 6);
+
+        // Rückgängig stellt die Zustände davor her.
         sequence.Undo();
         Assert.Equal(2, slot.Definition.Bars);
         Assert.Equal(8.0, pianoRoll.ClipLengthBeats, 6);
         sequence.Undo();
         Assert.Single(slot.Definition.Notes);
         Assert.Single(pianoRoll.Notes);
+        sequence.Undo();
+        Assert.Equal(1, slot.Definition.Bars);
 
         // Werkzeuge der Sequenz wirken auf Platz und Piano-Roll.
         sequence.Stretch(2.0);
@@ -226,6 +236,26 @@ public sealed class PlaygroundViewModelTests
         Assert.Contains(row.NoteNumber, drums.Slots[0].Definition.SoloNoteNumbers);
         AF.Mixer.Engine.Playground.PlaygroundPattern pattern = new(drums.Slots[0].Definition);
         Assert.All(pattern.Notes, note => Assert.Equal(row.NoteNumber, note.NoteNumber));
+    }
+
+    [Fact]
+    public void Sequence_NeverGrowsTheLoop_WhenANoteReachesTheEnd()
+    {
+        using Stage stage = new();
+        PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.Keys)!;
+        stage.Playground.SelectedBody = body;
+        stage.Playground.EditSlot(body.Slots[4]);
+        stage.Playground.Sequence.Bars = 2;
+        PianoRollViewModel pianoRoll = stage.Playground.Sequence.PianoRoll;
+
+        // Die letzte Sechzehntel mit einer halben Schlag langen Note: ragt über das Ende hinaus.
+        pianoRoll.AddNoteAt(7.75, 60);
+        pianoRoll.CompleteGesture("Edit_AddNote");
+        PlaygroundSlotDefinition definition = body.Slots[4].Definition;
+        Assert.Equal(2, definition.Bars);
+        Assert.Equal(8.0, pianoRoll.ClipLengthBeats, 6);
+        Assert.All(definition.Notes, note => Assert.True(note.StartBeat + note.LengthBeats <= 8.0 + 1e-9));
+        Assert.Contains(definition.Notes, note => note.NoteNumber == 60 && Math.Abs(note.StartBeat - 7.75) < 1e-9);
     }
 
     [Fact]

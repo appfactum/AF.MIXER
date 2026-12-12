@@ -2,6 +2,13 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Loops neben der Sequenz, Länge wächst nicht mehr (12.12.2026)
+
+- Reiter „Loops“ und „Sequenz“ zusammengelegt zu „Loops & Sequenz“: rechts neben Piano-Roll bzw. Drum-Editor die 8 Loops des Klangkörpers als schmale Karten (Ecken 5 px), darüber der Startmodus.
+- Karte: Klick öffnet den Loop im Editor, ▶ im kleinen Ring startet/stoppt ihn (Ring zeigt die laufende Position), Strg+Klick startet nur diesen; Ziehen, Ablegen aus dem Browser und Rechtsklick wie bisher.
+- Doppelklick auf einen Klangkörper der Bühne öffnet jetzt „Loops & Sequenz“.
+- Fehler behoben: Eine Note am Ende des Loops verlängerte den Loop (z. B. von 2 auf 4 Takte). Die Länge ändert jetzt nur „Länge“; überstehende Noten werden am Loop-Ende gekürzt, Noten dahinter fallen weg.
+
 ## AF Poly: Chorus I/II/I+II nach dem Juno-106 (12.12.2026)
 
 - Chorus I, II und I+II der Effekte (AF Poly und AF Saw) als Eimerketten-Modell des Juno-106 (MN3009, 256 Stufen) nach Messungen am Juno: I 0,513 Hz, II 0,863 Hz, Dreieck, 1,66–5,35 ms; I+II 9,75 Hz, fast Sinus, 3,3–3,7 ms, beide Kanäle gleich.

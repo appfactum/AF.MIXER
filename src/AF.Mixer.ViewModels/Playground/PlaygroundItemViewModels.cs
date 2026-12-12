@@ -16,10 +16,7 @@ public enum PlaygroundTab
     /// <summary>Spielfläche.</summary>
     Play,
 
-    /// <summary>Schleifen-Fach mit Bibliothek.</summary>
-    Loops,
-
-    /// <summary>Sequenz-Editor.</summary>
+    /// <summary>Sequenz-Editor mit den Loops des Klangkörpers daneben.</summary>
     Sequence,
 }
 

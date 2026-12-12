@@ -628,7 +628,7 @@ public sealed class PlaygroundStage : FrameworkElement
 
         if (e.ClickCount == 2 && !isCore)
         {
-            playground.SelectedTab = PlaygroundTab.Loops;
+            playground.SelectedTab = PlaygroundTab.Sequence;
             e.Handled = true;
             return;
         }

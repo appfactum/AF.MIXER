@@ -1145,7 +1145,8 @@ public sealed partial class PianoRollViewModel : ObservableObject
 
     private void ExtendClipToFitNotes()
     {
-        if (_clip is null || Notes.Count == 0)
+        // Ein fremder Clip (Loop im Spielplatz) behält seine Länge; der Besitzer kürzt überstehende Noten.
+        if (_clip is null || Notes.Count == 0 || IsExternalClip)
         {
             return;
         }
