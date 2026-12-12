@@ -298,7 +298,7 @@
     <value>Zum Anfang: setzt die Wiedergabeposition auf Takt 1.</value>
   </data>
   <data name="Help_Ruler" xml:space="preserve">
-    <value>Zeitleiste: Klick setzt die Abspielposition, Ziehen legt die Schleife fest, Ziehen an ihren Rändern ändert sie. Im Arrangement fügt ein Rechtsklick Song-Abschnitte (Intro, Strophe …), Taktart- und Tempowechsel ein oder bearbeitet sie, ein Doppelklick benennt einen Abschnitt um. Strg + Mausrad zoomt, Umschalt + Mausrad blättert.</value>
+    <value>Zeitleiste: Klick setzt die Abspielposition, Ziehen legt den Loop fest, Ziehen an seinen Rändern ändert ihn. Im Arrangement fügt ein Rechtsklick Song-Abschnitte (Intro, Strophe …), Taktart- und Tempowechsel ein oder bearbeitet sie, ein Doppelklick benennt einen Abschnitt um. Strg + Mausrad zoomt, Umschalt + Mausrad blättert.</value>
   </data>
   <data name="Help_Save" xml:space="preserve">
     <value>Speichert das Projekt (Strg+S).</value>
@@ -718,7 +718,7 @@
     <value>Fertige Einstellungen als Ausgangspunkt.</value>
   </data>
   <data name="Help_Export" xml:space="preserve">
-    <value>Öffnet den Export: rechnet den Song (oder die Schleife oder einen Abschnitt) mit allen Effekten – als WAV, AIFF, FLAC, MP3, Ogg oder Opus, auf Wunsch auf die Lautheit einer Plattform gebracht und als Stems.</value>
+    <value>Öffnet den Export: rechnet den Song (oder den Loop oder einen Abschnitt) mit allen Effekten – als WAV, AIFF, FLAC, MP3, Ogg oder Opus, auf Wunsch auf die Lautheit einer Plattform gebracht und als Stems.</value>
   </data>
   <data name="Help_GainReduction" xml:space="preserve">
     <value>Zeigt, wie stark der Effekt den Pegel gerade absenkt.</value>
@@ -1318,7 +1318,7 @@
     <value>Befehl suchen</value>
   </data>
   <data name="Menu_LoopToSelection" xml:space="preserve">
-    <value>Schleife über Clip oder Abschnitt</value>
+    <value>Loop über Clip oder Abschnitt</value>
   </data>
   <data name="Menu_Settings" xml:space="preserve">
     <value>Einstellungen</value>
@@ -1594,7 +1594,7 @@
     <value>Aufnahmebereit</value>
   </data>
   <data name="Transport_Loop" xml:space="preserve">
-    <value>Schleife</value>
+    <value>Loop</value>
   </data>
   <data name="Transport_RecordLabel" xml:space="preserve">
     <value>Aufnehmen</value>
@@ -1795,10 +1795,10 @@
     <value>Ein Hauptregler des Instruments. Doppelklick stellt den Preset-Wert wieder her.</value>
   </data>
   <data name="Help_Loop" xml:space="preserve">
-    <value>Spielt den Schleifenbereich immer wieder.</value>
+    <value>Spielt den Loop-Bereich immer wieder.</value>
   </data>
   <data name="Help_LoopToSelection" xml:space="preserve">
-    <value>Setzt die Schleife auf den gewählten Clip oder den Abschnitt unter der Abspielposition.</value>
+    <value>Setzt den Loop auf den gewählten Clip oder den Abschnitt unter der Abspielposition.</value>
   </data>
   <data name="Help_Loudness" xml:space="preserve">
     <value>Lautheit nach EBU R128: Kurzzeit-LUFS und True Peak des Masters.</value>
@@ -2737,7 +2737,7 @@
     <value>Lautstärke nur dieses Clips, vor dem Spur-Fader.</value>
   </data>
   <data name="Help_ClipTakes" xml:space="preserve">
-    <value>Schleifen-Aufnahmen legen je Durchgang einen Take an. Wähle den besten – oder setze mit dem Comp darunter die besten Stellen zusammen.</value>
+    <value>Loop-Aufnahmen legen je Durchgang einen Take an. Wähle den besten – oder setze mit dem Comp darunter die besten Stellen zusammen.</value>
   </data>
   <data name="Help_ClipFades" xml:space="preserve">
     <value>Blende den Clip ein oder aus, damit an den Rändern nichts knackt. Weiche Blenden halten bei Überblendungen den Pegel. Überlappende Clips blenden automatisch über.</value>
@@ -5140,10 +5140,10 @@
     <value>Grüner Punkt = Effekt ist an. Klick schaltet ihn ein oder aus. „+ … weitere“ öffnet die Geräte-Kette.</value>
   </data>
   <data name="Editor_Loop" xml:space="preserve">
-    <value>Schleife</value>
+    <value>Loop</value>
   </data>
   <data name="Help_EditorLoop" xml:space="preserve">
-    <value>Spielt den Schleifenbereich immer wieder, während du bearbeitest. Im Lineal ziehen setzt den Bereich – wie im Arrangement.</value>
+    <value>Spielt den Loop-Bereich immer wieder, während du bearbeitest. Im Lineal ziehen setzt den Bereich – wie im Arrangement.</value>
   </data>
   <data name="DrumEditor_LanePan" xml:space="preserve">
     <value>Panorama</value>
@@ -7915,7 +7915,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Ganzer Song</value>
   </data>
   <data name="Export_RangeLoop" xml:space="preserve">
-    <value>Schleife (Takt {0}–{1})</value>
+    <value>Loop (Takt {0}–{1})</value>
   </data>
   <data name="Export_RangeSection" xml:space="preserve">
     <value>Abschnitt: {0}</value>
@@ -8017,7 +8017,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>WAV und AIFF sind unkomprimiert, FLAC ist verlustfrei und etwa halb so groß. MP3, Ogg Vorbis und Opus sind klein, zum Teilen und Streamen; für Musik 256 kbit/s oder mehr wählen.</value>
   </data>
   <data name="Help_ExportRange" xml:space="preserve">
-    <value>Den ganzen Song, nur die Schleife oder einen Song-Abschnitt exportieren. Hall- und Echofahnen nach dem Ende sind dabei.</value>
+    <value>Den ganzen Song, nur den Loop oder einen Song-Abschnitt exportieren. Hall- und Echofahnen nach dem Ende sind dabei.</value>
   </data>
   <data name="Help_ExportNormalize" xml:space="preserve">
     <value>Streaming-Dienste spielen jeden Song gleich laut. Mit einem Ziel hat die Datei schon diese Lautheit, und ihre Spitzen bleiben unter der Grenze der Plattform – später wird nichts leiser gedreht oder verzerrt.</value>
@@ -8101,7 +8101,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Punch-In/-Out</value>
   </data>
   <data name="Record_PunchToLoop" xml:space="preserve">
-    <value>Punch-Bereich = Schleife</value>
+    <value>Punch-Bereich = Loop</value>
   </data>
   <data name="Record_PunchInHere" xml:space="preserve">
     <value>Punch-In hier</value>
@@ -8125,7 +8125,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Etwas Gutes gespielt, ohne aufzunehmen? AF.MIXER merkt sich, was du auf der ausgewählten Spur spielst. Hiermit wird die letzte Phrase zum Clip – an ihrer Stelle im Song, wenn er lief, sonst an der Abspielposition.</value>
   </data>
   <data name="Help_Punch" xml:space="preserve">
-    <value>Nimmt nur zwischen Punch-In und Punch-Out auf (rotes Band im Lineal). Alles andere wird nur abgespielt. Bereich per Rechtsklick ins Lineal setzen oder die Schleife übernehmen.</value>
+    <value>Nimmt nur zwischen Punch-In und Punch-Out auf (rotes Band im Lineal). Alles andere wird nur abgespielt. Bereich per Rechtsklick ins Lineal setzen oder den Loop übernehmen.</value>
   </data>
   <data name="Help_CountIn" xml:space="preserve">
     <value>Takte, die das Metronom vor der Aufnahme einzählt. Der Song wartet, bis der Vorzähler vorbei ist.</value>
@@ -10645,7 +10645,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Spielen</value>
   </data>
   <data name="Help_Pads_SectionPlay" xml:space="preserve">
-    <value>Choke-Gruppe, Wiedergabe (One-Shot, Gate, Schleife), Spielweise (Flam, Drag, Wirbel), Rückwärts; Experte: Vorschlag-Pegel und Note.</value>
+    <value>Choke-Gruppe, Wiedergabe (One-Shot, Gate, Loop), Spielweise (Flam, Drag, Wirbel), Rückwärts; Experte: Vorschlag-Pegel und Note.</value>
   </data>
   <data name="Pads_SectionLayer" xml:space="preserve">
     <value>Ebene</value>
@@ -10735,7 +10735,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Hüllkurve</value>
   </data>
   <data name="Help_Pads_EnvelopeMode" xml:space="preserve">
-    <value>Aus (das Sample klingt aus), AHD für One-Shots oder ADSR für Gate und Schleife.</value>
+    <value>Aus (das Sample klingt aus), AHD für One-Shots oder ADSR für Gate und Loop.</value>
   </data>
   <data name="Pads_Hold" xml:space="preserve">
     <value>Halten</value>
@@ -10753,7 +10753,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Ausklingen</value>
   </data>
   <data name="Help_Pads_Release" xml:space="preserve">
-    <value>Ausklingen nach dem Loslassen (Gate und Schleife).</value>
+    <value>Ausklingen nach dem Loslassen (Gate und Loop).</value>
   </data>
   <data name="Pads_BitDepth" xml:space="preserve">
     <value>Bittiefe</value>
@@ -10777,7 +10777,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Wiedergabe</value>
   </data>
   <data name="Help_Pads_PlayMode" xml:space="preserve">
-    <value>One-Shot spielt bis zum Ende, Gate nur solange gehalten, Schleife wiederholt solange gehalten.</value>
+    <value>One-Shot spielt bis zum Ende, Gate nur solange gehalten, Loop wiederholt solange gehalten.</value>
   </data>
   <data name="Pads_Reverse" xml:space="preserve">
     <value>Rückwärts</value>
@@ -11119,7 +11119,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Gate</value>
   </data>
   <data name="Pads_PadPlayMode_Loop" xml:space="preserve">
-    <value>Schleife</value>
+    <value>Loop</value>
   </data>
   <data name="Pads_PadLayerMode_Velocity" xml:space="preserve">
     <value>Nach Anschlag</value>
@@ -11858,7 +11858,7 @@ Jeder Knopf erklärt sich selbst: Maus darüber halten zeigt einen kurzen Toolti
 • Doppelklick auf eine freie Stelle einer Instrumentenspur legt einen Clip an; Enter öffnet ihn in der Piano-Roll.
 • Clips verschieben durch Ziehen, Länge am rechten Rand ändern, Strg+D verdoppelt, Strg+T teilt an der Abspielposition.
 • Abschnitte (Intro, Strophe, Refrain) stehen im Lineal: Rechtsklick darauf legt einen an, benennt ihn um oder färbt ihn.
-• Strg+L schaltet die Schleife ein; Ziehen im Lineal setzt ihren Bereich.
+• Strg+L schaltet den Loop ein; Ziehen im Lineal setzt seinen Bereich.
 
 Zoomen mit Strg+Plus/Minus oder Strg+Mausrad; Strg+0 zeigt den ganzen Song.</value>
   </data>
@@ -12001,7 +12001,7 @@ Jede Änderung am Routing ist ein Rückgängig-Schritt.</value>
     <value>Exportformate, Lautheitsziele, Stems und der Master-Assistent.</value>
   </data>
   <data name="HelpArticle_export_Body" xml:space="preserve">
-    <value>Strg+E exportiert den Song als WAV, AIFF, FLAC, MP3, Ogg Vorbis oder Opus – den ganzen Song, die Schleife oder jeden Abschnitt, auf Wunsch als Stems.
+    <value>Strg+E exportiert den Song als WAV, AIFF, FLAC, MP3, Ogg Vorbis oder Opus – den ganzen Song, den Loop oder jeden Abschnitt, auf Wunsch als Stems.
 
 • Lautheitsziele (Spotify, Apple Music, Podcast, Rundfunk …) setzen Lautheit und Spitzenpegel der Datei.
 • Der Master-Assistent (Projekt › Master-Assistent) analysiert die lauteste Stelle des Songs und schlägt EQ, Kompression und einen Limiter als normale Geräte in der Summe vor – für eine Plattform oder passend zu einem Referenztrack.
@@ -14377,7 +14377,7 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
     <value>Hüllkurve</value>
   </data>
   <data name="Help_Pads_SectionEnvelope" xml:space="preserve">
-    <value>Aus (das Sample klingt natürlich aus), AHD für One-Shots oder ADSR für Gate und Schleife. Zieh die Punkte; Halten und Haltepegel teilen sich einen Platz.</value>
+    <value>Aus (das Sample klingt natürlich aus), AHD für One-Shots oder ADSR für Gate und Loop. Zieh die Punkte; Halten und Haltepegel teilen sich einen Platz.</value>
   </data>
   <data name="Pads_SectionEffects" xml:space="preserve">
     <value>Effekte</value>
@@ -15043,7 +15043,7 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
     <value>Projekttempo</value>
   </data>
   <data name="Sampler_Loop" xml:space="preserve">
-    <value>Schleife</value>
+    <value>Loop</value>
   </data>
   <data name="Sampler_LoopOff" xml:space="preserve">
     <value>Aus</value>
@@ -15097,10 +15097,10 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
     <value>Ausblenden</value>
   </data>
   <data name="Sampler_Crossfade" xml:space="preserve">
-    <value>Überblendung der Schleife</value>
+    <value>Überblendung des Loops</value>
   </data>
   <data name="Sampler_FadeValue" xml:space="preserve">
-    <value>ein {0:0} ms · aus {1:0} ms · Schleife {2:0} ms</value>
+    <value>ein {0:0} ms · aus {1:0} ms · Loop {2:0} ms</value>
   </data>
   <data name="Sampler_ReleaseZone" xml:space="preserve">
     <value>Erklingt beim Loslassen</value>
@@ -15118,7 +15118,7 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
     <value>Bearbeiten</value>
   </data>
   <data name="Sampler_FindLoop" xml:space="preserve">
-    <value>Schleife suchen</value>
+    <value>Loop suchen</value>
   </data>
   <data name="Sampler_DetectRoot" xml:space="preserve">
     <value>Grundton erkennen</value>
@@ -15154,10 +15154,10 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
     <value>Gespeichert: {0}</value>
   </data>
   <data name="Sampler_LoopFound" xml:space="preserve">
-    <value>Schleife gefunden.</value>
+    <value>Loop gefunden.</value>
   </data>
   <data name="Sampler_LoopNotFound" xml:space="preserve">
-    <value>Keine saubere Schleife gefunden – die Punkte von Hand setzen.</value>
+    <value>Keinen sauberen Loop gefunden – die Punkte von Hand setzen.</value>
   </data>
   <data name="Sampler_RootDetected" xml:space="preserve">
     <value>Grundton {0} ({1:+0;−0} ct) erkannt.</value>
@@ -15499,10 +15499,10 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
     <value>Wie stark festeres Spielen lauter macht: fest (immer gleich), weich, normal oder hart.</value>
   </data>
   <data name="Help_Sampler_Waveform" xml:space="preserve">
-    <value>Die gewählte Zone. Die weißen Linien für Anfang und Ende ziehen, die farbigen für die Schleife; Schleifenpunkte rasten im Nulldurchgang ein.</value>
+    <value>Die gewählte Zone. Die weißen Linien für Anfang und Ende ziehen, die farbigen für den Loop; Loop-Punkte rasten im Nulldurchgang ein.</value>
   </data>
   <data name="Help_Sampler_EditMenu" xml:space="preserve">
-    <value>Schleife suchen, Grundton erkennen, mit anderen Aufnahmen abwechseln, verdoppeln, ersetzen, löschen oder alles als SFZ speichern.</value>
+    <value>Loop suchen, Grundton erkennen, mit anderen Aufnahmen abwechseln, verdoppeln, ersetzen, löschen oder alles als SFZ speichern.</value>
   </data>
   <data name="Help_Sampler_ZoneValues" xml:space="preserve">
     <value>Werte der gewählten Zone. Tasten nehmen Notennamen (C3, F#2) oder Nummern (60).</value>
@@ -15520,7 +15520,7 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
     <value>Repitch: höher klingt kürzer, wie ein Bandgerät. Tempo halten: jede Taste gleich lang. Projekttempo: die Länge folgt zusätzlich dem Projekttempo.</value>
   </data>
   <data name="Help_Sampler_Loop" xml:space="preserve">
-    <value>Aus: spielt einmal. Beim Halten: Schleife, solange die Taste gedrückt ist, danach bis zum Ende. Dauernd: Schleife auch im Ausklang.</value>
+    <value>Aus: spielt einmal. Beim Halten: Loop, solange die Taste gedrückt ist, danach bis zum Ende. Dauernd: Loop auch im Ausklang.</value>
   </data>
   <data name="Help_Sampler_Sequence" xml:space="preserve">
     <value>Mehrere Aufnahmen derselben Note können sich abwechseln (Wechselfolge), damit Wiederholungen natürlich klingen.</value>
@@ -15538,7 +15538,7 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
     <value>Einblenden am Anfang und Ausblenden am Ende der Zone, gegen Knacken.</value>
   </data>
   <data name="Help_Sampler_Crossfade" xml:space="preserve">
-    <value>Überblendung am Schleifenende, damit die Schleife nahtlos klingt.</value>
+    <value>Überblendung am Loop-Ende, damit der Loop nahtlos klingt.</value>
   </data>
   <data name="Help_Sampler_ReleaseZone" xml:space="preserve">
     <value>Die Zone erklingt beim Loslassen der Taste (Dämpfergeräusch, Saitenende).</value>
@@ -16969,16 +16969,16 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
     <value>Ziehen macht den Inspektor breiter oder schmaler; die Breite bleibt gespeichert.</value>
   </data>
   <data name="ClipMenu_LoopClip" xml:space="preserve">
-    <value>Schleife über Clip</value>
+    <value>Loop über Clip</value>
   </data>
   <data name="Help_ClipMenuLoopClip" xml:space="preserve">
-    <value>Setzt die Schleife genau auf Anfang und Ende dieses Clips und schaltet sie ein.</value>
+    <value>Setzt den Loop genau auf Anfang und Ende dieses Clips und schaltet ihn ein.</value>
   </data>
   <data name="Section_Loop" xml:space="preserve">
-    <value>Schleife über Abschnitt</value>
+    <value>Loop über Abschnitt</value>
   </data>
   <data name="Help_SectionLoop" xml:space="preserve">
-    <value>Setzt die Schleife genau auf diesen Abschnitt und schaltet sie ein – zum Üben oder Mischen eines Teils.</value>
+    <value>Setzt den Loop genau auf diesen Abschnitt und schaltet ihn ein – zum Üben oder Mischen eines Teils.</value>
   </data>
   <data name="Help_LoopKeyFilter" xml:space="preserve">
     <value>Folgt der Tonart deines Projekts. Eingeschaltet zeigt die Liste nur Loops in dieser Tonart (mitgelieferte passen immer, sie erklingen in der Projekttonart). Der Schalter erscheint deshalb nur, wenn du eigene Audio-Loops hast.</value>
@@ -17636,7 +17636,7 @@ Auch das Standardgerät von Windows (WASAPI) ließ sich nicht starten. AF.MIXER 
     <value>Klangbeispiele</value>
   </data>
   <data name="Help_InstrumentDemo" xml:space="preserve">
-    <value>Spielt ein kurzes Beispiel auf diesem Instrument – mit den aktuellen Einstellungen und durch die Effekte der Spur, in Schleife. Noch ein Klick hält an; ein anderes Beispiel ersetzt das laufende. Ändere den Klang, während es spielt: Der Unterschied ist sofort zu hören. Der Song muss dafür nicht laufen.</value>
+    <value>Spielt ein kurzes Beispiel auf diesem Instrument – mit den aktuellen Einstellungen und durch die Effekte der Spur, im Loop. Noch ein Klick hält an; ein anderes Beispiel ersetzt das laufende. Ändere den Klang, während es spielt: Der Unterschied ist sofort zu hören. Der Song muss dafür nicht laufen.</value>
   </data>
   <data name="Demo_KeysBallad" xml:space="preserve">
     <value>Ballade</value>
@@ -18767,7 +18767,7 @@ Auch das Standardgerät von Windows (WASAPI) ließ sich nicht starten. AF.MIXER 
     <value>Auf Bereich kürzen</value>
   </data>
   <data name="AudioEditor_Loop" xml:space="preserve">
-    <value>Schleife auf Bereich</value>
+    <value>Loop auf Bereich</value>
   </data>
   <data name="AudioEditor_Alone" xml:space="preserve">
     <value>Allein hören</value>
@@ -18788,7 +18788,7 @@ Auch das Standardgerät von Windows (WASAPI) ließ sich nicht starten. AF.MIXER 
     <value>Behält vom Clip nur den markierten Bereich. Die Audiodatei wird nicht verändert.</value>
   </data>
   <data name="Help_AudioEditorLoop" xml:space="preserve">
-    <value>Legt die Schleife des Projekts auf den markierten Bereich – ohne Markierung auf den ganzen Clip – und schaltet sie ein. Die Wiedergabe wiederholt dann genau diese Stelle.</value>
+    <value>Legt den Loop des Projekts auf den markierten Bereich – ohne Markierung auf den ganzen Clip – und schaltet ihn ein. Die Wiedergabe wiederholt dann genau diese Stelle.</value>
   </data>
   <data name="Help_AudioEditorAlone" xml:space="preserve">
     <value>Spielt nur diese Spur (Solo): Du hörst den Clip ohne den Rest des Stücks. Ausschalten, um ihn im Zusammenhang zu hören.</value>
@@ -19836,7 +19836,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Spielplatz</value>
   </data>
   <data name="Help_ViewPlayground" xml:space="preserve">
-    <value>Zeigt den Spielplatz: live spielen mit eigenen Klangkörpern, Schleifen und Szenen. Maus und Computertastatur genügen; das Ergebnis lässt sich in eine Audiospur mitschneiden.</value>
+    <value>Zeigt den Spielplatz: live spielen mit eigenen Klangkörpern, Loops und Szenen. Maus und Computertastatur genügen; das Ergebnis lässt sich in eine Audiospur mitschneiden.</value>
   </data>
   <data name="Edit_PlaygroundRetro" xml:space="preserve">
     <value>Spielplatz-Mitschnitt sichern</value>
@@ -19860,7 +19860,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Gezeichnet</value>
   </data>
   <data name="Play_SourceMyLoops" xml:space="preserve">
-    <value>Meine Schleifen</value>
+    <value>Meine Loops</value>
   </data>
   <data name="Play_SourceCopied" xml:space="preserve">
     <value>Kopiert</value>
@@ -19977,7 +19977,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>„{0}“ liegt auf Platz {1}.</value>
   </data>
   <data name="Play_SavedToMyLoops" xml:space="preserve">
-    <value>„{0}“ liegt jetzt in Meine Schleifen – in jedem Projekt verfügbar.</value>
+    <value>„{0}“ liegt jetzt in Meine Loops – in jedem Projekt verfügbar.</value>
   </data>
   <data name="Play_SaveFailed" xml:space="preserve">
     <value>Speichern nicht möglich: {0}</value>
@@ -20088,7 +20088,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Spielen</value>
   </data>
   <data name="Play_TabLoops" xml:space="preserve">
-    <value>Schleifen · 8 Plätze</value>
+    <value>Loops · 8 Plätze</value>
   </data>
   <data name="Play_TabSequence" xml:space="preserve">
     <value>Sequenz</value>
@@ -20130,7 +20130,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>in 2 Takten</value>
   </data>
   <data name="Play_LaunchLoopEnd" xml:space="preserve">
-    <value>Schleifenende</value>
+    <value>Loop-Ende</value>
   </data>
   <data name="Play_SlotsHint" xml:space="preserve">
     <value>Klick schaltet zum nächsten Takt ein oder aus · Umschalt+Klick: nur dieser · F1–F8 auf der Tastatur</value>
@@ -20199,7 +20199,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Gleiten</value>
   </data>
   <data name="Play_SeqEmpty" xml:space="preserve">
-    <value>Wähle im Reiter Schleifen einen Platz (Bearbeiten oder Zeichnen) – oder einen Klangkörper auf der Bühne.</value>
+    <value>Wähle im Reiter Loops einen Platz (Bearbeiten oder Zeichnen) – oder einen Klangkörper auf der Bühne.</value>
   </data>
   <data name="Help_PlayClock" xml:space="preserve">
     <value>Tempo, Tonart und der aktuelle Akkord. Der Spielplatz folgt dem Projekttempo; ohne Wiedergabe läuft er mit eigener Uhr.</value>
@@ -20217,7 +20217,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Merkt den aktuellen Zustand als neue Szene.</value>
   </data>
   <data name="Help_PlayStage" xml:space="preserve">
-    <value>Jeder Kreis ist ein Klangkörper. Ziehen: links/rechts = Stereo, nach oben = hinten (leiser, mehr Hall). Mausrad = Lautstärke. Die Perlen sind die 8 Plätze – Klick schaltet sie. Doppelklick öffnet die Schleifen, Rechtsklick nimmt den Körper weg.</value>
+    <value>Jeder Kreis ist ein Klangkörper. Ziehen: links/rechts = Stereo, nach oben = hinten (leiser, mehr Hall). Mausrad = Lautstärke. Die Perlen sind die 8 Plätze – Klick schaltet sie. Doppelklick öffnet die Loops, Rechtsklick nimmt den Körper weg.</value>
   </data>
   <data name="Help_PlayDock" xml:space="preserve">
     <value>Stellt einen neuen Klangkörper auf die Bühne – eine eigene Instanz, unabhängig von den Spuren des Projekts.</value>
@@ -20238,7 +20238,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Einen Platz als Schrittraster bearbeiten.</value>
   </data>
   <data name="Help_PlayCapture" xml:space="preserve">
-    <value>Macht aus dem gerade Gespielten eine Schleife im nächsten freien Platz – sie läuft zum nächsten Takt mit. Leertaste.</value>
+    <value>Macht aus dem gerade Gespielten einen Loop im nächsten freien Platz – er läuft zum nächsten Takt mit. Leertaste.</value>
   </data>
   <data name="Help_PlayCaptureBars" xml:space="preserve">
     <value>Wie viele Takte „Das war gut!“ fängt.</value>
@@ -20256,13 +20256,13 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Acht Plätze je Körper, höchstens drei laufen gleichzeitig. Klick schaltet zum nächsten Takt, Umschalt+Klick spielt nur diesen.</value>
   </data>
   <data name="Help_PlayLibrary" xml:space="preserve">
-    <value>Werks-Loops, die zum Körper passen, oder deine eigenen Schleifen aus allen Projekten. Doppelklick oder „Nehmen“ legt eine auf einen freien Platz.</value>
+    <value>Werks-Loops, die zum Körper passen, oder deine eigenen Loops aus allen Projekten. Doppelklick oder „Nehmen“ legt einen auf einen freien Platz.</value>
   </data>
   <data name="Help_PlayPreset" xml:space="preserve">
-    <value>Der Klang des gewählten Körpers. Laufende Schleifen spielen weiter.</value>
+    <value>Der Klang des gewählten Körpers. Laufende Loops spielen weiter.</value>
   </data>
   <data name="Help_PlaySequenceTools" xml:space="preserve">
-    <value>Würfeln behält den Groove und ändert Einzelheiten; halbe und doppelte Zeit dehnen die Schleife; die Pfeile verschieben sie um ein Sechzehntel.</value>
+    <value>Würfeln behält den Groove und ändert Einzelheiten; halbe und doppelte Zeit dehnen den Loop; die Pfeile verschieben ihn um ein Sechzehntel.</value>
   </data>
   <data name="Help_PlaySequenceGrid" xml:space="preserve">
     <value>Zeilen nur in der Tonart (Schlagzeug: Klänge). Darunter Anschlag, Wahrscheinlichkeit und Gleiten je Note.</value>

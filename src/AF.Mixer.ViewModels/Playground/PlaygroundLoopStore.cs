@@ -37,14 +37,14 @@ public static class PlaygroundLoopStore
     public const string FileExtension = ".afloop";
 
     /// <summary>Ordner der gesicherten Schleifen (änderbar für Tests).</summary>
-    public static string Folder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AF.MIXER", "Spielplatz", "Schleifen");
+    public static string Folder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AF.MIXER", "Spielplatz", "Loops");
 
     /// <summary>Sichert eine Schleife; liefert den Dateipfad.</summary>
     public static string Save(PlaygroundLoopFile loop)
     {
         ArgumentNullException.ThrowIfNull(loop);
         Directory.CreateDirectory(Folder);
-        string baseName = string.Concat((string.IsNullOrWhiteSpace(loop.Name) ? "Schleife" : loop.Name).Select(character => Path.GetInvalidFileNameChars().Contains(character) ? '_' : character)).Trim();
+        string baseName = string.Concat((string.IsNullOrWhiteSpace(loop.Name) ? "Loop" : loop.Name).Select(character => Path.GetInvalidFileNameChars().Contains(character) ? '_' : character)).Trim();
         string path = Path.Combine(Folder, baseName + FileExtension);
         for (int number = 2; File.Exists(path); number++)
         {
