@@ -276,6 +276,61 @@ public sealed class AfPolyModulationTests
     }
 
     [Fact]
+    public void JunoChorus_FollowsTheMeasuredBucketBrigade()
+    {
+        // Messwerte Juno-60: I und II 1,66–5,35 ms, I+II 3,3–3,7 ms; 256 Stufen, Verzögerung = Stufen / (2 · Takt).
+        Assert.Equal(0.513, PolyChorus.RateHz(PolyChorusMode.One), 6);
+        Assert.Equal(0.863, PolyChorus.RateHz(PolyChorusMode.Two), 6);
+        Assert.Equal(9.75, PolyChorus.RateHz(PolyChorusMode.Both), 6);
+        Assert.Equal(1.66, PolyChorus.DelayAt(PolyChorusMode.One, -1.0), 6);
+        Assert.Equal(5.35, PolyChorus.DelayAt(PolyChorusMode.Two, 1.0), 6);
+        Assert.Equal(3.3, PolyChorus.DelayAt(PolyChorusMode.Both, -1.0), 6);
+        Assert.Equal(3.7, PolyChorus.DelayAt(PolyChorusMode.Both, 1.0), 6);
+        Assert.Equal(77_108.4, PolyChorus.ClockHz(1.66), 0);
+
+        // Linearer Takt: In der Mitte des LFO liegt die Verzögerung unter dem arithmetischen Mittel (Kurve gebogen).
+        double middle = PolyChorus.DelayAt(PolyChorusMode.One, 0.0);
+        Assert.InRange(middle, 2.4, 2.6);
+    }
+
+    [Fact]
+    public void JunoChorus_IsDarkerOnLongDelays_AndHissesOnlyWithSignal()
+    {
+        // Stille bleibt Stille: das Rauschen der Kette hängt am Signal.
+        PolyChorus chorus = new();
+        chorus.Prepare(SampleRate);
+        float[] left = new float[48_000];
+        float[] right = new float[48_000];
+        chorus.Process(left, right, PolyChorusMode.Two, 1.0, 1.0);
+        Assert.All(left, sampleValue => Assert.Equal(0.0f, sampleValue));
+
+        // Ein Sinus bei 7 kHz gewinnt durch den Chorus weniger als einer bei 300 Hz: die Kette ist dumpf.
+        double Level(PolyChorusMode mode, double frequencyHz)
+        {
+            PolyChorus probe = new();
+            probe.Prepare(SampleRate);
+            float[] probeLeft = new float[49_152];
+            for (int index = 0; index < probeLeft.Length; index++)
+            {
+                probeLeft[index] = (float)(0.3 * Math.Sin(2.0 * Math.PI * frequencyHz * index / SampleRate));
+            }
+
+            float[] probeRight = (float[])probeLeft.Clone();
+            for (int offset = 0; offset < probeLeft.Length; offset += 256)
+            {
+                probe.Process(probeLeft.AsSpan(offset, 256), probeRight.AsSpan(offset, 256), mode, 1.0, 1.0);
+            }
+
+            return Rms(probeLeft.AsSpan(9_600));
+        }
+
+        double highGain = Level(PolyChorusMode.One, 7_000.0) / Level(PolyChorusMode.Off, 7_000.0);
+        double lowGain = Level(PolyChorusMode.One, 300.0) / Level(PolyChorusMode.Off, 300.0);
+        Console.WriteLine($"Juno chorus I gain: {lowGain:F2} at 300 Hz, {highGain:F2} at 7 kHz");
+        Assert.True(highGain < lowGain * 0.85, $"wet should be dark at 7 kHz ({highGain:F2} vs {lowGain:F2})");
+    }
+
+    [Fact]
     public void Space_AddsReverbAndDelay()
     {
         double Tail(double space)

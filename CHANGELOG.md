@@ -2,6 +2,14 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF Poly: Chorus I/II/I+II nach dem Juno-106 (12.12.2026)
+
+- Chorus I, II und I+II der Effekte (AF Poly und AF Saw) als Eimerketten-Modell des Juno-106 (MN3009, 256 Stufen) nach Messungen am Juno: I 0,513 Hz, II 0,863 Hz, Dreieck, 1,66–5,35 ms; I+II 9,75 Hz, fast Sinus, 3,3–3,7 ms, beide Kanäle gleich.
+- Linearer Takt des Treibers (Verzögerung = Kehrwert, gebogene Kurve), rechte Kette gegenläufig.
+- Filter vor und hinter der Kette (je 12 dB/Okt. bei 8 kHz), Halteverlust bei langsamem Takt (dumpfer bei langer Verzögerung), weiche Sättigung, leises Rauschen nur bei anliegendem Signal.
+- Mischung wie am Juno: trocken plus Kette; 100 % = beide etwa gleich laut.
+- Hilfetexte der Chorus-Karte ergänzt; Abgleich „juno60-martian-chord“ angepasst.
+
 ## Spielplatz: Drum-Editor in der Sequenz, Werkzeuge im Kopf (12.12.2026)
 
 - Sequenz eines Schlagzeug-Klangkörpers zeigt jetzt den Drum-Editor wie im Arrangement (Zeilen, Swing, Wirbel, Stumm/Solo, Grooves); melodische Klangkörper behalten die Piano-Roll mit Akkord-Helfer.

@@ -10185,7 +10185,7 @@ Projects, recordings, backups and your presets move along; paths in the projects
     <value>Mode</value>
   </data>
   <data name="Help_Poly_ChorusMode" xml:space="preserve">
-    <value>Juno chorus I (slow), II (slow and deeper), I+II (fast and shallow) or ensemble for string pads.</value>
+    <value>The chorus of the Juno-106: two bucket-brigade delays whose clock one LFO moves – the right one in the opposite direction. I: slow (0.51 Hz) and gentle, II: a little faster (0.86 Hz) and richer, both sweeping 1.66–5.35 ms. I+II (both buttons): fast (9.75 Hz) and shallow, the same on both sides – like a rotary speaker. Ensemble: three delays like a string machine.</value>
   </data>
   <data name="Poly_LayerMode" xml:space="preserve">
     <value>Layers</value>
@@ -10281,7 +10281,7 @@ Projects, recordings, backups and your presets move along; paths in the projects
     <value>What a pad axis moves (stored as a matrix slot of layer A with the pad as source).</value>
   </data>
   <data name="Help_Poly_ChorusMix" xml:space="preserve">
-    <value>Amount of the chorus.</value>
+    <value>How loud the delayed signal is next to the dry one. 100 % is the Juno: both equally loud.</value>
   </data>
   <data name="Help_Poly_Delay" xml:space="preserve">
     <value>Echoes in time with the song, optionally ping-pong. The Space macro adds some even when it is off.</value>

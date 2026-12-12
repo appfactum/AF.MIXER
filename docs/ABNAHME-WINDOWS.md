@@ -1824,3 +1824,13 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 169.6 Drum-Editor: Solo auf Bassdrum → nur die Bassdrum spielt; Solo aus → alles wieder.
 - [ ] 169.7 Wirbel (Repeats) auf einer Snare-Note → im Spielplatz als schnelle Wiederholung hörbar.
 - [ ] 169.8 Groove-Vorlage im Drum-Editor vorhören und übernehmen → landet im Platz.
+
+## 170. AF Poly: Juno-106-Chorus
+
+- [ ] 170.1 AF Poly, Sägezahn-Fläche, Effekte → Chorus I, Anteil 100 %: langsames, breites Schweben wie beim Juno-106.
+- [ ] 170.2 Chorus II: deutlich schnelleres, satteres Schweben.
+- [ ] 170.3 I+II: schnelles, flaches Vibrato, in Mono kaum Breite.
+- [ ] 170.4 Chorus aus und an im Wechsel: Lautheit bleibt etwa gleich, Effektanteil klingt etwas dunkler als trocken.
+- [ ] 170.5 Ton loslassen und ausklingen lassen: kein Rauschen bleibt stehen.
+- [ ] 170.6 Juno-60-Presets (z. B. „Strings 1“, „Strings 2“) klingen typisch nach Juno.
+- [ ] 170.7 AF Saw mit Chorus-Preset: klingt weiter stimmig.

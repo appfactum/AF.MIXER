@@ -10186,7 +10186,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Modus</value>
   </data>
   <data name="Help_Poly_ChorusMode" xml:space="preserve">
-    <value>Juno-Chorus I (langsam), II (langsam und tiefer), I+II (schnell und flach) oder Ensemble für Streicherflächen.</value>
+    <value>Der Chorus des Juno-106: zwei Eimerketten-Verzögerungen, deren Takt ein LFO verschiebt – die rechte gegenläufig. I: langsam (0,51 Hz) und sanft, II: etwas schneller (0,86 Hz) und satter, beide zwischen 1,66 und 5,35 ms. I+II (beide Knöpfe): schnell (9,75 Hz) und flach, auf beiden Seiten gleich – wie ein Leslie. Ensemble: drei Verzögerungen wie eine String-Maschine.</value>
   </data>
   <data name="Poly_LayerMode" xml:space="preserve">
     <value>Ebenen</value>
@@ -10282,7 +10282,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Was eine Pad-Achse bewegt (gespeichert als Matrix-Platz der Ebene A mit dem Pad als Quelle).</value>
   </data>
   <data name="Help_Poly_ChorusMix" xml:space="preserve">
-    <value>Anteil des Chorus.</value>
+    <value>Wie laut das verzögerte Signal neben dem trockenen ist. 100 % entspricht dem Juno: beide gleich laut.</value>
   </data>
   <data name="Help_Poly_Delay" xml:space="preserve">
     <value>Echos im Songtempo, auf Wunsch Ping-Pong. Der Raum-Makro mischt etwas hinzu, auch wenn es aus ist.</value>

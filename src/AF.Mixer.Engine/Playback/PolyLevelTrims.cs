@@ -139,7 +139,7 @@ internal static class PolyLevelTrims
         ["poly.juno60-space-sweep"] = 4.3, // gemessen -24.3 LUFS
         ["poly.juno60-funk-bass"] = 0.3, // gemessen -20.3 LUFS
         ["poly.juno60-space-chime"] = -4.6, // gemessen -15.4 LUFS
-        ["poly.juno60-martian-chord"] = -1.6, // gemessen -18.4 LUFS
+        ["poly.juno60-martian-chord"] = -0.6, // gemessen -19.4 LUFS (Juno-Chorus)
         ["poly.juno60-the-surge"] = -0.4, // gemessen -19.6 LUFS
     };
 }
