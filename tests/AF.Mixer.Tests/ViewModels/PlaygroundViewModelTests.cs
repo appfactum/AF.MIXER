@@ -297,6 +297,78 @@ public sealed class PlaygroundViewModelTests
     }
 
     [Fact]
+    public void Keyboard_PlaysTheStage()
+    {
+        using Stage stage = new();
+        stage.Playground.IsActive = true;
+        PlaygroundViewModel playground = stage.Playground;
+        PlaygroundBodyViewModel first = playground.SelectedBody!;
+
+        // Y … K spielen die Spielfläche, Wiederholungen schlagen nicht neu an.
+        Assert.True(playground.HandleKeyDown("Y", false, false, false));
+        Assert.True(playground.Keys[0].IsPressed);
+        Assert.True(playground.HandleKeyDown("Y", false, false, true));
+        Assert.True(playground.HandleKeyUp("Y"));
+        Assert.False(playground.Keys[0].IsPressed);
+
+        // Tab wechselt den Körper, Umschalt+Tab zurück.
+        Assert.True(playground.HandleKeyDown("Tab", false, false, false));
+        Assert.NotSame(first, playground.SelectedBody);
+        playground.HandleKeyDown("Tab", true, false, false);
+        Assert.Same(first, playground.SelectedBody);
+
+        // F1 schaltet Platz 1 (belegt in der Startaufstellung).
+        Assert.True(first.Slots[0].HasLoop);
+        playground.HandleKeyDown("F1", false, false, false);
+        Assert.True(first.Definition.Slots[0].IsActive);
+        playground.HandleKeyDown("F1", false, false, false);
+        Assert.False(first.Definition.Slots[0].IsActive);
+
+        // 2 startet Szene 2, Bild auf hebt die Energie, Halten baut auf, Loslassen ist der Drop.
+        // Die Szene beginnt am nächsten Takt.
+        playground.HandleKeyDown("D2", false, false, false);
+        stage.Run(2.2);
+        Assert.Equal(1, stage.Project.Playground.CurrentSceneIndex);
+        double energy = playground.Energy;
+        playground.HandleKeyDown("PageUp", false, false, false);
+        Assert.Equal(energy + 0.1, playground.Energy, 6);
+        playground.HandleKeyDown("PageUp", false, false, true);
+        Assert.True(playground.IsBuildingUp);
+        playground.HandleKeyUp("PageUp");
+        Assert.False(playground.IsBuildingUp);
+
+        // Strg+R: Mitschnitt; andere Strg-Kürzel bleiben dem Hauptfenster.
+        Assert.True(playground.HandleKeyDown("R", false, true, false));
+        Assert.Equal(1, stage.RecordingToggles);
+        Assert.False(playground.HandleKeyDown("S", false, true, false));
+        Assert.False(playground.HandleKeyDown("Q", false, false, false));
+    }
+
+    [Fact]
+    public void Keyboard_EditsTheSequenceWithArrowsAndEnter()
+    {
+        using Stage stage = new();
+        PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.Pads)!;
+        stage.Playground.SelectedBody = body;
+        stage.Playground.EditSlot(body.Slots[5]);
+        Assert.Equal(PlaygroundTab.Sequence, stage.Playground.SelectedTab);
+        PlaygroundSequenceViewModel sequence = stage.Playground.Sequence;
+        stage.Playground.HandleKeyDown("Down", false, false, false);
+        stage.Playground.HandleKeyDown("Right", false, false, false);
+        stage.Playground.HandleKeyDown("Right", false, false, false);
+        Assert.Equal((1, 2), (sequence.CursorRow, sequence.CursorStep));
+        stage.Playground.HandleKeyDown("Enter", false, false, false);
+        Assert.Single(body.Slots[5].Definition.Notes);
+        Assert.Equal(0.5, body.Slots[5].Definition.Notes[0].StartBeat, 6);
+        stage.Playground.HandleKeyDown("Right", true, false, false);
+        Assert.Equal(0.5, body.Slots[5].Definition.Notes[0].LengthBeats, 6);
+        stage.Playground.HandleKeyDown("Delete", false, false, false);
+        Assert.Empty(body.Slots[5].Definition.Notes);
+        stage.Playground.HandleKeyDown("Z", false, true, false);
+        Assert.Single(body.Slots[5].Definition.Notes);
+    }
+
+    [Fact]
     public void MainWindow_ShowsThePlayground_AndRoutesMidiThere()
     {
         using MainViewModel main = AudioRecoveryTests.CreateMainViewModel(new AudioRecoveryTests.FakeAudioOutputService());

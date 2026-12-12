@@ -20033,4 +20033,238 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Rec_Coach_Playground" xml:space="preserve">
     <value>Der Spielplatz wird direkt aus der Engine aufgenommen – ohne Umweg und ohne Latenz. Die Spur spielt ihn beim Aufnehmen nicht ein zweites Mal ab.</value>
   </data>
+  <data name="Play_SaveRetro" xml:space="preserve">
+    <value>Letzte 60 s sichern</value>
+  </data>
+  <data name="Play_Record" xml:space="preserve">
+    <value>Mitschnitt</value>
+  </data>
+  <data name="Play_RecordStop" xml:space="preserve">
+    <value>Mitschnitt beenden</value>
+  </data>
+  <data name="Play_Scenes" xml:space="preserve">
+    <value>Szenen</value>
+  </data>
+  <data name="Play_SaveScene" xml:space="preserve">
+    <value>+ Szene merken</value>
+  </data>
+  <data name="Play_StageBack" xml:space="preserve">
+    <value>hinten · leiser, mehr Hall</value>
+  </data>
+  <data name="Play_StageFront" xml:space="preserve">
+    <value>vorne · präsent</value>
+  </data>
+  <data name="Play_StageStereo" xml:space="preserve">
+    <value>links ← Stereo → rechts</value>
+  </data>
+  <data name="Play_StageEmpty" xml:space="preserve">
+    <value>Stell einen Klangkörper aus der Leiste unten auf die Bühne.</value>
+  </data>
+  <data name="Play_RemoveBody" xml:space="preserve">
+    <value>Von der Bühne nehmen</value>
+  </data>
+  <data name="Play_DockTitle" xml:space="preserve">
+    <value>Auf die Bühne:</value>
+  </data>
+  <data name="Play_Energy" xml:space="preserve">
+    <value>Energie</value>
+  </data>
+  <data name="Play_EnergyFull" xml:space="preserve">
+    <value>volle Kraft</value>
+  </data>
+  <data name="Play_EnergyCalm" xml:space="preserve">
+    <value>ruhig</value>
+  </data>
+  <data name="Play_BuildUpHold" xml:space="preserve">
+    <value>Halten: Aufbau</value>
+  </data>
+  <data name="Play_BuildUpRelease" xml:space="preserve">
+    <value>Loslassen: Drop</value>
+  </data>
+  <data name="Play_TabHint" xml:space="preserve">
+    <value>gilt für den gewählten Klangkörper · Tab wechselt</value>
+  </data>
+  <data name="Play_TabPlay" xml:space="preserve">
+    <value>Spielen</value>
+  </data>
+  <data name="Play_TabLoops" xml:space="preserve">
+    <value>Schleifen · 8 Plätze</value>
+  </data>
+  <data name="Play_TabSequence" xml:space="preserve">
+    <value>Sequenz</value>
+  </data>
+  <data name="Play_Capture" xml:space="preserve">
+    <value>Das war gut!</value>
+  </data>
+  <data name="Play_CaptureHint" xml:space="preserve">
+    <value>Leertaste · fängt die letzten Takte</value>
+  </data>
+  <data name="Play_OneBarShort" xml:space="preserve">
+    <value>1 Takt</value>
+  </data>
+  <data name="Play_TwoBarsShort" xml:space="preserve">
+    <value>2 Takte</value>
+  </data>
+  <data name="Play_FourBarsShort" xml:space="preserve">
+    <value>4 Takte</value>
+  </data>
+  <data name="Play_YouPlay" xml:space="preserve">
+    <value>Du spielst:</value>
+  </data>
+  <data name="Play_Chords" xml:space="preserve">
+    <value>Akkordfolge</value>
+  </data>
+  <data name="Play_NextChords" xml:space="preserve">
+    <value>Andere Akkorde</value>
+  </data>
+  <data name="Play_SurfaceHint" xml:space="preserve">
+    <value>Nur Töne der Tonart · hell = passt zum Akkord · höher im Feld = kräftiger · Ziehen mit gedrückter Maus = Gleiten</value>
+  </data>
+  <data name="Play_LaunchMode" xml:space="preserve">
+    <value>Einsatz:</value>
+  </data>
+  <data name="Play_LaunchNextBar" xml:space="preserve">
+    <value>nächster Takt</value>
+  </data>
+  <data name="Play_LaunchTwoBars" xml:space="preserve">
+    <value>in 2 Takten</value>
+  </data>
+  <data name="Play_LaunchLoopEnd" xml:space="preserve">
+    <value>Schleifenende</value>
+  </data>
+  <data name="Play_SlotsHint" xml:space="preserve">
+    <value>Klick schaltet zum nächsten Takt ein oder aus · Umschalt+Klick: nur dieser · F1–F8 auf der Tastatur</value>
+  </data>
+  <data name="Play_SlotEdit" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Play_SlotMute" xml:space="preserve">
+    <value>Stumm</value>
+  </data>
+  <data name="Play_SlotEnergy" xml:space="preserve">
+    <value>Energie</value>
+  </data>
+  <data name="Play_SlotKeep" xml:space="preserve">
+    <value>Behalten</value>
+  </data>
+  <data name="Play_SlotClear" xml:space="preserve">
+    <value>Leeren</value>
+  </data>
+  <data name="Play_SlotDraw" xml:space="preserve">
+    <value>Zeichnen</value>
+  </data>
+  <data name="Play_FactoryLoops" xml:space="preserve">
+    <value>Werks-Loops</value>
+  </data>
+  <data name="Play_Sound" xml:space="preserve">
+    <value>Klang</value>
+  </data>
+  <data name="Play_LibraryUse" xml:space="preserve">
+    <value>Nehmen</value>
+  </data>
+  <data name="Play_SeqRandomize" xml:space="preserve">
+    <value>Würfeln</value>
+  </data>
+  <data name="Play_SeqHalfTime" xml:space="preserve">
+    <value>Halbe Zeit</value>
+  </data>
+  <data name="Play_SeqDoubleTime" xml:space="preserve">
+    <value>Doppelte Zeit</value>
+  </data>
+  <data name="Play_SeqUndo" xml:space="preserve">
+    <value>Rückgängig</value>
+  </data>
+  <data name="Play_SeqClear" xml:space="preserve">
+    <value>Leeren</value>
+  </data>
+  <data name="Play_SeqLength" xml:space="preserve">
+    <value>Takte</value>
+  </data>
+  <data name="Play_SeqSwing" xml:space="preserve">
+    <value>Swing</value>
+  </data>
+  <data name="Play_SeqFollowChords" xml:space="preserve">
+    <value>Folgt den Akkorden</value>
+  </data>
+  <data name="Play_SeqHint" xml:space="preserve">
+    <value>Klick setzt oder löscht · Ziehen verschiebt · rechter Rand = Länge · Pfeile + Enter auf der Tastatur · Änderungen klingen ab dem nächsten Durchlauf</value>
+  </data>
+  <data name="Play_LaneVelocity" xml:space="preserve">
+    <value>Anschlag</value>
+  </data>
+  <data name="Play_LaneProbability" xml:space="preserve">
+    <value>Wahrsch.</value>
+  </data>
+  <data name="Play_LaneGlide" xml:space="preserve">
+    <value>Gleiten</value>
+  </data>
+  <data name="Play_SeqEmpty" xml:space="preserve">
+    <value>Wähle im Reiter Schleifen einen Platz (Bearbeiten oder Zeichnen) – oder einen Klangkörper auf der Bühne.</value>
+  </data>
+  <data name="Help_PlayClock" xml:space="preserve">
+    <value>Tempo, Tonart und der aktuelle Akkord. Der Spielplatz folgt dem Projekttempo; ohne Wiedergabe läuft er mit eigener Uhr.</value>
+  </data>
+  <data name="Help_PlaySaveRetro" xml:space="preserve">
+    <value>Sichert, was der Spielplatz in den letzten 60 Sekunden gespielt hat, als Audio-Clip hinten in der Spur „Spielplatz“ – auch wenn gerade nichts aufgenommen wurde.</value>
+  </data>
+  <data name="Help_PlayRecord" xml:space="preserve">
+    <value>Nimmt den ganzen Spielplatz in die Audiospur „Spielplatz“ auf (wird bei Bedarf angelegt), ohne Latenz. Strg+R.</value>
+  </data>
+  <data name="Help_PlayScenes" xml:space="preserve">
+    <value>Szenen merken, welche Plätze laufen, die Energie und die Aufstellung. Klick oder Tasten 1–9 starten eine Szene zum nächsten Takt; Enter startet die nächste.</value>
+  </data>
+  <data name="Help_PlaySaveScene" xml:space="preserve">
+    <value>Merkt den aktuellen Zustand als neue Szene.</value>
+  </data>
+  <data name="Help_PlayStage" xml:space="preserve">
+    <value>Jeder Kreis ist ein Klangkörper. Ziehen: links/rechts = Stereo, nach oben = hinten (leiser, mehr Hall). Mausrad = Lautstärke. Die Perlen sind die 8 Plätze – Klick schaltet sie. Doppelklick öffnet die Schleifen, Rechtsklick nimmt den Körper weg.</value>
+  </data>
+  <data name="Help_PlayDock" xml:space="preserve">
+    <value>Stellt einen neuen Klangkörper auf die Bühne – eine eigene Instanz, unabhängig von den Spuren des Projekts.</value>
+  </data>
+  <data name="Help_PlayEnergy" xml:space="preserve">
+    <value>Die Energie schaltet Plätze nach ihrer Energieschwelle ein und aus. Bild auf/ab ändert sie um 10 %.</value>
+  </data>
+  <data name="Help_PlayBuildUp" xml:space="preserve">
+    <value>Halten für einen Aufbau (steigender Filter), loslassen für den Drop. Auch: Bild auf gedrückt halten.</value>
+  </data>
+  <data name="Help_PlayTabPlay" xml:space="preserve">
+    <value>Den gewählten Körper live spielen, mit der Maus oder den Tasten Y … K.</value>
+  </data>
+  <data name="Help_PlayTabLoops" xml:space="preserve">
+    <value>Die 8 Plätze des gewählten Körpers und die Bibliothek.</value>
+  </data>
+  <data name="Help_PlayTabSequence" xml:space="preserve">
+    <value>Einen Platz als Schrittraster bearbeiten.</value>
+  </data>
+  <data name="Help_PlayCapture" xml:space="preserve">
+    <value>Macht aus dem gerade Gespielten eine Schleife im nächsten freien Platz – sie läuft zum nächsten Takt mit. Leertaste.</value>
+  </data>
+  <data name="Help_PlayCaptureBars" xml:space="preserve">
+    <value>Wie viele Takte „Das war gut!“ fängt.</value>
+  </data>
+  <data name="Help_PlayChords" xml:space="preserve">
+    <value>Die Akkordfolge, der die Körper folgen. Plätze mit „Folgt den Akkorden“ werden Takt für Takt verschoben.</value>
+  </data>
+  <data name="Help_PlaySurface" xml:space="preserve">
+    <value>Nur Töne der Tonart – nichts klingt falsch. Helle Tasten passen zum aktuellen Akkord.</value>
+  </data>
+  <data name="Help_PlayLaunchMode" xml:space="preserve">
+    <value>Wann ein geschalteter Platz einsetzt oder aufhört.</value>
+  </data>
+  <data name="Help_PlaySlots" xml:space="preserve">
+    <value>Acht Plätze je Körper, höchstens drei laufen gleichzeitig. Klick schaltet zum nächsten Takt, Umschalt+Klick spielt nur diesen.</value>
+  </data>
+  <data name="Help_PlayLibrary" xml:space="preserve">
+    <value>Werks-Loops, die zum Körper passen, oder deine eigenen Schleifen aus allen Projekten. Doppelklick oder „Nehmen“ legt eine auf einen freien Platz.</value>
+  </data>
+  <data name="Help_PlayPreset" xml:space="preserve">
+    <value>Der Klang des gewählten Körpers. Laufende Schleifen spielen weiter.</value>
+  </data>
+  <data name="Help_PlaySequenceTools" xml:space="preserve">
+    <value>Würfeln behält den Groove und ändert Einzelheiten; halbe und doppelte Zeit dehnen die Schleife; die Pfeile verschieben sie um ein Sechzehntel.</value>
+  </data>
+  <data name="Help_PlaySequenceGrid" xml:space="preserve">
+    <value>Zeilen nur in der Tonart (Schlagzeug: Klänge). Darunter Anschlag, Wahrscheinlichkeit und Gleiten je Note.</value>
+  </data>
 </root>

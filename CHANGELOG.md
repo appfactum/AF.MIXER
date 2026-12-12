@@ -2,6 +2,17 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Neue Ansicht Spielplatz (12.12.2026)
+
+- Neue dritte Ansicht **Spielplatz** neben Arrangement und Mixer (Ansichtsleiste, Menü Ansicht, Strg+7, Befehlssuche). Hier spielt man live mit eigenen Instrument-Instanzen – unabhängig von den Spuren des Projekts.
+- **Bühne:** jeder Klangkörper ist ein leuchtender Kreis; Ziehen stellt ihn auf (links/rechts = Stereo, oben = hinten, leiser, mehr Hall), Mausrad = Lautstärke, die 8 Perlen um den Kreis sind seine Plätze mit laufendem Punkt im Takt. Neue Körper kommen aus der Leiste unter der Bühne (Schlagzeug & Pads, Drumcomputer, Bass & Lead, Tasten, Orgel, Poly-Synth, Wavetable, FM, Supersaw). Beim ersten Öffnen steht eine Startband mit zwei Szenen bereit – still, bis eine Szene gestartet wird.
+- **Schleifen:** 8 Plätze je Körper, höchstens 3 laufen gleichzeitig; Ein- und Ausschalten zum nächsten Takt, in 2 Takten oder am Schleifenende; Energieschwelle je Platz; Bibliothek mit passenden Werks-Loops und **Meine Schleifen** (projektübergreifend).
+- **Sequenz:** Raster nur mit Tönen der Tonart (Schlagzeug: Klänge), 1–8 Takte, Swing, folgt den Akkorden, Bahnen Anschlag/Wahrscheinlichkeit/Gleiten, Würfeln, halbe/doppelte Zeit, Verschieben, Rückgängig; Pfeile + Enter auf der Tastatur.
+- **Spielen:** Spielfläche nur in der Tonart (Maus oder Y … K), Akkordfolge, **Das war gut!** (Leertaste) macht aus den letzten 1/2/4 Takten eine Schleife. Ein MIDI-Keyboard spielt im Spielplatz den gewählten Körper.
+- **Szenen und Energie:** Szenen merken laufende Plätze, Energie und Aufstellung (Tasten 1–9, Enter = nächste), Übergang über mehrere Takte; Energie-Regler (Bild auf/ab), Halten = Aufbau, Loslassen = Drop.
+- **Mitschnitt:** Strg+R nimmt die Summe ohne Latenz in die Audiospur „Spielplatz“ auf (wird angelegt); „Letzte 60 s sichern“ legt das zuletzt Gespielte als Clip hinten an diese Spur. Im Aufnahmefenster jeder Audiospur gibt es die neue Seite „Spielplatz“ (Summe oder einzelne Körper).
+- Der Spielplatz wird mit dem Projekt gespeichert; nach einer neuen Spur (Neuaufbau der Engine) laufen die Schleifen im Takt weiter.
+
 ## Bisherigen Spielplatz entfernt (12.12.2026)
 
 - Der bisherige Spielplatz (fertiges Jam-Set im Clip-Launcher, „Als Projekt behalten“, „Zurücksetzen“) ist entfernt: Eintrag im Projekt-Menü, Startziel „Einfach spielen“, Hinweisleiste über dem Arrangement, Befehlssuche und Texte.

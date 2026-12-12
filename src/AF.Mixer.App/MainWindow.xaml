@@ -342,6 +342,8 @@
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Arrangement}}" />
         <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Mixer}" loc:ContextHelp.Key="Help_ViewMixer" loc:ContextHelp.CommandId="view.mixer" Margin="4,0,0,0"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Mixer}}" />
+        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Playground}" loc:ContextHelp.Key="Help_ViewPlayground" loc:ContextHelp.CommandId="view.playground" Margin="4,0,0,0"
+                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Playground}}" />
         <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{Binding EditorViewTitle}" loc:ContextHelp.Key="Help_ViewPianoRoll" loc:ContextHelp.CommandId="view.pianoRoll" Margin="4,0,0,0"
                      Visibility="{Binding IsEditorTabVisible, Converter={StaticResource BooleanToVisibility}}"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.PianoRoll}}" />
@@ -551,6 +553,9 @@
       </controls:Plate>
       <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" DataContext="{Binding Routing}" Visibility="{Binding DataContext.IsRoutingActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibility}}">
         <views:RoutingView controls:Island.Radius="5" />
+      </controls:Plate>
+      <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" Visibility="{Binding IsPlaygroundActive, Converter={StaticResource BooleanToVisibility}}">
+        <views:PlaygroundView DataContext="{Binding Playground}" controls:Island.Radius="5" />
       </controls:Plate>
       <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" Visibility="{Binding IsSettingsActive, Converter={StaticResource BooleanToVisibility}}">
         <views:SettingsView controls:Island.Radius="5" />

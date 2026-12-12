@@ -417,6 +417,15 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
     /// <summary>Enter: Note am Cursor setzen oder löschen.</summary>
     public void ToggleAtCursor() => Toggle(CursorRow, CursorStep);
 
+    /// <summary>Entf: Note am Cursor löschen (leere Zelle: nichts).</summary>
+    public void DeleteAtCursor()
+    {
+        if (noteAt(CursorRow, CursorStep) is not null)
+        {
+            Toggle(CursorRow, CursorStep);
+        }
+    }
+
     /// <summary>Umschalt+Pfeil: Länge der Note am Cursor ändern.</summary>
     public void ChangeLengthAtCursor(int delta)
     {

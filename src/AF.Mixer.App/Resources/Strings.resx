@@ -20032,4 +20032,238 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Rec_Coach_Playground" xml:space="preserve">
     <value>The playground is recorded directly from the engine – without detour and without latency. The track does not play it back a second time while recording.</value>
   </data>
+  <data name="Play_SaveRetro" xml:space="preserve">
+    <value>Save last 60 s</value>
+  </data>
+  <data name="Play_Record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Play_RecordStop" xml:space="preserve">
+    <value>Stop recording</value>
+  </data>
+  <data name="Play_Scenes" xml:space="preserve">
+    <value>Scenes</value>
+  </data>
+  <data name="Play_SaveScene" xml:space="preserve">
+    <value>+ Remember scene</value>
+  </data>
+  <data name="Play_StageBack" xml:space="preserve">
+    <value>back · quieter, more reverb</value>
+  </data>
+  <data name="Play_StageFront" xml:space="preserve">
+    <value>front · present</value>
+  </data>
+  <data name="Play_StageStereo" xml:space="preserve">
+    <value>left ← stereo → right</value>
+  </data>
+  <data name="Play_StageEmpty" xml:space="preserve">
+    <value>Place a sound body from the bar below.</value>
+  </data>
+  <data name="Play_RemoveBody" xml:space="preserve">
+    <value>Remove from the stage</value>
+  </data>
+  <data name="Play_DockTitle" xml:space="preserve">
+    <value>Onto the stage:</value>
+  </data>
+  <data name="Play_Energy" xml:space="preserve">
+    <value>Energy</value>
+  </data>
+  <data name="Play_EnergyFull" xml:space="preserve">
+    <value>full power</value>
+  </data>
+  <data name="Play_EnergyCalm" xml:space="preserve">
+    <value>calm</value>
+  </data>
+  <data name="Play_BuildUpHold" xml:space="preserve">
+    <value>Hold: build-up</value>
+  </data>
+  <data name="Play_BuildUpRelease" xml:space="preserve">
+    <value>Release: drop</value>
+  </data>
+  <data name="Play_TabHint" xml:space="preserve">
+    <value>applies to the selected body · Tab switches</value>
+  </data>
+  <data name="Play_TabPlay" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Play_TabLoops" xml:space="preserve">
+    <value>Loops · 8 slots</value>
+  </data>
+  <data name="Play_TabSequence" xml:space="preserve">
+    <value>Sequence</value>
+  </data>
+  <data name="Play_Capture" xml:space="preserve">
+    <value>That was good!</value>
+  </data>
+  <data name="Play_CaptureHint" xml:space="preserve">
+    <value>Space · catches the last bars</value>
+  </data>
+  <data name="Play_OneBarShort" xml:space="preserve">
+    <value>1 bar</value>
+  </data>
+  <data name="Play_TwoBarsShort" xml:space="preserve">
+    <value>2 bars</value>
+  </data>
+  <data name="Play_FourBarsShort" xml:space="preserve">
+    <value>4 bars</value>
+  </data>
+  <data name="Play_YouPlay" xml:space="preserve">
+    <value>You play:</value>
+  </data>
+  <data name="Play_Chords" xml:space="preserve">
+    <value>Chords</value>
+  </data>
+  <data name="Play_NextChords" xml:space="preserve">
+    <value>Other chords</value>
+  </data>
+  <data name="Play_SurfaceHint" xml:space="preserve">
+    <value>Only notes of the key · light = fits the chord · higher in the field = stronger · drag with the mouse button held = glide</value>
+  </data>
+  <data name="Play_LaunchMode" xml:space="preserve">
+    <value>Starts:</value>
+  </data>
+  <data name="Play_LaunchNextBar" xml:space="preserve">
+    <value>next bar</value>
+  </data>
+  <data name="Play_LaunchTwoBars" xml:space="preserve">
+    <value>in 2 bars</value>
+  </data>
+  <data name="Play_LaunchLoopEnd" xml:space="preserve">
+    <value>loop end</value>
+  </data>
+  <data name="Play_SlotsHint" xml:space="preserve">
+    <value>Click switches on or off at the next bar · Shift+click: only this one · F1–F8 on the keyboard</value>
+  </data>
+  <data name="Play_SlotEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Play_SlotMute" xml:space="preserve">
+    <value>Mute</value>
+  </data>
+  <data name="Play_SlotEnergy" xml:space="preserve">
+    <value>Energy</value>
+  </data>
+  <data name="Play_SlotKeep" xml:space="preserve">
+    <value>Keep</value>
+  </data>
+  <data name="Play_SlotClear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Play_SlotDraw" xml:space="preserve">
+    <value>Draw</value>
+  </data>
+  <data name="Play_FactoryLoops" xml:space="preserve">
+    <value>Factory loops</value>
+  </data>
+  <data name="Play_Sound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="Play_LibraryUse" xml:space="preserve">
+    <value>Use</value>
+  </data>
+  <data name="Play_SeqRandomize" xml:space="preserve">
+    <value>Vary</value>
+  </data>
+  <data name="Play_SeqHalfTime" xml:space="preserve">
+    <value>Half time</value>
+  </data>
+  <data name="Play_SeqDoubleTime" xml:space="preserve">
+    <value>Double time</value>
+  </data>
+  <data name="Play_SeqUndo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Play_SeqClear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Play_SeqLength" xml:space="preserve">
+    <value>Bars</value>
+  </data>
+  <data name="Play_SeqSwing" xml:space="preserve">
+    <value>Swing</value>
+  </data>
+  <data name="Play_SeqFollowChords" xml:space="preserve">
+    <value>Follows the chords</value>
+  </data>
+  <data name="Play_SeqHint" xml:space="preserve">
+    <value>Click sets or deletes · drag moves · drag the right edge = length · arrows + Enter on the keyboard · changes sound from the next pass</value>
+  </data>
+  <data name="Play_LaneVelocity" xml:space="preserve">
+    <value>Velocity</value>
+  </data>
+  <data name="Play_LaneProbability" xml:space="preserve">
+    <value>Chance</value>
+  </data>
+  <data name="Play_LaneGlide" xml:space="preserve">
+    <value>Glide</value>
+  </data>
+  <data name="Play_SeqEmpty" xml:space="preserve">
+    <value>Choose a slot in the Loops tab (Edit or Draw) – or select a sound body on the stage.</value>
+  </data>
+  <data name="Help_PlayClock" xml:space="preserve">
+    <value>Tempo, key and the current chord. The playground follows the project tempo; without playback it runs on its own clock.</value>
+  </data>
+  <data name="Help_PlaySaveRetro" xml:space="preserve">
+    <value>Saves what the playground played in the last 60 seconds as an audio clip at the end of the track “Playground” – even if nothing was being recorded.</value>
+  </data>
+  <data name="Help_PlayRecord" xml:space="preserve">
+    <value>Records the whole playground into the audio track “Playground” (created if needed), without latency. Ctrl+R.</value>
+  </data>
+  <data name="Help_PlayScenes" xml:space="preserve">
+    <value>Scenes remember which slots run, the energy and the placement. Click or keys 1–9 start a scene at the next bar; Enter starts the next one.</value>
+  </data>
+  <data name="Help_PlaySaveScene" xml:space="preserve">
+    <value>Remembers the current state as a new scene.</value>
+  </data>
+  <data name="Help_PlayStage" xml:space="preserve">
+    <value>Each circle is a sound body. Drag: left/right = stereo, up = back (quieter, more reverb). Wheel = volume. The pearls are the 8 slots – click switches them. Double-click opens the loops, right-click removes.</value>
+  </data>
+  <data name="Help_PlayDock" xml:space="preserve">
+    <value>Places a new sound body on the stage – its own instance, independent of the project tracks.</value>
+  </data>
+  <data name="Help_PlayEnergy" xml:space="preserve">
+    <value>Energy switches slots on and off by their energy threshold. Page Up/Down changes it by 10 %.</value>
+  </data>
+  <data name="Help_PlayBuildUp" xml:space="preserve">
+    <value>Hold for a build-up (a rising filter), release for the drop. Also: hold Page Up.</value>
+  </data>
+  <data name="Help_PlayTabPlay" xml:space="preserve">
+    <value>Play the selected body live with the mouse or the keys Y … K.</value>
+  </data>
+  <data name="Help_PlayTabLoops" xml:space="preserve">
+    <value>The 8 slots of the selected body and the library.</value>
+  </data>
+  <data name="Help_PlayTabSequence" xml:space="preserve">
+    <value>Edit a slot as a step grid.</value>
+  </data>
+  <data name="Help_PlayCapture" xml:space="preserve">
+    <value>Turns what you just played into a loop in the next free slot – it starts playing at the next bar. Space.</value>
+  </data>
+  <data name="Help_PlayCaptureBars" xml:space="preserve">
+    <value>How many bars “That was good!” catches.</value>
+  </data>
+  <data name="Help_PlayChords" xml:space="preserve">
+    <value>The chord progression the bodies follow. Slots with “Follows the chords” are transposed bar by bar.</value>
+  </data>
+  <data name="Help_PlaySurface" xml:space="preserve">
+    <value>Only notes of the key – nothing sounds wrong. Light keys fit the current chord.</value>
+  </data>
+  <data name="Help_PlayLaunchMode" xml:space="preserve">
+    <value>When a switched slot starts or stops.</value>
+  </data>
+  <data name="Help_PlaySlots" xml:space="preserve">
+    <value>Eight slots per body, at most three play at once. Click switches at the next bar, Shift+click plays only this one.</value>
+  </data>
+  <data name="Help_PlayLibrary" xml:space="preserve">
+    <value>Factory loops that fit the body, or your own loops from every project. Double-click or “Use” puts one into a free slot.</value>
+  </data>
+  <data name="Help_PlayPreset" xml:space="preserve">
+    <value>The sound of the selected body. Running loops keep playing.</value>
+  </data>
+  <data name="Help_PlaySequenceTools" xml:space="preserve">
+    <value>Vary keeps the groove and changes details; half and double time stretch the loop; the arrows shift it by a sixteenth.</value>
+  </data>
+  <data name="Help_PlaySequenceGrid" xml:space="preserve">
+    <value>Rows only in the key (drums: sounds). Below: velocity, chance and glide per note.</value>
+  </data>
 </root>

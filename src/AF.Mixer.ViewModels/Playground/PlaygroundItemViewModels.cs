@@ -297,6 +297,9 @@ public sealed class PlaygroundSceneViewModel : ObservableObject
     /// <summary>Nummer 0 … (Taste 1 … 9).</summary>
     public int Index { get; }
 
+    /// <summary>Nummer für die Anzeige und die Tasten 1–9 (ab 1).</summary>
+    public int Number => Index + 1;
+
     /// <summary>Name.</summary>
     public string Name => Definition.Name;
 

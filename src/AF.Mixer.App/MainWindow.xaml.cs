@@ -403,6 +403,16 @@ public partial class MainWindow : ChromeWindow
             return;
         }
 
+        // Spielplatz: die Tastatur spielt die Bühne (Y … K, Leertaste, Tab, F1–F8, 1–9, Bild auf/ab, Strg+R).
+        if (ViewModel is MainViewModel { IsPlaygroundActive: true } playgroundOwner && !IsTextInputFocused
+            && (Keyboard.Modifiers & (ModifierKeys.Alt | ModifierKeys.Windows)) == 0
+            && Views.PlaygroundView.TranslateKey(keyEventArguments.Key) is { } playgroundKey
+            && playgroundOwner.Playground.HandleKeyDown(playgroundKey, Keyboard.Modifiers.HasFlag(ModifierKeys.Shift), Keyboard.Modifiers.HasFlag(ModifierKeys.Control), keyEventArguments.IsRepeat))
+        {
+            keyEventArguments.Handled = true;
+            return;
+        }
+
         if (ViewModel is not MainViewModel mainViewModel || !IsPlainKey() || IsTextInputFocused)
         {
             return;
@@ -447,6 +457,14 @@ public partial class MainWindow : ChromeWindow
             }
         }
 
+        if (ViewModel is MainViewModel { IsPlaygroundActive: true } playgroundOwner
+            && Views.PlaygroundView.TranslateKey(keyEventArguments.Key) is { } playgroundKey
+            && playgroundOwner.Playground.HandleKeyUp(playgroundKey))
+        {
+            keyEventArguments.Handled = true;
+            return;
+        }
+
         if (ViewModel is MainViewModel mainViewModel)
         {
             keyEventArguments.Handled = mainViewModel.HandleComputerKeyUp(keyEventArguments.Key.ToString());
@@ -457,6 +475,7 @@ public partial class MainWindow : ChromeWindow
     {
         CancelShortcutHints();
         ViewModel?.ReleaseComputerKeyboard();
+        ViewModel?.Playground.ReleaseKeyboard();
     }
 
     private static bool IsAltKey(KeyEventArgs keyEventArguments)

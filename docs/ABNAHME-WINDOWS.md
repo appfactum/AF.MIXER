@@ -1745,3 +1745,22 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 163.2 Startseite: sechs Ziele, „Einfach spielen“ fehlt; „Leeres Projekt“ steht weiterhin zuletzt.
 - [ ] 163.3 Befehlssuche (Strg+K) nach „Spielplatz“: kein Treffer.
 - [ ] 163.4 Stufe Experte, Clip-Launcher öffnen (Alt+L): funktioniert wie bisher.
+
+## 164. Spielplatz – live spielen mit Klangkörpern, Schleifen und Szenen
+
+- [ ] 164.1 Ansichtsleiste: „Spielplatz“ neben Mixer anklicken (oder Strg+7): Bühne mit vier Klangkörpern (Schlagzeug, Bass, Akkorde, Fläche), oben die Szenen „Intro“ und „Groove“, es klingt noch nichts.
+- [ ] 164.2 Taste 2 drücken (oder „Groove“ anklicken): zum nächsten Takt setzen die Schleifen ein; die Perlen leuchten, der Punkt läuft im Takt um, die Kreise glimmen mit dem Pegel.
+- [ ] 164.3 Einen Klangkörper ziehen: nach links/rechts wandert er im Stereobild, nach oben wird er leiser und halliger; Mausrad ändert die Größe/Lautstärke.
+- [ ] 164.4 Tab/Umschalt+Tab wechselt den gewählten Körper (gestrichelter Ring); F1–F8 schalten seine Plätze zum nächsten Takt, Umschalt+F-Taste spielt nur diesen Platz; ein vierter Platz wird abgelehnt (Hinweis in der Statuszeile).
+- [ ] 164.5 Reiter Spielen: Y … K bzw. Klick auf die Tasten spielt nur Töne der Tonart, helle Tasten passen zum Akkord; Ziehen mit gedrückter Maus gleitet. Etwas spielen, dann Leertaste („Das war gut!“): eine neue Schleife „Gefangen …“ liegt im nächsten freien Platz und läuft zum nächsten Takt mit.
+- [ ] 164.6 Reiter Schleifen: Karte anklicken schaltet, Umschalt+Klick nur diese; „Energie“ schaltet die Schwelle, „Stumm“, „Leeren“, „Behalten“ (danach unter „Meine Schleifen“ sichtbar, auch in einem anderen Projekt). Aus „Werks-Loops“ mit Doppelklick einen Loop auf einen freien Platz legen; Klang über „Klang“ wechseln – laufende Schleifen spielen weiter.
+- [ ] 164.7 Reiter Sequenz („Bearbeiten“ bzw. „Zeichnen“ an einer Karte): Klick setzt/löscht Noten, Ziehen verschiebt (auch in der Höhe), rechter Rand ändert die Länge; Anschlag ziehen, Wahrscheinlichkeit und Gleiten anklicken; Länge 1/2/4/8, Swing, Würfeln, halbe/doppelte Zeit, ←/→, Rückgängig. Pfeile + Enter, Umschalt+Pfeil, Entf und Strg+Z funktionieren mit der Tastatur. Änderungen klingen ab dem nächsten Durchlauf.
+- [ ] 164.8 Energie-Regler bzw. Bild auf/ab: Plätze mit Energieschwelle gehen ein und aus; Bild auf gedrückt halten (oder „Halten: Aufbau“) lässt einen Filter steigen, Loslassen bringt den Drop.
+- [ ] 164.9 „+ Szene merken“, dann andere Plätze schalten und die neue Szene starten: die gemerkten Plätze, Energie und Aufstellung kehren über die Übergangstakte zurück; Enter startet die nächste Szene.
+- [ ] 164.10 Strg+R: Audiospur „Spielplatz“ wird angelegt und nimmt auf; nochmals Strg+R beendet. Der Clip liegt ohne Versatz im Takt und klingt beim Abspielen genau wie gespielt (kein doppelter Ton während der Aufnahme).
+- [ ] 164.11 „Letzte 60 s sichern“: ein Clip „Spielplatz …“ liegt hinten in der Spur „Spielplatz“ und beginnt kurz vor dem ersten Ton.
+- [ ] 164.12 Aufnahmefenster einer anderen Audiospur öffnen: Seite „Spielplatz“ zeigt „Spielplatz – Gesamt“ und jeden Klangkörper mit Pegel; Auswahl übernimmt die Quelle ohne Mithören.
+- [ ] 164.13 MIDI-Keyboard anschließen: im Spielplatz spielt es den gewählten Körper; im Arrangement wieder die Spuren.
+- [ ] 164.14 Während Schleifen laufen, über das Menü eine Spur hinzufügen: nach dem kurzen Neuaufbau laufen dieselben Plätze im Takt weiter, die letzten 60 s bleiben sicherbar.
+- [ ] 164.15 Projekt speichern, schließen, wieder öffnen: Körper, Plätze, Szenen, Energie und Aufstellung sind wieder da.
+- [ ] 164.16 Sprache umschalten: alle Texte im Spielplatz wechseln.
