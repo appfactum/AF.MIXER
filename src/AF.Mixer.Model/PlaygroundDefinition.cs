@@ -37,7 +37,7 @@ public sealed class PlaygroundDefinition
     public List<int> ChordDegrees { get; set; } = [0, 5, 2, 6];
 
     /// <summary>Höhe des Bereichs Spielen · Loops · Sequenz in der Ansicht (Pixel).</summary>
-    public double PanelHeight { get; set; } = 300.0;
+    public double PanelHeight { get; set; } = 380.0;
 
     /// <summary>Gewählter Klangkörper (Bereich unter der Bühne).</summary>
     public Guid SelectedBodyIdentifier { get; set; }

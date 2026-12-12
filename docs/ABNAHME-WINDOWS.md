@@ -1787,3 +1787,15 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 166.10 Reiter Sequenz: Kopf mit Farbpunkt, Titel, „läuft · Änderungen klingen ab dem nächsten Durchlauf“ (nur wenn er läuft), Länge 1/2/4/8 Takte, Swing mit %-Anzeige; Raster mit acht Zeilen (unterste „… Grundton“), getönte Akkordtöne, Taktstrich, weißer Laufstrich, Cursor; Bahnen Anschlag, Wahrscheinlichkeit (Klick schaltet 100/75/50/25 %), Gleiten („gleitet“); rechts der Ring, Würfeln, Verschieben, Halbe Zeit, Doppelte Zeit, „Folgt den Akkorden“.
 - [ ] 166.11 Energie: Säule ziehen setzt den Wert, Mausrad ändert ihn; „+“ kurz = +10 %, „+“ halten = Aufbau (Fortschrittsbalken), loslassen = Drop.
 - [ ] 166.12 „Bibliothek“ in der Leiste blendet den Browser rechts aus und wieder ein; der Browser im Arranger zeigt weiter alle Reiter.
+
+## 167. Spielplatz: Sequenz in der Piano-Roll mit Akkord-Helfer
+
+- [ ] 167.1 Spielplatz, Reiter Sequenz (Doppelklick auf eine Karte): die Piano-Roll sieht aus wie im Arranger – Werkzeugleiste, Klaviatur links, Raster, Anschlagsbahn; Titel „Körper · Platz n · Name“.
+- [ ] 167.2 Noten zeichnen, verschieben, in der Länge ändern, Anschlag ziehen: nach dem Loslassen klingt der Loop ab dem nächsten Durchlauf mit der Änderung.
+- [ ] 167.3 Eine Note hinter das Ende setzen: der Loop wird 2 (bzw. 4, 8) Takte lang, der Kopf zeigt die neue Länge.
+- [ ] 167.4 „Akkord-Helfer“ öffnen: Akkorde werden mit dem Klang des Klangkörpers vorgehört und lassen sich einsetzen.
+- [ ] 167.5 Während der Loop läuft, zeigt die Laufmarke der Piano-Roll die Stelle im Loop.
+- [ ] 167.6 Schlagzeug-Körper öffnen: die Zeilen tragen die Namen der Klänge.
+- [ ] 167.7 Pfeil hoch/runter, Umschalt+Pfeil, Entf, Strg+A, Strg+D, Strg+Z im Reiter Sequenz wirken auf die Noten des Loops; Länge 1/2/4/8, Swing, Würfeln, Verschieben, Halbe/Doppelte Zeit und „Folgt den Akkorden“ wirken weiter.
+- [ ] 167.8 Gegenprobe im Arranger: Piano-Roll eines Clips und eines Clip-Launcher-Clips verhalten sich wie bisher (Springen, Schleife, Geisternoten, Rückgängig).
+- [ ] 167.9 Bereich unter der Bühne höher ziehen: die Piano-Roll wächst mit.

@@ -20172,16 +20172,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Folgt den Akkorden</value>
   </data>
   <data name="Play_SeqHint" xml:space="preserve">
-    <value>Klick = Note setzen oder löschen · nach rechts ziehen = Länge · nach oben oder unten = Tonhöhe · Pfeile bewegen den Cursor · Enter = Note · Umschalt+Pfeil = Länge · Strg+Z = rückgängig</value>
-  </data>
-  <data name="Play_LaneVelocity" xml:space="preserve">
-    <value>Anschlag</value>
-  </data>
-  <data name="Play_LaneProbability" xml:space="preserve">
-    <value>Wahrscheinlichkeit</value>
-  </data>
-  <data name="Play_LaneGlide" xml:space="preserve">
-    <value>Gleiten</value>
+    <value>Dieselbe Piano-Roll wie im Arrangement, mit Akkord-Helfer · Änderungen klingen ab dem nächsten Durchlauf · Pfeil hoch/runter transponiert die Auswahl, Entf löscht, Strg+Z macht rückgängig</value>
   </data>
   <data name="Play_SeqEmpty" xml:space="preserve">
     <value>Im Reiter Loops einen Platz doppelklicken – oder einen Klangkörper auf der Bühne wählen.</value>
@@ -20247,7 +20238,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Würfeln behält den Groove und ändert Einzelheiten; halbe und doppelte Zeit dehnen den Loop; die Pfeile verschieben ihn um ein Sechzehntel.</value>
   </data>
   <data name="Help_PlaySequenceGrid" xml:space="preserve">
-    <value>Zeilen nur in der Tonart (Schlagzeug: Klänge). Darunter Anschlag, Wahrscheinlichkeit und Gleiten je Note.</value>
+    <value>Der Loop des Platzes in der Piano-Roll – mit denselben Werkzeugen wie im Arrangement: Raster, Anschlag, Quantisieren, Tonleiter-Sperre und Akkord-Helfer. Jede fertige Bearbeitung geht in den Platz.</value>
   </data>
   <data name="Play_LoopsOf" xml:space="preserve">
     <value>Fach von</value>
@@ -20272,12 +20263,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Play_SeqRingCaption" xml:space="preserve">
     <value>so erscheint er auf der Bühne</value>
-  </data>
-  <data name="Play_SeqGlideMark" xml:space="preserve">
-    <value>gleitet</value>
-  </data>
-  <data name="Play_SeqRoot" xml:space="preserve">
-    <value>Grundton</value>
   </data>
   <data name="Play_Library" xml:space="preserve">
     <value>Bibliothek</value>

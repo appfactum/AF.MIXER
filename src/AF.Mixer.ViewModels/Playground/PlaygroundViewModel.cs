@@ -848,6 +848,11 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         double beat = engine.Playground.CurrentBeat;
         CurrentBeat = beat;
         RefreshBuildUp(engine, elapsedSeconds);
+        if (IsActive && SelectedTab == PlaygroundTab.Sequence)
+        {
+            // Laufmarke der Piano-Roll (Stelle im Loop des offenen Platzes).
+            Sequence.PianoRoll.UpdatePlayhead(0.0, Sequence.Slot?.IsPlaying == true);
+        }
         RefreshScenes(beat);
         if (!IsActive && !IsRecording)
         {
@@ -919,8 +924,11 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         RebuildChords();
         PushChords();
         RebuildKeys();
-        Sequence.RebuildRows();
+        Sequence.RefreshKey();
     }
+
+    /// <summary>Das Projekt (Tonart, Taktart für die Piano-Roll).</summary>
+    internal ProjectDocument Project => _context.Project();
 
     /// <summary>Grundton der Tonart (0–11).</summary>
     internal int KeyRoot => Math.Max(0, _keyRoot);

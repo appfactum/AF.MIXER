@@ -2,6 +2,14 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Sequenz in der Piano-Roll (12.12.2026)
+
+- Der Reiter **Sequenz** im Spielplatz verwendet jetzt **dieselbe Piano-Roll wie die Instrumente im Arranger** – mit allen Funktionen und derselben Darstellung: Raster und Rasterweite, Zeichnen, Verschieben, Länge ändern, Anschlag, Quantisieren, Transponieren, Tonleiter-Sperre, Zoom und der **Akkord-Helfer** (Akkorde vorhören und einsetzen mit dem Klang des Klangkörpers).
+- Die Piano-Roll arbeitet auf einer Kopie des Loops; jede abgeschlossene Bearbeitung geht in den Platz und klingt ab dem nächsten Durchlauf. Noten hinter dem Ende verlängern den Loop auf 2, 4 oder 8 Takte. Die Laufmarke zeigt die Stelle im laufenden Loop.
+- Schlagzeug-Körper zeigen in den Zeilen die Namen der Klänge.
+- Im Kopf bleiben Länge (1/2/4/8 Takte) und Swing, rechts Ring-Vorschau, Würfeln, Verschieben, Halbe/Doppelte Zeit und „Folgt den Akkorden“. Tastatur im Reiter Sequenz: Pfeil hoch/runter transponiert die Auswahl (mit Umschalt um eine Oktave), Entf löscht, Strg+A wählt alles, Strg+D verdoppelt, Strg+Z macht rückgängig.
+- Technisch: Die Piano-Roll kann Clips ohne Spur bearbeiten (wie bisher die Clips des Clip-Launchers); Clips im Arrangement und im Clip-Launcher verhalten sich unverändert.
+
 ## Spielplatz nach Entwurf überarbeitet (12.12.2026)
 
 - **Bühne wie im Entwurf:** Boden mit Lichtkegel und Tiefenlinien; jeder Klangkörper ist ein Kern mit pulsierendem Lichthof, jeder laufende Loop ein Ring mit 16 Perlen um den Kern, der weiße Punkt läuft im Takt auf dem äußeren Ring, ein wartender Loop zeigt den Countdown als Bogen. Gefüllter Kern = klingt, weißer Rand = gewählt. Die Leiste „Auf die Bühne ziehen“ schwebt unten in der Bühne; Instrumente lassen sich an die gewünschte Stelle ziehen.

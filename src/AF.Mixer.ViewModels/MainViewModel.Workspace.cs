@@ -716,6 +716,10 @@ public sealed partial class MainViewModel
         Complexity.LoadFrom(_settings);
         Complexity.LevelsChanged += (_, _) => OnComplexityChanged();
         PianoRoll.Level = Complexity.Editor.Level;
+        if (_playground is { } playground)
+        {
+            playground.Sequence.PianoRoll.Level = Complexity.Editor.Level;
+        }
         DrumEditor.Level = Complexity.Editor.Level;
         UndoHistory.HistoryChanged += (_, _) => markEdited();
         ShowDockTabCommand = new RelayCommand<DockTab>(ShowDockTab);
@@ -864,6 +868,10 @@ public sealed partial class MainViewModel
         Inspector.RefreshLevel();
         Browser.RefreshLevel();
         PianoRoll.Level = Complexity.Editor.Level;
+        if (_playground is { } playground)
+        {
+            playground.Sequence.PianoRoll.Level = Complexity.Editor.Level;
+        }
         DrumEditor.Level = Complexity.Editor.Level;
         SaveSettings();
         RebuildMainMenu();

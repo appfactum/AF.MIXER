@@ -17,18 +17,31 @@ public sealed partial class MainViewModel
     private PlaygroundViewModel? _playground;
 
     /// <summary>Spielplatz (wird beim ersten Zugriff angelegt und nach jedem Laden an die neue Engine gehängt).</summary>
-    public PlaygroundViewModel Playground => _playground ??= new PlaygroundViewModel(new PlaygroundContext
+    public PlaygroundViewModel Playground => _playground ??= CreatePlayground();
+
+    // Spielplatz mit eigener Piano-Roll (wie im Arrangement verdrahtet: Vorhören, Texte, Stufe, Begleiter).
+    private PlaygroundViewModel CreatePlayground()
     {
-        Localization = _localizationService,
-        Engine = () => _playbackEngine,
-        Project = () => _project,
-        MarkChanged = MarkProjectChanged,
-        ShowStatus = text => StatusText = text,
-        ToggleRecording = TogglePlaygroundRecording,
-        IsRecording = () => _isRecording,
-        SaveRetroClip = SavePlaygroundRetroClip,
-        SaveLoop = SavePlaygroundLoop,
-    });
+        PlaygroundViewModel playground = new(new PlaygroundContext
+        {
+            Localization = _localizationService,
+            Engine = () => _playbackEngine,
+            Project = () => _project,
+            MarkChanged = MarkProjectChanged,
+            ShowStatus = text => StatusText = text,
+            ToggleRecording = TogglePlaygroundRecording,
+            IsRecording = () => _isRecording,
+            SaveRetroClip = SavePlaygroundRetroClip,
+            SaveLoop = SavePlaygroundLoop,
+        });
+        PianoRollViewModel pianoRoll = playground.Sequence.PianoRoll;
+        pianoRoll.PreviewNotes = (soundDefinition, notes) => _playbackEngine?.StartPreview(soundDefinition, notes);
+        pianoRoll.OpenAccompanist = () => Accompanist.Open();
+        pianoRoll.CultureProvider = () => _localizationService.CurrentCulture;
+        pianoRoll.TextProvider = key => _localizationService[key];
+        pianoRoll.Level = Complexity.Editor.Level;
+        return playground;
+    }
 
     /// <summary>True, wenn der Spielplatz sichtbar ist.</summary>
     public bool IsPlaygroundActive => _activeView == WorkspaceView.Playground;

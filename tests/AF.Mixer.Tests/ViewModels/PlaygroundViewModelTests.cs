@@ -129,7 +129,7 @@ public sealed class PlaygroundViewModelTests
     }
 
     [Fact]
-    public void Sequence_TogglesNotes_ChangesLength_AndUndoes()
+    public void Sequence_EditsTheSlotInThePianoRoll_AndUndoes()
     {
         using Stage stage = new();
         PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.MonoSynth)!;
@@ -137,53 +137,85 @@ public sealed class PlaygroundViewModelTests
         PlaygroundSlotViewModel slot = body.Slots[7];
         stage.Playground.EditSlot(slot);
         PlaygroundSequenceViewModel sequence = stage.Playground.Sequence;
+        PianoRollViewModel pianoRoll = sequence.PianoRoll;
         Assert.Same(slot, sequence.Slot);
         Assert.True(slot.IsEditing);
-        Assert.NotEmpty(sequence.Rows);
-        Assert.All(sequence.Rows, row => Assert.True(row.IsInScale));
+        Assert.True(pianoRoll.HasClip);
+        Assert.True(pianoRoll.IsExternalClip);
+        Assert.False(pianoRoll.IsDrumTrack);
+        Assert.Equal(body.ColorResourceKey, pianoRoll.ColorResourceKey);
+        Assert.Equal(sequence.Title, pianoRoll.Title);
+        Assert.Equal(4.0, pianoRoll.ClipLengthBeats, 6);
 
-        sequence.Toggle(2, 4);
-        sequence.Toggle(3, 8);
-        Assert.Equal(2, slot.Definition.Notes.Count);
-        Assert.Equal(PlaygroundSlotSource.Drawn, slot.Definition.Source);
-        Assert.Equal(1.0, slot.Definition.Notes.Min(note => note.StartBeat), 6);
-        Assert.Equal(sequence.Rows[2].NoteNumber, slot.Definition.Notes.OrderBy(note => note.StartBeat).First().NoteNumber);
-        Assert.Equal(2, sequence.Notes.Count);
-
-        // Erneut auf dieselbe Zelle: die Note geht wieder weg.
-        sequence.Toggle(3, 8);
+        // Note in der Piano-Roll setzen: nach dem Abschluss liegt sie im Platz, der Platz heißt „gezeichnet“.
+        pianoRoll.AddNoteAt(1.0, 60);
+        Assert.Empty(slot.Definition.Notes);
+        pianoRoll.CompleteGesture("Edit_AddNote");
         Assert.Single(slot.Definition.Notes);
+        Assert.Equal(1.0, slot.Definition.Notes[0].StartBeat, 6);
+        Assert.Equal(60, slot.Definition.Notes[0].NoteNumber);
+        Assert.Equal(PlaygroundSlotSource.Drawn, slot.Definition.Source);
 
-        sequence.Bars = 2;
+        // Note hinter dem Takt: die Piano-Roll verlängert den Clip, der Platz wird 2 Takte lang.
+        pianoRoll.AddNoteAt(5.0, 62);
+        pianoRoll.CompleteGesture("Edit_AddNote");
         Assert.Equal(2, slot.Definition.Bars);
-        Assert.Equal(32, sequence.StepCount);
-        sequence.Stretch(2.0);
-        Assert.Equal(4, slot.Definition.Bars);
-        Assert.Equal(2.0, slot.Definition.Notes[0].StartBeat, 6);
-
-        sequence.Undo();
-        Assert.Equal(2, slot.Definition.Bars);
-        sequence.Undo();
-        sequence.Undo();
         Assert.Equal(2, slot.Definition.Notes.Count);
 
-        // Wahrscheinlichkeit und Gleiten.
-        PlaygroundSequenceNoteViewModel first = sequence.Notes[0];
-        sequence.CycleProbability(first);
-        Assert.Equal(0.75, slot.Definition.Notes.OrderBy(note => note.StartBeat).First().Probability, 6);
-        sequence.ToggleGlide(sequence.Notes[0]);
-        Assert.True(slot.Definition.Notes.OrderBy(note => note.StartBeat).First().Glides);
+        // Länge im Kopf ändern lädt die Piano-Roll neu; Rückgängig stellt den Zustand davor her.
+        sequence.Bars = 4;
+        Assert.Equal(16.0, pianoRoll.ClipLengthBeats, 6);
+        sequence.Undo();
+        Assert.Equal(2, slot.Definition.Bars);
+        Assert.Equal(8.0, pianoRoll.ClipLengthBeats, 6);
+        sequence.Undo();
+        Assert.Single(slot.Definition.Notes);
+        Assert.Single(pianoRoll.Notes);
+
+        // Werkzeuge der Sequenz wirken auf Platz und Piano-Roll.
+        sequence.Stretch(2.0);
+        Assert.Equal(2, slot.Definition.Bars);
+        Assert.Equal(2.0, slot.Definition.Notes[0].StartBeat, 6);
+        Assert.Equal(2.0, pianoRoll.Notes[0].StartBeat, 6);
+
+        // Anderer Platz: der vorige ist nicht mehr in Bearbeitung.
+        stage.Playground.EditSlot(body.Slots[6]);
+        Assert.Same(body.Slots[6], sequence.Slot);
+        Assert.False(body.Slots[7].IsEditing);
     }
 
     [Fact]
-    public void Sequence_ForDrums_ShowsDrumRows()
+    public void Sequence_ForDrums_ShowsDrumNames()
     {
         using Stage stage = new();
         PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.Pads)!;
         stage.Playground.SelectedBody = body;
         stage.Playground.EditSlot(body.Slots[6]);
-        Assert.Equal(PlaygroundMusic.DrumVoices.Count, stage.Playground.Sequence.Rows.Count);
-        Assert.Equal(36, stage.Playground.Sequence.Rows[0].NoteNumber);
+        PianoRollViewModel pianoRoll = stage.Playground.Sequence.PianoRoll;
+        Assert.True(pianoRoll.IsDrumTrack);
+        Assert.False(string.IsNullOrEmpty(pianoRoll.NoteLabel(36)));
+        Assert.True(pianoRoll.IsInScale(38));
+    }
+
+    [Fact]
+    public void Keyboard_EditsThePianoRollSelection()
+    {
+        using Stage stage = new();
+        PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.Keys)!;
+        stage.Playground.SelectedBody = body;
+        stage.Playground.EditSlot(body.Slots[5]);
+        PianoRollViewModel pianoRoll = stage.Playground.Sequence.PianoRoll;
+        pianoRoll.AddNoteAt(0.0, 60);
+        pianoRoll.CompleteGesture("Edit_AddNote");
+        Assert.True(stage.Playground.HandleKeyDown("A", false, true, false));
+        Assert.True(stage.Playground.HandleKeyDown("Up", false, false, false));
+        Assert.Equal(61, body.Slots[5].Definition.Notes[0].NoteNumber);
+        Assert.True(stage.Playground.HandleKeyDown("Up", true, false, false));
+        Assert.Equal(73, body.Slots[5].Definition.Notes[0].NoteNumber);
+        Assert.True(stage.Playground.HandleKeyDown("Delete", false, false, false));
+        Assert.Empty(body.Slots[5].Definition.Notes);
+        Assert.True(stage.Playground.HandleKeyDown("Z", false, true, false));
+        Assert.Single(body.Slots[5].Definition.Notes);
     }
 
     [Fact]
@@ -381,21 +413,6 @@ public sealed class PlaygroundViewModelTests
     }
 
     [Fact]
-    public void Sequence_ShowsOneOctaveOfTheKey_WithTheRootNamed()
-    {
-        using Stage stage = new();
-        PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.Keys)!;
-        stage.Playground.SelectedBody = body;
-        stage.Playground.EditSlot(body.Slots[7]);
-        PlaygroundSequenceViewModel sequence = stage.Playground.Sequence;
-        Assert.Equal(8, sequence.Rows.Count);
-        Assert.True(sequence.Rows[^1].Name.EndsWith("Play_SeqRoot", StringComparison.Ordinal));
-        Assert.True(sequence.Rows[^1].IsRoot);
-        Assert.True(sequence.Rows[0].IsRoot);
-        Assert.False(sequence.Rows[0].Name.Contains("Play_SeqRoot", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public void InstrumentPanel_SelectsTheBody()
     {
         using Stage stage = new();
@@ -454,30 +471,6 @@ public sealed class PlaygroundViewModelTests
         Assert.Equal(1, stage.RecordingToggles);
         Assert.False(playground.HandleKeyDown("S", false, true, false));
         Assert.False(playground.HandleKeyDown("Q", false, false, false));
-    }
-
-    [Fact]
-    public void Keyboard_EditsTheSequenceWithArrowsAndEnter()
-    {
-        using Stage stage = new();
-        PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.Pads)!;
-        stage.Playground.SelectedBody = body;
-        stage.Playground.EditSlot(body.Slots[5]);
-        Assert.Equal(PlaygroundTab.Sequence, stage.Playground.SelectedTab);
-        PlaygroundSequenceViewModel sequence = stage.Playground.Sequence;
-        stage.Playground.HandleKeyDown("Down", false, false, false);
-        stage.Playground.HandleKeyDown("Right", false, false, false);
-        stage.Playground.HandleKeyDown("Right", false, false, false);
-        Assert.Equal((1, 2), (sequence.CursorRow, sequence.CursorStep));
-        stage.Playground.HandleKeyDown("Enter", false, false, false);
-        Assert.Single(body.Slots[5].Definition.Notes);
-        Assert.Equal(0.5, body.Slots[5].Definition.Notes[0].StartBeat, 6);
-        stage.Playground.HandleKeyDown("Right", true, false, false);
-        Assert.Equal(0.5, body.Slots[5].Definition.Notes[0].LengthBeats, 6);
-        stage.Playground.HandleKeyDown("Delete", false, false, false);
-        Assert.Empty(body.Slots[5].Definition.Notes);
-        stage.Playground.HandleKeyDown("Z", false, true, false);
-        Assert.Single(body.Slots[5].Definition.Notes);
     }
 
     [Fact]

@@ -178,6 +178,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     private int _launcherSceneIndex = -1;
     private string _launcherSceneName = string.Empty;
     private MidiClipDefinition? _launcherEditBefore;
+    private PianoRollExternalClip? _external;
     private GridDivision _selectedGridDivision = EditGrid.DefaultDivision;
     private bool _isScaleLockEnabled;
     private int _keyRootPitchClass;
@@ -211,7 +212,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
         SeekCommand = new RelayCommand<double>(relativeBeat =>
         {
             // Launcher-Clips liegen nicht auf der Zeitleiste: kein Springen.
-            if (_clip is not null && !IsLauncherClip)
+            if (_clip is not null && !isDetachedClip())
             {
                 SeekToAbsoluteBeat?.Invoke(_clip.StartBeat + Math.Max(0.0, relativeBeat));
             }
@@ -230,10 +231,10 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Schleife ist an und im Editor sichtbar (nicht bei Launcher-Clips).</summary>
     public bool IsLoopEnabled
     {
-        get => _isProjectLoopEnabled && _clip is not null && !IsLauncherClip;
+        get => _isProjectLoopEnabled && _clip is not null && !isDetachedClip();
         set
         {
-            if (value != IsLoopEnabled && _clip is not null && !IsLauncherClip)
+            if (value != IsLoopEnabled && _clip is not null && !isDetachedClip())
             {
                 if (value && _projectLoopEndBeat <= _projectLoopStartBeat)
                 {
@@ -256,7 +257,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Schleife im Lineal ziehen (Parameter: Bereich relativ zum Clip) – wie im Arrangement.</summary>
     public IRelayCommand<LoopRange> SetLoopRangeCommand => _setLoopRangeCommand ??= new RelayCommand<LoopRange>(range =>
     {
-        if (range is not null && range.EndBeat > range.StartBeat && _clip is not null && !IsLauncherClip)
+        if (range is not null && range.EndBeat > range.StartBeat && _clip is not null && !isDetachedClip())
         {
             LoopRangeRequested?.Invoke(_clip.StartBeat + Math.Max(0.0, range.StartBeat), _clip.StartBeat + range.EndBeat);
         }
@@ -330,12 +331,13 @@ public sealed partial class PianoRollViewModel : ObservableObject
     public bool HasClip => _clip is not null;
 
     /// <summary>Titel: „Spur · Clip“.</summary>
-    public string Title => _clip is null || _track is null ? string.Empty
+    public string Title => _clip is not null && _external is not null ? _external.Title()
+        : _clip is null || _track is null ? string.Empty
         : IsLauncherClip ? $"{_track.Name} · {_launcherSceneName} · {_clip.Name}"
         : $"{_track.Name} · {_clip.Name}";
 
     /// <summary>Ressourcenschlüssel der Spurfarbe.</summary>
-    public string ColorResourceKey => _track?.ColorResourceKey ?? DesignTokenKeys.BrushKeyForToken(string.Empty);
+    public string ColorResourceKey => _external?.ColorResourceKey ?? _track?.ColorResourceKey ?? DesignTokenKeys.BrushKeyForToken(string.Empty);
 
     /// <summary>Wählbare Raster.</summary>
     public IReadOnlyList<GridDivision> GridDivisions { get; } = EditGrid.Divisions;
@@ -504,6 +506,74 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// </summary>
     public bool IsLauncherClip => _launcherSceneIndex >= 0;
 
+    /// <summary>True, wenn ein Clip ohne Spur bearbeitet wird (Loop eines Platzes im Spielplatz).</summary>
+    public bool IsExternalClip => _external is not null;
+
+    // Clip liegt nicht auf der Zeitleiste (Launcher oder Spielplatz): kein Springen, keine Projekt-Schleife, keine Geisternoten.
+    private bool isDetachedClip() => IsLauncherClip || IsExternalClip;
+
+    // Es gibt etwas, dem der Clip gehört (Spur oder Spielplatz).
+    private bool hasOwner() => _track is not null || _external is not null;
+
+    // Spielt eine Note auf dem Instrument des Besitzers an.
+    private void sendLiveNote(bool isNoteOn, int noteNumber, double velocity)
+    {
+        if (_external is not null)
+        {
+            _external.SendLiveNote(isNoteOn, noteNumber, velocity);
+        }
+        else
+        {
+            _track?.SendLiveNote(isNoteOn, noteNumber, velocity);
+        }
+    }
+
+    /// <summary>
+    /// Öffnet einen Clip, der auf keiner Spur liegt (Loop im Spielplatz), als Arbeitskopie. Jede abgeschlossene
+    /// Bearbeitung geht über <see cref="PianoRollExternalClip.Commit"/> zurück.
+    /// </summary>
+    public void OpenExternal(PianoRollExternalClip external, MidiClipDefinition clip, ProjectDocument project)
+    {
+        ArgumentNullException.ThrowIfNull(external);
+        ArgumentNullException.ThrowIfNull(clip);
+        ArgumentNullException.ThrowIfNull(project);
+        StopAudition();
+        DetachFromTrack();
+        _track = null;
+        _external = external;
+        _launcherSceneIndex = -1;
+        _launcherEditBefore = null;
+        MidiClipDefinition working = clip.Clone();
+        working.StartBeat = 0;
+        _clip = new ClipViewModel(working);
+        _clipIndex = -1;
+        _keyRootPitchClass = project.KeyRootPitchClass;
+        _keyIsMinor = project.KeyIsMinor;
+        _beatsPerBar = MeterMap.FromProject(project).StartBeatsPerBar;
+        _project = project;
+        ReloadNotes();
+        _horizontalOffsetBeats = 0.0;
+        CenterOnNotes();
+        RaiseClipChanged();
+    }
+
+    /// <summary>Der Clip ohne Spur hat sich von außen geändert (Würfeln, Länge, Rückgängig): Arbeitskopie neu laden.</summary>
+    public void ReloadExternal(MidiClipDefinition clip)
+    {
+        ArgumentNullException.ThrowIfNull(clip);
+        if (_external is null || _isGestureInProgress)
+        {
+            return;
+        }
+
+        MidiClipDefinition working = clip.Clone();
+        working.StartBeat = 0;
+        _clip = new ClipViewModel(working);
+        _launcherEditBefore = null;
+        ReloadNotes();
+        RaiseClipChanged();
+    }
+
     /// <summary>Szene des bearbeiteten Launcher-Clips (−1 = Arrangement-Clip).</summary>
     public int LauncherSceneIndex => _launcherSceneIndex;
 
@@ -571,7 +641,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// </summary>
     public void BeginEditSession()
     {
-        if (IsLauncherClip)
+        if (isDetachedClip())
         {
             _launcherEditBefore ??= _clip?.Definition.Clone();
         }
@@ -584,7 +654,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Schließt eine Bearbeitung ab.</summary>
     public void CommitEditSession(string descriptionKey)
     {
-        if (!IsLauncherClip)
+        if (!isDetachedClip())
         {
             _track?.CommitClipEdit(descriptionKey);
             return;
@@ -592,7 +662,11 @@ public sealed partial class PianoRollViewModel : ObservableObject
 
         MidiClipDefinition? before = _launcherEditBefore;
         _launcherEditBefore = null;
-        if (before is not null && _clip is not null && _track is not null)
+        if (before is not null && _clip is not null && _external is not null)
+        {
+            _external.Commit(_clip.Definition, descriptionKey);
+        }
+        else if (before is not null && _clip is not null && _track is not null)
         {
             LauncherClipCommitted?.Invoke(_track, _launcherSceneIndex, _clip.Definition, descriptionKey);
         }
@@ -601,7 +675,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Bricht eine Bearbeitung ab und stellt den Zustand davor wieder her.</summary>
     public void CancelEditSession()
     {
-        if (!IsLauncherClip)
+        if (!isDetachedClip())
         {
             _track?.CancelClipEdit();
             return;
@@ -622,6 +696,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     public void Open(TrackViewModel track, ClipViewModel clip, ProjectDocument project)
     {
         DetachFromTrack();
+        _external = null;
         _launcherSceneIndex = -1;
         _launcherEditBefore = null;
         _track = track;
@@ -644,6 +719,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
         StopAudition();
         DetachFromTrack();
         _track = null;
+        _external = null;
         _clip = null;
         _clipIndex = -1;
         _launcherSceneIndex = -1;
@@ -657,6 +733,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     {
         // Launcher-Clip: Position im laufenden Clip (läuft er nicht, keine Abspielmarke).
         double relativeBeat = _clip is null ? -1.0
+            : _external is not null ? _external.PlayheadBeat()
             : IsLauncherClip ? (_track is null ? -1.0 : LauncherPlayheadProvider?.Invoke(_track, _launcherSceneIndex) ?? -1.0)
             : absolutePlayheadBeat - _clip.StartBeat;
         double newPlayheadBeat = _clip is not null && relativeBeat >= 0 && relativeBeat <= _clip.LengthBeats ? relativeBeat : -1.0;
@@ -685,13 +762,13 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// True, wenn die Zeile hervorgehoben wird: Töne der Tonart, bei Drum-Spuren die belegten Instrumente.
     /// </summary>
     public bool IsInScale(int noteNumber)
-        => IsDrumTrack ? _track?.DrumNoteName(noteNumber) is not null : EditGrid.IsInScale(noteNumber, _keyRootPitchClass, _keyIsMinor);
+        => IsDrumTrack ? NoteLabel(noteNumber) is not null : EditGrid.IsInScale(noteNumber, _keyRootPitchClass, _keyIsMinor);
 
     /// <summary>True für Drum-Spuren (dann gibt es keine Tonart-Sperre).</summary>
-    public bool IsDrumTrack => _track?.IsDrumTrack == true;
+    public bool IsDrumTrack => _external is not null ? _external.IsDrum : _track?.IsDrumTrack == true;
 
     /// <summary>Beschriftung einer Zeile der Klaviatur: Drum-Name oder null (dann zeigt die Klaviatur die Note).</summary>
-    public string? NoteLabel(int noteNumber) => _track?.DrumNoteName(noteNumber);
+    public string? NoteLabel(int noteNumber) => _external is not null ? _external.DrumNoteName(noteNumber) : _track?.DrumNoteName(noteNumber);
 
     /// <summary>Note unter einer Position; die zuletzt gezeichnete gewinnt bei Überlappung.</summary>
     public PianoNoteViewModel? FindNoteAt(double beatPosition, int noteNumber)
@@ -767,7 +844,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Beginnt eine Mausgeste; merkt die Ausgangslage aller ausgewählten Noten.</summary>
     public void BeginGesture()
     {
-        if (_track is null)
+        if (!hasOwner())
         {
             return;
         }
@@ -784,7 +861,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Setzt eine neue Note unter dem Mauszeiger (Beginn auf dem Raster, zuletzt verwendete Länge).</summary>
     public PianoNoteViewModel? AddNoteAt(double beatPosition, int noteNumber, bool snapToGrid = true)
     {
-        if (_clip is null || _track is null)
+        if (_clip is null || !hasOwner())
         {
             return null;
         }
@@ -882,7 +959,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// </summary>
     public PianoNoteViewModel? AddHitDuringGesture(double startBeat, double lengthBeats, int noteNumber, double velocity)
     {
-        if (_clip is null || _track is null)
+        if (_clip is null || !hasOwner())
         {
             return null;
         }
@@ -909,7 +986,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Entfernt eine Note innerhalb einer laufenden Geste (Malen im Drum-Editor).</summary>
     public void RemoveNoteDuringGesture(PianoNoteViewModel note)
     {
-        if (_clip is null || _track is null)
+        if (_clip is null || !hasOwner())
         {
             return;
         }
@@ -937,7 +1014,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Ersetzt Noten in einem Schritt als eigener Rückgängig-Schritt (Vorlagen, Variation, Fill im Drum-Editor).</summary>
     public void ApplyBulkEdit(Action<MidiClipDefinition> change, string descriptionKey)
     {
-        if (_clip is null || _track is null)
+        if (_clip is null || !hasOwner())
         {
             return;
         }
@@ -949,7 +1026,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     }
 
     /// <summary>Spielt den Klang der Spur sofort an (Vorhören im Drum-Editor, mehrere gleichzeitig möglich).</summary>
-    public void SendLiveNote(bool isNoteOn, int noteNumber, double velocity) => _track?.SendLiveNote(isNoteOn, noteNumber, velocity);
+    public void SendLiveNote(bool isNoteOn, int noteNumber, double velocity) => sendLiveNote(isNoteOn, noteNumber, velocity);
 
     /// <summary>Wählt die Rasterweite (Drum-Editor stellt beim Öffnen 1/16 ein).</summary>
     public void SelectGridDivision(double lengthBeats)
@@ -963,7 +1040,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Löscht eine einzelne Note (Rechtsklick).</summary>
     public void DeleteNote(PianoNoteViewModel note)
     {
-        if (_clip is null || _track is null)
+        if (_clip is null || !hasOwner())
         {
             return;
         }
@@ -1010,7 +1087,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
         }
 
         StopAudition();
-        _track?.SendLiveNote(true, noteNumber, velocity);
+        sendLiveNote(true, noteNumber, velocity);
         _auditionedNoteNumber = noteNumber;
     }
 
@@ -1019,7 +1096,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     {
         if (_auditionedNoteNumber is int auditionedNoteNumber)
         {
-            _track?.SendLiveNote(false, auditionedNoteNumber, 0.0);
+            sendLiveNote(false, auditionedNoteNumber, 0.0);
             _auditionedNoteNumber = null;
         }
     }
@@ -1053,7 +1130,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
 
     private void CompleteEdit(string descriptionKey)
     {
-        if (_clip is null || _track is null)
+        if (_clip is null || !hasOwner())
         {
             return;
         }
@@ -1082,7 +1159,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
 
     private void DeleteSelectedNotes()
     {
-        if (_track is null || !HasSelection)
+        if (!hasOwner() || !HasSelection)
         {
             return;
         }
@@ -1118,7 +1195,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
 
     private void QuantizeNotes()
     {
-        if (_track is null || Notes.Count == 0)
+        if (!hasOwner() || Notes.Count == 0)
         {
             return;
         }
@@ -1134,7 +1211,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
 
     private void TransposeNotes(int semitones)
     {
-        if (_track is null || Notes.Count == 0)
+        if (!hasOwner() || Notes.Count == 0)
         {
             return;
         }
@@ -1153,7 +1230,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
 
     private void DuplicateSelectedNotes()
     {
-        if (_clip is null || _track is null || !HasSelection)
+        if (_clip is null || !hasOwner() || !HasSelection)
         {
             return;
         }

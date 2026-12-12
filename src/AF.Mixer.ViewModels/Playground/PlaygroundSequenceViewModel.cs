@@ -1,5 +1,5 @@
-using System.Collections.ObjectModel;
-using System.Globalization;
+using AF.Mixer.Dsp.Instruments.Drums;
+using AF.Mixer.Dsp.Instruments.Pads;
 using AF.Mixer.Model;
 using AF.Mixer.ViewModels.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,63 +7,19 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AF.Mixer.ViewModels.Playground;
 
-/// <summary>Eine Zeile des Sequenz-Editors (Ton der Tonart oder Schlagzeugklang), von oben nach unten.</summary>
-/// <param name="Index">Zeile von oben.</param>
-/// <param name="NoteNumber">MIDI-Note.</param>
-/// <param name="Name">Name („A“, „Snare“).</param>
-/// <param name="IsRoot">Grundton der Tonart.</param>
-/// <param name="IsChordTone">Gehört zum Grundakkord (hell hinterlegt).</param>
-/// <param name="IsInScale">Ton der Tonleiter (sonst ein Fremdton aus einer Schleife).</param>
-public sealed record PlaygroundSequenceRow(int Index, int NoteNumber, string Name, bool IsRoot, bool IsChordTone, bool IsInScale);
-
-/// <summary>Eine Note im Raster des Sequenz-Editors.</summary>
-public sealed class PlaygroundSequenceNoteViewModel : ObservableObject
-{
-    internal PlaygroundSequenceNoteViewModel(NoteDefinition note, int row, int step, int lengthSteps)
-    {
-        Note = note;
-        Row = row;
-        Step = step;
-        LengthSteps = lengthSteps;
-    }
-
-    /// <summary>Note im Projekt.</summary>
-    public NoteDefinition Note { get; }
-
-    /// <summary>Zeile von oben.</summary>
-    public int Row { get; }
-
-    /// <summary>Schritt (Sechzehntel) ab Schleifenanfang.</summary>
-    public int Step { get; }
-
-    /// <summary>Länge in Schritten.</summary>
-    public int LengthSteps { get; }
-
-    /// <summary>Anschlag 0 … 1.</summary>
-    public double Velocity => Note.Velocity;
-
-    /// <summary>Wahrscheinlichkeit 0 … 1.</summary>
-    public double Probability => Note.Probability;
-
-    /// <summary>Gleitet zur nächsten Note.</summary>
-    public bool Glides => Note.Glides;
-
-    /// <summary>Wahrscheinlichkeit als Text („50 %“), leer bei 100 %.</summary>
-    public string ProbabilityText => Note.Probability >= 0.999 ? string.Empty : Math.Round(Note.Probability * 100.0).ToString(CultureInfo.CurrentCulture) + " %";
-}
-
 /// <summary>
-/// Sequenz-Editor (Reiter Sequenz): eine Schleife als Raster – Zeilen nur in der Tonart (Schlagzeug: Klänge), Spalten
-/// in Sechzehnteln. Darunter Anschlag, Wahrscheinlichkeit und Gleiten. Jede Änderung klingt ab dem nächsten Durchlauf.
+/// Reiter Sequenz: bearbeitet den Loop eines Platzes in derselben Piano-Roll wie im Arrangement (mit Akkord-Helfer,
+/// Raster, Anschlag, Werkzeugen). Die Piano-Roll arbeitet auf einer Kopie; jede abgeschlossene Bearbeitung geht in den
+/// Platz zurück und klingt ab dem nächsten Durchlauf. Dazu kommen die Spielplatz-Werkzeuge: Länge, Swing, Würfeln,
+/// Verschieben, halbe und doppelte Zeit, „Folgt den Akkorden“ und ein eigenes Rückgängig.
 /// </summary>
 public sealed class PlaygroundSequenceViewModel : ObservableObject
 {
-    /// <summary>Schritte je Takt.</summary>
+    /// <summary>Schritte je Takt (Sechzehntel).</summary>
     public const int StepsPerBar = 16;
 
     private const double StepBeats = 0.25;
     private const int MaximumUndoSteps = 64;
-    private static readonly double[] ProbabilitySteps = [1.0, 0.75, 0.5, 0.25];
 
     private readonly PlaygroundViewModel _owner;
     private readonly ILocalizationService _localization;
@@ -74,7 +30,6 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
     {
         _owner = owner;
         _localization = localization;
-        ToggleCommand = new RelayCommand<(int Row, int Step)>(cell => Toggle(cell.Row, cell.Step));
         RandomizeCommand = new RelayCommand(Randomize);
         HalfTimeCommand = new RelayCommand(() => Stretch(2.0));
         DoubleTimeCommand = new RelayCommand(() => Stretch(0.5));
@@ -84,6 +39,9 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         ClearCommand = new RelayCommand(Clear);
         SetBarsCommand = new RelayCommand<int>(bars => Bars = bars);
     }
+
+    /// <summary>Die Piano-Roll des Spielplatzes (dieselbe Ansicht wie im Arrangement, eigene Instanz).</summary>
+    public PianoRollViewModel PianoRoll { get; } = new();
 
     /// <summary>Klangkörper.</summary>
     public PlaygroundBodyViewModel? Body { get; private set => SetProperty(ref field, value); }
@@ -97,26 +55,21 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
     /// <summary>Kopfzeile („Bass · Platz 3 · Groove B“).</summary>
     public string Title { get; private set => SetProperty(ref field, value); } = string.Empty;
 
-    /// <summary>Zeilen von oben nach unten.</summary>
-    public ObservableCollection<PlaygroundSequenceRow> Rows { get; } = [];
-
-    /// <summary>Noten im Raster.</summary>
-    public ObservableCollection<PlaygroundSequenceNoteViewModel> Notes { get; } = [];
-
     /// <summary>Schritte insgesamt (Takte × 16).</summary>
     public int StepCount => Bars * StepsPerBar;
 
-    /// <summary>Länge der Schleife in Takten (1, 2, 4 oder 8).</summary>
+    /// <summary>Länge des Loops in Takten (1, 2, 4 oder 8).</summary>
     public int Bars
     {
         get => Slot?.Definition.Bars ?? 1;
         set
         {
-            int clamped = value switch { <= 1 => 1, 2 or 3 => 2, >= 4 and < 8 => 4, _ => 8 };
+            int clamped = barsFor(value);
             if (Slot is { } slot && slot.Definition.Bars != clamped)
             {
                 remember();
                 slot.Definition.Bars = clamped;
+                slot.Definition.Notes.RemoveAll(note => note.StartBeat >= slot.Definition.LengthBeats);
                 commit();
             }
         }
@@ -131,7 +84,9 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
             if (Slot is { } slot && Math.Abs(slot.Definition.Swing - value) > 1e-6)
             {
                 slot.Definition.Swing = Math.Clamp(value, 0.0, 0.5);
-                commit();
+                _owner.SlotContentChanged(slot);
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SwingPercent));
             }
         }
     }
@@ -148,22 +103,11 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
             if (Slot is { } slot && slot.Definition.FollowsChords != value)
             {
                 slot.Definition.FollowsChords = value;
-                commit();
+                _owner.SlotContentChanged(slot);
+                OnPropertyChanged();
             }
         }
     }
-
-    /// <summary>Zeile des Tastatur-Cursors.</summary>
-    public int CursorRow { get; private set => SetProperty(ref field, value); }
-
-    /// <summary>Schritt des Tastatur-Cursors.</summary>
-    public int CursorStep { get; private set => SetProperty(ref field, value); }
-
-    /// <summary>Zählt bei jeder Änderung hoch (Raster neu zeichnen).</summary>
-    public int Revision { get; private set => SetProperty(ref field, value); }
-
-    /// <summary>Note setzen oder löschen.</summary>
-    public IRelayCommand<(int Row, int Step)> ToggleCommand { get; }
 
     /// <summary>Variation würfeln.</summary>
     public IRelayCommand RandomizeCommand { get; }
@@ -189,7 +133,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
     /// <summary>Länge in Takten setzen.</summary>
     public IRelayCommand<int> SetBarsCommand { get; }
 
-    /// <summary>Öffnet einen Platz (null = nichts).</summary>
+    /// <summary>Öffnet einen Platz in der Piano-Roll (null = nichts).</summary>
     public void Open(PlaygroundBodyViewModel? body, PlaygroundSlotViewModel? slot)
     {
         if (Slot is { } previous)
@@ -206,243 +150,90 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
 
         _undo.Clear();
         OnPropertyChanged(nameof(HasSlot));
-        RebuildRows();
-        Reload();
-        CursorRow = Math.Clamp(CursorRow, 0, Math.Max(0, Rows.Count - 1));
-        CursorStep = Math.Clamp(CursorStep, 0, StepCount - 1);
+        openPianoRoll();
+        raiseSlotProperties();
     }
 
-    /// <summary>Liest den Platz neu (nach Änderung von außen, z. B. Bibliothek).</summary>
+    /// <summary>Liest den Platz neu (nach einer Änderung von außen, z. B. ein Loop aus dem Browser).</summary>
     public void Reload()
     {
-        if (Rows.Count == 0)
-        {
-            RebuildRows();
-        }
-
-        Notes.Clear();
         if (Slot is { } slot)
         {
-            foreach (NoteDefinition note in slot.Definition.Notes.OrderBy(note => note.StartBeat))
-            {
-                int row = rowOf(note.NoteNumber);
-                if (row < 0)
-                {
-                    RebuildRows();
-                    row = rowOf(note.NoteNumber);
-                }
-
-                int step = (int)Math.Round(note.StartBeat / StepBeats);
-                int length = Math.Max(1, (int)Math.Round(note.LengthBeats / StepBeats));
-                Notes.Add(new PlaygroundSequenceNoteViewModel(note, row, step, length));
-            }
-
-            Title = Body is null ? string.Empty : string.Format(_localization.CurrentCulture, _localization["Play_SequenceTitle"], Body.Name, slot.Index + 1, slot.Name);
+            PianoRoll.ReloadExternal(clipOf(slot.Definition));
         }
-        else
+
+        raiseSlotProperties();
+    }
+
+    /// <summary>Tonart oder Körper geändert: die Piano-Roll neu öffnen (Zeilen der Tonart, Schlagzeugnamen).</summary>
+    public void RefreshKey() => openPianoRoll();
+
+    // Die Piano-Roll bekommt eine Kopie des Loops; Bearbeitungen kommen über Commit zurück.
+    private void openPianoRoll()
+    {
+        if (Body is not { } body || Slot is not { } slot)
         {
+            PianoRoll.Close();
             Title = string.Empty;
-        }
-
-        OnPropertyChanged(nameof(Bars));
-        OnPropertyChanged(nameof(StepCount));
-        OnPropertyChanged(nameof(Swing));
-        OnPropertyChanged(nameof(SwingPercent));
-        OnPropertyChanged(nameof(FollowsChords));
-        Revision++;
-    }
-
-    /// <summary>Zeilen neu bilden (Tonart, Körper oder Noten außerhalb der Zeilen).</summary>
-    public void RebuildRows()
-    {
-        Rows.Clear();
-        if (Body is not { } body)
-        {
             return;
         }
 
-        CultureInfo culture = _localization.CurrentCulture;
-        if (body.IsDrumKit)
+        PlaygroundSlotViewModel editedSlot = slot;
+        bool isDrum = body.IsDrumKit;
+        InstrumentKind kind = body.Kind;
+        PianoRollExternalClip external = new()
         {
-            List<PlaygroundPitch> drums = [.. PlaygroundMusic.DrumPitches(culture)];
-            foreach (int extra in Slot?.Definition.Notes.Select(note => note.NoteNumber).Distinct().Where(note => drums.All(drum => drum.NoteNumber != note)) ?? [])
-            {
-                drums.Add(new PlaygroundPitch(extra, extra.ToString(culture), false));
-            }
-
-            for (int drumIndex = 0; drumIndex < drums.Count; drumIndex++)
-            {
-                Rows.Add(new PlaygroundSequenceRow(drumIndex, drums[drumIndex].NoteNumber, drums[drumIndex].Name, drumIndex == 0, false, true));
-            }
-
-            return;
-        }
-
-        int root = _owner.KeyRoot;
-        bool isMinor = _owner.KeyIsMinor;
-        int baseNote = PlaygroundMusic.SurfaceBaseNote(body.Kind, root, body.IsBass);
-        int low = baseNote;
-        int high = baseNote + 12;
-        foreach (NoteDefinition note in Slot?.Definition.Notes ?? [])
-        {
-            low = Math.Min(low, note.NoteNumber);
-            high = Math.Max(high, note.NoteNumber);
-        }
-
-        HashSet<int> present = [.. Slot?.Definition.Notes.Select(note => note.NoteNumber) ?? []];
-        IReadOnlyList<int> chord = PlaygroundMusic.ChordPitchClasses(root, isMinor, 0);
-        int index = 0;
-        for (int note = high; note >= low; note--)
-        {
-            bool inScale = PlaygroundMusic.IsInScale(note, root, isMinor);
-            if (!inScale && !present.Contains(note))
-            {
-                continue;
-            }
-
-            // Wie im Entwurf: Notenname ohne Oktave, der unterste Grundton heißt „A Grundton“.
-            string name = PlaygroundMusic.NoteName(note, culture);
-            if (note % 12 == root && note - low < 12)
-            {
-                name += " " + _localization["Play_SeqRoot"];
-            }
-
-            Rows.Add(new PlaygroundSequenceRow(index++, note, name, note % 12 == root, chord.Contains(note % 12), inScale));
-        }
+            Title = () => Title,
+            ColorResourceKey = body.ColorResourceKey,
+            IsDrum = isDrum,
+            DrumNoteName = note => drumNoteName(kind, note),
+            SendLiveNote = (isOn, note, velocity) => body.Runtime?.SendLiveNote(isOn, note, (float)velocity),
+            PlayheadBeat = () => editedSlot.IsPlaying ? editedSlot.Phase * editedSlot.Definition.LengthBeats : -1.0,
+            Sound = body.Definition.ToSoundDefinition(),
+            Commit = (clip, _) => takeFromPianoRoll(editedSlot, clip),
+        };
+        refreshTitle();
+        PianoRoll.OpenExternal(external, clipOf(slot.Definition), _owner.Project);
     }
 
-    private int rowOf(int noteNumber)
+    // Schlagzeugnamen: AF Drum mit eigenen Klängen, sonst nach General MIDI (Pads und die Werks-Loops nutzen GM).
+    private string? drumNoteName(InstrumentKind kind, int noteNumber)
     {
-        foreach (PlaygroundSequenceRow row in Rows)
+        if (kind == InstrumentKind.DrumMachine && DrumMachine.SoundForNote(noteNumber) is DrumSoundKind sound)
         {
-            if (row.NoteNumber == noteNumber)
-            {
-                return row.Index;
-            }
+            return DrumKitPresets.SoundName(sound).ForCulture(_localization.CurrentCulture);
         }
 
-        return -1;
+        return PadsKits.GeneralMidiName(noteNumber) is { Length: > 0 } name ? name : null;
     }
 
-    private NoteDefinition? noteAt(int row, int step)
+    private static MidiClipDefinition clipOf(PlaygroundSlotDefinition slot) => new()
     {
-        if (Slot is not { } slot || (uint)row >= (uint)Rows.Count)
-        {
-            return null;
-        }
+        Name = slot.Name,
+        StartBeat = 0,
+        LengthBeats = slot.LengthBeats,
+        Notes = [.. slot.Notes.Select(note => note.Clone())],
+    };
 
-        int noteNumber = Rows[row].NoteNumber;
-        return slot.Definition.Notes.FirstOrDefault(note => note.NoteNumber == noteNumber && step >= (int)Math.Round(note.StartBeat / StepBeats) && step < (int)Math.Round(note.StartBeat / StepBeats) + Math.Max(1, (int)Math.Round(note.LengthBeats / StepBeats)));
-    }
-
-    /// <summary>Setzt eine Note (ein Sechzehntel) oder löscht die Note an dieser Stelle.</summary>
-    public void Toggle(int row, int step)
+    // Eine Bearbeitung in der Piano-Roll ist fertig: Noten in den Platz, Länge in ganzen Takten (1, 2, 4, 8).
+    private void takeFromPianoRoll(PlaygroundSlotViewModel slot, MidiClipDefinition clip)
     {
-        if (Slot is not { } slot || (uint)row >= (uint)Rows.Count || (uint)step >= (uint)StepCount)
+        if (!ReferenceEquals(slot, Slot))
         {
             return;
         }
 
         remember();
-        if (noteAt(row, step) is { } existing)
-        {
-            slot.Definition.Notes.Remove(existing);
-        }
-        else
-        {
-            slot.Definition.Notes.Add(new NoteDefinition { StartBeat = step * StepBeats, LengthBeats = StepBeats, NoteNumber = Rows[row].NoteNumber, Velocity = 0.8 });
-        }
-
-        CursorRow = row;
-        CursorStep = step;
-        commit();
+        PlaygroundSlotDefinition definition = slot.Definition;
+        definition.Notes = [.. clip.Notes.Select(note => note.Clone())];
+        int bars = barsFor((int)Math.Ceiling((clip.LengthBeats - 1e-6) / 4.0));
+        bool isLengthChanged = bars * 4.0 != clip.LengthBeats || bars != definition.Bars;
+        definition.Bars = bars;
+        definition.Notes.RemoveAll(note => note.StartBeat >= definition.LengthBeats);
+        commit(reloadPianoRoll: isLengthChanged);
     }
 
-    /// <summary>Verschiebt eine Note auf Zeile und Schritt (Ziehen nach oben/unten = Tonhöhe).</summary>
-    public void Move(PlaygroundSequenceNoteViewModel note, int row, int step)
-    {
-        ArgumentNullException.ThrowIfNull(note);
-        if ((uint)row >= (uint)Rows.Count)
-        {
-            return;
-        }
-
-        remember();
-        note.Note.NoteNumber = Rows[row].NoteNumber;
-        note.Note.StartBeat = Math.Clamp(step, 0, StepCount - 1) * StepBeats;
-        commit();
-    }
-
-    /// <summary>Setzt die Länge einer Note in Schritten (Ziehen nach rechts).</summary>
-    public void SetLength(PlaygroundSequenceNoteViewModel note, int lengthSteps)
-    {
-        ArgumentNullException.ThrowIfNull(note);
-        remember();
-        note.Note.LengthBeats = Math.Clamp(lengthSteps, 1, StepCount) * StepBeats;
-        commit();
-    }
-
-    /// <summary>Setzt den Anschlag (Bahn Anschlag).</summary>
-    public void SetVelocity(PlaygroundSequenceNoteViewModel note, double velocity)
-    {
-        ArgumentNullException.ThrowIfNull(note);
-        note.Note.Velocity = Math.Clamp(velocity, 0.05, 1.0);
-        commit();
-    }
-
-    /// <summary>Schaltet die Wahrscheinlichkeit weiter (100, 75, 50, 25 %).</summary>
-    public void CycleProbability(PlaygroundSequenceNoteViewModel note)
-    {
-        ArgumentNullException.ThrowIfNull(note);
-        remember();
-        int current = Array.FindIndex(ProbabilitySteps, value => Math.Abs(value - note.Note.Probability) < 0.01);
-        note.Note.Probability = ProbabilitySteps[(current + 1) % ProbabilitySteps.Length];
-        commit();
-    }
-
-    /// <summary>Gleiten zur nächsten Note an oder aus.</summary>
-    public void ToggleGlide(PlaygroundSequenceNoteViewModel note)
-    {
-        ArgumentNullException.ThrowIfNull(note);
-        remember();
-        note.Note.Glides = !note.Note.Glides;
-        commit();
-    }
-
-    /// <summary>Bewegt den Tastatur-Cursor.</summary>
-    public void MoveCursor(int rowDelta, int stepDelta)
-    {
-        if (Rows.Count == 0)
-        {
-            return;
-        }
-
-        CursorRow = Math.Clamp(CursorRow + rowDelta, 0, Rows.Count - 1);
-        CursorStep = ((CursorStep + stepDelta) % StepCount + StepCount) % StepCount;
-    }
-
-    /// <summary>Enter: Note am Cursor setzen oder löschen.</summary>
-    public void ToggleAtCursor() => Toggle(CursorRow, CursorStep);
-
-    /// <summary>Entf: Note am Cursor löschen (leere Zelle: nichts).</summary>
-    public void DeleteAtCursor()
-    {
-        if (noteAt(CursorRow, CursorStep) is not null)
-        {
-            Toggle(CursorRow, CursorStep);
-        }
-    }
-
-    /// <summary>Umschalt+Pfeil: Länge der Note am Cursor ändern.</summary>
-    public void ChangeLengthAtCursor(int delta)
-    {
-        if (noteAt(CursorRow, CursorStep) is { } note)
-        {
-            remember();
-            note.LengthBeats = Math.Clamp(Math.Round(note.LengthBeats / StepBeats) + delta, 1, StepCount) * StepBeats;
-            commit();
-        }
-    }
+    private static int barsFor(int value) => value switch { <= 1 => 1, 2 => 2, <= 4 => 4, _ => 8 };
 
     /// <summary>
     /// Variation: gleicher Groove, neue Perlen. Schlagzeug: einzelne Schläge wandern oder kommen dazu; Melodie: einige
@@ -457,6 +248,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
 
         remember();
         List<NoteDefinition> notes = slot.Definition.Notes;
+        double lastStart = slot.Definition.LengthBeats - StepBeats;
         foreach (NoteDefinition note in notes.ToList())
         {
             double roll = _random.NextDouble();
@@ -464,27 +256,39 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
             {
                 if (roll < 0.15)
                 {
-                    note.StartBeat = Math.Clamp(note.StartBeat + (_random.Next(2) == 0 ? -StepBeats : StepBeats), 0.0, (StepCount - 1) * StepBeats);
+                    note.StartBeat = Math.Clamp(note.StartBeat + (_random.Next(2) == 0 ? -StepBeats : StepBeats), 0.0, lastStart);
                 }
                 else if (roll < 0.25 && notes.Count < 256)
                 {
-                    notes.Add(new NoteDefinition { StartBeat = Math.Min((StepCount - 1) * StepBeats, note.StartBeat + (2 * StepBeats)), LengthBeats = note.LengthBeats, NoteNumber = note.NoteNumber, Velocity = Math.Max(0.3, note.Velocity * 0.6) });
+                    notes.Add(new NoteDefinition { StartBeat = Math.Min(lastStart, note.StartBeat + (2 * StepBeats)), LengthBeats = note.LengthBeats, NoteNumber = note.NoteNumber, Velocity = Math.Max(0.3, note.Velocity * 0.6) });
                 }
             }
             else if (roll < 0.3)
             {
-                int row = rowOf(note.NoteNumber) + (_random.Next(2) == 0 ? -1 : 1);
-                if ((uint)row < (uint)Rows.Count && Rows[row].IsInScale)
-                {
-                    note.NoteNumber = Rows[row].NoteNumber;
-                }
+                note.NoteNumber = scaleNeighbour(note.NoteNumber, _random.Next(2) == 0 ? -1 : 1);
             }
         }
 
         commit();
     }
 
-    /// <summary>Dehnt (2 = halbe Zeit) oder staucht (0,5 = doppelte Zeit) die Schleife; die Länge folgt.</summary>
+    // Nächster Ton der Tonart nach oben oder unten.
+    private int scaleNeighbour(int noteNumber, int direction)
+    {
+        int candidate = noteNumber;
+        for (int step = 0; step < 3; step++)
+        {
+            candidate = Math.Clamp(candidate + direction, 0, 127);
+            if (PlaygroundMusic.IsInScale(candidate, _owner.KeyRoot, _owner.KeyIsMinor))
+            {
+                return candidate;
+            }
+        }
+
+        return noteNumber;
+    }
+
+    /// <summary>Dehnt (2 = halbe Zeit) oder staucht (0,5 = doppelte Zeit) den Loop; die Länge folgt.</summary>
     public void Stretch(double factor)
     {
         if (Slot is not { } slot || slot.Definition.Notes.Count == 0)
@@ -505,7 +309,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         commit();
     }
 
-    /// <summary>Verschiebt alle Noten um Schritte (rundherum).</summary>
+    /// <summary>Verschiebt alle Noten um Sechzehntel (rundherum).</summary>
     public void Shift(int steps)
     {
         if (Slot is not { } slot || slot.Definition.Notes.Count == 0)
@@ -536,7 +340,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         commit();
     }
 
-    /// <summary>Strg+Z im Editor.</summary>
+    /// <summary>Strg+Z im Reiter Sequenz.</summary>
     public void Undo()
     {
         if (Slot is not { } slot || _undo.Count == 0)
@@ -570,7 +374,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
     }
 
     // Änderung übernehmen: Herkunft und Name eines neuen Platzes, Engine, Anzeige.
-    private void commit(bool fromUndo = false)
+    private void commit(bool fromUndo = false, bool reloadPianoRoll = true)
     {
         if (Slot is not { } slot)
         {
@@ -590,6 +394,27 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         }
 
         _owner.SlotContentChanged(slot);
-        Reload();
+        if (reloadPianoRoll)
+        {
+            PianoRoll.ReloadExternal(clipOf(definition));
+        }
+
+        raiseSlotProperties();
+    }
+
+    private void refreshTitle()
+        => Title = Body is { } body && Slot is { } slot
+            ? string.Format(_localization.CurrentCulture, _localization["Play_SequenceTitle"], body.Name, slot.Index + 1, slot.Name)
+            : string.Empty;
+
+    private void raiseSlotProperties()
+    {
+        refreshTitle();
+        OnPropertyChanged(nameof(Bars));
+        OnPropertyChanged(nameof(StepCount));
+        OnPropertyChanged(nameof(Swing));
+        OnPropertyChanged(nameof(SwingPercent));
+        OnPropertyChanged(nameof(FollowsChords));
+        OnPropertyChanged(nameof(PianoRoll));
     }
 }

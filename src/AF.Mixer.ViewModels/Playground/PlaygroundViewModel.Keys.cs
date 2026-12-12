@@ -168,52 +168,40 @@ public sealed partial class PlaygroundViewModel
             case "Z" when SelectedTab == PlaygroundTab.Sequence && Sequence.HasSlot:
                 Sequence.Undo();
                 return true;
+            case "A" when SelectedTab == PlaygroundTab.Sequence && Sequence.PianoRoll.HasClip:
+                Sequence.PianoRoll.SelectAllCommand.Execute(null);
+                return true;
+            case "D" when SelectedTab == PlaygroundTab.Sequence && Sequence.PianoRoll.HasClip:
+                Sequence.PianoRoll.DuplicateSelectedCommand.Execute(null);
+                return true;
             default:
                 return false;
         }
     }
 
-    // Reiter Sequenz: Pfeile bewegen den Cursor, Umschalt+Pfeil ändert die Länge, Enter setzt oder löscht.
+    // Reiter Sequenz (Piano-Roll): Entf löscht die Auswahl, Pfeil hoch/runter transponiert (mit Umschalt um eine Oktave).
     private bool handleSequenceKey(string key, bool isShift, bool isRepeat)
     {
-        if (!Sequence.HasSlot)
+        PianoRollViewModel pianoRoll = Sequence.PianoRoll;
+        if (!pianoRoll.HasClip)
         {
             return false;
         }
 
         switch (key)
         {
-            case "Left" when isShift:
-                Sequence.ChangeLengthAtCursor(-1);
-                return true;
-            case "Right" when isShift:
-                Sequence.ChangeLengthAtCursor(1);
-                return true;
-            case "Left":
-                Sequence.MoveCursor(0, -1);
-                return true;
-            case "Right":
-                Sequence.MoveCursor(0, 1);
-                return true;
-            case "Up":
-                Sequence.MoveCursor(-1, 0);
-                return true;
-            case "Down":
-                Sequence.MoveCursor(1, 0);
-                return true;
-            case "Enter":
-                if (!isRepeat)
-                {
-                    Sequence.ToggleAtCursor();
-                }
-
-                return true;
             case "Delete" or "Back":
                 if (!isRepeat)
                 {
-                    Sequence.DeleteAtCursor();
+                    pianoRoll.DeleteSelectedCommand.Execute(null);
                 }
 
+                return true;
+            case "Up":
+                (isShift ? pianoRoll.OctaveUpCommand : pianoRoll.TransposeUpCommand).Execute(null);
+                return true;
+            case "Down":
+                (isShift ? pianoRoll.OctaveDownCommand : pianoRoll.TransposeDownCommand).Execute(null);
                 return true;
             default:
                 return false;

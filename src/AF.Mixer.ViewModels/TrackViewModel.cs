@@ -1377,6 +1377,17 @@ public sealed class ClipViewModel : ObservableObject
         RefreshNotes();
     }
 
+    /// <summary>
+    /// Clip ohne Spur (Loop eines Platzes im Spielplatz, nur für die Piano-Roll). <see cref="Track"/> ist dann nicht
+    /// gesetzt und darf nicht verwendet werden.
+    /// </summary>
+    internal ClipViewModel(MidiClipDefinition clipDefinition)
+    {
+        Definition = clipDefinition;
+        Track = null!;
+        RefreshNotes();
+    }
+
     /// <summary>Der Clip im Projekt.</summary>
     public MidiClipDefinition Definition { get; }
 

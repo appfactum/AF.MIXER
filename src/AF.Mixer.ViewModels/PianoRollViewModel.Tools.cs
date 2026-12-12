@@ -261,7 +261,7 @@ public sealed partial class PianoRollViewModel
         get
         {
             // Launcher-Clips liegen nicht auf der Zeitleiste: keine Geisternoten anderer Spuren.
-            if (!_showGhostNotes || _project is null || _clip is null || _track is null || IsDrumTrack || IsLauncherClip)
+            if (!_showGhostNotes || _project is null || _clip is null || _track is null || IsDrumTrack || isDetachedClip())
             {
                 return [];
             }
@@ -309,7 +309,7 @@ public sealed partial class PianoRollViewModel
                 List<int> soundingNotes = [];
 
                 // Launcher-Clip: Akkorde aus dem Clip selbst (er liegt nicht auf der Zeitleiste der anderen Spuren).
-                IEnumerable<MidiClipDefinition> sources = IsLauncherClip ? [_clip.Definition]
+                IEnumerable<MidiClipDefinition> sources = isDetachedClip() ? [_clip.Definition]
                     : _project.Tracks.Where(track => !track.IsDrumTrack()).SelectMany(track => track.Clips);
                 foreach (MidiClipDefinition clip in sources)
                 {
@@ -343,7 +343,7 @@ public sealed partial class PianoRollViewModel
     {
         get
         {
-            if (_project is null || _track is null || _clip is null || IsLauncherClip)
+            if (_project is null || _track is null || _clip is null || isDetachedClip())
             {
                 return [];
             }
@@ -457,9 +457,9 @@ public sealed partial class PianoRollViewModel
     /// <summary>Spielt einen Akkord zum Vorhören.</summary>
     public IRelayCommand<ChordChoiceViewModel> AuditionChordCommand => _auditionChordCommand ??= new RelayCommand<ChordChoiceViewModel>(choice =>
     {
-        if (choice is not null && _track is not null)
+        if (choice is not null && (_external?.Sound ?? _track?.Runtime.Definition) is { } sound)
         {
-            PreviewNotes?.Invoke(_track.Runtime.Definition, [.. choice.Chord.Voicing().Select(note => new NoteDefinition { StartBeat = 0, LengthBeats = 1.5, NoteNumber = note, Velocity = 0.75 })]);
+            PreviewNotes?.Invoke(sound, [.. choice.Chord.Voicing().Select(note => new NoteDefinition { StartBeat = 0, LengthBeats = 1.5, NoteNumber = note, Velocity = 0.75 })]);
         }
     });
 
@@ -511,7 +511,7 @@ public sealed partial class PianoRollViewModel
     public void SplitNoteAt(PianoNoteViewModel note, double beatPosition, bool snapToGrid = true)
     {
         ArgumentNullException.ThrowIfNull(note);
-        if (_clip is null || _track is null)
+        if (_clip is null || !hasOwner())
         {
             return;
         }
@@ -599,7 +599,7 @@ public sealed partial class PianoRollViewModel
 
     private void Humanize()
     {
-        if (_track is null || Notes.Count == 0)
+        if (!hasOwner() || Notes.Count == 0)
         {
             return;
         }
@@ -636,7 +636,7 @@ public sealed partial class PianoRollViewModel
 
     private void InsertChords(IReadOnlyList<Chord> chords, double startBeat, string descriptionKey)
     {
-        if (_clip is null || _track is null || IsDrumTrack)
+        if (_clip is null || !hasOwner() || IsDrumTrack)
         {
             return;
         }

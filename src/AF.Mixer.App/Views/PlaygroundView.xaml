@@ -552,12 +552,11 @@
                 </Border>
               </StackPanel>
               <Grid>
-                <controls:PlaygroundSequenceGrid Sequence="{Binding}" loc:ContextHelp.Key="Help_PlaySequenceGrid"
-                                                 Visibility="{Binding HasSlot, Converter={StaticResource BooleanToVisibility}}"
-                                                 GridBackground="{DynamicResource Brush.Surface.Lane}" LineBrush="{DynamicResource Brush.Lane.Line}" BeatLineBrush="{DynamicResource Brush.Border}"
-                                                 TextBrush="{DynamicResource Brush.Text.Primary}" SecondaryTextBrush="{DynamicResource Brush.Text.Secondary}"
-                                                 AccentTextBrush="{DynamicResource Brush.Accent.Text}" AccentSoftBrush="{DynamicResource Brush.Accent.Soft}" ChipBrush="{DynamicResource Brush.Border}"
-                                                 VelocityLabel="{loc:Loc Play_LaneVelocity}" ProbabilityLabel="{loc:Loc Play_LaneProbability}" GlideLabel="{loc:Loc Play_LaneGlide}" GlideMark="{loc:Loc Play_SeqGlideMark}" />
+                <!-- Dieselbe Piano-Roll wie im Arrangement (Raster, Anschlag, Werkzeuge, Akkord-Helfer) -->
+                <Border CornerRadius="10" ClipToBounds="True" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                        Visibility="{Binding HasSlot, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PlaySequenceGrid">
+                  <views:PianoRollView DataContext="{Binding PianoRoll}" />
+                </Border>
                 <TextBlock Text="{loc:Loc Play_SeqEmpty}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
                            Visibility="{Binding HasSlot, Converter={StaticResource InverseBooleanToVisibility}}" />
               </Grid>
