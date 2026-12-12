@@ -230,7 +230,7 @@ public sealed class PlaygroundViewModelTests
 
         Assert.DoesNotContain(body.Definition.Slots, slot => slot.IsActive);
         stage.Playground.StartScene(2);
-        Assert.Equal(before, [.. body.Definition.Slots.Select((slot, index) => (slot, index)).Where(pair => pair.slot.IsActive).Select(pair => pair.index)]);
+        Assert.Equal<int[]>(before, [.. body.Definition.Slots.Select((slot, index) => (slot, index)).Where(pair => pair.slot.IsActive).Select(pair => pair.index)]);
         Assert.Equal(2, stage.Project.Playground.CurrentSceneIndex);
     }
 
