@@ -214,7 +214,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         InitializeHistory();
         InitializeMasterAssistant();
         InitializeHelp();
-        InitializePlayground();
         InitializeStartPage();
         InitializePlugins();
         InitializeWorkspace();
@@ -688,11 +687,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         bool keepHistory = _keepHistoryOnLoad;
         _keepHistoryOnLoad = false;
 
-        // Ein anderes Projekt beendet den Spielplatz; ein Neuaufbau nicht.
-        if (!keepHistory)
-        {
-            IsPlayground = false;
-        }
         using (UndoHistory.SuspendRecording())
         {
             LoadProjectCore(projectDocument, projectFilePath);
@@ -1696,13 +1690,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private async Task SaveProjectAsync(bool alwaysAskForPath)
     {
-        // Im Spielplatz heißt Speichern „Als Projekt behalten“ (Name und Ordner im Arbeitsordner).
-        if (_isPlayground)
-        {
-            await KeepPlaygroundAsync().ConfigureAwait(true);
-            return;
-        }
-
         // Mit Arbeitsverzeichnis landet die Projektdatei ohne Rückfrage dort (auch nach Umbenennen oder Ordnerwechsel).
         string? targetFilePath = !alwaysAskForPath && Projects.ProjectFolders.HasWorkingDirectory(_project)
             ? Projects.ProjectFolders.ProjectFilePath(_project)

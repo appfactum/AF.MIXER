@@ -32,7 +32,7 @@ public sealed class StartPageTests
 
         main.StartPage.Open();
         Assert.True(main.StartPage.IsOpen);
-        Assert.Equal(7, main.StartPage.Goals.Count);
+        Assert.Equal(6, main.StartPage.Goals.Count);
         Assert.Equal(StartGoal.Empty, main.StartPage.Goals[^1].Goal);
         Assert.All(main.StartPage.Goals, goal => Assert.True(goal.LearningPathText.StartsWith("Start_LearningPathFormat", StringComparison.Ordinal), goal.Title));
         Assert.NotEmpty(main.StartPage.Examples);
@@ -216,13 +216,13 @@ public sealed class StartPageTests
     }
 
     [Fact]
-    public async Task PlayGoal_OpensThePlayground()
+    public void OldPlayground_IsGone_FromStartPageAndMenu()
     {
+        // Der bisherige Spielplatz (Jam-Set im Clip-Launcher) ist entfernt; die neue Ansicht Spielplatz folgt später.
         using MainViewModel main = CreateMainViewModel(new FakeAudioOutputService());
-        await main.StartPage.ChooseAsync(StartGoal.Play);
-        Assert.True(main.IsPlayground);
-        Assert.True(main.IsClipLauncherVisible);
-        Assert.Equal(WorkspaceView.Arrangement, main.ActiveView);
+        Assert.False(main.CommandDefinitions.Any(definition => definition.Identifier.Contains("playground", StringComparison.OrdinalIgnoreCase)));
+        Assert.Equal(6, StartGoals.All.Count);
+        Assert.False(main.IsClipLauncherVisible);
     }
 
     [Fact]
@@ -450,7 +450,6 @@ public sealed class StartPageTests
         Assert.True(main.ProjectSettings.IsOpen);
         Assert.True(main.ProjectSettings.IsNewProject);
         Assert.Equal("projects", HelpArticles.ForHelpKey("Help_StartPageRecent")?.Id);
-        Assert.Equal("launcher", HelpArticles.ForHelpKey("Help_Playground")?.Id);
     }
 
     private static MainViewModel CreateMain(InMemorySettingsStore settings, FakeFileDialogService files, FakeAudioOutputService audio)

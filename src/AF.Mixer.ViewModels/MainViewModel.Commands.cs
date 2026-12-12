@@ -347,8 +347,6 @@ public sealed partial class MainViewModel
         Define("project.saveAs", "Menu_Project", "Menu_SaveAs", "Help_SaveAs", SaveProjectAsCommand, ShortcutKey.ControlShift("S"));
         Define("project.export", "Menu_Project", "Menu_Export", "Help_Export", ExportAudioCommand, ShortcutKey.Control("E"));
         Define("project.masterAssistant", "Menu_Project", "Menu_MasterAssistant", "Help_MasterAssistant", OpenMasterAssistantCommand);
-        Define("project.playground", "Menu_Project", "Menu_Playground", "Help_Playground", OpenPlaygroundCommand);
-        Define("project.keepPlayground", "Menu_Project", "Playground_Keep", "Help_PlaygroundKeep", KeepPlaygroundCommand);
         Define("project.settings", "Menu_Project", "Menu_ProjectSettings", "Help_ProjectSettings", OpenProjectSettingsCommand, ShortcutKey.ControlShift("P"));
         Define("project.cancelExport", "Menu_Project", "Menu_CancelExport", "Help_CancelExport", CancelExportCommand);
         Define("project.importMidi", "Menu_Project", "Menu_ImportMidi", "Help_ImportMidi", ImportMidiCommand, ShortcutKey.ControlShift("I"));
@@ -674,11 +672,6 @@ public sealed partial class MainViewModel
         yield return Entry("project.newCustom");
         yield return Entry("project.demo");
         yield return ExamplesSubmenu();
-        yield return Entry("project.playground");
-        if (_isPlayground)
-        {
-            yield return Entry("project.keepPlayground");
-        }
 
         yield return MenuEntryViewModel.Separator();
         yield return Entry("project.open");

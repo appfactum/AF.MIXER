@@ -68,14 +68,7 @@ public sealed partial class MainViewModel
     {
         StartGoalDefinition definition = StartGoals.For(goal);
         await SaveBeforeLeavingAsync().ConfigureAwait(true);
-        if (goal == StartGoal.Play)
-        {
-            OpenPlayground();
-        }
-        else
-        {
-            await CreateGoalProjectAsync(definition).ConfigureAwait(true);
-        }
+        await CreateGoalProjectAsync(definition).ConfigureAwait(true);
 
         ActiveView = definition.View;
         switch (goal)
@@ -137,7 +130,7 @@ public sealed partial class MainViewModel
     /// <summary>Merkt ein geöffnetes oder gespeichertes Projekt in „Zuletzt geöffnet“.</summary>
     internal void RememberRecentProject(string filePath, string? name = null)
     {
-        if (_isPlayground || string.IsNullOrWhiteSpace(filePath))
+        if (string.IsNullOrWhiteSpace(filePath))
         {
             return;
         }
@@ -215,10 +208,10 @@ public sealed partial class MainViewModel
         return digits[..^1] + "_" + digits[^1..] + "  " + name.Replace("_", "__", StringComparison.Ordinal);
     }
 
-    /// <summary>Speichert ein Projekt mit Ordner, bevor ein anderes geladen wird (Spielplatz und Beispiele nicht).</summary>
+    /// <summary>Speichert ein Projekt mit Ordner, bevor ein anderes geladen wird (Beispiele nicht).</summary>
     private async Task SaveBeforeLeavingAsync()
     {
-        if (_hasUnsavedChanges && !_isPlayground && ProjectFolders.HasWorkingDirectory(_project))
+        if (_hasUnsavedChanges && ProjectFolders.HasWorkingDirectory(_project))
         {
             await SaveProjectAsync(alwaysAskForPath: false).ConfigureAwait(true);
         }

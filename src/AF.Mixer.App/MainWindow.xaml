@@ -425,21 +425,6 @@
 
           <controls:Plate Style="{StaticResource Plate.Island}" Grid.Row="0">
             <DockPanel controls:Island.Radius="5">
-            <!-- Spielplatz: nichts muss gespeichert werden -->
-            <Border DockPanel.Dock="Top" Background="{DynamicResource Brush.Accent.Soft}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="14,8"
-                    Visibility="{Binding IsPlayground, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_Playground">
-              <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                  <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Playground_Keep}" Command="{Binding KeepPlaygroundCommand}" Padding="14,0"
-                          loc:ContextHelp.Key="Help_PlaygroundKeep" loc:ContextHelp.CommandId="project.save" />
-                  <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Playground_Reset}" Command="{Binding ResetPlaygroundCommand}" Padding="14,0" Margin="8,0,0,0"
-                          loc:ContextHelp.Key="Help_PlaygroundReset" />
-                </StackPanel>
-                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0">
-                  <Run Text="{loc:Loc Playground_BannerTitle}" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent.Text}" /><Run Text=" – " /><Run Text="{loc:Loc Playground_Banner}" />
-                </TextBlock>
-              </DockPanel>
-            </Border>
             <views:ArrangementView DataContext="{Binding Arrangement}" PreviewMouseDown="ArrangementArea_PreviewMouseDown"
                                    AllowDrop="True" Drop="ArrangementArea_Drop" />
           </DockPanel>

@@ -1738,3 +1738,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 162.4 Neue Klänge „Hohler Bass“ (Bass) und „Fettes Brass“ (Brass) auswählen; Lautstärke wie die übrigen Klänge der Kategorie.
 - [ ] 162.5 Einen Juno-60-Klang spielen: klingt wie bisher.
 - [ ] 162.6 16-stimmige Akkorde mit voller Resonanz: kein Knacken, keine Aussetzer.
+
+## 163. Bisheriger Spielplatz entfernt
+
+- [ ] 163.1 Projekt-Menü öffnen: kein Eintrag „Spielplatz“ mehr.
+- [ ] 163.2 Startseite: sechs Ziele, „Einfach spielen“ fehlt; „Leeres Projekt“ steht weiterhin zuletzt.
+- [ ] 163.3 Befehlssuche (Strg+K) nach „Spielplatz“: kein Treffer.
+- [ ] 163.4 Stufe Experte, Clip-Launcher öffnen (Alt+L): funktioniert wie bisher.

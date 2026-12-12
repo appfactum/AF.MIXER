@@ -50,7 +50,6 @@ public sealed class CommandPaletteViewModel : ObservableObject
         ["track.solo"] = "solo allein solo alone",
         ["help.shortcuts"] = "kürzel tasten hilfe shortcuts keys help",
         ["help.center"] = "hilfe f1 erklärung artikel suche help article explain search manual handbuch",
-        ["project.playground"] = "spielplatz jam jammen ausprobieren launcher playground try play",
     };
 
     private readonly MainViewModel _main;

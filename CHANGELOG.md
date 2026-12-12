@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Bisherigen Spielplatz entfernt (12.12.2026)
+
+- Der bisherige Spielplatz (fertiges Jam-Set im Clip-Launcher, „Als Projekt behalten“, „Zurücksetzen“) ist entfernt: Eintrag im Projekt-Menü, Startziel „Einfach spielen“, Hinweisleiste über dem Arrangement, Befehlssuche und Texte.
+- Der Name „Spielplatz / Playground“ ist für die neue Live-Ansicht reserviert (Konzept: AF.MIXER Spielplatz – Konzept).
+- Der Clip-Launcher selbst bleibt unverändert und ist wie bisher in der Stufe Experte sichtbar.
+
 ## AF Poly: fetterer Analog-Klang bei P-5, JP-8 und OB-X (12.12.2026)
 
 - Puls gleichphasig zum Sägezahn: Säge und Puls ergeben zusammen nicht mehr bloß einen gespiegelten Sägezahn, sondern den kräftigen Prophet-Mischklang (Grundton +9 dB; Säge auf Osz. 1 und Puls auf Osz. 2 löschen sich nicht mehr aus).

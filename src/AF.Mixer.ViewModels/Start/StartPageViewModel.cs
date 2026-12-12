@@ -26,16 +26,13 @@ public enum StartGoal
     /// <summary>Mischen und Mastern: fertige Spuren laden, Mixer.</summary>
     MixMaster,
 
-    /// <summary>Einfach spielen: Spielplatz im Clip-Launcher.</summary>
-    Play,
-
     /// <summary>Leeres Projekt: keine Spuren, 120 BPM, 4/4 – ohne Vorlage und ohne Assistent.</summary>
     Empty,
 }
 
 /// <summary>Was ein Ziel anlegt und öffnet: Vorlage, Ansicht, Coach-Lernpfad und Hilfe-Artikel.</summary>
 /// <param name="Goal">Ziel.</param>
-/// <param name="Purpose">Projektvorlage (beim Spielplatz ohne Bedeutung).</param>
+/// <param name="Purpose">Projektvorlage.</param>
 /// <param name="View">Ansicht nach dem Anlegen.</param>
 /// <param name="CoachPathId">Passender Lernpfad.</param>
 /// <param name="HelpArticleId">Passender Artikel im Hilfe-Center.</param>
@@ -66,7 +63,6 @@ public static class StartGoals
         new(StartGoal.Electronic, ProjectPurpose.Electronic, WorkspaceView.Arrangement, "loops", "instruments", ""),
         new(StartGoal.Record, ProjectPurpose.Recording, WorkspaceView.Arrangement, "vocals", "recording", ""),
         new(StartGoal.MixMaster, ProjectPurpose.Mixing, WorkspaceView.Mixer, "mix", "export", ""),
-        new(StartGoal.Play, ProjectPurpose.Empty, WorkspaceView.Arrangement, "loops", "launcher", ""),
         // Leeres Projekt: die Vorlage „Mischen“ legt keine Spuren an (120 BPM, 4/4, C-Dur).
         new(StartGoal.Empty, ProjectPurpose.Mixing, WorkspaceView.Arrangement, "first-song", "start", "\uE8A5"),
     ];

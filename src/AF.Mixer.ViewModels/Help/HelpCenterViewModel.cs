@@ -41,7 +41,7 @@ public static class HelpArticles
         new("mixer", "view.mixer", "mix", ["Mixer", "Mix", "Fader", "Pan", "Mute", "Solo", "Send", "MasterEffects", "MasterMeter", "Loudness", "Volume", "Gain", "Dock", "ViewMixer"]),
         new("buses", "view.routing", string.Empty, ["Bus", "Group", "Return", "Vca", "Routing", "Output"]),
         new("automation", "view.automation", string.Empty, ["Automation", "Envelope", "ViewAutomation"]),
-        new("launcher", "view.clipLauncher", "loops", ["Launcher", "Scene", "ViewClipLauncher", "Precompute", "Freeze", "Playground"]),
+        new("launcher", "view.clipLauncher", "loops", ["Launcher", "Scene", "ViewClipLauncher", "Precompute", "Freeze"]),
         new("export", "project.masterAssistant", string.Empty, ["Export", "MasterAssistant", "MasterTarget", "MasterReference", "MasterCharacter", "MasterIntensity", "MasterCompare", "MasterCompensation", "MasterBypass", "MasterApply", "MasterCurves", "MasterOpen", "Stem"]),
         new("history", "edit.history", string.Empty, ["History", "Snapshot", "Undo", "Redo", "ViewHistory", "Backups", "Autosave"]),
         new("projects", "project.settings", string.Empty, ["Save", "Open", "New", "Project", "WorkFolder", "ProjectsFolder", "Example", "Demo", "ImportMidi", "ExportMidi", "StartPage", "Recent"]),

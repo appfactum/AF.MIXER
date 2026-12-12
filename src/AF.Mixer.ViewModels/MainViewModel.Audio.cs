@@ -131,7 +131,7 @@ public sealed partial class MainViewModel
     public void CommitLauncherColumnWidth() => SaveSettings();
 
     /// <summary>True, wenn die Launcher-Spalte im Arrangement zu sehen ist.</summary>
-    public bool IsClipLauncherVisible => _isClipLauncherOpen && (Complexity.Arrangement.IsExpert || _isPlayground);
+    public bool IsClipLauncherVisible => _isClipLauncherOpen && Complexity.Arrangement.IsExpert;
 
     /// <summary>Launcher ein-/ausblenden.</summary>
     public IRelayCommand ToggleClipLauncherCommand { get; private set; } = null!;

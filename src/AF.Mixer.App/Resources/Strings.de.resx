@@ -11992,8 +11992,7 @@ Jede Änderung am Routing ist ein Rückgängig-Schritt.</value>
 
 • Klick auf einen Clip startet ihn, Klick aufs Stopp-Feld hält die Spur an; eine Szene startet eine ganze Zeile.
 • Die Start-Quantisierung bestimmt, wann ein Clip losgeht (nächster Takt, nächster Schlag).
-• Neue Clips nehmen in ein leeres Feld auf; Clips ins Arrangement ziehen oder das Spiel dorthin aufnehmen.
-• Das Spielplatz-Projekt ist ein fertiges Jam-Set – nichts muss gespeichert werden.</value>
+• Neue Clips nehmen in ein leeres Feld auf; Clips ins Arrangement ziehen oder das Spiel dorthin aufnehmen.</value>
   </data>
   <data name="HelpArticle_export_Title" xml:space="preserve">
     <value>Exportieren und Mastern</value>
@@ -12127,75 +12126,6 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
   <data name="Help_HelpBack" xml:space="preserve">
     <value>Zurück zur vorigen Seite der Hilfe.</value>
   </data>
-  <data name="Playground_Name" xml:space="preserve">
-    <value>Spielplatz</value>
-  </data>
-  <data name="Playground_Scene_Intro" xml:space="preserve">
-    <value>Intro</value>
-  </data>
-  <data name="Playground_Scene_Groove" xml:space="preserve">
-    <value>Groove</value>
-  </data>
-  <data name="Playground_Scene_Lift" xml:space="preserve">
-    <value>Aufbau</value>
-  </data>
-  <data name="Playground_Scene_Drop" xml:space="preserve">
-    <value>Höhepunkt</value>
-  </data>
-  <data name="Playground_Track_Drums" xml:space="preserve">
-    <value>Drums</value>
-  </data>
-  <data name="Playground_Track_Bass" xml:space="preserve">
-    <value>Bass</value>
-  </data>
-  <data name="Playground_Track_Chords" xml:space="preserve">
-    <value>Akkorde</value>
-  </data>
-  <data name="Playground_Track_Arp" xml:space="preserve">
-    <value>Arpeggio</value>
-  </data>
-  <data name="Playground_Track_Lead" xml:space="preserve">
-    <value>Lead</value>
-  </data>
-  <data name="Menu_Playground" xml:space="preserve">
-    <value>Spielplatz</value>
-  </data>
-  <data name="Help_Playground" xml:space="preserve">
-    <value>Spielplatz: ein fertiges Jam-Set im Clip-Launcher – Szenen starten, in a-Moll mitspielen. Nichts muss gespeichert werden.</value>
-  </data>
-  <data name="Playground_Keep" xml:space="preserve">
-    <value>Als Projekt behalten …</value>
-  </data>
-  <data name="Help_PlaygroundKeep" xml:space="preserve">
-    <value>Macht aus dem Spielplatz ein normales Projekt mit eigenem Ordner im Arbeitsordner; Strg+S tut dasselbe.</value>
-  </data>
-  <data name="Playground_Reset" xml:space="preserve">
-    <value>Zurücksetzen</value>
-  </data>
-  <data name="Help_PlaygroundReset" xml:space="preserve">
-    <value>Stellt das ursprüngliche Jam-Set mit einem Klick wieder her.</value>
-  </data>
-  <data name="Playground_KeepTitle" xml:space="preserve">
-    <value>Spielplatz behalten</value>
-  </data>
-  <data name="Playground_KeepLabel" xml:space="preserve">
-    <value>Name des Projekts</value>
-  </data>
-  <data name="Playground_KeepDefault" xml:space="preserve">
-    <value>Mein Jam</value>
-  </data>
-  <data name="Playground_BannerTitle" xml:space="preserve">
-    <value>Spielplatz</value>
-  </data>
-  <data name="Playground_Banner" xml:space="preserve">
-    <value>Nichts muss gespeichert werden. Starte die Szenen im Clip-Launcher und spiel mit der Computertastatur (Strg+Umschalt+K) oder einem MIDI-Keyboard mit – jedes Instrument bleibt in a-Moll.</value>
-  </data>
-  <data name="Status_PlaygroundOpened" xml:space="preserve">
-    <value>Spielplatz geöffnet – starte eine Szene und spiel mit. Nichts muss gespeichert werden.</value>
-  </data>
-  <data name="Status_PlaygroundKept" xml:space="preserve">
-    <value>„{0}“ ist jetzt ein Projekt in {1}.</value>
-  </data>
   <data name="Start_Title" xml:space="preserve">
     <value>Was möchtest du machen?</value>
   </data>
@@ -12312,18 +12242,6 @@ Jedes Projekt hat einen eigenen Ordner im Arbeitsordner (Standard: Dokumente\AF.
   </data>
   <data name="Start_Goal_MixMasterName" xml:space="preserve">
     <value>Neuer Mix</value>
-  </data>
-  <data name="Start_Goal_Play" xml:space="preserve">
-    <value>Einfach spielen</value>
-  </data>
-  <data name="Start_Goal_PlayHint" xml:space="preserve">
-    <value>Fertiges Jam-Set im Clip-Launcher – nichts muss gespeichert werden.</value>
-  </data>
-  <data name="Start_Goal_PlayDetail" xml:space="preserve">
-    <value>Spielplatz · a-Moll · 110 BPM</value>
-  </data>
-  <data name="Start_Goal_PlayName" xml:space="preserve">
-    <value>Spielplatz</value>
   </data>
   <data name="Start_RecordReady" xml:space="preserve">
     <value>Gesang ist scharfgeschaltet, Metronom an – mit R aufnehmen.</value>

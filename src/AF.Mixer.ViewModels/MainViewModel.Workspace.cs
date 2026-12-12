@@ -1023,7 +1023,7 @@ public sealed partial class MainViewModel
     private void AutosaveIfDue()
     {
         string? projectFilePath = Projects.ProjectFolders.HasWorkingDirectory(_project) ? Projects.ProjectFolders.ProjectFilePath(_project) : _projectFilePath;
-        if (!_settings.IsAutosaveEnabled || !_hasUnsavedChanges || _isAutosaving || _isExporting || _isRecording || _isPlayground || projectFilePath is null
+        if (!_settings.IsAutosaveEnabled || !_hasUnsavedChanges || _isAutosaving || _isExporting || _isRecording || projectFilePath is null
             || Stopwatch.GetElapsedTime(_lastSaveTimestamp) < TimeSpan.FromMinutes(_settings.AutosaveIntervalMinutes))
         {
             return;
