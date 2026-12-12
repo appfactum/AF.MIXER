@@ -23,6 +23,12 @@ public enum RecordingSourceKind
 
     /// <summary>Titel einer Audio-CD, in Echtzeit zur Aufnahme abgespielt.</summary>
     AudioCd,
+
+    /// <summary>
+    /// Ausgabe des Spielplatzes: die Summe aller Klangkörper (Kennung leer) oder ein einzelner Klangkörper (Kennung =
+    /// <see cref="PlaygroundBodyDefinition.Identifier"/>). Taktgenau, ohne Latenz des Ausgangs.
+    /// </summary>
+    Playground,
 }
 
 /// <summary>

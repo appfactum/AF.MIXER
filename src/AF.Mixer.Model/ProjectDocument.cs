@@ -106,6 +106,9 @@ public sealed class ProjectDocument
     /// <summary>Spuren in Anzeigereihenfolge.</summary>
     public List<TrackDefinition> Tracks { get; set; } = [];
 
+    /// <summary>Zustand des Spielplatzes (Klangkörper, Schleifen-Fächer, Szenen); wird mit dem Projekt gespeichert.</summary>
+    public PlaygroundDefinition Playground { get; set; } = new();
+
     /// <summary>Gruppenbusse (Subgruppen).</summary>
     public List<GroupBusDefinition> GroupBuses { get; set; } = [];
 
@@ -550,6 +553,10 @@ public sealed class NoteDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public NoteParameterLocks? Locks { get; set; }
 
+    /// <summary>Gleitet zur nächsten Note (Spielplatz): Die Note hält bis in die nächste hinein, Mono-Synths gleiten.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Glides { get; set; }
+
     /// <summary>Kopie der Note.</summary>
     public NoteDefinition Clone() => new()
     {
@@ -562,6 +569,7 @@ public sealed class NoteDefinition
         Pan = Pan,
         IsMuted = IsMuted,
         Locks = Locks?.Clone(),
+        Glides = Glides,
     };
 
     /// <summary>Ende relativ zum Clip in Schlägen.</summary>

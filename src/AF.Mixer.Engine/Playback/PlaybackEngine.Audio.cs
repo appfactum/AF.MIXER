@@ -135,6 +135,12 @@ public sealed partial class PlaybackEngine
         ArgumentNullException.ThrowIfNull(track);
         RecordingSourceDefinition source = track.Definition.RecordingSource ?? new RecordingSourceDefinition();
         double offsetFrames = source.LatencyOffsetMilliseconds / 1000.0 * _sampleRate;
+        if (source.Kind == RecordingSourceKind.Playground)
+        {
+            // Der Spielplatz rechnet im selben Block wie die Aufnahme: keine Latenz von Ein- oder Ausgang.
+            return (long)Math.Round(offsetFrames);
+        }
+
         LiveInputBuffer? input = ResolveInputSource(track.Definition);
         if (input is null || ReferenceEquals(input, LiveInput))
         {
@@ -565,7 +571,8 @@ public sealed partial class PlaybackEngine
             audioNode.SumsToMono = source.SumsToMono;
             audioNode.InputGain = (float)Math.Pow(10.0, Math.Clamp(source.GainDecibels, -60.0, 40.0) / 20.0);
             audioNode.InvertsPhase = source.InvertsPhase;
-            audioNode.IsMonitoring = definition.AudioInputChannel >= 0
+            // Den Spielplatz hört man schon direkt am Ausgang: die aufnehmende Spur hört nicht doppelt mit.
+            audioNode.IsMonitoring = definition.AudioInputChannel >= 0 && source.Kind != RecordingSourceKind.Playground
                 && ((definition.IsRecordArmed && definition.IsInputMonitoringEnabled) || source.MonitorsAlways);
         }
     }

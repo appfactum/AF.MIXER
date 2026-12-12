@@ -750,6 +750,7 @@ public sealed partial class PlaybackEngine : IDisposable
         }
 
         Preview.Prepare(sampleRate, maximumBlockSize);
+        Playground.Prepare(sampleRate, maximumBlockSize);
         if (Volatile.Read(ref _padsCapture) is { } capture && (Math.Abs(capture.SampleRate - sampleRate) > 0.5 || maximumBlockSize > _padsCaptureBlockSize))
         {
             // Andere Abtastrate oder größere Blöcke: neue Puffer (der Rückblick beginnt von vorn).
@@ -841,6 +842,42 @@ public sealed partial class PlaybackEngine : IDisposable
         _isLooping = isEnabled && _loopEndBeat > _loopStartBeat;
     }
 
+    /// <summary>
+    /// Klangerzeugung des Spielplatzes: eigene Klangkörper neben dem Song, hörbar am Ausgang und als Aufnahmequelle
+    /// für Audiospuren (nicht im Export).
+    /// </summary>
+    public Playground.PlaygroundEngine Playground { get; } = new();
+
+    /// <summary>
+    /// Meldet Summe und Klangkörper des Spielplatzes als Aufnahmequellen an (Schlüssel wie
+    /// <see cref="RecordingSourceDefinition.SourceKey"/>) und alte Körper ab. Nach jeder Änderung der Körper aufrufen.
+    /// </summary>
+    public void RefreshPlaygroundSources()
+    {
+        string masterKey = new RecordingSourceDefinition { Kind = RecordingSourceKind.Playground }.SourceKey();
+        HashSet<string> wanted = new(StringComparer.Ordinal) { masterKey };
+        lock (_inputSourceLock)
+        {
+            _inputSourcesByKey[masterKey] = Playground.Output;
+            foreach (Playground.PlaygroundBodyRuntime body in Playground.Bodies)
+            {
+                string key = new RecordingSourceDefinition { Kind = RecordingSourceKind.Playground, Identifier = body.Identifier.ToString("D") }.SourceKey();
+                _inputSourcesByKey[key] = body.Output;
+                wanted.Add(key);
+            }
+
+            string prefix = RecordingSourceKind.Playground + ":";
+            foreach (string stale in _inputSourcesByKey.Keys.Where(key => key.StartsWith(prefix, StringComparison.Ordinal) && !wanted.Contains(key)).ToList())
+            {
+                _inputSourcesByKey.Remove(stale);
+            }
+
+            Volatile.Write(ref _extraInputs, [.. _inputSourcesByKey.Values.Distinct()]);
+        }
+
+        RefreshAllTrackInputs();
+    }
+
     /// <summary>Aufnahme für AF Pads (Rückblick und Aufnahme aufs Pad); null, solange nicht eingeschaltet.</summary>
     public Audio.PadsCapture? PadsCapture => Volatile.Read(ref _padsCapture);
 
@@ -926,6 +963,7 @@ public sealed partial class PlaybackEngine : IDisposable
             }
 
             ProcessDemos(blockFrameCount);
+            Playground.Process(blockStartSample, blockFrameCount, isPlaying, tempoMap);
             LiveInput.BeginBlock(blockFrameCount);
             BeginExtraInputBlocks(blockFrameCount);
             if (isPlaying)
@@ -948,6 +986,7 @@ public sealed partial class PlaybackEngine : IDisposable
             _scheduler.ProcessBlock(compiledGraph, in context);
             Preview.Process(in context);
             CopyMasterToInterleaved(compiledGraph.OutputNode, Preview, Volatile.Read(ref _monitorTrimGain), interleavedOutput.Slice(renderedFrameCount * 2, blockFrameCount * 2), blockFrameCount);
+            Playground.MixInto(interleavedOutput.Slice(renderedFrameCount * 2, blockFrameCount * 2), blockFrameCount);
             if (Volatile.Read(ref _padsCapture) is { } padsCapture)
             {
                 Buffers.AudioBuffer masterOutput = compiledGraph.OutputNode.OutputBuffer;

@@ -35,11 +35,23 @@ public sealed class LiveInputBuffer
     private int _adaptiveTargetFrames = TargetBacklogFrames;
     private float[][] _adaptiveBlock = [];
 
-    /// <summary>Erzeugt den Puffer.</summary>
+    private readonly int _allocatedChannelCount;
+
+    /// <summary>Erzeugt den Puffer für bis zu <see cref="MaximumChannelCount"/> Kanäle.</summary>
     public LiveInputBuffer()
+        : this(MaximumChannelCount)
     {
-        _channels = new float[MaximumChannelCount][];
-        for (int channelIndex = 0; channelIndex < MaximumChannelCount; channelIndex++)
+    }
+
+    /// <summary>
+    /// Erzeugt den Puffer für höchstens <paramref name="channelCapacity"/> Kanäle (spart Speicher, z. B. Stereo-Quellen
+    /// des Spielplatzes: 0,5 MB statt 8 MB).
+    /// </summary>
+    public LiveInputBuffer(int channelCapacity)
+    {
+        _allocatedChannelCount = Math.Clamp(channelCapacity, 1, MaximumChannelCount);
+        _channels = new float[_allocatedChannelCount][];
+        for (int channelIndex = 0; channelIndex < _allocatedChannelCount; channelIndex++)
         {
             _channels[channelIndex] = new float[CapacityFrames];
         }
@@ -84,7 +96,7 @@ public sealed class LiveInputBuffer
     {
         _isAdaptive = false;
         SourceSampleRate = 0;
-        Volatile.Write(ref _channelCount, Math.Clamp(channelCount, 0, MaximumChannelCount));
+        Volatile.Write(ref _channelCount, Math.Clamp(channelCount, 0, _allocatedChannelCount));
         Interlocked.Exchange(ref _writtenFrames, 0);
         _readFrame = 0;
     }
@@ -98,7 +110,7 @@ public sealed class LiveInputBuffer
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sourceSampleRate);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(engineSampleRate);
-        int channels = Math.Clamp(channelCount, 0, MaximumChannelCount);
+        int channels = Math.Clamp(channelCount, 0, _allocatedChannelCount);
         float[][] block = new float[channels][];
         for (int channelIndex = 0; channelIndex < channels; channelIndex++)
         {

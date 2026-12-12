@@ -1,0 +1,220 @@
+﻿using System.Collections.Concurrent;
+using AF.Mixer.Dsp;
+using AF.Mixer.Dsp.Instruments;
+using AF.Mixer.Engine.Audio;
+using AF.Mixer.Model;
+
+namespace AF.Mixer.Engine.Playground;
+
+/// <summary>Eine Note einer Schleife, wie der Audio-Thread sie liest (unveränderlich).</summary>
+/// <param name="StartBeat">Start ab Schleifenanfang in Schlägen (Swing schon eingerechnet).</param>
+/// <param name="LengthBeats">Länge in Schlägen (Gleiten schon eingerechnet).</param>
+/// <param name="NoteNumber">MIDI-Note.</param>
+/// <param name="Velocity">Anschlag 0 … 1.</param>
+/// <param name="Probability">Wahrscheinlichkeit 0 … 1.</param>
+public readonly record struct PlaygroundPatternNote(double StartBeat, double LengthBeats, int NoteNumber, float Velocity, float Probability);
+
+/// <summary>Eine Schleife, wie der Audio-Thread sie liest: Länge, Noten nach Start sortiert, Akkordfolge.</summary>
+public sealed class PlaygroundPattern
+{
+    // Sechzehntel auf der „und“-Position werden beim Swing nach hinten geschoben.
+    private const double SixteenthBeats = 0.25;
+    private const double GlideOverlapBeats = 0.08;
+    private const double MinimumLengthBeats = 0.02;
+
+    /// <summary>Erzeugt die Schleife aus einem Platz des Fachs.</summary>
+    public PlaygroundPattern(PlaygroundSlotDefinition slot)
+    {
+        ArgumentNullException.ThrowIfNull(slot);
+        LengthBeats = slot.LengthBeats;
+        FollowsChords = slot.FollowsChords;
+        IsMuted = slot.IsMuted;
+        double swing = Math.Clamp(slot.Swing, 0.0, 0.5);
+        List<NoteDefinition> ordered = [.. slot.Notes.Where(note => !note.IsMuted && note.StartBeat < LengthBeats).OrderBy(note => note.StartBeat)];
+        PlaygroundPatternNote[] notes = new PlaygroundPatternNote[ordered.Count];
+        for (int noteIndex = 0; noteIndex < ordered.Count; noteIndex++)
+        {
+            NoteDefinition note = ordered[noteIndex];
+            double start = Math.Max(0.0, note.StartBeat);
+            double sixteenth = start / SixteenthBeats;
+            if (swing > 0.0 && Math.Abs(sixteenth - Math.Round(sixteenth)) < 1e-6 && ((long)Math.Round(sixteenth) % 2) == 1)
+            {
+                start += swing * SixteenthBeats;
+            }
+
+            double length = Math.Max(MinimumLengthBeats, note.LengthBeats);
+            if (note.Glides)
+            {
+                // Gleiten: Die Note reicht in die nächste hinein; Mono-Synths mit Legato-Glide gleiten dann.
+                double nextStart = noteIndex + 1 < ordered.Count ? ordered[noteIndex + 1].StartBeat : LengthBeats + ordered[0].StartBeat;
+                length = Math.Max(length, nextStart - note.StartBeat + GlideOverlapBeats);
+            }
+
+            notes[noteIndex] = new PlaygroundPatternNote(start, length, Math.Clamp(note.NoteNumber, 0, 127), (float)Math.Clamp(note.Velocity, 0.0, 1.0), (float)Math.Clamp(note.Probability, 0.0, 1.0));
+        }
+
+        Notes = notes;
+    }
+
+    /// <summary>Länge in Schlägen.</summary>
+    public double LengthBeats { get; }
+
+    /// <summary>Noten nach Start sortiert.</summary>
+    public PlaygroundPatternNote[] Notes { get; }
+
+    /// <summary>Transponiert mit der Akkordfolge.</summary>
+    public bool FollowsChords { get; }
+
+    /// <summary>Stumm.</summary>
+    public bool IsMuted { get; }
+}
+
+/// <summary>
+/// Ein Klangkörper zur Laufzeit: eigenes Instrument, Schleifen, gewünschte und laufende Plätze, Pegel. Der Bedien-Thread
+/// setzt Wünsche (Plätze, Lage, Live-Noten); der Audio-Thread spielt sie taktgenau ab. Keine Allokation im Audio-Thread.
+/// </summary>
+public sealed class PlaygroundBodyRuntime
+{
+    /// <summary>Höchstzahl gleichzeitig klingender Schleifen-Noten je Körper.</summary>
+    internal const int MaximumHeldNotes = 96;
+
+    /// <summary>Höchstzahl der Ereignisse je Block.</summary>
+    internal const int MaximumEventsPerBlock = 256;
+
+    private readonly ConcurrentQueue<MidiEvent> _liveEvents = new();
+    private PlaygroundPattern?[] _patterns = new PlaygroundPattern?[PlaygroundDefinition.SlotCount];
+    private int _desiredMask;
+    private float _targetLeftGain;
+    private float _targetRightGain;
+    private float _peakLeft;
+    private float _peakRight;
+    private int _isStopRequested;
+
+    /// <summary>Erzeugt den Körper mit einem vorbereiteten Instrument.</summary>
+    /// <param name="identifier">Kennung des Klangkörpers.</param>
+    /// <param name="instrument">Instrument (schon vorbereitet).</param>
+    /// <param name="isDrumKit">True für Schlagzeug (folgt nie den Akkorden).</param>
+    /// <param name="levelTrim">Pegelabgleich des Presets (linear).</param>
+    public PlaygroundBodyRuntime(Guid identifier, IInstrument instrument, bool isDrumKit, float levelTrim)
+    {
+        ArgumentNullException.ThrowIfNull(instrument);
+        Identifier = identifier;
+        Instrument = instrument;
+        IsDrumKit = isDrumKit;
+        LevelTrim = levelTrim;
+        Output.Configure(2);
+    }
+
+    /// <summary>Kennung des Klangkörpers.</summary>
+    public Guid Identifier { get; }
+
+    /// <summary>Instrument.</summary>
+    public IInstrument Instrument { get; }
+
+    /// <summary>Schlagzeug.</summary>
+    public bool IsDrumKit { get; }
+
+    /// <summary>Pegelabgleich des Presets.</summary>
+    public float LevelTrim { get; }
+
+    /// <summary>Einzelausgabe dieses Körpers (Aufnahmequelle einer Einzelspur).</summary>
+    public LiveInputBuffer Output { get; } = new(2);
+
+    /// <summary>Laufende Plätze (Bit je Platz), vom Audio-Thread gesetzt.</summary>
+    public int ActiveMask => Volatile.Read(ref ActiveMaskField);
+
+    /// <summary>Plätze, die beim nächsten Wechsel laufen werden (Bit je Platz); gleich <see cref="ActiveMask"/> = kein Wechsel.</summary>
+    public int DesiredMask => Volatile.Read(ref _desiredMask);
+
+    /// <summary>Schlag, an dem der nächste Wechsel stattfindet (NaN = keiner geplant).</summary>
+    public double PendingSwitchBeat => Volatile.Read(ref PendingSwitchBeatField);
+
+    /// <summary>Startschlag eines laufenden Platzes (für die Phase des Rings).</summary>
+    public double SlotStartBeat(int slotIndex) => (uint)slotIndex < (uint)SlotStartBeats.Length ? Volatile.Read(ref SlotStartBeats[slotIndex]) : 0.0;
+
+    /// <summary>Länge der Schleife eines Platzes in Schlägen (0 = leer).</summary>
+    public double SlotLengthBeats(int slotIndex) => (uint)slotIndex < (uint)PlaygroundDefinition.SlotCount && Volatile.Read(ref _patterns)[slotIndex] is { } pattern ? pattern.LengthBeats : 0.0;
+
+    /// <summary>Höchster Pegel links seit der letzten Abfrage (setzt zurück).</summary>
+    public float TakePeakLeft() => Interlocked.Exchange(ref _peakLeft, 0f);
+
+    /// <summary>Höchster Pegel rechts seit der letzten Abfrage (setzt zurück).</summary>
+    public float TakePeakRight() => Interlocked.Exchange(ref _peakRight, 0f);
+
+    /// <summary>Ersetzt die Schleifen aller Plätze (Bedien-Thread); laufende Plätze spielen die neue Fassung ab ihrer Stelle weiter.</summary>
+    public void SetPatterns(IReadOnlyList<PlaygroundPattern?> patterns)
+    {
+        ArgumentNullException.ThrowIfNull(patterns);
+        PlaygroundPattern?[] copy = new PlaygroundPattern?[PlaygroundDefinition.SlotCount];
+        for (int slotIndex = 0; slotIndex < copy.Length && slotIndex < patterns.Count; slotIndex++)
+        {
+            copy[slotIndex] = patterns[slotIndex];
+        }
+
+        Volatile.Write(ref _patterns, copy);
+    }
+
+    /// <summary>Setzt die gewünschten Plätze (Bit je Platz); sie wechseln am nächsten Einsatzpunkt.</summary>
+    public void SetDesiredMask(int mask) => Volatile.Write(ref _desiredMask, mask & ((1 << PlaygroundDefinition.SlotCount) - 1));
+
+    /// <summary>Setzt die Ziel-Verstärkung links und rechts (Lage, Tiefe, Lautstärke); der Audio-Thread gleitet dorthin.</summary>
+    public void SetTargetGains(float leftGain, float rightGain)
+    {
+        Volatile.Write(ref _targetLeftGain, leftGain);
+        Volatile.Write(ref _targetRightGain, rightGain);
+    }
+
+    /// <summary>Spielt eine Note sofort (Spielfläche, MIDI-Keyboard).</summary>
+    public void SendLiveNote(bool isNoteOn, int noteNumber, float velocity)
+        => _liveEvents.Enqueue(new MidiEvent(0, isNoteOn ? MidiEventType.NoteOn : MidiEventType.NoteOff, Math.Clamp(noteNumber, 0, 127), isNoteOn ? Math.Clamp(velocity, 0f, 1f) : 0f));
+
+    /// <summary>Beendet alle Schleifen-Noten sofort (Bedien-Thread; wirkt im nächsten Block).</summary>
+    public void RequestStop() => Volatile.Write(ref _isStopRequested, 1);
+
+    // ===== Zustand des Audio-Threads =====
+    internal int ActiveMaskField;
+    internal double PendingSwitchBeatField = double.NaN;
+    internal readonly double[] SlotStartBeats = new double[PlaygroundDefinition.SlotCount];
+    internal readonly int[] HeldNotes = new int[MaximumHeldNotes];
+    internal readonly double[] HeldOffBeats = new double[MaximumHeldNotes];
+    internal readonly int[] HeldSlots = new int[MaximumHeldNotes];
+    internal int HeldCount;
+    internal readonly MidiEvent[] Events = new MidiEvent[MaximumEventsPerBlock];
+    internal int EventCount;
+    internal float CurrentLeftGain;
+    internal float CurrentRightGain;
+    internal float[] ScratchLeft = [];
+    internal float[] ScratchRight = [];
+
+    internal PlaygroundPattern?[] Patterns => Volatile.Read(ref _patterns);
+
+    internal float TargetLeftGain => Volatile.Read(ref _targetLeftGain);
+
+    internal float TargetRightGain => Volatile.Read(ref _targetRightGain);
+
+    internal bool TakeStopRequest() => Interlocked.Exchange(ref _isStopRequested, 0) != 0;
+
+    internal bool TryDequeueLiveEvent(out MidiEvent midiEvent) => _liveEvents.TryDequeue(out midiEvent);
+
+    internal void ReportPeaks(float left, float right)
+    {
+        if (left > Volatile.Read(ref _peakLeft))
+        {
+            Volatile.Write(ref _peakLeft, left);
+        }
+
+        if (right > Volatile.Read(ref _peakRight))
+        {
+            Volatile.Write(ref _peakRight, right);
+        }
+    }
+
+    internal void EnsureScratch(int frameCount)
+    {
+        if (ScratchLeft.Length < frameCount)
+        {
+            ScratchLeft = new float[frameCount];
+            ScratchRight = new float[frameCount];
+        }
+    }
+}

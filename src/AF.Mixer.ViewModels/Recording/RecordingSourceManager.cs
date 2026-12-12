@@ -58,7 +58,8 @@ public sealed class RecordingSourceManager : IDisposable
         Dictionary<string, RecordingSourceDefinition> wantedByKey = new(StringComparer.Ordinal);
         foreach (RecordingSourceDefinition source in wanted)
         {
-            if (source.Kind != RecordingSourceKind.Interface)
+            // Interface und Spielplatz meldet die Engine selbst an; nur Geräte, Programme und CDs öffnet die Verwaltung.
+            if (source.Kind is not (RecordingSourceKind.Interface or RecordingSourceKind.Playground))
             {
                 wantedByKey.TryAdd(source.SourceKey(), source);
             }
