@@ -1,6 +1,7 @@
 using AF.Mixer.Engine.Playback;
 using AF.Mixer.Model;
 using AF.Mixer.ViewModels;
+using AF.Mixer.ViewModels.Loops;
 using AF.Mixer.ViewModels.Playground;
 using Xunit;
 
@@ -30,6 +31,7 @@ public sealed class PlaygroundViewModelTests
                 ToggleRecording = () => RecordingToggles++,
                 IsRecording = () => false,
                 SaveRetroClip = (left, _, _) => RetroFrames = left.Length,
+                SaveLoop = (_, clip) => SavedLoops.Add(clip),
             });
             Playground.Load();
         }
@@ -47,6 +49,8 @@ public sealed class PlaygroundViewModelTests
         public int RecordingToggles { get; private set; }
 
         public int RetroFrames { get; private set; }
+
+        public List<MidiClipDefinition> SavedLoops { get; } = [];
 
         /// <summary>Lässt die Engine (Transport steht, freie Uhr) eine Zeit lang laufen.</summary>
         public void Run(double seconds)
@@ -294,6 +298,114 @@ public sealed class PlaygroundViewModelTests
         Assert.Equal(first.Identifier, loadedFirst.Identifier);
         Assert.Equal(first.Slots.Count(slot => slot.HasLoop), loadedFirst.Slots.Count(slot => slot.HasLoop));
         Assert.Equal(first.Slots[0].Notes.Count, loadedFirst.Slots[0].Notes.Count);
+    }
+
+    [Fact]
+    public void LoopFromTheBrowser_FillsTheNextFreeSlot_OnlyOnAMatchingBodyWithRoom()
+    {
+        using Stage stage = new();
+        PlaygroundBodyViewModel drums = stage.Playground.AddBody(InstrumentKind.Pads)!;
+        PlaygroundBodyViewModel keys = stage.Playground.AddBody(InstrumentKind.Keys)!;
+        GeneratedLoopDefinition drumLoop = LoopLibrary.All.First(loop => loop.InstrumentKind.IsDrumKit() && loop.SourceFilePath is null);
+        GeneratedLoopDefinition keysLoop = LoopLibrary.All.First(loop => !loop.InstrumentKind.IsDrumKit() && loop.SourceFilePath is null);
+
+        Assert.True(PlaygroundViewModel.CanAcceptLoop(drums, drumLoop));
+        Assert.False(PlaygroundViewModel.CanAcceptLoop(keys, drumLoop));
+        Assert.False(PlaygroundViewModel.CanAcceptLoop(drums, keysLoop));
+        Assert.Null(stage.Playground.DropLoop(keys, drumLoop));
+
+        // Ein neuer Körper bringt schon einen Loop mit; der gezogene kommt in den nächsten freien Platz.
+        PlaygroundSlotViewModel expected = keys.Slots.First(slot => slot.IsEmpty);
+        PlaygroundSlotViewModel? first = stage.Playground.DropLoop(keys, keysLoop);
+        Assert.Same(expected, first);
+        Assert.True(expected.HasLoop);
+        Assert.True(expected.Definition.IsActive);
+        Assert.Equal(PlaygroundSlotSource.Library, expected.Definition.Source);
+        Assert.Same(keys, stage.Playground.SelectedBody);
+
+        // Alle Plätze voll: kein Ablageziel mehr.
+        while (keys.Slots.Any(slot => slot.IsEmpty))
+        {
+            Assert.NotNull(stage.Playground.DropLoop(keys, keysLoop));
+        }
+
+        Assert.Equal(PlaygroundDefinition.MaximumActiveSlots, keys.Definition.Slots.Count(slot => slot.IsActive));
+        Assert.False(PlaygroundViewModel.CanAcceptLoop(keys, keysLoop));
+        Assert.Null(stage.Playground.DropLoop(keys, keysLoop));
+
+        // Auf eine Karte gezogen: genau dieser Platz (ersetzt den Inhalt).
+        Assert.Same(keys.Slots[5], stage.Playground.DropLoop(keys, keysLoop, keys.Slots[5]));
+
+        // Alle Loops leeren.
+        stage.Playground.ClearAllSlots(keys);
+        Assert.DoesNotContain(keys.Definition.Slots, slot => slot.HasLoop);
+        Assert.True(PlaygroundViewModel.CanAcceptLoop(keys, keysLoop));
+    }
+
+    [Fact]
+    public void SlotCards_MoveAndCopy()
+    {
+        using Stage stage = new();
+        PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.Pads)!;
+        body.Slots[0].Definition.Notes = [new NoteDefinition { StartBeat = 0, LengthBeats = 0.25, NoteNumber = 36, Velocity = 0.8 }];
+        body.Slots[0].Definition.Name = "A";
+        body.Slots[0].Definition.Source = PlaygroundSlotSource.Drawn;
+
+        stage.Playground.MoveSlot(body.Slots[0], body.Slots[3], isCopy: false);
+        Assert.False(body.Slots[0].HasLoop);
+        Assert.Equal("A", body.Definition.Slots[3].Name);
+
+        stage.Playground.MoveSlot(body.Slots[3], body.Slots[4], isCopy: true);
+        Assert.Equal("A", body.Definition.Slots[3].Name);
+        Assert.Equal("A", body.Definition.Slots[4].Name);
+        Assert.Equal(PlaygroundSlotSource.Copied, body.Definition.Slots[4].Source);
+        Assert.NotSame(body.Definition.Slots[3].Notes, body.Definition.Slots[4].Notes);
+    }
+
+    [Fact]
+    public void SaveToMyLoops_HandsTheLoopToTheBrowser_AndPanelHeightIsKept()
+    {
+        using Stage stage = new();
+        stage.Playground.IsActive = true;
+        PlaygroundSlotViewModel slot = stage.Playground.Bodies[0].Slots[0];
+        stage.Playground.SaveToMyLoops(slot);
+        MidiClipDefinition saved = Assert.Single(stage.SavedLoops);
+        Assert.Equal(slot.Definition.Notes.Count, saved.Notes.Count);
+        Assert.Equal(slot.Definition.LengthBeats, saved.LengthBeats, 6);
+
+        stage.Playground.PanelHeight = 420;
+        Assert.Equal(420, stage.Project.Playground.PanelHeight, 6);
+        stage.Playground.PanelHeight = 20;
+        Assert.Equal(160, stage.Playground.PanelHeight, 6);
+        Assert.Equal(160, stage.Project.Playground.Clone().PanelHeight, 6);
+    }
+
+    [Fact]
+    public void Sequence_ShowsOneOctaveOfTheKey_WithTheRootNamed()
+    {
+        using Stage stage = new();
+        PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.Keys)!;
+        stage.Playground.SelectedBody = body;
+        stage.Playground.EditSlot(body.Slots[7]);
+        PlaygroundSequenceViewModel sequence = stage.Playground.Sequence;
+        Assert.Equal(8, sequence.Rows.Count);
+        Assert.True(sequence.Rows[^1].Name.EndsWith("Play_SeqRoot", StringComparison.Ordinal));
+        Assert.True(sequence.Rows[^1].IsRoot);
+        Assert.True(sequence.Rows[0].IsRoot);
+        Assert.False(sequence.Rows[0].Name.Contains("Play_SeqRoot", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void InstrumentPanel_SelectsTheBody()
+    {
+        using Stage stage = new();
+        stage.Playground.IsActive = true;
+        PlaygroundBodyViewModel body = stage.Playground.Bodies[2];
+        stage.Playground.ShowInstrumentCommand.Execute(body);
+        Assert.True(stage.Playground.IsInstrumentPanelOpen);
+        Assert.Same(body, stage.Playground.SelectedBody);
+        stage.Playground.CloseInstrumentPanelCommand.Execute(null);
+        Assert.False(stage.Playground.IsInstrumentPanelOpen);
     }
 
     [Fact]

@@ -1772,3 +1772,18 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 165.3 AF Pads: Wiedergabeart „Loop“; Sampler: „Loop“, „Loop suchen“, „Überblendung des Loops“.
 - [ ] 165.4 Spielplatz: Reiter „Loops · 8 Plätze“, Bibliothek „Werks-Loops“ / „Meine Loops“, Einsatz „Loop-Ende“; „Behalten“ legt die Datei unter …\Spielplatz\Loops ab.
 - [ ] 165.5 Kontexthilfe (F1) und Befehlssuche nach „Schleife“: kein deutscher Text mit „Schleife“ mehr außer der FM-Rückkopplung.
+
+## 166. Spielplatz: Bühne, Loops, Sequenz nach Entwurf, Browser und Drag & Drop
+
+- [ ] 166.1 Spielplatz öffnen: Bühne mit Lichtkegel und drei Tiefenlinien; Körper als Kerne mit Lichthof, Name und Zustand darunter; die Leiste „Auf die Bühne ziehen“ schwebt unten mittig, rechts die Energie-Säule, ganz rechts der Browser nur mit Loops.
+- [ ] 166.2 Szene 2 starten: um jeden klingenden Körper erscheinen Ringe (einer je laufendem Loop) mit hellen Perlen an den Notenstellen; der weiße Punkt läuft auf dem äußeren Ring im Takt; der Kern ist gefüllt. Ein gerade geschalteter Platz zeigt bis zum Einsatz einen Countdown-Bogen um den Kern.
+- [ ] 166.3 Trennlinie über den Reitern nach oben und unten ziehen: der Bereich wird höher oder niedriger; nach Speichern und Wiederöffnen bleibt die Höhe.
+- [ ] 166.4 Im Browser rechts einen Melodie-Loop ziehen: passende Körper mit freiem Platz sind gestrichelt hervorgehoben, das Schlagzeug und volle Körper treten zurück; über einem passenden Körper wird der Rahmen kräftig. Loslassen: der Loop liegt im nächsten freien Platz und setzt am nächsten Takt ein.
+- [ ] 166.5 Einen Körper mit allen 8 Plätzen belegen: beim Ziehen eines Loops ist er kein Ablageziel mehr.
+- [ ] 166.6 Rechtsklick auf einen Körper: „Instrument zeigen“ öffnet rechts oben ein Feld mit Name, Klang, Lautstärke, Stereo, Tiefe; „Loop leeren“ zeigt die belegten Plätze; „Alle Loops leeren“; „Von der Bühne nehmen“.
+- [ ] 166.7 Instrument aus der Leiste an eine bestimmte Stelle der Bühne ziehen: es steht dort; ein Klick auf das Instrument stellt es wie bisher auf.
+- [ ] 166.8 Reiter Loops: Kopf „Fach von …“ mit Klang und „Start“; Karten wie im Entwurf (Taste, Name, Zustand rechts, Ring, Länge, Herkunft, Energie-Chip); leere Karten gestrichelt mit „Loop hierher ziehen / oder doppelklicken zum Zeichnen“. Klick schaltet, Strg+Klick nur diese Karte, Doppelklick öffnet die Sequenz, Ziehen auf eine andere Karte verschiebt (mit Strg kopiert), Loop aus dem Browser auf eine Karte legt ihn genau dort ab.
+- [ ] 166.9 Rechtsklick auf eine Karte: Bearbeiten, Stumm an/aus, Energieschwelle ändern, In Meine Loops sichern (danach im Browser unter „Eigene“), Platz leeren.
+- [ ] 166.10 Reiter Sequenz: Kopf mit Farbpunkt, Titel, „läuft · Änderungen klingen ab dem nächsten Durchlauf“ (nur wenn er läuft), Länge 1/2/4/8 Takte, Swing mit %-Anzeige; Raster mit acht Zeilen (unterste „… Grundton“), getönte Akkordtöne, Taktstrich, weißer Laufstrich, Cursor; Bahnen Anschlag, Wahrscheinlichkeit (Klick schaltet 100/75/50/25 %), Gleiten („gleitet“); rechts der Ring, Würfeln, Verschieben, Halbe Zeit, Doppelte Zeit, „Folgt den Akkorden“.
+- [ ] 166.11 Energie: Säule ziehen setzt den Wert, Mausrad ändert ihn; „+“ kurz = +10 %, „+“ halten = Aufbau (Fortschrittsbalken), loslassen = Drop.
+- [ ] 166.12 „Bibliothek“ in der Leiste blendet den Browser rechts aus und wieder ein; der Browser im Arranger zeigt weiter alle Reiter.

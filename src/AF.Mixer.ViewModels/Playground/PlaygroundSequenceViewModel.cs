@@ -282,7 +282,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         bool isMinor = _owner.KeyIsMinor;
         int baseNote = PlaygroundMusic.SurfaceBaseNote(body.Kind, root, body.IsBass);
         int low = baseNote;
-        int high = baseNote + 24;
+        int high = baseNote + 12;
         foreach (NoteDefinition note in Slot?.Definition.Notes ?? [])
         {
             low = Math.Min(low, note.NoteNumber);
@@ -300,7 +300,14 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
                 continue;
             }
 
-            Rows.Add(new PlaygroundSequenceRow(index++, note, PlaygroundMusic.NoteName(note, culture) + ((note / 12) - 1).ToString(culture), note % 12 == root, chord.Contains(note % 12), inScale));
+            // Wie im Entwurf: Notenname ohne Oktave, der unterste Grundton heißt „A Grundton“.
+            string name = PlaygroundMusic.NoteName(note, culture);
+            if (note % 12 == root && note - low < 12)
+            {
+                name += " " + _localization["Play_SeqRoot"];
+            }
+
+            Rows.Add(new PlaygroundSequenceRow(index++, note, name, note % 12 == root, chord.Contains(note % 12), inScale));
         }
     }
 

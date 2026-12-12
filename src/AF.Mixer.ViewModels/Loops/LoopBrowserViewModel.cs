@@ -984,6 +984,9 @@ public sealed class LoopBrowserViewModel : ObservableObject
         }
     }
 
+    /// <summary>Der gerade gezogene Loop (null: es wird nichts gezogen) – für Ablageziele außerhalb des Arrangements.</summary>
+    public LoopItemViewModel? DraggedLoop => _draggedLoop;
+
     /// <summary>Das Ziehen ist vorbei (abgelegt oder abgebrochen): das Phantom verschwindet.</summary>
     public void EndDrag()
     {

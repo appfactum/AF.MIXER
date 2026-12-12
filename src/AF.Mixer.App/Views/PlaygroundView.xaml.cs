@@ -1,23 +1,40 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
+using AF.Mixer.App.Controls;
+using AF.Mixer.App.Services;
+using AF.Mixer.Model;
 using AF.Mixer.ViewModels.Playground;
 
 namespace AF.Mixer.App.Views;
 
 /// <summary>
-/// Spielplatz: Bühne mit Klangkörpern, Energie, Szenen und die Reiter Spielen · Schleifen · Sequenz. Mausgesten der
-/// Spielfläche (Gleiten mit gedrückter Taste, Höhe im Feld = Anschlag) und der Aufbau-Taste liegen hier; die Tastatur
-/// gibt das Hauptfenster über <see cref="TranslateKey"/> an das ViewModel.
+/// Spielplatz: Bühne mit Klangkörpern, Energie, Szenen und die Reiter Spielen · Loops · Sequenz, rechts der Browser mit
+/// den Loops. Hier liegen die Mausgesten (Spielfläche, Platz-Karten ziehen und ablegen, Kontextmenüs, „+“ halten) und
+/// das Übersetzen der Tasten; die Tastatur gibt das Hauptfenster über <see cref="TranslateKey"/> an das ViewModel.
 /// </summary>
 public partial class PlaygroundView : UserControl
 {
+    /// <summary>Datenformat für eine gezogene Platz-Karte (verschieben, mit Strg kopieren).</summary>
+    private const string SlotFormat = "AF.Mixer.PlaygroundSlot";
+
+    // „+“ länger als so lange gehalten: Aufbau statt +10 %.
+    private static readonly TimeSpan HoldForBuildUp = TimeSpan.FromMilliseconds(400);
+
+    private readonly DispatcherTimer _buildUpTimer;
     private PlaygroundKeyViewModel? _mouseKey;
+    private PlaygroundSlotViewModel? _pressedSlot;
+    private bool _wasDoubleClick;
+    private Point _pressPoint;
+    private bool _isEnergyUpPressed;
 
     /// <summary>Erzeugt die Ansicht.</summary>
     public PlaygroundView()
     {
         InitializeComponent();
+        _buildUpTimer = new DispatcherTimer { Interval = HoldForBuildUp };
+        _buildUpTimer.Tick += onBuildUpTimer;
     }
 
     private PlaygroundViewModel? ViewModel => DataContext as PlaygroundViewModel;
@@ -57,27 +74,126 @@ public partial class PlaygroundView : UserControl
         }
     }
 
-    // ===== Aufbau: halten baut auf, loslassen ist der Drop =====
+    // ===== Energie: „+“ kurz = +10 %, halten = Aufbau, loslassen = Drop =====
 
-    private void BuildUp_MouseDown(object sender, MouseButtonEventArgs mouseEventArguments)
+    private void EnergyUp_MouseDown(object sender, MouseButtonEventArgs mouseEventArguments)
     {
-        ViewModel?.SetBuildingUp(true);
-        BuildUpButton.CaptureMouse();
+        _isEnergyUpPressed = true;
+        _buildUpTimer.Start();
+        EnergyUpButton.CaptureMouse();
         mouseEventArguments.Handled = true;
     }
 
-    private void BuildUp_MouseUp(object sender, MouseButtonEventArgs mouseEventArguments)
+    private void EnergyUp_MouseUp(object sender, MouseButtonEventArgs mouseEventArguments)
     {
-        BuildUpButton.ReleaseMouseCapture();
-        ViewModel?.SetBuildingUp(false);
+        finishEnergyUp(isReleased: true);
         mouseEventArguments.Handled = true;
     }
 
-    private void BuildUp_MouseLeave(object sender, MouseEventArgs mouseEventArguments)
+    private void EnergyUp_LostMouseCapture(object sender, MouseEventArgs mouseEventArguments) => finishEnergyUp(isReleased: false);
+
+    private void onBuildUpTimer(object? sender, EventArgs eventArguments)
     {
-        if (!BuildUpButton.IsMouseCaptured && ViewModel is { IsBuildingUp: true } viewModel)
+        _buildUpTimer.Stop();
+        if (_isEnergyUpPressed)
+        {
+            ViewModel?.SetBuildingUp(true);
+        }
+    }
+
+    private void finishEnergyUp(bool isReleased)
+    {
+        if (!_isEnergyUpPressed)
+        {
+            return;
+        }
+
+        _isEnergyUpPressed = false;
+        bool wasHolding = !_buildUpTimer.IsEnabled;
+        _buildUpTimer.Stop();
+        if (EnergyUpButton.IsMouseCaptured)
+        {
+            EnergyUpButton.ReleaseMouseCapture();
+        }
+
+        if (ViewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        if (viewModel.IsBuildingUp)
         {
             viewModel.SetBuildingUp(false);
+        }
+        else if (isReleased && !wasHolding)
+        {
+            viewModel.EnergyUpCommand.Execute(null);
+        }
+    }
+
+    // ===== Bühne: Menü eines Klangkörpers =====
+
+    private void Stage_BodyMenuRequested(object? sender, PlaygroundBodyViewModel body)
+    {
+        if (ViewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        LocalizationService localization = LocalizationService.Instance;
+        ContextMenu menu = new() { PlacementTarget = Stage, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
+        if (TryFindResource("ContextMenu.Static") is Style menuStyle)
+        {
+            menu.Style = menuStyle;
+        }
+
+        menu.Items.Add(menuItem(localization["Play_MenuShowInstrument"], () => viewModel.ShowInstrumentCommand.Execute(body)));
+
+        // „Loop leeren“: Untermenü mit den belegten Plätzen.
+        MenuItem clearOne = menuItem(localization["Play_MenuClearLoop"], null);
+        foreach (PlaygroundSlotViewModel slot in body.Slots.Where(candidate => candidate.HasLoop))
+        {
+            PlaygroundSlotViewModel target = slot;
+            clearOne.Items.Add(menuItem(slot.KeyText + " · " + slot.Name, () => viewModel.ClearSlot(target)));
+        }
+
+        clearOne.IsEnabled = clearOne.Items.Count > 0;
+        menu.Items.Add(clearOne);
+        MenuItem clearAll = menuItem(localization["Play_MenuClearAll"], () => viewModel.ClearAllSlots(body));
+        clearAll.IsEnabled = clearOne.IsEnabled;
+        menu.Items.Add(clearAll);
+        menu.Items.Add(new Separator());
+        menu.Items.Add(menuItem(localization["Play_RemoveBody"], () => viewModel.RemoveBody(body)));
+        menu.IsOpen = true;
+    }
+
+    private MenuItem menuItem(string header, Action? action)
+    {
+        MenuItem item = new() { Header = header };
+        if (TryFindResource("MenuItem.Static") is Style itemStyle)
+        {
+            item.Style = itemStyle;
+        }
+
+        if (action is not null)
+        {
+            item.Click += (_, _) => action();
+        }
+
+        return item;
+    }
+
+    // ===== Leiste: Instrument auf die Bühne ziehen =====
+
+    private void DockItem_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs mouseEventArguments)
+        => _pressPoint = mouseEventArguments.GetPosition(this);
+
+    private void DockItem_PreviewMouseMove(object sender, MouseEventArgs mouseEventArguments)
+    {
+        if (sender is FrameworkElement { DataContext: PlaygroundDockItem item } element && isDragGesture(mouseEventArguments))
+        {
+            DragDrop.DoDragDrop(element, new DataObject(PlaygroundStage.DockItemFormat, item), DragDropEffects.Copy);
+            mouseEventArguments.Handled = true;
         }
     }
 
@@ -143,31 +259,124 @@ public partial class PlaygroundView : UserControl
         }
     }
 
-    // ===== Schleifen =====
+    // ===== Platz-Karten: Klick schaltet, Strg+Klick nur dieser, Doppelklick bearbeitet, Ziehen verschiebt =====
 
-    private void SlotCard_MouseLeftButtonUp(object sender, MouseButtonEventArgs mouseEventArguments)
+    private void SlotCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs mouseEventArguments)
     {
-        if (sender is FrameworkElement { DataContext: PlaygroundSlotViewModel slot } && ViewModel is { } viewModel)
+        if (sender is not FrameworkElement { DataContext: PlaygroundSlotViewModel slot })
         {
-            // Umschalt+Klick: nur dieser Platz läuft (die anderen des Körpers gehen aus).
-            viewModel.ToggleSlot(slot, exclusive: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+            return;
+        }
+
+        _pressPoint = mouseEventArguments.GetPosition(this);
+        _pressedSlot = slot;
+        _wasDoubleClick = mouseEventArguments.ClickCount == 2;
+        if (_wasDoubleClick)
+        {
+            ViewModel?.EditSlot(slot);
             mouseEventArguments.Handled = true;
         }
     }
 
-    private void Library_MouseDoubleClick(object sender, MouseButtonEventArgs mouseEventArguments)
+    private void SlotCard_MouseMove(object sender, MouseEventArgs mouseEventArguments)
     {
-        if (sender is ListBox { SelectedItem: PlaygroundLibraryItemViewModel item })
+        if (sender is FrameworkElement { DataContext: PlaygroundSlotViewModel slot } element && ReferenceEquals(slot, _pressedSlot) && slot.HasLoop
+            && isDragGesture(mouseEventArguments))
         {
-            ViewModel?.AssignLibraryItem(item, null);
+            _pressedSlot = null;
+            DragDrop.DoDragDrop(element, new DataObject(SlotFormat, slot), DragDropEffects.Move | DragDropEffects.Copy);
         }
     }
 
-    private void FactoryLoops_Checked(object sender, RoutedEventArgs routedEventArguments)
+    private void SlotCard_MouseLeftButtonUp(object sender, MouseButtonEventArgs mouseEventArguments)
     {
-        if (ViewModel is { IsLibraryShowingMyLoops: true } viewModel)
+        if (sender is not FrameworkElement { DataContext: PlaygroundSlotViewModel slot } || !ReferenceEquals(slot, _pressedSlot) || _wasDoubleClick)
         {
-            viewModel.IsLibraryShowingMyLoops = false;
+            _pressedSlot = null;
+            return;
         }
+
+        _pressedSlot = null;
+        if (slot.HasLoop && ViewModel is { } viewModel)
+        {
+            viewModel.ToggleSlot(slot, exclusive: Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+            mouseEventArguments.Handled = true;
+        }
+    }
+
+    private void SlotCard_MouseRightButtonUp(object sender, MouseButtonEventArgs mouseEventArguments)
+    {
+        if (sender is not FrameworkElement { DataContext: PlaygroundSlotViewModel slot } element || ViewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        LocalizationService localization = LocalizationService.Instance;
+        ContextMenu menu = new() { PlacementTarget = element, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
+        if (TryFindResource("ContextMenu.Static") is Style menuStyle)
+        {
+            menu.Style = menuStyle;
+        }
+
+        menu.Items.Add(menuItem(localization[slot.HasLoop ? "Play_SlotEdit" : "Play_SlotDraw"], () => viewModel.EditSlot(slot)));
+        if (slot.HasLoop)
+        {
+            menu.Items.Add(menuItem(localization["Play_SlotMute"], () => viewModel.ToggleMuteSlotCommand.Execute(slot)));
+            menu.Items.Add(menuItem(localization["Play_SlotEnergy"], () => viewModel.CycleEnergyThresholdCommand.Execute(slot)));
+            menu.Items.Add(menuItem(localization["Play_SlotKeep"], () => viewModel.SaveToMyLoops(slot)));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(menuItem(localization["Play_SlotClear"], () => viewModel.ClearSlot(slot)));
+        }
+
+        menu.IsOpen = true;
+        mouseEventArguments.Handled = true;
+    }
+
+    private void SlotCard_DragOver(object sender, DragEventArgs dragEventArguments)
+    {
+        dragEventArguments.Effects = DragDropEffects.None;
+        if (sender is FrameworkElement { DataContext: PlaygroundSlotViewModel slot })
+        {
+            if (dragEventArguments.Data.GetData(SlotFormat) is PlaygroundSlotViewModel source && !ReferenceEquals(source, slot) && ReferenceEquals(source.Body, slot.Body))
+            {
+                dragEventArguments.Effects = (dragEventArguments.KeyStates & DragDropKeyStates.ControlKey) != 0 ? DragDropEffects.Copy : DragDropEffects.Move;
+            }
+            else if (BrowserDragData.Loop(dragEventArguments.Data) is { Generated: { } loop } && loop.InstrumentKind.IsDrumKit() == slot.Body.IsDrumKit)
+            {
+                dragEventArguments.Effects = DragDropEffects.Copy;
+            }
+        }
+
+        dragEventArguments.Handled = true;
+    }
+
+    private void SlotCard_Drop(object sender, DragEventArgs dragEventArguments)
+    {
+        if (sender is not FrameworkElement { DataContext: PlaygroundSlotViewModel slot } || ViewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        if (dragEventArguments.Data.GetData(SlotFormat) is PlaygroundSlotViewModel source)
+        {
+            viewModel.MoveSlot(source, slot, isCopy: (dragEventArguments.KeyStates & DragDropKeyStates.ControlKey) != 0);
+        }
+        else if (BrowserDragData.Loop(dragEventArguments.Data) is { Generated: { } loop })
+        {
+            viewModel.DropLoop(slot.Body, loop, slot);
+        }
+
+        dragEventArguments.Handled = true;
+    }
+
+    private bool isDragGesture(MouseEventArgs mouseEventArguments)
+    {
+        if (mouseEventArguments.LeftButton != MouseButtonState.Pressed)
+        {
+            return false;
+        }
+
+        Vector distance = mouseEventArguments.GetPosition(this) - _pressPoint;
+        return Math.Abs(distance.X) > SystemParameters.MinimumHorizontalDragDistance || Math.Abs(distance.Y) > SystemParameters.MinimumVerticalDragDistance;
     }
 }

@@ -19977,7 +19977,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>„{0}“ liegt auf Platz {1}.</value>
   </data>
   <data name="Play_SavedToMyLoops" xml:space="preserve">
-    <value>„{0}“ liegt jetzt in Meine Loops – in jedem Projekt verfügbar.</value>
+    <value>„{0}“ steht jetzt im Browser unter „Eigene“ – in jedem Projekt.</value>
   </data>
   <data name="Play_SaveFailed" xml:space="preserve">
     <value>Speichern nicht möglich: {0}</value>
@@ -20042,9 +20042,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Play_RecordStop" xml:space="preserve">
     <value>Mitschnitt beenden</value>
   </data>
-  <data name="Play_Scenes" xml:space="preserve">
-    <value>Szenen</value>
-  </data>
   <data name="Play_SaveScene" xml:space="preserve">
     <value>+ Szene merken</value>
   </data>
@@ -20058,13 +20055,13 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>links ← Stereo → rechts</value>
   </data>
   <data name="Play_StageEmpty" xml:space="preserve">
-    <value>Stell einen Klangkörper aus der Leiste unten auf die Bühne.</value>
+    <value>Zieh ein Instrument aus der Leiste unten auf die Bühne.</value>
   </data>
   <data name="Play_RemoveBody" xml:space="preserve">
     <value>Von der Bühne nehmen</value>
   </data>
   <data name="Play_DockTitle" xml:space="preserve">
-    <value>Auf die Bühne:</value>
+    <value>Auf die Bühne ziehen:</value>
   </data>
   <data name="Play_Energy" xml:space="preserve">
     <value>Energie</value>
@@ -20121,46 +20118,40 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Nur Töne der Tonart · hell = passt zum Akkord · höher im Feld = kräftiger · Ziehen mit gedrückter Maus = Gleiten</value>
   </data>
   <data name="Play_LaunchMode" xml:space="preserve">
-    <value>Einsatz:</value>
+    <value>Start</value>
   </data>
   <data name="Play_LaunchNextBar" xml:space="preserve">
     <value>nächster Takt</value>
   </data>
   <data name="Play_LaunchTwoBars" xml:space="preserve">
-    <value>in 2 Takten</value>
+    <value>nach 2 Takten</value>
   </data>
   <data name="Play_LaunchLoopEnd" xml:space="preserve">
-    <value>Loop-Ende</value>
+    <value>Ende des Loops</value>
   </data>
   <data name="Play_SlotsHint" xml:space="preserve">
-    <value>Klick schaltet zum nächsten Takt ein oder aus · Umschalt+Klick: nur dieser · F1–F8 auf der Tastatur</value>
+    <value>Klick = an oder aus am nächsten Takt · Strg+Klick = nur dieser Platz · Doppelklick = im Reiter Sequenz bearbeiten · Ziehen = verschieben, mit Strg kopieren · bis zu drei Plätze gleichzeitig · Rechtsklick für mehr</value>
   </data>
   <data name="Play_SlotEdit" xml:space="preserve">
-    <value>Bearbeiten</value>
+    <value>Im Reiter Sequenz bearbeiten</value>
   </data>
   <data name="Play_SlotMute" xml:space="preserve">
-    <value>Stumm</value>
+    <value>Stumm an/aus</value>
   </data>
   <data name="Play_SlotEnergy" xml:space="preserve">
-    <value>Energie</value>
+    <value>Energieschwelle ändern</value>
   </data>
   <data name="Play_SlotKeep" xml:space="preserve">
-    <value>Behalten</value>
+    <value>In Meine Loops sichern</value>
   </data>
   <data name="Play_SlotClear" xml:space="preserve">
-    <value>Leeren</value>
+    <value>Platz leeren</value>
   </data>
   <data name="Play_SlotDraw" xml:space="preserve">
     <value>Zeichnen</value>
   </data>
-  <data name="Play_FactoryLoops" xml:space="preserve">
-    <value>Werks-Loops</value>
-  </data>
   <data name="Play_Sound" xml:space="preserve">
     <value>Klang</value>
-  </data>
-  <data name="Play_LibraryUse" xml:space="preserve">
-    <value>Nehmen</value>
   </data>
   <data name="Play_SeqRandomize" xml:space="preserve">
     <value>Würfeln</value>
@@ -20171,14 +20162,8 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Play_SeqDoubleTime" xml:space="preserve">
     <value>Doppelte Zeit</value>
   </data>
-  <data name="Play_SeqUndo" xml:space="preserve">
-    <value>Rückgängig</value>
-  </data>
-  <data name="Play_SeqClear" xml:space="preserve">
-    <value>Leeren</value>
-  </data>
   <data name="Play_SeqLength" xml:space="preserve">
-    <value>Takte</value>
+    <value>Länge</value>
   </data>
   <data name="Play_SeqSwing" xml:space="preserve">
     <value>Swing</value>
@@ -20187,19 +20172,19 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Folgt den Akkorden</value>
   </data>
   <data name="Play_SeqHint" xml:space="preserve">
-    <value>Klick setzt oder löscht · Ziehen verschiebt · rechter Rand = Länge · Pfeile + Enter auf der Tastatur · Änderungen klingen ab dem nächsten Durchlauf</value>
+    <value>Klick = Note setzen oder löschen · nach rechts ziehen = Länge · nach oben oder unten = Tonhöhe · Pfeile bewegen den Cursor · Enter = Note · Umschalt+Pfeil = Länge · Strg+Z = rückgängig</value>
   </data>
   <data name="Play_LaneVelocity" xml:space="preserve">
     <value>Anschlag</value>
   </data>
   <data name="Play_LaneProbability" xml:space="preserve">
-    <value>Wahrsch.</value>
+    <value>Wahrscheinlichkeit</value>
   </data>
   <data name="Play_LaneGlide" xml:space="preserve">
     <value>Gleiten</value>
   </data>
   <data name="Play_SeqEmpty" xml:space="preserve">
-    <value>Wähle im Reiter Loops einen Platz (Bearbeiten oder Zeichnen) – oder einen Klangkörper auf der Bühne.</value>
+    <value>Im Reiter Loops einen Platz doppelklicken – oder einen Klangkörper auf der Bühne wählen.</value>
   </data>
   <data name="Help_PlayClock" xml:space="preserve">
     <value>Tempo, Tonart und der aktuelle Akkord. Der Spielplatz folgt dem Projekttempo; ohne Wiedergabe läuft er mit eigener Uhr.</value>
@@ -20217,16 +20202,16 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Merkt den aktuellen Zustand als neue Szene.</value>
   </data>
   <data name="Help_PlayStage" xml:space="preserve">
-    <value>Jeder Kreis ist ein Klangkörper. Ziehen: links/rechts = Stereo, nach oben = hinten (leiser, mehr Hall). Mausrad = Lautstärke. Die Perlen sind die 8 Plätze – Klick schaltet sie. Doppelklick öffnet die Loops, Rechtsklick nimmt den Körper weg.</value>
+    <value>Jeder Körper ist ein Kern mit Lichthof; jeder laufende Loop ist ein Ring darum. Ziehen: links/rechts = Stereo, nach oben = hinten (leiser, mehr Hall). Mausrad = Lautstärke. Doppelklick öffnet die Loops, Rechtsklick das Menü. Loops aus dem Browser auf einen Körper ziehen.</value>
   </data>
   <data name="Help_PlayDock" xml:space="preserve">
-    <value>Stellt einen neuen Klangkörper auf die Bühne – eine eigene Instanz, unabhängig von den Spuren des Projekts.</value>
+    <value>Ein Instrument auf die Bühne ziehen (oder anklicken). „Bibliothek“ blendet rechts die Loops ein oder aus.</value>
   </data>
   <data name="Help_PlayEnergy" xml:space="preserve">
-    <value>Die Energie schaltet Plätze nach ihrer Energieschwelle ein und aus. Bild auf/ab ändert sie um 10 %.</value>
+    <value>Die Energie schaltet Plätze nach ihrer Energieschwelle ein und aus. Säule ziehen oder Bild auf/ab.</value>
   </data>
   <data name="Help_PlayBuildUp" xml:space="preserve">
-    <value>Halten für einen Aufbau (steigender Filter), loslassen für den Drop. Auch: Bild auf gedrückt halten.</value>
+    <value>Kurzer Klick: +10 %. Halten für einen Aufbau (steigender Filter), loslassen für den Drop. Auch: Bild auf gedrückt halten.</value>
   </data>
   <data name="Help_PlayTabPlay" xml:space="preserve">
     <value>Den gewählten Körper live spielen, mit der Maus oder den Tasten Y … K.</value>
@@ -20253,18 +20238,81 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Wann ein geschalteter Platz einsetzt oder aufhört.</value>
   </data>
   <data name="Help_PlaySlots" xml:space="preserve">
-    <value>Acht Plätze je Körper, höchstens drei laufen gleichzeitig. Klick schaltet zum nächsten Takt, Umschalt+Klick spielt nur diesen.</value>
+    <value>Acht Plätze je Körper, höchstens drei laufen gleichzeitig. Loops aus dem Browser auf eine Karte ziehen; Karten ziehen verschiebt sie (Strg kopiert).</value>
   </data>
   <data name="Help_PlayLibrary" xml:space="preserve">
-    <value>Werks-Loops, die zum Körper passen, oder deine eigenen Loops aus allen Projekten. Doppelklick oder „Nehmen“ legt einen auf einen freien Platz.</value>
-  </data>
-  <data name="Help_PlayPreset" xml:space="preserve">
-    <value>Der Klang des gewählten Körpers. Laufende Loops spielen weiter.</value>
+    <value>Zeigt oder verbirgt rechts den Browser mit den Loops. Einen Loop auf einen Klangkörper ziehen: Er belegt den nächsten freien Platz. Körper ohne freien Platz nehmen ihn nicht an.</value>
   </data>
   <data name="Help_PlaySequenceTools" xml:space="preserve">
     <value>Würfeln behält den Groove und ändert Einzelheiten; halbe und doppelte Zeit dehnen den Loop; die Pfeile verschieben ihn um ein Sechzehntel.</value>
   </data>
   <data name="Help_PlaySequenceGrid" xml:space="preserve">
     <value>Zeilen nur in der Tonart (Schlagzeug: Klänge). Darunter Anschlag, Wahrscheinlichkeit und Gleiten je Note.</value>
+  </data>
+  <data name="Play_LoopsOf" xml:space="preserve">
+    <value>Fach von</value>
+  </data>
+  <data name="Play_StoredInProject" xml:space="preserve">
+    <value>gespeichert im Projekt</value>
+  </data>
+  <data name="Play_SlotEmptyDrop" xml:space="preserve">
+    <value>Loop hierher ziehen</value>
+  </data>
+  <data name="Play_SlotEmptyDraw" xml:space="preserve">
+    <value>oder doppelklicken zum Zeichnen</value>
+  </data>
+  <data name="Play_SeqPlayingHint" xml:space="preserve">
+    <value>läuft · Änderungen klingen ab dem nächsten Durchlauf</value>
+  </data>
+  <data name="Play_SeqEightBars" xml:space="preserve">
+    <value>8 Takte</value>
+  </data>
+  <data name="Play_SeqShift" xml:space="preserve">
+    <value>Verschieben</value>
+  </data>
+  <data name="Play_SeqRingCaption" xml:space="preserve">
+    <value>so erscheint er auf der Bühne</value>
+  </data>
+  <data name="Play_SeqGlideMark" xml:space="preserve">
+    <value>gleitet</value>
+  </data>
+  <data name="Play_SeqRoot" xml:space="preserve">
+    <value>Grundton</value>
+  </data>
+  <data name="Play_Library" xml:space="preserve">
+    <value>Bibliothek</value>
+  </data>
+  <data name="Play_MenuShowInstrument" xml:space="preserve">
+    <value>Instrument zeigen</value>
+  </data>
+  <data name="Play_MenuClearLoop" xml:space="preserve">
+    <value>Loop leeren</value>
+  </data>
+  <data name="Play_MenuClearAll" xml:space="preserve">
+    <value>Alle Loops leeren</value>
+  </data>
+  <data name="Play_Volume" xml:space="preserve">
+    <value>Lautstärke</value>
+  </data>
+  <data name="Play_Pan" xml:space="preserve">
+    <value>Stereo</value>
+  </data>
+  <data name="Play_Depth" xml:space="preserve">
+    <value>Tiefe (vorne – hinten)</value>
+  </data>
+  <data name="Play_InstrumentHint" xml:space="preserve">
+    <value>Klang und Aufstellung gelten nur auf der Bühne; laufende Loops spielen weiter.</value>
+  </data>
+  <data name="Help_PlayInstrument" xml:space="preserve">
+    <value>Das Instrument eines Klangkörpers: Name, Klang, Lautstärke, Stereo und Tiefe.</value>
+  </data>
+  <data name="Help_PlayPanelResize" xml:space="preserve">
+    <value>Ziehen macht den Bereich Spielen · Loops · Sequenz höher oder niedriger. Die Höhe wird mit dem Projekt gespeichert.</value>
+  </data>
+  <data name="Help_PlaySwing" xml:space="preserve">
+    <value>Verzögert jedes zweite Sechzehntel – von gerade bis geshuffelt.</value>
+  </data>
+  <data name="Help_PlayFollowChords" xml:space="preserve">
+    <value>Der Loop wird Takt für Takt mit der Akkordfolge transponiert.</value>
   </data>
 </root>

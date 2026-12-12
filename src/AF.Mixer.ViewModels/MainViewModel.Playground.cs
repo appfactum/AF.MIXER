@@ -27,6 +27,7 @@ public sealed partial class MainViewModel
         ToggleRecording = TogglePlaygroundRecording,
         IsRecording = () => _isRecording,
         SaveRetroClip = SavePlaygroundRetroClip,
+        SaveLoop = SavePlaygroundLoop,
     });
 
     /// <summary>True, wenn der Spielplatz sichtbar ist.</summary>
@@ -142,6 +143,28 @@ public sealed partial class MainViewModel
         };
         Arrangement.SelectClip(track.AddClip(clip, "Edit_PlaygroundRetro"));
         StatusText = string.Format(culture, _localizationService["Play_RetroSaved"], left.Length / sampleRate, track.Name);
+    }
+
+    // „In Meine Loops sichern“: MIDI-Datei im Ordner der eigenen Clip-Loops; der Ordner kommt zu den Loop-Ordnern des
+    // Browsers, danach steht der Loop dort unter „Eigene“.
+    private void SavePlaygroundLoop(TrackDefinition sound, MidiClipDefinition clip)
+    {
+        string name = SafeLoopName(clip.Name);
+        if (name.Length == 0)
+        {
+            name = _localizationService["Play_TrackName"];
+        }
+
+        string folder = ClipLoopsFolder;
+        Directory.CreateDirectory(folder);
+        Model.Interchange.MidiFileExport.FromClip(_project, sound, clip).Save(UniqueFilePath(folder, name, ".mid"));
+        if (!_settings.LoopFolders.Any(existing => string.Equals(Path.GetFullPath(existing), Path.GetFullPath(folder), StringComparison.OrdinalIgnoreCase)))
+        {
+            _settings.LoopFolders.Add(folder);
+            SaveSettings();
+        }
+
+        Browser?.Loops.RescanFolders();
     }
 
     // Nächster Taktanfang hinter dem letzten Clip der Spur (leere Spur: Anfang).

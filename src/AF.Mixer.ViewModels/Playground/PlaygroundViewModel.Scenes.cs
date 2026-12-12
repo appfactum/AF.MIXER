@@ -327,91 +327,35 @@ public sealed partial class PlaygroundViewModel
         slot.IsMuted = false;
     }
 
-    private void RebuildLibrary()
-    {
-        LibraryItems.Clear();
-        if (SelectedBody is not { } body)
-        {
-            return;
-        }
-
-        CultureInfo culture = _localization.CurrentCulture;
-        if (IsLibraryShowingMyLoops)
-        {
-            foreach (PlaygroundLoopFile loop in PlaygroundLoopStore.LoadAll())
-            {
-                string meta = string.Format(culture, _localization[loop.Slot.Bars == 1 ? "Play_OneBar" : "Play_Bars"], loop.Slot.Bars);
-                LibraryItems.Add(new PlaygroundLibraryItemViewModel(loop.Name, meta, loop.InstrumentKind == body.Kind, null, loop, PreviewOf(loop.Slot.Notes)));
-            }
-
-            return;
-        }
-
-        foreach (GeneratedLoopDefinition loop in FactoryLoopsFor(body.Kind, body.IsBass).Take(60))
-        {
-            string meta = string.Format(culture, _localization[loop.Bars == 1 ? "Play_OneBar" : "Play_Bars"], loop.Bars) + " · " + _localization["Loops_Genre" + loop.Genre];
-            LibraryItems.Add(new PlaygroundLibraryItemViewModel(loop.Name.ForCulture(culture), meta, loop.InstrumentKind == body.Kind, loop, null, PreviewOf(loop.CreateNotes(KeyRoot, _keyIsMinor))));
-        }
-    }
-
-    private static bool[] PreviewOf(IReadOnlyList<NoteDefinition> notes)
-    {
-        bool[] steps = new bool[16];
-        foreach (NoteDefinition note in notes)
-        {
-            int step = (int)Math.Floor(note.StartBeat / 0.25);
-            if ((uint)step < 16u)
-            {
-                steps[step] = true;
-            }
-        }
-
-        return steps;
-    }
+    /// <summary>
+    /// True, wenn ein Loop aus dem Browser auf diesen Körper passt: ein Loop mit Noten, Schlagzeug nur auf Schlagzeug,
+    /// Melodisches nur auf Melodisches, und es ist noch ein Platz frei.
+    /// </summary>
+    public static bool CanAcceptLoop(PlaygroundBodyViewModel? body, GeneratedLoopDefinition? loop)
+        => body is not null && loop is not null && FirstEmptySlot(body) is not null && loop.InstrumentKind.IsDrumKit() == body.IsDrumKit;
 
     /// <summary>
-    /// Legt einen Eintrag der Bibliothek in einen Platz: in den angegebenen, sonst in den Platz im Sequenz-Editor,
-    /// wenn er leer ist, sonst in den ersten freien.
+    /// Legt einen Loop aus dem Browser auf einen Körper: in den angegebenen Platz, sonst in den nächsten freien. Der
+    /// Platz wird eingeschaltet (setzt am nächsten Takt ein), solange noch keine drei laufen.
     /// </summary>
-    public void AssignLibraryItem(PlaygroundLibraryItemViewModel? item, PlaygroundSlotViewModel? target)
+    /// <returns>Der belegte Platz oder null.</returns>
+    public PlaygroundSlotViewModel? DropLoop(PlaygroundBodyViewModel? body, GeneratedLoopDefinition? loop, PlaygroundSlotViewModel? target = null)
     {
-        if (item is null || SelectedBody is not { } body)
+        if (body is null || loop is null || loop.InstrumentKind.IsDrumKit() != body.IsDrumKit)
         {
-            return;
+            return null;
         }
 
-        PlaygroundSlotViewModel? slot = target
-            ?? (Sequence.Slot is { IsEmpty: true } editing && ReferenceEquals(editing.Body, body) ? editing : null)
-            ?? FirstEmptySlot(body);
+        PlaygroundSlotViewModel? slot = target is not null && ReferenceEquals(target.Body, body) ? target : FirstEmptySlot(body);
         if (slot is null)
         {
             _context.ShowStatus(_localization["Play_NoFreeSlot"]);
-            return;
+            return null;
         }
 
-        if (item.FactoryLoop is { } factory)
-        {
-            FillSlotFromFactory(slot.Definition, factory);
-        }
-        else if (item.MyLoop is { } mine)
-        {
-            PlaygroundSlotDefinition copy = mine.Slot.Clone();
-            int shift = body.IsDrumKit || mine.InstrumentKind.IsDrumKit() ? 0 : (((KeyRoot - mine.KeyRootPitchClass) % 12) + 12) % 12;
-            shift = shift > 6 ? shift - 12 : shift;
-            foreach (NoteDefinition note in copy.Notes)
-            {
-                note.NoteNumber = Math.Clamp(note.NoteNumber + shift, 0, 127);
-            }
-
-            slot.Definition.Notes = copy.Notes;
-            slot.Definition.Bars = copy.Bars;
-            slot.Definition.Name = mine.Name;
-            slot.Definition.Swing = copy.Swing;
-            slot.Definition.FollowsChords = copy.FollowsChords;
-            slot.Definition.Source = PlaygroundSlotSource.MyLoops;
-            slot.Definition.CreatedAt = default;
-        }
-
+        FillSlotFromFactory(slot.Definition, loop);
+        slot.Definition.IsActive = slot.Definition.IsActive || body.Definition.Slots.Count(candidate => candidate.IsActive) < PlaygroundDefinition.MaximumActiveSlots;
+        SelectedBody = body;
         SlotContentChanged(slot);
         if (ReferenceEquals(Sequence.Slot, slot))
         {
@@ -419,9 +363,53 @@ public sealed partial class PlaygroundViewModel
         }
 
         _context.ShowStatus(string.Format(_localization.CurrentCulture, _localization["Play_LoopPlaced"], slot.Definition.Name, slot.Index + 1));
+        return slot;
     }
 
-    /// <summary>Sichert einen Platz in „Meine Schleifen“ (für alle Projekte).</summary>
+    /// <summary>Verschiebt einen Platz auf einen anderen (mit <paramref name="isCopy"/> als Kopie); ein belegtes Ziel tauscht.</summary>
+    public void MoveSlot(PlaygroundSlotViewModel? source, PlaygroundSlotViewModel? target, bool isCopy)
+    {
+        if (source is null || target is null || ReferenceEquals(source, target) || !ReferenceEquals(source.Body, target.Body) || !source.HasLoop)
+        {
+            return;
+        }
+
+        List<PlaygroundSlotDefinition> slots = source.Body.Definition.Slots;
+        if (isCopy)
+        {
+            PlaygroundSlotDefinition copy = slots[source.Index].Clone();
+            copy.Source = PlaygroundSlotSource.Copied;
+            copy.IsActive = false;
+            slots[target.Index] = copy;
+        }
+        else
+        {
+            (slots[source.Index], slots[target.Index]) = (slots[target.Index], slots[source.Index]);
+        }
+
+        SlotContentChanged(source);
+        SlotContentChanged(target);
+        Sequence.Reload();
+    }
+
+    /// <summary>Leert alle Plätze eines Körpers.</summary>
+    public void ClearAllSlots(PlaygroundBodyViewModel? body)
+    {
+        if (body is null)
+        {
+            return;
+        }
+
+        foreach (PlaygroundSlotViewModel slot in body.Slots.Where(slot => slot.HasLoop).ToList())
+        {
+            ClearSlot(slot);
+        }
+    }
+
+    /// <summary>
+    /// „In Meine Loops sichern“: schreibt den Platz als MIDI-Datei in den Ordner der eigenen Loops; danach steht er im
+    /// Browser unter „Eigene“ – in jedem Projekt.
+    /// </summary>
     public void SaveToMyLoops(PlaygroundSlotViewModel? slot)
     {
         slot ??= Sequence.Slot;
@@ -430,21 +418,18 @@ public sealed partial class PlaygroundViewModel
             return;
         }
 
+        PlaygroundSlotDefinition definition = slot.Definition;
+        MidiClipDefinition clip = new()
+        {
+            Name = definition.Name,
+            StartBeat = 0,
+            LengthBeats = definition.LengthBeats,
+            Notes = [.. definition.Notes.Select(note => note.Clone())],
+        };
         try
         {
-            PlaygroundLoopStore.Save(new PlaygroundLoopFile
-            {
-                Name = slot.Definition.Name,
-                InstrumentKind = slot.Body.Kind,
-                KeyRootPitchClass = KeyRoot,
-                KeyIsMinor = _keyIsMinor,
-                Slot = slot.Definition.Clone(),
-            });
-            _context.ShowStatus(string.Format(_localization.CurrentCulture, _localization["Play_SavedToMyLoops"], slot.Definition.Name));
-            if (IsLibraryShowingMyLoops)
-            {
-                RebuildLibrary();
-            }
+            _context.SaveLoop(slot.Body.Definition.ToSoundDefinition(), clip);
+            _context.ShowStatus(string.Format(_localization.CurrentCulture, _localization["Play_SavedToMyLoops"], definition.Name));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

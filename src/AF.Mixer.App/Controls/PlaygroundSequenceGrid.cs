@@ -9,9 +9,11 @@ using AF.Mixer.ViewModels.Playground;
 namespace AF.Mixer.App.Controls;
 
 /// <summary>
-/// Raster des Sequenz-Editors im Spielplatz: links die Zeilen (nur Töne der Tonart, Schlagzeug: Klänge), rechts die
-/// Sechzehntel. Klick setzt oder löscht, Ziehen verschiebt (auch in der Höhe), Ziehen am rechten Rand ändert die Länge.
-/// Darunter die Bahnen Anschlag (ziehen), Wahrscheinlichkeit (Klick: 100 → 75 → 50 → 25 %) und Gleiten (Klick).
+/// Raster des Sequenz-Editors (wie im Entwurf): links die Zeilen (nur Töne der Tonart, Akkordtöne hell, unten „Grundton“;
+/// Schlagzeug: Klänge), rechts die Sechzehntel auf dunklem Grund mit Taktstrich, Noten als abgerundete Balken in der
+/// Farbe des Klangkörpers (blasser = leiser), der weiße Strich läuft im Takt, der Tastatur-Cursor ist blau gerahmt.
+/// Darunter drei Bahnen: Anschlag (Balken, ziehen), Wahrscheinlichkeit (Klick: 100 → 75 → 50 → 25 %) und Gleiten (Klick).
+/// Klick setzt oder löscht, Ziehen verschiebt (nach oben/unten = Tonhöhe), am rechten Rand ziehen = Länge.
 /// </summary>
 public sealed class PlaygroundSequenceGrid : FrameworkElement
 {
@@ -20,23 +22,29 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
         nameof(Sequence), typeof(PlaygroundSequenceViewModel), typeof(PlaygroundSequenceGrid),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onSequenceChanged));
 
-    /// <summary>Hintergrund.</summary>
-    public static readonly DependencyProperty BackgroundProperty = register(nameof(Background), Brushes.Black);
+    /// <summary>Grund des Rasters und der Bahnen.</summary>
+    public static readonly DependencyProperty GridBackgroundProperty = register(nameof(GridBackground), Brushes.Black);
 
-    /// <summary>Hervorgehobene Zeilen (Grundton, Akkordtöne).</summary>
-    public static readonly DependencyProperty HighlightBrushProperty = register(nameof(HighlightBrush), Brushes.DimGray);
+    /// <summary>Feine Linien (Zeilen, Sechzehntel).</summary>
+    public static readonly DependencyProperty LineBrushProperty = register(nameof(LineBrush), Brushes.DimGray);
 
-    /// <summary>Rasterlinien.</summary>
-    public static readonly DependencyProperty LineBrushProperty = register(nameof(LineBrush), Brushes.Gray);
+    /// <summary>Kräftigere Linien (Viertel) und Taktstrich.</summary>
+    public static readonly DependencyProperty BeatLineBrushProperty = register(nameof(BeatLineBrush), Brushes.Gray);
 
-    /// <summary>Haupttext.</summary>
+    /// <summary>Haupttext und laufender Strich.</summary>
     public static readonly DependencyProperty TextBrushProperty = register(nameof(TextBrush), Brushes.White);
 
     /// <summary>Zweittext.</summary>
     public static readonly DependencyProperty SecondaryTextBrushProperty = register(nameof(SecondaryTextBrush), Brushes.Gray);
 
-    /// <summary>Akzent (Cursor, Laufpunkt).</summary>
-    public static readonly DependencyProperty AccentBrushProperty = register(nameof(AccentBrush), Brushes.DodgerBlue);
+    /// <summary>Tastatur-Cursor und Gleiten-Schrift.</summary>
+    public static readonly DependencyProperty AccentTextBrushProperty = register(nameof(AccentTextBrush), Brushes.LightBlue);
+
+    /// <summary>Grund der Gleiten-Marken.</summary>
+    public static readonly DependencyProperty AccentSoftBrushProperty = register(nameof(AccentSoftBrush), Brushes.DarkBlue);
+
+    /// <summary>Grund der Wahrscheinlichkeits-Marken.</summary>
+    public static readonly DependencyProperty ChipBrushProperty = register(nameof(ChipBrush), Brushes.DimGray);
 
     /// <summary>Beschriftung der Bahn Anschlag.</summary>
     public static readonly DependencyProperty VelocityLabelProperty = registerText(nameof(VelocityLabel));
@@ -47,10 +55,14 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
     /// <summary>Beschriftung der Bahn Gleiten.</summary>
     public static readonly DependencyProperty GlideLabelProperty = registerText(nameof(GlideLabel));
 
-    private const double LabelWidth = 72.0;
-    private const double VelocityLaneHeight = 44.0;
-    private const double SmallLaneHeight = 20.0;
-    private const double LaneGap = 6.0;
+    /// <summary>Text der Gleiten-Marke („gleitet“).</summary>
+    public static readonly DependencyProperty GlideMarkProperty = registerText(nameof(GlideMark));
+
+    private const double LabelWidth = 92.0;
+    private const double LabelGap = 8.0;
+    private const double LaneHeight = 40.0;
+    private const double LaneGap = 8.0;
+    private const double MaximumRowHeight = 26.0;
     private const double ResizeGrip = 6.0;
 
     private DragMode _dragMode;
@@ -83,6 +95,8 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
     public PlaygroundSequenceGrid()
     {
         ClipToBounds = true;
+        Focusable = true;
+        FocusVisualStyle = null;
         Cursor = Cursors.Hand;
         Loaded += (_, _) => updateRenderingHook();
         Unloaded += (_, _) => unhookRendering();
@@ -96,28 +110,28 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
         set => SetValue(SequenceProperty, value);
     }
 
-    /// <summary>Hintergrund.</summary>
-    public Brush Background
+    /// <summary>Grund des Rasters und der Bahnen.</summary>
+    public Brush GridBackground
     {
-        get => (Brush)GetValue(BackgroundProperty);
-        set => SetValue(BackgroundProperty, value);
+        get => (Brush)GetValue(GridBackgroundProperty);
+        set => SetValue(GridBackgroundProperty, value);
     }
 
-    /// <summary>Hervorgehobene Zeilen.</summary>
-    public Brush HighlightBrush
-    {
-        get => (Brush)GetValue(HighlightBrushProperty);
-        set => SetValue(HighlightBrushProperty, value);
-    }
-
-    /// <summary>Rasterlinien.</summary>
+    /// <summary>Feine Linien.</summary>
     public Brush LineBrush
     {
         get => (Brush)GetValue(LineBrushProperty);
         set => SetValue(LineBrushProperty, value);
     }
 
-    /// <summary>Haupttext.</summary>
+    /// <summary>Kräftigere Linien und Taktstrich.</summary>
+    public Brush BeatLineBrush
+    {
+        get => (Brush)GetValue(BeatLineBrushProperty);
+        set => SetValue(BeatLineBrushProperty, value);
+    }
+
+    /// <summary>Haupttext und laufender Strich.</summary>
     public Brush TextBrush
     {
         get => (Brush)GetValue(TextBrushProperty);
@@ -131,11 +145,25 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
         set => SetValue(SecondaryTextBrushProperty, value);
     }
 
-    /// <summary>Akzent.</summary>
-    public Brush AccentBrush
+    /// <summary>Tastatur-Cursor und Gleiten-Schrift.</summary>
+    public Brush AccentTextBrush
     {
-        get => (Brush)GetValue(AccentBrushProperty);
-        set => SetValue(AccentBrushProperty, value);
+        get => (Brush)GetValue(AccentTextBrushProperty);
+        set => SetValue(AccentTextBrushProperty, value);
+    }
+
+    /// <summary>Grund der Gleiten-Marken.</summary>
+    public Brush AccentSoftBrush
+    {
+        get => (Brush)GetValue(AccentSoftBrushProperty);
+        set => SetValue(AccentSoftBrushProperty, value);
+    }
+
+    /// <summary>Grund der Wahrscheinlichkeits-Marken.</summary>
+    public Brush ChipBrush
+    {
+        get => (Brush)GetValue(ChipBrushProperty);
+        set => SetValue(ChipBrushProperty, value);
     }
 
     /// <summary>Beschriftung der Bahn Anschlag.</summary>
@@ -159,125 +187,168 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
         set => SetValue(GlideLabelProperty, value);
     }
 
+    /// <summary>Text der Gleiten-Marke.</summary>
+    public string GlideMark
+    {
+        get => (string)GetValue(GlideMarkProperty);
+        set => SetValue(GlideMarkProperty, value);
+    }
+
     // ===== Maße =====
 
-    private double gridHeight => Math.Max(0, ActualHeight - VelocityLaneHeight - (2 * SmallLaneHeight) - (3 * LaneGap));
+    private double gridLeft() => LabelWidth + LabelGap;
 
-    private double stepWidth => Sequence is { StepCount: > 0 } sequence ? Math.Max(1, (ActualWidth - LabelWidth) / sequence.StepCount) : 1;
+    private double gridWidth() => Math.Max(1, ActualWidth - gridLeft());
 
-    private double rowHeight => Sequence is { Rows.Count: > 0 } sequence ? gridHeight / sequence.Rows.Count : 1;
+    private double rowHeight() => Sequence is { Rows.Count: > 0 } sequence
+        ? Math.Min(MaximumRowHeight, Math.Max(10, (ActualHeight - (3 * (LaneHeight + LaneGap))) / sequence.Rows.Count))
+        : MaximumRowHeight;
 
-    private double velocityTop => gridHeight + LaneGap;
+    private double gridHeight() => (Sequence?.Rows.Count ?? 0) * rowHeight();
 
-    private double probabilityTop => velocityTop + VelocityLaneHeight + LaneGap;
+    private double stepWidth() => Sequence is { StepCount: > 0 } sequence ? gridWidth() / sequence.StepCount : 1;
 
-    private double glideTop => probabilityTop + SmallLaneHeight + LaneGap;
+    private double laneTop(int lane) => gridHeight() + LaneGap + (lane * (LaneHeight + LaneGap));
+
+    // ===== Zeichnen =====
 
     /// <inheritdoc />
     protected override void OnRender(DrawingContext drawingContext)
     {
-        double width = ActualWidth;
-        drawingContext.DrawRectangle(Background, null, new Rect(0, 0, width, ActualHeight));
+        drawingContext.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, ActualWidth, ActualHeight));
         if (Sequence is not { HasSlot: true, Rows.Count: > 0 } sequence)
         {
             return;
         }
 
-        Brush noteBrush = (sequence.Body is { } body ? TryFindResource(body.ColorResourceKey) as Brush : null) ?? AccentBrush;
-        double cellWidth = stepWidth;
-        double cellHeight = rowHeight;
-        double fontSize = Math.Clamp(cellHeight * 0.6, 8.0, 12.0);
+        Brush noteBrush = (sequence.Body is { } body ? TryFindResource(body.ColorResourceKey) as Brush : null) ?? AccentTextBrush;
+        Color noteColor = noteBrush is SolidColorBrush solid ? solid.Color : Colors.Teal;
+        double left = gridLeft();
+        double width = gridWidth();
+        double cell = stepWidth();
+        double row = rowHeight();
+        double height = gridHeight();
+        int steps = sequence.StepCount;
 
-        // Zeilen: Grundton und Akkordtöne hell, Fremdtöne gedämpft.
-        foreach (PlaygroundSequenceRow row in sequence.Rows)
+        // Grund mit runden Ecken; Akkordtöne leicht in der Farbe des Körpers.
+        drawingContext.PushClip(new RectangleGeometry(new Rect(left, 0, width, height), 10, 10));
+        drawingContext.DrawRectangle(GridBackground, null, new Rect(left, 0, width, height));
+        SolidColorBrush chordBand = new(Color.FromArgb(26, noteColor.R, noteColor.G, noteColor.B));
+        chordBand.Freeze();
+        Pen rowPen = new(LineBrush, 1);
+        foreach (PlaygroundSequenceRow sequenceRow in sequence.Rows)
         {
-            double top = row.Index * cellHeight;
-            if (row.IsRoot || row.IsChordTone)
+            double top = sequenceRow.Index * row;
+            if (sequenceRow.IsChordTone || sequenceRow.IsRoot)
             {
-                drawingContext.PushOpacity(row.IsRoot ? 0.9 : 0.5);
-                drawingContext.DrawRectangle(HighlightBrush, null, new Rect(LabelWidth, top, width - LabelWidth, cellHeight));
-                drawingContext.Pop();
+                drawingContext.DrawRectangle(chordBand, null, new Rect(left, top, width, row));
             }
 
-            if (cellHeight >= 9)
-            {
-                FormattedText label = createText(row.Name, row.IsInScale ? (row.IsRoot ? TextBrush : SecondaryTextBrush) : AccentBrush, fontSize, row.IsRoot ? FontWeights.SemiBold : FontWeights.Normal);
-                drawingContext.DrawText(label, new Point(6, top + ((cellHeight - label.Height) / 2)));
-            }
+            drawingContext.DrawLine(rowPen, new Point(left, top + row), new Point(left + width, top + row));
         }
 
-        // Senkrechte Linien: Takt stark, Viertel mittel, Sechzehntel fein.
-        Pen barPen = new(LineBrush, 1.5);
-        Pen beatPen = new(LineBrush, 0.8);
-        Pen stepPen = new(LineBrush, 0.3);
-        for (int step = 0; step <= sequence.StepCount; step++)
+        // Senkrechte: Sechzehntel fein, Viertel kräftiger, Taktstrich breit.
+        Pen sixteenth = new(LineBrush, 1);
+        Pen quarter = new(BeatLineBrush, 1);
+        Pen bar = new(SecondaryTextBrush, 2);
+        for (int step = 1; step < steps; step++)
         {
-            double x = LabelWidth + (step * cellWidth);
-            Pen pen = step % PlaygroundSequenceViewModel.StepsPerBar == 0 ? barPen : step % 4 == 0 ? beatPen : stepPen;
-            drawingContext.DrawLine(pen, new Point(x, 0), new Point(x, ActualHeight));
+            double x = left + (step * cell);
+            Pen pen = step % PlaygroundSequenceViewModel.StepsPerBar == 0 ? bar : step % 4 == 0 ? quarter : sixteenth;
+            drawingContext.PushOpacity(pen == bar ? 0.6 : 0.8);
+            drawingContext.DrawLine(pen, new Point(x, 0), new Point(x, height));
+            drawingContext.Pop();
         }
 
         // Noten.
         foreach (PlaygroundSequenceNoteViewModel note in sequence.Notes)
         {
             bool isDragged = ReferenceEquals(note, _dragNote) && _hasMoved;
-            int row = isDragged && _dragMode == DragMode.Move ? _dragRow : note.Row;
-            int step = isDragged && _dragMode == DragMode.Move ? _dragStep : note.Step;
+            int noteRow = isDragged && _dragMode == DragMode.Move ? _dragRow : note.Row;
+            int noteStep = isDragged && _dragMode == DragMode.Move ? _dragStep : note.Step;
             int length = isDragged && _dragMode == DragMode.Resize ? _dragLength : note.LengthSteps;
-            Rect rect = new(LabelWidth + (step * cellWidth) + 1, (row * cellHeight) + 1, Math.Max(3, (length * cellWidth) - 2), Math.Max(2, cellHeight - 2));
-            drawingContext.PushOpacity(0.35 + (0.65 * note.Velocity));
-            Pen? outline = note.Probability < 0.999 ? new Pen(TextBrush, 1) { DashStyle = DashStyles.Dash } : null;
-            drawingContext.DrawRoundedRectangle(noteBrush, outline, rect, 3, 3);
+            double inset = Math.Min(4, row * 0.15);
+            Rect rect = new(left + (noteStep * cell) + 2, (noteRow * row) + inset, Math.Max(3, (length * cell) - 4), Math.Max(3, row - (2 * inset)));
+            drawingContext.PushOpacity(0.45 + (0.55 * note.Velocity));
+            drawingContext.DrawRoundedRectangle(noteBrush, null, rect, 6, 6);
             drawingContext.Pop();
-            if (note.Glides)
-            {
-                drawingContext.DrawLine(new Pen(TextBrush, 1.5), new Point(rect.Right - 4, rect.Bottom - 2), new Point(rect.Right + 4, rect.Top + 2));
-            }
-
-            // Bahnen.
-            double barHeight = note.Velocity * (VelocityLaneHeight - 4);
-            drawingContext.DrawRectangle(noteBrush, null, new Rect(LabelWidth + (note.Step * cellWidth) + 2, velocityTop + VelocityLaneHeight - barHeight, Math.Max(2, cellWidth - 4), barHeight));
-            if (note.ProbabilityText.Length > 0)
-            {
-                FormattedText probability = createText(note.ProbabilityText, TextBrush, 9.5, FontWeights.Normal);
-                drawingContext.DrawText(probability, new Point(LabelWidth + (note.Step * cellWidth) + 2, probabilityTop + 3));
-            }
-
-            if (note.Glides)
-            {
-                drawingContext.DrawEllipse(noteBrush, null, new Point(LabelWidth + ((note.Step + 0.5) * cellWidth), glideTop + (SmallLaneHeight / 2)), 4, 4);
-            }
         }
-
-        // Bahnbeschriftungen und Trennlinien.
-        drawLane(drawingContext, velocityTop, VelocityLaneHeight, VelocityLabel);
-        drawLane(drawingContext, probabilityTop, SmallLaneHeight, ProbabilityLabel);
-        drawLane(drawingContext, glideTop, SmallLaneHeight, GlideLabel);
 
         // Tastatur-Cursor.
-        Pen cursorPen = new(AccentBrush, 2);
-        drawingContext.DrawRectangle(null, cursorPen, new Rect(LabelWidth + (sequence.CursorStep * cellWidth), sequence.CursorRow * cellHeight, cellWidth, cellHeight));
+        drawingContext.DrawRoundedRectangle(null, new Pen(AccentTextBrush, 2), new Rect(left + (sequence.CursorStep * cell) + 1, (sequence.CursorRow * row) + 1, Math.Max(2, cell - 2), Math.Max(2, row - 2)), 6, 6);
 
-        // Laufpunkt der Schleife.
+        // Laufender Strich.
         if (sequence.Slot is { IsPlaying: true } slot)
         {
-            double x = LabelWidth + (slot.Phase * (width - LabelWidth));
-            drawingContext.DrawLine(new Pen(AccentBrush, 2), new Point(x, 0), new Point(x, gridHeight));
+            double x = left + (slot.Phase * width);
+            drawingContext.PushOpacity(0.85);
+            drawingContext.DrawLine(new Pen(TextBrush, 2), new Point(x, 0), new Point(x, height));
+            drawingContext.Pop();
         }
+
+        drawingContext.Pop();
+
+        // Zeilennamen rechtsbündig.
+        foreach (PlaygroundSequenceRow sequenceRow in sequence.Rows)
+        {
+            bool isStrong = sequenceRow.IsChordTone || sequenceRow.IsRoot || !sequenceRow.IsInScale;
+            FormattedText label = createText(sequenceRow.Name, sequenceRow.IsInScale ? (isStrong ? TextBrush : SecondaryTextBrush) : AccentTextBrush, Math.Min(12, Math.Max(9, row * 0.5)), FontWeights.SemiBold);
+            drawingContext.DrawText(label, new Point(LabelWidth - label.Width, (sequenceRow.Index * row) + ((row - label.Height) / 2)));
+        }
+
+        drawLanes(drawingContext, sequence, noteBrush, left, width, cell);
     }
 
-    private void drawLane(DrawingContext drawingContext, double top, double height, string label)
+    private void drawLanes(DrawingContext drawingContext, PlaygroundSequenceViewModel sequence, Brush noteBrush, double left, double width, double cell)
     {
-        drawingContext.DrawLine(new Pen(LineBrush, 1), new Point(0, top - (LaneGap / 2)), new Point(ActualWidth, top - (LaneGap / 2)));
-        FormattedText text = createText(label, SecondaryTextBrush, 10, FontWeights.Normal);
-        drawingContext.DrawText(text, new Point(6, top + ((height - text.Height) / 2)));
+        string[] labels = [VelocityLabel, ProbabilityLabel, GlideLabel];
+        for (int lane = 0; lane < 3; lane++)
+        {
+            double top = laneTop(lane);
+            drawingContext.DrawRoundedRectangle(GridBackground, null, new Rect(left, top, width, LaneHeight), 8, 8);
+            FormattedText label = createText(labels[lane], SecondaryTextBrush, 11.5, FontWeights.Normal);
+            drawingContext.DrawText(label, new Point(LabelWidth - label.Width, top + ((LaneHeight - label.Height) / 2)));
+        }
+
+        double velocityTop = laneTop(0);
+        double probabilityTop = laneTop(1);
+        double glideTop = laneTop(2);
+        foreach (PlaygroundSequenceNoteViewModel note in sequence.Notes)
+        {
+            double x = left + (note.Step * cell);
+
+            // Anschlag: schmaler Balken.
+            double velocityHeight = Math.Round(note.Velocity * 30);
+            drawingContext.DrawRoundedRectangle(noteBrush, null, new Rect(x + 6, velocityTop + LaneHeight - 4 - velocityHeight, 8, velocityHeight), 3, 3);
+
+            // Wahrscheinlichkeit: Säule, deren Höhe den Wert zeigt; unter 100 % mit Zahl.
+            double probabilityHeight = Math.Round(note.Probability * 30);
+            FormattedText? probabilityText = note.ProbabilityText.Length > 0 ? createText(note.ProbabilityText, TextBrush, 10.5, FontWeights.Medium) : null;
+            double chipWidth = Math.Max(12, (probabilityText?.Width ?? 0) + 6);
+            drawingContext.PushOpacity(note.Probability < 0.999 ? 1.0 : 0.6);
+            drawingContext.DrawRoundedRectangle(ChipBrush, null, new Rect(x + 4, probabilityTop + LaneHeight - 4 - probabilityHeight, chipWidth, probabilityHeight), 3, 3);
+            drawingContext.Pop();
+            if (probabilityText is not null)
+            {
+                drawingContext.DrawText(probabilityText, new Point(x + 7, probabilityTop + LaneHeight - 4 - probabilityText.Height));
+            }
+
+            // Gleiten: Marke „gleitet“.
+            if (note.Glides)
+            {
+                FormattedText glide = createText(GlideMark, AccentTextBrush, 11, FontWeights.SemiBold);
+                Rect pill = new(x + 4, glideTop + 10, glide.Width + 16, Math.Max(18, glide.Height + 4));
+                drawingContext.DrawRoundedRectangle(AccentSoftBrush, null, pill, pill.Height / 2, pill.Height / 2);
+                drawingContext.DrawText(glide, new Point(pill.Left + 8, pill.Top + ((pill.Height - glide.Height) / 2)));
+            }
+        }
     }
 
     // ===== Maus =====
 
-    private int stepAt(double x) => Sequence is { } sequence ? Math.Clamp((int)Math.Floor((x - LabelWidth) / stepWidth), 0, Math.Max(0, sequence.StepCount - 1)) : 0;
+    private int stepAt(double x) => Sequence is { } sequence ? Math.Clamp((int)Math.Floor((x - gridLeft()) / stepWidth()), 0, Math.Max(0, sequence.StepCount - 1)) : 0;
 
-    private int rowAt(double y) => Sequence is { } sequence ? Math.Clamp((int)Math.Floor(y / rowHeight), 0, Math.Max(0, sequence.Rows.Count - 1)) : 0;
+    private int rowAt(double y) => Sequence is { } sequence ? Math.Clamp((int)Math.Floor(y / rowHeight()), 0, Math.Max(0, sequence.Rows.Count - 1)) : 0;
 
     private PlaygroundSequenceNoteViewModel? noteAt(int row, int step)
         => Sequence?.Notes.FirstOrDefault(note => note.Row == row && step >= note.Step && step < note.Step + note.LengthSteps);
@@ -296,7 +367,7 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
 
         Focus();
         Point point = e.GetPosition(this);
-        if (point.X < LabelWidth)
+        if (point.X < gridLeft())
         {
             return;
         }
@@ -304,12 +375,12 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
         int step = stepAt(point.X);
         _pressPoint = point;
         _hasMoved = false;
-        if (point.Y < gridHeight)
+        if (point.Y < gridHeight())
         {
             int row = rowAt(point.Y);
             if (noteAt(row, step) is { } note)
             {
-                double noteEnd = LabelWidth + ((note.Step + note.LengthSteps) * stepWidth);
+                double noteEnd = gridLeft() + ((note.Step + note.LengthSteps) * stepWidth());
                 _dragMode = noteEnd - point.X <= ResizeGrip ? DragMode.Resize : DragMode.Move;
                 _dragNote = note;
                 _dragRow = note.Row;
@@ -322,17 +393,17 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
                 sequence.Toggle(row, step);
             }
         }
-        else if (point.Y >= velocityTop && point.Y < velocityTop + VelocityLaneHeight)
+        else if (point.Y >= laneTop(0) && point.Y < laneTop(0) + LaneHeight)
         {
             _dragMode = DragMode.Velocity;
             CaptureMouse();
             paintVelocity(point);
         }
-        else if (point.Y >= probabilityTop && point.Y < probabilityTop + SmallLaneHeight && noteStartingNear(step) is { } probabilityNote)
+        else if (point.Y >= laneTop(1) && point.Y < laneTop(1) + LaneHeight && noteStartingNear(step) is { } probabilityNote)
         {
             sequence.CycleProbability(probabilityNote);
         }
-        else if (point.Y >= glideTop && point.Y < glideTop + SmallLaneHeight && noteStartingNear(step) is { } glideNote)
+        else if (point.Y >= laneTop(2) && point.Y < laneTop(2) + LaneHeight && noteStartingNear(step) is { } glideNote)
         {
             sequence.ToggleGlide(glideNote);
         }
@@ -347,8 +418,8 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
         Point point = e.GetPosition(this);
         if (!IsMouseCaptured || _dragMode == DragMode.None)
         {
-            Cursor = point.Y < gridHeight && noteAt(rowAt(point.Y), stepAt(point.X)) is { } hovered
-                     && LabelWidth + ((hovered.Step + hovered.LengthSteps) * stepWidth) - point.X <= ResizeGrip ? Cursors.SizeWE : Cursors.Hand;
+            Cursor = point.Y < gridHeight() && point.X >= gridLeft() && noteAt(rowAt(point.Y), stepAt(point.X)) is { } hovered
+                     && gridLeft() + ((hovered.Step + hovered.LengthSteps) * stepWidth()) - point.X <= ResizeGrip ? Cursors.SizeWE : Cursors.Hand;
             return;
         }
 
@@ -370,14 +441,14 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
 
         if (_dragMode == DragMode.Move)
         {
-            int deltaSteps = (int)Math.Round((point.X - _pressPoint.X) / stepWidth);
-            int deltaRows = (int)Math.Round((point.Y - _pressPoint.Y) / rowHeight);
+            int deltaSteps = (int)Math.Round((point.X - _pressPoint.X) / stepWidth());
+            int deltaRows = (int)Math.Round((point.Y - _pressPoint.Y) / rowHeight());
             _dragStep = Math.Clamp(_dragNote.Step + deltaSteps, 0, Math.Max(0, (Sequence?.StepCount ?? 1) - 1));
             _dragRow = Math.Clamp(_dragNote.Row + deltaRows, 0, Math.Max(0, (Sequence?.Rows.Count ?? 1) - 1));
         }
         else
         {
-            _dragLength = Math.Max(1, (int)Math.Round((point.X - LabelWidth) / stepWidth) - _dragNote.Step);
+            _dragLength = Math.Max(1, (int)Math.Round((point.X - gridLeft()) / stepWidth()) - _dragNote.Step);
         }
 
         InvalidateVisual();
@@ -420,7 +491,7 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
     {
         if (Sequence is { } sequence && noteStartingNear(stepAt(point.X)) is { } note)
         {
-            double velocity = (velocityTop + VelocityLaneHeight - point.Y) / (VelocityLaneHeight - 4);
+            double velocity = (laneTop(0) + LaneHeight - 4 - point.Y) / 30.0;
             sequence.SetVelocity(note, velocity);
         }
     }
@@ -468,7 +539,7 @@ public sealed class PlaygroundSequenceGrid : FrameworkElement
         }
     }
 
-    // Nur für den Laufpunkt neu zeichnen, wenn die Schleife läuft.
+    // Für den laufenden Strich neu zeichnen, solange die Schleife läuft – und einmal danach.
     private void onRendering(object? sender, EventArgs eventArguments)
     {
         bool isPlaying = Sequence?.Slot is { IsPlaying: true };

@@ -35,6 +35,9 @@ public sealed class PlaygroundContext
 
     /// <summary>Audio (links, rechts, Abtastrate) als Clip auf die Spielplatz-Spur legen.</summary>
     public required Action<float[], float[], double> SaveRetroClip { get; init; }
+
+    /// <summary>Sichert einen Loop als MIDI-Datei bei den eigenen Loops des Browsers (Klang, Clip).</summary>
+    public Action<TrackDefinition, MidiClipDefinition> SaveLoop { get; init; } = (_, _) => { };
 }
 
 /// <summary>
@@ -83,7 +86,10 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         ClearSlotCommand = new RelayCommand<PlaygroundSlotViewModel>(ClearSlot);
         ToggleMuteSlotCommand = new RelayCommand<PlaygroundSlotViewModel>(ToggleMute);
         CycleEnergyThresholdCommand = new RelayCommand<PlaygroundSlotViewModel>(CycleEnergyThreshold);
-        AssignLibraryCommand = new RelayCommand<PlaygroundLibraryItemViewModel>(item => AssignLibraryItem(item, null));
+        ClearAllSlotsCommand = new RelayCommand<PlaygroundBodyViewModel>(ClearAllSlots);
+        ShowInstrumentCommand = new RelayCommand<PlaygroundBodyViewModel>(body => InstrumentPanelBody = body);
+        CloseInstrumentPanelCommand = new RelayCommand(() => InstrumentPanelBody = null);
+        ToggleBrowserCommand = new RelayCommand(() => IsBrowserVisible = !IsBrowserVisible);
         SaveToMyLoopsCommand = new RelayCommand<PlaygroundSlotViewModel>(SaveToMyLoops);
         ShowTabCommand = new RelayCommand<PlaygroundTab>(tab => SelectedTab = tab);
         EnergyUpCommand = new RelayCommand(() => Energy += EnergyStep);
@@ -95,6 +101,9 @@ public sealed partial class PlaygroundViewModel : ObservableObject
     /// <summary>Klangkörper auf der Bühne.</summary>
     public ObservableCollection<PlaygroundBodyViewModel> Bodies { get; } = [];
 
+    /// <summary>Die vier Schlagpunkte oben (der laufende Schlag leuchtet).</summary>
+    public IReadOnlyList<PlaygroundBeatDot> BeatDots { get; } = [new(), new(), new(), new()];
+
     /// <summary>Szenen auf dem Szenen-Pfad.</summary>
     public ObservableCollection<PlaygroundSceneViewModel> Scenes { get; } = [];
 
@@ -103,9 +112,6 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
     /// <summary>Akkordfolge.</summary>
     public ObservableCollection<PlaygroundChordViewModel> Chords { get; } = [];
-
-    /// <summary>Bibliothek im Reiter Schleifen (passend zum gewählten Körper).</summary>
-    public ObservableCollection<PlaygroundLibraryItemViewModel> LibraryItems { get; } = [];
 
     /// <summary>Klänge des gewählten Körpers.</summary>
     public ObservableCollection<PlaygroundPresetItem> Presets { get; } = [];
@@ -140,7 +146,6 @@ public sealed partial class PlaygroundViewModel : ObservableObject
             OnPropertyChanged(nameof(SelectedPresetIdentifier));
             RebuildKeys();
             RebuildPresets();
-            RebuildLibrary();
             Sequence.Open(value, value?.Slots.FirstOrDefault(slot => slot.IsPlaying) ?? value?.Slots.FirstOrDefault(slot => slot.HasLoop) ?? value?.Slots.FirstOrDefault());
         }
     }
@@ -150,19 +155,6 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
     /// <summary>Gewählter Reiter unter der Bühne.</summary>
     public PlaygroundTab SelectedTab { get; set => SetProperty(ref field, value); }
-
-    /// <summary>Bibliothek zeigt „Meine Schleifen“ statt der Werks-Loops.</summary>
-    public bool IsLibraryShowingMyLoops
-    {
-        get;
-        set
-        {
-            if (SetProperty(ref field, value))
-            {
-                RebuildLibrary();
-            }
-        }
-    }
 
     /// <summary>Energie 0 … 1.</summary>
     public double Energy
@@ -331,8 +323,57 @@ public sealed partial class PlaygroundViewModel : ObservableObject
     /// <summary>Energiestufe des Platzes weiterschalten (0 %, 40 %, 70 %).</summary>
     public IRelayCommand<PlaygroundSlotViewModel> CycleEnergyThresholdCommand { get; }
 
-    /// <summary>Loop aus der Bibliothek in den Bearbeitungsplatz oder den ersten freien Platz legen.</summary>
-    public IRelayCommand<PlaygroundLibraryItemViewModel> AssignLibraryCommand { get; }
+    /// <summary>Alle Plätze eines Körpers leeren.</summary>
+    public IRelayCommand<PlaygroundBodyViewModel> ClearAllSlotsCommand { get; }
+
+    /// <summary>Instrument eines Körpers zeigen (Klang, Name, Aufstellung).</summary>
+    public IRelayCommand<PlaygroundBodyViewModel> ShowInstrumentCommand { get; }
+
+    /// <summary>Instrument-Feld schließen.</summary>
+    public IRelayCommand CloseInstrumentPanelCommand { get; }
+
+    /// <summary>Browser rechts ein- oder ausblenden.</summary>
+    public IRelayCommand ToggleBrowserCommand { get; }
+
+    /// <summary>Körper, dessen Instrument-Feld offen ist (null: geschlossen).</summary>
+    public PlaygroundBodyViewModel? InstrumentPanelBody
+    {
+        get;
+        set
+        {
+            if (value is not null)
+            {
+                SelectedBody = value;
+            }
+
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(IsInstrumentPanelOpen));
+            }
+        }
+    }
+
+    /// <summary>True, solange das Instrument-Feld offen ist.</summary>
+    public bool IsInstrumentPanelOpen => InstrumentPanelBody is not null;
+
+    /// <summary>Browser (nur Loops) rechts sichtbar.</summary>
+    public bool IsBrowserVisible { get; set => SetProperty(ref field, value); } = true;
+
+    /// <summary>Höhe des Bereichs Spielen · Loops · Sequenz in Pixeln (mit dem Projekt gespeichert).</summary>
+    public double PanelHeight
+    {
+        get => _definition.PanelHeight;
+        set
+        {
+            double clamped = Math.Clamp(value, 160.0, 900.0);
+            if (Math.Abs(_definition.PanelHeight - clamped) > 0.5)
+            {
+                _definition.PanelHeight = clamped;
+                OnPropertyChanged();
+                MarkChanged();
+            }
+        }
+    }
 
     /// <summary>Platz in „Meine Schleifen“ sichern.</summary>
     public IRelayCommand<PlaygroundSlotViewModel> SaveToMyLoopsCommand { get; }
@@ -377,6 +418,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
             OnPropertyChanged(nameof(Energy));
             OnPropertyChanged(nameof(EnergyPercent));
             OnPropertyChanged(nameof(LaunchMode));
+            OnPropertyChanged(nameof(PanelHeight));
             OnPropertyChanged(nameof(TransitionBars));
             if (IsActive)
             {
@@ -718,7 +760,8 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         SelectedTab = PlaygroundTab.Sequence;
     }
 
-    private void ClearSlot(PlaygroundSlotViewModel? slot)
+    /// <summary>Leert einen Platz (läuft er, hört er am nächsten Takt auf).</summary>
+    public void ClearSlot(PlaygroundSlotViewModel? slot)
     {
         if (slot is null || !slot.HasLoop)
         {
@@ -813,6 +856,10 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
         int bar = (int)Math.Floor(beat / PlaygroundEngine.BeatsPerBar);
         BeatInBar = (int)Math.Floor(beat - (bar * PlaygroundEngine.BeatsPerBar));
+        for (int dotIndex = 0; dotIndex < BeatDots.Count; dotIndex++)
+        {
+            BeatDots[dotIndex].IsCurrent = dotIndex == BeatInBar;
+        }
         int chordCount = Math.Max(1, _definition.ChordDegrees.Count);
         int chordIndex = ((bar % chordCount) + chordCount) % chordCount;
         BarText = string.Format(_localization.CurrentCulture, _localization["Play_BarOf"], chordIndex + 1, chordCount);
@@ -897,7 +944,6 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
         RebuildScenes();
         RebuildPresets();
-        RebuildLibrary();
     }
 
     private void RebuildChords()

@@ -316,7 +316,7 @@
     <!-- Alle Reiter gleich aufgebaut: Suche bzw. Ordnerzeile, Chips, Liste, Karte des gewählten Eintrags. Nie ein Baum. -->
     <DockPanel Margin="12,10">
       <!-- Reiter: füllen die volle Breite -->
-      <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3">
+      <Border x:Name="TabRow" DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3">
         <UniformGrid Rows="1">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Sounds}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Sounds}}" loc:ContextHelp.Key="Help_BrowserSounds" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Loops}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Loops}}" loc:ContextHelp.Key="Help_BrowserLoops" />
@@ -329,7 +329,7 @@
            (in der äußeren DockPanel würden sie sonst links andocken und sich nach ihrem Inhalt richten). -->
       <Grid>
       <!-- ===== Klänge ===== -->
-      <DockPanel Margin="0,10,0,0" Visibility="{Binding IsSoundsTab, Converter={StaticResource BooleanToVisibility}}">
+      <DockPanel x:Name="SoundsPanel" Margin="0,10,0,0" Visibility="{Binding IsSoundsTab, Converter={StaticResource BooleanToVisibility}}">
         <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
         <!-- Dreier-Wahl: alle, Favoriten, eigene – je mit Trefferzahl -->
@@ -398,7 +398,7 @@
       </DockPanel>
 
       <!-- ===== Loops ===== -->
-      <DockPanel Margin="0,10,0,0" DataContext="{Binding Loops}"
+      <DockPanel x:Name="LoopsPanel" Margin="0,10,0,0" DataContext="{Binding Loops}"
                  Visibility="{Binding DataContext.IsLoopsTab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibility}}">
         <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
@@ -441,7 +441,7 @@
           </StackPanel>
         </Grid>
         <!-- Als was Loops eingefügt werden: Die Spur entscheidet, immer Audio oder immer MIDI (dann nur Loops mit Noten) -->
-        <StackPanel DockPanel.Dock="Top" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Loops_InsertAs}" loc:ContextHelp.Key="Help_LoopForm">
+        <StackPanel x:Name="InsertAsRow" DockPanel.Dock="Top" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Loops_InsertAs}" loc:ContextHelp.Key="Help_LoopForm">
           <TextBlock Text="{loc:Loc Loops_InsertAs}" Style="{StaticResource Text.Overline}" Margin="0,0,0,3" />
           <Border Style="{StaticResource Border.RaisedGroup}" Padding="3">
             <Grid>
@@ -511,7 +511,7 @@
       </DockPanel>
 
       <!-- ===== Plugins ===== -->
-      <DockPanel Margin="0,10,0,0" DataContext="{Binding Plugins}"
+      <DockPanel x:Name="PluginsPanel" Margin="0,10,0,0" DataContext="{Binding Plugins}"
                  Visibility="{Binding DataContext.IsPluginsTab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibility}}">
         <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
@@ -606,7 +606,7 @@
       </DockPanel>
 
       <!-- ===== Dateien: immer eine Liste; Unterordner sind Einträge, der erste Eintrag führt eine Ebene höher ===== -->
-      <DockPanel Margin="0,10,0,0" Visibility="{Binding IsFilesTab, Converter={StaticResource BooleanToVisibility}}">
+      <DockPanel x:Name="FilesPanel" Margin="0,10,0,0" Visibility="{Binding IsFilesTab, Converter={StaticResource BooleanToVisibility}}">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6" loc:ContextHelp.Title="{Binding CurrentFolder}" loc:ContextHelp.Key="Help_BrowserFiles">
           <TextBlock DockPanel.Dock="Left" Style="{StaticResource Text.Icon}" FontSize="13" Text="&#xE8B7;" Foreground="{DynamicResource Brush.Accent.Text}" VerticalAlignment="Center" Margin="2,0,8,0" />
           <TextBlock Text="{Binding CurrentFolderTitle}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />

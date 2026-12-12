@@ -9,12 +9,42 @@ namespace AF.Mixer.App.Views;
 /// <summary>Browser: Klänge und Dateien; Einträge lassen sich auf Spuren ziehen.</summary>
 public partial class BrowserView : UserControl
 {
+    /// <summary>
+    /// Nur den Bereich Loops zeigen (Spielplatz): ohne Reiter und ohne „Einfügen als“; die übrigen Bereiche bleiben
+    /// verborgen, unabhängig vom Reiter des Browsers im Arrangement.
+    /// </summary>
+    public static readonly DependencyProperty IsLoopsOnlyProperty = DependencyProperty.Register(
+        nameof(IsLoopsOnly), typeof(bool), typeof(BrowserView), new PropertyMetadata(false, (dependencyObject, _) => ((BrowserView)dependencyObject).applyLoopsOnly()));
+
     private Point _dragStartPoint;
 
     /// <summary>Erzeugt die Ansicht.</summary>
     public BrowserView()
     {
         InitializeComponent();
+    }
+
+    /// <summary>Nur den Bereich Loops zeigen.</summary>
+    public bool IsLoopsOnly
+    {
+        get => (bool)GetValue(IsLoopsOnlyProperty);
+        set => SetValue(IsLoopsOnlyProperty, value);
+    }
+
+    // Feste Sichtbarkeit statt der Bindung an den Reiter (der Reiter gilt weiter für den Browser im Arrangement).
+    private void applyLoopsOnly()
+    {
+        if (!IsLoopsOnly)
+        {
+            return;
+        }
+
+        TabRow.Visibility = Visibility.Collapsed;
+        InsertAsRow.Visibility = Visibility.Collapsed;
+        SoundsPanel.Visibility = Visibility.Collapsed;
+        PluginsPanel.Visibility = Visibility.Collapsed;
+        FilesPanel.Visibility = Visibility.Collapsed;
+        LoopsPanel.Visibility = Visibility.Visible;
     }
 
     private void Item_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs mouseButtonEventArguments)

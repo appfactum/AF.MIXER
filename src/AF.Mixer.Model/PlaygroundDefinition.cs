@@ -36,6 +36,9 @@ public sealed class PlaygroundDefinition
     /// <summary>Akkordfolge als Stufen der Tonart (0 = I bzw. i), ein Akkord je Takt; leer = nur der Grundakkord.</summary>
     public List<int> ChordDegrees { get; set; } = [0, 5, 2, 6];
 
+    /// <summary>Höhe des Bereichs Spielen · Loops · Sequenz in der Ansicht (Pixel).</summary>
+    public double PanelHeight { get; set; } = 300.0;
+
     /// <summary>Gewählter Klangkörper (Bereich unter der Bühne).</summary>
     public Guid SelectedBodyIdentifier { get; set; }
 
@@ -50,6 +53,7 @@ public sealed class PlaygroundDefinition
         LaunchMode = LaunchMode,
         ChordDegrees = [.. ChordDegrees],
         SelectedBodyIdentifier = SelectedBodyIdentifier,
+        PanelHeight = PanelHeight,
     };
 }
 

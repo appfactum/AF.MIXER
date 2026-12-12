@@ -1,43 +1,54 @@
 using System.Globalization;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using AF.Mixer.App.Services;
+using AF.Mixer.Model;
+using AF.Mixer.ViewModels;
+using AF.Mixer.ViewModels.Loops;
 using AF.Mixer.ViewModels.Playground;
 
 namespace AF.Mixer.App.Controls;
 
 /// <summary>
-/// Bühne des Spielplatzes: jeder Klangkörper ist ein leuchtender Kreis. Links/rechts = Stereo, oben = hinten (leiser,
-/// mehr Hall), unten = vorne (präsent); die Größe folgt Tiefe und Lautstärke. Um den Kreis liegen die 8 Plätze als Perlen
-/// (voll = belegt, hell = läuft, Ring = wartet auf den Takt), ein Punkt läuft im Takt der Schleife herum.
-/// Maus: Klick wählt, Ziehen stellt auf, Mausrad = Lautstärke, Klick auf eine Perle schaltet den Platz (Umschalt: nur
-/// dieser), Doppelklick öffnet die Schleifen, Rechtsklick entfernt.
+/// Bühne des Spielplatzes (wie im Entwurf): ein Boden mit Lichtkegel und Tiefenlinien; jeder Klangkörper ist ein Kern mit
+/// Lichthof. Um den Kern liegt für jeden laufenden Loop ein Ring mit 16 Perlen (hell = Note), der weiße Punkt läuft im Takt
+/// auf dem äußeren Ring; ein wartender Loop zeigt den Countdown als Bogen. Gefüllter Kern = es klingt, weißer Rand =
+/// gewählt. Links/rechts = Stereo, oben = hinten (leiser, mehr Hall), unten = vorne; die Größe folgt Tiefe und Lautstärke.
+/// Maus: Klick wählt, Ziehen stellt auf, Mausrad = Lautstärke, Doppelklick öffnet die Loops, Rechtsklick das Menü.
+/// Loops aus dem Browser lassen sich auf einen Körper ziehen (nächster freier Platz); Instrumente aus der Leiste auf die
+/// Bühne.
 /// </summary>
 public sealed class PlaygroundStage : FrameworkElement
 {
+    /// <summary>Datenformat für ein Instrument aus der Leiste unter der Bühne.</summary>
+    public const string DockItemFormat = "AF.Mixer.PlaygroundDockItem";
+
     /// <summary>Der Spielplatz.</summary>
     public static readonly DependencyProperty PlaygroundProperty = DependencyProperty.Register(
         nameof(Playground), typeof(PlaygroundViewModel), typeof(PlaygroundStage),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    /// <summary>Boden der Bühne.</summary>
+    /// <summary>Boden der Bühne (außen).</summary>
     public static readonly DependencyProperty BackgroundProperty = register(nameof(Background), Brushes.Black);
 
-    /// <summary>Füllung der Körper.</summary>
+    /// <summary>Lichtkegel in der Mitte des Bodens.</summary>
+    public static readonly DependencyProperty FloorLightProperty = register(nameof(FloorLight), Brushes.DimGray);
+
+    /// <summary>Leerer Kern (es klingt nichts).</summary>
     public static readonly DependencyProperty BodyFillProperty = register(nameof(BodyFill), Brushes.DimGray);
 
-    /// <summary>Hilfslinien.</summary>
+    /// <summary>Tiefenlinien.</summary>
     public static readonly DependencyProperty LineBrushProperty = register(nameof(LineBrush), Brushes.Gray);
 
-    /// <summary>Haupttext.</summary>
+    /// <summary>Haupttext, weißer Rand und laufender Punkt.</summary>
     public static readonly DependencyProperty TextBrushProperty = register(nameof(TextBrush), Brushes.White);
 
-    /// <summary>Zweittext.</summary>
+    /// <summary>Zweittext und leere Perlen.</summary>
     public static readonly DependencyProperty SecondaryTextBrushProperty = register(nameof(SecondaryTextBrush), Brushes.Gray);
 
-    /// <summary>Akzent (Auswahl, wartende Plätze).</summary>
+    /// <summary>Akzent (Ablageziele).</summary>
     public static readonly DependencyProperty AccentBrushProperty = register(nameof(AccentBrush), Brushes.DodgerBlue);
 
     /// <summary>Beschriftung oben („hinten · leiser, mehr Hall“).</summary>
@@ -52,16 +63,26 @@ public sealed class PlaygroundStage : FrameworkElement
     /// <summary>Hinweis auf leerer Bühne.</summary>
     public static readonly DependencyProperty EmptyLabelProperty = registerText(nameof(EmptyLabel));
 
-    /// <summary>Menüeintrag „Entfernen“.</summary>
-    public static readonly DependencyProperty RemoveLabelProperty = registerText(nameof(RemoveLabel));
+    /// <summary>Abstand der unteren Beschriftungen vom Rand (Platz für die Leiste).</summary>
+    public static readonly DependencyProperty BottomInsetProperty = DependencyProperty.Register(
+        nameof(BottomInset), typeof(double), typeof(PlaygroundStage), new FrameworkPropertyMetadata(76.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private const double StagePadding = 56.0;
-    private const double PearlRadius = 4.5;
-    private const double PearlHitRadius = 9.0;
+    // Maße in Einheiten eines Körpers (Kasten 240 × 240 wie im Entwurf).
+    private const double BoxUnits = 240.0;
+    private const double FirstRingUnits = 66.0;
+    private const double RingStepUnits = 22.0;
+    private const double HaloUnits = 70.0;
+    private const double CoreUnits = 30.0;
+    private const double SelectedCoreUnits = 34.0;
+    private const double CountdownUnits = 44.0;
+    private const double DropRingUnits = 128.0;
+    private const double HitUnits = 100.0;
     private const double VolumeStep = 0.05;
 
     private PlaygroundBodyViewModel? _draggedBody;
     private Vector _dragOffset;
+    private PlaygroundBodyViewModel? _dropBody;
+    private GeneratedLoopDefinition? _dragOverLoop;
     private bool _isRenderingHooked;
 
     /// <summary>Erzeugt die Bühne.</summary>
@@ -69,10 +90,14 @@ public sealed class PlaygroundStage : FrameworkElement
     {
         Focusable = false;
         ClipToBounds = true;
+        AllowDrop = true;
         Loaded += (_, _) => updateRenderingHook();
         Unloaded += (_, _) => unhookRendering();
         IsVisibleChanged += (_, _) => updateRenderingHook();
     }
+
+    /// <summary>Rechtsklick auf einen Körper: die Ansicht zeigt das Menü (Instrument zeigen, Loops leeren, Entfernen).</summary>
+    public event EventHandler<PlaygroundBodyViewModel>? BodyMenuRequested;
 
     /// <summary>Der Spielplatz.</summary>
     public PlaygroundViewModel? Playground
@@ -81,35 +106,42 @@ public sealed class PlaygroundStage : FrameworkElement
         set => SetValue(PlaygroundProperty, value);
     }
 
-    /// <summary>Boden der Bühne.</summary>
+    /// <summary>Boden der Bühne (außen).</summary>
     public Brush Background
     {
         get => (Brush)GetValue(BackgroundProperty);
         set => SetValue(BackgroundProperty, value);
     }
 
-    /// <summary>Füllung der Körper.</summary>
+    /// <summary>Lichtkegel in der Mitte des Bodens.</summary>
+    public Brush FloorLight
+    {
+        get => (Brush)GetValue(FloorLightProperty);
+        set => SetValue(FloorLightProperty, value);
+    }
+
+    /// <summary>Leerer Kern.</summary>
     public Brush BodyFill
     {
         get => (Brush)GetValue(BodyFillProperty);
         set => SetValue(BodyFillProperty, value);
     }
 
-    /// <summary>Hilfslinien.</summary>
+    /// <summary>Tiefenlinien.</summary>
     public Brush LineBrush
     {
         get => (Brush)GetValue(LineBrushProperty);
         set => SetValue(LineBrushProperty, value);
     }
 
-    /// <summary>Haupttext.</summary>
+    /// <summary>Haupttext, weißer Rand und laufender Punkt.</summary>
     public Brush TextBrush
     {
         get => (Brush)GetValue(TextBrushProperty);
         set => SetValue(TextBrushProperty, value);
     }
 
-    /// <summary>Zweittext.</summary>
+    /// <summary>Zweittext und leere Perlen.</summary>
     public Brush SecondaryTextBrush
     {
         get => (Brush)GetValue(SecondaryTextBrushProperty);
@@ -151,26 +183,21 @@ public sealed class PlaygroundStage : FrameworkElement
         set => SetValue(EmptyLabelProperty, value);
     }
 
-    /// <summary>Menüeintrag „Entfernen“.</summary>
-    public string RemoveLabel
+    /// <summary>Abstand der unteren Beschriftungen vom Rand.</summary>
+    public double BottomInset
     {
-        get => (string)GetValue(RemoveLabelProperty);
-        set => SetValue(RemoveLabelProperty, value);
+        get => (double)GetValue(BottomInsetProperty);
+        set => SetValue(BottomInsetProperty, value);
     }
+
+    // ===== Zeichnen =====
 
     /// <inheritdoc />
     protected override void OnRender(DrawingContext drawingContext)
     {
         double width = ActualWidth;
         double height = ActualHeight;
-        drawingContext.DrawRoundedRectangle(Background, null, new Rect(0, 0, width, height), 8, 8);
-        Rect stage = stageRect();
-        if (stage.Width <= 0 || stage.Height <= 0)
-        {
-            return;
-        }
-
-        drawGuides(drawingContext, stage);
+        drawFloor(drawingContext, width, height);
         if (Playground is not { } playground)
         {
             return;
@@ -183,162 +210,222 @@ public sealed class PlaygroundStage : FrameworkElement
             return;
         }
 
+        // Während ein Loop aus dem Browser gezogen wird: Ablageziele zeigen (auch bevor der Zeiger die Bühne erreicht).
+        LoopItemViewModel? browserLoop = (Window.GetWindow(this)?.DataContext as MainViewModel)?.Browser?.Loops.DraggedLoop;
+        bool isLoopDrag = _dragOverLoop is not null || browserLoop is not null;
+        GeneratedLoopDefinition? draggedLoop = _dragOverLoop ?? browserLoop?.Generated;
         double time = Environment.TickCount64 / 1000.0;
+
         // Hintere Körper zuerst, damit vordere darüber liegen.
         foreach (PlaygroundBodyViewModel body in playground.Bodies.OrderByDescending(candidate => candidate.Depth))
         {
-            drawBody(drawingContext, body, stage, time);
+            bool accepts = isLoopDrag && PlaygroundViewModel.CanAcceptLoop(body, draggedLoop);
+            drawBody(drawingContext, body, time, isLoopDrag, accepts);
         }
     }
 
-    // Raster: Tiefenlinien, Mittellinie und Beschriftungen.
-    private void drawGuides(DrawingContext drawingContext, Rect stage)
+    // Boden: Lichtkegel, drei Tiefenellipsen, Bodenlinie, Beschriftungen.
+    private void drawFloor(DrawingContext drawingContext, double width, double height)
     {
-        Pen guide = new(LineBrush, 1) { DashStyle = DashStyles.Dot };
-        guide.Freeze();
-        for (int line = 1; line < 4; line++)
+        drawingContext.DrawRectangle(Background, null, new Rect(0, 0, width, height));
+        if (FloorLight is SolidColorBrush light && Background is SolidColorBrush floor)
         {
-            double y = stage.Top + (stage.Height * line / 4.0);
-            drawingContext.DrawLine(guide, new Point(stage.Left, y), new Point(stage.Right, y));
+            RadialGradientBrush glow = new(light.Color, floor.Color)
+            {
+                Center = new Point(0.5, 0.7),
+                GradientOrigin = new Point(0.5, 0.7),
+                RadiusX = 0.7,
+                RadiusY = 0.6,
+            };
+            glow.Freeze();
+            drawingContext.DrawRectangle(glow, null, new Rect(0, 0, width, height));
         }
 
-        double centerX = stage.Left + (stage.Width / 2);
-        drawingContext.DrawLine(guide, new Point(centerX, stage.Top), new Point(centerX, stage.Bottom));
-        FormattedText back = createText(BackLabel, SecondaryTextBrush, 11, FontWeights.Normal);
-        drawingContext.DrawText(back, new Point(centerX - (back.Width / 2), 8));
-        FormattedText front = createText(FrontLabel, SecondaryTextBrush, 11, FontWeights.Normal);
-        drawingContext.DrawText(front, new Point(centerX - (front.Width / 2), ActualHeight - front.Height - 8));
-        FormattedText stereo = createText(StereoLabel, SecondaryTextBrush, 11, FontWeights.Normal);
-        drawingContext.DrawText(stereo, new Point(12, ActualHeight - stereo.Height - 8));
+        Pen line = new(LineBrush, 1.5);
+        line.Freeze();
+        double scaleX = width / 1000.0;
+        double scaleY = height / 600.0;
+        drawingContext.DrawEllipse(null, line, new Point(500 * scaleX, 430 * scaleY), 470 * scaleX, 150 * scaleY);
+        drawingContext.DrawEllipse(null, line, new Point(500 * scaleX, 400 * scaleY), 340 * scaleX, 105 * scaleY);
+        drawingContext.DrawEllipse(null, line, new Point(500 * scaleX, 375 * scaleY), 210 * scaleX, 62 * scaleY);
+        drawingContext.DrawLine(line, new Point(40 * scaleX, height - (10 * scaleY)), new Point(width - (40 * scaleX), height - (10 * scaleY)));
+
+        FormattedText back = createText(BackLabel, SecondaryTextBrush, 12, FontWeights.Normal);
+        drawingContext.DrawText(back, new Point(20, 16));
+        FormattedText front = createText(FrontLabel, SecondaryTextBrush, 12, FontWeights.Normal);
+        drawingContext.DrawText(front, new Point(20, height - BottomInset - front.Height));
+        FormattedText stereo = createText(StereoLabel, SecondaryTextBrush, 12, FontWeights.Normal);
+        drawingContext.DrawText(stereo, new Point(width - stereo.Width - 20, height - BottomInset - stereo.Height));
     }
 
-    private void drawBody(DrawingContext drawingContext, PlaygroundBodyViewModel body, Rect stage, double time)
+    private void drawBody(DrawingContext drawingContext, PlaygroundBodyViewModel body, double time, bool isLoopDrag, bool acceptsDrop)
     {
         Brush colorBrush = TryFindResource(body.ColorResourceKey) as Brush ?? AccentBrush;
         Color color = colorBrush is SolidColorBrush solid ? solid.Color : Colors.DodgerBlue;
-        Point center = centerOf(body, stage);
-        double radius = radiusOf(body, stage);
+        Point center = centerOf(body);
+        double unit = boxSizeOf(body) / BoxUnits;
+        List<PlaygroundSlotViewModel> rings = [.. body.Slots.Where(slot => slot.IsPlaying && slot.HasLoop).Take(PlaygroundDefinition.MaximumActiveSlots)];
+        bool isPlaying = rings.Count > 0;
 
-        // Leuchten nach Pegel.
-        double level = Math.Clamp(body.Level, 0.0, 1.0);
-        if (level > 0.01)
+        // Ziehen aus dem Browser: Körper ohne freien Platz (oder unpassend) treten zurück.
+        bool isDimmed = isLoopDrag && !acceptsDrop;
+        if (isDimmed)
         {
-            RadialGradientBrush glow = new(Color.FromArgb((byte)(40 + (level * 140)), color.R, color.G, color.B), Color.FromArgb(0, color.R, color.G, color.B));
-            glow.Freeze();
-            double glowRadius = radius * (1.5 + (level * 0.8));
-            drawingContext.DrawEllipse(glow, null, center, glowRadius, glowRadius);
+            drawingContext.PushOpacity(0.35);
         }
 
-        if (body.IsSelected)
+        // Lichthof: pulsiert sanft, heller wenn es klingt und mit dem Pegel.
+        double pulse = 0.775 + (0.225 * Math.Sin(time * Math.PI));
+        double haloOpacity = (isPlaying ? 0.9 : 0.35) * pulse * (0.75 + (0.25 * Math.Clamp(body.Level * 2, 0.0, 1.0)));
+        RadialGradientBrush halo = new()
         {
-            Pen selection = new(AccentBrush, 2) { DashStyle = DashStyles.Dash };
-            drawingContext.DrawEllipse(null, selection, center, radius + 22, radius + 22);
-        }
-
-        Pen outline = new(colorBrush, body.IsSelected ? 3.5 : 2.0);
-        drawingContext.DrawEllipse(BodyFill, outline, center, radius, radius);
-
-        // Erster Buchstabe groß in der Farbe des Körpers.
-        string initial = body.Name.Length > 0 ? body.Name[..1].ToUpper(CultureInfo.CurrentCulture) : "?";
-        FormattedText initialText = createText(initial, colorBrush, Math.Max(12, radius * 0.8), FontWeights.SemiBold);
-        drawingContext.DrawText(initialText, new Point(center.X - (initialText.Width / 2), center.Y - (initialText.Height / 2)));
-
-        // Perlen: die 8 Plätze im Kreis, oben beginnend.
-        double ringRadius = radius + 12;
-        Brush dimBrush = new SolidColorBrush(Color.FromArgb(90, color.R, color.G, color.B));
-        dimBrush.Freeze();
-        Pen emptyPen = new(SecondaryTextBrush, 1);
-        Pen queuedPen = new(AccentBrush, 2);
-        bool isBlinkOn = (time % 0.5) < 0.25;
-        PlaygroundSlotViewModel? leadSlot = null;
-        foreach (PlaygroundSlotViewModel slot in body.Slots)
-        {
-            Point pearl = pearlCenter(center, ringRadius, slot.Index);
-            if (!slot.HasLoop)
+            GradientStops =
             {
-                drawingContext.DrawEllipse(null, emptyPen, pearl, PearlRadius - 1.5, PearlRadius - 1.5);
-                continue;
+                new GradientStop(Color.FromArgb(242, color.R, color.G, color.B), 0.0),
+                new GradientStop(Color.FromArgb(89, color.R, color.G, color.B), 0.55),
+                new GradientStop(Color.FromArgb(0, color.R, color.G, color.B), 1.0),
+            },
+        };
+        halo.Freeze();
+        drawingContext.PushOpacity(haloOpacity);
+        drawingContext.DrawEllipse(halo, null, center, HaloUnits * unit, HaloUnits * unit);
+        drawingContext.Pop();
+
+        // Ein Ring je laufendem Loop, 16 Perlen: hell = Note.
+        for (int ringIndex = 0; ringIndex < rings.Count; ringIndex++)
+        {
+            PlaygroundSlotViewModel slot = rings[ringIndex];
+            double radius = (FirstRingUnits + (ringIndex * RingStepUnits)) * unit;
+            Pen track = new(colorBrush, 1.5);
+            if (slot.IsMuted)
+            {
+                track.DashStyle = new DashStyle([2.0, 3.3], 0);
             }
 
-            Brush fill = slot.IsPlaying ? (slot.IsMuted ? SecondaryTextBrush : colorBrush) : dimBrush;
-            drawingContext.DrawEllipse(fill, null, pearl, PearlRadius, PearlRadius);
-            if (slot.IsQueued && isBlinkOn)
+            drawingContext.PushOpacity(slot.IsMuted ? 0.25 : 0.45);
+            drawingContext.DrawEllipse(null, track, center, radius, radius);
+            drawingContext.Pop();
+            PlaygroundRingStep[] steps = PlaygroundRingSteps.Of(slot.Definition, 16);
+            drawingContext.PushOpacity(slot.IsMuted ? 0.3 : 1.0);
+            for (int step = 0; step < steps.Length; step++)
             {
-                drawingContext.DrawEllipse(null, queuedPen, pearl, PearlRadius + 3, PearlRadius + 3);
-            }
-
-            if (slot.IsPlaying && leadSlot is null)
-            {
-                leadSlot = slot;
-            }
-        }
-
-        // Laufender Punkt: Stelle in der ersten laufenden Schleife.
-        if (leadSlot is not null)
-        {
-            double angle = (leadSlot.Phase * 2 * Math.PI) - (Math.PI / 2);
-            Point playhead = new(center.X + (Math.Cos(angle) * (radius - 6)), center.Y + (Math.Sin(angle) * (radius - 6)));
-            drawingContext.DrawEllipse(TextBrush, null, playhead, 3, 3);
-        }
-
-        // Name und Zustand darunter.
-        FormattedText name = createText(body.Name, TextBrush, 12.5, FontWeights.SemiBold);
-        double textTop = center.Y + ringRadius + 8;
-        drawingContext.DrawText(name, new Point(center.X - (name.Width / 2), textTop));
-        if (body.StatusText.Length > 0)
-        {
-            FormattedText status = createText(body.StatusText, body.IsWaiting ? AccentBrush : SecondaryTextBrush, 11, FontWeights.Normal);
-            drawingContext.DrawText(status, new Point(center.X - (status.Width / 2), textTop + name.Height));
-        }
-    }
-
-    private Rect stageRect()
-        => new(StagePadding, StagePadding * 0.7, Math.Max(0, ActualWidth - (2 * StagePadding)), Math.Max(0, ActualHeight - (StagePadding * 1.9)));
-
-    private static Point centerOf(PlaygroundBodyViewModel body, Rect stage)
-        => new(stage.Left + ((body.Pan + 1.0) / 2.0 * stage.Width), stage.Top + ((1.0 - body.Depth) * stage.Height));
-
-    private static double radiusOf(PlaygroundBodyViewModel body, Rect stage)
-    {
-        double baseRadius = Math.Clamp(Math.Min(stage.Width, stage.Height) / 7.0, 18.0, 46.0);
-        return baseRadius * (1.0 - (0.35 * body.Depth)) * (0.75 + (0.5 * body.Volume));
-    }
-
-    private static Point pearlCenter(Point center, double ringRadius, int slotIndex)
-    {
-        double angle = (slotIndex * Math.PI / 4.0) - (Math.PI / 2);
-        return new Point(center.X + (Math.Cos(angle) * ringRadius), center.Y + (Math.Sin(angle) * ringRadius));
-    }
-
-    // Treffer: zuerst die Perlen (oben liegende Körper zuerst), dann die Körper.
-    private (PlaygroundBodyViewModel? Body, PlaygroundSlotViewModel? Slot) hitTest(Point point)
-    {
-        if (Playground is not { } playground)
-        {
-            return (null, null);
-        }
-
-        Rect stage = stageRect();
-        foreach (PlaygroundBodyViewModel body in playground.Bodies.OrderBy(candidate => candidate.Depth))
-        {
-            Point center = centerOf(body, stage);
-            double radius = radiusOf(body, stage);
-            foreach (PlaygroundSlotViewModel slot in body.Slots)
-            {
-                if ((pearlCenter(center, radius + 12, slot.Index) - point).Length <= PearlHitRadius)
+                double angle = (step / 16.0 * 2 * Math.PI) - (Math.PI / 2);
+                Point dot = new(center.X + (Math.Cos(angle) * radius), center.Y + (Math.Sin(angle) * radius));
+                if (steps[step].IsOn)
                 {
-                    return (body, slot);
+                    drawingContext.DrawEllipse(colorBrush, null, dot, 6 * unit, 6 * unit);
+                }
+                else
+                {
+                    drawingContext.PushOpacity(0.6);
+                    drawingContext.DrawEllipse(SecondaryTextBrush, null, dot, 2.2 * unit, 2.2 * unit);
+                    drawingContext.Pop();
                 }
             }
 
-            if ((center - point).Length <= radius)
+            drawingContext.Pop();
+        }
+
+        // Laufender Punkt auf dem äußeren Ring.
+        if (isPlaying)
+        {
+            PlaygroundSlotViewModel outer = rings[^1];
+            double radius = (FirstRingUnits + ((rings.Count - 1) * RingStepUnits)) * unit;
+            double angle = (outer.Phase * 2 * Math.PI) - (Math.PI / 2);
+            drawingContext.DrawEllipse(TextBrush, null, new Point(center.X + (Math.Cos(angle) * radius), center.Y + (Math.Sin(angle) * radius)), 5 * unit, 5 * unit);
+        }
+
+        // Wartet ein Loop auf seinen Einsatz: Countdown als Bogen um den Kern.
+        if (body.Slots.FirstOrDefault(slot => slot.IsQueued) is { } waiting)
+        {
+            PlaygroundRingView.drawArc(drawingContext, center, CountdownUnits * unit, waiting.Countdown, new Pen(colorBrush, 3 * Math.Max(0.6, unit)));
+        }
+
+        // Kern: gefüllt, wenn es klingt; gewählt mit weißem Rand; atmet leicht im Takt.
+        double breathe = isPlaying ? 1.0 + (0.04 * Math.Sin(time * 4 * Math.PI)) : 1.0;
+        double coreRadius = (body.IsSelected ? SelectedCoreUnits : CoreUnits) * unit * breathe;
+        Pen coreStroke = new(body.IsSelected ? TextBrush : colorBrush, (body.IsSelected ? 3 : 2) * Math.Max(0.7, unit));
+        drawingContext.DrawEllipse(isPlaying ? colorBrush : BodyFill, coreStroke, center, coreRadius, coreRadius);
+
+        // Name und Zustand unten im Kasten.
+        double boxBottom = center.Y + (BoxUnits / 2 * unit) + 6;
+        FormattedText name = createText(body.Name, TextBrush, 14, FontWeights.SemiBold);
+        FormattedText status = createText(body.StatusText, SecondaryTextBrush, 11.5, FontWeights.Normal);
+        double nameTop = boxBottom - name.Height - status.Height;
+        drawingContext.DrawText(name, new Point(center.X - (name.Width / 2), nameTop));
+        drawingContext.DrawText(status, new Point(center.X - (status.Width / 2), nameTop + name.Height));
+
+        if (isDimmed)
+        {
+            drawingContext.Pop();
+        }
+
+        // Ablageziel: gestrichelter Rahmen; unter dem Zeiger kräftig und leicht getönt.
+        if (acceptsDrop)
+        {
+            bool isHot = ReferenceEquals(body, _dropBody);
+            Pen frame = new(AccentBrush, isHot ? 3 : 2);
+            if (!isHot)
             {
-                return (body, null);
+                frame.DashStyle = DashStyles.Dash;
+            }
+            else
+            {
+                drawingContext.PushOpacity(0.14);
+                drawingContext.DrawEllipse(AccentBrush, null, center, DropRingUnits * unit, DropRingUnits * unit);
+                drawingContext.Pop();
+            }
+
+            drawingContext.DrawEllipse(null, frame, center, DropRingUnits * unit, DropRingUnits * unit);
+        }
+    }
+
+    // ===== Lage =====
+
+    private Rect stageRect() => new(70, 70, Math.Max(1, ActualWidth - 140), Math.Max(1, ActualHeight - 70 - BottomInset - 50));
+
+    private Point centerOf(PlaygroundBodyViewModel body)
+    {
+        Rect stage = stageRect();
+        return new Point(stage.Left + ((body.Pan + 1.0) / 2.0 * stage.Width), stage.Top + ((1.0 - body.Depth) * stage.Height));
+    }
+
+    // Kastengröße wie im Entwurf: vorne bis 250, hinten ab 170 Pixel; die Lautstärke macht ihn etwas größer oder kleiner.
+    private double boxSizeOf(PlaygroundBodyViewModel body)
+    {
+        double size = (250.0 - (80.0 * body.Depth)) * (0.85 + (0.3 * body.Volume));
+        double limit = Math.Max(90.0, Math.Min(ActualWidth, ActualHeight) * 0.5);
+        return Math.Min(size, limit);
+    }
+
+    private PlaygroundBodyViewModel? hitTest(Point point)
+    {
+        if (Playground is not { } playground)
+        {
+            return null;
+        }
+
+        foreach (PlaygroundBodyViewModel body in playground.Bodies.OrderBy(candidate => candidate.Depth))
+        {
+            double unit = boxSizeOf(body) / BoxUnits;
+            if ((centerOf(body) - point).Length <= HitUnits * unit)
+            {
+                return body;
             }
         }
 
-        return (null, null);
+        return null;
     }
+
+    // Stelle auf der Bühne → Stereo (−1 … 1) und Tiefe (0 vorne … 1 hinten).
+    private void pointToPlacement(Point point, out double pan, out double depth)
+    {
+        Rect stage = stageRect();
+        pan = Math.Clamp(((point.X - stage.Left) / stage.Width * 2.0) - 1.0, -1.0, 1.0);
+        depth = Math.Clamp(1.0 - ((point.Y - stage.Top) / stage.Height), 0.0, 1.0);
+    }
+
+    // ===== Maus =====
 
     /// <inheritdoc />
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
@@ -350,20 +437,12 @@ public sealed class PlaygroundStage : FrameworkElement
         }
 
         Point point = e.GetPosition(this);
-        (PlaygroundBodyViewModel? body, PlaygroundSlotViewModel? slot) = hitTest(point);
-        if (body is null)
+        if (hitTest(point) is not { } body)
         {
             return;
         }
 
         playground.SelectedBody = body;
-        if (slot is not null)
-        {
-            playground.ToggleSlot(slot, exclusive: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
-            e.Handled = true;
-            return;
-        }
-
         if (e.ClickCount == 2)
         {
             playground.SelectedTab = PlaygroundTab.Loops;
@@ -372,7 +451,7 @@ public sealed class PlaygroundStage : FrameworkElement
         }
 
         _draggedBody = body;
-        _dragOffset = centerOf(body, stageRect()) - point;
+        _dragOffset = centerOf(body) - point;
         CaptureMouse();
         e.Handled = true;
     }
@@ -384,16 +463,15 @@ public sealed class PlaygroundStage : FrameworkElement
         Point point = e.GetPosition(this);
         if (_draggedBody is { } body && IsMouseCaptured)
         {
-            Rect stage = stageRect();
-            Point target = point + _dragOffset;
-            body.Pan = Math.Clamp(((target.X - stage.Left) / Math.Max(1, stage.Width) * 2.0) - 1.0, -1.0, 1.0);
-            body.Depth = Math.Clamp(1.0 - ((target.Y - stage.Top) / Math.Max(1, stage.Height)), 0.0, 1.0);
+            pointToPlacement(point + _dragOffset, out double pan, out double depth);
+            body.Pan = pan;
+            body.Depth = depth;
             return;
         }
 
-        (PlaygroundBodyViewModel? hovered, PlaygroundSlotViewModel? slot) = hitTest(point);
-        Cursor = slot is not null ? Cursors.Hand : hovered is not null ? Cursors.SizeAll : null;
-        ToolTip = slot is { HasLoop: true } ? slot.KeyText + " · " + slot.Name + " · " + slot.StateText : null;
+        PlaygroundBodyViewModel? hovered = hitTest(point);
+        Cursor = hovered is not null ? Cursors.SizeAll : null;
+        ToolTip = hovered is null ? null : hovered.Name + " · " + hovered.SoundText;
     }
 
     /// <inheritdoc />
@@ -412,7 +490,7 @@ public sealed class PlaygroundStage : FrameworkElement
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);
-        if (hitTest(e.GetPosition(this)).Body is { } body)
+        if (hitTest(e.GetPosition(this)) is { } body)
         {
             body.Volume = Math.Clamp(body.Volume + (e.Delta > 0 ? VolumeStep : -VolumeStep), 0.0, 1.0);
             e.Handled = true;
@@ -423,25 +501,86 @@ public sealed class PlaygroundStage : FrameworkElement
     protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseRightButtonUp(e);
-        if (Playground is not { } playground || hitTest(e.GetPosition(this)).Body is not { } body)
+        if (Playground is not { } playground || hitTest(e.GetPosition(this)) is not { } body)
         {
             return;
         }
 
         playground.SelectedBody = body;
-        MenuItem remove = new() { Header = RemoveLabel };
-        remove.Click += (_, _) => playground.RemoveBody(body);
-        ContextMenu menu = new() { PlacementTarget = this, Items = { remove } };
-        if (TryFindResource("ContextMenu.Static") is Style menuStyle)
-        {
-            menu.Style = menuStyle;
-        }
-
-        menu.IsOpen = true;
+        BodyMenuRequested?.Invoke(this, body);
         e.Handled = true;
     }
 
-    // Neuzeichnen je Bildschirmbild, nur solange sichtbar.
+    // ===== Ziehen und Ablegen =====
+
+    /// <inheritdoc />
+    protected override void OnDragOver(DragEventArgs e)
+    {
+        base.OnDragOver(e);
+        e.Effects = DragDropEffects.None;
+        _dropBody = null;
+        _dragOverLoop = null;
+        if (e.Data.GetDataPresent(DockItemFormat))
+        {
+            e.Effects = DragDropEffects.Copy;
+        }
+        else if (BrowserDragData.Loop(e.Data) is { } loop)
+        {
+            _dragOverLoop = loop.Generated;
+            if (hitTest(e.GetPosition(this)) is { } body && PlaygroundViewModel.CanAcceptLoop(body, loop.Generated))
+            {
+                _dropBody = body;
+                e.Effects = DragDropEffects.Copy;
+            }
+        }
+
+        e.Handled = true;
+    }
+
+    /// <inheritdoc />
+    protected override void OnDragLeave(DragEventArgs e)
+    {
+        base.OnDragLeave(e);
+        _dropBody = null;
+        _dragOverLoop = null;
+    }
+
+    /// <inheritdoc />
+    protected override void OnDrop(DragEventArgs e)
+    {
+        base.OnDrop(e);
+        PlaygroundBodyViewModel? target = _dropBody;
+        _dropBody = null;
+        _dragOverLoop = null;
+        if (Playground is not { } playground)
+        {
+            return;
+        }
+
+        if (e.Data.GetData(DockItemFormat) is PlaygroundDockItem item)
+        {
+            // Instrument dort aufstellen, wo es losgelassen wurde.
+            if (playground.AddBody(item.Kind) is { } added)
+            {
+                pointToPlacement(e.GetPosition(this), out double pan, out double depth);
+                added.Pan = pan;
+                added.Depth = depth;
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (BrowserDragData.Loop(e.Data) is { Generated: { } loop } && (target ?? hitTest(e.GetPosition(this))) is { } body
+            && PlaygroundViewModel.CanAcceptLoop(body, loop))
+        {
+            playground.DropLoop(body, loop);
+            e.Handled = true;
+        }
+    }
+
+    // ===== Neuzeichnen je Bildschirmbild, nur solange sichtbar =====
+
     private void updateRenderingHook()
     {
         if (IsVisible && IsLoaded)
@@ -467,7 +606,7 @@ public sealed class PlaygroundStage : FrameworkElement
         }
     }
 
-    private void onRendering(object? sender, EventArgs e) => InvalidateVisual();
+    private void onRendering(object? sender, EventArgs eventArguments) => InvalidateVisual();
 
     private FormattedText createText(string text, Brush brush, double fontSize, FontWeight fontWeight)
         => new(text ?? string.Empty, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,

@@ -364,38 +364,6 @@ public sealed class PlaygroundChordViewModel : ObservableObject
     public bool IsCurrent { get; internal set => SetProperty(ref field, value); }
 }
 
-/// <summary>Ein Eintrag der Bibliothek im Reiter Schleifen: Werks-Loop oder gesicherte Schleife.</summary>
-public sealed class PlaygroundLibraryItemViewModel
-{
-    internal PlaygroundLibraryItemViewModel(string name, string meta, bool fits, GeneratedLoopDefinition? factoryLoop, PlaygroundLoopFile? myLoop, IReadOnlyList<bool> preview)
-    {
-        Name = name;
-        Meta = meta;
-        Fits = fits;
-        FactoryLoop = factoryLoop;
-        MyLoop = myLoop;
-        Preview = preview;
-    }
-
-    /// <summary>Name.</summary>
-    public string Name { get; }
-
-    /// <summary>Länge und Art („2 Takte · Funk“).</summary>
-    public string Meta { get; }
-
-    /// <summary>Passt zum Instrument des Körpers.</summary>
-    public bool Fits { get; }
-
-    /// <summary>Werks-Loop (oder null).</summary>
-    public GeneratedLoopDefinition? FactoryLoop { get; }
-
-    /// <summary>Gesicherte Schleife (oder null).</summary>
-    public PlaygroundLoopFile? MyLoop { get; }
-
-    /// <summary>16 Schritte des ersten Takts (an = Note) für die kleine Vorschau.</summary>
-    public IReadOnlyList<bool> Preview { get; }
-}
-
 /// <summary>Ein Instrument in der Leiste „Auf die Bühne ziehen“.</summary>
 /// <param name="Kind">Instrument.</param>
 /// <param name="Name">Kurzname.</param>
@@ -421,4 +389,11 @@ internal static class PlaygroundSounds
         => InstrumentCatalog.PresetsFor(kind).FirstOrDefault(preset => preset.Identifier == presetIdentifier) is { } preset
             ? preset.Name.ForCulture(culture)
             : InstrumentCatalog.Info(kind).Name.ForCulture(culture);
+}
+
+/// <summary>Ein Schlagpunkt der Taktanzeige.</summary>
+public sealed class PlaygroundBeatDot : ObservableObject
+{
+    /// <summary>True für den laufenden Schlag.</summary>
+    public bool IsCurrent { get; internal set => SetProperty(ref field, value); }
 }

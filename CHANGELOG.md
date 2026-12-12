@@ -2,6 +2,17 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz nach Entwurf überarbeitet (12.12.2026)
+
+- **Bühne wie im Entwurf:** Boden mit Lichtkegel und Tiefenlinien; jeder Klangkörper ist ein Kern mit pulsierendem Lichthof, jeder laufende Loop ein Ring mit 16 Perlen um den Kern, der weiße Punkt läuft im Takt auf dem äußeren Ring, ein wartender Loop zeigt den Countdown als Bogen. Gefüllter Kern = klingt, weißer Rand = gewählt. Die Leiste „Auf die Bühne ziehen“ schwebt unten in der Bühne; Instrumente lassen sich an die gewünschte Stelle ziehen.
+- **Browser rechts im Spielplatz:** derselbe Browser wie im Arranger, aber nur mit den Loops („Bibliothek“ blendet ihn ein und aus). Loops mit Noten lassen sich auf einen Klangkörper ziehen und belegen dessen nächsten freien Platz (er setzt am nächsten Takt ein). Körper ohne freien Platz oder unpassende (Schlagzeug-Loop auf Melodie-Instrument und umgekehrt) sind beim Ziehen inaktiv; passende werden wie in den anderen Bereichen hervorgehoben. Die Loop-Auswahl im Reiter Loops ist entfallen.
+- **Kontextmenü eines Klangkörpers:** Instrument zeigen (Name, Klang, Lautstärke, Stereo, Tiefe), Loop leeren (Untermenü mit den belegten Plätzen), Alle Loops leeren, Von der Bühne nehmen.
+- **Reiter Loops wie im Entwurf:** Kopf „Fach von …“ mit Klang und Start-Wahl; 8 Karten mit Taste, Name, Zustand, Ring mit laufendem Punkt bzw. Countdown, Länge, Herkunft und Energieschwelle; leere Karten gestrichelt („Loop hierher ziehen“). Klick schaltet, Strg+Klick nur dieser, Doppelklick bearbeitet, Ziehen verschiebt (Strg kopiert), Loops aus dem Browser lassen sich auf eine Karte ziehen, Rechtsklick: Bearbeiten, Stumm, Energieschwelle, In Meine Loops sichern, Platz leeren.
+- **Reiter Sequenz wie im Entwurf:** Titel mit Zustand „läuft · Änderungen klingen ab dem nächsten Durchlauf“, Länge 1/2/4/8 Takte und Swing im Kopf; Raster mit einer Oktave der Tonart (unten „Grundton“), Akkordtöne getönt, Taktstrich, runde Noten in der Farbe des Körpers; darunter die Bahnen Anschlag, Wahrscheinlichkeit und Gleiten („gleitet“); rechts die Ring-Vorschau („so erscheint er auf der Bühne“), Würfeln, Verschieben, Halbe/Doppelte Zeit und „Folgt den Akkorden“.
+- **Energie wie im Entwurf:** breite Säule mit Griff, großer Prozentwert, −/+; „+“ kurz = +10 %, gehalten = Aufbau, loslassen = Drop.
+- Der Bereich Spielen · Loops · Sequenz ist in der Höhe ziehbar; die Höhe wird mit dem Projekt gespeichert.
+- „In Meine Loops sichern“ legt den Loop als MIDI-Datei in den Loop-Ordner des Browsers – er steht danach unter „Eigene“ in jedem Projekt.
+
 ## Deutsch: „Loop“ statt „Schleife“ (12.12.2026)
 
 - Die deutsche Oberfläche verwendet durchgehend den Fachbegriff **Loop** statt „Schleife“: Transport, Lineal, Export, Punch, Clip- und Abschnittsmenü, Audio-Editor, AF Pads, Sampler, Hilfe und Spielplatz („Meine Loops“, Reiter „Loops · 8 Plätze“, „Loop-Ende“).
