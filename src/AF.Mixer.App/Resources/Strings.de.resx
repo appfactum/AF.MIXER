@@ -19832,4 +19832,205 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Start_Goal_EmptyName" xml:space="preserve">
     <value>Leeres Projekt</value>
   </data>
+  <data name="View_Playground" xml:space="preserve">
+    <value>Spielplatz</value>
+  </data>
+  <data name="Help_ViewPlayground" xml:space="preserve">
+    <value>Zeigt den Spielplatz: live spielen mit eigenen Klangkörpern, Schleifen und Szenen. Maus und Computertastatur genügen; das Ergebnis lässt sich in eine Audiospur mitschneiden.</value>
+  </data>
+  <data name="Edit_PlaygroundRetro" xml:space="preserve">
+    <value>Spielplatz-Mitschnitt sichern</value>
+  </data>
+  <data name="Play_SlotEmpty" xml:space="preserve">
+    <value>Platz {0} – leer</value>
+  </data>
+  <data name="Play_OneBar" xml:space="preserve">
+    <value>1 Takt</value>
+  </data>
+  <data name="Play_Bars" xml:space="preserve">
+    <value>{0} Takte</value>
+  </data>
+  <data name="Play_SourceCaptured" xml:space="preserve">
+    <value>Gefangen</value>
+  </data>
+  <data name="Play_SourceLibrary" xml:space="preserve">
+    <value>Aus der Bibliothek</value>
+  </data>
+  <data name="Play_SourceDrawn" xml:space="preserve">
+    <value>Gezeichnet</value>
+  </data>
+  <data name="Play_SourceMyLoops" xml:space="preserve">
+    <value>Meine Schleifen</value>
+  </data>
+  <data name="Play_SourceCopied" xml:space="preserve">
+    <value>Kopiert</value>
+  </data>
+  <data name="Play_EnergyFrom" xml:space="preserve">
+    <value>ab {0} % Energie</value>
+  </data>
+  <data name="Play_StopsInOneBar" xml:space="preserve">
+    <value>stoppt in 1 Takt</value>
+  </data>
+  <data name="Play_StopsInBars" xml:space="preserve">
+    <value>stoppt in {0} Takten</value>
+  </data>
+  <data name="Play_StartsInOneBar" xml:space="preserve">
+    <value>startet in 1 Takt</value>
+  </data>
+  <data name="Play_StartsInBars" xml:space="preserve">
+    <value>startet in {0} Takten</value>
+  </data>
+  <data name="Play_StateMuted" xml:space="preserve">
+    <value>stumm</value>
+  </data>
+  <data name="Play_StatePlaying" xml:space="preserve">
+    <value>läuft</value>
+  </data>
+  <data name="Play_StateOff" xml:space="preserve">
+    <value>aus</value>
+  </data>
+  <data name="Play_BodySlots" xml:space="preserve">
+    <value>spielt {0}</value>
+  </data>
+  <data name="Play_BodyWaiting" xml:space="preserve">
+    <value>Platz {0} {1}</value>
+  </data>
+  <data name="Play_BodySilent" xml:space="preserve">
+    <value>still</value>
+  </data>
+  <data name="Play_Dock_Pads" xml:space="preserve">
+    <value>Schlagzeug &amp; Pads</value>
+  </data>
+  <data name="Play_Dock_DrumMachine" xml:space="preserve">
+    <value>Drumcomputer</value>
+  </data>
+  <data name="Play_Dock_MonoSynth" xml:space="preserve">
+    <value>Bass &amp; Lead</value>
+  </data>
+  <data name="Play_Dock_Keys" xml:space="preserve">
+    <value>Tasten</value>
+  </data>
+  <data name="Play_Dock_Organ" xml:space="preserve">
+    <value>Orgel</value>
+  </data>
+  <data name="Play_Dock_Poly" xml:space="preserve">
+    <value>Poly-Synth</value>
+  </data>
+  <data name="Play_Dock_Wavetable" xml:space="preserve">
+    <value>Wavetable</value>
+  </data>
+  <data name="Play_Dock_FmSynth" xml:space="preserve">
+    <value>FM-Synth</value>
+  </data>
+  <data name="Play_Dock_Supersaw" xml:space="preserve">
+    <value>Supersaw</value>
+  </data>
+  <data name="Play_TooManyBodies" xml:space="preserve">
+    <value>Auf den Spielplatz passen höchstens {0} Klangkörper.</value>
+  </data>
+  <data name="Play_TooManySlots" xml:space="preserve">
+    <value>Je Klangkörper laufen höchstens {0} Plätze gleichzeitig – erst einen ausschalten.</value>
+  </data>
+  <data name="Play_BarOf" xml:space="preserve">
+    <value>Akkord {0} von {1}</value>
+  </data>
+  <data name="Play_SceneInOneBar" xml:space="preserve">
+    <value>in 1 Takt</value>
+  </data>
+  <data name="Play_SceneInBars" xml:space="preserve">
+    <value>in {0} Takten</value>
+  </data>
+  <data name="Play_ScenePlaying" xml:space="preserve">
+    <value>jetzt</value>
+  </data>
+  <data name="Play_SceneAdvance" xml:space="preserve">
+    <value>weiter nach {0} Takten</value>
+  </data>
+  <data name="Play_SceneName" xml:space="preserve">
+    <value>Szene {0}</value>
+  </data>
+  <data name="Play_SceneSaved" xml:space="preserve">
+    <value>Szene „{0}“ gemerkt – sie kennt die laufenden Plätze, Energie und Aufstellung.</value>
+  </data>
+  <data name="Play_Starter_Drums" xml:space="preserve">
+    <value>Schlagzeug</value>
+  </data>
+  <data name="Play_Starter_Bass" xml:space="preserve">
+    <value>Bass</value>
+  </data>
+  <data name="Play_Starter_Chords" xml:space="preserve">
+    <value>Akkorde</value>
+  </data>
+  <data name="Play_Starter_Pad" xml:space="preserve">
+    <value>Fläche</value>
+  </data>
+  <data name="Play_Starter_SceneIntro" xml:space="preserve">
+    <value>Intro</value>
+  </data>
+  <data name="Play_Starter_SceneGroove" xml:space="preserve">
+    <value>Groove</value>
+  </data>
+  <data name="Play_NoFreeSlot" xml:space="preserve">
+    <value>Alle 8 Plätze sind belegt – erst einen leeren.</value>
+  </data>
+  <data name="Play_LoopPlaced" xml:space="preserve">
+    <value>„{0}“ liegt auf Platz {1}.</value>
+  </data>
+  <data name="Play_SavedToMyLoops" xml:space="preserve">
+    <value>„{0}“ liegt jetzt in Meine Schleifen – in jedem Projekt verfügbar.</value>
+  </data>
+  <data name="Play_SaveFailed" xml:space="preserve">
+    <value>Speichern nicht möglich: {0}</value>
+  </data>
+  <data name="Play_NothingToCapture" xml:space="preserve">
+    <value>Noch nichts zu fangen – erst etwas spielen.</value>
+  </data>
+  <data name="Play_CapturedName" xml:space="preserve">
+    <value>Gefangen {0}</value>
+  </data>
+  <data name="Play_Captured" xml:space="preserve">
+    <value>{0} Noten aus den letzten {1} Takten liegen jetzt auf Platz {2} und laufen mit.</value>
+  </data>
+  <data name="Play_RetroEmpty" xml:space="preserve">
+    <value>Die letzten 60 Sekunden sind still – nichts zu sichern.</value>
+  </data>
+  <data name="Play_RetroClipName" xml:space="preserve">
+    <value>Spielplatz {0:t}</value>
+  </data>
+  <data name="Play_RetroSaved" xml:space="preserve">
+    <value>{0:0} Sekunden als Clip in der Spur „{1}“ gesichert.</value>
+  </data>
+  <data name="Play_TrackName" xml:space="preserve">
+    <value>Spielplatz</value>
+  </data>
+  <data name="Play_SequenceTitle" xml:space="preserve">
+    <value>{0} · Platz {1} · {2}</value>
+  </data>
+  <data name="Play_DrawnName" xml:space="preserve">
+    <value>Muster {0}</value>
+  </data>
+  <data name="Rec_Page_Playground" xml:space="preserve">
+    <value>Spielplatz</value>
+  </data>
+  <data name="Rec_Empty_Playground" xml:space="preserve">
+    <value>Der Spielplatz ist noch leer. Mit Strg+7 öffnen und einen Klangkörper aufstellen.</value>
+  </data>
+  <data name="Rec_Playground_Sum" xml:space="preserve">
+    <value>Spielplatz – Gesamt</value>
+  </data>
+  <data name="Rec_Playground_SumDetail" xml:space="preserve">
+    <value>Alles, was auf dem Spielplatz klingt</value>
+  </data>
+  <data name="Rec_Playground_BodyDetail" xml:space="preserve">
+    <value>Nur dieser Klangkörper</value>
+  </data>
+  <data name="Rec_Group_PlaygroundBodies" xml:space="preserve">
+    <value>Einzelne Klangkörper</value>
+  </data>
+  <data name="Rec_Format_Playground" xml:space="preserve">
+    <value>Stereo · intern, ohne Latenz</value>
+  </data>
+  <data name="Rec_Coach_Playground" xml:space="preserve">
+    <value>Der Spielplatz wird direkt aus der Engine aufgenommen – ohne Umweg und ohne Latenz. Die Spur spielt ihn beim Aufnehmen nicht ein zweites Mal ab.</value>
+  </data>
 </root>

@@ -112,6 +112,7 @@ public sealed partial class MainViewModel
             ShowAudioSettings = () => ShowAudioSettingsCommand.Execute(null),
             OpenMicrophonePrivacySettings = () => OpenMicrophonePrivacySettings?.Invoke(),
             CdTargetPath = CdTargetPath,
+            Playground = () => _project.Playground,
             PlaceCdTracks = PlaceCdTracks,
             ReportStatus = text => StatusText = text,
         });

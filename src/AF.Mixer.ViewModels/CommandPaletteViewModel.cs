@@ -34,6 +34,7 @@ public sealed class CommandPaletteViewModel : ObservableObject
         ["edit.delete"] = "entfernen löschen remove delete erase",
         ["edit.duplicate"] = "kopieren verdoppeln copy duplicate clone",
         ["view.mixer"] = "kanäle fader pult mixer channels console",
+        ["view.playground"] = "spielplatz bühne live auftritt schleifen loops szenen jam playground stage performance scenes",
         ["view.pianoRoll"] = "noten editor notes midi editor piano roll",
         ["view.deviceChain"] = "effekte plugins instrument geräte effects devices chain",
         ["transport.toggle"] = "abspielen start stopp play stop pause",

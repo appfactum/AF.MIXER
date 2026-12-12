@@ -19831,4 +19831,205 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Start_Goal_EmptyName" xml:space="preserve">
     <value>Empty project</value>
   </data>
+  <data name="View_Playground" xml:space="preserve">
+    <value>Playground</value>
+  </data>
+  <data name="Help_ViewPlayground" xml:space="preserve">
+    <value>Shows the playground: play live with your own sound bodies, loops and scenes. Mouse and computer keyboard are enough; the result can be recorded into an audio track.</value>
+  </data>
+  <data name="Edit_PlaygroundRetro" xml:space="preserve">
+    <value>Save playground take</value>
+  </data>
+  <data name="Play_SlotEmpty" xml:space="preserve">
+    <value>Slot {0} – empty</value>
+  </data>
+  <data name="Play_OneBar" xml:space="preserve">
+    <value>1 bar</value>
+  </data>
+  <data name="Play_Bars" xml:space="preserve">
+    <value>{0} bars</value>
+  </data>
+  <data name="Play_SourceCaptured" xml:space="preserve">
+    <value>Captured</value>
+  </data>
+  <data name="Play_SourceLibrary" xml:space="preserve">
+    <value>From the library</value>
+  </data>
+  <data name="Play_SourceDrawn" xml:space="preserve">
+    <value>Drawn</value>
+  </data>
+  <data name="Play_SourceMyLoops" xml:space="preserve">
+    <value>My loops</value>
+  </data>
+  <data name="Play_SourceCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Play_EnergyFrom" xml:space="preserve">
+    <value>from {0} % energy</value>
+  </data>
+  <data name="Play_StopsInOneBar" xml:space="preserve">
+    <value>stops in 1 bar</value>
+  </data>
+  <data name="Play_StopsInBars" xml:space="preserve">
+    <value>stops in {0} bars</value>
+  </data>
+  <data name="Play_StartsInOneBar" xml:space="preserve">
+    <value>starts in 1 bar</value>
+  </data>
+  <data name="Play_StartsInBars" xml:space="preserve">
+    <value>starts in {0} bars</value>
+  </data>
+  <data name="Play_StateMuted" xml:space="preserve">
+    <value>muted</value>
+  </data>
+  <data name="Play_StatePlaying" xml:space="preserve">
+    <value>playing</value>
+  </data>
+  <data name="Play_StateOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="Play_BodySlots" xml:space="preserve">
+    <value>plays {0}</value>
+  </data>
+  <data name="Play_BodyWaiting" xml:space="preserve">
+    <value>slot {0} {1}</value>
+  </data>
+  <data name="Play_BodySilent" xml:space="preserve">
+    <value>silent</value>
+  </data>
+  <data name="Play_Dock_Pads" xml:space="preserve">
+    <value>Drums &amp; pads</value>
+  </data>
+  <data name="Play_Dock_DrumMachine" xml:space="preserve">
+    <value>Drum machine</value>
+  </data>
+  <data name="Play_Dock_MonoSynth" xml:space="preserve">
+    <value>Bass &amp; lead</value>
+  </data>
+  <data name="Play_Dock_Keys" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="Play_Dock_Organ" xml:space="preserve">
+    <value>Organ</value>
+  </data>
+  <data name="Play_Dock_Poly" xml:space="preserve">
+    <value>Poly synth</value>
+  </data>
+  <data name="Play_Dock_Wavetable" xml:space="preserve">
+    <value>Wavetable</value>
+  </data>
+  <data name="Play_Dock_FmSynth" xml:space="preserve">
+    <value>FM synth</value>
+  </data>
+  <data name="Play_Dock_Supersaw" xml:space="preserve">
+    <value>Supersaw</value>
+  </data>
+  <data name="Play_TooManyBodies" xml:space="preserve">
+    <value>The playground holds at most {0} sound bodies.</value>
+  </data>
+  <data name="Play_TooManySlots" xml:space="preserve">
+    <value>At most {0} slots of a body play at the same time – switch one off first.</value>
+  </data>
+  <data name="Play_BarOf" xml:space="preserve">
+    <value>Chord {0} of {1}</value>
+  </data>
+  <data name="Play_SceneInOneBar" xml:space="preserve">
+    <value>in 1 bar</value>
+  </data>
+  <data name="Play_SceneInBars" xml:space="preserve">
+    <value>in {0} bars</value>
+  </data>
+  <data name="Play_ScenePlaying" xml:space="preserve">
+    <value>now</value>
+  </data>
+  <data name="Play_SceneAdvance" xml:space="preserve">
+    <value>next after {0} bars</value>
+  </data>
+  <data name="Play_SceneName" xml:space="preserve">
+    <value>Scene {0}</value>
+  </data>
+  <data name="Play_SceneSaved" xml:space="preserve">
+    <value>Scene „{0}“ saved – it remembers the running slots, energy and placement.</value>
+  </data>
+  <data name="Play_Starter_Drums" xml:space="preserve">
+    <value>Drums</value>
+  </data>
+  <data name="Play_Starter_Bass" xml:space="preserve">
+    <value>Bass</value>
+  </data>
+  <data name="Play_Starter_Chords" xml:space="preserve">
+    <value>Chords</value>
+  </data>
+  <data name="Play_Starter_Pad" xml:space="preserve">
+    <value>Pad</value>
+  </data>
+  <data name="Play_Starter_SceneIntro" xml:space="preserve">
+    <value>Intro</value>
+  </data>
+  <data name="Play_Starter_SceneGroove" xml:space="preserve">
+    <value>Groove</value>
+  </data>
+  <data name="Play_NoFreeSlot" xml:space="preserve">
+    <value>All 8 slots are taken – clear one first.</value>
+  </data>
+  <data name="Play_LoopPlaced" xml:space="preserve">
+    <value>„{0}“ is in slot {1}.</value>
+  </data>
+  <data name="Play_SavedToMyLoops" xml:space="preserve">
+    <value>„{0}“ is now in My loops – available in every project.</value>
+  </data>
+  <data name="Play_SaveFailed" xml:space="preserve">
+    <value>Could not save: {0}</value>
+  </data>
+  <data name="Play_NothingToCapture" xml:space="preserve">
+    <value>Nothing to capture yet – play something first.</value>
+  </data>
+  <data name="Play_CapturedName" xml:space="preserve">
+    <value>Captured {0}</value>
+  </data>
+  <data name="Play_Captured" xml:space="preserve">
+    <value>{0} notes from the last {1} bars are now in slot {2} and play along.</value>
+  </data>
+  <data name="Play_RetroEmpty" xml:space="preserve">
+    <value>The last 60 seconds are silent – nothing to save.</value>
+  </data>
+  <data name="Play_RetroClipName" xml:space="preserve">
+    <value>Playground {0:t}</value>
+  </data>
+  <data name="Play_RetroSaved" xml:space="preserve">
+    <value>{0:0} seconds saved as a clip in the track „{1}“.</value>
+  </data>
+  <data name="Play_TrackName" xml:space="preserve">
+    <value>Playground</value>
+  </data>
+  <data name="Play_SequenceTitle" xml:space="preserve">
+    <value>{0} · slot {1} · {2}</value>
+  </data>
+  <data name="Play_DrawnName" xml:space="preserve">
+    <value>Pattern {0}</value>
+  </data>
+  <data name="Rec_Page_Playground" xml:space="preserve">
+    <value>Playground</value>
+  </data>
+  <data name="Rec_Empty_Playground" xml:space="preserve">
+    <value>The playground is still empty. Open it with Ctrl+7 and place a sound body.</value>
+  </data>
+  <data name="Rec_Playground_Sum" xml:space="preserve">
+    <value>Playground – all</value>
+  </data>
+  <data name="Rec_Playground_SumDetail" xml:space="preserve">
+    <value>Everything you hear on the playground</value>
+  </data>
+  <data name="Rec_Playground_BodyDetail" xml:space="preserve">
+    <value>Only this sound body</value>
+  </data>
+  <data name="Rec_Group_PlaygroundBodies" xml:space="preserve">
+    <value>Single sound bodies</value>
+  </data>
+  <data name="Rec_Format_Playground" xml:space="preserve">
+    <value>Stereo · internal, without latency</value>
+  </data>
+  <data name="Rec_Coach_Playground" xml:space="preserve">
+    <value>The playground is recorded directly from the engine – without detour and without latency. The track does not play it back a second time while recording.</value>
+  </data>
 </root>

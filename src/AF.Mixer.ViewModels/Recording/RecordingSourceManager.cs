@@ -109,7 +109,12 @@ public sealed class RecordingSourceManager : IDisposable
     public LiveInputBuffer? BufferOf(RecordingSourceDefinition source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        return source.Kind == RecordingSourceKind.Interface ? _engine()?.LiveInput : StreamOf(source)?.Buffer;
+        return source.Kind switch
+        {
+            RecordingSourceKind.Interface => _engine()?.LiveInput,
+            RecordingSourceKind.Playground => _engine()?.FindInputSource(source.SourceKey()),
+            _ => StreamOf(source)?.Buffer,
+        };
     }
 
     /// <summary>Beginnt die Wiedergabe von Quellen, die erst mit der Aufnahme starten (Audio-CD in Echtzeit).</summary>

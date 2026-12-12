@@ -47,6 +47,9 @@ public sealed class RecordingWindowContext
     /// <summary>Öffnet die Mikrofon-Einstellungen von Windows (Datenschutz).</summary>
     public Action? OpenMicrophonePrivacySettings { get; init; }
 
+    /// <summary>Spielplatz des Projekts (Seite „Spielplatz“: Summe und Klangkörper als Quelle).</summary>
+    public Func<PlaygroundDefinition?> Playground { get; init; } = () => null;
+
     /// <summary>Freier Dateipfad (WAV) im Ordner „Audio“ des Projekts für einen eingelesenen CD-Titel.</summary>
     public Func<string, string> CdTargetPath { get; init; } = name => Path.Combine(Path.GetTempPath(), name + ".wav");
 
@@ -99,6 +102,7 @@ public sealed partial class RecordingWindowViewModel : ObservableObject, IDispos
             new RecordingPageItem(RecordingPage.Microphones, _localization["Rec_Page_Microphones"], RecordingIcon.Microphone, new RelayCommand(() => SelectedPage = RecordingPage.Microphones)),
             new RecordingPageItem(RecordingPage.AudioCd, _localization["Rec_Page_AudioCd"], RecordingIcon.Disc, new RelayCommand(() => SelectedPage = RecordingPage.AudioCd)),
             new RecordingPageItem(RecordingPage.Applications, _localization["Rec_Page_Applications"], RecordingIcon.Application, new RelayCommand(() => SelectedPage = RecordingPage.Applications)),
+            new RecordingPageItem(RecordingPage.Playground, _localization["Rec_Page_Playground"], RecordingIcon.Note, new RelayCommand(() => SelectedPage = RecordingPage.Playground)),
         ];
         LevelChoices =
         [
@@ -314,6 +318,8 @@ public sealed partial class RecordingWindowViewModel : ObservableObject, IDispos
         Pages[(int)RecordingPage.Microphones].Count = _devices.Count(device => IsMicrophone(device) && device.State == CaptureDeviceState.Active);
         Pages[(int)RecordingPage.AudioCd].Count = _drives.Count(drive => drive.DiscKind == OpticalDiscKind.AudioCd);
         Pages[(int)RecordingPage.Applications].Count = service.IsApplicationCaptureSupported ? _applications.Count + 2 : 0;
+        int bodies = _context.Playground()?.Bodies.Count ?? 0;
+        Pages[(int)RecordingPage.Playground].Count = bodies == 0 ? 0 : bodies + 1;
     }
 
     private static bool IsMicrophone(CaptureDeviceInfo device) => device.Form != CaptureDeviceForm.Line;
@@ -335,6 +341,9 @@ public sealed partial class RecordingWindowViewModel : ObservableObject, IDispos
                 break;
             case RecordingPage.AudioCd:
                 BuildDriveRows();
+                break;
+            case RecordingPage.Playground:
+                BuildPlaygroundRows();
                 break;
             default:
                 BuildApplicationRows();
@@ -528,6 +537,43 @@ public sealed partial class RecordingWindowViewModel : ObservableObject, IDispos
         {
             EmptyText = _localization["Rec_Empty_Microphones"];
         }
+    }
+
+    // Spielplatz: die Summe (empfohlen) und jeder Klangkörper einzeln – ohne Latenz, direkt aus der Engine.
+    private void BuildPlaygroundRows()
+    {
+        ListNote = string.Empty;
+        PlaygroundDefinition? playground = _context.Playground();
+        if (playground is null || playground.Bodies.Count == 0)
+        {
+            EmptyText = _localization["Rec_Empty_Playground"];
+            return;
+        }
+
+        RecordingSourceDefinition sum = new() { Kind = RecordingSourceKind.Playground, DisplayName = _localization["Rec_Playground_Sum"] };
+        Rows.Add(new RecordingSourceItem(sum.DisplayName, _localization["Rec_Playground_SumDetail"], RecordingIcon.Note, sum, 0, true, true)
+        {
+            SourceChannelCount = 2,
+            FormatText = _localization["Rec_Format_Playground"],
+            MatchKey = MatchKeyOf(sum),
+            PeakSource = () => PeakOfSource(sum),
+            ChipText = _localization["Rec_Chip_Recommended"],
+            ChipTone = RecordingTone.Accent,
+        }.WithSelf(ChooseItem));
+        Rows.Add(new RecordingListHeader(_localization["Rec_Group_PlaygroundBodies"]));
+        foreach (PlaygroundBodyDefinition body in playground.Bodies)
+        {
+            RecordingSourceDefinition source = new() { Kind = RecordingSourceKind.Playground, Identifier = body.Identifier.ToString("D"), DisplayName = body.Name };
+            Rows.Add(new RecordingSourceItem(body.Name, _localization["Rec_Playground_BodyDetail"], RecordingIcon.Note, source, 0, true, true)
+            {
+                SourceChannelCount = 2,
+                FormatText = _localization["Rec_Format_Playground"],
+                MatchKey = MatchKeyOf(source),
+                PeakSource = () => PeakOfSource(source),
+            }.WithSelf(ChooseItem));
+        }
+
+        AddMissingRow(RecordingPage.Playground);
     }
 
     private void BuildApplicationRows()
@@ -737,6 +783,7 @@ public sealed partial class RecordingWindowViewModel : ObservableObject, IDispos
             : RecordingPage.Microphones,
         RecordingSourceKind.Application or RecordingSourceKind.SystemPlayback or RecordingSourceKind.SystemExceptSelf => RecordingPage.Applications,
         RecordingSourceKind.AudioCd => RecordingPage.AudioCd,
+        RecordingSourceKind.Playground => RecordingPage.Playground,
         _ => RecordingPage.Inputs,
     };
 
@@ -749,6 +796,7 @@ public sealed partial class RecordingWindowViewModel : ObservableObject, IDispos
         RecordingSourceKind.Device => "D:" + source.Identifier.ToUpperInvariant(),
         RecordingSourceKind.Application => "A:" + source.Identifier.ToUpperInvariant(),
         RecordingSourceKind.AudioCd => "C:" + source.Identifier.ToUpperInvariant(),
+        RecordingSourceKind.Playground => "P:" + source.Identifier.ToUpperInvariant(),
         RecordingSourceKind.Interface => "I",
         _ => source.Kind.ToString(),
     };
@@ -786,7 +834,7 @@ public sealed partial class RecordingWindowViewModel : ObservableObject, IDispos
         RecordingSourceDefinition source = item.Source.Clone();
         bool isAppLike = IsApplicationLike(source.Kind);
         bool wasAppLike = IsApplicationLike(current.Kind);
-        bool monitoring = isAppLike ? false : wasAppLike || definition.IsInputMonitoringEnabled;
+        bool monitoring = !isAppLike && source.Kind != RecordingSourceKind.Playground && (wasAppLike || definition.IsInputMonitoringEnabled);
         if (source.Kind == RecordingSourceKind.Interface && current.Kind == RecordingSourceKind.Interface)
         {
             // Anderer Kanal desselben Interfaces: Verstärkung und Experten-Einstellungen bleiben.

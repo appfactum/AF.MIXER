@@ -26,7 +26,8 @@ public sealed class RecordingWindowTests
         Assert.Equal(1, activations);
         Assert.Equal(RecordingPage.Inputs, window.SelectedPage);
         Assert.Equal("Rec_WindowTitle", window.Title);
-        Assert.Equal(4, window.Pages.Count);
+        Assert.Equal(5, window.Pages.Count);
+        Assert.Equal(0, window.Pages[(int)RecordingPage.Playground].Count);
         // Interface mit zwei Kanälen: 2 × Mono und 1 × Stereo; das Gerät „Line“ steht unter „Weitere Eingänge“.
         Assert.Equal(3, window.Pages[0].Count);
         Assert.Equal(2, window.Pages[1].Count);
@@ -39,6 +40,34 @@ public sealed class RecordingWindowTests
 
         main.CloseRecordingWindow(window);
         Assert.Empty(main.RecordingWindows);
+    }
+
+    [Fact]
+    public void PlaygroundPage_OffersTheSumAndEachBody_WithoutMonitoring()
+    {
+        using MainViewModel main = CreateMain(out _, out _);
+        main.ShowPlaygroundCommand.Execute(null);
+        int bodies = main.Playground.Bodies.Count;
+        TrackViewModel track = AddAudioTrack(main);
+        main.OpenRecordingWindow(track);
+        RecordingWindowViewModel window = Assert.Single(main.RecordingWindows);
+        Assert.Equal(bodies + 1, window.Pages[(int)RecordingPage.Playground].Count);
+
+        window.SelectedPage = RecordingPage.Playground;
+        RecordingSourceItem[] items = [.. window.Rows.OfType<RecordingSourceItem>()];
+        Assert.Equal(bodies + 1, items.Length);
+        Assert.All(items, item => Assert.Equal(RecordingSourceKind.Playground, item.Source.Kind));
+        Assert.Equal(string.Empty, items[0].Source.Identifier);
+
+        // Einzelner Klangkörper: Quelle der Spur, kein Mithören (der Spielplatz klingt schon direkt).
+        items[1].ChooseCommand!.Execute(null);
+        TrackViewModel chosen = main.Tracks.Single(candidate => candidate.Runtime.Definition.Identifier == window.TrackIdentifier);
+        Assert.Equal(RecordingSourceKind.Playground, chosen.RecordingSource.Kind);
+        Assert.Equal(main.Playground.Bodies[0].Identifier.ToString("D"), chosen.RecordingSource.Identifier);
+        Assert.False(chosen.Runtime.Definition.IsInputMonitoringEnabled);
+        Assert.Equal(RecordingPage.Playground, window.SelectedPage);
+        Assert.Single(window.Rows.OfType<RecordingSourceItem>(), item => item.IsSelected);
+        main.CloseRecordingWindow(window);
     }
 
     [Fact]

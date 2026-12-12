@@ -168,6 +168,20 @@ public sealed class PlaygroundBodyRuntime
     public void SendLiveNote(bool isNoteOn, int noteNumber, float velocity)
         => _liveEvents.Enqueue(new MidiEvent(0, isNoteOn ? MidiEventType.NoteOn : MidiEventType.NoteOff, Math.Clamp(noteNumber, 0, 127), isNoteOn ? Math.Clamp(velocity, 0f, 1f) : 0f));
 
+    /// <summary>
+    /// Übernimmt laufende Plätze und ihre Startschläge eines Vorgängers (neues Instrument, gleiche Schleifen): Aufruf,
+    /// bevor dieser Körper der Engine übergeben wird.
+    /// </summary>
+    public void AdoptPlaybackStateFrom(PlaygroundBodyRuntime previous)
+    {
+        ArgumentNullException.ThrowIfNull(previous);
+        Volatile.Write(ref ActiveMaskField, previous.ActiveMask);
+        for (int slotIndex = 0; slotIndex < SlotStartBeats.Length; slotIndex++)
+        {
+            Volatile.Write(ref SlotStartBeats[slotIndex], previous.SlotStartBeat(slotIndex));
+        }
+    }
+
     /// <summary>Beendet alle Schleifen-Noten sofort (Bedien-Thread; wirkt im nächsten Block).</summary>
     public void RequestStop() => Volatile.Write(ref _isStopRequested, 1);
 

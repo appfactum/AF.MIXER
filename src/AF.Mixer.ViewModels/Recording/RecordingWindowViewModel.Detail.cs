@@ -354,6 +354,12 @@ public sealed partial class RecordingWindowViewModel
             return ("Rec_Status_AudioOff", RecordingTone.Neutral, string.Empty);
         }
 
+        if (item.Source.Kind == RecordingSourceKind.Playground)
+        {
+            // Der Spielplatz liegt in der Engine: bereit, sobald der Ton läuft.
+            return ("Rec_Status_Ready", RecordingTone.Ok, "check");
+        }
+
         if (item.Source.Kind == RecordingSourceKind.Interface)
         {
             return _context.Engine()?.LiveInput.IsReceiving == true ? ("Rec_Status_Ready", RecordingTone.Ok, "check") : ("Rec_Status_Waiting", RecordingTone.Warn, "warn");
@@ -457,6 +463,9 @@ public sealed partial class RecordingWindowViewModel
             case RecordingSourceKind.SystemPlayback:
                 CoachText = _localization["Rec_Coach_System"];
                 IsCoachAtTop = true;
+                break;
+            case RecordingSourceKind.Playground:
+                CoachText = _localization["Rec_Coach_Playground"];
                 break;
             default:
                 break;

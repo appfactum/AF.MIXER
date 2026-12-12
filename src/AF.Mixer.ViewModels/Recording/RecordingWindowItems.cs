@@ -19,6 +19,9 @@ public enum RecordingPage
 
     /// <summary>Programme und die gesamte Wiedergabe.</summary>
     Applications,
+
+    /// <summary>Spielplatz: Gesamtsumme und einzelne Klangkörper.</summary>
+    Playground,
 }
 
 /// <summary>Symbol einer Quelle (Linien-Icons wie im Entwurf).</summary>

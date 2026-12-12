@@ -131,6 +131,24 @@ public sealed class PlaygroundEngine
         Volatile.Write(ref _chordOffsets, offsets.Count == 0 ? [0] : [.. offsets]);
     }
 
+    /// <summary>
+    /// Übernimmt Uhr und Rückblick einer vorigen Engine (Neuaufbau nach Strukturänderung, z. B. neue Spur): die Schleifen
+    /// laufen im Takt weiter, und die letzten 60 Sekunden gehen nicht verloren. Vor dem ersten Block aufrufen.
+    /// </summary>
+    public void ContinueFrom(PlaygroundEngine previous)
+    {
+        ArgumentNullException.ThrowIfNull(previous);
+        _freeBeat = previous._freeBeat;
+        _lastEndBeat = previous._lastEndBeat;
+        LaunchMode = previous.LaunchMode;
+        if (previous.IsRetroEnabled && Math.Abs(previous._sampleRate - _sampleRate) < 0.5)
+        {
+            Interlocked.Exchange(ref _retroWritten, Interlocked.Read(ref previous._retroWritten));
+            Volatile.Write(ref _retroRight, Volatile.Read(ref previous._retroRight));
+            Volatile.Write(ref _retroLeft, Volatile.Read(ref previous._retroLeft));
+        }
+    }
+
     /// <summary>Schaltet den Rückblick ein (2 × 60 s Stereo, etwa 23 MB bei 48 kHz); mehrfacher Aufruf schadet nicht.</summary>
     public void EnableRetro()
     {

@@ -218,9 +218,9 @@ public sealed class StartPageTests
     [Fact]
     public void OldPlayground_IsGone_FromStartPageAndMenu()
     {
-        // Der bisherige Spielplatz (Jam-Set im Clip-Launcher) ist entfernt; die neue Ansicht Spielplatz folgt später.
+        // Der bisherige Spielplatz (Jam-Set im Clip-Launcher) ist entfernt; es gibt nur noch die Ansicht Spielplatz.
         using MainViewModel main = CreateMainViewModel(new FakeAudioOutputService());
-        Assert.False(main.CommandDefinitions.Any(definition => definition.Identifier.Contains("playground", StringComparison.OrdinalIgnoreCase)));
+        Assert.Equal<string[]>(["view.playground"], [.. main.CommandDefinitions.Where(definition => definition.Identifier.Contains("playground", StringComparison.OrdinalIgnoreCase)).Select(definition => definition.Identifier)]);
         Assert.Equal(6, StartGoals.All.Count);
         Assert.False(main.IsClipLauncherVisible);
     }

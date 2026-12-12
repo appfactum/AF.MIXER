@@ -56,6 +56,9 @@ public enum WorkspaceView
 
     /// <summary>Einstellungen.</summary>
     Settings,
+
+    /// <summary>Spielplatz: live spielen mit Klangkörpern, Schleifen und Szenen.</summary>
+    Playground,
 }
 
 /// <summary>
@@ -189,6 +192,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ToggleLanguageCommand = new RelayCommand(ToggleLanguage);
         ShowArrangementCommand = new RelayCommand(() => ActiveView = WorkspaceView.Arrangement);
         ShowMixerCommand = new RelayCommand(() => ActiveView = WorkspaceView.Mixer);
+        ShowPlaygroundCommand = new RelayCommand(() => ActiveView = WorkspaceView.Playground);
         OpenProjectCommand = new AsyncRelayCommand(OpenProjectAsync);
         SaveProjectCommand = new AsyncRelayCommand(() => SaveProjectAsync(alwaysAskForPath: false));
         NewDemoProjectCommand = new RelayCommand(() => LoadProject(DemoProjectFactory.CreateInstrumentShowcase(), projectFilePath: null));
@@ -220,6 +224,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         InitializeAppCommands();
         ApplyStoredAppearance();
         _localizationService.CultureChanged += (_, _) => RaiseLocalizedPropertiesChanged();
+        _localizationService.CultureChanged += (_, _) => _playground?.RefreshTexts();
         _midiInputService.MessageReceived += (_, midiMessage) => HandleMidiInput(midiMessage);
         FmPresetLibrary.FolderPath = FmPresetFolderFor(ProjectsFolder);
         FmPresetLibrary.Changed += (_, _) => RefreshFmSoundMenus();
@@ -511,6 +516,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(IsPianoRollActive));
                 OnPropertyChanged(nameof(IsDeviceChainFullActive));
                 OnPropertyChanged(nameof(IsSettingsActive));
+                OnPropertyChanged(nameof(IsPlaygroundActive));
+                Playground.IsActive = value == WorkspaceView.Playground;
                 OnPropertyChanged(nameof(IsNavigationBarVisible));
                 OnPropertyChanged(nameof(IsDeviceChainVisible));
                 RaiseMixingViewChanged();
@@ -596,6 +603,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Step("RefreshTimeAndPerformance", ref stepStart);
         Arrangement.UpdatePlayhead(positionBeats, IsPlaying);
         Step("Arrangement.UpdatePlayhead", ref stepStart);
+        RefreshPlayground();
         PianoRoll.UpdatePlayhead(positionBeats, IsPlaying);
         Step("PianoRoll.UpdatePlayhead", ref stepStart);
         MasterChannel?.RefreshMeter();
@@ -798,6 +806,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _retrospectiveRecorder.Clear();
         Arrangement.AttachBusChannels(GroupBuses);
         ConnectAudioEngine(_playbackEngine);
+        Playground.Load();
         OnPropertyChanged(nameof(Project));
         OnPropertyChanged(nameof(ProjectName));
         OnPropertyChanged(nameof(TempoText));
@@ -1094,6 +1103,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         PlaybackEngine? playbackEngine = _playbackEngine;
         if (playbackEngine is null)
         {
+            return;
+        }
+
+        if (_activeView == WorkspaceView.Playground)
+        {
+            // Im Spielplatz spielt das Keyboard den gewählten Klangkörper (und landet im Fang-Puffer).
+            Playground.HandleExternalNote(isNoteOn, noteNumber, velocity);
             return;
         }
 
