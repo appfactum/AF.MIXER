@@ -2,6 +2,20 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Alle übrigen Beispiel-Songs umgebaut, Spiegelsaal-Melodie auf DX7-E-Piano (13.12.2026)
+
+- Spiegelsaal: Melodie auf einem zweiten DX7-E-Piano (wärmer statt scharf) mit viel Hall und etwas Echo.
+- Neonküste: Sequenzbass im Intro allein, Thema A mit wiederkehrendem lang–kurz–kurz-Motiv, Thema B mit fallendem Dreiklang, Mittelteil mit kurzen Rufen; DX7-Synth-Brass nur in Thema B; Arpeggio und Glocken entfernt.
+- Drehmoment: Orchester-Hits als Erkennungszeichen, Stimme (singender Mono-Lead) mit Tonwiederholungen statt Oktavsprüngen; Chor-Stimmen, Gate-Akkorde und Gegenstimme entfernt.
+- Glasfassade: rhythmisches Riff auf einem Clavinet-artigen Synth statt Square-Lead; die Marimba singt Thema B und die Bridge; Sequenz entfernt.
+- Sperrstunde: Clavinet-Riff, Chor und Stimme bleiben, Stabs, Glitzer, E-Piano und Effekte entfernt, Stimme leiser.
+- Maschinenhalle: Riff als Erkennungszeichen, Sync-Lead erst ab dem zweiten Refrain; Sequenz, Orgel und Atmosphäre entfernt.
+- Morgenlicht: Klavier-Motiv in Intro und Schluss, neue Gesangslinie mit Tonwiederholungen; Spieluhr und Harfe entfernt.
+- Nachtfahrt: synkopiertes House-Akkordriff als Erkennungszeichen (Intro gefiltert, Drops voll), Arpeggiator nur im Breakdown, LFO auf der Fläche, Lead durch eine gehaltene Linie im Breakdown ersetzt, Riser entfernt.
+- Regentag: kurzes Mallet-Motiv wie ein Sample, Flöte mit langen Tönen im Refrain; Orgel entfernt.
+- Groove-Küche: Clavinet, Bass, Bläser und Orgel nur im Refrain; E-Piano und Wah-Clav entfernt.
+- Spätvorstellung: Vibraphon nur im Solo.
+
 ## Drei 80er-Songs neu geschrieben: weniger Spuren, Riffs, gesangliche Melodien (13.12.2026)
 
 - Neonherz, Kalte Fenster und Spiegelsaal von Grund auf neu geschrieben, gebaut wie Lieder der Zeit statt wie Spielemusik: höchstens sechs Instrumente, und nicht alle spielen überall.

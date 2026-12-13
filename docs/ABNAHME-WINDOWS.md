@@ -1874,3 +1874,14 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 174.4 Kalte Fenster: 2/4-Takt vor jedem Refrain mit Flam und Drag; Streicher nur im Refrain.
 - [ ] 174.5 Spiegelsaal: E-Piano-Thema im Intro, bundloser Bass, Saxofon-Solo in der Bridge, letzter Refrain einen Halbton höher, Ritardando.
 - [ ] 174.6 Alle drei: Melodie sitzt im Mix, sticht nicht heraus.
+
+## 175. Übrige Beispiel-Songs umgebaut
+
+- [ ] 175.1 Spiegelsaal: Melodie klingt nach warmem E-Piano mit Hall und Echo.
+- [ ] 175.2 Neonküste: Intro nur Sequenzbass und Hi-Hats, Thema A beginnt jede Zeile mit demselben Motiv, Brass nur in Thema B.
+- [ ] 175.3 Drehmoment: Orchester-Hits im Intro, Stimme ohne Oktavsprünge, letzter Refrain einen Ganzton höher.
+- [ ] 175.4 Glasfassade: kurzes Clavinet-Riff statt Square-Lead, Marimba in Thema B und Bridge.
+- [ ] 175.5 Sperrstunde, Maschinenhalle: deutlich weniger gleichzeitige Stimmen, Riff steht vorn.
+- [ ] 175.6 Morgenlicht: Klavier-Motiv allein im Intro, Melodie sitzt im Mix.
+- [ ] 175.7 Nachtfahrt: Akkordriff trägt die Drops, kein Lead darüber.
+- [ ] 175.8 Regentag, Groove-Küche, Spätvorstellung: weniger Spuren, Motiv bzw. Riff erkennbar.

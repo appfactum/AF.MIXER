@@ -5,10 +5,10 @@ using AF.Mixer.ViewModels.Instruments;
 namespace AF.Mixer.ViewModels.Examples;
 
 /// <summary>
-/// „Neonküste“: ein Instrumental im Stil der Titelmusiken von Krimiserien der mittleren 80er – eine eigene Komposition
-/// (Melodie, Harmonie und Rhythmen sind neu geschrieben). Typisch für den Stil: Sechzehntel-Sequenzbass ohne Pause,
-/// Drumcomputer mit Gated Snare und Simmons-Fahrten, Brass-Stabs, ein schneidender Sync-Lead mit Echo und eine weite
-/// Fläche darunter; Moll, zügiges Tempo, Abschnitte wie bei einem Fernsehthema (Thema A, Thema B, Solo).
+/// „Neonküste“: ein Instrumental im Stil der Titelmusiken von Krimiserien der mittleren 80er – eine eigene Komposition.
+/// Typisch für den Stil und bewusst schlank: der Sechzehntel-Sequenzbass als Motor, Drumcomputer mit Gated Snare und
+/// Simmons-Fahrten, eine weite Fläche, Brass-Akkorde nur in Thema B und ein Sync-Lead mit Echo, der ein Thema spielt:
+/// ein lang–kurz–kurz-Motiv, das jede Zeile eröffnet, statt auf- und abwärts laufender Tonfolgen.
 /// </summary>
 public static partial class ExampleProjects
 {
@@ -30,93 +30,59 @@ public static partial class ExampleProjects
         drums.InstrumentData = PadsSerializer.Encode(EightiesKit("Neon Coast 80s", gateHoldMilliseconds: 90, snareSend: 0.9));
         WriteTvThemeDrums(builder, drums);
 
-        // Sequenzbass: Sechzehntel ohne Pause, Oktaven und Quinten – der Motor des Stücks.
+        // Sequenzbass: Sechzehntel ohne Pause, Oktaven und Quinten – der Motor des Stücks, im Intro ganz allein.
         TrackDefinition bass = builder.Melody("Example_Track_Bass", InstrumentKind.Poly, "poly.jp8-deep-bass", "track-violet", -4.0);
         bass.SendLevels = [0.0, 0.1];
-        builder.Riff(bass, 0, 4, "R.RRR.RRR.RRR.RO", 29, 0.78);
-        builder.Riff(bass, 4, 40, "RRORRROFRRORRFOR", 29);
-        builder.Riff(bass, 40, 46, "R.R.R.RRR.R.R.RO", 29, 0.78);
-        builder.Riff(bass, 46, 48, "RRRRRRRRRRRRRROO", 29, 0.9);
+        builder.Riff(bass, 0, 40, "RRORRROFRRORRFOR", 29);
+        builder.Riff(bass, 40, 48, "R.R.R.R.R.R.R.RO", 29, 0.78);
         builder.Riff(bass, 48, 59, "RRORRROFRRORRFOR", 29);
         builder.Riff(bass, 59, 60, "R---------------", 29);
 
-        // Weite Fläche aus dem OB-X, durch einen langsamen Phaser.
-        TrackDefinition pad = builder.ChordTrack("Example_Track_Pad", InstrumentKind.Poly, "poly.obx-pwm-pad", "track-teal", -12.0, 60, ChordPattern.Sustain);
+        // Weite Fläche aus dem OB-X durch einen langsamen Phaser – ab Thema A; das Intro gehört dem Sequenzbass.
+        TrackDefinition pad = builder.ChordTrack("Example_Track_Pad", InstrumentKind.Poly, "poly.obx-pwm-pad", "track-teal", -14.0, 60, ChordPattern.Sustain);
         pad.Effects = [Effect("phaser", ("rate", 0.2), ("depth", 55), ("center", 800), ("feedback", 30), ("mix", 35))];
         pad.SendLevels = [0.3, 0.0];
+        KeepSections(builder.Project, pad, "verse", "chorus", "bridge", "outro");
 
-        // Pulsierendes Arpeggio in Sechzehnteln über zwei Oktaven (Thema A, Solo).
-        TrackDefinition arp = builder.ChordTrack("Example_Track_Arp", InstrumentKind.Poly, "poly.obx-pulse-arp", "track-blue", -14.0, 64, ChordPattern.Sustain);
-        KeepSections(builder.Project, arp, "verse", "bridge");
-        arp.Arpeggiator = new ArpeggiatorDefinition { IsEnabled = true, Mode = 2, RateIndex = 2, Octaves = 2, Gate = 0.45 };
-        arp.Pan = 0.25;
-        arp.SendLevels = [0.15, 0.2];
-
-        // Brass-Stabs im Thema B: gespielt werden Grundtöne, der Akkord-MIDI-Effekt baut die Dreiklänge der Tonart.
-        TrackDefinition stabs = builder.Melody("Example_Track_Stabs", InstrumentKind.Poly, "poly.obx-fanfare-brass", "track-orange", -9.0);
+        // Synth-Brass des DX7 nur in Thema B: gespielt werden Grundtöne, der Akkord-MIDI-Effekt baut die Dreiklänge der Tonart.
+        TrackDefinition stabs = builder.Melody("Example_Track_Stabs", InstrumentKind.FmSynth, "dx7rom.synbrass-1", "track-orange", -12.0);
         stabs.MidiEffects = new MidiEffectsDefinition { IsEnabled = true, ChordMode = 6 };
         stabs.Pan = -0.15;
         stabs.SendLevels = [0.2, 0.0];
         foreach (int chorusBar in (int[])[16, 32, 48])
         {
-            // Nur über den Akkorden der Tonart (die Dominante C-Dur am Ende spielen Fläche und Lead).
-            builder.Riff(stabs, chorusBar, chorusBar + 6, "R-..R-....R-R---", 53, 0.9);
+            builder.Riff(stabs, chorusBar, chorusBar + 6, "R---........R---", 53, 0.85);
         }
 
-        // Sync-Lead mit punktiertem Echo: Thema A, Thema B, Solo im Mittelteil.
-        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Poly, "poly.jp8-sync-lead", "track-green", -10.0);
+        // Sync-Lead mit punktiertem Echo. Thema A: jede Zeile beginnt mit demselben lang–kurz–kurz-Motiv.
+        // Thema B: ein fallender Dreiklang mit langem Ton, eine Stufe höher wiederholt. Mittelteil: kurze Rufe mit Pausen.
+        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Poly, "poly.jp8-sync-lead", "track-green", -12.0);
         lead.Effects = [Effect("delay", ("sync", 6), ("feedback", 28), ("mix", 20))];
-        lead.SendLevels = [0.2, 0.0];
-        const string themeA = "0:1.5:C5 1.5:0.5:Ab4 2:1:F4 3:1:G4 4:1.5:Ab4 5.5:0.5:F4 6:2:Db5 8:1:Bb4 9:1:Eb5 10:1:G5 11:1:F5 12:3:Eb5 15:1:C5"
-            + " 16:1.5:C5 17.5:0.5:Eb5 18:1:F5 19:1:Ab5 20:1.5:G5 21.5:0.5:F5 22:2:Db5 24:1:Bb4 25:1:Db5 26:1:F5 27:1:Db5 28:2:E5 30:1:G5 31:1:Bb5";
-        const string themeB = "0:2:Ab5 2:1:F5 3:1:Ab5 4:2:G5 6:1:Eb5 7:1:Bb4 8:1.5:C5 9.5:0.5:Eb5 10:2:G5 12:3:F5 15:1:C5"
-            + " 16:2:Ab5 18:1:Bb5 19:1:C6 20:2:Bb5 22:1:G5 23:1:Eb5 24:4:E5 28:2:G5 30:2:C5";
-        const string solo = "0:0.5:F5 0.5:0.5:Db5 1:0.5:Bb4 1.5:0.5:Db5 2:1:F5 3:1:Ab5 4:3:Bb5 7:1:Ab5 8:0.5:C6 8.5:0.5:Ab5 9:0.5:F5 9.5:0.5:C5 10:2:F5 12:4:Ab5"
-            + " 16:1:Db5 17:1:F5 18:1:Ab5 19:1:Db6 20:4:C6 24:2:Bb5 26:2:G5 28:4:E5";
+        lead.SendLevels = [0.25, 0.0];
+        const string themeA = "0:2.5:C5 2.5:0.5:Ab4 3:1:C5 4:1.5:Db5 5.5:0.5:C5 6:2:Ab4 8:2.5:Bb4 10.5:0.5:G4 11:1:Bb4 12:1.5:C5 13.5:0.5:Bb4 14:2:F4"
+            + " 16:2.5:C5 18.5:0.5:Ab4 19:1:C5 20:1.5:F5 21.5:0.5:Eb5 22:2:Db5 24:1.5:Db5 25.5:0.5:C5 26:1:Bb4 27:1:Db5 28:4:C5";
+        const string themeB = "0:1:Ab5 1:1:F5 2:2:Db5 4:1:Bb5 5:1:G5 6:2:Eb5 8:1.5:G5 9.5:0.5:F5 10:2:Eb5 12:3:F5 15:1:C5"
+            + " 16:1:Ab5 17:1:F5 18:2:Db5 20:1:Bb5 21:1:G5 22:2:Eb5 24:4:E5 28:2:G5 30:2:C5";
+        const string middle = "0:0.5:F5 0.5:2.5:Db5 4:0.5:F5 4.5:0.5:Ab5 5:2:F5 8:0.5:C5 8.5:3.5:F5 12:1:Eb5 13:1:C5 14:2:Ab4"
+            + " 16:0.5:Ab5 16.5:3.5:F5 20:1:Db5 21:1:F5 22:2:Ab5 24:4:G5 28:2:E5 30:2:C5";
         builder.Play(lead, 8, themeA);
         builder.Play(lead, 16, themeB);
         builder.Play(lead, 24, themeA);
         builder.Play(lead, 32, themeB);
-        builder.Play(lead, 40, solo);
+        builder.Play(lead, 40, middle);
         builder.Play(lead, 48, themeB);
-        builder.Play(lead, 56, "0:2:C5 2:2:Ab4 4:2:Bb4 6:2:G4 8:8:F4");
+        builder.Play(lead, 56, "0:2.5:C5 2.5:0.5:Ab4 3:1:C5 4:4:Db5 8:8:F4");
 
-        // Glocken aus dem DX7: Signal im Intro, Antworten im Thema B.
-        TrackDefinition bells = builder.Melody("Example_Track_Bells", InstrumentKind.FmSynth, "dx7rom.tub-bells", "track-amber", -13.0);
-        bells.Pan = 0.3;
-        bells.SendLevels = [0.35, 0.15];
-        builder.Play(bells, 4, "0:2:F5 2:2:C5 4:2:Ab5 6:2:F5 8:2:Ab5 10:2:F5 12:4:Bb5");
-        foreach (int chorusBar in (int[])[16, 32])
-        {
-            builder.Play(bells, chorusBar, "12:2:C6 14:2:Ab5 28:2:E5 30:2:G5");
-        }
-
-        // VCA-Gruppe „Synths“: Fläche, Arpeggio und Stabs mit einem Fader.
+        // VCA-Gruppe „Synths“: Fläche und Stabs mit einem Fader.
         VcaGroupDefinition synths = new() { Name = text("Example_Vca_Synths"), ColorToken = "track-teal" };
         builder.Project.VcaGroups.Add(synths);
-        foreach (TrackDefinition member in (TrackDefinition[])[pad, arp, stabs])
+        foreach (TrackDefinition member in (TrackDefinition[])[pad, stabs])
         {
             member.VcaGroupIdentifier = synths.Identifier;
         }
 
-        // Bus 1 des Kits (Gated Room) als eigener Kanal im Mixer.
         PadsBusChannels.Set(builder.Project, drums, 0, true, string.Format(CultureInfo.CurrentCulture, text("Pads_BusChannelName"), drums.Name, 1));
         PadsBusChannels.FindChannel(builder.Project, drums, 0)!.VolumeDecibels = drums.VolumeDecibels + 3.0;
-        // Gegenstimme (Tape-Lead aus AF Mono) beantwortet die Melodie in der zweiten Strophe.
-        TrackDefinition counter = builder.Melody("Example_Track_Counter", InstrumentKind.MonoSynth, "mono.tape-lead", "track-blue", -13.0);
-        counter.Pan = -0.3;
-        counter.SendLevels = [0.25, 0.35];
-        const string answer = "4:0.5:C5 4.5:0.5:Eb5 5:1:F5 6:2:Ab5 12:0.5:G5 12.5:0.5:F5 13:1:Eb5 14:2:C5";
-        builder.Play(counter, 24, answer);
-        builder.Play(counter, 28, answer);
-
-        // Riser in den letzten vier Takten der Bridge, Gate-Akkorde (Saw) im letzten Refrain.
-        TrackDefinition riser = builder.Melody("Example_Track_Riser", InstrumentKind.Supersaw, "saw.fx.riser", "track-grey", -18.0);
-        riser.SendLevels = [0.3, 0.3];
-        builder.Play(riser, 44, "0:16:F4");
-        TrackDefinition gate = builder.ChordTrack("Example_Track_Gate", InstrumentKind.Supersaw, "saw.gate.trance-1", "track-violet", -19.0, 65, ChordPattern.Sustain);
-        KeepBars(builder, gate, 48);
-        gate.SendLevels = [0.2, 0.2];
         return builder.Finish();
     }
 

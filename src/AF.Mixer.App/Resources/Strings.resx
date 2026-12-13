@@ -11312,9 +11312,6 @@ Projects, recordings, backups and your presets move along; paths in the projects
   <data name="Example_Track_Stabs" xml:space="preserve">
     <value>Brass stabs</value>
   </data>
-  <data name="Example_Track_Bells" xml:space="preserve">
-    <value>Bells</value>
-  </data>
   <data name="Example_Track_Choir" xml:space="preserve">
     <value>Choir</value>
   </data>
@@ -17434,9 +17431,6 @@ AF.MIXER keeps running. Please save your project. Details are in {1} – please 
   <data name="Example_Industrial_Description" xml:space="preserve">
     <value>Dark and not very pop: a stomping shuffle in C♯ minor that lives on single-voice synth lines – a bluesy riff with the flattened fifth, a growling AF Mono bass, a pulsing sequence, a screaming sync lead and a machine drone, over the factory kit “Industrial”. Notated at half tempo (64 BPM, feels like 128); the swing of the clips (67 %) makes the shuffle.</value>
   </data>
-  <data name="Example_Track_Sequence" xml:space="preserve">
-    <value>Sequence</value>
-  </data>
   <data name="Example_Track_Drone" xml:space="preserve">
     <value>Drone</value>
   </data>
@@ -20305,17 +20299,11 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Play_SlotEmptyShort" xml:space="preserve">
     <value>Empty – drop a loop here or draw in the editor</value>
   </data>
-  <data name="Example_Track_Harp" xml:space="preserve">
-    <value>Harp</value>
-  </data>
   <data name="Example_Track_Acid" xml:space="preserve">
     <value>Acid</value>
   </data>
   <data name="Example_Track_Chords" xml:space="preserve">
     <value>Chords</value>
-  </data>
-  <data name="Example_Track_Riser" xml:space="preserve">
-    <value>Riser</value>
   </data>
   <data name="Example_Track_Flute" xml:space="preserve">
     <value>Flute</value>
@@ -20325,21 +20313,6 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Example_Track_Guitar" xml:space="preserve">
     <value>Guitar</value>
-  </data>
-  <data name="Example_Track_Counter" xml:space="preserve">
-    <value>Counter-melody</value>
-  </data>
-  <data name="Example_Track_Gate" xml:space="preserve">
-    <value>Gate chords</value>
-  </data>
-  <data name="Example_Track_Sparkle" xml:space="preserve">
-    <value>Sparkle</value>
-  </data>
-  <data name="Example_Track_Fx" xml:space="preserve">
-    <value>Effects</value>
-  </data>
-  <data name="Example_Track_Atmosphere" xml:space="preserve">
-    <value>Atmosphere</value>
   </data>
   <data name="Example_Track_Sax" xml:space="preserve">
     <value>Saxophone</value>

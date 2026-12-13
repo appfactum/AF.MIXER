@@ -115,16 +115,16 @@ public static partial class ExampleProjects
     // Mastering: Eingangspegel des Limiters, gemessen auf etwa −14 LUFS (Lo-Fi und Jazz bewusst leiser, mehr Dynamik).
     private static double MasterGainDecibels(ExampleProjectKind kind) => kind switch
     {
-        ExampleProjectKind.Pop => 10.0,
-        ExampleProjectKind.Electronic => 11.0,
-        ExampleProjectKind.LoFi => 11.5,
+        ExampleProjectKind.Pop => 11.0,
+        ExampleProjectKind.Electronic => 12.5,
+        ExampleProjectKind.LoFi => 12.5,
         ExampleProjectKind.Funk => 9.0,
         ExampleProjectKind.SynthPop => 12.5,
         ExampleProjectKind.NewWave => 11.0,
-        ExampleProjectKind.Ballad => 10.5,
-        ExampleProjectKind.TvTheme => 9.0,
+        ExampleProjectKind.Ballad => 11.0,
+        ExampleProjectKind.TvTheme => 9.5,
         ExampleProjectKind.HiNrg => 9.0,
-        ExampleProjectKind.SynthInstrumental => 12.5,
+        ExampleProjectKind.SynthInstrumental => 13.5,
         ExampleProjectKind.NightPop => 11.5,
         ExampleProjectKind.Industrial => 12.5,
         _ => 11.5,
@@ -168,6 +168,9 @@ internal enum ChordPattern
 
     /// <summary>House: kurze Akkorde auf jedem „und“.</summary>
     Offbeat,
+
+    /// <summary>House-Akkordriff: synkopiert auf 1, „e“ von 1 … (0, 0,75, 1,5, 2,5, 3,25).</summary>
+    HouseRiff,
 
     /// <summary>Funk-Clavinet: kurze, gedämpfte Sechzehntel-Akkorde.</summary>
     Clav16,
@@ -659,6 +662,18 @@ internal sealed class ExampleBuilder
                     yield return (beat + 0.5, 0.3, beat % 2 == 0 ? 0.82 : 0.74, false);
                 }
 
+                break;
+            case ChordPattern.HouseRiff when isQuiet:
+                yield return (0, 0.3, 0.7, false);
+                yield return (0.75, 0.3, 0.6, false);
+                yield return (1.5, 0.4, 0.65, false);
+                break;
+            case ChordPattern.HouseRiff:
+                yield return (0, 0.3, 0.85, false);
+                yield return (0.75, 0.3, 0.72, false);
+                yield return (1.5, 0.4, 0.8, false);
+                yield return (2.5, 0.3, 0.74, false);
+                yield return (3.25, 0.6, 0.78, false);
                 break;
             case ChordPattern.Clav16 when isQuiet:
                 yield return (0, 0.2, 0.8, false);

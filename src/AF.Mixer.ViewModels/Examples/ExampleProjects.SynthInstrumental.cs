@@ -6,8 +6,8 @@ namespace AF.Mixer.ViewModels.Examples;
 /// <summary>
 /// „Glasfassade“: ein schlankes Synth-Instrumental der mittleren 80er – eine eigene Komposition (Melodie, Harmonie und
 /// Rhythmen sind neu geschrieben). Bewusst sparsam arrangiert, damit jedes Instrument für sich zu hören ist: trockener
-/// Drumcomputer mit Handclaps, synkopierter Bass, ein staccato gespielter Square-Lead mit Sprüngen und Pausen, eine
-/// Marimba, die antwortet, und eine leise Fläche nur in Thema B, Bridge und Schluss.
+/// Drumcomputer mit Handclaps, synkopierter Bass, ein kurzes, rhythmisches Riff auf einem Clavinet-artigen Synth (kein
+/// Square-Lead), eine Marimba, die Thema B und die Bridge singt, und eine leise Fläche.
 /// </summary>
 public static partial class ExampleProjects
 {
@@ -41,46 +41,33 @@ public static partial class ExampleProjects
         KeepSections(builder.Project, pad, "chorus", "bridge", "outro");
         pad.SendLevels = [0.3, 0.0];
 
-        // Square-Lead, staccato: kurze Töne, Sprünge, viele Pausen; leises Slapback-Echo.
-        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Poly, "poly.ju60-square-lead", "track-green", -9.0);
+        // Das Riff: kurz und rhythmisch auf einem Clavinet-artigen Synth – eine punktierte Figur, deren Antwort sich
+        // jedes Mal etwas ändert. Leises Slapback-Echo.
+        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Poly, "poly.obx-clav-keys", "track-green", -10.0);
         lead.Effects = [Effect("delay", ("sync", 3), ("feedback", 12), ("mix", 12))];
         lead.SendLevels = [0.15, 0.0];
-        const string hook = "0:0.25:G4 0.5:0.25:G4 0.75:0.25:C5 1.5:0.25:Bb4 2:0.5:G4 3:0.25:Eb5 3.5:0.25:D5"
-            + " 4:0.25:C5 4.75:0.25:Ab4 5.5:0.25:F4 6:0.75:C5 7.5:0.25:Ab4"
-            + " 8:0.25:G4 8.5:0.25:G4 8.75:0.25:C5 9.5:0.25:Eb5 10:0.5:G5 11:0.25:F5 11.5:0.25:Eb5";
-        const string hookOpen = hook + " 12:0.25:D5 12.75:0.25:B4 13.5:0.25:G4 14:1:D5";
-        const string hookClose = hook + " 12:0.25:D5 12.5:0.25:F5 13:0.25:Eb5 13.5:0.25:D5 14:1:B4";
-        const string themeB = "0:0.5:C5 0.5:0.5:Eb5 1:1:Ab5 2.5:0.25:G5 3:0.5:Eb5 4:0.5:D5 4.5:0.5:F5 5:1:Bb5 6.5:0.25:Ab5 7:0.5:F5"
-            + " 8:0.75:G5 8.75:0.25:Eb5 9.5:0.5:Bb4 10:1:Eb5 12:0.25:D5 12.5:0.25:F5 13:0.25:B4 13.5:0.25:D5 14:2:G5";
+        const string call = "0:0.25:G4 0.75:0.25:G4 1.5:0.25:C5 2.5:0.25:Bb4 3:0.5:C5";
+        const string riffOpen = call + " 4:0.25:Ab4 4.5:0.25:Ab4 5:0.25:C5 5.75:0.25:Eb5 6.5:0.25:F5 7:0.5:Eb5"
+            + " 8:0.25:G4 8.75:0.25:G4 9.5:0.25:C5 10.5:0.25:Bb4 11:0.5:C5 12:0.25:B4 12.5:0.25:B4 13:0.25:D5 13.75:0.25:F5 14.5:1:G5";
+        const string riffClose = call + " 4:0.25:Ab4 4.5:0.25:Ab4 5:0.25:C5 5.75:0.25:Eb5 6.5:0.25:F5 7:0.5:Eb5"
+            + " 8:0.25:G4 8.75:0.25:G4 9.5:0.25:C5 10.5:0.25:Bb4 11:0.5:C5 12:0.25:D5 12.5:0.25:D5 13:0.25:B4 13.75:0.25:G4 14.5:1:C5";
         foreach (int verseBar in (int[])[4, 16, 32])
         {
-            builder.Play(lead, verseBar, hookOpen);
-            builder.Play(lead, verseBar + 4, hookClose);
+            builder.Play(lead, verseBar, riffOpen);
+            builder.Play(lead, verseBar + 4, riffClose);
         }
 
-        builder.Play(lead, 12, themeB);
-        builder.Play(lead, 28, themeB);
-        builder.Play(lead, 40, "0:0.25:G4 0.5:0.25:G4 0.75:0.25:C5 1.5:0.25:Bb4 2:0.5:G4 4:0.25:C5 4.75:0.25:Ab4 5.5:0.25:F4 6:0.75:C5 8:4:C5");
+        builder.Play(lead, 40, call + " 4:4:C5");
 
-        // Marimba: antwortet in den Pausen des Hooks (zweite Runde), spielt die Bridge allein.
-        TrackDefinition marimba = builder.Melody("Example_Track_Marimba", InstrumentKind.FmSynth, "fm.marimba", "track-amber", -10.0);
-        marimba.Pan = 0.3;
-        marimba.SendLevels = [0.25, 0.0];
-        const string answer = "6:0.25:G5 6.5:0.25:F5 7:0.25:Eb5 14:0.25:B5 14.5:0.25:G5 15:0.25:D5";
-        foreach (int verseBar in (int[])[16, 32])
-        {
-            builder.Play(marimba, verseBar, answer);
-            builder.Play(marimba, verseBar + 4, answer);
-        }
-
-        builder.Play(marimba, 24, "0:0.5:F5 0.5:0.5:C5 1:0.5:Ab4 1.5:0.5:C5 2:1:F5 4:0.5:D5 4.5:0.5:B4 5:0.5:G4 5.5:0.5:B4 6:1:D5"
-            + " 8:0.5:Eb5 8.5:0.5:C5 9:0.5:Ab4 9.5:0.5:C5 10:1:Eb5 12:0.5:D5 12.5:0.5:B4 13:0.5:G4 13.5:0.5:F4 14:2:G4");
+        // Marimba: singt Thema B und spielt die Bridge allein; im Intro ein leiser Puls.
+        TrackDefinition marimba = builder.Melody("Example_Track_Marimba", InstrumentKind.FmSynth, "fm.marimba", "track-amber", -9.0);
+        marimba.Pan = 0.25;
+        marimba.SendLevels = [0.3, 0.0];
+        const string themeB = "0:1.5:C5 1.5:0.5:Eb5 2:2:Ab5 4:1.5:D5 5.5:0.5:F5 6:2:Bb5 8:1.5:Eb5 9.5:0.5:G5 10:2:Bb5 12:3:B4 15:1:D5";
+        builder.Play(marimba, 12, themeB);
+        builder.Play(marimba, 28, themeB);
+        builder.Play(marimba, 24, "0:1.5:F5 1.5:0.5:Ab5 2:2:C6 4:1.5:G5 5.5:0.5:B5 6:2:D6 8:1.5:Ab5 9.5:0.5:C6 10:2:Eb6 12:2:D6 14:2:B5");
         builder.Play(marimba, 0, "0:0.5:C5 2:0.5:G4 4:0.5:Ab4 6:0.5:C5 8:0.5:Eb5 10:0.5:C5 12:0.5:D5 14:0.5:B4");
-        // Gläserne Sequenz (AF Mono) hebt die letzte Runde von Thema A an.
-        TrackDefinition sequence = builder.Melody("Example_Track_Sequence", InstrumentKind.MonoSynth, "mono.glass-sequence", "track-blue", -17.0);
-        sequence.Pan = -0.3;
-        sequence.SendLevels = [0.2, 0.3];
-        builder.Arpeggio(sequence, 32, 40, "0.2.1.2.0.2.1.2.", 67, 0.6);
         return builder.Finish();
     }
 

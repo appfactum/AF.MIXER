@@ -5,7 +5,7 @@ namespace AF.Mixer.ViewModels.Examples;
 /// <summary>
 /// „Maschinenhalle“: ein dunkler Industrial-Shuffle – eine eigene Komposition (Linien, Harmonie und Rhythmen sind neu
 /// geschrieben). Wenig Pop, wenig Akkorde: Das Stück lebt von einstimmigen Synth-Linien über einem stampfenden Groove –
-/// ein bluesiges Riff, ein knurrender Bass, eine pulsierende Sequenz, ein schneidender Sync-Lead und ein Maschinen-Drone.
+/// ein bluesiges Riff als Erkennungszeichen, ein knurrender Bass, ein Sync-Lead erst ab dem zweiten Refrain und ein Maschinen-Drone.
 /// </summary>
 /// <remarks>
 /// Notiert im halben Tempo (64 BPM, gefühlt 128): Ein Sechzehntel ist eine gefühlte Achtel, der Swing der Clips (67 %)
@@ -59,25 +59,14 @@ public static partial class ExampleProjects
         builder.Play(riff, 23, riffB, transpose: -12);
         builder.Play(riff, 29, "0:4:C#4");
 
-        // Sequenz: pulsierende Sechzehntel mit Oktave und Septime (Refrains, Breakdown).
-        TrackDefinition sequence = builder.Melody("Example_Track_Sequence", InstrumentKind.MonoSynth, "mono.dark-sequence", "track-blue", -12.0);
-        sequence.Pan = 0.3;
-        sequence.SendLevels = [0.1, 0.15];
-        foreach ((int from, int to) in ((int, int)[])[(8, 12), (16, 24), (24, 28)])
-        {
-            builder.Riff(sequence, from, to, "RRORRRORRRORRSOR", 49, 0.75);
-        }
-
-        // Sync-Lead: lange, absteigende Linie über den Refrains, kurze Einwürfe in der zweiten Strophe.
+        // Sync-Lead: lange, absteigende Linie erst ab dem zweiten Refrain – der erste gehört dem Riff.
         TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.MonoSynth, "mono.screaming-sync", "track-green", -11.0);
         lead.SendLevels = [0.2, 0.2];
         const string line = "0:2:B5 2:2:G#5 4:2:A#5 6:2:F#5 8:1.5:G#5 9.5:0.5:E5 10:2:C#5 12:2:D#5 14:2:C5";
-        foreach (int chorusBar in (int[])[8, 16, 24])
+        foreach (int chorusBar in (int[])[16, 24])
         {
             builder.Play(lead, chorusBar, line);
         }
-
-        builder.Play(lead, 12, "3.5:0.5:G#5 7.5:0.5:B5 11.5:0.5:G#5 15:1:E5");
 
         // Maschinen-Drone: liegender Grundton in Intro, Breakdown und Schluss.
         TrackDefinition drone = builder.Melody("Example_Track_Drone", InstrumentKind.MonoSynth, "mono.machine-drone", "track-teal", -14.0);
@@ -101,16 +90,6 @@ public static partial class ExampleProjects
             clip.SwingPercent = ShuffleSwingPercent;
         }
 
-        // Kathedralen-Orgel im Breakdown, Metall-Atem (AF Wave) im Intro und Schluss – beide im Shuffle wie der Rest.
-        TrackDefinition organ = builder.ChordTrack("Example_Track_Organ", InstrumentKind.Organ, "organ.cathedral", "track-amber", -16.0, 55, ChordPattern.Sustain);
-        KeepSections(builder.Project, organ, "breakdown");
-        organ.SendLevels = [0.4, 0.0];
-        ExampleBuilder.Swing(organ, ShuffleSwingPercent);
-        TrackDefinition atmosphere = builder.Melody("Example_Track_Atmosphere", InstrumentKind.Wavetable, "wave.metal-breath", "track-grey", -17.0);
-        atmosphere.SendLevels = [0.4, 0.2];
-        builder.Play(atmosphere, 0, "0:16:C#3");
-        builder.Play(atmosphere, builder.SectionBar(7), "0:8:C#3");
-        ExampleBuilder.Swing(atmosphere, ShuffleSwingPercent);
         return builder.Finish();
     }
 

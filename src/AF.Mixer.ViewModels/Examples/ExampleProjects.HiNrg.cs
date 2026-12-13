@@ -11,10 +11,9 @@ namespace AF.Mixer.ViewModels.Examples;
 /// Refrain.
 /// </summary>
 /// <remarks>
-/// Melodisch bewusst anders als die übrigen Beispiele: Statt schrittweiser Linien im lang-kurz-Rhythmus spricht die
-/// Strophe tief und rhythmisch auf wiederholten Tönen; der Refrain baut auf wiederholten Tönen im 3-3-2-Rhythmus der
-/// Sechzehntel und springt in Akkordtönen; der Vor-Refrain springt in Oktaven, Strophe und Breakdown färben phrygisch
-/// (C über h-Moll) und mit dem Leitton Ais der Dominante Fis-Dur.
+/// Erkennungszeichen sind die Orchester-Hits und der galoppierende Bass; die Melodie singt wie eine Stimme: Strophe auf
+/// wiederholten Tönen mit Abgang, Vor-Refrain mit Tonwiederholungen, die sich hochschrauben, Refrain mit einer Zeile, die
+/// zweimal kommt und dann in die Höhe geht.
 /// </remarks>
 public static partial class ExampleProjects
 {
@@ -48,77 +47,55 @@ public static partial class ExampleProjects
         builder.Riff(bass, 56, 67, "R.ROR.ROR.ROR.RO", 30);
         builder.Riff(bass, 67, 68, "R---------------", 30);
 
-        // Orchester-Hits (DX7 „ORCHESTRA“): Akkorde aus Grundton, Terz und Quinte, folgen auch der Rückung.
+        // Orchester-Hits (DX7 „ORCHESTRA“): das Erkennungszeichen – im Intro allein mit der Kick, im Refrain auf der Eins
+        // und als Kette am Ende. Akkorde aus Grundton, Terz und Quinte, folgen auch der Rückung.
         TrackDefinition hits = builder.Melody("Example_Track_Hits", InstrumentKind.FmSynth, "dx7rom.orchestra", "track-amber", -11.0);
         hits.SendLevels = [0.3, 0.0];
         StackedHits(builder, hits, 0, 4, "R-..............R-..R-..........", 54);
         StackedHits(builder, hits, 4, 8, "R-..........R.R.", 54);
-        StackedHits(builder, hits, 8, 16, "............................R.R.", 54);
-        StackedHits(builder, hits, 28, 36, "............................R.R.", 54);
         foreach (int chorusBar in (int[])[20, 40, 56])
         {
             StackedHits(builder, hits, chorusBar, chorusBar + 1, "R-..............", 54, 1.0);
             StackedHits(builder, hits, chorusBar + 6, chorusBar + 8, "R-..R-..R-..R-..R-..R-..R---....", 54, 0.95);
         }
 
-        // Brass-Stabs auf den Offbeats im Refrain.
-        TrackDefinition stabs = builder.Melody("Example_Track_Stabs", InstrumentKind.Poly, "poly.jp8-stab-brass", "track-orange", -11.0);
+        StackedHits(builder, hits, 48, 52, "R-..............................", 54, 0.9);
+
+        // Brass-Stabs auf den Offbeats nur im Refrain.
+        TrackDefinition stabs = builder.Melody("Example_Track_Stabs", InstrumentKind.Poly, "poly.jp8-stab-brass", "track-orange", -14.0);
         stabs.Pan = 0.2;
         stabs.SendLevels = [0.15, 0.1];
         foreach (int chorusBar in (int[])[20, 40, 56])
         {
-            StackedHits(builder, stabs, chorusBar, chorusBar + 6, "..R...R...R...R.", 59, 0.85);
+            StackedHits(builder, stabs, chorusBar, chorusBar + 6, "..R...R...R...R.", 59, 0.8);
         }
 
-        // Streicher in Vor-Refrain und Refrain, Synth-Stimmen im Breakdown und im Schluss.
-        TrackDefinition strings = builder.ChordTrack("Example_Track_Strings", InstrumentKind.Poly, "poly.juno60-strings-2", "track-teal", -13.0, 64, ChordPattern.Sustain);
-        KeepSections(builder.Project, strings, "prechorus", "chorus");
+        // Streicher in Vor-Refrain, Refrain und Breakdown.
+        TrackDefinition strings = builder.ChordTrack("Example_Track_Strings", InstrumentKind.Poly, "poly.juno60-strings-2", "track-teal", -14.0, 64, ChordPattern.Sustain);
+        KeepSections(builder.Project, strings, "prechorus", "chorus", "breakdown");
         strings.SendLevels = [0.3, 0.0];
-        TrackDefinition voices = builder.ChordTrack("Example_Track_Choir", InstrumentKind.FmSynth, "dx7rom.syn-vox", "track-blue", -13.0, 62, ChordPattern.Sustain);
-        KeepSections(builder.Project, voices, "breakdown", "outro");
-        voices.SendLevels = [0.4, 0.1];
 
-        // Lead (statt der Stimme): Strophe tief und sprechend, Vor-Refrain in Oktavsprüngen, Refrain im 3-3-2-Rhythmus.
-        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Poly, "poly.jp8-unison-lead", "track-green", -10.0);
-        lead.Effects = [Effect("delay", ("sync", 4), ("feedback", 22), ("mix", 14))];
-        lead.SendLevels = [0.2, 0.0];
-        const string motif = "0:0.5:B3 0.5:0.5:C4 1:0.5:B3 1.5:0.5:F#3 2:2:B3 8:0.5:C4 8.5:0.5:E4 9:0.5:C4 9.5:0.5:G3 10:2:C4 12:0.5:A#3 12.5:0.5:C#4 13:0.5:F#4 13.5:0.5:A#4 14:2:C#5";
-        const string verse = "0:0.75:F#4 0.75:0.75:F#4 1.5:0.5:D4 2:1:B3 3.5:0.5:C4 4:0.75:E4 4.75:0.75:E4 5.5:0.5:C4 6:1.5:G4 7.5:0.5:F#4"
-            + " 8:0.75:F#4 8.75:0.75:F#4 9.5:0.5:D4 10:0.5:B3 10.5:0.5:D4 11:1:F#4 12:1:A#4 13:0.5:C#5 13.5:0.5:A#4 14:2:F#4"
-            + " 16:0.75:F#4 16.75:0.75:F#4 17.5:0.5:D4 18:1:B3 19.5:0.5:C4 20:0.75:G4 20.75:0.75:G4 21.5:0.5:E4 22:1.5:C5 23.5:0.5:B4"
-            + " 24:1:B4 25:0.5:D5 25.5:0.5:B4 26:1:G4 27:1:D4 28:0.5:C#4 28.5:0.5:F#4 29:0.5:A#4 29.5:0.5:C#5 30:2:E5";
-        const string preChorus = "0:0.5:D4 0.5:0.5:D5 1:0.5:B4 1.5:0.5:G4 2:2:D5 4:0.5:E4 4.5:0.5:E5 5:0.5:C#5 5.5:0.5:A4 6:2:E5"
-            + " 8:0.5:G4 8.5:0.5:G5 9:0.5:D5 9.5:0.5:B4 10:2:G5 12:0.5:A4 12.5:0.5:A5 13:0.5:E5 13.5:0.5:C#5 14:2:A5";
-        const string chorus = "0:0.75:G5 0.75:0.75:G5 1.5:0.5:B5 2:1:E5 3:0.5:G5 3.5:0.5:F#5 4:0.75:F#5 4.75:0.75:F#5 5.5:0.5:A#5 6:1:C#5 7:0.5:E5 7.5:0.5:D5"
-            + " 8:0.75:D5 8.75:0.75:D5 9.5:0.5:F#5 10:1:B4 11:1:F#5 12:1.5:A5 13.5:0.5:F#5 14:2:D5"
-            + " 16:0.75:G5 16.75:0.75:G5 17.5:0.5:B5 18:1:D6 19:0.5:B5 19.5:0.5:G5 20:0.75:A5 20.75:0.75:A5 21.5:0.5:C#6 22:1:E6 23:0.5:C#6 23.5:0.5:A5"
-            + " 24:0.5:A#5 24.5:0.5:C#6 25:0.5:A#5 25.5:0.5:F#5 26:2:C#6 28:4:F#5";
-        const string breakdownRiff = "0:0.5:B4 0.5:0.5:C5 1:0.5:B4 1.5:0.5:F#4 2:1:B4 3:1:D5 4:0.5:C5 4.5:0.5:E5 5:0.5:C5 5.5:0.5:G4 6:2:C5";
-        builder.Play(lead, 4, motif);
+        // Stimme (singender Lead aus AF Mono), mit Echo und Hall etwas nach hinten gesetzt.
+        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.MonoSynth, "mono.singing-lead", "track-green", -12.0);
+        lead.Effects = [Effect("delay", ("sync", 4), ("feedback", 22), ("mix", 16))];
+        lead.SendLevels = [0.3, 0.0];
+        const string verse = "0.5:0.5:F#4 1:0.5:F#4 1.5:0.5:F#4 2:0.5:E4 2.5:1.5:D4 4.5:0.5:E4 5:0.5:E4 5.5:0.5:E4 6:0.5:D4 6.5:1.5:C4"
+            + " 8.5:0.5:D4 9:0.5:D4 9.5:0.5:F#4 10:2:B4 12.5:0.5:A#4 13:1:F#4 14:2:C#4"
+            + " 16.5:0.5:F#4 17:0.5:F#4 17.5:0.5:F#4 18:0.5:E4 18.5:1.5:D4 20.5:0.5:E4 21:0.5:E4 21.5:0.5:E4 22:0.5:D4 22.5:1.5:C4"
+            + " 24.5:0.5:D4 25:0.5:D4 25.5:0.5:G4 26:2:B4 28.5:0.5:A#4 29:0.5:C#5 29.5:2.5:F#4";
+        const string preChorus = "0:1:B4 1:1:B4 2:1:A4 3:1:B4 4:2:C#5 6:2:A4 8:1:B4 9:1:B4 10:1:A4 11:1:B4 12:4:C#5";
+        const string chorus = "0:1:B4 1:1:E5 2:1:D5 3:1:B4 4:3:C#5 7:1:A#4 8:1:B4 9:1:F#5 10:1:E5 11:1:D5 12:3:D5 15:1:B4"
+            + " 16:1:B4 17:1:E5 18:1:D5 19:1:B4 20:2:C#5 22:2:E5 24:3:F#5 27:1:E5 28:3.5:C#5";
         builder.Play(lead, 8, verse);
         builder.Play(lead, 16, preChorus);
         builder.Play(lead, 20, chorus);
         builder.Play(lead, 28, verse);
         builder.Play(lead, 36, preChorus);
         builder.Play(lead, 40, chorus);
-        builder.Play(lead, 48, breakdownRiff);
-        builder.Play(lead, 50, breakdownRiff);
-        builder.Play(lead, 52, breakdownRiff + " 8:1:B4 9:1:D5 10:2:G5 12:1:F#5 13:1:A#5 14:2:C#6");
         builder.Play(lead, 56, chorus, transpose: 2);
-        builder.Play(lead, 64, "0:0.75:G#5 0.75:0.75:G#5 1.5:0.5:E5 2:2:C#5 4:2:D5 6:2:A4 8:8:C#5");
+        builder.Play(lead, 64, "0:3:G#5 3:1:E5 4:4:C#5 8:8:C#5");
 
         PadsBusChannels.Set(builder.Project, drums, 0, true, string.Format(CultureInfo.CurrentCulture, text("Pads_BusChannelName"), drums.Name, 1));
-        // Breakdown: Gate-Akkorde aus AF Saw im Offbeat-Rhythmus.
-        TrackDefinition gate = builder.ChordTrack("Example_Track_Gate", InstrumentKind.Supersaw, "saw.gate.offbeat", "track-violet", -16.0, 64, ChordPattern.Sustain);
-        KeepSections(builder.Project, gate, "breakdown");
-        gate.SendLevels = [0.2, 0.25];
-
-        // Oktav-Lead (Saw) als Gegenstimme im letzten, gerückten Refrain.
-        TrackDefinition counter = builder.Melody("Example_Track_Counter", InstrumentKind.Supersaw, "saw.lead.octave", "track-blue", -17.0);
-        counter.Pan = 0.3;
-        counter.SendLevels = [0.2, 0.3];
-        int lastChorus = builder.SectionBar(8);
-        builder.Arpeggio(counter, lastChorus, lastChorus + 8, "0..1..2.3..2..1.", 76, 0.62);
         return builder.Finish();
     }
 

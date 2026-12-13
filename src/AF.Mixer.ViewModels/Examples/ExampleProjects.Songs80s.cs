@@ -292,10 +292,12 @@ public static partial class ExampleProjects
         drums.InstrumentData = PadsSerializer.Encode(EightiesKit("Mirror 80s", gateHoldMilliseconds: 220, snareSend: 0.8));
         WriteBalladDrums(builder, drums);
 
-        // Melodie (weicher Lead): Strophe ruhig und tief, Refrain mit großem Bogen; der letzte Refrain steht einen
-        // Halbton höher (Rückung nach E-Dur).
-        TrackDefinition melody = builder.Melody("Example_Track_Melody", InstrumentKind.Wavetable, "wave.soft-lead", "track-green", -11.0);
-        melody.SendLevels = [0.35, 0.2];
+        // Melodie auf einem zweiten DX7-E-Piano – warm statt scharf, mit viel Hall und etwas Echo. Strophe ruhig und tief,
+        // Refrain mit großem Bogen; der letzte Refrain steht einen Halbton höher (Rückung nach E-Dur).
+        TrackDefinition melody = builder.Melody("Example_Track_Melody", InstrumentKind.FmSynth, "dx7rom.e-piano-1", "track-green", -7.0);
+        melody.Effects = [Effect("delay", ("sync", 6), ("feedback", 25), ("mix", 18))];
+        melody.SendLevels = [0.6, 0.0];
+        melody.Pan = 0.1;
         const string verse = "0.5:0.5:Bb4 1:1:G4 2:1:G4 3:0.5:F4 3.5:2.5:Eb4 6:0.5:Eb4 6.5:0.5:F4 7:1:G4"
             + " 8.5:0.5:Bb4 9:1:C5 10:1:Bb4 11:0.5:G4 11.5:2.5:Ab4 14.5:0.5:G4 15:1:F4"
             + " 16.5:0.5:Bb4 17:1:G4 18:1:G4 19:0.5:Ab4 19.5:2.5:Bb4 22:0.5:Bb4 22.5:0.5:C5 23:1:D5"

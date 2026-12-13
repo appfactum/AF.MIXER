@@ -53,17 +53,6 @@ public static partial class ExampleProjects
             builder.Riff(riff, from, to, "R.RFR.RSR.RFS.F.", 43, 0.8);
         }
 
-        // Stabs im Refrain: Akkorde auf der Eins und als Synkope am Taktende.
-        TrackDefinition stabs = builder.Melody("Example_Track_Stabs", InstrumentKind.Poly, "poly.obx-poly-stab", "track-orange", -11.0);
-        stabs.Pan = 0.2;
-        stabs.SendLevels = [0.2, 0.0];
-        foreach (int chorusBar in (int[])[20, 40, 52])
-        {
-            StackedHits(builder, stabs, chorusBar, chorusBar + 8, "R---......R-..R-", 55, 0.88);
-        }
-
-        StackedHits(builder, stabs, 4, 8, "R---............", 55, 0.8);
-
         // Streicher ab dem Vor-Refrain.
         TrackDefinition strings = builder.ChordTrack("Example_Track_Strings", InstrumentKind.Poly, "poly.jp8-silk-strings", "track-teal", -14.0, 62, ChordPattern.Sustain);
         KeepSections(builder.Project, strings, "prechorus", "chorus", "breakdown");
@@ -82,8 +71,8 @@ public static partial class ExampleProjects
         builder.Play(choir, 60, "0:1:D5 1:1:D5 2:1:D5 3:1:Bb4 4:1:Eb5 5:1:Eb5 6:1:Eb5 7:1:G4 8:1:C5 9:1:C5 10:1:C5 11:1:A4 12:4:G4");
 
         // Stimme (Vokal-Lead aus AF Wave).
-        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Wavetable, "wave.vowel-lead", "track-green", -8.0);
-        lead.SendLevels = [0.25, 0.15];
+        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Wavetable, "wave.vowel-lead", "track-green", -11.0);
+        lead.SendLevels = [0.3, 0.2];
         const string verse = "0.5:1:D5 1.5:2.5:Bb4 4.5:1:E5 5.5:2.5:C5 8.5:1:D5 9.5:1:F5 10.5:1.5:G5 12.5:1:E5 13.5:2.5:G4"
             + " 16.5:1:G5 17.5:2.5:Eb5 20.5:1:F5 21.5:2.5:D5 24:0.667:E5 24.667:0.667:G5 25.333:0.667:E5 26:2:C5 28:0.667:D5 28.667:0.667:F#5 29.333:0.667:A5 30:2:D5";
         const string preChorus = "0:0.667:G4 0.667:0.667:Bb4 1.333:0.667:Eb5 2:2:G5 4:0.667:A4 4.667:0.667:C5 5.333:0.667:F5 6:2:A5"
@@ -101,29 +90,6 @@ public static partial class ExampleProjects
 
         PadsBusChannels.Set(builder.Project, drums, 0, true, string.Format(CultureInfo.CurrentCulture, text("Pads_BusChannelName"), drums.Name, 1));
         PadsBusChannels.FindChannel(builder.Project, drums, 0)!.VolumeDecibels = drums.VolumeDecibels + 3.0;
-        // Kristall-Pluck (AF Saw) als Glitzer in zweitem und letztem Refrain.
-        TrackDefinition sparkle = builder.Melody("Example_Track_Sparkle", InstrumentKind.Supersaw, "saw.pluck.crystal", "track-amber", -17.0);
-        sparkle.Pan = 0.35;
-        sparkle.SendLevels = [0.3, 0.35];
-        foreach (int chorusSection in (int[])[6, 8])
-        {
-            int start = builder.SectionBar(chorusSection);
-            builder.Arpeggio(sparkle, start, start + 8, "0..2..1..3..2...", 74, 0.62);
-        }
-
-        // Phaser-E-Piano (AF Keys) in der zweiten Strophe und im Breakdown.
-        TrackDefinition keys = builder.ChordTrack("Example_Track_Keys", InstrumentKind.Keys, "keys.phaser-tine", "track-blue", -14.0, 62, ChordPattern.LaidBack);
-        KeepBars(builder, keys, builder.SectionBar(4), builder.SectionBar(7));
-        keys.Pan = -0.3;
-        keys.SendLevels = [0.3, 0.0];
-
-        // Abwärts-Effekt (AF Wave) auf jeden Refrain-Anfang.
-        TrackDefinition fx = builder.Melody("Example_Track_Fx", InstrumentKind.Wavetable, "wave.crash-down", "track-grey", -18.0);
-        fx.SendLevels = [0.35, 0.2];
-        foreach (int chorusSection in (int[])[3, 6, 8])
-        {
-            builder.Play(fx, builder.SectionBar(chorusSection), "0:8:G4");
-        }
         return builder.Finish();
     }
 

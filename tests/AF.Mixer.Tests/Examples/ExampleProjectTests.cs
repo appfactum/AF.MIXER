@@ -149,7 +149,7 @@ public sealed class ExampleProjectTests
         TrackDefinition industrialDrums = industrial.Tracks.Single(track => track.InstrumentKind == InstrumentKind.Pads);
         PadsParameters industrialKit = PadsKits.FindByIdentifier(industrialDrums.PresetIdentifier)!.CreateParameters();
         Assert.All(AllNotes(industrialDrums).Select(note => note.NoteNumber).Distinct(), note => Assert.True(industrialKit.Pads[note - PadsParameters.FirstNote].HasSound, $"pad {note}"));
-        Assert.True(industrial.Tracks.Count(track => track.InstrumentKind == InstrumentKind.MonoSynth) >= 4);
+        Assert.True(industrial.Tracks.Count(track => track.InstrumentKind == InstrumentKind.MonoSynth) >= 3);
     }
 
     private static IEnumerable<NoteDefinition> AllNotes(TrackDefinition track) => track.Clips.SelectMany(clip => clip.Notes);
