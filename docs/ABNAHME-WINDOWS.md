@@ -1865,3 +1865,12 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 173.6 Glasfassade: Sequenz nur in der letzten Runde, sonst bleibt es sparsam.
 - [ ] 173.7 Sperrstunde: Glitzer-Pluck, Phaser-E-Piano und Abwärts-Effekt an den Refrain-Anfängen.
 - [ ] 173.8 Maschinenhalle: Orgel im Breakdown, Atmosphäre in Intro und Schluss; alles im Shuffle.
+
+## 174. 80er-Songs neu: Riffs statt Spielemusik
+
+- [ ] 174.1 Neonherz: Intro nur Riff, Kick und Hi-Hat, dann Bass; Riff kommt nach dem ersten Refrain wieder und trägt den Schluss.
+- [ ] 174.2 Neonherz: Strophe ruhig (Fläche, Bass, Melodie), Refrain mit Bläser-Akkorden auf der Eins und dem „und“ der Zwei.
+- [ ] 174.3 Kalte Fenster: Gitarren-Riff im Intro, im Breakdown und im Schluss; in den Strophen nur ein liegender Ton.
+- [ ] 174.4 Kalte Fenster: 2/4-Takt vor jedem Refrain mit Flam und Drag; Streicher nur im Refrain.
+- [ ] 174.5 Spiegelsaal: E-Piano-Thema im Intro, bundloser Bass, Saxofon-Solo in der Bridge, letzter Refrain einen Halbton höher, Ritardando.
+- [ ] 174.6 Alle drei: Melodie sitzt im Mix, sticht nicht heraus.

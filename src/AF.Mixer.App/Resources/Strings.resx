@@ -11318,9 +11318,6 @@ Projects, recordings, backups and your presets move along; paths in the projects
   <data name="Example_Track_Choir" xml:space="preserve">
     <value>Choir</value>
   </data>
-  <data name="Example_Track_Pluck" xml:space="preserve">
-    <value>Chorus pluck</value>
-  </data>
   <data name="Example_Vca_Synths" xml:space="preserve">
     <value>Synths</value>
   </data>
@@ -20326,12 +20323,6 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Example_Track_Clav" xml:space="preserve">
     <value>Clavinet</value>
   </data>
-  <data name="Example_Track_Celesta" xml:space="preserve">
-    <value>Celesta</value>
-  </data>
-  <data name="Example_Track_Shimmer" xml:space="preserve">
-    <value>Shimmer</value>
-  </data>
   <data name="Example_Track_Guitar" xml:space="preserve">
     <value>Guitar</value>
   </data>
@@ -20349,5 +20340,8 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Example_Track_Atmosphere" xml:space="preserve">
     <value>Atmosphere</value>
+  </data>
+  <data name="Example_Track_Sax" xml:space="preserve">
+    <value>Saxophone</value>
   </data>
 </root>

@@ -1,4 +1,4 @@
-using AF.Mixer.Dsp.Analysis;
+﻿using AF.Mixer.Dsp.Analysis;
 using AF.Mixer.Dsp.Effects;
 using AF.Mixer.Dsp.Instruments.Pads;
 using AF.Mixer.Engine.Playback;
@@ -60,7 +60,7 @@ public sealed class ExampleProjectTests
     public void EightiesExamples_ShowTheNewInstrumentsAndFeatures()
     {
         // Synthpop: eigenes Kit mit Gated Reverb auf eigenem Mixer-Kanal, Tom-Fahrten mit Tonhöhen-Locks,
-        // Akkord-MIDI-Effekt, Arpeggio aus AF Wave, VCA-Gruppe.
+        // Akkord-MIDI-Effekt, ein Riff in Intro, Zwischenspiel und Schluss, VCA-Gruppe, höchstens sechs Instrumente.
         ProjectDocument synthPop = ExampleProjects.Create(ExampleProjectKind.SynthPop, key => key);
         TrackDefinition drumMachine = synthPop.Tracks.Single(track => track.InstrumentKind == InstrumentKind.Pads);
         PadsParameters kit = PadsSerializer.TryDecode(drumMachine.InstrumentData)!;
@@ -73,7 +73,9 @@ public sealed class ExampleProjectTests
         Assert.Contains(AllNotes(drumMachine), note => note.Locks?.Pitch is not null);
         Assert.Contains(AllNotes(drumMachine), note => note.Locks?.Articulation == NoteArticulation.Flam);
         Assert.Contains(synthPop.Tracks, track => track.InstrumentKind == InstrumentKind.Poly && track.MidiEffects is { IsEnabled: true, ChordMode: 6 });
-        Assert.Contains(synthPop.Tracks, track => track.InstrumentKind == InstrumentKind.Wavetable && track.Arpeggiator.IsEnabled);
+        TrackDefinition riff = synthPop.Tracks.Single(track => track.Name == "Example_Track_Riff");
+        Assert.Equal(["intro", "breakdown", "outro"], riff.Clips.Select(clip => synthPop.Sections.First(section => Math.Abs(section.StartBeat - clip.StartBeat) < 1e-6).KindKey));
+        Assert.True(synthPop.Tracks.Count(track => track.InstrumentKind != InstrumentKind.Audio) <= 6);
         VcaGroupDefinition vca = Assert.Single(synthPop.VcaGroups);
         Assert.Equal(3, synthPop.Tracks.Count(track => track.VcaGroupIdentifier == vca.Identifier));
 
@@ -162,8 +164,8 @@ public sealed class ExampleProjectTests
         projects.AddRange(ExampleProjects.All.Select(info => (info.Kind.ToString(), ExampleProjects.Create(info.Kind, key => key))));
         foreach ((string name, ProjectDocument project) in projects)
         {
-            // Abwechslung: jedes Beispiel nutzt mindestens vier verschiedene Instrumente.
-            Assert.True(project.Tracks.Where(track => track.InstrumentKind != InstrumentKind.Audio).Select(track => track.InstrumentKind).Distinct().Count() >= 4, name);
+            // Abwechslung: jedes Beispiel nutzt mindestens drei verschiedene Instrumente.
+            Assert.True(project.Tracks.Where(track => track.InstrumentKind != InstrumentKind.Audio).Select(track => track.InstrumentKind).Distinct().Count() >= 3, name);
             foreach (TrackDefinition track in project.Tracks.Where(track => track.InstrumentKind != InstrumentKind.Audio))
             {
                 Assert.Contains(InstrumentCatalog.PresetsFor(track.InstrumentKind), preset => preset.Identifier == track.PresetIdentifier);

@@ -2,6 +2,13 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Drei 80er-Songs neu geschrieben: weniger Spuren, Riffs, gesangliche Melodien (13.12.2026)
+
+- Neonherz, Kalte Fenster und Spiegelsaal von Grund auf neu geschrieben, gebaut wie Lieder der Zeit statt wie Spielemusik: höchstens sechs Instrumente, und nicht alle spielen überall.
+- Je Song ein Riff, das man wiedererkennt: synkopierter Bläser-Synth in Oktaven (Neonherz), Gitarre mit Chorus, Phaser und Echo um einen liegenden Ton (Kalte Fenster), DX7-E-Piano mit eigener Melodie (Spiegelsaal); es eröffnet, kommt zwischen den Abschnitten wieder und schließt.
+- Melodien wie Gesangsstimmen: wiederkehrende Motive, Pausen zum Atmen, lange Schlusstöne, weiche Klänge (Vokal-Lead, Soft-Lead), leiser gemischt.
+- Ballade mit bundlosem DX7-Bass und Saxofon-Solo in der Bridge; Arpeggiator, Glocken, Chor, Flügel und Orgel entfernt.
+
 ## Die acht 80er- und Industrial-Beispiele erweitert (12.12.2026)
 
 - Neonherz (Synthpop): Chorus-E-Piano (AF Keys) nur in der zweiten Strophe, Juno-Celesta-Arpeggio im zweiten und letzten Refrain, Saw-Riser über die Bridge, Schimmer-Fläche eine Oktave höher am Ende.

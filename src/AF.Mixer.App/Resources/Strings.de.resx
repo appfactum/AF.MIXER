@@ -11319,9 +11319,6 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
   <data name="Example_Track_Choir" xml:space="preserve">
     <value>Chor</value>
   </data>
-  <data name="Example_Track_Pluck" xml:space="preserve">
-    <value>Chorus-Zupfer</value>
-  </data>
   <data name="Example_Vca_Synths" xml:space="preserve">
     <value>Synths</value>
   </data>
@@ -20327,12 +20324,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Example_Track_Clav" xml:space="preserve">
     <value>Clavinet</value>
   </data>
-  <data name="Example_Track_Celesta" xml:space="preserve">
-    <value>Celesta</value>
-  </data>
-  <data name="Example_Track_Shimmer" xml:space="preserve">
-    <value>Schimmer</value>
-  </data>
   <data name="Example_Track_Guitar" xml:space="preserve">
     <value>Gitarre</value>
   </data>
@@ -20350,5 +20341,8 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Example_Track_Atmosphere" xml:space="preserve">
     <value>Atmosphäre</value>
+  </data>
+  <data name="Example_Track_Sax" xml:space="preserve">
+    <value>Saxofon</value>
   </data>
 </root>
