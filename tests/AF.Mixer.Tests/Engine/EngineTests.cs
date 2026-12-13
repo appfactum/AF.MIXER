@@ -190,12 +190,14 @@ public sealed class EngineTests
         int[] deliveryCounts = new int[ItemCountPerProducer * 2];
         int consumedItemCount = 0;
 
+        // Eigene Threads statt Thread-Pool, und wer nichts zu tun hat, gibt den Kern ab: Auf einem Rechner mit wenigen
+        // Kernen kämen die Erzeuger sonst nicht zum Zug, während die Verbraucher kreisen.
         Task[] producerTasks =
         [
-            Task.Run(() => ProduceItems(workQueue, firstItem: 0, ItemCountPerProducer)),
-            Task.Run(() => ProduceItems(workQueue, firstItem: ItemCountPerProducer, ItemCountPerProducer)),
+            Task.Factory.StartNew(() => ProduceItems(workQueue, firstItem: 0, ItemCountPerProducer), TaskCreationOptions.LongRunning),
+            Task.Factory.StartNew(() => ProduceItems(workQueue, firstItem: ItemCountPerProducer, ItemCountPerProducer), TaskCreationOptions.LongRunning),
         ];
-        Task[] consumerTasks = [.. Enumerable.Range(0, 3).Select(_ => Task.Run(() =>
+        Task[] consumerTasks = [.. Enumerable.Range(0, 3).Select(_ => Task.Factory.StartNew(() =>
         {
             while (Volatile.Read(ref consumedItemCount) < deliveryCounts.Length)
             {
@@ -204,10 +206,14 @@ public sealed class EngineTests
                     Interlocked.Increment(ref deliveryCounts[itemValue]);
                     Interlocked.Increment(ref consumedItemCount);
                 }
+                else
+                {
+                    Thread.Yield();
+                }
             }
-        }))];
+        }, TaskCreationOptions.LongRunning))];
 
-        Task.WaitAll([.. producerTasks, .. consumerTasks], TimeSpan.FromSeconds(30));
+        Assert.True(Task.WaitAll([.. producerTasks, .. consumerTasks], TimeSpan.FromSeconds(120)));
         Assert.True(deliveryCounts.All(deliveryCount => deliveryCount == 1));
     }
 
@@ -217,7 +223,7 @@ public sealed class EngineTests
         {
             while (!workQueue.TryEnqueue(itemValue))
             {
-                Thread.SpinWait(10);
+                Thread.Yield();
             }
         }
     }
