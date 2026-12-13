@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Browser zeigt nur, was auf der Bühne funktioniert (13.12.2026)
+
+- Solange der Spielplatz zu sehen ist, zeigt der Browser nur Klänge, die auf die Bühne können (eingebaute Instrumente ohne Sample-Dateien und Plugins), und nur Loops mit Noten (keine Audio-Loops). Trefferzahlen und das Auswahlfeld „Instrument“ richten sich danach; ein dort nicht verfügbarer Instrument-Filter springt auf „Alle“. Im Arrangement ist wieder alles da.
+- Die Loop-Karte zeigt im Spielplatz statt „Einfügen“/„Neue Spur“ den Hinweis, den Loop auf einen Klangkörper zu ziehen; Umbenennen und Löschen eigener Loops bleiben.
+- Doppelklick auf einen Loop legt ihn im Spielplatz auf den gewählten Klangkörper (passt er nicht oder ist keiner gewählt, sagt es die Statuszeile) und verändert keine Spur im Arrangement mehr.
+
 ## Spielplatz: Klänge im Browser, auf die Bühne ziehen (13.12.2026)
 
 - Der Browser im Spielplatz hat jetzt zwei eigene Reiter „Klänge“ und „Loops“ (unabhängig vom Reiter des Browsers im Arrangement).

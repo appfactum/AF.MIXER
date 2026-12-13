@@ -518,6 +518,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(IsSettingsActive));
                 OnPropertyChanged(nameof(IsPlaygroundActive));
                 Playground.IsActive = value == WorkspaceView.Playground;
+                Browser.IsPlaygroundScope = value == WorkspaceView.Playground;
                 OnPropertyChanged(nameof(IsNavigationBarVisible));
                 OnPropertyChanged(nameof(IsDeviceChainVisible));
                 RaiseMixingViewChanged();

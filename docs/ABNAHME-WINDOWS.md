@@ -1918,3 +1918,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 179.4 Einen eigenen Klang (Quelle „Eigene“) auf die Bühne ziehen: Der Körper klingt wie der eigene Klang.
 - [ ] 179.5 Einen Sampler- oder Plugin-Klang auf die Bühne ziehen: Der Mauszeiger zeigt „nicht erlaubt“, es entsteht nichts.
 - [ ] 179.6 Im Spielplatz einen Klang doppelklicken: Er erscheint als neuer Körper auf der Bühne; die gewählte Spur im Arrangement bleibt unverändert.
+
+## 180. Spielplatz: Browser zeigt nur, was auf der Bühne funktioniert
+
+- [ ] 180.1 Im Arrangement im Browser „Klänge“ das Instrument „Sampler“ (oder ein Plugin-Instrument) wählen, dann zum Spielplatz wechseln: Der Spielplatz-Browser („Klänge“) zeigt „Alle Instrumente“; im Auswahlfeld fehlen Sampler, Audio und Plugins, die Liste enthält keine solchen Klänge.
+- [ ] 180.2 Zurück ins Arrangement: Alle Klänge und Instrumente sind wieder da.
+- [ ] 180.3 Im Spielplatz Reiter „Loops“, Quelle „Eigene“: Eigene Audio-Loops (WAV) fehlen, eigene MIDI-Loops sind da.
+- [ ] 180.4 Einen Loop wählen: Die Karte zeigt den Hinweis „Auf einen Klangkörper oder eine Platz-Karte ziehen …“, keine Knöpfe „Einfügen“/„Neue Spur“.
+- [ ] 180.5 Einen Klangkörper (z. B. Keys) wählen und im Browser einen melodischen Loop doppelklicken: Er landet im nächsten freien Platz dieses Körpers. Einen Drum-Loop doppelklicken: Statuszeile „Dieser Loop passt nicht …“, nichts ändert sich – auch nicht im Arrangement.

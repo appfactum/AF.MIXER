@@ -44,6 +44,9 @@ public partial class BrowserView : UserControl
         InsertAsRow.Visibility = Visibility.Collapsed;
         SoundCardButtons.Visibility = Visibility.Collapsed;
         StageDragHint.Visibility = Visibility.Visible;
+        LoopInsertButton.Visibility = Visibility.Collapsed;
+        LoopNewTrackButton.Visibility = Visibility.Collapsed;
+        BodyDragHint.Visibility = Visibility.Visible;
         PluginsPanel.Visibility = Visibility.Collapsed;
         FilesPanel.Visibility = Visibility.Collapsed;
         applyPlaygroundTab();
@@ -80,6 +83,23 @@ public partial class BrowserView : UserControl
         if (Window.GetWindow(this)?.DataContext is MainViewModel main)
         {
             main.Playground.AddBodyFromSound(sound.Kind, sound.Preset.Identifier, sound.InstrumentData, sound.Name);
+        }
+    }
+
+    // Doppelklick auf einen Loop: im Arrangement in die gewählte Spur, im Spielplatz stattdessen auf den gewählten
+    // Klangkörper (nächster freier Platz).
+    private void LoopsPanel_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs mouseButtonEventArguments)
+    {
+        if (!IsPlaygroundMode || mouseButtonEventArguments.ClickCount < 2
+            || mouseButtonEventArguments.OriginalSource is not FrameworkElement { DataContext: ViewModels.Loops.LoopItemViewModel loop })
+        {
+            return;
+        }
+
+        mouseButtonEventArguments.Handled = true;
+        if (Window.GetWindow(this)?.DataContext is MainViewModel main)
+        {
+            main.Playground.DropLoopOnSelectedBody(loop.Generated);
         }
     }
 

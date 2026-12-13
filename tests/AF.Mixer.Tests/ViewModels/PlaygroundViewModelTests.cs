@@ -428,6 +428,29 @@ public sealed class PlaygroundViewModelTests
     }
 
     [Fact]
+    public void LoopDoubleClickedInTheBrowser_GoesOntoTheSelectedBody_IfItFits()
+    {
+        using Stage stage = new();
+        stage.Playground.IsActive = true;
+        GeneratedLoopDefinition drums = LoopLibrary.All.First(loop => loop.SourceFilePath is null && loop.InstrumentKind.IsDrumKit());
+        GeneratedLoopDefinition melodic = LoopLibrary.All.First(loop => loop.SourceFilePath is null && loop.InstrumentKind == InstrumentKind.Keys);
+
+        stage.Playground.SelectedBody = null;
+        Assert.Null(stage.Playground.DropLoopOnSelectedBody(melodic));
+        Assert.Equal("Play_LoopNeedsBody", stage.Status);
+
+        PlaygroundBodyViewModel keys = stage.Playground.Bodies.First(body => body.Kind == InstrumentKind.Keys);
+        stage.Playground.SelectedBody = keys;
+        Assert.Null(stage.Playground.DropLoopOnSelectedBody(drums));
+        Assert.Equal("Play_LoopDoesNotFit", stage.Status);
+
+        PlaygroundSlotViewModel slot = stage.Playground.DropLoopOnSelectedBody(melodic)!;
+        Assert.NotNull(slot);
+        Assert.Same(keys, slot.Body);
+        Assert.True(slot.HasLoop);
+    }
+
+    [Fact]
     public void Energy_SwitchesSlotsWithAThreshold()
     {
         using Stage stage = new();

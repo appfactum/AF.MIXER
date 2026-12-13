@@ -267,6 +267,36 @@ public sealed class BrowserViewModel : ObservableObject
     /// <summary>Reiter „Loops“.</summary>
     public LoopBrowserViewModel Loops { get; }
 
+    /// <summary>
+    /// True, solange der Spielplatz zu sehen ist (der Browser des Arrangements ist dann verborgen): Klänge, Loops und
+    /// Auswahlfelder zeigen nur, was auf dem Spielplatz funktioniert – Klänge eingebauter Instrumente ohne Dateien und
+    /// Plugins, Loops mit Noten.
+    /// </summary>
+    public bool IsPlaygroundScope
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+            Loops.IsPlaygroundScope = value;
+            if (_selectedSound is not null && !isInScope(_selectedSound))
+            {
+                SelectedSound = null;
+            }
+
+            RebuildSoundFilterOptions();
+            RaiseSoundFilterChanged();
+        }
+    }
+
+    // Klang im aktuellen Umfang (im Spielplatz nur Instrumente, die auf die Bühne dürfen).
+    private bool isInScope(SoundItemViewModel sound) => !IsPlaygroundScope || Playground.PlaygroundViewModel.CanPlaceSound(sound.Kind);
+
     /// <summary>Reiter Loops aktiv.</summary>
     public bool IsLoopsTab => _activeTab == BrowserTab.Loops;
 
@@ -423,10 +453,10 @@ public sealed class BrowserViewModel : ObservableObject
         object? instrumentKey = _selectedInstrument?.Key;
         object? artKey = _selectedArt?.Key;
         _instrumentOptions = [new BrowserFilterOption(null, _localizationService["Browser_AllInstruments"]),
-            .. InstrumentCatalog.Kinds.Where(info => _allSounds.Any(sound => sound.Kind == info.Kind))
+            .. InstrumentCatalog.Kinds.Where(info => _allSounds.Any(sound => sound.Kind == info.Kind && isInScope(sound)))
                 .Select(info => new BrowserFilterOption(info.Kind, info.Name.ForCulture(Culture)))];
         _artOptions = [new BrowserFilterOption(null, _localizationService["Browser_AllArts"]),
-            .. Enum.GetValues<SoundArt>().Where(art => _allSounds.Any(sound => sound.Arts.Contains(art)))
+            .. Enum.GetValues<SoundArt>().Where(art => _allSounds.Any(sound => isInScope(sound) && sound.Arts.Contains(art)))
                 .Select(art => new BrowserFilterOption(art, ArtTitle(art)))];
         _selectedInstrument = _instrumentOptions.FirstOrDefault(option => Equals(option.Key, instrumentKey)) ?? _instrumentOptions[0];
         _selectedArt = _artOptions.FirstOrDefault(option => Equals(option.Key, artKey)) ?? _artOptions[0];
@@ -822,6 +852,11 @@ public sealed class BrowserViewModel : ObservableObject
 
     private bool MatchesFilter(SoundItemViewModel sound, BrowserSource source, InstrumentKind? kind, SoundArt? art)
     {
+        if (!isInScope(sound))
+        {
+            return false;
+        }
+
         if ((source == BrowserSource.Favorites && !sound.IsFavorite) || (source == BrowserSource.Own && !sound.IsUserSound))
         {
             return false;

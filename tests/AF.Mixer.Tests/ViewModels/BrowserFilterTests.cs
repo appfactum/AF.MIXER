@@ -10,6 +10,38 @@ namespace AF.Mixer.Tests.ViewModels;
 public sealed class BrowserFilterTests
 {
     [Fact]
+    public void InThePlayground_SoundsAndLoops_ShowOnlyWhatWorksThere()
+    {
+        using MainViewModel main = CreateMainViewModel(new FakeAudioOutputService());
+        BrowserViewModel browser = main.Browser;
+        int all = browser.FilteredSounds.Count;
+        SoundItemViewModel outside = browser.FilteredSounds.First(sound => !AF.Mixer.ViewModels.Playground.PlaygroundViewModel.CanPlaceSound(sound.Kind));
+        browser.SelectedInstrumentOption = browser.InstrumentOptions.First(option => Equals(option.Key, outside.Kind));
+        browser.SelectedSound = outside;
+
+        // Spielplatz zeigen: nur Klänge, die auf die Bühne dürfen; das Instrument-Feld kennt nur diese Instrumente.
+        main.ActiveView = WorkspaceView.Playground;
+        Assert.True(browser.IsPlaygroundScope);
+        Assert.True(browser.Loops.IsPlaygroundScope);
+        Assert.True(browser.InstrumentOptions[0].IsAll);
+        Assert.Same(browser.InstrumentOptions[0], browser.SelectedInstrumentOption);
+        Assert.Null(browser.SelectedSound);
+        Assert.NotEmpty(browser.FilteredSounds);
+        Assert.True(browser.FilteredSounds.Count < all);
+        Assert.All(browser.FilteredSounds, sound => Assert.True(AF.Mixer.ViewModels.Playground.PlaygroundViewModel.CanPlaceSound(sound.Kind)));
+        Assert.All(browser.InstrumentOptions.Skip(1), option => Assert.True(AF.Mixer.ViewModels.Playground.PlaygroundViewModel.CanPlaceSound((InstrumentKind)option.Key!)));
+        Assert.Equal(browser.FilteredSounds.Count, browser.AllSoundsCount);
+        Assert.Equal(browser.FilteredSounds.Count, browser.InstrumentOptions.Skip(1).Sum(option => option.Count));
+        Assert.All(browser.Loops.FilteredLoops, loop => Assert.True(loop.HasMidi));
+
+        // Zurück ins Arrangement: wieder alles.
+        main.ActiveView = WorkspaceView.Arrangement;
+        Assert.False(browser.IsPlaygroundScope);
+        Assert.False(browser.Loops.IsPlaygroundScope);
+        Assert.Equal(all, browser.FilteredSounds.Count);
+    }
+
+    [Fact]
     public void Sounds_CombineSourceInstrumentAndType_AndCountTheirHits()
     {
         using MainViewModel main = CreateMainViewModel(new FakeAudioOutputService());

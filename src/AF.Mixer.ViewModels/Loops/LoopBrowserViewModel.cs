@@ -503,6 +503,30 @@ public sealed class LoopBrowserViewModel : ObservableObject
     /// <summary>Beschriftung von „Neue Spur“ auf der Karte: Audiospur, bei „MIDI“ Instrument-Spur.</summary>
     public string NewTrackButtonText => _localizationService[_insertForm == LoopInsertForm.Midi ? "Loops_NewInstrumentTrack" : "Loops_NewAudioTrack"];
 
+    /// <summary>
+    /// True, solange der Spielplatz zu sehen ist: Die Liste zeigt nur Loops mit Noten (Audio-Loops können nicht auf
+    /// einen Klangkörper).
+    /// </summary>
+    public bool IsPlaygroundScope
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+            if (_selectedLoop is not null && value && !_selectedLoop.HasMidi)
+            {
+                SelectedLoop = null;
+            }
+
+            RaiseLoopFilterChanged();
+        }
+    }
+
     /// <summary>Alle Loops (mitgelieferte, dann eigene).</summary>
     public IReadOnlyList<LoopItemViewModel> AllLoops => [.. _generatedItems, .. _userItems];
 
@@ -1137,7 +1161,7 @@ public sealed class LoopBrowserViewModel : ObservableObject
 
     private bool Matches(LoopItemViewModel loop, BrowserSource source, LoopCategory? art, LoopGenre? genre)
     {
-        if (_insertForm == LoopInsertForm.Midi && !loop.HasMidi)
+        if ((_insertForm == LoopInsertForm.Midi || IsPlaygroundScope) && !loop.HasMidi)
         {
             return false;
         }

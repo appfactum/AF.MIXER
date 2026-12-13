@@ -20214,7 +20214,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Acht Loops je Klangkörper, höchstens drei laufen gleichzeitig. Klick = im Editor öffnen · ▶ = an oder aus am nächsten Takt · Strg+Klick = nur dieser · Ziehen = verschieben (Strg kopiert) · Loop aus dem Browser auf eine Karte ziehen · Rechtsklick für mehr.</value>
   </data>
   <data name="Help_PlayLibrary" xml:space="preserve">
-    <value>Zeigt oder verbirgt rechts den Browser mit Klängen und Loops. Einen Klang auf die Bühne ziehen: Es entsteht ein neuer Klangkörper. Einen Loop auf einen Klangkörper ziehen: Er belegt den nächsten freien Platz. Körper ohne freien Platz nehmen ihn nicht an.</value>
+    <value>Zeigt oder verbirgt rechts den Browser mit Klängen und Loops – nur, was auf der Bühne funktioniert. Einen Klang auf die Bühne ziehen: Es entsteht ein neuer Klangkörper. Einen Loop auf einen Klangkörper ziehen: Er belegt den nächsten freien Platz. Körper ohne freien Platz nehmen ihn nicht an.</value>
   </data>
   <data name="Help_PlaySequenceTools" xml:space="preserve">
     <value>Würfeln behält den Groove und ändert Einzelheiten; halbe und doppelte Zeit dehnen den Loop; die Pfeile verschieben ihn um ein Sechzehntel.</value>
@@ -20328,6 +20328,15 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Auf die Bühne ziehen (oder doppelklicken): Dort entsteht ein neuer Klangkörper mit diesem Klang.</value>
   </data>
   <data name="Help_PlayBrowserSounds" xml:space="preserve">
-    <value>Die Klänge aller eingebauten Instrumente. Einen Klang auf die Bühne ziehen: Dort, wo du ihn loslässt, entsteht das passende Instrument mit diesem Klang und einem passenden ersten Loop. Doppelklick stellt ihn ebenfalls auf die Bühne. Klänge des Samplers, dateibasierter Instrumente und Plugins können nicht auf die Bühne.</value>
+    <value>Die Klänge, die auf die Bühne können (eingebaute Instrumente ohne Sample-Dateien und Plugins). Einen Klang auf die Bühne ziehen: Dort, wo du ihn loslässt, entsteht das passende Instrument mit diesem Klang und einem passenden ersten Loop. Doppelklick stellt ihn ebenfalls auf die Bühne.</value>
+  </data>
+  <data name="Browser_DragToBody" xml:space="preserve">
+    <value>Auf einen Klangkörper oder eine Platz-Karte ziehen (oder doppelklicken: auf den gewählten Körper).</value>
+  </data>
+  <data name="Play_LoopNeedsBody" xml:space="preserve">
+    <value>Erst einen Klangkörper wählen – der Loop kommt in seinen nächsten freien Platz.</value>
+  </data>
+  <data name="Play_LoopDoesNotFit" xml:space="preserve">
+    <value>Dieser Loop passt nicht zum gewählten Körper: Drum-Loops nur auf Drums, melodische Loops nur auf melodische Instrumente.</value>
   </data>
 </root>

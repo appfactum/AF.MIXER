@@ -423,6 +423,33 @@ public sealed partial class PlaygroundViewModel
         return slot;
     }
 
+    /// <summary>
+    /// Legt einen Loop aus dem Browser auf den gewählten Klangkörper (Doppelklick im Browser). Ohne gewählten oder
+    /// passenden Körper sagt die Statuszeile, warum nichts passiert.
+    /// </summary>
+    /// <returns>Der belegte Platz oder null.</returns>
+    public PlaygroundSlotViewModel? DropLoopOnSelectedBody(GeneratedLoopDefinition? loop)
+    {
+        if (loop is null)
+        {
+            return null;
+        }
+
+        if (SelectedBody is not { } body)
+        {
+            _context.ShowStatus(_localization["Play_LoopNeedsBody"]);
+            return null;
+        }
+
+        if (loop.InstrumentKind.IsDrumKit() != body.IsDrumKit)
+        {
+            _context.ShowStatus(_localization["Play_LoopDoesNotFit"]);
+            return null;
+        }
+
+        return DropLoop(body, loop);
+    }
+
     /// <summary>Verschiebt einen Platz auf einen anderen (mit <paramref name="isCopy"/> als Kopie); ein belegtes Ziel tauscht.</summary>
     public void MoveSlot(PlaygroundSlotViewModel? source, PlaygroundSlotViewModel? target, bool isCopy)
     {

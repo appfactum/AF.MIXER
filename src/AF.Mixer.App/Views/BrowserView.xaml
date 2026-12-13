@@ -407,7 +407,7 @@
       </DockPanel>
 
       <!-- ===== Loops ===== -->
-      <DockPanel x:Name="LoopsPanel" Margin="0,10,0,0" DataContext="{Binding Loops}"
+      <DockPanel x:Name="LoopsPanel" Margin="0,10,0,0" DataContext="{Binding Loops}" PreviewMouseLeftButtonDown="LoopsPanel_PreviewMouseLeftButtonDown"
                  Visibility="{Binding DataContext.IsLoopsTab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibility}}">
         <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
@@ -495,11 +495,13 @@
           <StackPanel>
             <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
             <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+            <!-- Im Spielplatz statt „Einfügen“/„Neue Spur“: Hinweis, den Loop auf einen Klangkörper zu ziehen -->
+            <TextBlock x:Name="BodyDragHint" Text="{loc:Loc Browser_DragToBody}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" />
             <WrapPanel Margin="0,8,0,0">
-              <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Loops_Insert}" Padding="10,0" Margin="0,0,6,4"
+              <Button x:Name="LoopInsertButton" Style="{StaticResource Button.Primary}" Content="{loc:Loc Loops_Insert}" Padding="10,0" Margin="0,0,6,4"
                       Command="{Binding DataContext.Loops.AddToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                       loc:ContextHelp.Key="Help_LoopInsert" />
-              <Button Style="{StaticResource Button.Secondary}" Content="{Binding DataContext.Loops.NewTrackButtonText, RelativeSource={RelativeSource AncestorType=UserControl}}" Padding="10,0" Margin="0,0,6,4"
+              <Button x:Name="LoopNewTrackButton" Style="{StaticResource Button.Secondary}" Content="{Binding DataContext.Loops.NewTrackButtonText, RelativeSource={RelativeSource AncestorType=UserControl}}" Padding="10,0" Margin="0,0,6,4"
                       Command="{Binding DataContext.Loops.AddAsNewTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                       loc:ContextHelp.Key="Help_LoopNewTrack" />
               <!-- Nur eigene Loops: umbenennen und Datei löschen (mit Rückfrage) -->
