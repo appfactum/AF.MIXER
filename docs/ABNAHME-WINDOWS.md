@@ -1900,3 +1900,12 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 177.3 Die Trennleiste links vom Loop-Browser mit der Maus ziehen: Der Browser wird breiter/schmaler, nicht schmaler als ca. 220 px und nicht breiter als ca. 640 px; der Mauszeiger zeigt dabei den Doppelpfeil.
 - [ ] 177.4 Projekt speichern, schließen, neu öffnen: Der Browser hat wieder die eingestellte Breite.
 - [ ] 177.5 Browser ausblenden und wieder einblenden: Beim Ausblenden verschwinden Browser und Trennleiste vollständig, beim Einblenden kommt die alte Breite zurück.
+
+## 178. Spielplatz: Szenenleiste mit Szenen-Karten
+
+- [ ] 178.1 Spielplatz öffnen: Die Kopfleiste ist nicht höher als vorher; links stehen die Karten „1 Intro“ und „2 Groove“, direkt dahinter „+ Szene merken“.
+- [ ] 178.2 Unter dem Namen jeder Karte zeigt eine Reihe kleiner Balken die Klangkörper in ihren Farben: bei „Intro“ nur Akkorde und Fläche farbig, Drums und Bass grau; bei „Groove“ alle farbig.
+- [ ] 178.3 „2 Groove“ anklicken: Die Karte pulsiert gestrichelt mit „in … Takten“, dann wird sie gefüllt (Akzentrand) und unten läuft ein schmaler Fortschrittsbalken.
+- [ ] 178.4 Einen Klangkörper hinzufügen bzw. entfernen: In allen Karten erscheint bzw. verschwindet ein Balken.
+- [ ] 178.5 Rechts im Transport-Block: Der laufende Akkord-Chip leuchtet Takt für Takt weiter, die vier Schlag-Balken laufen mit.
+- [ ] 178.6 Mehrere Szenen merken (z. B. 8) und das Fenster schmaler ziehen: Die Karten werden gleichmäßig schmaler, Namen werden mit „…“ gekürzt, nichts ragt in den Transport-Block.

@@ -25,7 +25,55 @@ public sealed partial class PlaygroundViewModel
             Scenes.Add(new PlaygroundSceneViewModel(_definition.Scenes[index], index));
         }
 
+        refreshSceneMembers();
         RefreshSceneMarks();
+    }
+
+    // Besetzungsleisten aller Szenen neu bilden (nach Laden, neuem oder entferntem Körper).
+    private void refreshSceneMembers()
+    {
+        foreach (PlaygroundSceneViewModel scene in Scenes)
+        {
+            List<PlaygroundSceneMember> members = new(Bodies.Count);
+            foreach (PlaygroundBodyViewModel body in Bodies)
+            {
+                Guid identifier = body.Identifier;
+                bool isPlaying = scene.Definition.ActiveSlots.Exists(slot => slot.BodyIdentifier == identifier);
+                members.Add(new PlaygroundSceneMember(body.ColorResourceKey, isPlaying));
+            }
+
+            scene.Members = members;
+        }
+    }
+
+    // Fortschrittsbalken der laufenden Szene; nur in Schritten von 1 % melden, damit die Oberfläche nicht bei jedem Bild neu zeichnet.
+    private void refreshSceneProgress(double beat)
+    {
+        int currentIndex = _definition.CurrentSceneIndex;
+        foreach (PlaygroundSceneViewModel scene in Scenes)
+        {
+            double progress = 0.0;
+            // Eine gerade gestartete Szene zeigt erst ab ihrem Einsatz Fortschritt (während des Übergangs schon).
+            bool hasStarted = double.IsNaN(_sceneStartBeat) || beat >= _sceneStartBeat || _pendingSceneIndex != currentIndex;
+            if (scene.Index == currentIndex && hasStarted)
+            {
+                int advanceBars = scene.Definition.AdvanceAfterBars;
+                if (advanceBars > 0 && !double.IsNaN(_sceneStartBeat) && beat >= _sceneStartBeat)
+                {
+                    progress = (beat - _sceneStartBeat) / (advanceBars * PlaygroundEngine.BeatsPerBar);
+                }
+                else
+                {
+                    // Ohne Weiterschalten: Stelle in der Akkordfolge (eine Runde = alle Akkorde).
+                    double cycleBeats = Math.Max(1, _definition.ChordDegrees.Count) * PlaygroundEngine.BeatsPerBar;
+                    progress = ((beat % cycleBeats) + cycleBeats) % cycleBeats / cycleBeats;
+                }
+
+                progress = Math.Round(Math.Clamp(progress, 0.0, 1.0), 2);
+            }
+
+            scene.Progress = progress;
+        }
     }
 
     private void RefreshSceneMarks()
@@ -191,6 +239,8 @@ public sealed partial class PlaygroundViewModel
             _sceneStartBeat = double.NaN;
             NextScene();
         }
+
+        refreshSceneProgress(beat);
     }
 
     private void finishMorph()

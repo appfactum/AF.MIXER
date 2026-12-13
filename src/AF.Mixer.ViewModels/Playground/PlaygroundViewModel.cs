@@ -684,6 +684,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         _definition.Bodies.Add(definition);
         PlaygroundBodyViewModel body = CreateBodyViewModel(definition);
         Bodies.Add(body);
+        refreshSceneMembers();
         if (_attachedEngine is { } engine)
         {
             body.Runtime = CreateRuntime(body, engine);
@@ -723,6 +724,8 @@ public sealed partial class PlaygroundViewModel : ObservableObject
             scene.ActiveSlots.RemoveAll(slot => slot.BodyIdentifier == body.Identifier);
             scene.Placements.RemoveAll(placement => placement.BodyIdentifier == body.Identifier);
         }
+
+        refreshSceneMembers();
 
         if (_attachedEngine is { } engine)
         {

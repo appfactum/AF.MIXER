@@ -334,7 +334,21 @@ public sealed class PlaygroundSceneViewModel : ObservableObject
 
     /// <summary>Hinweis unter dem Namen („läuft“, „Übergang in 4 Takten“).</summary>
     public string HintText { get; internal set => SetProperty(ref field, value); } = string.Empty;
+
+    /// <summary>Besetzung: je Klangkörper seine Farbe und ob er in der Szene spielt (in der Reihenfolge der Bühne).</summary>
+    public IReadOnlyList<PlaygroundSceneMember> Members { get; internal set => SetProperty(ref field, value); } = [];
+
+    /// <summary>
+    /// Fortschritt der laufenden Szene 0 … 1: bis zum automatischen Weiterschalten, sonst innerhalb der Akkordfolge.
+    /// Bei nicht laufenden Szenen 0.
+    /// </summary>
+    public double Progress { get; internal set => SetProperty(ref field, value); }
 }
+
+/// <summary>Ein Klangkörper in der Besetzungsleiste einer Szene.</summary>
+/// <param name="ColorResourceKey">Ressourcenschlüssel der Farbe des Körpers.</param>
+/// <param name="IsPlaying">True, wenn der Körper in der Szene mindestens einen Platz eingeschaltet hat.</param>
+public sealed record PlaygroundSceneMember(string ColorResourceKey, bool IsPlaying);
 
 /// <summary>Eine Taste der Spielfläche.</summary>
 public sealed class PlaygroundKeyViewModel : ObservableObject

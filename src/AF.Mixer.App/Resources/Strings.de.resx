@@ -20172,7 +20172,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Nimmt den ganzen Spielplatz in die Audiospur „Spielplatz“ auf (wird bei Bedarf angelegt), ohne Latenz. Strg+R.</value>
   </data>
   <data name="Help_PlayScenes" xml:space="preserve">
-    <value>Szenen merken, welche Plätze laufen, die Energie und die Aufstellung. Klick oder Tasten 1–9 starten eine Szene zum nächsten Takt; Enter startet die nächste.</value>
+    <value>Szenen merken, welche Plätze laufen, die Energie und die Aufstellung. Jede Karte zeigt Nummer (Taste 1–9), Name und die Besetzung in den Farben der Klangkörper; graue Balken bleiben still. Die laufende Szene ist gefüllt und zeigt unten ihren Fortschritt, die vorgemerkte pulsiert gestrichelt bis zum Wechsel. Klick oder Tasten 1–9 starten eine Szene zum nächsten Takt; Enter startet die nächste.</value>
   </data>
   <data name="Help_PlaySaveScene" xml:space="preserve">
     <value>Merkt den aktuellen Zustand als neue Szene.</value>

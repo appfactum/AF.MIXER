@@ -359,6 +359,42 @@ public sealed class PlaygroundViewModelTests
     }
 
     [Fact]
+    public void SceneCards_ShowTheLineUp_AndTheProgressOfTheRunningScene()
+    {
+        using Stage stage = new();
+        stage.Playground.IsActive = true;
+        PlaygroundSceneViewModel intro = stage.Playground.Scenes[0];
+        PlaygroundSceneViewModel groove = stage.Playground.Scenes[1];
+
+        // Besetzung: je Körper ein Balken in seiner Farbe; im Intro spielen nur Akkorde und Fläche.
+        Assert.Equal(stage.Playground.Bodies.Count, intro.Members.Count);
+        for (int index = 0; index < stage.Playground.Bodies.Count; index++)
+        {
+            PlaygroundBodyViewModel body = stage.Playground.Bodies[index];
+            Assert.Equal(body.ColorResourceKey, intro.Members[index].ColorResourceKey);
+            Assert.Equal(body.Kind is InstrumentKind.Keys or InstrumentKind.Poly, intro.Members[index].IsPlaying);
+        }
+
+        Assert.All(groove.Members, member => Assert.True(member.IsPlaying));
+
+        // Ein neuer Körper erscheint in allen Szenen (still), ein entfernter verschwindet wieder.
+        PlaygroundBodyViewModel added = stage.Playground.AddBody(InstrumentKind.Organ)!;
+        Assert.Equal(stage.Playground.Bodies.Count, groove.Members.Count);
+        Assert.False(groove.Members[^1].IsPlaying);
+        stage.Playground.RemoveBody(added);
+        Assert.Equal(stage.Playground.Bodies.Count, groove.Members.Count);
+
+        // Fortschritt nur bei der laufenden Szene, sobald sie begonnen hat.
+        stage.Playground.StartScene(1);
+        Assert.True(groove.IsNext);
+        Assert.Equal(0.0, groove.Progress);
+        stage.Run(3.0);
+        Assert.True(groove.IsCurrent);
+        Assert.InRange(groove.Progress, 0.01, 1.0);
+        Assert.Equal(0.0, intro.Progress);
+    }
+
+    [Fact]
     public void Energy_SwitchesSlotsWithAThreshold()
     {
         using Stage stage = new();

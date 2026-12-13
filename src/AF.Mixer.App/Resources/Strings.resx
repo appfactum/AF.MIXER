@@ -20171,7 +20171,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Records the whole playground into the audio track “Playground” (created if needed), without latency. Ctrl+R.</value>
   </data>
   <data name="Help_PlayScenes" xml:space="preserve">
-    <value>Scenes remember which slots run, the energy and the placement. Click or keys 1–9 start a scene at the next bar; Enter starts the next one.</value>
+    <value>Scenes remember which slots are playing, the energy and the stage layout. Each card shows its number (key 1–9), name and line-up in the colours of the sound bodies; grey bars stay silent. The running scene is filled and shows its progress at the bottom, the next one pulses with a dashed frame until it starts. Click or keys 1–9 start a scene at the next bar; Enter starts the next one.</value>
   </data>
   <data name="Help_PlaySaveScene" xml:space="preserve">
     <value>Remembers the current state as a new scene.</value>

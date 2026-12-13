@@ -2,6 +2,13 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Szenenleiste mit Szenen-Karten (13.12.2026)
+
+- Die Szenenleiste oben im Spielplatz ist neu gestaltet (Variante A), bei gleicher Höhe wie bisher: Jede Szene ist eine Karte mit Nummer (Taste 1–9), Name, Zustand und einer Besetzungsleiste in den Farben der Klangkörper (grau = spielt in der Szene nicht).
+- Die laufende Szene ist gefüllt und zeigt am unteren Rand ihren Fortschritt (bis zum automatischen Weiterschalten, sonst durch die Akkordfolge); die vorgemerkte Szene pulsiert mit gestricheltem Rahmen bis zum Wechsel.
+- „+ Szene merken“ steht direkt hinter den Karten; reicht der Platz nicht, werden alle Karten gleichmäßig schmaler.
+- Rechts ein Transport-Block: Tempo, Tonart und Takt, die Akkordfolge als Chips (der laufende Akkord leuchtet) und die vier Schläge als Balken; daneben „Letzte 60 s“ und Aufnahme.
+
 ## Spielplatz: Piano-Roll ohne Drum-Namen, Browserbreite einstellbar (13.12.2026)
 
 - Die Piano-Roll im Spielplatz zeigt bei melodischen Klangkörpern keine Drum-Namen mehr in der Klaviatur (Drums bearbeitet die Drum-Roll).

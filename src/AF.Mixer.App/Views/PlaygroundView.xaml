@@ -21,22 +21,23 @@
     <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
     <converters:PixelsToGridLengthConverter x:Key="PixelsToGridLength" />
 
-    <!-- Szene im Pfad oben: läuft = gefüllt, als Nächstes = gerahmt -->
-    <Style x:Key="Border.ScenePill" TargetType="Border">
+    <!-- Szenen-Karte oben: läuft = gefüllt mit Akzentrand, als Nächstes = gestrichelt und pulsierend -->
+    <Style x:Key="Border.SceneCard" TargetType="Border">
       <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="22" />
-      <Setter Property="MinHeight" Value="44" />
-      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="MaxWidth" Value="176" />
+      <Setter Property="Margin" Value="0,0,8,0" />
       <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="ClipToBounds" Value="True" />
       <Style.Triggers>
         <DataTrigger Binding="{Binding IsNext}" Value="True">
-          <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
-          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+          <Setter Property="BorderBrush" Value="Transparent" />
         </DataTrigger>
         <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-          <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+          <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
           <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
         </DataTrigger>
       </Style.Triggers>
@@ -130,41 +131,81 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <!-- ===== Kopf: Szenenpfad, Tempo und Takt, Rückblick, Mitschnitt ===== -->
+    <!-- ===== Kopf: Szenen-Karten links, Transport-Block (Tempo, Akkorde, Schläge), Rückblick und Mitschnitt rechts ===== -->
     <Border Grid.Row="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="20,12">
       <DockPanel LastChildFill="True">
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0">
-          <StackPanel Orientation="Vertical" Margin="0,0,12,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayClock">
-            <TextBlock Text="{Binding TempoText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="15" HorizontalAlignment="Right" />
-            <TextBlock Style="{StaticResource Text.Caption}" HorizontalAlignment="Right">
-              <Run Text="{Binding KeyText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding BarText, Mode=OneWay}" />
-            </TextBlock>
-          </StackPanel>
-          <ItemsControl VerticalAlignment="Center" Margin="0,0,12,0" IsHitTestVisible="False" ItemsSource="{Binding BeatDots}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate DataType="{x:Type playground:PlaygroundBeatDot}">
-                <Ellipse Width="8" Height="8" Margin="2,0">
-                  <Ellipse.Style>
-                    <Style TargetType="Ellipse">
-                      <Setter Property="Fill" Value="{DynamicResource Brush.Border}" />
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                          <Setter Property="Fill" Value="{DynamicResource Brush.Accent}" />
-                        </DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </Ellipse.Style>
-                </Ellipse>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Play_SaveRetro}" Command="{Binding SaveRetroCommand}" Height="40" Margin="0,0,8,0" loc:ContextHelp.Key="Help_PlaySaveRetro" />
-          <Button Style="{StaticResource Button.Base}" Command="{Binding ToggleRecordingCommand}" Height="40" Padding="16,0" Background="{DynamicResource Brush.Record}" Foreground="{DynamicResource Brush.On.Color}" loc:ContextHelp.Key="Help_PlayRecord">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+          <!-- Transport-Block: Tempo groß, Tonart und Takt, Akkordfolge als Chips, Schläge als Balken -->
+          <Border Height="44" Padding="12,0" Margin="0,0,8,0" CornerRadius="8" Background="{DynamicResource Brush.Surface.Base}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <StackPanel Orientation="Vertical" Margin="0,0,14,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayClock">
+                <TextBlock Text="{Binding TempoText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                <TextBlock Style="{StaticResource Text.Caption}" HorizontalAlignment="Right">
+                  <Run Text="{Binding KeyText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding BarText, Mode=OneWay}" />
+                </TextBlock>
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Chords}" VerticalAlignment="Center" Margin="0,0,14,0" IsHitTestVisible="False" loc:ContextHelp.Key="Help_PlayChords">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type playground:PlaygroundChordViewModel}">
+                    <Border Padding="6,1" Margin="0,0,3,0" CornerRadius="8">
+                      <Border.Style>
+                        <Style TargetType="Border">
+                          <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                              <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Border.Style>
+                      <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="SemiBold">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.On.Color}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl VerticalAlignment="Center" IsHitTestVisible="False" ItemsSource="{Binding BeatDots}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type playground:PlaygroundBeatDot}">
+                    <Rectangle Width="6" Height="22" Margin="2,0" RadiusX="2" RadiusY="2">
+                      <Rectangle.Style>
+                        <Style TargetType="Rectangle">
+                          <Setter Property="Fill" Value="{DynamicResource Brush.Border}" />
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                              <Setter Property="Fill" Value="{DynamicResource Brush.Accent}" />
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Rectangle.Style>
+                    </Rectangle>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Play_SaveRetro}" Command="{Binding SaveRetroCommand}" Height="44" Margin="0,0,8,0" loc:ContextHelp.Key="Help_PlaySaveRetro" />
+          <Button Style="{StaticResource Button.Base}" Command="{Binding ToggleRecordingCommand}" Height="44" Padding="16,0" Background="{DynamicResource Brush.Record}" Foreground="{DynamicResource Brush.On.Color}" loc:ContextHelp.Key="Help_PlayRecord">
             <StackPanel Orientation="Horizontal">
               <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{DynamicResource Brush.On.Color}" />
               <TextBlock Text="{loc:Loc Play_Record}" FontWeight="SemiBold" VerticalAlignment="Center" Visibility="{Binding IsRecording, Converter={StaticResource InverseBooleanToVisibility}}" />
@@ -173,32 +214,90 @@
           </Button>
         </StackPanel>
 
-        <!-- Szenen als Pfad: Pillen, verbunden durch Linien -->
-        <DockPanel VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayScenes">
-          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Chip}" Content="{loc:Loc Play_SaveScene}" Command="{Binding SaveSceneCommand}" VerticalAlignment="Center" Margin="8,0,0,0" loc:ContextHelp.Key="Help_PlaySaveScene" />
-          <ItemsControl ItemsSource="{Binding Scenes}">
+        <!-- Szenen als Karten: Nummer (Taste), Name, Zustand, Besetzung in den Farben der Klangkörper, Fortschritt -->
+        <!-- Links ausgerichtet: die Karten nehmen nur so viel Breite, wie sie brauchen; der Knopf folgt direkt dahinter -->
+        <Grid VerticalAlignment="Center" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_PlayScenes">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Button Grid.Column="1" Style="{StaticResource Button.Secondary}" Content="{loc:Loc Play_SaveScene}" Command="{Binding SaveSceneCommand}" Height="44" loc:ContextHelp.Key="Help_PlaySaveScene" />
+          <ItemsControl Grid.Column="0" ItemsSource="{Binding Scenes}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
+                <!-- Gleich breite Karten; reicht der Platz nicht, werden alle gleichmäßig schmaler -->
                 <UniformGrid Rows="1" />
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type playground:PlaygroundSceneViewModel}">
-                <DockPanel>
-                  <Border DockPanel.Dock="Left" Style="{StaticResource Border.ScenePill}" MouseLeftButtonUp="Scene_MouseLeftButtonUp">
-                    <StackPanel VerticalAlignment="Center">
-                      <TextBlock FontWeight="SemiBold">
-                        <Run Text="{Binding Number, Mode=OneWay}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text=" " /><Run Text="{Binding Name, Mode=OneWay}" />
-                      </TextBlock>
-                      <TextBlock Text="{Binding HintText}" FontSize="11" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <Border Style="{StaticResource Border.SceneCard}" MouseLeftButtonUp="Scene_MouseLeftButtonUp">
+                  <Grid>
+                    <StackPanel Margin="10,5,10,0">
+                      <!-- Wunschbreite der Karte; ist weniger Platz da, wird der Inhalt gekürzt -->
+                      <Rectangle Width="150" Height="0" HorizontalAlignment="Left" />
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding HintText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}" VerticalAlignment="Center" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="90" />
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                      <ItemsControl ItemsSource="{Binding Members}" Margin="0,5,0,0" IsHitTestVisible="False" HorizontalAlignment="Left">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate DataType="{x:Type playground:PlaygroundSceneMember}">
+                            <Rectangle Width="14" Height="4" Margin="0,0,3,0" RadiusX="2" RadiusY="2">
+                              <Rectangle.Style>
+                                <Style TargetType="Rectangle">
+                                  <Setter Property="Fill" Value="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+                                  <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPlaying}" Value="False">
+                                      <Setter Property="Fill" Value="{DynamicResource Brush.Border}" />
+                                    </DataTrigger>
+                                  </Style.Triggers>
+                                </Style>
+                              </Rectangle.Style>
+                            </Rectangle>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
                     </StackPanel>
-                  </Border>
-                  <Rectangle Height="2" MinWidth="12" Fill="{DynamicResource Brush.Border}" VerticalAlignment="Center" />
-                </DockPanel>
+                    <!-- Fortschritt der laufenden Szene am unteren Rand -->
+                    <Rectangle VerticalAlignment="Bottom" Height="3" Fill="{DynamicResource Brush.Accent}" IsHitTestVisible="False" RenderTransformOrigin="0,0.5" Visibility="{Binding IsCurrent, Converter={StaticResource BooleanToVisibility}}">
+                      <Rectangle.RenderTransform>
+                        <ScaleTransform ScaleX="{Binding Progress, Mode=OneWay}" />
+                      </Rectangle.RenderTransform>
+                    </Rectangle>
+                    <!-- Vorgemerkte Szene: gestrichelter, pulsierender Rahmen bis zum Wechsel -->
+                    <Rectangle RadiusX="8" RadiusY="8" StrokeThickness="1.5" StrokeDashArray="4 3" Stroke="{DynamicResource Brush.Accent.Text}" IsHitTestVisible="False" Visibility="{Binding IsNext, Converter={StaticResource BooleanToVisibility}}">
+                      <Rectangle.Style>
+                        <Style TargetType="Rectangle">
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsNext}" Value="True">
+                              <DataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="NextScenePulse">
+                                  <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.35" Duration="0:0:0.5" />
+                                  </Storyboard>
+                                </BeginStoryboard>
+                              </DataTrigger.EnterActions>
+                              <DataTrigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="NextScenePulse" />
+                              </DataTrigger.ExitActions>
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Rectangle.Style>
+                    </Rectangle>
+                  </Grid>
+                </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-        </DockPanel>
+        </Grid>
       </DockPanel>
     </Border>
 
