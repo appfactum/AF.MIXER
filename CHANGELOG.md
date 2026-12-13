@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Fix: Brummen nach 10–15 Minuten durch auseinanderlaufende Geräte-Uhren (13.12.2026)
+
+- Ursache: Eingangs- und Ausgabegerät laufen mit eigenen Uhren. War der Eingang minimal langsamer, schrumpfte der Vorrat des Eingangspuffers, bis er nach einigen Minuten leer war; danach hatte jeder Block eine Lücke (Teilblock + Stille) – ein Brummen im Blocktakt auf allen Spuren mit Eingang, unabhängig vom Transport, bis zum Neustart.
+- Der Puffer führt jetzt nach: liegt der Vorrat im Mittel deutlich unter bzw. über dem Soll, wird je Block ein einzelner Frame doppelt gelesen bzw. übersprungen (unhörbar). Nach einem Abriss füllt er sich erst wieder auf, statt dauerhaft Teilblöcke zu liefern.
+- Test: Eingang 0,1 % zu langsam bzw. zu schnell, 15 Minuten – kein Block mit Lücke (vorher 1.348).
+
 ## Alle übrigen Beispiel-Songs umgebaut, Spiegelsaal-Melodie auf DX7-E-Piano (13.12.2026)
 
 - Spiegelsaal: Melodie auf einem zweiten DX7-E-Piano (wärmer statt scharf) mit viel Hall und etwas Echo.

@@ -3,7 +3,8 @@ namespace AF.Mixer.Engine.Audio;
 /// <summary>
 /// Eingänge für die Engine: Der Eingabe-Thread schreibt verschachtelte Samples, der Audio-Thread holt zu Beginn jedes
 /// Blocks genau einen Block ab (<see cref="BeginBlock"/>) und die Spuren kopieren daraus ihre Kanäle. Läuft der Eingang
-/// zu schnell oder zu langsam (zwei Geräte, zwei Uhren), wird nachgeführt: beim Interface durch Springen, bei weiteren
+/// zu schnell oder zu langsam (zwei Geräte, zwei Uhren), wird nachgeführt: beim Interface, indem je Block höchstens ein
+/// Frame doppelt gelesen oder übersprungen wird (unhörbar), bei einem Abriss durch Auffüllen bzw. Springen; bei weiteren
 /// Quellen (<see cref="ConfigureAdaptive"/>) durch fortlaufendes Umrechnen mit nachgeregeltem Verhältnis.
 /// </summary>
 public sealed class LiveInputBuffer
@@ -14,6 +15,8 @@ public sealed class LiveInputBuffer
     private const int CapacityFrames = 1 << 16;
     private const int CapacityMask = CapacityFrames - 1;
     private const int TargetBacklogFrames = 1_024;
+    private const int DriftDeadZoneFrames = 384;
+    private const double DriftSmoothing = 0.005;
 
     private readonly float[][] _channels;
     private readonly float[] _blockPeaks = new float[MaximumChannelCount];
@@ -24,6 +27,12 @@ public sealed class LiveInputBuffer
     private int _blockFrameCount;
     private int _channelCount;
     private long _lastWriteTimestamp;
+
+    // Nachführen beim Interface: Auffüllen nach einem Abriss, geglätteter Vorrat und Ausgleich des aktuellen Blocks
+    // (−1 = ein Frame doppelt, +1 = einer übersprungen, 0 = genau ein Block).
+    private bool _isRefilling;
+    private double _smoothedPlainBacklog = -1.0;
+    private int _blockCorrection;
     private readonly float[] _writePeaks = new float[MaximumChannelCount];
 
     // Fortlaufendes Umrechnen (weitere Quellen mit eigener Uhr oder Abtastrate).
@@ -99,6 +108,9 @@ public sealed class LiveInputBuffer
         Volatile.Write(ref _channelCount, Math.Clamp(channelCount, 0, _allocatedChannelCount));
         Interlocked.Exchange(ref _writtenFrames, 0);
         _readFrame = 0;
+        _isRefilling = false;
+        _smoothedPlainBacklog = -1.0;
+        _blockCorrection = 0;
     }
 
     /// <summary>
@@ -232,33 +244,72 @@ public sealed class LiveInputBuffer
             return;
         }
 
+        // Soll-Vorrat zu Beginn eines Blocks: die feste Pufferung plus ein ganzer Block.
+        long targetBacklog = TargetBacklogFrames + frameCount;
         long backlog = written - _readFrame;
-        if (backlog > TargetBacklogFrames + (2 * frameCount) + 4_096 || backlog < 0)
+        if (backlog > targetBacklog + frameCount + 4_096 || backlog < 0)
         {
-            // Zu weit hinten (oder Neustart): auf die Soll-Verzögerung springen.
-            _readFrame = Math.Max(0, written - TargetBacklogFrames - frameCount);
+            // Zu weit hinten (Eingang schneller, oder Neustart): auf die Soll-Verzögerung springen.
+            _readFrame = Math.Max(0, written - targetBacklog);
             backlog = written - _readFrame;
+            _smoothedPlainBacklog = backlog;
         }
 
+        _blockCorrection = 0;
         _blockStart = _readFrame;
-        _blockAvailable = (int)Math.Clamp(backlog, 0, frameCount);
-        if (_blockAvailable < frameCount)
+        if (_isRefilling || backlog < frameCount)
         {
-            UnderrunCount++;
+            // Abriss (Eingang langsamer als die Ausgabe): Stille, bis der Soll-Vorrat wieder da ist – nie dauerhaft
+            // Teilblöcke, deren Lücken im Blocktakt als Brummen zu hören wären.
+            _isRefilling = backlog < targetBacklog;
+            if (_isRefilling)
+            {
+                _blockAvailable = 0;
+                Array.Clear(_blockPeaks);
+                UnderrunCount++;
+                return;
+            }
+
+            _smoothedPlainBacklog = backlog;
         }
 
-        _readFrame += _blockAvailable;
+        // Uhren nachführen: liegt der Vorrat im Mittel deutlich unter bzw. über dem Soll, wird in diesem Block ein Frame
+        // doppelt gelesen bzw. übersprungen.
+        _smoothedPlainBacklog = _smoothedPlainBacklog < 0.0 ? backlog : _smoothedPlainBacklog + (DriftSmoothing * (backlog - _smoothedPlainBacklog));
+        if (_smoothedPlainBacklog < targetBacklog - DriftDeadZoneFrames)
+        {
+            _blockCorrection = -1;
+        }
+        else if (_smoothedPlainBacklog > targetBacklog + DriftDeadZoneFrames && backlog > frameCount)
+        {
+            _blockCorrection = 1;
+        }
+
+        _blockAvailable = frameCount;
+        _readFrame += frameCount + _blockCorrection;
         for (int channelIndex = 0; channelIndex < channelCount; channelIndex++)
         {
             float peak = 0f;
             float[] ring = _channels[channelIndex];
-            for (int frameIndex = 0; frameIndex < _blockAvailable; frameIndex++)
+            for (int frameIndex = 0; frameIndex < frameCount; frameIndex++)
             {
-                peak = MathF.Max(peak, MathF.Abs(ring[(int)((_blockStart + frameIndex) & CapacityMask)]));
+                peak = MathF.Max(peak, MathF.Abs(ring[(int)(SourceFrame(frameIndex) & CapacityMask)]));
             }
 
             _blockPeaks[channelIndex] = peak;
         }
+    }
+
+    // Quell-Frame eines Frames im aktuellen Block: beim Nachführen in der Blockmitte einer doppelt bzw. einer ausgelassen.
+    private long SourceFrame(int frameIndex)
+    {
+        int middle = _blockFrameCount / 2;
+        return _blockCorrection switch
+        {
+            < 0 => _blockStart + (frameIndex <= middle ? frameIndex : frameIndex - 1),
+            > 0 => _blockStart + (frameIndex < middle ? frameIndex : frameIndex + 1),
+            _ => _blockStart + frameIndex,
+        };
     }
 
     /// <summary>Kopiert einen Kanal des aktuellen Blocks (fehlende Frames = Stille).</summary>
@@ -291,7 +342,7 @@ public sealed class LiveInputBuffer
         float[] ring = _channels[channelIndex];
         for (int frameIndex = 0; frameIndex < available; frameIndex++)
         {
-            destination[frameIndex] = ring[(int)((_blockStart + frameIndex) & CapacityMask)];
+            destination[frameIndex] = ring[(int)(SourceFrame(frameIndex) & CapacityMask)];
         }
 
         destination[available..frameCount].Clear();

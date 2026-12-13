@@ -1885,3 +1885,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 175.6 Morgenlicht: Klavier-Motiv allein im Intro, Melodie sitzt im Mix.
 - [ ] 175.7 Nachtfahrt: Akkordriff trägt die Drops, kein Lead darüber.
 - [ ] 175.8 Regentag, Groove-Küche, Spätvorstellung: weniger Spuren, Motiv bzw. Riff erkennbar.
+
+## 176. Kein Brummen mehr nach längerer Laufzeit
+
+- [ ] 176.1 Einstellungen → Audio: Ausgabe- und Eingangsgerät verschieden (z. B. USB-Lautsprecher und eingebautes Mikrofon), eine Audiospur mit Mithören bzw. scharf geschaltet.
+- [ ] 176.2 30 Minuten abspielen bzw. laufen lassen: kein Brummen, kein Hängen.
+- [ ] 176.3 Stopp und erneutes Abspielen: Ausgabe sauber.
+- [ ] 176.4 Mithören über das Mikrofon nach 30 Minuten: klar, ohne Knistern im Blocktakt.

@@ -238,6 +238,42 @@ public sealed class RecordingSourceTests
         Assert.True(output.Max() < 1.01f && output.Min() > -1.01f);
     }
 
+    [Theory]
+    [InlineData(0.999)]
+    [InlineData(1.001)]
+    public void InterfaceInput_WithItsOwnClock_StaysWholeForFifteenMinutes(double inputSpeed)
+    {
+        // Eingang und Ausgabe auf zwei Geräten: der Eingang liefert 0,1 % zu langsam bzw. zu schnell. Früher lief der
+        // Vorrat nach einigen Minuten leer; danach hatte jeder Block eine Lücke – ein Brummen im Blocktakt, bis zum
+        // Neustart. Jetzt wird nachgeführt: nach dem Anlauf ist jeder Block vollständig und lückenlos.
+        const int sampleRate = 48_000;
+        LiveInputBuffer buffer = new();
+        buffer.Configure(1);
+        float[] chunk = new float[480];
+        Array.Fill(chunk, 0.5f);
+        float[] block = new float[BlockSize];
+        double owed = 0.0;
+        long blocks = 15L * 60 * sampleRate / BlockSize;
+        long gapBlocks = 0;
+        for (long blockIndex = 0; blockIndex < blocks; blockIndex++)
+        {
+            for (owed += BlockSize * inputSpeed; owed >= chunk.Length; owed -= chunk.Length)
+            {
+                buffer.Write(chunk, 1);
+            }
+
+            buffer.BeginBlock(BlockSize);
+            buffer.CopyChannel(0, block);
+            if (blockIndex > 200 && Array.IndexOf(block, 0f) >= 0)
+            {
+                gapBlocks++;
+            }
+        }
+
+        Assert.Equal(0, gapBlocks);
+        Assert.InRange(buffer.Backlog, BlockSize, LiveInputBuffer.BufferingFrames + (3 * BlockSize) + 4_096);
+    }
+
     [Fact]
     public void AdaptiveBuffer_StaysSilentUntilItHasItsReserve()
     {
