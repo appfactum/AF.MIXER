@@ -1909,3 +1909,12 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 178.4 Einen Klangkörper hinzufügen bzw. entfernen: In allen Karten erscheint bzw. verschwindet ein Balken.
 - [ ] 178.5 Rechts im Transport-Block: Der laufende Akkord-Chip leuchtet Takt für Takt weiter, die vier Schlag-Balken laufen mit.
 - [ ] 178.6 Mehrere Szenen merken (z. B. 8) und das Fenster schmaler ziehen: Die Karten werden gleichmäßig schmaler, Namen werden mit „…“ gekürzt, nichts ragt in den Transport-Block.
+
+## 179. Spielplatz: Klänge im Browser, auf die Bühne ziehen
+
+- [ ] 179.1 Spielplatz öffnen, Browser einblenden: Oben stehen die Reiter „Klänge“ und „Loops“; „Loops“ ist gewählt. Zwischen beiden umschalten; der Browser im Arrangement behält dabei seinen eigenen Reiter.
+- [ ] 179.2 Reiter „Klänge“: Suche, Filter und Liste wie im Arrangement; die Karte des gewählten Klangs zeigt statt der Spur-Knöpfe den Hinweis „Auf die Bühne ziehen …“.
+- [ ] 179.3 Einen Klang (z. B. einen Bass des AF Mono) auf eine freie Stelle der Bühne ziehen: Die Bühne ist beim Ziehen hervorgehoben; nach dem Loslassen steht dort ein neuer Klangkörper mit dem Namen des Klangs, er ist gewählt und klingt nach diesem Klang, sobald sein Loop läuft.
+- [ ] 179.4 Einen eigenen Klang (Quelle „Eigene“) auf die Bühne ziehen: Der Körper klingt wie der eigene Klang.
+- [ ] 179.5 Einen Sampler- oder Plugin-Klang auf die Bühne ziehen: Der Mauszeiger zeigt „nicht erlaubt“, es entsteht nichts.
+- [ ] 179.6 Im Spielplatz einen Klang doppelklicken: Er erscheint als neuer Körper auf der Bühne; die gewählte Spur im Arrangement bleibt unverändert.

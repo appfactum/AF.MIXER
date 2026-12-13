@@ -2,6 +2,13 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Klänge im Browser, auf die Bühne ziehen (13.12.2026)
+
+- Der Browser im Spielplatz hat jetzt zwei eigene Reiter „Klänge“ und „Loops“ (unabhängig vom Reiter des Browsers im Arrangement).
+- Einen Klang auf die Bühne ziehen: Dort, wo er losgelassen wird, entsteht das passende Instrument mit genau diesem Klang (eigene Klänge mit ihren Klangdaten), benannt nach dem Klang und mit einem passenden ersten Loop. Doppelklick auf einen Klang stellt ihn ebenfalls auf die Bühne.
+- Klänge von Sampler, dateibasierten Instrumenten und Plugins nimmt die Bühne nicht an (Mauszeiger „nicht erlaubt“).
+- Im Spielplatz fehlen bei Klängen die Knöpfe „Auf Spur anwenden“/„Neue Spur“; ein Doppelklick ändert dort keine Spur im Arrangement mehr.
+
 ## Spielplatz: Szenenleiste mit Szenen-Karten (13.12.2026)
 
 - Die Szenenleiste oben im Spielplatz ist neu gestaltet (Variante A), bei gleicher Höhe wie bisher: Jede Szene ist eine Karte mit Nummer (Taste 1–9), Name, Zustand und einer Besetzungsleiste in den Farben der Klangkörper (grau = spielt in der Szene nicht).

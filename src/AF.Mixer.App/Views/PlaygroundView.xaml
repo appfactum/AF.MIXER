@@ -10,7 +10,7 @@
   <!--
     DataContext: PlaygroundViewModel. Aufbau wie im Entwurf „Spielplatz – Hauptansicht“: oben die Szenen als Pfad, Tempo,
     Takt, Rückblick und Mitschnitt; in der Mitte die Bühne mit der Leiste „Auf die Bühne ziehen“ und rechts die Energie;
-    darunter (in der Höhe ziehbar) die Reiter Spielen · Loops · Sequenz; ganz rechts der Browser, nur mit Loops (in der Breite ziehbar).
+    darunter (in der Höhe ziehbar) die Reiter Spielen · Loops · Sequenz; ganz rechts der Browser mit Klängen und Loops (in der Breite ziehbar).
   -->
   <UserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
@@ -323,7 +323,7 @@
           </Grid.ColumnDefinitions>
 
           <Grid Grid.Column="0">
-            <controls:PlaygroundStage x:Name="Stage" Playground="{Binding}" loc:ContextHelp.Key="Help_PlayStage" loc:BrowserDropTarget.Kinds="Loop"
+            <controls:PlaygroundStage x:Name="Stage" Playground="{Binding}" loc:ContextHelp.Key="Help_PlayStage" loc:BrowserDropTarget.Kinds="Sound, Loop"
                                       BodyMenuRequested="Stage_BodyMenuRequested"
                                       Background="{DynamicResource Brush.Surface.Base}" FloorLight="{DynamicResource Brush.Surface.Raised}"
                                       BodyFill="{DynamicResource Brush.Surface.Raised}" LineBrush="{DynamicResource Brush.Lane.Line}"
@@ -673,13 +673,13 @@
         </Border>
       </Grid>
 
-      <!-- ===== Browser rechts: nur Loops (ziehen auf einen Klangkörper oder eine Platz-Karte) ===== -->
+      <!-- ===== Browser rechts: Klänge (auf die Bühne ziehen = neuer Klangkörper) und Loops (auf einen Klangkörper oder eine Platz-Karte) ===== -->
       <!-- Breite des Browsers ziehen -->
       <GridSplitter Grid.Column="1" Width="6" VerticalAlignment="Stretch" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
                     Background="{DynamicResource Brush.Border}" Cursor="SizeWE" Focusable="False" loc:ContextHelp.Key="Help_PlayBrowserResize"
                     Visibility="{Binding IsBrowserVisible, Converter={StaticResource BooleanToVisibility}}" />
       <Border Grid.Column="2" Visibility="{Binding IsBrowserVisible, Converter={StaticResource BooleanToVisibility}}">
-        <views:BrowserView IsLoopsOnly="True" DataContext="{Binding DataContext.Browser, RelativeSource={RelativeSource AncestorType=Window}}" />
+        <views:BrowserView IsPlaygroundMode="True" DataContext="{Binding DataContext.Browser, RelativeSource={RelativeSource AncestorType=Window}}" />
       </Border>
     </Grid>
   </Grid>

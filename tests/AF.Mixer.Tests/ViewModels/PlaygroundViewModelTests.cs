@@ -395,6 +395,39 @@ public sealed class PlaygroundViewModelTests
     }
 
     [Fact]
+    public void SoundFromTheBrowser_PlacesTheMatchingInstrumentWithThatSound()
+    {
+        using Stage stage = new();
+        stage.Playground.IsActive = true;
+        int before = stage.Playground.Bodies.Count;
+
+        // Werksklang: Instrument, Preset und Name des Klangs; ein passender erster Loop liegt im ersten Platz.
+        InstrumentPresetInfo preset = InstrumentCatalog.PresetsFor(InstrumentKind.FmSynth)[1];
+        PlaygroundBodyViewModel body = stage.Playground.AddBodyFromSound(InstrumentKind.FmSynth, preset.Identifier, string.Empty, "FM Glocken")!;
+        Assert.NotNull(body);
+        Assert.Equal(before + 1, stage.Playground.Bodies.Count);
+        Assert.Equal(InstrumentKind.FmSynth, body.Kind);
+        Assert.Equal(preset.Identifier, body.Definition.PresetIdentifier);
+        Assert.Equal("FM Glocken", body.Name);
+        Assert.Same(body, stage.Playground.SelectedBody);
+        Assert.NotNull(body.Runtime);
+        Assert.True(body.Definition.Slots[0].HasLoop);
+
+        // Eigener Klang: die Klangdaten werden übernommen.
+        PlaygroundBodyViewModel own = stage.Playground.AddBodyFromSound(InstrumentKind.Keys, "user-1", "{\"x\":1}", "Mein Piano")!;
+        Assert.Equal("{\"x\":1}", own.Definition.InstrumentData);
+        Assert.Equal("{\"x\":1}", own.Definition.ToSoundDefinition().InstrumentData);
+
+        // Sampler, Audio und Plugins dürfen nicht auf die Bühne.
+        Assert.False(PlaygroundViewModel.CanPlaceSound(InstrumentKind.Sampler));
+        Assert.False(PlaygroundViewModel.CanPlaceSound(InstrumentKind.Plugin));
+        Assert.True(PlaygroundViewModel.CanPlaceSound(InstrumentKind.Poly));
+        Assert.Null(stage.Playground.AddBodyFromSound(InstrumentKind.Sampler, "any", string.Empty, "Sampler"));
+        Assert.Equal("Play_SoundNotPlaceable", stage.Status);
+        Assert.Equal(before + 2, stage.Playground.Bodies.Count);
+    }
+
+    [Fact]
     public void Energy_SwitchesSlotsWithAThreshold()
     {
         using Stage stage = new();

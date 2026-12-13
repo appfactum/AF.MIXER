@@ -324,12 +324,19 @@
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Plugins}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Plugins}}" loc:ContextHelp.Key="Help_BrowserPlugins" />
         </UniformGrid>
       </Border>
+      <!-- Reiter im Spielplatz: nur Klänge und Loops, mit eigener Auswahl (unabhängig vom Browser im Arrangement) -->
+      <Border x:Name="PlaygroundTabRow" DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Visibility="Collapsed">
+        <UniformGrid Rows="1">
+          <RadioButton x:Name="PlaygroundSoundsTab" Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Browser_Sounds}" Checked="PlaygroundTab_Checked" loc:ContextHelp.Key="Help_PlayBrowserSounds" />
+          <RadioButton x:Name="PlaygroundLoopsTab" Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Browser_Loops}" IsChecked="True" Checked="PlaygroundTab_Checked" loc:ContextHelp.Key="Help_PlayLibrary" />
+        </UniformGrid>
+      </Border>
 
       <!-- Die vier Reiter liegen übereinander in einem Raster und füllen immer die volle Breite
            (in der äußeren DockPanel würden sie sonst links andocken und sich nach ihrem Inhalt richten). -->
       <Grid>
       <!-- ===== Klänge ===== -->
-      <DockPanel x:Name="SoundsPanel" Margin="0,10,0,0" Visibility="{Binding IsSoundsTab, Converter={StaticResource BooleanToVisibility}}">
+      <DockPanel x:Name="SoundsPanel" Margin="0,10,0,0" PreviewMouseLeftButtonDown="SoundsPanel_PreviewMouseLeftButtonDown" Visibility="{Binding IsSoundsTab, Converter={StaticResource BooleanToVisibility}}">
         <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
         <!-- Dreier-Wahl: alle, Favoriten, eigene – je mit Trefferzahl -->
@@ -382,7 +389,9 @@
           <StackPanel>
             <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
             <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
-            <WrapPanel Margin="0,8,0,0">
+            <!-- Im Spielplatz statt der Knöpfe für Spuren: Hinweis, den Klang auf die Bühne zu ziehen -->
+            <TextBlock x:Name="StageDragHint" Text="{loc:Loc Browser_DragToStage}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" />
+            <WrapPanel x:Name="SoundCardButtons" Margin="0,8,0,0">
               <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc Browser_ApplyToTrack}" Padding="10,0" Margin="0,0,6,4"
                       Command="{Binding DataContext.ApplyToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                       loc:ContextHelp.Key="Help_BrowserApply" />

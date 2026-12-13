@@ -10,11 +10,11 @@ namespace AF.Mixer.App.Views;
 public partial class BrowserView : UserControl
 {
     /// <summary>
-    /// Nur den Bereich Loops zeigen (Spielplatz): ohne Reiter und ohne „Einfügen als“; die übrigen Bereiche bleiben
-    /// verborgen, unabhängig vom Reiter des Browsers im Arrangement.
+    /// Browser im Spielplatz: nur Klänge und Loops mit eigenen Reitern (unabhängig vom Reiter des Browsers im
+    /// Arrangement), ohne „Einfügen als“ und ohne die Knöpfe für Spuren; Klänge zieht man auf die Bühne.
     /// </summary>
-    public static readonly DependencyProperty IsLoopsOnlyProperty = DependencyProperty.Register(
-        nameof(IsLoopsOnly), typeof(bool), typeof(BrowserView), new PropertyMetadata(false, (dependencyObject, _) => ((BrowserView)dependencyObject).applyLoopsOnly()));
+    public static readonly DependencyProperty IsPlaygroundModeProperty = DependencyProperty.Register(
+        nameof(IsPlaygroundMode), typeof(bool), typeof(BrowserView), new PropertyMetadata(false, (dependencyObject, _) => ((BrowserView)dependencyObject).applyPlaygroundMode()));
 
     private Point _dragStartPoint;
 
@@ -24,27 +24,63 @@ public partial class BrowserView : UserControl
         InitializeComponent();
     }
 
-    /// <summary>Nur den Bereich Loops zeigen.</summary>
-    public bool IsLoopsOnly
+    /// <summary>Browser im Spielplatz (nur Klänge und Loops).</summary>
+    public bool IsPlaygroundMode
     {
-        get => (bool)GetValue(IsLoopsOnlyProperty);
-        set => SetValue(IsLoopsOnlyProperty, value);
+        get => (bool)GetValue(IsPlaygroundModeProperty);
+        set => SetValue(IsPlaygroundModeProperty, value);
     }
 
     // Feste Sichtbarkeit statt der Bindung an den Reiter (der Reiter gilt weiter für den Browser im Arrangement).
-    private void applyLoopsOnly()
+    private void applyPlaygroundMode()
     {
-        if (!IsLoopsOnly)
+        if (!IsPlaygroundMode)
         {
             return;
         }
 
         TabRow.Visibility = Visibility.Collapsed;
+        PlaygroundTabRow.Visibility = Visibility.Visible;
         InsertAsRow.Visibility = Visibility.Collapsed;
-        SoundsPanel.Visibility = Visibility.Collapsed;
+        SoundCardButtons.Visibility = Visibility.Collapsed;
+        StageDragHint.Visibility = Visibility.Visible;
         PluginsPanel.Visibility = Visibility.Collapsed;
         FilesPanel.Visibility = Visibility.Collapsed;
-        LoopsPanel.Visibility = Visibility.Visible;
+        applyPlaygroundTab();
+    }
+
+    // Reiter des Spielplatz-Browsers: Klänge oder Loops.
+    private void applyPlaygroundTab()
+    {
+        bool showsSounds = PlaygroundSoundsTab.IsChecked == true;
+        SoundsPanel.Visibility = showsSounds ? Visibility.Visible : Visibility.Collapsed;
+        LoopsPanel.Visibility = showsSounds ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void PlaygroundTab_Checked(object sender, RoutedEventArgs routedEventArguments)
+    {
+        // Beim Aufbau der Ansicht (InitializeComponent) ist der Spielplatz-Modus noch nicht gesetzt.
+        if (IsPlaygroundMode)
+        {
+            applyPlaygroundTab();
+        }
+    }
+
+    // Doppelklick auf einen Klang: im Arrangement auf die gewählte Spur (Tastenbindung der Zeile), im Spielplatz
+    // stattdessen als neuer Klangkörper auf die Bühne – die Spur im Arrangement bleibt unberührt.
+    private void SoundsPanel_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs mouseButtonEventArguments)
+    {
+        if (!IsPlaygroundMode || mouseButtonEventArguments.ClickCount < 2
+            || mouseButtonEventArguments.OriginalSource is not FrameworkElement { DataContext: SoundItemViewModel sound })
+        {
+            return;
+        }
+
+        mouseButtonEventArguments.Handled = true;
+        if (Window.GetWindow(this)?.DataContext is MainViewModel main)
+        {
+            main.Playground.AddBodyFromSound(sound.Kind, sound.Preset.Identifier, sound.InstrumentData, sound.Name);
+        }
     }
 
     private void Item_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs mouseButtonEventArguments)

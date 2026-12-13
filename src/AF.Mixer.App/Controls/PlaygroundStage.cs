@@ -761,6 +761,11 @@ public sealed class PlaygroundStage : FrameworkElement
         {
             e.Effects = DragDropEffects.Copy;
         }
+        else if (e.Data.GetData(BrowserDragData.SoundFormat) is SoundItemViewModel sound)
+        {
+            // Klang aus dem Browser: nur eingebaute Instrumente, die auf den Spielplatz dürfen.
+            e.Effects = PlaygroundViewModel.CanPlaceSound(sound.Kind) ? DragDropEffects.Copy : DragDropEffects.None;
+        }
         else if (BrowserDragData.Loop(e.Data) is { } loop)
         {
             _dragOverLoop = loop.Generated;
@@ -808,6 +813,20 @@ public sealed class PlaygroundStage : FrameworkElement
                 pointToPlacement(e.GetPosition(this), out double pan, out double depth);
                 added.Pan = pan;
                 added.Depth = depth;
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Data.GetData(BrowserDragData.SoundFormat) is SoundItemViewModel sound)
+        {
+            // Klang aus dem Browser: passendes Instrument mit diesem Klang dort aufstellen, wo er losgelassen wurde.
+            if (playground.AddBodyFromSound(sound.Kind, sound.Preset.Identifier, sound.InstrumentData, sound.Name) is { } placed)
+            {
+                pointToPlacement(e.GetPosition(this), out double pan, out double depth);
+                placed.Pan = pan;
+                placed.Depth = depth;
             }
 
             e.Handled = true;

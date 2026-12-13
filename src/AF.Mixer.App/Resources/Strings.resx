@@ -20177,7 +20177,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Remembers the current state as a new scene.</value>
   </data>
   <data name="Help_PlayStage" xml:space="preserve">
-    <value>Each body is a core with a halo; every running loop is a ring around it. Click the core: start or stop the instrument at the next bar (F9). Pointing at a body shows the wreath of slots 1–8: click selects a slot, Ctrl+click only this one, double-click edits it. Drag: left/right = stereo, up = back. Wheel = volume. Drag loops from the browser onto a body or a segment.</value>
+    <value>Each body is a core with a halo; every running loop is a ring around it. Click the core: start or stop the instrument at the next bar (F9). Pointing at a body shows the wreath of slots 1–8: click selects a slot, Ctrl+click only this one, double-click edits it. Drag: left/right = stereo, up = back. Wheel = volume. Drag loops from the browser onto a body or a segment; drag a sound from the browser onto a free spot to add a new body with it.</value>
   </data>
   <data name="Help_PlayDock" xml:space="preserve">
     <value>Drag an instrument onto the stage (or click it). “Library” shows or hides the loops on the right.</value>
@@ -20213,7 +20213,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Eight loops per instrument, at most three play at once. Click = open in the editor · ▶ = on or off at the next bar · Ctrl+click = only this one · drag = move (Ctrl copies) · drop a loop from the browser onto a card · right-click for more.</value>
   </data>
   <data name="Help_PlayLibrary" xml:space="preserve">
-    <value>Shows or hides the browser on the right with the loops. Drag a loop onto a sound body: it takes the next free slot. Bodies without a free slot cannot take it.</value>
+    <value>Shows or hides the browser on the right with sounds and loops. Drag a sound onto the stage: a new sound body appears. Drag a loop onto a sound body: it takes the next free slot. Bodies without a free slot cannot take it.</value>
   </data>
   <data name="Help_PlaySequenceTools" xml:space="preserve">
     <value>Vary keeps the groove and changes details; half and double time stretch the loop; the arrows shift it by a sixteenth.</value>
@@ -20319,5 +20319,14 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Help_PlayBrowserResize" xml:space="preserve">
     <value>Drag to change the width of the loop browser (saved with the project).</value>
+  </data>
+  <data name="Play_SoundNotPlaceable" xml:space="preserve">
+    <value>This instrument can't go on the stage (only built-in instruments without sample files or plug-ins).</value>
+  </data>
+  <data name="Browser_DragToStage" xml:space="preserve">
+    <value>Drag onto the stage (or double-click): a new sound body with this sound appears there.</value>
+  </data>
+  <data name="Help_PlayBrowserSounds" xml:space="preserve">
+    <value>The sounds of all built-in instruments. Drag a sound onto the stage: the matching instrument appears where you drop it, with this sound and a fitting starter loop. Double-click puts it on the stage as well. Sounds of the sampler, file-based instruments and plug-ins cannot go on the stage.</value>
   </data>
 </root>

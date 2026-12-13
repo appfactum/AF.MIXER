@@ -655,8 +655,31 @@ public sealed partial class PlaygroundViewModel : ObservableObject
     private static bool IsBassSound(PlaygroundBodyDefinition definition)
         => definition.PresetIdentifier.Contains("bass", StringComparison.OrdinalIgnoreCase) || definition.PresetIdentifier.Contains("sub", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>True, wenn ein Klang dieses Instruments auf die Bühne darf (eingebaute Instrumente ohne Dateien und Plugins).</summary>
+    public static bool CanPlaceSound(InstrumentKind kind) => PlaygroundSounds.Kinds.Contains(kind);
+
+    /// <summary>
+    /// Stellt einen Klang aus dem Browser auf die Bühne: das passende Instrument mit diesem Preset (bei eigenen Klängen
+    /// mit ihren Klangdaten), benannt nach dem Klang.
+    /// </summary>
+    /// <returns>Der neue Klangkörper oder null (Instrument nicht erlaubt oder Bühne voll).</returns>
+    public PlaygroundBodyViewModel? AddBodyFromSound(InstrumentKind kind, string presetIdentifier, string instrumentData, string soundName)
+    {
+        if (!CanPlaceSound(kind))
+        {
+            _context.ShowStatus(_localization["Play_SoundNotPlaceable"]);
+            return null;
+        }
+
+        return AddBody(kind, presetIdentifier, instrumentData, soundName);
+    }
+
     /// <summary>Stellt ein Instrument auf die Bühne (mit einer passenden Schleife im ersten Platz).</summary>
-    public PlaygroundBodyViewModel? AddBody(InstrumentKind kind, string? presetIdentifier = null)
+    /// <param name="kind">Instrument.</param>
+    /// <param name="presetIdentifier">Preset (null: Standardklang des Instruments).</param>
+    /// <param name="instrumentData">Eigene Klangdaten (leer: Preset).</param>
+    /// <param name="name">Name des Körpers (null: Name des Instruments).</param>
+    public PlaygroundBodyViewModel? AddBody(InstrumentKind kind, string? presetIdentifier = null, string instrumentData = "", string? name = null)
     {
         if (_definition.Bodies.Count >= PlaygroundDefinition.MaximumBodies)
         {
@@ -667,9 +690,10 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         InstrumentKindInfo info = InstrumentCatalog.Info(kind);
         PlaygroundBodyDefinition definition = new()
         {
-            Name = _localization["Play_Dock_" + kind],
+            Name = string.IsNullOrWhiteSpace(name) ? _localization["Play_Dock_" + kind] : name.Trim(),
             InstrumentKind = kind,
             PresetIdentifier = presetIdentifier ?? info.DefaultPresetIdentifier,
+            InstrumentData = instrumentData,
             ColorToken = info.DefaultColorToken,
             Pan = SuggestPan(),
             Depth = 0.35,
