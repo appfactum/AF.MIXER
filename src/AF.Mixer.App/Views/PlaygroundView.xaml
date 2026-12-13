@@ -10,7 +10,7 @@
   <!--
     DataContext: PlaygroundViewModel. Aufbau wie im Entwurf „Spielplatz – Hauptansicht“: oben die Szenen als Pfad, Tempo,
     Takt, Rückblick und Mitschnitt; in der Mitte die Bühne mit der Leiste „Auf die Bühne ziehen“ und rechts die Energie;
-    darunter (in der Höhe ziehbar) die Reiter Spielen · Loops · Sequenz; ganz rechts der Browser, nur mit Loops.
+    darunter (in der Höhe ziehbar) die Reiter Spielen · Loops · Sequenz; ganz rechts der Browser, nur mit Loops (in der Breite ziehbar).
   -->
   <UserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
@@ -204,8 +204,9 @@
 
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="*" MinWidth="480" />
         <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="{Binding BrowserColumnWidth, Mode=TwoWay, Converter={StaticResource PixelsToGridLength}}" MaxWidth="640" />
       </Grid.ColumnDefinitions>
 
       <Grid Grid.Column="0">
@@ -574,8 +575,11 @@
       </Grid>
 
       <!-- ===== Browser rechts: nur Loops (ziehen auf einen Klangkörper oder eine Platz-Karte) ===== -->
-      <Border Grid.Column="1" Width="300" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
-              Visibility="{Binding IsBrowserVisible, Converter={StaticResource BooleanToVisibility}}">
+      <!-- Breite des Browsers ziehen -->
+      <GridSplitter Grid.Column="1" Width="6" VerticalAlignment="Stretch" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                    Background="{DynamicResource Brush.Border}" Cursor="SizeWE" Focusable="False" loc:ContextHelp.Key="Help_PlayBrowserResize"
+                    Visibility="{Binding IsBrowserVisible, Converter={StaticResource BooleanToVisibility}}" />
+      <Border Grid.Column="2" Visibility="{Binding IsBrowserVisible, Converter={StaticResource BooleanToVisibility}}">
         <views:BrowserView IsLoopsOnly="True" DataContext="{Binding DataContext.Browser, RelativeSource={RelativeSource AncestorType=Window}}" />
       </Border>
     </Grid>

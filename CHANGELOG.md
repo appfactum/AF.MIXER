@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Piano-Roll ohne Drum-Namen, Browserbreite einstellbar (13.12.2026)
+
+- Die Piano-Roll im Spielplatz zeigt bei melodischen Klangkörpern keine Drum-Namen mehr in der Klaviatur (Drums bearbeitet die Drum-Roll).
+- Der Loop-Browser rechts lässt sich über eine Trennleiste in der Breite ziehen (220–640 px); die Breite wird mit dem Projekt gespeichert. Beim Ausblenden verschwindet auch die Trennleiste.
+
 ## Fix: Brummen nach 10–15 Minuten durch auseinanderlaufende Geräte-Uhren (13.12.2026)
 
 - Ursache: Eingangs- und Ausgabegerät laufen mit eigenen Uhren. War der Eingang minimal langsamer, schrumpfte der Vorrat des Eingangspuffers, bis er nach einigen Minuten leer war; danach hatte jeder Block eine Lücke (Teilblock + Stille) – ein Brummen im Blocktakt auf allen Spuren mit Eingang, unabhängig vom Transport, bis zum Neustart.

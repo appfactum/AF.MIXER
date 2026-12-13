@@ -217,6 +217,10 @@ public sealed class PlaygroundViewModelTests
         Assert.False(stage.Playground.Sequence.IsDrumBody);
         Assert.False(stage.Playground.Sequence.DrumEditor.IsActive);
 
+        // Melodie: die Klaviatur der Piano-Roll zeigt Noten, keine Drum-Namen.
+        Assert.False(stage.Playground.Sequence.PianoRoll.IsDrumTrack);
+        Assert.All(Enumerable.Range(35, 47), note => Assert.Null(stage.Playground.Sequence.PianoRoll.NoteLabel(note)));
+
         PlaygroundBodyViewModel drums = stage.Playground.AddBody(InstrumentKind.Pads)!;
         stage.Playground.SelectedBody = drums;
         stage.Playground.EditSlot(drums.Slots[0]);
@@ -256,6 +260,29 @@ public sealed class PlaygroundViewModelTests
         Assert.Equal(8.0, pianoRoll.ClipLengthBeats, 6);
         Assert.All(definition.Notes, note => Assert.True(note.StartBeat + note.LengthBeats <= 8.0 + 1e-9));
         Assert.Contains(definition.Notes, note => note.NoteNumber == 60 && Math.Abs(note.StartBeat - 7.75) < 1e-9);
+    }
+
+    [Fact]
+    public void BrowserWidth_IsClamped_Stored_AndZeroWhenHidden()
+    {
+        using Stage stage = new();
+        PlaygroundViewModel playground = stage.Playground;
+        Assert.Equal(300.0, playground.BrowserColumnWidth);
+        playground.BrowserColumnWidth = 420.0;
+        Assert.Equal(420.0, playground.BrowserWidth);
+        playground.BrowserColumnWidth = 5_000.0;
+        Assert.Equal(640.0, playground.BrowserWidth);
+        playground.BrowserWidth = 10.0;
+        Assert.Equal(220.0, playground.BrowserWidth);
+
+        // Ausgeblendet: Spalte 0, die gemerkte Breite bleibt und kommt beim Einblenden zurück.
+        playground.IsBrowserVisible = false;
+        Assert.Equal(0.0, playground.BrowserColumnWidth);
+        playground.BrowserColumnWidth = 0.0;
+        Assert.Equal(220.0, playground.BrowserWidth);
+        playground.IsBrowserVisible = true;
+        Assert.Equal(220.0, playground.BrowserColumnWidth);
+        Assert.Equal(220.0, playground.Definition.Clone().BrowserWidth);
     }
 
     [Fact]

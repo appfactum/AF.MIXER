@@ -20317,4 +20317,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Example_Track_Sax" xml:space="preserve">
     <value>Saxophone</value>
   </data>
+  <data name="Help_PlayBrowserResize" xml:space="preserve">
+    <value>Drag to change the width of the loop browser (saved with the project).</value>
+  </data>
 </root>

@@ -39,6 +39,9 @@ public sealed class PlaygroundDefinition
     /// <summary>Höhe des Bereichs Spielen · Loops · Sequenz in der Ansicht (Pixel).</summary>
     public double PanelHeight { get; set; } = 380.0;
 
+    /// <summary>Breite des Loop-Browsers rechts in der Ansicht (Pixel).</summary>
+    public double BrowserWidth { get; set; } = 300.0;
+
     /// <summary>Gewählter Klangkörper (Bereich unter der Bühne).</summary>
     public Guid SelectedBodyIdentifier { get; set; }
 
@@ -54,6 +57,7 @@ public sealed class PlaygroundDefinition
         ChordDegrees = [.. ChordDegrees],
         SelectedBodyIdentifier = SelectedBodyIdentifier,
         PanelHeight = PanelHeight,
+        BrowserWidth = BrowserWidth,
     };
 }
 

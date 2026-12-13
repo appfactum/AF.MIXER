@@ -51,6 +51,8 @@ public sealed partial class PlaygroundViewModel : ObservableObject
     private const double EnergyStep = 0.1;
     private const double EnergyEpsilon = 1e-6;
     private const double BuildUpSeconds = 8.0;
+    private const double MinimumBrowserWidth = 220.0;
+    private const double MaximumBrowserWidth = 640.0;
     private static readonly int[][] ChordProgressions = [[0, 5, 2, 6], [0, 3, 4, 0], [0, 4, 5, 3], [0, 5, 3, 4], [0]];
 
     private readonly PlaygroundContext _context;
@@ -369,7 +371,47 @@ public sealed partial class PlaygroundViewModel : ObservableObject
     public bool IsInstrumentPanelOpen => InstrumentPanelBody is not null;
 
     /// <summary>Browser (nur Loops) rechts sichtbar.</summary>
-    public bool IsBrowserVisible { get; set => SetProperty(ref field, value); } = true;
+    public bool IsBrowserVisible
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(BrowserColumnWidth));
+            }
+        }
+    } = true;
+
+    /// <summary>Breite des Loop-Browsers in Pixeln (mit dem Projekt gespeichert).</summary>
+    public double BrowserWidth
+    {
+        get => _definition.BrowserWidth;
+        set
+        {
+            double clamped = Math.Clamp(value, MinimumBrowserWidth, MaximumBrowserWidth);
+            if (Math.Abs(_definition.BrowserWidth - clamped) > 0.5)
+            {
+                _definition.BrowserWidth = clamped;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(BrowserColumnWidth));
+                MarkChanged();
+            }
+        }
+    }
+
+    /// <summary>Breite der Browser-Spalte in der Ansicht: die Browser-Breite, ausgeblendet 0 (Ziehen setzt die Breite).</summary>
+    public double BrowserColumnWidth
+    {
+        get => IsBrowserVisible ? BrowserWidth : 0.0;
+        set
+        {
+            if (IsBrowserVisible)
+            {
+                BrowserWidth = value;
+            }
+        }
+    }
 
     /// <summary>Höhe des Bereichs Spielen · Loops · Sequenz in Pixeln (mit dem Projekt gespeichert).</summary>
     public double PanelHeight
@@ -431,6 +473,8 @@ public sealed partial class PlaygroundViewModel : ObservableObject
             OnPropertyChanged(nameof(EnergyPercent));
             OnPropertyChanged(nameof(LaunchMode));
             OnPropertyChanged(nameof(PanelHeight));
+            OnPropertyChanged(nameof(BrowserWidth));
+            OnPropertyChanged(nameof(BrowserColumnWidth));
             OnPropertyChanged(nameof(TransitionBars));
             if (IsActive)
             {

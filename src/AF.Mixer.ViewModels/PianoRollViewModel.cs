@@ -770,7 +770,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     public bool IsDrumTrack => _external is not null ? _external.IsDrum : _track?.IsDrumTrack == true;
 
     /// <summary>Beschriftung einer Zeile der Klaviatur: Drum-Name oder null (dann zeigt die Klaviatur die Note).</summary>
-    public string? NoteLabel(int noteNumber) => _external is not null ? _external.DrumNoteName(noteNumber) : _track?.DrumNoteName(noteNumber);
+    public string? NoteLabel(int noteNumber) => _external is not null ? (_external.IsDrum ? _external.DrumNoteName(noteNumber) : null) : _track?.DrumNoteName(noteNumber);
 
     /// <summary>Note unter einer Position; die zuletzt gezeichnete gewinnt bei Überlappung.</summary>
     public PianoNoteViewModel? FindNoteAt(double beatPosition, int noteNumber)

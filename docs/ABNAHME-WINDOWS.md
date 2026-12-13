@@ -1892,3 +1892,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 176.2 30 Minuten abspielen bzw. laufen lassen: kein Brummen, kein Hängen.
 - [ ] 176.3 Stopp und erneutes Abspielen: Ausgabe sauber.
 - [ ] 176.4 Mithören über das Mikrofon nach 30 Minuten: klar, ohne Knistern im Blocktakt.
+
+## 177. Spielplatz: Piano-Roll ohne Drum-Namen, Browserbreite einstellbar
+
+- [ ] 177.1 Spielplatz öffnen, einen melodischen Klangkörper (z. B. Bass oder Keys) wählen, Sequenz öffnen: Die Klaviatur zeigt nur Notennamen (C3 …), keine Drum-Bezeichnungen wie „Kick“ oder „Snare“.
+- [ ] 177.2 Einen Drum-Klangkörper wählen: Es erscheint weiterhin die Drum-Roll mit den Instrumentnamen.
+- [ ] 177.3 Die Trennleiste links vom Loop-Browser mit der Maus ziehen: Der Browser wird breiter/schmaler, nicht schmaler als ca. 220 px und nicht breiter als ca. 640 px; der Mauszeiger zeigt dabei den Doppelpfeil.
+- [ ] 177.4 Projekt speichern, schließen, neu öffnen: Der Browser hat wieder die eingestellte Breite.
+- [ ] 177.5 Browser ausblenden und wieder einblenden: Beim Ausblenden verschwinden Browser und Trennleiste vollständig, beim Einblenden kommt die alte Breite zurück.

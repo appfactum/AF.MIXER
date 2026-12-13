@@ -20318,4 +20318,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Example_Track_Sax" xml:space="preserve">
     <value>Saxofon</value>
   </data>
+  <data name="Help_PlayBrowserResize" xml:space="preserve">
+    <value>Ziehen ändert die Breite des Loop-Browsers (wird mit dem Projekt gespeichert).</value>
+  </data>
 </root>
