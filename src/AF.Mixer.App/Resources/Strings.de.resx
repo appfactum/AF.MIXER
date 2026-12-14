@@ -19974,13 +19974,13 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Speichern nicht möglich: {0}</value>
   </data>
   <data name="Play_NothingToCapture" xml:space="preserve">
-    <value>Noch nichts zu fangen – erst etwas spielen.</value>
+    <value>Noch nichts zu speichern – erst etwas spielen.</value>
   </data>
   <data name="Play_CapturedName" xml:space="preserve">
     <value>Gefangen {0}</value>
   </data>
   <data name="Play_Captured" xml:space="preserve">
-    <value>{0} Noten aus den letzten {1} Takten liegen jetzt auf Platz {2} und laufen mit.</value>
+    <value>{0} Noten ({1} Takte) liegen jetzt auf Platz {2} und laufen mit.</value>
   </data>
   <data name="Play_RetroEmpty" xml:space="preserve">
     <value>Die letzten 60 Sekunden sind still – nichts zu sichern.</value>
@@ -20077,21 +20077,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Play_TabSequence" xml:space="preserve">
     <value>Loops &amp; Sequenz</value>
-  </data>
-  <data name="Play_Capture" xml:space="preserve">
-    <value>Das war gut!</value>
-  </data>
-  <data name="Play_CaptureHint" xml:space="preserve">
-    <value>Leertaste · fängt die letzten Takte</value>
-  </data>
-  <data name="Play_OneBarShort" xml:space="preserve">
-    <value>1 Takt</value>
-  </data>
-  <data name="Play_TwoBarsShort" xml:space="preserve">
-    <value>2 Takte</value>
-  </data>
-  <data name="Play_FourBarsShort" xml:space="preserve">
-    <value>4 Takte</value>
   </data>
   <data name="Play_YouPlay" xml:space="preserve">
     <value>Du spielst:</value>
@@ -20190,16 +20175,10 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Kurzer Klick: +10 %. Halten für einen Aufbau (steigender Filter), loslassen für den Drop. Auch: Bild auf gedrückt halten.</value>
   </data>
   <data name="Help_PlayTabPlay" xml:space="preserve">
-    <value>Den gewählten Körper live spielen, mit der Maus oder den Tasten Y … K.</value>
+    <value>Den gewählten Körper live spielen, mit der Maus oder den Tasten Y … K. Was du spielst, läuft als Endlos-Loop über 1, 2, 4 oder 8 Takte; SPEICHERN legt ihn in den Ziel-Platz.</value>
   </data>
   <data name="Help_PlayTabSequence" xml:space="preserve">
     <value>Rechts die 8 Loops des gewählten Klangkörpers, links der gewählte im Editor.</value>
-  </data>
-  <data name="Help_PlayCapture" xml:space="preserve">
-    <value>Macht aus dem gerade Gespielten einen Loop im nächsten freien Platz – er läuft zum nächsten Takt mit. Leertaste.</value>
-  </data>
-  <data name="Help_PlayCaptureBars" xml:space="preserve">
-    <value>Wie viele Takte „Das war gut!“ fängt.</value>
   </data>
   <data name="Help_PlayChords" xml:space="preserve">
     <value>Die Akkordfolge, der die Körper folgen. Plätze mit „Folgt den Akkorden“ werden Takt für Takt verschoben.</value>
@@ -20338,5 +20317,50 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Play_LoopDoesNotFit" xml:space="preserve">
     <value>Dieser Loop passt nicht zum gewählten Körper: Drum-Loops nur auf Drums, melodische Loops nur auf melodische Instrumente.</value>
+  </data>
+  <data name="Play_Save" xml:space="preserve">
+    <value>SPEICHERN</value>
+  </data>
+  <data name="Play_LoopClear" xml:space="preserve">
+    <value>Leeren</value>
+  </data>
+  <data name="Play_LoopTarget" xml:space="preserve">
+    <value>Ziel</value>
+  </data>
+  <data name="Play_LoopLength" xml:space="preserve">
+    <value>Länge</value>
+  </data>
+  <data name="Play_LoopBarsUnit" xml:space="preserve">
+    <value>Takte</value>
+  </data>
+  <data name="Play_LoopBar" xml:space="preserve">
+    <value>Takt</value>
+  </data>
+  <data name="Play_LoopClearBar" xml:space="preserve">
+    <value>Diesen Takt leeren</value>
+  </data>
+  <data name="Play_LoopLockBar" xml:space="preserve">
+    <value>Diesen Takt vor dem Überschreiben schützen</value>
+  </data>
+  <data name="Help_PlaySave" xml:space="preserve">
+    <value>Legt den Loop in den Ziel-Platz und schaltet ihn ein (er setzt am nächsten Einsatzpunkt ein). Danach ist der Loop leer und der nächste freie Platz das Ziel. Leertaste.</value>
+  </data>
+  <data name="Help_PlayLoopClear" xml:space="preserve">
+    <value>Entfernt alle Noten aus dem Loop (auch aus geschützten Takten).</value>
+  </data>
+  <data name="Help_PlayLoopTarget" xml:space="preserve">
+    <value>Die Plätze des Körpers: farbig = belegt, pulsierend = Ziel von SPEICHERN (der erste freie), gestrichelt = frei. Klick auf einen freien Platz macht ihn zum Ziel.</value>
+  </data>
+  <data name="Help_PlayLoopLength" xml:space="preserve">
+    <value>Länge des Loops. Wird er kürzer, fallen Noten hinter dem Ende weg.</value>
+  </data>
+  <data name="Help_PlayLoopBars" xml:space="preserve">
+    <value>Eine Kachel je Takt; der laufende Takt ist umrandet, der Abspielkopf wandert hindurch. Gespielte Noten ersetzen, was an dieser Stelle lag (ältere, längere Noten fallen ganz weg; beim Schlagzeug nur dasselbe Instrument). Spielst du nichts, wird nichts gelöscht. Helle Noten stammen aus der letzten Runde.</value>
+  </data>
+  <data name="Help_PlayLoopLock" xml:space="preserve">
+    <value>Schützt diesen Takt: Darin wird nichts aufgenommen oder überschrieben.</value>
+  </data>
+  <data name="Help_PlayLoopClearBar" xml:space="preserve">
+    <value>Entfernt die Noten dieses Takts.</value>
   </data>
 </root>

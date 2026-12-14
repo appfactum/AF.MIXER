@@ -1,22 +1,16 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using AF.Mixer.Engine.Playground;
 using AF.Mixer.Model;
 
 namespace AF.Mixer.ViewModels.Playground;
 
-/// <summary>Spielfläche, MIDI-Keyboard, „Das war gut!“ und Rückblick.</summary>
+/// <summary>Spielfläche, MIDI-Keyboard, Loop-Aufnahme und Rückblick.</summary>
 public sealed partial class PlaygroundViewModel
 {
-    private const int MaximumCapturedNotes = 4_096;
-    private const double CaptureHistoryBeats = 4.0 * 16.0;
-    private const double MinimumCapturedLength = 0.125;
-    private const double SixteenthBeats = 0.25;
-
     /// <summary>Tasten der Computertastatur für die Spielfläche (untere Reihe, dann obere; deutsches Layout).</summary>
     public static IReadOnlyList<string> ComputerKeys { get; } = ["Y", "X", "C", "V", "B", "N", "M", "A", "S", "D", "F", "G", "H", "J", "K"];
 
-    private readonly Lock _captureLock = new();
-    private readonly List<(Guid Body, int Note, double OnBeat, double OffBeat, float Velocity)> _captured = [];
     private PlaygroundBodyRuntime? _liveTarget;
     private Guid _liveTargetIdentifier;
 
@@ -41,6 +35,33 @@ public sealed partial class PlaygroundViewModel
         }
 
         RefreshChordTones(-1);
+        attachLooper();
+    }
+
+    // Loop-Aufnahme an den gewählten Körper hängen; sie nimmt nur auf, solange der Play-Bereich zu sehen ist.
+    private void attachLooper() => Looper.Attach(SelectedBody, IsActive && SelectedTab == PlaygroundTab.Play, heightInSurface);
+
+    // Höhe einer Note in den Kacheln: Lage ihrer Taste auf der Spielfläche (andere Noten nach Tonhöhe dazwischen).
+    private double heightInSurface(int noteNumber)
+    {
+        ObservableCollection<PlaygroundKeyViewModel> keys = Keys;
+        int count = keys.Count;
+        if (count == 0)
+        {
+            return 0.5;
+        }
+
+        for (int index = 0; index < count; index++)
+        {
+            if (keys[index].Pitch.NoteNumber == noteNumber)
+            {
+                return (index + 0.5) / count;
+            }
+        }
+
+        int lowest = keys[0].Pitch.NoteNumber;
+        int highest = keys[count - 1].Pitch.NoteNumber;
+        return highest <= lowest ? 0.5 : Math.Clamp((noteNumber - lowest + 0.5) / (highest - lowest + 1.0), 0.02, 0.98);
     }
 
     // Tasten, die zum laufenden Akkord gehören, leuchten (Schlagzeug: keine).
@@ -95,7 +116,8 @@ public sealed partial class PlaygroundViewModel
     }
 
     /// <summary>
-    /// Note vom MIDI-Keyboard (beliebiger Thread): spielt den gewählten Klangkörper und merkt sie für „Das war gut!“.
+    /// Note vom MIDI-Keyboard oder der Spielfläche (beliebiger Thread): spielt den gewählten Klangkörper und nimmt sie
+    /// in den Loop auf, solange der Play-Bereich zu sehen ist.
     /// </summary>
     public void HandleExternalNote(bool isOn, int noteNumber, double velocity)
     {
@@ -107,84 +129,45 @@ public sealed partial class PlaygroundViewModel
 
         target.SendLiveNote(isOn, noteNumber, (float)velocity);
         double beat = engine.Playground.CurrentBeat;
-        lock (_captureLock)
+        if (isOn)
         {
-            if (isOn)
-            {
-                _captured.Add((target.Identifier, noteNumber, beat, double.NaN, (float)Math.Clamp(velocity, 0.05, 1.0)));
-                if (_captured.Count > MaximumCapturedNotes || (_captured.Count > 0 && beat - _captured[0].OnBeat > CaptureHistoryBeats * 2))
-                {
-                    _captured.RemoveAll(entry => beat - entry.OnBeat > CaptureHistoryBeats);
-                }
-            }
-            else
-            {
-                int index = _captured.FindLastIndex(entry => entry.Body == target.Identifier && entry.Note == noteNumber && double.IsNaN(entry.OffBeat));
-                if (index >= 0)
-                {
-                    _captured[index] = _captured[index] with { OffBeat = beat };
-                }
-            }
+            Looper.NoteOn(beat, noteNumber, (float)Math.Clamp(velocity, 0.05, 1.0));
+        }
+        else
+        {
+            Looper.NoteOff(beat, noteNumber);
         }
     }
 
     /// <summary>
-    /// „Das war gut!“: macht aus den zuletzt gespielten Takten des gewählten Körpers eine Schleife im ersten freien
-    /// Platz, glättet das Timing leicht und schaltet sie ein (sie setzt am nächsten Takt ein).
+    /// „Speichern“: schreibt den Loop des gewählten Körpers in den Ziel-Platz (gewählt oder erster freier), schaltet ihn
+    /// ein (er setzt am nächsten Einsatzpunkt ein) und beginnt einen leeren Loop.
     /// </summary>
-    public void Capture()
+    public void SaveTake()
     {
-        if (SelectedBody is not { } body || _attachedEngine is not { } engine)
+        if (SelectedBody is not { } body)
         {
             return;
         }
 
-        double beat = engine.Playground.CurrentBeat;
-        double bar = PlaygroundEngine.BeatsPerBar;
-        // Kurz nach einem Taktanfang meint man die vollen Takte davor, sonst den laufenden Takt mit.
-        double end = beat - (Math.Floor(beat / bar) * bar) < 1.0 ? Math.Floor(beat / bar) * bar : Math.Ceiling(beat / bar) * bar;
-        double start = end - (CaptureBars * bar);
-        List<NoteDefinition> notes = [];
-        lock (_captureLock)
-        {
-            foreach ((Guid bodyIdentifier, int note, double onBeat, double offBeat, float velocity) in _captured)
-            {
-                if (bodyIdentifier != body.Identifier || onBeat < start - (SixteenthBeats / 2) || onBeat >= end)
-                {
-                    continue;
-                }
-
-                double off = double.IsNaN(offBeat) ? Math.Min(beat, end) : offBeat;
-                double position = Math.Max(0.0, onBeat - start);
-                double snapped = Math.Round(position / SixteenthBeats) * SixteenthBeats;
-                position += (snapped - position) * 0.5;
-                double length = Math.Max(MinimumCapturedLength, off - onBeat);
-                notes.Add(new NoteDefinition
-                {
-                    StartBeat = Math.Clamp(position, 0.0, (CaptureBars * bar) - MinimumCapturedLength),
-                    LengthBeats = length,
-                    NoteNumber = note,
-                    Velocity = velocity,
-                });
-            }
-        }
-
+        List<NoteDefinition> notes = Looper.TakeNotes();
         if (notes.Count == 0)
         {
             _context.ShowStatus(_localization["Play_NothingToCapture"]);
             return;
         }
 
-        if (FirstEmptySlot(body) is not { } slot)
+        if ((uint)Looper.TargetIndex >= (uint)body.Slots.Count || body.Slots[Looper.TargetIndex].HasLoop)
         {
             _context.ShowStatus(_localization["Play_NoFreeSlot"]);
             return;
         }
 
+        PlaygroundSlotViewModel slot = body.Slots[Looper.TargetIndex];
         DateTime now = DateTime.Now;
         PlaygroundSlotDefinition definition = slot.Definition;
-        definition.Notes = [.. notes.OrderBy(note => note.StartBeat)];
-        definition.Bars = CaptureBars;
+        definition.Notes = notes;
+        definition.Bars = Looper.BarCount;
         definition.Name = string.Format(_localization.CurrentCulture, _localization["Play_CapturedName"], now.ToString("t", _localization.CurrentCulture));
         definition.Source = PlaygroundSlotSource.Captured;
         definition.CreatedAt = now;
@@ -192,8 +175,9 @@ public sealed partial class PlaygroundViewModel
         definition.IsMuted = false;
         definition.FollowsChords = false;
         definition.IsActive = body.Definition.Slots.Count(candidate => candidate.IsActive) < PlaygroundDefinition.MaximumActiveSlots;
+        Looper.Saved();
         SlotContentChanged(slot);
-        _context.ShowStatus(string.Format(_localization.CurrentCulture, _localization["Play_Captured"], notes.Count, CaptureBars, slot.Index + 1));
+        _context.ShowStatus(string.Format(_localization.CurrentCulture, _localization["Play_Captured"], notes.Count, Looper.BarCount, slot.Index + 1));
     }
 
     /// <summary>Sichert die letzten 60 Sekunden des Spielplatzes als Clip auf der Spielplatz-Spur.</summary>

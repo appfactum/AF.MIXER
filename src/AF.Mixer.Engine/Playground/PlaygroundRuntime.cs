@@ -92,8 +92,12 @@ public sealed class PlaygroundBodyRuntime
     /// <summary>Höchstzahl der Ereignisse je Block.</summary>
     internal const int MaximumEventsPerBlock = 256;
 
+    /// <summary>Platznummer, unter der die Noten der Loop-Aufnahme gehalten werden (hinter den acht Plätzen).</summary>
+    internal const int TakeSlotIndex = PlaygroundDefinition.SlotCount;
+
     private readonly ConcurrentQueue<MidiEvent> _liveEvents = new();
     private PlaygroundPattern?[] _patterns = new PlaygroundPattern?[PlaygroundDefinition.SlotCount];
+    private PlaygroundPattern? _takePattern;
     private int _desiredMask;
     private float _targetLeftGain;
     private float _targetRightGain;
@@ -165,6 +169,12 @@ public sealed class PlaygroundBodyRuntime
         Volatile.Write(ref _patterns, copy);
     }
 
+    /// <summary>
+    /// Setzt die Loop-Aufnahme des Play-Bereichs (null: keine). Sie läuft unabhängig von den Plätzen ab Schlag 0 im
+    /// Raster ihrer Länge immer wieder durch, solange sie gesetzt ist.
+    /// </summary>
+    public void SetTakePattern(PlaygroundPattern? pattern) => Volatile.Write(ref _takePattern, pattern);
+
     /// <summary>Setzt die gewünschten Plätze (Bit je Platz); sie wechseln am nächsten Einsatzpunkt.</summary>
     public void SetDesiredMask(int mask) => Volatile.Write(ref _desiredMask, mask & ((1 << PlaygroundDefinition.SlotCount) - 1));
 
@@ -212,6 +222,11 @@ public sealed class PlaygroundBodyRuntime
     internal float[] ScratchRight = [];
 
     internal PlaygroundPattern?[] Patterns => Volatile.Read(ref _patterns);
+
+    internal PlaygroundPattern? TakePattern => Volatile.Read(ref _takePattern);
+
+    // Zuletzt gespielte Fassung der Loop-Aufnahme (Audio-Thread): endet die Aufnahme, verstummen ihre Noten.
+    internal PlaygroundPattern? PlayedTakePattern;
 
     internal float TargetLeftGain => Volatile.Read(ref _targetLeftGain);
 

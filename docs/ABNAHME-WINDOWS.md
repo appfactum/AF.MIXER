@@ -1926,3 +1926,14 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 180.3 Im Spielplatz Reiter „Loops“, Quelle „Eigene“: Eigene Audio-Loops (WAV) fehlen, eigene MIDI-Loops sind da.
 - [ ] 180.4 Einen Loop wählen: Die Karte zeigt den Hinweis „Auf einen Klangkörper oder eine Platz-Karte ziehen …“, keine Knöpfe „Einfügen“/„Neue Spur“.
 - [ ] 180.5 Einen Klangkörper (z. B. Keys) wählen und im Browser einen melodischen Loop doppelklicken: Er landet im nächsten freien Platz dieses Körpers. Einen Drum-Loop doppelklicken: Statuszeile „Dieser Loop passt nicht …“, nichts ändert sich – auch nicht im Arrangement.
+
+## 181. Spielplatz: Play-Bereich mit Endlos-Loop-Aufnahme
+
+- [ ] 181.1 Spielplatz, Reiter „Spielen“, Keys wählen: Oben „Du spielst …“, darunter „Ziel 1 … 8“ (belegte Plätze farbig, der erste freie pulsiert blau), „Länge 1 2 4 8 Takte“, rechts „Leeren“ und SPEICHERN (blau, Chip-Größe); darunter die Takt-Kacheln, ganz unten die Spielfläche.
+- [ ] 181.2 Länge 2: zwei Kacheln; die laufende ist blau umrandet, der weiße Abspielkopf wandert durch und springt nach Takt 2 zurück zu Takt 1.
+- [ ] 181.3 Ein paar Töne spielen (Y … K oder MIDI-Keyboard): Sie erscheinen sofort hell in der Kachel und klingen in der nächsten Runde mit; nach einer Runde ohne Spielen sind sie gedeckt, aber noch da.
+- [ ] 181.4 An einer Stelle mit einer langen alten Note einen kurzen neuen Ton spielen: die alte Note verschwindet ganz, die neue bleibt. Einen Akkord anschlagen: alle Töne bleiben.
+- [ ] 181.5 Schloss in Takt 1 anklicken (wird blau): In Takt 1 wird nichts mehr aufgenommen oder überschrieben; ✕ leert den Takt trotzdem.
+- [ ] 181.6 Einen anderen freien Platz in „Ziel“ anklicken: Er pulsiert jetzt. SPEICHERN (oder Leertaste): Statuszeile „… Noten (2 Takte) liegen jetzt auf Platz …“, der Platz ist farbig, der Loop setzt am nächsten Einsatzpunkt ein, die Kacheln sind leer, das nächste freie Ziel pulsiert.
+- [ ] 181.7 Drums wählen, Bass Drum spielen, eine Runde später Hi-Hat an derselben Stelle: beide bleiben. Zurück zu Keys: dessen Aufnahme ist noch da.
+- [ ] 181.8 Reiter Sequenz öffnen: Der Loop des Play-Bereichs verstummt und es wird nichts aufgenommen; zurück im Reiter Spielen läuft er wieder.

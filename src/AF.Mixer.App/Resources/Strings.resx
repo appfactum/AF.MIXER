@@ -19973,13 +19973,13 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Could not save: {0}</value>
   </data>
   <data name="Play_NothingToCapture" xml:space="preserve">
-    <value>Nothing to capture yet – play something first.</value>
+    <value>Nothing to save yet – play something first.</value>
   </data>
   <data name="Play_CapturedName" xml:space="preserve">
     <value>Captured {0}</value>
   </data>
   <data name="Play_Captured" xml:space="preserve">
-    <value>{0} notes from the last {1} bars are now in slot {2} and play along.</value>
+    <value>{0} notes ({1} bars) are now in slot {2} and play along.</value>
   </data>
   <data name="Play_RetroEmpty" xml:space="preserve">
     <value>The last 60 seconds are silent – nothing to save.</value>
@@ -20076,21 +20076,6 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Play_TabSequence" xml:space="preserve">
     <value>Loops &amp; sequence</value>
-  </data>
-  <data name="Play_Capture" xml:space="preserve">
-    <value>That was good!</value>
-  </data>
-  <data name="Play_CaptureHint" xml:space="preserve">
-    <value>Space · catches the last bars</value>
-  </data>
-  <data name="Play_OneBarShort" xml:space="preserve">
-    <value>1 bar</value>
-  </data>
-  <data name="Play_TwoBarsShort" xml:space="preserve">
-    <value>2 bars</value>
-  </data>
-  <data name="Play_FourBarsShort" xml:space="preserve">
-    <value>4 bars</value>
   </data>
   <data name="Play_YouPlay" xml:space="preserve">
     <value>You play:</value>
@@ -20189,16 +20174,10 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Short click: +10 %. Hold for a build-up (a rising filter), release for the drop. Also: hold Page Up.</value>
   </data>
   <data name="Help_PlayTabPlay" xml:space="preserve">
-    <value>Play the selected body live with the mouse or the keys Y … K.</value>
+    <value>Play the selected body live with the mouse or the keys Y … K. What you play runs as an endless loop over 1, 2, 4 or 8 bars; SAVE puts it into the target slot.</value>
   </data>
   <data name="Help_PlayTabSequence" xml:space="preserve">
     <value>The 8 loops of the selected instrument on the right, the selected one in the editor on the left.</value>
-  </data>
-  <data name="Help_PlayCapture" xml:space="preserve">
-    <value>Turns what you just played into a loop in the next free slot – it starts playing at the next bar. Space.</value>
-  </data>
-  <data name="Help_PlayCaptureBars" xml:space="preserve">
-    <value>How many bars “That was good!” catches.</value>
   </data>
   <data name="Help_PlayChords" xml:space="preserve">
     <value>The chord progression the bodies follow. Slots with “Follows the chords” are transposed bar by bar.</value>
@@ -20337,5 +20316,50 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Play_LoopDoesNotFit" xml:space="preserve">
     <value>This loop doesn't fit the selected body: drum loops only go on drums, melodic loops only on melodic instruments.</value>
+  </data>
+  <data name="Play_Save" xml:space="preserve">
+    <value>SAVE</value>
+  </data>
+  <data name="Play_LoopClear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Play_LoopTarget" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="Play_LoopLength" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="Play_LoopBarsUnit" xml:space="preserve">
+    <value>bars</value>
+  </data>
+  <data name="Play_LoopBar" xml:space="preserve">
+    <value>Bar</value>
+  </data>
+  <data name="Play_LoopClearBar" xml:space="preserve">
+    <value>Clear this bar</value>
+  </data>
+  <data name="Play_LoopLockBar" xml:space="preserve">
+    <value>Protect this bar from being overwritten</value>
+  </data>
+  <data name="Help_PlaySave" xml:space="preserve">
+    <value>Puts the loop into the target slot and switches it on (it starts at the next launch point). Afterwards the loop is empty and the next free slot is the target. Space.</value>
+  </data>
+  <data name="Help_PlayLoopClear" xml:space="preserve">
+    <value>Removes all notes from the loop (protected bars too).</value>
+  </data>
+  <data name="Help_PlayLoopTarget" xml:space="preserve">
+    <value>The slots of the body: coloured = taken, pulsing = target of SAVE (the first free one), dashed = free. Click a free slot to make it the target.</value>
+  </data>
+  <data name="Help_PlayLoopLength" xml:space="preserve">
+    <value>Length of the loop. When it gets shorter, notes behind the end are dropped.</value>
+  </data>
+  <data name="Help_PlayLoopBars" xml:space="preserve">
+    <value>One tile per bar; the running bar is framed and the playhead moves through it. Notes you play replace whatever was at that spot (longer older notes are removed completely; on drums only the same instrument). If you play nothing, nothing is deleted. Bright notes were played in the last round.</value>
+  </data>
+  <data name="Help_PlayLoopLock" xml:space="preserve">
+    <value>Protects this bar: nothing is recorded or overwritten in it.</value>
+  </data>
+  <data name="Help_PlayLoopClearBar" xml:space="preserve">
+    <value>Removes the notes of this bar.</value>
   </data>
 </root>

@@ -45,7 +45,7 @@ public sealed partial class PlaygroundViewModel
             case "Space":
                 if (!isRepeat)
                 {
-                    Capture();
+                    SaveTake();
                 }
 
                 return true;

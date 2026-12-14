@@ -222,7 +222,7 @@ public enum PlaygroundSlotSource
     /// <summary>Leer.</summary>
     None,
 
-    /// <summary>Mit „Das war gut!“ gefangen.</summary>
+    /// <summary>Im Play-Bereich eingespielt und gespeichert.</summary>
     Captured,
 
     /// <summary>Aus der Loop-Bibliothek.</summary>

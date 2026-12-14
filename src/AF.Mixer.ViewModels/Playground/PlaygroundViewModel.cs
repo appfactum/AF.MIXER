@@ -43,7 +43,7 @@ public sealed class PlaygroundContext
 /// <summary>
 /// Der Spielplatz: eine eigene Ansicht neben Arranger und Mixer, in der man die Instrumente von AF.MIXER live spielt.
 /// Jedes Instrument ist ein Klangkörper auf der Bühne mit einem Schleifen-Fach (acht Plätze); Szenen merken sich, was
-/// läuft; der Energie-Regler verdichtet; „Das war gut!“ fängt Gespieltes nachträglich als Schleife. Die Ausgabe ist
+/// läuft; der Energie-Regler verdichtet; im Play-Bereich wird Gespieltes als Endlos-Loop aufgenommen und gespeichert. Die Ausgabe ist
 /// eine Aufnahmequelle für Audiospuren.
 /// </summary>
 public sealed partial class PlaygroundViewModel : ObservableObject
@@ -73,7 +73,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         Sequence = new PlaygroundSequenceViewModel(this, _localization);
         CultureInfo culture = _localization.CurrentCulture;
         DockItems = [.. PlaygroundSounds.Kinds.Select(kind => new PlaygroundDockItem(kind, _localization["Play_Dock_" + kind]))];
-        CaptureCommand = new RelayCommand(Capture);
+        Looper.SaveRequested += (_, _) => SaveTake();
         ToggleRecordingCommand = new RelayCommand(() => _context.ToggleRecording());
         SaveRetroCommand = new RelayCommand(SaveRetro);
         SaveSceneCommand = new RelayCommand(SaveScene);
@@ -159,7 +159,17 @@ public sealed partial class PlaygroundViewModel : ObservableObject
     public bool HasSelectedBody => SelectedBody is not null;
 
     /// <summary>Gewählter Reiter unter der Bühne.</summary>
-    public PlaygroundTab SelectedTab { get; set => SetProperty(ref field, value); }
+    public PlaygroundTab SelectedTab
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                attachLooper();
+            }
+        }
+    }
 
     /// <summary>Energie 0 … 1.</summary>
     public double Energy
@@ -187,9 +197,6 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
     /// <summary>Energie in Prozent (Anzeige).</summary>
     public int EnergyPercent => (int)Math.Round(_definition.Energy * 100.0);
-
-    /// <summary>Länge der Schleife, die „Das war gut!“ fängt (1, 2 oder 4 Takte).</summary>
-    public int CaptureBars { get; set => SetProperty(ref field, Math.Clamp(value, 1, 8)); } = 2;
 
     /// <summary>Wann Plätze einsetzen.</summary>
     public PlaygroundLaunchMode LaunchMode
@@ -277,14 +284,16 @@ public sealed partial class PlaygroundViewModel : ObservableObject
                 EnsureStarted();
                 _attachedEngine?.Playground.EnableRetro();
             }
+
+            attachLooper();
         }
     }
 
     /// <summary>Uhr des Spielplatzes in Schlägen (für das Bühnenbild).</summary>
     public double CurrentBeat { get; private set; }
 
-    /// <summary>Gefangen.</summary>
-    public IRelayCommand CaptureCommand { get; }
+    /// <summary>Loop-Aufnahme des Play-Bereichs.</summary>
+    public PlaygroundLooperViewModel Looper { get; } = new();
 
     /// <summary>Mitschnitt an oder aus.</summary>
     public IRelayCommand ToggleRecordingCommand { get; }
@@ -740,6 +749,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         }
 
         body.Runtime?.RequestStop();
+        Looper.Forget(body.Identifier);
         int index = Bodies.IndexOf(body);
         Bodies.Remove(body);
         _definition.Bodies.Remove(body.Definition);
@@ -955,6 +965,10 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         PushPatterns(slot.Body);
         PushMask(slot.Body);
         MarkChanged();
+        if (ReferenceEquals(slot.Body, SelectedBody))
+        {
+            Looper.RefreshTargets();
+        }
     }
 
     /// <summary>Erster freier Platz eines Körpers (oder null).</summary>
@@ -1007,6 +1021,8 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         {
             return;
         }
+
+        Looper.Refresh(beat);
 
         int bar = (int)Math.Floor(beat / PlaygroundEngine.BeatsPerBar);
         BeatInBar = (int)Math.Floor(beat - (bar * PlaygroundEngine.BeatsPerBar));

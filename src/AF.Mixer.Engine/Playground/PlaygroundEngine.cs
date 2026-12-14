@@ -371,6 +371,21 @@ public sealed class PlaygroundEngine
             scheduleSegment(body, bodyIndex, patterns, desired, switchBeat, endBeat, startBeat, beatsPerFrame, chordOffsets);
         }
 
+        // Loop-Aufnahme des Play-Bereichs: läuft im Raster ihrer Länge ab Schlag 0, unabhängig von den Plätzen. Eine neue
+        // Fassung lässt klingende Noten auslaufen; endet die Aufnahme, verstummen sie.
+        PlaygroundPattern? take = body.TakePattern;
+        if (take is null && body.PlayedTakePattern is not null)
+        {
+            releaseHeld(body, PlaygroundBodyRuntime.TakeSlotIndex, 0);
+        }
+
+        body.PlayedTakePattern = take;
+
+        if (take is not null)
+        {
+            schedulePattern(body, bodyIndex, take, PlaygroundBodyRuntime.TakeSlotIndex, 0.0, startBeat, endBeat, startBeat, beatsPerFrame, chordOffsets);
+        }
+
         // Fällige Note-Offs der Schleifen.
         for (int heldIndex = body.HeldCount - 1; heldIndex >= 0; heldIndex--)
         {
@@ -455,60 +470,68 @@ public sealed class PlaygroundEngine
             return;
         }
 
-        int blockFrames = body.ScratchLeft.Length;
         for (int slotIndex = 0; slotIndex < patterns.Length; slotIndex++)
         {
-            if ((mask & (1 << slotIndex)) == 0 || patterns[slotIndex] is not { } pattern || pattern.IsMuted || pattern.Notes.Length == 0)
+            if ((mask & (1 << slotIndex)) != 0 && patterns[slotIndex] is { } pattern)
             {
-                continue;
+                schedulePattern(body, bodyIndex, pattern, slotIndex, body.SlotStartBeats[slotIndex], segmentStart, segmentEnd, blockStart, beatsPerFrame, chordOffsets);
             }
+        }
+    }
 
-            double slotStart = body.SlotStartBeats[slotIndex];
-            double length = pattern.LengthBeats;
-            double firstPass = Math.Floor((segmentStart - slotStart) / length);
-            double lastPass = Math.Floor((segmentEnd - slotStart) / length);
-            for (double pass = Math.Max(0.0, firstPass); pass <= lastPass; pass++)
+    // Noten einer Schleife (ab slotStart im Raster ihrer Länge), deren Start in [segmentStart, segmentEnd) fällt.
+    private static void schedulePattern(PlaygroundBodyRuntime body, int bodyIndex, PlaygroundPattern pattern, int slotIndex, double slotStart, double segmentStart, double segmentEnd, double blockStart, double beatsPerFrame, int[] chordOffsets)
+    {
+        if (pattern.IsMuted || pattern.Notes.Length == 0 || segmentEnd <= segmentStart)
+        {
+            return;
+        }
+
+        int blockFrames = body.ScratchLeft.Length;
+        double length = pattern.LengthBeats;
+        double firstPass = Math.Floor((segmentStart - slotStart) / length);
+        double lastPass = Math.Floor((segmentEnd - slotStart) / length);
+        for (double pass = Math.Max(0.0, firstPass); pass <= lastPass; pass++)
+        {
+            double passStart = slotStart + (pass * length);
+            foreach (PlaygroundPatternNote note in pattern.Notes)
             {
-                double passStart = slotStart + (pass * length);
-                foreach (PlaygroundPatternNote note in pattern.Notes)
+                double noteBeat = passStart + note.StartBeat;
+                if (noteBeat < segmentStart - BeatEpsilon || noteBeat >= segmentEnd - BeatEpsilon)
                 {
-                    double noteBeat = passStart + note.StartBeat;
-                    if (noteBeat < segmentStart - BeatEpsilon || noteBeat >= segmentEnd - BeatEpsilon)
-                    {
-                        continue;
-                    }
+                    continue;
+                }
 
-                    if (note.Probability < 1f && chance(bodyIndex, slotIndex, note, (long)pass) >= note.Probability)
-                    {
-                        continue;
-                    }
+                if (note.Probability < 1f && chance(bodyIndex, slotIndex, note, (long)pass) >= note.Probability)
+                {
+                    continue;
+                }
 
-                    int noteNumber = note.NoteNumber;
-                    if (pattern.FollowsChords && !body.IsDrumKit && chordOffsets.Length > 0)
-                    {
-                        long bar = (long)Math.Floor(noteBeat / BeatsPerBar);
-                        noteNumber = Math.Clamp(noteNumber + chordOffsets[(int)(((bar % chordOffsets.Length) + chordOffsets.Length) % chordOffsets.Length)], 0, 127);
-                    }
+                int noteNumber = note.NoteNumber;
+                if (pattern.FollowsChords && !body.IsDrumKit && chordOffsets.Length > 0)
+                {
+                    long bar = (long)Math.Floor(noteBeat / BeatsPerBar);
+                    noteNumber = Math.Clamp(noteNumber + chordOffsets[(int)(((bar % chordOffsets.Length) + chordOffsets.Length) % chordOffsets.Length)], 0, 127);
+                }
 
-                    int frame = frameOf(noteBeat, blockStart, beatsPerFrame, blockFrames);
-                    // Gleiche Note noch gehalten: erst beenden, damit sie neu anschlägt.
-                    for (int heldIndex = body.HeldCount - 1; heldIndex >= 0; heldIndex--)
+                int frame = frameOf(noteBeat, blockStart, beatsPerFrame, blockFrames);
+                // Gleiche Note noch gehalten: erst beenden, damit sie neu anschlägt.
+                for (int heldIndex = body.HeldCount - 1; heldIndex >= 0; heldIndex--)
+                {
+                    if (body.HeldNotes[heldIndex] == noteNumber)
                     {
-                        if (body.HeldNotes[heldIndex] == noteNumber)
-                        {
-                            addEvent(body, new MidiEvent(frame, MidiEventType.NoteOff, noteNumber, 0f));
-                            removeHeld(body, heldIndex);
-                        }
+                        addEvent(body, new MidiEvent(frame, MidiEventType.NoteOff, noteNumber, 0f));
+                        removeHeld(body, heldIndex);
                     }
+                }
 
-                    if (body.HeldCount < PlaygroundBodyRuntime.MaximumHeldNotes)
-                    {
-                        addEvent(body, new MidiEvent(frame, MidiEventType.NoteOn, noteNumber, note.Velocity));
-                        body.HeldNotes[body.HeldCount] = noteNumber;
-                        body.HeldOffBeats[body.HeldCount] = noteBeat + note.LengthBeats;
-                        body.HeldSlots[body.HeldCount] = slotIndex;
-                        body.HeldCount++;
-                    }
+                if (body.HeldCount < PlaygroundBodyRuntime.MaximumHeldNotes)
+                {
+                    addEvent(body, new MidiEvent(frame, MidiEventType.NoteOn, noteNumber, note.Velocity));
+                    body.HeldNotes[body.HeldCount] = noteNumber;
+                    body.HeldOffBeats[body.HeldCount] = noteBeat + note.LengthBeats;
+                    body.HeldSlots[body.HeldCount] = slotIndex;
+                    body.HeldCount++;
                 }
             }
         }

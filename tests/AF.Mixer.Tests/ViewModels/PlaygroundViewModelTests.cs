@@ -306,34 +306,177 @@ public sealed class PlaygroundViewModelTests
         Assert.Single(body.Slots[5].Definition.Notes);
     }
 
-    [Fact]
-    public void Capture_TurnsTheLastPlayedBarsIntoALoop()
+    // Spielt eine Note für eine Weile (Sekunden bei 120 BPM: 0,5 s = 1 Schlag) und liefert ihre Lage im Loop.
+    private static double playNote(Stage stage, int noteNumber, double seconds)
     {
-        using Stage stage = new();
-        PlaygroundBodyViewModel body = stage.Playground.AddBody(InstrumentKind.Keys)!;
+        double position = stage.Engine.Playground.CurrentBeat % stage.Playground.Looper.LengthBeats;
+        stage.Playground.HandleExternalNote(true, noteNumber, 0.8);
+        stage.Run(seconds);
+        stage.Playground.HandleExternalNote(false, noteNumber, 0);
+        stage.Run(0.02);
+        return position;
+    }
+
+    // Startet einen Spielplatz mit gewähltem Keys-Körper im Play-Bereich und einem 1-Takt-Loop.
+    private static (Stage Stage, PlaygroundBodyViewModel Body) looperStage(InstrumentKind kind = InstrumentKind.Keys)
+    {
+        Stage stage = new();
+        stage.Playground.IsActive = true;
+        PlaygroundBodyViewModel body = stage.Playground.AddBody(kind)!;
         stage.Playground.SelectedBody = body;
-        stage.Playground.CaptureBars = 1;
-        stage.Run(2.0);
+        stage.Playground.SelectedTab = PlaygroundTab.Play;
+        stage.Playground.Looper.BarCount = 1;
+        stage.Run(0.5);
+        return (stage, body);
+    }
 
-        // Takt 2 (ab 2 s bei 120 BPM): zwei Noten auf Schlag 1 und 3.
-        stage.Playground.HandleExternalNote(true, 60, 0.8);
-        stage.Run(0.25);
-        stage.Playground.HandleExternalNote(false, 60, 0);
-        stage.Run(0.75);
-        stage.Playground.HandleExternalNote(true, 64, 0.8);
-        stage.Run(0.25);
-        stage.Playground.HandleExternalNote(false, 64, 0);
-        stage.Run(0.8);
+    [Fact]
+    public void Looper_RecordsWhatIsPlayed_IntoAnEndlessLoop_AndSavesItIntoTheTargetSlot()
+    {
+        (Stage stage, PlaygroundBodyViewModel body) = looperStage();
+        using (stage)
+        {
+            PlaygroundLooperViewModel looper = stage.Playground.Looper;
+            Assert.True(looper.IsRecording);
+            Assert.Single(looper.Bars);
+            int firstFree = body.Slots.First(slot => !slot.HasLoop).Index;
+            Assert.Equal(firstFree, looper.TargetIndex);
+            Assert.True(looper.Targets[firstFree].IsTarget);
+            Assert.False(looper.CanSave);
 
-        int filledBefore = body.Definition.Slots.Count(slot => slot.HasLoop);
-        stage.Playground.Capture();
-        PlaygroundSlotDefinition captured = body.Definition.Slots.First(slot => slot.Source == PlaygroundSlotSource.Captured);
-        Assert.Equal(filledBefore + 1, body.Definition.Slots.Count(slot => slot.HasLoop));
-        Assert.Equal(1, captured.Bars);
-        Assert.Equal<int[]>([60, 64], [.. captured.Notes.Select(note => note.NoteNumber)]);
-        Assert.InRange(captured.Notes[0].StartBeat, 0.0, 0.1);
-        Assert.InRange(captured.Notes[1].StartBeat, 1.8, 2.2);
-        Assert.True(captured.IsActive);
+            double first = playNote(stage, 60, 0.25);
+            stage.Run(0.3);
+            double second = playNote(stage, 64, 0.25);
+            Assert.True(looper.HasNotes);
+            Assert.True(looper.CanSave);
+            Assert.Equal(2, looper.Bars[0].Notes.Count);
+            Assert.All(looper.Bars[0].Notes, mark => Assert.True(mark.IsFresh));
+
+            // Die Engine spielt den Loop als eigene Schleife des Körpers.
+            Assert.NotNull(body.Runtime!.TakePattern);
+            Assert.Equal(4.0, body.Runtime.TakePattern!.LengthBeats);
+
+            // Eine Runde ohne Spielen: nichts geht verloren, die Noten werden gedeckt.
+            stage.Run(2.2);
+            Assert.Equal(2, looper.Bars[0].Notes.Count);
+            Assert.All(looper.Bars[0].Notes, mark => Assert.False(mark.IsFresh));
+
+            // Andere freie Plätze lassen sich als Ziel wählen, belegte nicht.
+            int filled = body.Slots.First(slot => slot.HasLoop).Index;
+            looper.SelectTarget(filled);
+            Assert.Equal(firstFree, looper.TargetIndex);
+            int otherFree = body.Slots.Last(slot => !slot.HasLoop).Index;
+            looper.SelectTarget(otherFree);
+            Assert.Equal(otherFree, looper.TargetIndex);
+
+            looper.SaveCommand.Execute(null);
+            PlaygroundSlotDefinition saved = body.Definition.Slots[otherFree];
+            Assert.Equal(PlaygroundSlotSource.Captured, saved.Source);
+            Assert.Equal(1, saved.Bars);
+            Assert.Equal<int[]>([.. new[] { (first, 60), (second, 64) }.OrderBy(pair => pair.Item1).Select(pair => pair.Item2)], [.. saved.Notes.Select(note => note.NoteNumber)]);
+            Assert.InRange(saved.Notes.First(note => note.NoteNumber == 60).StartBeat, first - 0.15, first + 0.15);
+            Assert.InRange(saved.Notes.First(note => note.NoteNumber == 60).LengthBeats, 0.4, 0.7);
+            Assert.True(saved.IsActive);
+
+            // Danach: leerer Loop, Ziel wieder der erste freie Platz.
+            Assert.False(looper.HasNotes);
+            Assert.Equal(body.Slots.First(slot => !slot.HasLoop).Index, looper.TargetIndex);
+            Assert.True(looper.Targets[otherFree].IsFilled);
+        }
+    }
+
+    [Fact]
+    public void Looper_NewNotesReplaceWhatWasThere_LongerNotesEntirely_ChordsStay()
+    {
+        (Stage stage, PlaygroundBodyViewModel _) = looperStage();
+        using (stage)
+        {
+            PlaygroundLooperViewModel looper = stage.Playground.Looper;
+
+            // Runde 1: eine lange Note (1,5 Schläge) und ein Akkord (zwei Noten fast gleichzeitig).
+            playNote(stage, 60, 0.75);
+            stage.Playground.HandleExternalNote(true, 64, 0.8);
+            stage.Playground.HandleExternalNote(true, 67, 0.8);
+            stage.Run(0.2);
+            stage.Playground.HandleExternalNote(false, 64, 0);
+            stage.Playground.HandleExternalNote(false, 67, 0);
+            stage.Run(0.02);
+            List<int> NotesNow() => [.. stage.Playground.Looper.TakeNotes().Select(note => note.NoteNumber)];
+            Assert.Equal<int[]>([60, 64, 67], [.. NotesNow().Order()]);
+
+            // Runde 2: genau eine Runde später, einen halben Schlag hinter dem Beginn der langen Note: sie fällt ganz weg.
+            stage.Run(2.0 - 0.75 - 0.24 - 0.04 + 0.25);
+            playNote(stage, 62, 0.1);
+            Assert.Equal<int[]>([62, 64, 67], [.. NotesNow().Order()]);
+
+            // Eine Runde nichts spielen: alles bleibt.
+            stage.Run(2.0);
+            Assert.Equal<int[]>([62, 64, 67], [.. NotesNow().Order()]);
+            Assert.Equal(3, looper.Bars[0].Notes.Count);
+        }
+    }
+
+    [Fact]
+    public void Looper_LockedBarsStay_ClearingWorksPerBar_AndOnlyInThePlayArea()
+    {
+        (Stage stage, PlaygroundBodyViewModel body) = looperStage();
+        using (stage)
+        {
+            PlaygroundLooperViewModel looper = stage.Playground.Looper;
+            playNote(stage, 60, 1.6);
+            Assert.Single(looper.TakeNotes());
+
+            // Geschützter Takt: weder überschreiben noch neu aufnehmen.
+            looper.ToggleBarLock(looper.Bars[0]);
+            Assert.True(looper.Bars[0].IsLocked);
+            playNote(stage, 62, 0.2);
+            Assert.Equal<int[]>([60], [.. looper.TakeNotes().Select(note => note.NoteNumber)]);
+
+            // Takt leeren wirkt auch auf geschützte Takte.
+            looper.ClearBar(looper.Bars[0]);
+            Assert.False(looper.HasNotes);
+            looper.ToggleBarLock(looper.Bars[0]);
+
+            // Im Reiter Sequenz wird nicht aufgenommen und die Engine spielt keinen Loop.
+            stage.Playground.SelectedTab = PlaygroundTab.Sequence;
+            Assert.False(looper.IsRecording);
+            playNote(stage, 62, 0.2);
+            Assert.False(looper.HasNotes);
+            Assert.Null(body.Runtime!.TakePattern);
+
+            // Längere Loops: mehr Kacheln; kürzere schneiden ab, was dahinter liegt.
+            stage.Playground.SelectedTab = PlaygroundTab.Play;
+            looper.BarCount = 4;
+            Assert.Equal(4, looper.Bars.Count);
+            looper.BarCount = 3;
+            Assert.Equal(4, looper.BarCount);
+            looper.BarCount = 8;
+            Assert.Equal(8, looper.Bars.Count);
+        }
+    }
+
+    [Fact]
+    public void Looper_KeepsATakePerBody_AndDrumsOnlyReplaceTheSameInstrument()
+    {
+        (Stage stage, PlaygroundBodyViewModel drums) = looperStage(InstrumentKind.DrumMachine);
+        using (stage)
+        {
+            PlaygroundLooperViewModel looper = stage.Playground.Looper;
+            playNote(stage, 36, 0.1);
+            stage.Run(2.0 - 0.12);
+            playNote(stage, 42, 0.1); // Hi-Hat an derselben Stelle: die Bass Drum bleibt
+            Assert.Equal<int[]>([36, 42], [.. looper.TakeNotes().Select(note => note.NoteNumber).Order()]);
+
+            // Anderer Körper: eigene (leere) Aufnahme; zurück: die Schlagzeug-Aufnahme ist wieder da.
+            PlaygroundBodyViewModel keys = stage.Playground.Bodies.First(body => body.Kind == InstrumentKind.Keys);
+            stage.Playground.SelectedBody = keys;
+            Assert.False(looper.HasNotes);
+            Assert.Null(drums.Runtime!.TakePattern);
+            stage.Playground.SelectedBody = drums;
+            stage.Run(0.05);
+            Assert.True(looper.HasNotes);
+            Assert.NotNull(drums.Runtime!.TakePattern);
+        }
     }
 
     [Fact]

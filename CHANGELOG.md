@@ -2,6 +2,14 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Play-Bereich mit Endlos-Loop-Aufnahme (14.12.2026)
+
+- Der Play-Bereich nimmt jetzt in einen Endlos-Loop auf (ersetzt „Das war gut!“): Länge 1, 2, 4 oder 8 Takte; der Loop läuft im Takt-Raster immer wieder von vorn und klingt beim Spielen mit.
+- Gespielte Noten ersetzen, was an dieser Stelle lag – ältere Noten, die die Stelle berühren, fallen ganz weg (beim Schlagzeug nur dasselbe Instrument; Akkorde bleiben zusammen). Wer nichts spielt, löscht nichts.
+- Je Takt eine Kachel mit vereinfachter Notenansicht: der laufende Takt ist umrandet, der Abspielkopf wandert hindurch, frisch gespielte Noten leuchten, ältere sind gedeckt. Schloss schützt einen Takt, ✕ leert ihn; „Leeren“ leert alles.
+- Zielauswahl: die acht Plätze des Klangkörpers; der erste freie pulsiert als Ziel, ein Klick wählt einen anderen freien Platz.
+- SPEICHERN (Akzentfarbe, so groß wie die Akkord-Knöpfe, Leertaste) legt den Loop leicht ins Raster gezogen in den Ziel-Platz und schaltet ihn ein; danach beginnt ein leerer Loop. Jeder Klangkörper behält seine eigene Aufnahme; im Reiter Sequenz wird nicht aufgenommen.
+
 ## Spielplatz: Browser zeigt nur, was auf der Bühne funktioniert (13.12.2026)
 
 - Solange der Spielplatz zu sehen ist, zeigt der Browser nur Klänge, die auf die Bühne können (eingebaute Instrumente ohne Sample-Dateien und Plugins), und nur Loops mit Noten (keine Audio-Loops). Trefferzahlen und das Auswahlfeld „Instrument“ richten sich danach; ein dort nicht verfügbarer Instrument-Filter springt auf „Alle“. Im Arrangement ist wieder alles da.
