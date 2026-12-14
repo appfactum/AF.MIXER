@@ -1937,3 +1937,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 181.6 Einen anderen freien Platz in „Ziel“ anklicken: Er pulsiert jetzt. SPEICHERN (oder Leertaste): Statuszeile „… Noten (2 Takte) liegen jetzt auf Platz …“, der Platz ist farbig, der Loop setzt am nächsten Einsatzpunkt ein, die Kacheln sind leer, das nächste freie Ziel pulsiert.
 - [ ] 181.7 Drums wählen, Bass Drum spielen, eine Runde später Hi-Hat an derselben Stelle: beide bleiben. Zurück zu Keys: dessen Aufnahme ist noch da.
 - [ ] 181.8 Reiter Sequenz öffnen: Der Loop des Play-Bereichs verstummt und es wird nichts aufgenommen; zurück im Reiter Spielen läuft er wieder.
+
+## 182. Spielplatz: Hinweis statt Instrumentenleiste, Start/Stopp und Tempo im Kopf
+
+- [ ] 182.1 Spielplatz öffnen: Unten auf der Bühne gibt es keine Instrumenten-Chips mehr, sondern den Hinweis „Klänge aus dem Browser auf die Bühne ziehen …“ und den Schalter „Bibliothek“; er blendet den Browser ein und aus.
+- [ ] 182.2 Einen Klang aus dem Browser auf die Bühne ziehen: Es entsteht ein neues Instrument (wie bisher).
+- [ ] 182.3 Im Kopf vor „Letzte 60 s“: zwei quadratische Knöpfe mit ▶ und ■ (Tooltip „Alle starten“ / „Alle stoppen“); sie starten bzw. stoppen alle Instrumente zum nächsten Takt.
+- [ ] 182.4 Auf das Tempo im Kopf klicken: Die Tempo-Auswahl des Hauptfensters öffnet sich; einen Wert wählen – Tempo im Spielplatz und im Hauptfenster ändern sich.
+- [ ] 182.5 Mit dem Mausrad über dem Tempo: ±1 BPM, mit Umschalt ±0,1 BPM.

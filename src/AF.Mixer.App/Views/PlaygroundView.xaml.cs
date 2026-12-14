@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using AF.Mixer.App.Controls;
 using AF.Mixer.App.Services;
 using AF.Mixer.Model;
+using AF.Mixer.ViewModels;
 using AF.Mixer.ViewModels.Playground;
 
 namespace AF.Mixer.App.Views;
@@ -183,17 +184,15 @@ public partial class PlaygroundView : UserControl
         return item;
     }
 
-    // ===== Leiste: Instrument auf die Bühne ziehen =====
+    // ===== Tempo: Mausrad wie im Hauptfenster (Umschalt = 0,1 BPM) =====
 
-    private void DockItem_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs mouseEventArguments)
-        => _pressPoint = mouseEventArguments.GetPosition(this);
-
-    private void DockItem_PreviewMouseMove(object sender, MouseEventArgs mouseEventArguments)
+    private void Tempo_PreviewMouseWheel(object sender, MouseWheelEventArgs wheelEventArguments)
     {
-        if (sender is FrameworkElement { DataContext: PlaygroundDockItem item } element && isDragGesture(mouseEventArguments))
+        if (Window.GetWindow(this)?.DataContext is MainViewModel main)
         {
-            DragDrop.DoDragDrop(element, new DataObject(PlaygroundStage.DockItemFormat, item), DragDropEffects.Copy);
-            mouseEventArguments.Handled = true;
+            double step = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 0.1 : 1.0;
+            main.ChangeTempo(main.Project.TempoBeatsPerMinute + (Math.Sign(wheelEventArguments.Delta) * step));
+            wheelEventArguments.Handled = true;
         }
     }
 

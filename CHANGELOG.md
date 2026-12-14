@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Hinweis statt Instrumentenleiste, Start/Stopp und Tempo im Kopf (14.12.2026)
+
+- Die Leiste mit den Instrumenten und „Alle starten/stoppen“ unten auf der Bühne ist entfernt. Stattdessen steht dort ein Hinweis, Klänge aus dem Browser auf die Bühne zu ziehen, mit dem Schalter „Bibliothek“ (Browser ein/aus).
+- „Alle starten“ und „Alle stoppen“ stehen als Symbol-Knöpfe (▶ / ■) im Kopf vor „Letzte 60 s“.
+- Das Tempo im Kopf lässt sich wie im Hauptfenster ändern: Klick öffnet die Tempo-Auswahl, das Mausrad ändert um 1 BPM (Umschalt: 0,1).
+
 ## Spielplatz: Play-Bereich mit Endlos-Loop-Aufnahme (14.12.2026)
 
 - Der Play-Bereich nimmt jetzt in einen Endlos-Loop auf (ersetzt „Das war gut!“): Länge 1, 2, 4 oder 8 Takte; der Loop läuft im Takt-Raster immer wieder von vorn und klingt beim Spielen mit.

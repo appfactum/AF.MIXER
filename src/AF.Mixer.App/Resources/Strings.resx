@@ -20045,13 +20045,10 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>left ← stereo → right</value>
   </data>
   <data name="Play_StageEmpty" xml:space="preserve">
-    <value>Drag an instrument from the bar below onto the stage.</value>
+    <value>Drag a sound from the browser on the right onto the stage.</value>
   </data>
   <data name="Play_RemoveBody" xml:space="preserve">
     <value>Remove from stage</value>
-  </data>
-  <data name="Play_DockTitle" xml:space="preserve">
-    <value>Drag onto the stage:</value>
   </data>
   <data name="Play_Energy" xml:space="preserve">
     <value>Energy</value>
@@ -20165,7 +20162,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Each body is a core with a halo; every running loop is a ring around it. Click the core: start or stop the instrument at the next bar (F9). Pointing at a body shows the wreath of slots 1–8: click selects a slot, Ctrl+click only this one, double-click edits it. Drag: left/right = stereo, up = back. Wheel = volume. Drag loops from the browser onto a body or a segment; drag a sound from the browser onto a free spot to add a new body with it.</value>
   </data>
   <data name="Help_PlayDock" xml:space="preserve">
-    <value>Drag an instrument onto the stage (or click it). “Library” shows or hides the loops on the right.</value>
+    <value>Drag a sound from the browser on the right onto the stage: the matching instrument appears where you drop it. „Library“ shows or hides the browser.</value>
   </data>
   <data name="Help_PlayEnergy" xml:space="preserve">
     <value>Energy switches slots on and off by their energy threshold. Drag the column or use Page Up/Down.</value>
@@ -20361,5 +20358,11 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Help_PlayLoopClearBar" xml:space="preserve">
     <value>Removes the notes of this bar.</value>
+  </data>
+  <data name="Play_DockHint" xml:space="preserve">
+    <value>Drag sounds from the browser onto the stage – each becomes a new instrument.</value>
+  </data>
+  <data name="Help_PlayTempo" xml:space="preserve">
+    <value>Tempo of the project (the playground follows it). Click opens the choice, the mouse wheel changes it by 1 BPM (Shift: 0.1).</value>
   </data>
 </root>

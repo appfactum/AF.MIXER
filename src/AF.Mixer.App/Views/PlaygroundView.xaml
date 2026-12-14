@@ -139,7 +139,18 @@
           <Border Height="44" Padding="12,0" Margin="0,0,8,0" CornerRadius="8" Background="{DynamicResource Brush.Surface.Base}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <StackPanel Orientation="Vertical" Margin="0,0,14,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayClock">
-                <TextBlock Text="{Binding TempoText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                <!-- Tempo wie im Hauptfenster: Klick öffnet die Auswahl, Mausrad ändert (Umschalt = 0,1) -->
+                <Button Style="{StaticResource Button.MenuText}" Padding="2,0" MinHeight="0" HorizontalAlignment="Right" Cursor="Hand"
+                        DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}"
+                        loc:DropDownMenu.OpensOnClick="True" PreviewMouseWheel="Tempo_PreviewMouseWheel"
+                        AutomationProperties.Name="{loc:Loc Transport_TempoCaption}" loc:ContextHelp.Title="{loc:Loc Transport_TempoCaption}" loc:ContextHelp.Key="Help_PlayTempo">
+                  <Button.ContextMenu>
+                    <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding TempoMenu}" />
+                  </Button.ContextMenu>
+                  <TextBlock FontFamily="{StaticResource FontFamily.Mono}" FontSize="15" FontWeight="SemiBold">
+                    <Run Text="{Binding DataContext.TempoText, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" /><Run Text=" ▾" FontSize="10" />
+                  </TextBlock>
+                </Button>
                 <TextBlock Style="{StaticResource Text.Caption}" HorizontalAlignment="Right">
                   <Run Text="{Binding KeyText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding BarText, Mode=OneWay}" />
                 </TextBlock>
@@ -204,6 +215,15 @@
               </ItemsControl>
             </StackPanel>
           </Border>
+          <!-- Alle starten / alle stoppen (zum nächsten Takt) -->
+          <Button Style="{StaticResource Button.Secondary}" Command="{Binding StartAllCommand}" Width="44" Height="44" Margin="0,0,4,0"
+                  ToolTip="{loc:Loc Play_StartAll}" AutomationProperties.Name="{loc:Loc Play_StartAll}" loc:ContextHelp.Title="{loc:Loc Play_StartAll}" loc:ContextHelp.Key="Help_PlayStartAll">
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE768;" FontSize="16" />
+          </Button>
+          <Button Style="{StaticResource Button.Secondary}" Command="{Binding StopAllCommand}" Width="44" Height="44" Margin="0,0,8,0"
+                  ToolTip="{loc:Loc Play_StopAll}" AutomationProperties.Name="{loc:Loc Play_StopAll}" loc:ContextHelp.Title="{loc:Loc Play_StopAll}" loc:ContextHelp.Key="Help_PlayStopAll">
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE71A;" FontSize="16" />
+          </Button>
           <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Play_SaveRetro}" Command="{Binding SaveRetroCommand}" Height="44" Margin="0,0,8,0" loc:ContextHelp.Key="Help_PlaySaveRetro" />
           <Button Style="{StaticResource Button.Base}" Command="{Binding ToggleRecordingCommand}" Height="44" Padding="16,0" Background="{DynamicResource Brush.Record}" Foreground="{DynamicResource Brush.On.Color}" loc:ContextHelp.Key="Help_PlayRecord">
             <StackPanel Orientation="Horizontal">
@@ -332,28 +352,13 @@
                                       BackLabel="{loc:Loc Play_StageBack}" FrontLabel="{loc:Loc Play_StageFront}" StereoLabel="{loc:Loc Play_StageStereo}"
                                       EmptyLabel="{loc:Loc Play_StageEmpty}" />
 
-            <!-- Leiste: Instrumente auf die Bühne ziehen (oder klicken), Bibliothek ein/aus -->
-            <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Padding="6" CornerRadius="28"
+            <!-- Hinweis unten: Klänge aus dem Browser auf die Bühne ziehen; Browser ein/aus -->
+            <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Padding="14,6,6,6" CornerRadius="20"
                     Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" loc:ContextHelp.Key="Help_PlayDock">
               <StackPanel Orientation="Horizontal">
-                <TextBlock Text="{loc:Loc Play_DockTitle}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0" />
-                <ItemsControl ItemsSource="{Binding DockItems}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <StackPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type playground:PlaygroundDockItem}">
-                      <Button Style="{StaticResource Button.Chip}" Content="{Binding Name}" Margin="0,0,6,0" Height="36" Cursor="Hand"
-                              PreviewMouseLeftButtonDown="DockItem_PreviewMouseLeftButtonDown" PreviewMouseMove="DockItem_PreviewMouseMove"
-                              Command="{Binding DataContext.AddBodyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <Button Style="{StaticResource Button.Chip}" Content="{loc:Loc Play_StartAll}" Command="{Binding StartAllCommand}" Height="36" Margin="6,0,0,0" loc:ContextHelp.Key="Help_PlayStartAll" />
-                <Button Style="{StaticResource Button.Chip}" Content="{loc:Loc Play_StopAll}" Command="{Binding StopAllCommand}" Height="36" Margin="6,0,6,0" loc:ContextHelp.Key="Help_PlayStopAll" />
-                <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Play_Library}" Height="36" Padding="14,0"
+                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE8B0;" FontSize="13" Foreground="{DynamicResource Brush.Accent.Text}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Text="{loc:Loc Play_DockHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ToggleButton Style="{StaticResource ToggleButton.Option}" Content="{loc:Loc Play_Library}" Height="28" Padding="12,0"
                               IsChecked="{Binding IsBrowserVisible}" loc:ContextHelp.Key="Help_PlayLibrary" />
               </StackPanel>
             </Border>

@@ -20046,13 +20046,10 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>links ← Stereo → rechts</value>
   </data>
   <data name="Play_StageEmpty" xml:space="preserve">
-    <value>Zieh ein Instrument aus der Leiste unten auf die Bühne.</value>
+    <value>Zieh einen Klang aus dem Browser rechts auf die Bühne.</value>
   </data>
   <data name="Play_RemoveBody" xml:space="preserve">
     <value>Von der Bühne nehmen</value>
-  </data>
-  <data name="Play_DockTitle" xml:space="preserve">
-    <value>Auf die Bühne ziehen:</value>
   </data>
   <data name="Play_Energy" xml:space="preserve">
     <value>Energie</value>
@@ -20166,7 +20163,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Jeder Körper ist ein Kern mit Lichthof; jeder laufende Loop ist ein Ring darum. Klick auf den Kern: Instrument am nächsten Takt starten oder stoppen (F9). Mit der Maus über einem Körper erscheint der Kranz mit den Plätzen 1–8: Klick wählt einen Platz, Strg+Klick nur diesen, Doppelklick bearbeitet ihn. Ziehen: links/rechts = Stereo, nach oben = hinten. Mausrad = Lautstärke. Loops aus dem Browser auf einen Körper oder ein Segment ziehen; einen Klang aus dem Browser auf die Bühne ziehen, um damit einen neuen Körper aufzustellen.</value>
   </data>
   <data name="Help_PlayDock" xml:space="preserve">
-    <value>Ein Instrument auf die Bühne ziehen (oder anklicken). „Bibliothek“ blendet rechts die Loops ein oder aus.</value>
+    <value>Einen Klang aus dem Browser rechts auf die Bühne ziehen: Dort, wo du ihn loslässt, entsteht das passende Instrument. „Bibliothek“ blendet den Browser ein oder aus.</value>
   </data>
   <data name="Help_PlayEnergy" xml:space="preserve">
     <value>Die Energie schaltet Plätze nach ihrer Energieschwelle ein und aus. Säule ziehen oder Bild auf/ab.</value>
@@ -20362,5 +20359,11 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_PlayLoopClearBar" xml:space="preserve">
     <value>Entfernt die Noten dieses Takts.</value>
+  </data>
+  <data name="Play_DockHint" xml:space="preserve">
+    <value>Klänge aus dem Browser auf die Bühne ziehen – jeder wird ein neues Instrument.</value>
+  </data>
+  <data name="Help_PlayTempo" xml:space="preserve">
+    <value>Tempo des Projekts (der Spielplatz folgt ihm). Klick öffnet die Auswahl, das Mausrad ändert um 1 BPM (Umschalt: 0,1).</value>
   </data>
 </root>
