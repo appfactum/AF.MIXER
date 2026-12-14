@@ -20348,7 +20348,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Length of the loop. When it gets shorter, notes behind the end are dropped.</value>
   </data>
   <data name="Help_PlayLoopBars" xml:space="preserve">
-    <value>One tile per bar; the running bar is framed and the playhead moves through it. Notes you play replace whatever was at that spot (longer older notes are removed completely; on drums only the same instrument). If you play nothing, nothing is deleted. Bright notes were played in the last round.</value>
+    <value>One tile per bar; the running bar is framed and the playhead moves through it. If a bar passes without you playing, it keeps its notes. If you play while a bar is running, every note in that bar that wasn't played in this pass is removed – so you can rebuild any bar again and again. Bright notes were played in the last round.</value>
   </data>
   <data name="Help_PlayLoopLock" xml:space="preserve">
     <value>Protects this bar: nothing is recorded or overwritten in it.</value>

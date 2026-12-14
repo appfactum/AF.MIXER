@@ -1952,3 +1952,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 183.2 Länge 8: Acht Kacheln teilen sich die ganze Breite; die Tasten der Spielfläche ebenso.
 - [ ] 183.3 Reiter „Sequenz“: Piano-Roll bzw. Drum-Editor nutzen weiterhin die ganze Breite.
 - [ ] 183.4 Der Hinweis unten auf der Bühne hat keinen Knopf „Bibliothek“ mehr; der Browser rechts ist sichtbar und in der Breite ziehbar.
+
+## 184. Spielplatz: Loop-Aufnahme baut Takte neu auf, Absturz am Loop-Ende behoben, Alle starten startet alle
+
+- [ ] 184.1 Drums wählen, Reiter „Spielen“, Länge 2: Kick genau auf die letzte Zählzeit vor dem Loop-Ende und darüber hinaus spielen – kein Fehler, die Note endet am Loop-Ende.
+- [ ] 184.2 In Takt 1 Kick und Snare einspielen; eine Runde nichts spielen: beide bleiben.
+- [ ] 184.3 Im nächsten Durchlauf von Takt 1 nur eine Hi-Hat spielen: Kick und Snare in Takt 1 verschwinden, die Hi-Hat bleibt; Takt 2 bleibt unverändert.
+- [ ] 184.4 Takt 1 sperren (Schloss) und darin spielen: nichts ändert sich.
+- [ ] 184.5 Alle Instrumente stoppen; bei einem Instrument alle Plätze abwählen. ▶ (Alle starten): Alle Instrumente mit Loops starten zum nächsten Takt, auch dieses (sein erster Platz mit Loop ist jetzt gewählt).

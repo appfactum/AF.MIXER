@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Loop-Aufnahme baut Takte neu auf, Absturz am Loop-Ende behoben, Alle starten startet alle (14.12.2026)
+
+- Fehler behoben: Eine Note, die weniger als ein 64stel vor dem Loop-Ende angeschlagen wurde, ließ den Spielplatz abstürzen („'0,0625' cannot be greater than …“), z. B. beim Einspielen einer Kick.
+- Neue Regel der Loop-Aufnahme: Läuft ein Takt durch, ohne dass gespielt wird, behält er seine Noten. Wird gespielt, während der Takt läuft, fliegen alle Noten aus dem Takt, die nicht in diesem Durchlauf gespielt wurden – auch beim Schlagzeug. So lässt sich jeder Takt immer wieder neu aufbauen. Geschützte Takte bleiben unberührt.
+- „Alle starten“ startet jetzt alle Instrumente mit mindestens einem Loop; wo noch kein Platz gewählt war, wird wie beim Klick auf den Kern der erste Platz mit Loop gewählt.
+
 ## Spielplatz: Play-Bereich über die ganze Breite, ohne Bibliothek-Knopf (14.12.2026)
 
 - Fehler behoben: Der Inhalt des Reiters „Spielen“ wurde links an den Rand gedrückt (und links abgeschnitten), weil er im Reiterbereich als angedocktes Element statt als füllender Inhalt lag. Beide Reiter-Inhalte liegen jetzt in einem gemeinsamen Raster und nutzen die ganze Breite.

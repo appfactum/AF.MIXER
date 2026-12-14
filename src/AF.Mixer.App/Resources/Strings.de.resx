@@ -20349,7 +20349,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Länge des Loops. Wird er kürzer, fallen Noten hinter dem Ende weg.</value>
   </data>
   <data name="Help_PlayLoopBars" xml:space="preserve">
-    <value>Eine Kachel je Takt; der laufende Takt ist umrandet, der Abspielkopf wandert hindurch. Gespielte Noten ersetzen, was an dieser Stelle lag (ältere, längere Noten fallen ganz weg; beim Schlagzeug nur dasselbe Instrument). Spielst du nichts, wird nichts gelöscht. Helle Noten stammen aus der letzten Runde.</value>
+    <value>Eine Kachel je Takt; der laufende Takt ist umrandet, der Abspielkopf wandert hindurch. Läuft ein Takt durch, ohne dass du spielst, behält er seine Noten. Spielst du, während er läuft, fliegen alle Noten aus dem Takt, die nicht in diesem Durchlauf gespielt wurden – so baust du jeden Takt immer wieder neu auf. Helle Noten stammen aus der letzten Runde.</value>
   </data>
   <data name="Help_PlayLoopLock" xml:space="preserve">
     <value>Schützt diesen Takt: Darin wird nichts aufgenommen oder überschrieben.</value>

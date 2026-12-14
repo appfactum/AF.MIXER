@@ -386,33 +386,67 @@ public sealed class PlaygroundViewModelTests
     }
 
     [Fact]
-    public void Looper_NewNotesReplaceWhatWasThere_LongerNotesEntirely_ChordsStay()
+    public void Looper_PlayingInABarPass_ReplacesTheWholeBar_SilentPassesKeepIt()
     {
         (Stage stage, PlaygroundBodyViewModel _) = looperStage();
         using (stage)
         {
             PlaygroundLooperViewModel looper = stage.Playground.Looper;
+            stage.Playground.Looper.BarCount = 2;
+            List<int> NotesNow() => [.. looper.TakeNotes().Select(note => note.NoteNumber).Order()];
 
-            // Runde 1: eine lange Note (1,5 Schläge) und ein Akkord (zwei Noten fast gleichzeitig).
-            playNote(stage, 60, 0.75);
+            // An den Anfang eines Takts 1 laufen.
+            while (stage.Engine.Playground.CurrentBeat % 8.0 > 0.2)
+            {
+                stage.Run(0.02);
+            }
+
+            // Durchlauf 1 von Takt 1: Akkord und eine Melodienote – alles bleibt zusammen.
             stage.Playground.HandleExternalNote(true, 64, 0.8);
             stage.Playground.HandleExternalNote(true, 67, 0.8);
             stage.Run(0.2);
             stage.Playground.HandleExternalNote(false, 64, 0);
             stage.Playground.HandleExternalNote(false, 67, 0);
-            stage.Run(0.02);
-            List<int> NotesNow() => [.. stage.Playground.Looper.TakeNotes().Select(note => note.NoteNumber)];
-            Assert.Equal<int[]>([60, 64, 67], [.. NotesNow().Order()]);
+            playNote(stage, 60, 0.2);
+            Assert.Equal<int[]>([60, 64, 67], [.. NotesNow()]);
 
-            // Runde 2: genau eine Runde später, einen halben Schlag hinter dem Beginn der langen Note: sie fällt ganz weg.
-            stage.Run(2.0 - 0.75 - 0.24 - 0.04 + 0.25);
+            // Takt 2 und der nächste Durchlauf von Takt 1 ohne Spielen: nichts geht verloren.
+            stage.Run(4.0);
+            Assert.Equal<int[]>([60, 64, 67], [.. NotesNow()]);
+
+            // Nächster Durchlauf von Takt 1 mit einer Note: alles andere aus Takt 1 fliegt raus.
+            while (stage.Engine.Playground.CurrentBeat % 8.0 > 0.2)
+            {
+                stage.Run(0.02);
+            }
+
             playNote(stage, 62, 0.1);
-            Assert.Equal<int[]>([62, 64, 67], [.. NotesNow().Order()]);
+            stage.Run(0.3);
+            playNote(stage, 65, 0.1);
+            Assert.Equal<int[]>([62, 65], [.. NotesNow()]);
+            Assert.Equal(2, looper.Bars[0].Notes.Count);
+        }
+    }
 
-            // Eine Runde nichts spielen: alles bleibt.
-            stage.Run(2.0);
-            Assert.Equal<int[]>([62, 64, 67], [.. NotesNow().Order()]);
-            Assert.Equal(3, looper.Bars[0].Notes.Count);
+    [Fact]
+    public void Looper_ANoteStartedJustBeforeTheLoopEnd_DoesNotCrash_AndEndsThere()
+    {
+        (Stage stage, PlaygroundBodyViewModel _) = looperStage();
+        using (stage)
+        {
+            // Bis kurz vor das Loop-Ende laufen (weniger als ein 64stel Rest).
+            for (int attempt = 0; attempt < 2_000 && !(stage.Engine.Playground.CurrentBeat % 4.0 is > 3.95 and < 4.0); attempt++)
+            {
+                stage.Run(0.001);
+            }
+
+            Assert.InRange(stage.Engine.Playground.CurrentBeat % 4.0, 3.95, 4.0);
+            stage.Playground.HandleExternalNote(true, 60, 0.8);
+            stage.Run(0.3);
+            stage.Playground.HandleExternalNote(false, 60, 0);
+            stage.Run(0.02);
+            NoteDefinition note = Assert.Single(stage.Playground.Looper.TakeNotes());
+            Assert.True(note.StartBeat + note.LengthBeats <= 4.0 + 1e-9);
         }
     }
 
@@ -456,16 +490,14 @@ public sealed class PlaygroundViewModelTests
     }
 
     [Fact]
-    public void Looper_KeepsATakePerBody_AndDrumsOnlyReplaceTheSameInstrument()
+    public void Looper_KeepsATakePerBody_AndStartAllStartsEveryBodyWithALoop()
     {
         (Stage stage, PlaygroundBodyViewModel drums) = looperStage(InstrumentKind.DrumMachine);
         using (stage)
         {
             PlaygroundLooperViewModel looper = stage.Playground.Looper;
             playNote(stage, 36, 0.1);
-            stage.Run(2.0 - 0.12);
-            playNote(stage, 42, 0.1); // Hi-Hat an derselben Stelle: die Bass Drum bleibt
-            Assert.Equal<int[]>([36, 42], [.. looper.TakeNotes().Select(note => note.NoteNumber).Order()]);
+            Assert.True(looper.HasNotes);
 
             // Anderer Körper: eigene (leere) Aufnahme; zurück: die Schlagzeug-Aufnahme ist wieder da.
             PlaygroundBodyViewModel keys = stage.Playground.Bodies.First(body => body.Kind == InstrumentKind.Keys);
@@ -476,6 +508,20 @@ public sealed class PlaygroundViewModelTests
             stage.Run(0.05);
             Assert.True(looper.HasNotes);
             Assert.NotNull(drums.Runtime!.TakePattern);
+
+            // „Alle starten“: auch Körper, deren Plätze noch nie gewählt waren, starten (erster Platz mit Loop).
+            stage.Playground.StopAll();
+            foreach (PlaygroundSlotDefinition slot in stage.Playground.Bodies.SelectMany(body => body.Definition.Slots))
+            {
+                slot.IsActive = false;
+            }
+
+            stage.Playground.StartAll();
+            Assert.All(stage.Playground.Bodies.Where(body => body.Definition.Slots.Any(slot => slot.HasLoop)), body =>
+            {
+                Assert.True(body.IsPlayingOrStarting);
+                Assert.Contains(body.Definition.Slots, slot => slot.IsActive && slot.HasLoop);
+            });
         }
     }
 

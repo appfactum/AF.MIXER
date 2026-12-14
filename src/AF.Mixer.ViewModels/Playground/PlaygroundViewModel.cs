@@ -820,11 +820,29 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         setRunning(body, true);
     }
 
-    /// <summary>Startet alle Instrumente, die gewählte Plätze haben.</summary>
+    /// <summary>
+    /// Startet alle Instrumente mit mindestens einem Loop am nächsten Takt; ist bei einem keiner gewählt, wird – wie beim
+    /// Klick auf den Kern – sein erster Platz mit Loop gewählt.
+    /// </summary>
     public void StartAll()
     {
-        foreach (PlaygroundBodyViewModel body in Bodies.Where(body => body.Definition.Slots.Any(slot => slot.IsActive && slot.HasLoop)))
+        foreach (PlaygroundBodyViewModel body in Bodies)
         {
+            if (body.IsPlayingOrStarting)
+            {
+                continue;
+            }
+
+            if (!body.Definition.Slots.Any(slot => slot.IsActive && slot.HasLoop))
+            {
+                if (body.Slots.FirstOrDefault(slot => slot.HasLoop) is not { } first)
+                {
+                    continue;
+                }
+
+                first.Definition.IsActive = true;
+            }
+
             setRunning(body, true);
         }
     }

@@ -66,14 +66,13 @@ public sealed class PlaygroundLoopTargetViewModel : ObservableObject
 
 /// <summary>
 /// Loop-Aufnahme im Play-Bereich: Was auf dem gewählten Klangkörper gespielt wird, landet in einem Endlos-Loop über
-/// 1, 2, 4 oder 8 Takte. Eine gespielte Note ersetzt, was an dieser Stelle lag (ältere Noten, die die Stelle berühren,
-/// fallen ganz weg; beim Schlagzeug nur dasselbe Instrument). Wer nichts spielt, löscht nichts. Geschützte Takte bleiben
-/// unberührt. „Speichern“ schreibt den Loop in den Ziel-Platz. Jeder Klangkörper hat seine eigene Aufnahme.
+/// 1, 2, 4 oder 8 Takte. Läuft ein Takt durch, ohne dass gespielt wird, behält er seine Noten. Wird in einem Durchlauf
+/// des Takts gespielt, fliegen alle Noten aus dem Takt, die nicht in diesem Durchlauf gespielt wurden – so lässt sich
+/// jeder Takt immer wieder neu aufbauen. Geschützte Takte bleiben unberührt. „Speichern“ schreibt den Loop in den
+/// Ziel-Platz. Jeder Klangkörper hat seine eigene Aufnahme.
 /// </summary>
 public sealed class PlaygroundLooperViewModel : ObservableObject
 {
-    // Noten, die kurz nacheinander angeschlagen werden (Akkord), ersetzen einander nicht.
-    private const double ChordToleranceBeats = 0.25;
     private const double MinimumNoteBeats = 0.0625;
     private const double OverlapEpsilon = 1e-6;
 
@@ -326,7 +325,16 @@ public sealed class PlaygroundLooperViewModel : ObservableObject
 
             // Gleiche Taste noch gehalten (verpasstes Note-Off): erst beenden.
             finishHeld(take, beat, noteNumber, length);
-            eraseRange(take, position, position, noteNumber, beat);
+
+            // Erste Note in diesem Durchlauf des Takts: alles, was bisher im Takt lag, fliegt raus.
+            int barIndex = (int)(position / PlaygroundEngine.BeatsPerBar);
+            long pass = (long)Math.Floor(beat / PlaygroundEngine.BeatsPerBar);
+            if (take.BarPasses[barIndex] != pass)
+            {
+                take.BarPasses[barIndex] = pass;
+                double barStart = barIndex * PlaygroundEngine.BeatsPerBar;
+                take.Notes.RemoveAll(note => !note.IsHeld && note.Start >= barStart && note.Start < barStart + PlaygroundEngine.BeatsPerBar);
+            }
             take.Notes.Add(new TakeNote { Start = position, Length = MinimumNoteBeats, NoteNumber = noteNumber, Velocity = velocity, PlayedAt = beat, IsHeld = true });
             markChanged();
         }
@@ -357,11 +365,10 @@ public sealed class PlaygroundLooperViewModel : ObservableObject
                 _heldScratch.AddRange(take.Notes.Where(note => note.IsHeld));
                 foreach (TakeNote note in _heldScratch)
                 {
-                    double grown = Math.Clamp(beat - note.PlayedAt, MinimumNoteBeats, length - note.Start);
+                    double grown = noteLength(beat - note.PlayedAt, note.Start, length);
                     if (grown > note.Length + OverlapEpsilon)
                     {
                         note.Length = grown;
-                        eraseRange(take, note.Start, note.Start + note.Length, note.NoteNumber, note.PlayedAt);
                         _isDirty = true;
                     }
                 }
@@ -432,8 +439,7 @@ public sealed class PlaygroundLooperViewModel : ObservableObject
         }
 
         held.IsHeld = false;
-        held.Length = Math.Clamp(beat - held.PlayedAt, MinimumNoteBeats, length - held.Start);
-        eraseRange(take, held.Start, held.Start + held.Length, noteNumber, held.PlayedAt);
+        held.Length = noteLength(beat - held.PlayedAt, held.Start, length);
         markChanged();
     }
 
@@ -444,25 +450,11 @@ public sealed class PlaygroundLooperViewModel : ObservableObject
         _isDirty = true;
     }
 
-    // Entfernt ältere Noten, die [from, to] berühren (Schlagzeug: nur dasselbe Instrument); geschützte Takte bleiben.
-    private void eraseRange(Take take, double from, double to, int noteNumber, double playedAt)
-    {
-        bool isDrum = _body?.IsDrumKit == true;
-        double end = Math.Max(to, from + OverlapEpsilon);
-        int removed = take.Notes.RemoveAll(note =>
-            !note.IsHeld
-            && note.PlayedAt < playedAt - ChordToleranceBeats
-            && (!isDrum || note.NoteNumber == noteNumber)
-            && note.Start < end
-            && note.Start + Math.Max(note.Length, OverlapEpsilon) > from
-            && !take.LockedBars[(int)(note.Start / PlaygroundEngine.BeatsPerBar)]);
-        if (removed > 0)
-        {
-            markChanged();
-        }
-    }
-
     private static double wrap(double beat, double length) => ((beat % length) + length) % length;
+
+    // Länge einer Note: mindestens ein 64stel, höchstens bis zum Ende des Loops (beginnt sie kurz davor, entsprechend kürzer).
+    private static double noteLength(double playedBeats, double start, double loopLength)
+        => Math.Min(Math.Max(playedBeats, MinimumNoteBeats), Math.Max(loopLength - start, OverlapEpsilon));
 
     // Engine: die Aufnahme (ohne gehaltene Noten) als Schleife des Körpers, solange aufgenommen wird.
     private void pushPattern(bool force)
@@ -624,6 +616,9 @@ public sealed class PlaygroundLooperViewModel : ObservableObject
         public List<TakeNote> Notes { get; } = [];
 
         public bool[] LockedBars { get; } = new bool[8];
+
+        // Je Takt: Durchlauf (Takt der Spielplatz-Uhr), in dem zuletzt gespielt wurde.
+        public long[] BarPasses { get; } = [-1, -1, -1, -1, -1, -1, -1, -1];
 
         public int TargetIndex { get; set; } = -1;
     }
