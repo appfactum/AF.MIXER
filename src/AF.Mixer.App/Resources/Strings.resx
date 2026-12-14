@@ -20162,7 +20162,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Each body is a core with a halo; every running loop is a ring around it. Click the core: start or stop the instrument at the next bar (F9). Pointing at a body shows the wreath of slots 1–8: click selects a slot, Ctrl+click only this one, double-click edits it. Drag: left/right = stereo, up = back. Wheel = volume. Drag loops from the browser onto a body or a segment; drag a sound from the browser onto a free spot to add a new body with it.</value>
   </data>
   <data name="Help_PlayDock" xml:space="preserve">
-    <value>Drag a sound from the browser on the right onto the stage: the matching instrument appears where you drop it. „Library“ shows or hides the browser.</value>
+    <value>Drag a sound from the browser on the right onto the stage: the matching instrument appears where you drop it.</value>
   </data>
   <data name="Help_PlayEnergy" xml:space="preserve">
     <value>Energy switches slots on and off by their energy threshold. Drag the column or use Page Up/Down.</value>
@@ -20189,7 +20189,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Eight loops per instrument, at most three play at once. Click = open in the editor · ▶ = on or off at the next bar · Ctrl+click = only this one · drag = move (Ctrl copies) · drop a loop from the browser onto a card · right-click for more.</value>
   </data>
   <data name="Help_PlayLibrary" xml:space="preserve">
-    <value>Shows or hides the browser on the right with sounds and loops – only what works on the stage. Drag a sound onto the stage: a new sound body appears. Drag a loop onto a sound body: it takes the next free slot. Bodies without a free slot cannot take it.</value>
+    <value>The loops that work on the stage (loops with notes). Drag a loop onto a sound body: it takes the next free slot. Double-click puts it on the selected body.</value>
   </data>
   <data name="Help_PlaySequenceTools" xml:space="preserve">
     <value>Vary keeps the groove and changes details; half and double time stretch the loop; the arrows shift it by a sixteenth.</value>
@@ -20205,9 +20205,6 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Play_SeqShift" xml:space="preserve">
     <value>Shift</value>
-  </data>
-  <data name="Play_Library" xml:space="preserve">
-    <value>Library</value>
   </data>
   <data name="Play_MenuShowInstrument" xml:space="preserve">
     <value>Show instrument</value>

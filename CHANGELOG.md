@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Play-Bereich über die ganze Breite, ohne Bibliothek-Knopf (14.12.2026)
+
+- Fehler behoben: Der Inhalt des Reiters „Spielen“ wurde links an den Rand gedrückt (und links abgeschnitten), weil er im Reiterbereich als angedocktes Element statt als füllender Inhalt lag. Beide Reiter-Inhalte liegen jetzt in einem gemeinsamen Raster und nutzen die ganze Breite.
+- Der Knopf „Bibliothek“ im Hinweis auf der Bühne ist entfernt; der Browser im Spielplatz ist immer sichtbar (Breite weiter ziehbar).
+
 ## Spielplatz: Hinweis statt Instrumentenleiste, Start/Stopp und Tempo im Kopf (14.12.2026)
 
 - Die Leiste mit den Instrumenten und „Alle starten/stoppen“ unten auf der Bühne ist entfernt. Stattdessen steht dort ein Hinweis, Klänge aus dem Browser auf die Bühne zu ziehen, mit dem Schalter „Bibliothek“ (Browser ein/aus).

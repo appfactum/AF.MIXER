@@ -1945,3 +1945,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 182.3 Im Kopf vor „Letzte 60 s“: zwei quadratische Knöpfe mit ▶ und ■ (Tooltip „Alle starten“ / „Alle stoppen“); sie starten bzw. stoppen alle Instrumente zum nächsten Takt.
 - [ ] 182.4 Auf das Tempo im Kopf klicken: Die Tempo-Auswahl des Hauptfensters öffnet sich; einen Wert wählen – Tempo im Spielplatz und im Hauptfenster ändern sich.
 - [ ] 182.5 Mit dem Mausrad über dem Tempo: ±1 BPM, mit Umschalt ±0,1 BPM.
+
+## 183. Spielplatz: Play-Bereich über die ganze Breite, ohne Bibliothek-Knopf
+
+- [ ] 183.1 Spielplatz, Reiter „Spielen“: Kopfzeile, Ziel/Länge/SPEICHERN, Takt-Kacheln und Spielfläche reichen über die ganze Breite des unteren Bereichs; links ist nichts abgeschnitten („Ziel“, Hinweistext unten vollständig). SPEICHERN steht rechts außen.
+- [ ] 183.2 Länge 8: Acht Kacheln teilen sich die ganze Breite; die Tasten der Spielfläche ebenso.
+- [ ] 183.3 Reiter „Sequenz“: Piano-Roll bzw. Drum-Editor nutzen weiterhin die ganze Breite.
+- [ ] 183.4 Der Hinweis unten auf der Bühne hat keinen Knopf „Bibliothek“ mehr; der Browser rechts ist sichtbar und in der Breite ziehbar.

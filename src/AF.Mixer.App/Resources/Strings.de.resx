@@ -20163,7 +20163,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Jeder Körper ist ein Kern mit Lichthof; jeder laufende Loop ist ein Ring darum. Klick auf den Kern: Instrument am nächsten Takt starten oder stoppen (F9). Mit der Maus über einem Körper erscheint der Kranz mit den Plätzen 1–8: Klick wählt einen Platz, Strg+Klick nur diesen, Doppelklick bearbeitet ihn. Ziehen: links/rechts = Stereo, nach oben = hinten. Mausrad = Lautstärke. Loops aus dem Browser auf einen Körper oder ein Segment ziehen; einen Klang aus dem Browser auf die Bühne ziehen, um damit einen neuen Körper aufzustellen.</value>
   </data>
   <data name="Help_PlayDock" xml:space="preserve">
-    <value>Einen Klang aus dem Browser rechts auf die Bühne ziehen: Dort, wo du ihn loslässt, entsteht das passende Instrument. „Bibliothek“ blendet den Browser ein oder aus.</value>
+    <value>Einen Klang aus dem Browser rechts auf die Bühne ziehen: Dort, wo du ihn loslässt, entsteht das passende Instrument.</value>
   </data>
   <data name="Help_PlayEnergy" xml:space="preserve">
     <value>Die Energie schaltet Plätze nach ihrer Energieschwelle ein und aus. Säule ziehen oder Bild auf/ab.</value>
@@ -20190,7 +20190,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Acht Loops je Klangkörper, höchstens drei laufen gleichzeitig. Klick = im Editor öffnen · ▶ = an oder aus am nächsten Takt · Strg+Klick = nur dieser · Ziehen = verschieben (Strg kopiert) · Loop aus dem Browser auf eine Karte ziehen · Rechtsklick für mehr.</value>
   </data>
   <data name="Help_PlayLibrary" xml:space="preserve">
-    <value>Zeigt oder verbirgt rechts den Browser mit Klängen und Loops – nur, was auf der Bühne funktioniert. Einen Klang auf die Bühne ziehen: Es entsteht ein neuer Klangkörper. Einen Loop auf einen Klangkörper ziehen: Er belegt den nächsten freien Platz. Körper ohne freien Platz nehmen ihn nicht an.</value>
+    <value>Die Loops, die auf der Bühne funktionieren (Loops mit Noten). Einen Loop auf einen Klangkörper ziehen: Er belegt den nächsten freien Platz. Doppelklick legt ihn auf den gewählten Körper.</value>
   </data>
   <data name="Help_PlaySequenceTools" xml:space="preserve">
     <value>Würfeln behält den Groove und ändert Einzelheiten; halbe und doppelte Zeit dehnen den Loop; die Pfeile verschieben ihn um ein Sechzehntel.</value>
@@ -20206,9 +20206,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Play_SeqShift" xml:space="preserve">
     <value>Verschieben</value>
-  </data>
-  <data name="Play_Library" xml:space="preserve">
-    <value>Bibliothek</value>
   </data>
   <data name="Play_MenuShowInstrument" xml:space="preserve">
     <value>Instrument zeigen</value>
