@@ -966,6 +966,7 @@ public sealed partial class PlaybackEngine : IDisposable
             Playground.Process(blockStartSample, blockFrameCount, isPlaying, tempoMap);
             LiveInput.BeginBlock(blockFrameCount);
             BeginExtraInputBlocks(blockFrameCount);
+            Playground.CaptureInput(LiveInput, blockFrameCount);
             if (isPlaying)
             {
                 foreach (TrackRuntime track in _tracks)

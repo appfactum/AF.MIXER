@@ -50,6 +50,9 @@ public sealed class PlaygroundContext
     /// den neuen Pfad oder null.
     /// </summary>
     public Func<string, string, string?> SaveAudioLoop { get; init; } = (_, _) => null;
+
+    /// <summary>Startet die Latenzmessung (Pulse über Lautsprecher und Mikrofon).</summary>
+    public Action MeasureLatency { get; init; } = () => { };
 }
 
 /// <summary>
@@ -88,6 +91,14 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         CultureInfo culture = _localization.CurrentCulture;
         DockItems = [.. PlaygroundSounds.Kinds.Select(kind => new PlaygroundDockItem(kind, _localization["Play_Dock_" + kind]))];
         Looper.SaveRequested += (_, _) => SaveTake();
+        AudioLooper = new PlaygroundAudioLooperViewModel(_localization);
+        AudioLooper.SaveRequested += (_, _) => SaveAudioTake();
+        AudioLooper.ThresholdChanged += (_, _) => MarkChanged();
+        MeasureLatencyCommand = new RelayCommand(() =>
+        {
+            _context.MeasureLatency();
+            _context.ShowStatus(_localization["Play_MicLatencyMeasuring"]);
+        });
         ToggleRecordingCommand = new RelayCommand(() => _context.ToggleRecording());
         SaveRetroCommand = new RelayCommand(SaveRetro);
         SaveSceneCommand = new RelayCommand(SaveScene);
@@ -305,6 +316,9 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
     /// <summary>Uhr des Spielplatzes in Schlägen (für das Bühnenbild).</summary>
     public double CurrentBeat { get; private set; }
+
+    /// <summary>Startet die Latenzmessung (Mikrofon-Looper).</summary>
+    public IRelayCommand MeasureLatencyCommand { get; }
 
     /// <summary>Loop-Aufnahme des Play-Bereichs.</summary>
     public PlaygroundLooperViewModel Looper { get; } = new();
@@ -1028,6 +1042,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         if (ReferenceEquals(slot.Body, SelectedBody))
         {
             Looper.RefreshTargets();
+            AudioLooper.RefreshTargets();
         }
     }
 
@@ -1084,6 +1099,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         }
 
         Looper.Refresh(beat);
+        AudioLooper.Refresh(beat, elapsedSeconds);
 
         int bar = (int)Math.Floor(beat / PlaygroundEngine.BeatsPerBar);
         BeatInBar = (int)Math.Floor(beat - (bar * PlaygroundEngine.BeatsPerBar));

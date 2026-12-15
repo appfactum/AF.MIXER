@@ -38,8 +38,17 @@ public sealed class PlaygroundLoopBarViewModel : ObservableObject
     /// <summary>Noten, die in diesem Takt beginnen.</summary>
     public IReadOnlyList<PlaygroundLoopNoteMark> Notes { get; internal set => SetProperty(ref field, value); } = [];
 
-    /// <summary>True, wenn der Takt Noten enthält (dann lässt er sich leeren).</summary>
-    public bool HasNotes => Notes.Count > 0;
+    /// <summary>Wellenform des Takts (Audio-Aufnahme): Min/Max-Paare −1 … 1; leer = keine.</summary>
+    public IReadOnlyList<float> Peaks { get; internal set => SetProperty(ref field, value); } = [];
+
+    /// <summary>True, wenn die Wellenform vor weniger als einer Loop-Länge aufgenommen wurde (hell).</summary>
+    public bool IsFreshAudio { get; internal set => SetProperty(ref field, value); }
+
+    /// <summary>True, solange dieser Takt gerade mitgeschnitten wird und schon Signal hatte (wird ersetzt).</summary>
+    public bool IsRecordingPlayed { get; internal set => SetProperty(ref field, value); }
+
+    /// <summary>True, wenn der Takt Noten oder Audio enthält (dann lässt er sich leeren).</summary>
+    public bool HasNotes => Notes.Count > 0 || Peaks.Count > 0;
 
     internal void RaiseHasNotes() => OnPropertyChanged(nameof(HasNotes));
 }
@@ -71,7 +80,7 @@ public sealed class PlaygroundLoopTargetViewModel : ObservableObject
 /// jeder Takt immer wieder neu aufbauen. Geschützte Takte bleiben unberührt. „Speichern“ schreibt den Loop in den
 /// Ziel-Platz. Jeder Klangkörper hat seine eigene Aufnahme.
 /// </summary>
-public sealed class PlaygroundLooperViewModel : ObservableObject
+public sealed class PlaygroundLooperViewModel : ObservableObject, IPlaygroundLooper
 {
     private const double MinimumNoteBeats = 0.0625;
     private const double OverlapEpsilon = 1e-6;

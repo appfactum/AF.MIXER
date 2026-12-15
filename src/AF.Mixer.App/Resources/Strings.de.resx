@@ -20381,10 +20381,118 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Play_AudioLengthHint" xml:space="preserve">
     <value>Länge geschätzt – im Reiter Sequenz prüfen</value>
   </data>
-  <data name="Play_AudioSequencePending" xml:space="preserve">
-    <value>Einstellungen des Audio-Loops (Länge, Start, Pegel, Tonart, Dehnung) folgen im nächsten Schritt.</value>
+  <data name="Play_AudioStretchAutomatic" xml:space="preserve">
+    <value>Ausgewogen</value>
   </data>
-  <data name="Play_AudioPlayPending" xml:space="preserve">
-    <value>Das Einspielen von Audio-Loops per Mikrofon folgt im nächsten Schritt.</value>
+  <data name="Play_AudioStretchRhythmic" xml:space="preserve">
+    <value>Rhythmisch (Drums)</value>
+  </data>
+  <data name="Play_AudioStretchTonal" xml:space="preserve">
+    <value>Tonal (Gesang, Flächen)</value>
+  </data>
+  <data name="Play_AudioStretchRepitch" xml:space="preserve">
+    <value>Tonband (Tonhöhe folgt)</value>
+  </data>
+  <data name="Play_AudioNoKey" xml:space="preserve">
+    <value>ohne Tonart</value>
+  </data>
+  <data name="Play_AudioRegion" xml:space="preserve">
+    <value>ab Takt {0:0.##} von {1:0.##}</value>
+  </data>
+  <data name="Play_AudioStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Play_AudioGain" xml:space="preserve">
+    <value>Pegel</value>
+  </data>
+  <data name="Play_AudioTempo" xml:space="preserve">
+    <value>Tempo der Datei</value>
+  </data>
+  <data name="Play_AudioFollowsKey" xml:space="preserve">
+    <value>Tonart folgen</value>
+  </data>
+  <data name="Play_AudioStretch" xml:space="preserve">
+    <value>Dehnung</value>
+  </data>
+  <data name="Play_MicLatency" xml:space="preserve">
+    <value>Latenz {0:0} ms</value>
+  </data>
+  <data name="Play_MicInputMono" xml:space="preserve">
+    <value>Eingang {0}</value>
+  </data>
+  <data name="Play_MicInputStereo" xml:space="preserve">
+    <value>Eingang {0}/{1}</value>
+  </data>
+  <data name="Play_MicTakeName" xml:space="preserve">
+    <value>Mikrofon {0}</value>
+  </data>
+  <data name="Play_MicSaved" xml:space="preserve">
+    <value>Die Aufnahme ({0} Takte) liegt jetzt auf Platz {1} und läuft mit.</value>
+  </data>
+  <data name="Play_MicLatencyMeasuring" xml:space="preserve">
+    <value>Latenz wird gemessen – Mikrofon nah an den Lautsprecher halten und leise sein.</value>
+  </data>
+  <data name="Play_MicArm" xml:space="preserve">
+    <value>Aufnahme scharf</value>
+  </data>
+  <data name="Play_MicInput" xml:space="preserve">
+    <value>Eingang</value>
+  </data>
+  <data name="Play_MicThreshold" xml:space="preserve">
+    <value>Schwelle</value>
+  </data>
+  <data name="Play_MicMonitor" xml:space="preserve">
+    <value>Mithören</value>
+  </data>
+  <data name="Play_MicReplace" xml:space="preserve">
+    <value>Ersetzen</value>
+  </data>
+  <data name="Play_MicOverdub" xml:space="preserve">
+    <value>Dazu</value>
+  </data>
+  <data name="Play_MicMeasureLatency" xml:space="preserve">
+    <value>Latenz messen</value>
+  </data>
+  <data name="Play_MicHint" xml:space="preserve">
+    <value>In das Mikrofon spielen, während ein Takt läuft: dieser Takt wird ersetzt · stille Takte bleiben · Schloss schützt · Leertaste = SPEICHERN</value>
+  </data>
+  <data name="Help_PlayMicArm" xml:space="preserve">
+    <value>Nur scharf geschaltet nimmt der Spielplatz vom Eingang auf. Der Loop läuft endlos über die eingestellten Takte.</value>
+  </data>
+  <data name="Help_PlayMicInput" xml:space="preserve">
+    <value>Eingangskanal des Audio-Interfaces (oder ein Stereo-Paar). Das Gerät selbst wählst du in den Audio-Einstellungen.</value>
+  </data>
+  <data name="Help_PlayMicLevel" xml:space="preserve">
+    <value>Eingangspegel; der Strich ist die Schwelle. Rot = übersteuert, Eingang leiser stellen.</value>
+  </data>
+  <data name="Help_PlayMicThreshold" xml:space="preserve">
+    <value>Liegt der Eingang mindestens 30 ms darüber, gilt ein Takt als gespielt und wird an seinem Ende ersetzt. Darunter wird nichts gelöscht. Wird je Audio-Körper gespeichert.</value>
+  </data>
+  <data name="Help_PlayMicMonitor" xml:space="preserve">
+    <value>Den Eingang über den Spielplatz hören. Vorgabe aus – über Lautsprecher kann es rückkoppeln.</value>
+  </data>
+  <data name="Help_PlayMicMode" xml:space="preserve">
+    <value>Ersetzen: ein gespielter Durchlauf ersetzt den Takt. Dazu: er kommt obendrauf (z. B. Gesangsstimmen).</value>
+  </data>
+  <data name="Help_PlayMicLatency" xml:space="preserve">
+    <value>Um diese Latenz wird die Aufnahme nach vorn verschoben, damit sie im Raster liegt. Einmal messen für genaues Timing.</value>
+  </data>
+  <data name="Help_PlayAudioStart" xml:space="preserve">
+    <value>Wo der Loop in der Datei beginnt (in Sechzehnteln).</value>
+  </data>
+  <data name="Help_PlayAudioGain" xml:space="preserve">
+    <value>Pegel dieses Audio-Loops.</value>
+  </data>
+  <data name="Help_PlayAudioTempo" xml:space="preserve">
+    <value>Tempo, in dem die Datei aufgenommen ist. War es nur geschätzt, hier richtigstellen – dann passt der Loop ins Raster.</value>
+  </data>
+  <data name="Help_PlayAudioKey" xml:space="preserve">
+    <value>Den Loop auf die Tonart des Spielplatzes transponieren (höchstens sechs Halbtöne).</value>
+  </data>
+  <data name="Help_PlayAudioStretch" xml:space="preserve">
+    <value>Wie der Loop aufs Tempo gedehnt wird: rhythmisch für Drums, tonal für Gesang und Flächen, Tonband lässt die Tonhöhe mitgehen.</value>
+  </data>
+  <data name="Help_PlayAudioWave" xml:space="preserve">
+    <value>Die ganze Datei; hervorgehoben ist der Teil, den der Loop spielt.</value>
   </data>
 </root>

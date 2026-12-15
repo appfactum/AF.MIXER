@@ -237,4 +237,85 @@ public sealed class PlaygroundAudioTests : IDisposable
         Assert.Equal(2, clone.Bars);
         Assert.True(clone.HasLoop);
     }
+    [Fact]
+    public void TheSequenceTab_EditsTheAudioLoop_AndTheEngineGetsTheChange()
+    {
+        using Stage stage = new(_folder);
+        string path = writeLoop("Fläche - 120 BPM - C", 8.0);
+        PlaygroundAudioLoop loop = new(path, "Fläche", 120.0, false, 0, false, false, "track-teal");
+        PlaygroundBodyViewModel body = stage.Playground.PlaceAudioLoop(loop)!;
+        Assert.True(stage.Playground.WhenAudioReady().Wait(TimeSpan.FromSeconds(30)));
+
+        stage.Playground.EditSlot(body.Slots[0]);
+        PlaygroundAudioSlotEditorViewModel editor = stage.Playground.Sequence.Audio;
+        Assert.True(stage.Playground.Sequence.IsAudioBody);
+        Assert.False(stage.Playground.Sequence.ShowsNoteTools);
+        Assert.True(editor.HasAudio);
+        Assert.Equal(16.0, editor.FileBeats, 3);
+        Assert.Equal(PlaygroundAudioSlotEditorViewModel.PeakCount * 2, editor.Peaks.Count);
+        Assert.Equal(4, body.Definition.Slots[0].Bars);
+        Assert.Equal(1.0, editor.RegionLength, 3);
+
+        editor.StartOffsetBeats = 4.1;
+        Assert.Equal(4.0, body.Definition.Slots[0].StartOffsetBeats, 3);
+        Assert.Equal(0.25, editor.RegionStart, 3);
+
+        editor.GainDecibels = -6;
+        Assert.Equal(-6.0, body.Definition.Slots[0].GainDecibels, 3);
+        Assert.True(stage.Playground.WhenAudioReady().Wait(TimeSpan.FromSeconds(30)));
+        PlaygroundAudioClip clip = body.Runtime!.AudioClip(0)!;
+        Assert.InRange(clip.Gain, 0.49f, 0.52f);
+
+        editor.SelectedStretchMode = editor.StretchModes.First(item => item.Mode == AudioStretchMode.Repitch);
+        Assert.Equal(AudioStretchMode.Repitch, body.Definition.Slots[0].StretchMode);
+    }
+
+    [Fact]
+    public void TheMicrophoneLooper_RecordsInThePlayArea_AndSavesIntoAFreeSlot()
+    {
+        using Stage stage = new(_folder);
+        stage.Engine.LiveInput.Configure(1);
+        PlaygroundBodyViewModel body = stage.Playground.AddAudioBody()!;
+        Assert.NotNull(body);
+        stage.Playground.IsActive = true;
+        stage.Playground.SelectedTab = PlaygroundTab.Play;
+        PlaygroundAudioLooperViewModel looper = stage.Playground.AudioLooper;
+        Assert.Same(looper, stage.Playground.ActiveLooper);
+        Assert.True(looper.HasInputs);
+        looper.BarCount = 1;
+        looper.IsArmed = true;
+        Assert.Equal(0, looper.TargetIndex);
+
+        // Drei Takte lang in das Mikrofon singen (Sinus), Engine wie im Betrieb.
+        float[] chunk = new float[BlockSize];
+        float[] output = new float[BlockSize * 2];
+        double phase = 0;
+        int blocks = (int)(6.5 * SampleRate / BlockSize);
+        for (int blockIndex = 0; blockIndex < blocks; blockIndex++)
+        {
+            for (int sampleIndex = 0; sampleIndex < chunk.Length; sampleIndex++)
+            {
+                chunk[sampleIndex] = 0.4f * (float)Math.Sin(phase);
+                phase += 2 * Math.PI * 330 / SampleRate;
+            }
+
+            stage.Engine.LiveInput.Write(chunk, 1);
+            stage.Engine.RenderInterleaved(output);
+        }
+
+        stage.Playground.RefreshLive();
+        Assert.True(looper.HasAudio, "Aufnahme");
+        Assert.True(looper.CanSave);
+
+        stage.Playground.SaveAudioTake();
+        PlaygroundSlotDefinition slot = body.Definition.Slots[0];
+        Assert.True(slot.IsAudio);
+        Assert.True(File.Exists(slot.AudioFilePath));
+        Assert.Equal(1, slot.Bars);
+        Assert.Equal(PlaygroundSlotSource.Captured, slot.Source);
+        Assert.True(slot.IsActive);
+        Assert.Contains("Play_MicSaved", stage.Status, StringComparison.Ordinal);
+        Assert.False(looper.HasAudio);
+        Assert.Equal(1, looper.TargetIndex);
+    }
 }

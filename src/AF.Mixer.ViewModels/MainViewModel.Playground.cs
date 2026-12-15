@@ -36,6 +36,7 @@ public sealed partial class MainViewModel
             ResolveAudioPath = ResolveAudioPath,
             AudioFolder = () => Projects.ProjectFolders.AudioFolder(_project, _projectFilePath) ?? UnsavedRecordingsFolder,
             SaveAudioLoop = SavePlaygroundAudioLoop,
+            MeasureLatency = () => LatencyMeasurement.StartCommand.Execute(null),
         });
         PianoRollViewModel pianoRoll = playground.Sequence.PianoRoll;
         pianoRoll.PreviewNotes = (soundDefinition, notes) => _playbackEngine?.StartPreview(soundDefinition, notes);

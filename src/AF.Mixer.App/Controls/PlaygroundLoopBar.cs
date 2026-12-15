@@ -24,6 +24,10 @@ public sealed class PlaygroundLoopBar : FrameworkElement
     public static readonly DependencyProperty PlayheadBrushProperty = DependencyProperty.Register(
         nameof(PlayheadBrush), typeof(Brush), typeof(PlaygroundLoopBar), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    /// <summary>Farbe der Markierung „wird gerade ersetzt“ (Mikrofon-Aufnahme).</summary>
+    public static readonly DependencyProperty RecordBrushProperty = DependencyProperty.Register(
+        nameof(RecordBrush), typeof(Brush), typeof(PlaygroundLoopBar), new FrameworkPropertyMetadata(Brushes.Red, FrameworkPropertyMetadataOptions.AffectsRender));
+
     /// <summary>Farbe der Schlaglinien.</summary>
     public static readonly DependencyProperty GridBrushProperty = DependencyProperty.Register(
         nameof(GridBrush), typeof(Brush), typeof(PlaygroundLoopBar), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -52,6 +56,13 @@ public sealed class PlaygroundLoopBar : FrameworkElement
     {
         get => (Brush)GetValue(PlayheadBrushProperty);
         set => SetValue(PlayheadBrushProperty, value);
+    }
+
+    /// <summary>Farbe der Markierung „wird gerade ersetzt“.</summary>
+    public Brush RecordBrush
+    {
+        get => (Brush)GetValue(RecordBrushProperty);
+        set => SetValue(RecordBrushProperty, value);
     }
 
     /// <summary>Farbe der Schlaglinien.</summary>
@@ -85,6 +96,11 @@ public sealed class PlaygroundLoopBar : FrameworkElement
             return;
         }
 
+        if (bar.Peaks.Count >= 2)
+        {
+            drawWaveform(drawingContext, bar, width, height);
+        }
+
         double usableHeight = height - NoteHeight;
         foreach (PlaygroundLoopNoteMark note in bar.Notes)
         {
@@ -104,11 +120,45 @@ public sealed class PlaygroundLoopBar : FrameworkElement
             }
         }
 
+        if (bar.IsRecordingPlayed)
+        {
+            // Dieser Durchlauf ersetzt den Takt: rote Linie unten.
+            drawingContext.DrawRectangle(RecordBrush, null, new Rect(0, height - 3.0, width, 3.0));
+        }
+
         if (bar.IsCurrent)
         {
             double x = Math.Clamp(bar.Playhead, 0.0, 1.0) * width;
             drawingContext.DrawRectangle(PlayheadBrush, null, new Rect(x - 1.0, 0, 2.0, height));
         }
+    }
+
+    // Wellenform der Mikrofon-Aufnahme: Min/Max je Spalte um die Mittellinie, frisch hell, älter gedeckt.
+    private void drawWaveform(DrawingContext drawingContext, PlaygroundLoopBarViewModel bar, double width, double height)
+    {
+        IReadOnlyList<float> peaks = bar.Peaks;
+        int count = peaks.Count / 2;
+        double middle = height / 2.0;
+        double half = (height / 2.0) - 1.0;
+        StreamGeometry geometry = new();
+        using (StreamGeometryContext context = geometry.Open())
+        {
+            context.BeginFigure(new Point(0, middle - (peaks[1] * half)), true, true);
+            for (int peakIndex = 1; peakIndex < count; peakIndex++)
+            {
+                context.LineTo(new Point(width * peakIndex / (count - 1.0), middle - (peaks[(peakIndex * 2) + 1] * half)), true, false);
+            }
+
+            for (int peakIndex = count - 1; peakIndex >= 0; peakIndex--)
+            {
+                context.LineTo(new Point(width * peakIndex / Math.Max(1.0, count - 1.0), middle - (peaks[peakIndex * 2] * half)), true, false);
+            }
+        }
+
+        geometry.Freeze();
+        drawingContext.PushOpacity(bar.IsFreshAudio ? 1.0 : OldNoteOpacity);
+        drawingContext.DrawGeometry(NoteBrush, null, geometry);
+        drawingContext.Pop();
     }
 
     private static void onBarChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs eventArguments)

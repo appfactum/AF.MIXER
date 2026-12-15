@@ -2,6 +2,15 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Audio-Loops bearbeiten und mit dem Mikrofon aufnehmen (15.12.2026)
+
+- Reiter „Sequenz“ eines Audio-Körpers: Wellenform der ganzen Datei mit dem Ausschnitt, den der Loop spielt; Start (in Sechzehnteln), Pegel, Tempo der Datei (korrigiert geschätzte Tempi), „Tonart folgen“ und Dehnung (Ausgewogen, Rhythmisch, Tonal, Tonband). Länge über die bekannten Takt-Knöpfe. Noten-Werkzeuge und Swing sind dort ausgeblendet.
+- Mikrofon-Looper im Play-Bereich eines Audio-Körpers: Aufnahme scharf, Eingang (Mono oder Stereo-Paar), Pegelanzeige mit Schwellen-Strich, Schwelle (je Körper gespeichert), Mithören (Vorgabe aus), Ersetzen/Dazu, Latenz mit „Latenz messen“.
+- Der Loop läuft endlos über 1, 2, 4 oder 8 Takte. Ein Takt, in den mindestens 30 ms über der Schwelle gespielt wurde, wird an seinem Ende ersetzt (oder bei „Dazu“ überlagert); der Nachklang geht weich in den nächsten Takt. Stille Takte bleiben, das Schloss schützt einen Takt, Takte und Loop lassen sich leeren. Die Aufnahme ist sofort zu hören und wird latenzkorrigiert ins Raster gelegt.
+- SPEICHERN (oder Leertaste) schreibt die Aufnahme als WAV in den Audio-Ordner des Projekts und legt sie auf den gewählten freien Platz (Tonart des Spielplatzes, Dehnung Tonal); danach ist der Looper leer und das nächste freie Ziel gewählt.
+- „Als Audio-Loop sichern“ bei Audio-Plätzen: Kopie bei den eigenen Loops, Name mit Tempo und Tonart, damit der Browser beides erkennt.
+- Hinweis: Eine nicht gespeicherte Mikrofon-Aufnahme wird verworfen, wenn du den Körper wechselst oder Tempo bzw. Loop-Länge änderst.
+
 ## Spielplatz: Audio-Körper mit Audio-Loops aus dem Browser (Zwischenstand, 14.12.2026)
 
 - Neuer Klangkörper-Typ **Audio-Körper**: acht Plätze mit Audio-Loops statt Noten; Start/Stopp, Lage, Lautstärke, Szenen und Energie wie bei den anderen Körpern. Im Kern zeigt eine kleine Welle, dass es ein Audio-Körper ist.

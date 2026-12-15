@@ -20380,10 +20380,118 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Play_AudioLengthHint" xml:space="preserve">
     <value>Length estimated – check it in the Sequence tab</value>
   </data>
-  <data name="Play_AudioSequencePending" xml:space="preserve">
-    <value>Settings of the audio loop (length, start, level, key, stretching) follow in the next step.</value>
+  <data name="Play_AudioStretchAutomatic" xml:space="preserve">
+    <value>Balanced</value>
   </data>
-  <data name="Play_AudioPlayPending" xml:space="preserve">
-    <value>Recording audio loops with the microphone follows in the next step.</value>
+  <data name="Play_AudioStretchRhythmic" xml:space="preserve">
+    <value>Rhythmic (drums)</value>
+  </data>
+  <data name="Play_AudioStretchTonal" xml:space="preserve">
+    <value>Tonal (vocals, pads)</value>
+  </data>
+  <data name="Play_AudioStretchRepitch" xml:space="preserve">
+    <value>Tape (pitch follows speed)</value>
+  </data>
+  <data name="Play_AudioNoKey" xml:space="preserve">
+    <value>no key</value>
+  </data>
+  <data name="Play_AudioRegion" xml:space="preserve">
+    <value>from bar {0:0.##} of {1:0.##}</value>
+  </data>
+  <data name="Play_AudioStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Play_AudioGain" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Play_AudioTempo" xml:space="preserve">
+    <value>Tempo of the file</value>
+  </data>
+  <data name="Play_AudioFollowsKey" xml:space="preserve">
+    <value>Follow the key</value>
+  </data>
+  <data name="Play_AudioStretch" xml:space="preserve">
+    <value>Stretching</value>
+  </data>
+  <data name="Play_MicLatency" xml:space="preserve">
+    <value>Latency {0:0} ms</value>
+  </data>
+  <data name="Play_MicInputMono" xml:space="preserve">
+    <value>Input {0}</value>
+  </data>
+  <data name="Play_MicInputStereo" xml:space="preserve">
+    <value>Input {0}/{1}</value>
+  </data>
+  <data name="Play_MicTakeName" xml:space="preserve">
+    <value>Microphone {0}</value>
+  </data>
+  <data name="Play_MicSaved" xml:space="preserve">
+    <value>The recording ({0} bars) is now in slot {1} and plays along.</value>
+  </data>
+  <data name="Play_MicLatencyMeasuring" xml:space="preserve">
+    <value>Measuring latency – hold the microphone near the speaker and keep quiet.</value>
+  </data>
+  <data name="Play_MicArm" xml:space="preserve">
+    <value>Record armed</value>
+  </data>
+  <data name="Play_MicInput" xml:space="preserve">
+    <value>Input</value>
+  </data>
+  <data name="Play_MicThreshold" xml:space="preserve">
+    <value>Threshold</value>
+  </data>
+  <data name="Play_MicMonitor" xml:space="preserve">
+    <value>Monitor</value>
+  </data>
+  <data name="Play_MicReplace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="Play_MicOverdub" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Play_MicMeasureLatency" xml:space="preserve">
+    <value>Measure latency</value>
+  </data>
+  <data name="Play_MicHint" xml:space="preserve">
+    <value>Play into the microphone while a bar runs: that bar is replaced · silent bars stay · lock protects a bar · Space = SAVE</value>
+  </data>
+  <data name="Help_PlayMicArm" xml:space="preserve">
+    <value>Only when armed does the playground record from the input. The loop runs endlessly over the set bars.</value>
+  </data>
+  <data name="Help_PlayMicInput" xml:space="preserve">
+    <value>Input channel of the audio interface (or a stereo pair). The device itself is chosen in the audio settings.</value>
+  </data>
+  <data name="Help_PlayMicLevel" xml:space="preserve">
+    <value>Input level; the mark is the threshold. Red = clipping, turn down the input.</value>
+  </data>
+  <data name="Help_PlayMicThreshold" xml:space="preserve">
+    <value>Above this level for at least 30 ms, a bar counts as played and is replaced at its end. Below it, nothing is deleted. Saved per audio body.</value>
+  </data>
+  <data name="Help_PlayMicMonitor" xml:space="preserve">
+    <value>Hear the input through the playground. Off by default – with speakers it can feed back.</value>
+  </data>
+  <data name="Help_PlayMicMode" xml:space="preserve">
+    <value>Replace: a played pass replaces the bar. Add: it is layered on top (e.g. vocal harmonies).</value>
+  </data>
+  <data name="Help_PlayMicLatency" xml:space="preserve">
+    <value>The recording is shifted forward by this latency so it sits on the grid. Measure once for exact timing.</value>
+  </data>
+  <data name="Help_PlayAudioStart" xml:space="preserve">
+    <value>Where the loop starts in the file (steps of a sixteenth).</value>
+  </data>
+  <data name="Help_PlayAudioGain" xml:space="preserve">
+    <value>Level of this audio loop.</value>
+  </data>
+  <data name="Help_PlayAudioTempo" xml:space="preserve">
+    <value>Tempo the file was recorded at. If it was only estimated, correct it here – the loop then fits the grid.</value>
+  </data>
+  <data name="Help_PlayAudioKey" xml:space="preserve">
+    <value>Transpose the loop to the key of the playground (up to six semitones).</value>
+  </data>
+  <data name="Help_PlayAudioStretch" xml:space="preserve">
+    <value>How the loop is stretched to the tempo: rhythmic for drums, tonal for vocals and pads, tape lets the pitch follow.</value>
+  </data>
+  <data name="Help_PlayAudioWave" xml:space="preserve">
+    <value>The whole file; the highlighted part is what the loop plays.</value>
   </data>
 </root>

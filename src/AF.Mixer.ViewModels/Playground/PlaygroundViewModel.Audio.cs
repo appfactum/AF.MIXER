@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using AF.Mixer.Engine.Audio;
 using AF.Mixer.Engine.Playback;
 using AF.Mixer.Engine.Playground;
@@ -37,10 +38,16 @@ public sealed partial class PlaygroundViewModel
 
     private static readonly int[] AllowedBars = [1, 2, 4, 8];
 
+    // Tonart im Dateinamen, wie der Browser sie liest („Am“, „F#“).
+    private static readonly string[] FileKeyNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
     private readonly SynchronizationContext? _uiContext;
     private readonly PlaygroundAudioLoader _audioLoader;
     private double _audioTempo;
     private long _audioRefreshDueTimestamp;
+
+    /// <summary>Löst einen gespeicherten Audio-Pfad auf (relativ zum Projektordner).</summary>
+    internal string ResolveAudioPath(string storedPath) => _context.ResolveAudioPath(storedPath);
 
     /// <summary>Wartet, bis alle angefragten Audio-Fassungen gerechnet und an die Engine gegeben sind (Tests).</summary>
     internal Task WhenAudioReady() => _audioLoader.WhenIdle();
@@ -291,6 +298,7 @@ public sealed partial class PlaygroundViewModel
         {
             _audioTempo = tempo;
             _audioRefreshDueTimestamp = now + (long)(AudioTempoSettleSeconds * Stopwatch.Frequency);
+            attachLooper();
         }
 
         if (_audioRefreshDueTimestamp != 0 && now >= _audioRefreshDueTimestamp)
@@ -300,11 +308,106 @@ public sealed partial class PlaygroundViewModel
         }
     }
 
-    // Mikrofon-Aufnahme an den gewählten Audio-Körper hängen (folgt im nächsten Schritt).
-    private static void attachAudioLooper(PlaygroundBodyViewModel? body, bool isPlayArea)
+    /// <summary>Mikrofon-Looper des Play-Bereichs (Audio-Körper).</summary>
+    public PlaygroundAudioLooperViewModel AudioLooper { get; }
+
+    /// <summary>Die Loop-Aufnahme des gewählten Körpers: Mikrofon bei Audio-Körpern, sonst Noten.</summary>
+    public IPlaygroundLooper ActiveLooper => SelectedBody is { IsAudio: true } ? AudioLooper : Looper;
+
+    /// <summary>
+    /// SPEICHERN beim Mikrofon-Looper: die Aufnahme als WAV in den Audio-Ordner des Projekts und in den Ziel-Platz
+    /// (eingeschaltet); danach ist der Loop leer.
+    /// </summary>
+    public void SaveAudioTake()
     {
-        _ = body;
-        _ = isPlayArea;
+        if (SelectedBody is not { IsAudio: true } body || _attachedEngine is not { } engine)
+        {
+            return;
+        }
+
+        if (!AudioLooper.HasAudio)
+        {
+            _context.ShowStatus(_localization["Play_NothingToCapture"]);
+            return;
+        }
+
+        if ((uint)AudioLooper.TargetIndex >= (uint)body.Slots.Count || body.Slots[AudioLooper.TargetIndex].HasLoop)
+        {
+            _context.ShowStatus(_localization["Play_NoFreeSlot"]);
+            return;
+        }
+
+        (float[] left, float[] right) = AudioLooper.Snapshot();
+        DateTime now = DateTime.Now;
+        string path;
+        try
+        {
+            string folder = _context.AudioFolder();
+            Directory.CreateDirectory(folder);
+            path = Path.Combine(folder, "Spielplatz Mikrofon " + now.ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture) + ".wav");
+            LoopLibrary.WriteWave(new AudioSource(left, right, engine.Playground.SampleRate), path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _context.ShowStatus(string.Format(_localization.CurrentCulture, _localization["Play_SaveFailed"], exception.Message));
+            return;
+        }
+
+        PlaygroundSlotViewModel slot = body.Slots[AudioLooper.TargetIndex];
+        PlaygroundSlotDefinition definition = slot.Definition;
+        definition.ClearContent();
+        definition.AudioFilePath = path;
+        definition.Bars = AudioLooper.BarCount;
+        definition.SourceTempoBeatsPerMinute = _context.Project().TempoBeatsPerMinute;
+        definition.SourceKeyRootPitchClass = KeyRoot;
+        definition.SourceIsMinor = _keyIsMinor;
+        definition.StretchMode = AudioStretchMode.Tonal;
+        definition.Name = string.Format(_localization.CurrentCulture, _localization["Play_MicTakeName"], now.ToString("t", _localization.CurrentCulture));
+        definition.Source = PlaygroundSlotSource.Captured;
+        definition.CreatedAt = now;
+        definition.IsMuted = false;
+        definition.IsActive = body.Definition.Slots.Count(candidate => candidate.IsActive) < PlaygroundDefinition.MaximumActiveSlots;
+        AudioLooper.Saved();
+        SlotContentChanged(slot);
+        _context.ShowStatus(string.Format(_localization.CurrentCulture, _localization["Play_MicSaved"], definition.Bars, slot.Index + 1));
+    }
+
+    // Leertaste: SPEICHERN der Aufnahme, die gerade zu sehen ist.
+    private void saveActiveTake()
+    {
+        if (SelectedBody is { IsAudio: true })
+        {
+            SaveAudioTake();
+        }
+        else
+        {
+            SaveTake();
+        }
+    }
+
+    // Mikrofon-Looper an den gewählten Audio-Körper hängen; er nimmt nur im Play-Bereich auf.
+    private void attachAudioLooper(PlaygroundBodyViewModel? body, bool isPlayArea)
+    {
+        PlaybackEngine? engine = _attachedEngine;
+        AudioLooper.Attach(body, isPlayArea, engine?.Playground, _context.Project().TempoBeatsPerMinute, engine?.Playground.SampleRate ?? 48_000,
+            engine?.Playground.MaximumBlockSize ?? 1_024, engine?.RecordingLatencyFrames ?? 0, engine?.LiveInput.ChannelCount ?? 0);
+        OnPropertyChanged(nameof(ActiveLooper));
+    }
+
+    // Audio-Loop bei den eigenen Loops sichern: Name mit Tempo und Tonart, damit der Browser beides wiedererkennt.
+    private void saveAudioToMyLoops(PlaygroundSlotDefinition definition)
+    {
+        CultureInfo invariant = CultureInfo.InvariantCulture;
+        string name = definition.Name + " - " + definition.SourceTempoBeatsPerMinute.ToString("0.#", invariant) + " BPM";
+        if (definition.SourceKeyRootPitchClass is { } root)
+        {
+            name += " - " + FileKeyNames[((root % 12) + 12) % 12] + (definition.SourceIsMinor ? "m" : string.Empty);
+        }
+
+        if (_context.SaveAudioLoop(definition.AudioFilePath, name) is not null)
+        {
+            _context.ShowStatus(string.Format(_localization.CurrentCulture, _localization["Play_SavedToMyLoops"], definition.Name));
+        }
     }
 
     // Datei nicht lesbar: Meldung im Bedien-Thread.

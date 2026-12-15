@@ -40,10 +40,14 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         ClearCommand = new RelayCommand(Clear);
         SetBarsCommand = new RelayCommand<int>(bars => Bars = bars);
         DrumEditor = new DrumEditorViewModel(PianoRoll, localization, () => _owner.Project.TempoBeatsPerMinute);
+        Audio = new PlaygroundAudioSlotEditorViewModel(owner, localization);
     }
 
     /// <summary>Die Piano-Roll des Spielplatzes (dieselbe Ansicht wie im Arrangement, eigene Instanz).</summary>
     public PianoRollViewModel PianoRoll { get; } = new();
+
+    /// <summary>Einstellungen eines Audio-Loops (Audio-Körper).</summary>
+    public PlaygroundAudioSlotEditorViewModel Audio { get; }
 
     /// <summary>Der Drum-Editor über derselben Piano-Roll (für Schlagzeug-Körper, wie im Arrangement).</summary>
     public DrumEditorViewModel DrumEditor { get; }
@@ -53,6 +57,12 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
 
     /// <summary>True für einen Audio-Körper (statt Piano-Roll die Einstellungen des Audio-Loops).</summary>
     public bool IsAudioBody => Body?.IsAudio == true;
+
+    /// <summary>Werkzeuge für Noten (Zufall, Verschieben, halbe/doppelte Zeit): nicht bei Audio-Körpern.</summary>
+    public bool ShowsNoteTools => !IsAudioBody;
+
+    /// <summary>Swing und Akkorde folgen: nur bei melodischen Instrumenten.</summary>
+    public bool ShowsMelodyOptions => !IsAudioBody && !IsDrumBody;
 
     /// <summary>Klangkörper.</summary>
     public PlaygroundBodyViewModel? Body { get; private set => SetProperty(ref field, value); }
@@ -168,6 +178,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
 
         OnPropertyChanged(nameof(HasSlot));
         openPianoRoll();
+        Audio.Open(slot);
         raiseSlotProperties();
     }
 
@@ -179,6 +190,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
             PianoRoll.ReloadExternal(clipOf(slot.Definition));
         }
 
+        Audio.Open(Slot);
         raiseSlotProperties();
     }
 
@@ -435,12 +447,17 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
             definition.Name = string.IsNullOrEmpty(definition.Name) ? string.Format(_localization.CurrentCulture, _localization["Play_DrawnName"], slot.Index + 1) : definition.Name;
         }
 
-        if (definition.Notes.Count == 0 && !fromUndo)
+        if (definition.Notes.Count == 0 && !definition.IsAudio && !fromUndo)
         {
             definition.IsActive = false;
         }
 
         _owner.SlotContentChanged(slot);
+        if (definition.IsAudio)
+        {
+            Audio.Open(slot);
+        }
+
         if (reloadPianoRoll)
         {
             PianoRoll.ReloadExternal(clipOf(definition));
@@ -464,6 +481,8 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         OnPropertyChanged(nameof(FollowsChords));
         OnPropertyChanged(nameof(IsDrumBody));
         OnPropertyChanged(nameof(IsAudioBody));
+        OnPropertyChanged(nameof(ShowsNoteTools));
+        OnPropertyChanged(nameof(ShowsMelodyOptions));
         OnPropertyChanged(nameof(PianoRoll));
     }
 }

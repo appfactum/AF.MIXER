@@ -503,6 +503,12 @@ public sealed partial class PlaygroundViewModel
         }
 
         PlaygroundSlotDefinition definition = slot.Definition;
+        if (definition.IsAudio)
+        {
+            saveAudioToMyLoops(definition);
+            return;
+        }
+
         MidiClipDefinition clip = new()
         {
             Name = definition.Name,

@@ -1972,3 +1972,16 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 185.7 Einen Loop ohne Tempo im Namen einlegen: Die Platz-Karte zeigt „Länge geschätzt – im Reiter Sequenz prüfen“.
 - [ ] 185.8 Projekt speichern: Im Audio-Ordner des Projekts liegen Kopien der benutzten Audio-Loops; nach dem Neuladen spielt der Audio-Körper wie zuvor.
 - [ ] 185.9 Platz ausschalten, Szene wechseln, Energie ändern: Audio-Plätze verhalten sich wie Noten-Plätze, ohne Knacken beim Ein- und Ausschalten.
+
+## 186. Spielplatz: Audio-Loops bearbeiten und Mikrofon-Looper
+
+- [ ] 186.1 Audio-Körper wählen, Platz im Reiter „Sequenz“ öffnen: Wellenform mit hervorgehobenem Ausschnitt, Noten-Werkzeuge und Swing fehlen.
+- [ ] 186.2 Start verschieben: der Ausschnitt wandert, der Loop spielt ab der neuen Stelle (nach kurzer Rechenzeit).
+- [ ] 186.3 Pegel, Tempo der Datei, „Tonart folgen“ und Dehnung ändern: jeweils hörbar, Einstellung bleibt nach Speichern und Laden des Projekts.
+- [ ] 186.4 Play-Bereich eines Audio-Körpers: Mikrofon-Leiste erscheint, Eingang wählbar, Pegelanzeige bewegt sich beim Sprechen, Strich zeigt die Schwelle.
+- [ ] 186.5 „Aufnahme scharf“, 2 Takte, in einen Takt singen: nach dessen Ende ist die Wellenform in der Kachel zu sehen und beim nächsten Durchlauf zu hören; ein stiller Durchlauf ändert nichts.
+- [ ] 186.6 Takt sperren und erneut singen: der gesperrte Takt bleibt. „Dazu“ wählen und singen: die neue Stimme kommt obendrauf.
+- [ ] 186.7 „Latenz messen“ ausführen, danach mit Klicks zum Metronom einsingen: die Aufnahme sitzt im Raster.
+- [ ] 186.8 SPEICHERN (oder Leertaste): Aufnahme liegt auf dem gewählten freien Platz, läuft mit, Looper ist leer; die WAV liegt im Audio-Ordner des Projekts.
+- [ ] 186.9 Rechtsklick auf einen Audio-Platz → „Als Audio-Loop sichern“: erscheint im Browser unter den eigenen Loops mit Tempo und Tonart.
+- [ ] 186.10 Mithören einschalten (Kopfhörer!): der Eingang ist zu hören; aus: nicht.

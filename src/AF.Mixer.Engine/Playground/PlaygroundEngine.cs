@@ -51,6 +51,8 @@ public sealed class PlaygroundEngine
     private long _retroWritten;
     private int _isMuted;
     private double _lastEndBeat = double.NaN;
+    private double _lastBlockStartBeat;
+    private double _lastBeatsPerFrame;
 
     /// <summary>Erzeugt die Klangerzeugung.</summary>
     public PlaygroundEngine()
@@ -60,6 +62,15 @@ public sealed class PlaygroundEngine
 
     /// <summary>Summe aller Klangkörper (Aufnahmequelle „Spielplatz“).</summary>
     public LiveInputBuffer Output { get; } = new(2);
+
+    /// <summary>Mikrofon-Aufnahme des Play-Bereichs (Audio-Körper).</summary>
+    public PlaygroundAudioCapture AudioCapture { get; } = new();
+
+    /// <summary>
+    /// Eingang dieses Blocks an die Mikrofon-Aufnahme (Audio-Thread, nach <see cref="Process"/> und nachdem der Eingang
+    /// des Blocks bereitsteht).
+    /// </summary>
+    public void CaptureInput(LiveInputBuffer input, int frameCount) => AudioCapture.Process(input, _lastBlockStartBeat, _lastBeatsPerFrame, frameCount);
 
     /// <summary>Die Klangkörper (Bedien-Thread ersetzt die ganze Liste).</summary>
     public IReadOnlyList<PlaygroundBodyRuntime> Bodies => Volatile.Read(ref _bodies);
@@ -212,6 +223,8 @@ public sealed class PlaygroundEngine
         bool isJump = double.IsNaN(_lastEndBeat) || Math.Abs(startBeat - _lastEndBeat) > beatsPerFrame * 2.0;
         _lastEndBeat = endBeat;
         _freeBeat = endBeat;
+        _lastBlockStartBeat = startBeat;
+        _lastBeatsPerFrame = beatsPerFrame;
         Interlocked.Exchange(ref _currentBeatBits, BitConverter.DoubleToInt64Bits(startBeat));
 
         Span<float> busLeft = _busLeft.AsSpan(0, frameCount);
@@ -228,6 +241,7 @@ public sealed class PlaygroundEngine
             processBody(bodies[bodyIndex], bodyIndex, startBeat, endBeat, beatsPerFrame, frameCount, chordOffsets, launchMode, tempoMap, busLeft, busRight, gainStep, audioRampStep, isJump);
         }
 
+        AudioCapture.MixMonitor(busLeft, busRight);
         applyBuildUp(busLeft, busRight);
         if (IsMuted)
         {
