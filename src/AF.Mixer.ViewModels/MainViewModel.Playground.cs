@@ -33,6 +33,9 @@ public sealed partial class MainViewModel
             IsRecording = () => _isRecording,
             SaveRetroClip = SavePlaygroundRetroClip,
             SaveLoop = SavePlaygroundLoop,
+            ResolveAudioPath = ResolveAudioPath,
+            AudioFolder = () => Projects.ProjectFolders.AudioFolder(_project, _projectFilePath) ?? UnsavedRecordingsFolder,
+            SaveAudioLoop = SavePlaygroundAudioLoop,
         });
         PianoRollViewModel pianoRoll = playground.Sequence.PianoRoll;
         pianoRoll.PreviewNotes = (soundDefinition, notes) => _playbackEngine?.StartPreview(soundDefinition, notes);
@@ -179,6 +182,37 @@ public sealed partial class MainViewModel
         }
 
         Browser?.Loops.RescanFolders();
+    }
+
+    // Audio-Loop des Spielplatzes bei den eigenen Loops sichern (Kopie der Datei, Name mit Tempo und Tonart).
+    private string? SavePlaygroundAudioLoop(string sourcePath, string fileName)
+    {
+        string name = SafeLoopName(fileName);
+        if (name.Length == 0)
+        {
+            name = _localizationService["Play_TrackName"];
+        }
+
+        try
+        {
+            string folder = ClipLoopsFolder;
+            Directory.CreateDirectory(folder);
+            string target = UniqueFilePath(folder, name, Path.GetExtension(sourcePath));
+            File.Copy(ResolveAudioPath(sourcePath), target);
+            if (!_settings.LoopFolders.Any(existing => string.Equals(Path.GetFullPath(existing), Path.GetFullPath(folder), StringComparison.OrdinalIgnoreCase)))
+            {
+                _settings.LoopFolders.Add(folder);
+                SaveSettings();
+            }
+
+            Browser?.Loops.RescanFolders();
+            return target;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            StatusText = string.Format(_localizationService.CurrentCulture, _localizationService["Play_SaveFailed"], exception.Message);
+            return null;
+        }
     }
 
     // Nächster Taktanfang hinter dem letzten Clip der Spur (leere Spur: Anfang).

@@ -20,6 +20,9 @@ public sealed class PlaygroundEngine
     public const double RetroSeconds = 60.0;
 
     private const double BuildUpSmoothingSeconds = 0.25;
+    // Ein- und Ausblenden der Audio-Loops (gegen Knacken beim Wechsel).
+    private const double AudioRampSeconds = 0.005;
+
     private const double GainSmoothingSeconds = 0.03;
     private const double MinimumHighPassHz = 20.0;
     private const double BuildUpOctaves = 8.0;
@@ -219,9 +222,10 @@ public sealed class PlaygroundEngine
         int[] chordOffsets = Volatile.Read(ref _chordOffsets);
         PlaygroundLaunchMode launchMode = LaunchMode;
         float gainStep = (float)(1.0 - Math.Exp(-1.0 / (GainSmoothingSeconds * _sampleRate)));
+        float audioRampStep = (float)(1.0 / (AudioRampSeconds * _sampleRate));
         for (int bodyIndex = 0; bodyIndex < bodies.Length; bodyIndex++)
         {
-            processBody(bodies[bodyIndex], bodyIndex, startBeat, endBeat, beatsPerFrame, frameCount, chordOffsets, launchMode, tempoMap, busLeft, busRight, gainStep, isJump);
+            processBody(bodies[bodyIndex], bodyIndex, startBeat, endBeat, beatsPerFrame, frameCount, chordOffsets, launchMode, tempoMap, busLeft, busRight, gainStep, audioRampStep, isJump);
         }
 
         applyBuildUp(busLeft, busRight);
@@ -299,7 +303,7 @@ public sealed class PlaygroundEngine
     }
 
     // Ein Klangkörper: Wechsel der Plätze, Noten des Blocks, Instrument in Abschnitten, Verstärkung, Bus und Einzelausgabe.
-    private static void processBody(PlaygroundBodyRuntime body, int bodyIndex, double startBeat, double endBeat, double beatsPerFrame, int frameCount, int[] chordOffsets, PlaygroundLaunchMode launchMode, TempoMap tempoMap, Span<float> busLeft, Span<float> busRight, float gainStep, bool isJump)
+    private static void processBody(PlaygroundBodyRuntime body, int bodyIndex, double startBeat, double endBeat, double beatsPerFrame, int frameCount, int[] chordOffsets, PlaygroundLaunchMode launchMode, TempoMap tempoMap, Span<float> busLeft, Span<float> busRight, float gainStep, float audioRampStep, bool isJump)
     {
         body.EventCount = 0;
         if (body.TakeStopRequest())
@@ -345,6 +349,9 @@ public sealed class PlaygroundEngine
         }
 
         PlaygroundPattern?[] patterns = body.Patterns;
+        int maskBefore = active;
+        int maskAfter = active;
+        int audioSwitchFrame = frameCount;
         if (double.IsNaN(switchBeat))
         {
             scheduleSegment(body, bodyIndex, patterns, active, startBeat, endBeat, startBeat, beatsPerFrame, chordOffsets);
@@ -368,6 +375,8 @@ public sealed class PlaygroundEngine
 
             Volatile.Write(ref body.ActiveMaskField, desired);
             Volatile.Write(ref body.PendingSwitchBeatField, double.NaN);
+            maskAfter = desired;
+            audioSwitchFrame = switchFrame;
             scheduleSegment(body, bodyIndex, patterns, desired, switchBeat, endBeat, startBeat, beatsPerFrame, chordOffsets);
         }
 
@@ -434,6 +443,8 @@ public sealed class PlaygroundEngine
             body.Instrument.Render(left[rendered..], right[rendered..]);
         }
 
+        mixAudio(body, left, right, startBeat, beatsPerFrame, maskBefore, maskAfter, audioSwitchFrame, audioRampStep);
+
         // Verstärkung gleitet zum Ziel (Lage, Tiefe, Lautstärke, Pegelabgleich); in Bus und Einzelausgabe.
         float targetLeft = body.TargetLeftGain * body.LevelTrim;
         float targetRight = body.TargetRightGain * body.LevelTrim;
@@ -460,6 +471,66 @@ public sealed class PlaygroundEngine
         body.ReportPeaks(peakLeft, peakRight);
         body.Output.WriteChannel(0, left, false);
         body.Output.WriteChannel(1, right, true);
+    }
+
+    // Audio-Loops der Plätze (und die Mikrofon-Aufnahme) in den Block mischen: Stelle aus dem Schlag, also im Takt auch bei
+    // einer Fassung, die noch für ein anderes Tempo gerechnet ist; Ein- und Ausschalten mit kurzer Rampe statt Knacken.
+    private static void mixAudio(PlaygroundBodyRuntime body, Span<float> left, Span<float> right, double startBeat, double beatsPerFrame, int maskBefore, int maskAfter, int switchFrame, float rampStep)
+    {
+        PlaygroundAudioClip?[] clips = body.AudioClips;
+        float[] gains = body.AudioSlotGains;
+        int frameCount = left.Length;
+        for (int slotIndex = 0; slotIndex <= PlaygroundDefinition.SlotCount; slotIndex++)
+        {
+            bool isTake = slotIndex == PlaygroundDefinition.SlotCount;
+            PlaygroundAudioClip? clip = isTake ? body.TakeAudio : clips[slotIndex];
+            float gain = gains[slotIndex];
+            if (clip is null)
+            {
+                gains[slotIndex] = 0f;
+                continue;
+            }
+
+            bool onBefore = !clip.IsMuted && (isTake || (maskBefore & (1 << slotIndex)) != 0);
+            bool onAfter = !clip.IsMuted && (isTake || (maskAfter & (1 << slotIndex)) != 0);
+            if (!onBefore && !onAfter && gain <= 0f)
+            {
+                continue;
+            }
+
+            double slotStart = isTake ? 0.0 : body.SlotStartBeats[slotIndex];
+            double lengthBeats = clip.LengthBeats;
+            float[] clipLeft = clip.Left;
+            float[] clipRight = clip.Right;
+            int clipFrames = clipLeft.Length;
+            for (int frameIndex = 0; frameIndex < frameCount; frameIndex++)
+            {
+                float target = (frameIndex < switchFrame ? onBefore : onAfter) ? 1f : 0f;
+                gain = target > gain ? MathF.Min(target, gain + rampStep) : MathF.Max(target, gain - rampStep);
+                if (gain <= 0f)
+                {
+                    continue;
+                }
+
+                double beat = startBeat + (frameIndex * beatsPerFrame) - slotStart;
+                double phase = beat / lengthBeats;
+                phase -= Math.Floor(phase);
+                double position = phase * clipFrames;
+                int index = (int)position;
+                if (index >= clipFrames)
+                {
+                    index = 0;
+                }
+
+                int next = index + 1 < clipFrames ? index + 1 : 0;
+                float fraction = (float)(position - index);
+                float scale = gain * clip.Gain;
+                left[frameIndex] += (clipLeft[index] + ((clipLeft[next] - clipLeft[index]) * fraction)) * scale;
+                right[frameIndex] += (clipRight[index] + ((clipRight[next] - clipRight[index]) * fraction)) * scale;
+            }
+
+            gains[slotIndex] = gain;
+        }
     }
 
     // Noten aller laufenden Plätze, deren Start in [segmentStart, segmentEnd) fällt.

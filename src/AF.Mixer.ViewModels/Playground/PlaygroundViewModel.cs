@@ -38,6 +38,18 @@ public sealed class PlaygroundContext
 
     /// <summary>Sichert einen Loop als MIDI-Datei bei den eigenen Loops des Browsers (Klang, Clip).</summary>
     public Action<TrackDefinition, MidiClipDefinition> SaveLoop { get; init; } = (_, _) => { };
+
+    /// <summary>Löst einen gespeicherten Audio-Pfad auf (relativ zum Projektordner).</summary>
+    public Func<string, string> ResolveAudioPath { get; init; } = path => path;
+
+    /// <summary>Ordner für neue Audio-Aufnahmen des Spielplatzes (Audio-Ordner des Projekts).</summary>
+    public Func<string> AudioFolder { get; init; } = () => Path.Combine(Path.GetTempPath(), "AF.MIXER", "Playground");
+
+    /// <summary>
+    /// Sichert eine Audiodatei bei den eigenen Loops des Browsers (Pfad der Datei, gewünschter Name ohne Endung); liefert
+    /// den neuen Pfad oder null.
+    /// </summary>
+    public Func<string, string, string?> SaveAudioLoop { get; init; } = (_, _) => null;
 }
 
 /// <summary>
@@ -70,6 +82,8 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(context);
         _context = context;
         _localization = context.Localization;
+        _uiContext = SynchronizationContext.Current;
+        _audioLoader = new PlaygroundAudioLoader(reportAudioError);
         Sequence = new PlaygroundSequenceViewModel(this, _localization);
         CultureInfo culture = _localization.CurrentCulture;
         DockItems = [.. PlaygroundSounds.Kinds.Select(kind => new PlaygroundDockItem(kind, _localization["Play_Dock_" + kind]))];
@@ -554,6 +568,12 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
     private static PlaygroundBodyRuntime? CreateRuntime(PlaygroundBodyViewModel body, PlaybackEngine engine)
     {
+        if (body.Definition.IsAudio)
+        {
+            // Audio-Körper: kein Instrument, die Engine mischt seine Audio-Loops.
+            return new PlaygroundBodyRuntime(body.Identifier, new Engine.Audio.SilentInstrument(), isDrumKit: false, levelTrim: 1f);
+        }
+
         TrackDefinition sound = body.Definition.ToSoundDefinition();
         try
         {
@@ -576,6 +596,11 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         }
 
         PlaygroundBodyRuntime? previous = body.Runtime;
+        if (previous is not null)
+        {
+            _audioLoader.Forget(previous);
+        }
+
         body.Runtime = CreateRuntime(body, engine);
         PushPatterns(body);
         PushGains(body);
@@ -595,8 +620,12 @@ public sealed partial class PlaygroundViewModel : ObservableObject
     }
 
     /// <summary>Schleifen eines Körpers an die Engine geben (nach jeder Änderung der Noten).</summary>
-    internal static void PushPatterns(PlaygroundBodyViewModel body)
-        => body.Runtime?.SetPatterns([.. body.Definition.Slots.Select(slot => slot.HasLoop ? new PlaygroundPattern(slot) : null)]);
+    internal void PushPatterns(PlaygroundBodyViewModel body)
+    {
+        // Audio-Plätze bekommen ein Muster ohne Noten: Länge, Einsatz und Phase laufen wie bei Noten.
+        body.Runtime?.SetPatterns([.. body.Definition.Slots.Select(slot => slot.HasLoop ? new PlaygroundPattern(slot) : null)]);
+        pushAudio(body);
+    }
 
     /// <summary>Gewünschte Plätze an die Engine: eingeschaltet, Energie erreicht, höchstens drei.</summary>
     internal void PushMask(PlaygroundBodyViewModel body)
@@ -614,6 +643,10 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         }
 
         body.Runtime?.SetDesiredMask(mask);
+        if (body.Definition.IsAudio)
+        {
+            pushAudio(body);
+        }
     }
 
     /// <summary>
@@ -657,6 +690,11 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
     private string SoundTextOf(PlaygroundBodyDefinition definition)
     {
+        if (definition.IsAudio)
+        {
+            return _localization["Play_AudioBodySound"];
+        }
+
         CultureInfo culture = _localization.CurrentCulture;
         return InstrumentCatalog.Info(definition.InstrumentKind).Name.ForCulture(culture) + " · " + PlaygroundSounds.PresetName(definition.InstrumentKind, definition.PresetIdentifier, culture);
     }
@@ -750,6 +788,10 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
         body.Runtime?.RequestStop();
         Looper.Forget(body.Identifier);
+        if (body.Runtime is not null)
+        {
+            _audioLoader.Forget(body.Runtime);
+        }
         int index = Bodies.IndexOf(body);
         Bodies.Remove(body);
         _definition.Bodies.Remove(body.Definition);
@@ -943,7 +985,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         }
 
         PlaygroundSlotDefinition definition = slot.Definition;
-        definition.Notes.Clear();
+        definition.ClearContent();
         definition.Name = string.Empty;
         definition.IsActive = false;
         definition.Source = PlaygroundSlotSource.None;
@@ -1023,6 +1065,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         }
 
         RefreshKey();
+        refreshAudioAfterTempoChange();
         double beat = engine.Playground.CurrentBeat;
         CurrentBeat = beat;
         RefreshBuildUp(engine, elapsedSeconds);
@@ -1104,6 +1147,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
 
         _keyRoot = root;
         _keyIsMinor = project.KeyIsMinor;
+        refreshAllAudio();
         KeyText = PlaygroundMusic.KeyName(root, _keyIsMinor, _localization.CurrentCulture);
         RebuildChords();
         PushChords();

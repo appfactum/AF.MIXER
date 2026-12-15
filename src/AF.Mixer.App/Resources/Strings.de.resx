@@ -20190,7 +20190,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Acht Loops je Klangkörper, höchstens drei laufen gleichzeitig. Klick = im Editor öffnen · ▶ = an oder aus am nächsten Takt · Strg+Klick = nur dieser · Ziehen = verschieben (Strg kopiert) · Loop aus dem Browser auf eine Karte ziehen · Rechtsklick für mehr.</value>
   </data>
   <data name="Help_PlayLibrary" xml:space="preserve">
-    <value>Die Loops, die auf der Bühne funktionieren (Loops mit Noten). Einen Loop auf einen Klangkörper ziehen: Er belegt den nächsten freien Platz. Doppelklick legt ihn auf den gewählten Körper.</value>
+    <value>Die Loops, die auf der Bühne funktionieren: Loops mit Noten für Instrumente und Audio-Loops für Audio-Körper. Einen Loop auf einen passenden Körper ziehen: Er belegt den nächsten freien Platz; ein Audio-Loop auf freier Fläche stellt einen neuen Audio-Körper auf. Doppelklick legt ihn auf den gewählten Körper.</value>
   </data>
   <data name="Help_PlaySequenceTools" xml:space="preserve">
     <value>Würfeln behält den Groove und ändert Einzelheiten; halbe und doppelte Zeit dehnen den Loop; die Pfeile verschieben ihn um ein Sechzehntel.</value>
@@ -20362,5 +20362,29 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_PlayTempo" xml:space="preserve">
     <value>Tempo des Projekts (der Spielplatz folgt ihm). Klick öffnet die Auswahl, das Mausrad ändert um 1 BPM (Umschalt: 0,1).</value>
+  </data>
+  <data name="Play_AudioBodySound" xml:space="preserve">
+    <value>Audio-Loops</value>
+  </data>
+  <data name="Play_AudioBodyName" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="Play_AudioNeedsAudioBody" xml:space="preserve">
+    <value>Audio-Loops gehören auf einen Audio-Körper – auf eine freie Stelle der Bühne ziehen, dann entsteht einer.</value>
+  </data>
+  <data name="Play_AudioFileMissing" xml:space="preserve">
+    <value>Die Audiodatei „{0}“ lässt sich nicht lesen.</value>
+  </data>
+  <data name="Play_SourceAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="Play_AudioLengthHint" xml:space="preserve">
+    <value>Länge geschätzt – im Reiter Sequenz prüfen</value>
+  </data>
+  <data name="Play_AudioSequencePending" xml:space="preserve">
+    <value>Einstellungen des Audio-Loops (Länge, Start, Pegel, Tonart, Dehnung) folgen im nächsten Schritt.</value>
+  </data>
+  <data name="Play_AudioPlayPending" xml:space="preserve">
+    <value>Das Einspielen von Audio-Loops per Mikrofon folgt im nächsten Schritt.</value>
   </data>
 </root>

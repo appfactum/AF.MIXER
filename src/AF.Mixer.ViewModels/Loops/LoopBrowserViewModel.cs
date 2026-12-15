@@ -75,7 +75,10 @@ public sealed class LoopItemViewModel : ObservableObject
     public string CategoryName => _browser.CategoryTitle(Category);
 
     /// <summary>Farbe (Design-Token) nach Kategorie.</summary>
-    public string ColorResourceKey => DesignTokenKeys.BrushKeyForToken(Category switch
+    public string ColorResourceKey => DesignTokenKeys.BrushKeyForToken(ColorToken);
+
+    /// <summary>Design-Token der Farbe nach Kategorie.</summary>
+    public string ColorToken => Category switch
     {
         LoopCategory.Drums or LoopCategory.Percussion => "track-red",
         LoopCategory.Bass => "track-green",
@@ -85,7 +88,10 @@ public sealed class LoopItemViewModel : ObservableObject
         LoopCategory.Pads => "track-violet",
         LoopCategory.Leads => "track-amber",
         _ => "track-teal",
-    });
+    };
+
+    /// <summary>True für einen Audio-Loop (Audiodatei statt Noten).</summary>
+    public bool IsAudio => UserFile is not null;
 
     /// <summary>Musikrichtung als Text (leer bei eigenen Dateien).</summary>
     public string GenreName => Generated is { SourceFilePath: null } ? _browser.GenreTitle(Generated.Genre) : string.Empty;
@@ -504,8 +510,8 @@ public sealed class LoopBrowserViewModel : ObservableObject
     public string NewTrackButtonText => _localizationService[_insertForm == LoopInsertForm.Midi ? "Loops_NewInstrumentTrack" : "Loops_NewAudioTrack"];
 
     /// <summary>
-    /// True, solange der Spielplatz zu sehen ist: Die Liste zeigt nur Loops mit Noten (Audio-Loops können nicht auf
-    /// einen Klangkörper).
+    /// True, solange der Spielplatz zu sehen ist: Die Liste zeigt Loops mit Noten (für Instrument-Körper) und Audio-Loops
+    /// (für Audio-Körper), unabhängig von „Einfügen als“ im Arrangement.
     /// </summary>
     public bool IsPlaygroundScope
     {
@@ -518,11 +524,6 @@ public sealed class LoopBrowserViewModel : ObservableObject
             }
 
             field = value;
-            if (_selectedLoop is not null && value && !_selectedLoop.HasMidi)
-            {
-                SelectedLoop = null;
-            }
-
             RaiseLoopFilterChanged();
         }
     }
@@ -1161,7 +1162,7 @@ public sealed class LoopBrowserViewModel : ObservableObject
 
     private bool Matches(LoopItemViewModel loop, BrowserSource source, LoopCategory? art, LoopGenre? genre)
     {
-        if ((_insertForm == LoopInsertForm.Midi || IsPlaygroundScope) && !loop.HasMidi)
+        if (!IsPlaygroundScope && _insertForm == LoopInsertForm.Midi && !loop.HasMidi)
         {
             return false;
         }

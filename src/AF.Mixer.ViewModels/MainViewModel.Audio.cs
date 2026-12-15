@@ -248,6 +248,12 @@ public sealed partial class MainViewModel
             }
         }
 
+        // Audio-Loops der Audio-Körper im Spielplatz.
+        foreach (PlaygroundSlotDefinition slot in project.Playground.Bodies.SelectMany(body => body.Slots).Where(slot => slot.IsAudio))
+        {
+            slot.AudioFilePath = Collect(slot.AudioFilePath);
+        }
+
         string Collect(string storedPath)
         {
             if (string.IsNullOrEmpty(storedPath))

@@ -389,7 +389,7 @@ public sealed partial class PlaygroundViewModel
     /// Melodisches nur auf Melodisches, und es ist noch ein Platz frei.
     /// </summary>
     public static bool CanAcceptLoop(PlaygroundBodyViewModel? body, GeneratedLoopDefinition? loop)
-        => body is not null && loop is not null && FirstEmptySlot(body) is not null && loop.InstrumentKind.IsDrumKit() == body.IsDrumKit;
+        => body is not null && loop is not null && !body.Definition.IsAudio && FirstEmptySlot(body) is not null && loop.InstrumentKind.IsDrumKit() == body.IsDrumKit;
 
     /// <summary>
     /// Legt einen Loop aus dem Browser auf einen Körper: in den angegebenen Platz, sonst in den nächsten freien. Der
@@ -398,7 +398,7 @@ public sealed partial class PlaygroundViewModel
     /// <returns>Der belegte Platz oder null.</returns>
     public PlaygroundSlotViewModel? DropLoop(PlaygroundBodyViewModel? body, GeneratedLoopDefinition? loop, PlaygroundSlotViewModel? target = null)
     {
-        if (body is null || loop is null || loop.InstrumentKind.IsDrumKit() != body.IsDrumKit)
+        if (body is null || loop is null || body.Definition.IsAudio || loop.InstrumentKind.IsDrumKit() != body.IsDrumKit)
         {
             return null;
         }
@@ -441,7 +441,7 @@ public sealed partial class PlaygroundViewModel
             return null;
         }
 
-        if (loop.InstrumentKind.IsDrumKit() != body.IsDrumKit)
+        if (body.Definition.IsAudio || loop.InstrumentKind.IsDrumKit() != body.IsDrumKit)
         {
             _context.ShowStatus(_localization["Play_LoopDoesNotFit"]);
             return null;

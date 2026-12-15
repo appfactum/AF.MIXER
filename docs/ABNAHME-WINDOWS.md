@@ -1960,3 +1960,15 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 184.3 Im nächsten Durchlauf von Takt 1 nur eine Hi-Hat spielen: Kick und Snare in Takt 1 verschwinden, die Hi-Hat bleibt; Takt 2 bleibt unverändert.
 - [ ] 184.4 Takt 1 sperren (Schloss) und darin spielen: nichts ändert sich.
 - [ ] 184.5 Alle Instrumente stoppen; bei einem Instrument alle Plätze abwählen. ▶ (Alle starten): Alle Instrumente mit Loops starten zum nächsten Takt, auch dieses (sein erster Platz mit Loop ist jetzt gewählt).
+
+## 185. Spielplatz: Audio-Körper mit Audio-Loops aus dem Browser (Zwischenstand)
+
+- [ ] 185.1 Im Spielplatz-Browser „Loops“, Quelle „Eigene“: Eigene Audio-Loops (WAV/MP3) erscheinen wieder neben den MIDI-Loops.
+- [ ] 185.2 Einen Audio-Loop (z. B. „Gitarre - 120 BPM - Am.wav“) auf eine freie Stelle der Bühne ziehen: Ein Audio-Körper mit dem Namen des Loops und einer kleinen Welle im Kern entsteht an dieser Stelle; der Loop setzt am nächsten Takt ein und läuft im Takt.
+- [ ] 185.3 Einen zweiten Audio-Loop auf diesen Körper ziehen: Er liegt im nächsten freien Platz und läuft mit (höchstens drei gleichzeitig).
+- [ ] 185.4 Einen Audio-Loop auf einen Instrument-Körper ziehen: Mauszeiger „nicht erlaubt“. Einen MIDI-Loop auf den Audio-Körper ziehen: ebenfalls nicht erlaubt.
+- [ ] 185.5 Tempo im Kopf ändern (Mausrad): Der Loop bleibt im Takt; nach kurzer Pause klingt er wieder sauber gedehnt.
+- [ ] 185.6 Tonart des Projekts ändern: Ein tonaler Audio-Loop mit Tonart im Namen klingt transponiert, ein Drum-Loop nicht.
+- [ ] 185.7 Einen Loop ohne Tempo im Namen einlegen: Die Platz-Karte zeigt „Länge geschätzt – im Reiter Sequenz prüfen“.
+- [ ] 185.8 Projekt speichern: Im Audio-Ordner des Projekts liegen Kopien der benutzten Audio-Loops; nach dem Neuladen spielt der Audio-Körper wie zuvor.
+- [ ] 185.9 Platz ausschalten, Szene wechseln, Energie ändern: Audio-Plätze verhalten sich wie Noten-Plätze, ohne Knacken beim Ein- und Ausschalten.

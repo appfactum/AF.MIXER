@@ -225,12 +225,13 @@ public sealed class PlaygroundStage : FrameworkElement
         LoopItemViewModel? browserLoop = (Window.GetWindow(this)?.DataContext as MainViewModel)?.Browser?.Loops.DraggedLoop;
         bool isLoopDrag = _dragOverLoop is not null || browserLoop is not null;
         GeneratedLoopDefinition? draggedLoop = _dragOverLoop ?? browserLoop?.Generated;
+        bool isAudioDrag = browserLoop is { IsAudio: true };
         double time = Environment.TickCount64 / 1000.0;
 
         // Hintere Körper zuerst, damit vordere darüber liegen.
         foreach (PlaygroundBodyViewModel body in playground.Bodies.OrderByDescending(candidate => candidate.Depth))
         {
-            bool accepts = isLoopDrag && PlaygroundViewModel.CanAcceptLoop(body, draggedLoop);
+            bool accepts = isLoopDrag && (isAudioDrag ? PlaygroundViewModel.CanAcceptAudioLoop(body) : PlaygroundViewModel.CanAcceptLoop(body, draggedLoop));
             drawBody(drawingContext, body, time, isLoopDrag, accepts);
         }
     }
@@ -489,6 +490,27 @@ public sealed class PlaygroundStage : FrameworkElement
 
             triangle.Freeze();
             drawingContext.DrawGeometry(glyphBrush, null, triangle);
+        }
+
+        if (body.IsAudio)
+        {
+            // Audio-Körper: kleine Welle unter dem Symbol.
+            StreamGeometry wave = new();
+            using (StreamGeometryContext context = wave.Open())
+            {
+                double waveY = center.Y + (24 * scale);
+                context.BeginFigure(new Point(center.X - (14 * scale), waveY), false, false);
+                for (int step = 1; step <= 16; step++)
+                {
+                    double x = center.X - (14 * scale) + (step * 28 * scale / 16);
+                    context.LineTo(new Point(x, waveY - (Math.Sin(step * Math.PI / 4) * 4 * scale)), true, true);
+                }
+            }
+
+            wave.Freeze();
+            Pen wavePen = new(glyphBrush, Math.Max(1.0, 1.6 * scale));
+            wavePen.Freeze();
+            drawingContext.DrawGeometry(null, wavePen, wave);
         }
 
         drawingContext.Pop();
@@ -766,6 +788,18 @@ public sealed class PlaygroundStage : FrameworkElement
             // Klang aus dem Browser: nur eingebaute Instrumente, die auf den Spielplatz dürfen.
             e.Effects = PlaygroundViewModel.CanPlaceSound(sound.Kind) ? DragDropEffects.Copy : DragDropEffects.None;
         }
+        else if (BrowserDragData.Loop(e.Data) is { IsAudio: true })
+        {
+            // Audio-Loop: auf einen Audio-Körper mit freiem Platz oder auf freie Fläche (neuer Audio-Körper).
+            _dropSlot = null;
+            (PlaygroundBodyViewModel? body, PlaygroundSlotViewModel? slot, _) = hitDetail(e.GetPosition(this), includeKranz: true, forceKranz: true);
+            if (body is null || PlaygroundViewModel.CanAcceptAudioLoop(body))
+            {
+                _dropBody = body;
+                _dropSlot = slot;
+                e.Effects = DragDropEffects.Copy;
+            }
+        }
         else if (BrowserDragData.Loop(e.Data) is { } loop)
         {
             _dragOverLoop = loop.Generated;
@@ -827,6 +861,22 @@ public sealed class PlaygroundStage : FrameworkElement
                 pointToPlacement(e.GetPosition(this), out double pan, out double depth);
                 placed.Pan = pan;
                 placed.Depth = depth;
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (PlaygroundAudioLoop.From(BrowserDragData.Loop(e.Data)) is { } audioLoop)
+        {
+            if ((target ?? hitTest(e.GetPosition(this))) is { } audioBody)
+            {
+                playground.DropAudioLoop(audioBody, audioLoop, ReferenceEquals(targetSlot?.Body, audioBody) ? targetSlot : null);
+            }
+            else
+            {
+                pointToPlacement(e.GetPosition(this), out double pan, out double depth);
+                playground.PlaceAudioLoop(audioLoop, pan, depth);
             }
 
             e.Handled = true;

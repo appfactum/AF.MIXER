@@ -20189,7 +20189,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Eight loops per instrument, at most three play at once. Click = open in the editor · ▶ = on or off at the next bar · Ctrl+click = only this one · drag = move (Ctrl copies) · drop a loop from the browser onto a card · right-click for more.</value>
   </data>
   <data name="Help_PlayLibrary" xml:space="preserve">
-    <value>The loops that work on the stage (loops with notes). Drag a loop onto a sound body: it takes the next free slot. Double-click puts it on the selected body.</value>
+    <value>The loops that work on the stage: loops with notes for instruments and audio loops for audio bodies. Drag a loop onto a fitting body: it takes the next free slot; an audio loop on a free spot creates a new audio body. Double-click puts it on the selected body.</value>
   </data>
   <data name="Help_PlaySequenceTools" xml:space="preserve">
     <value>Vary keeps the groove and changes details; half and double time stretch the loop; the arrows shift it by a sixteenth.</value>
@@ -20361,5 +20361,29 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Help_PlayTempo" xml:space="preserve">
     <value>Tempo of the project (the playground follows it). Click opens the choice, the mouse wheel changes it by 1 BPM (Shift: 0.1).</value>
+  </data>
+  <data name="Play_AudioBodySound" xml:space="preserve">
+    <value>Audio loops</value>
+  </data>
+  <data name="Play_AudioBodyName" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="Play_AudioNeedsAudioBody" xml:space="preserve">
+    <value>Audio loops go on an audio body – drop it on a free spot of the stage to create one.</value>
+  </data>
+  <data name="Play_AudioFileMissing" xml:space="preserve">
+    <value>The audio file „{0}“ cannot be read.</value>
+  </data>
+  <data name="Play_SourceAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="Play_AudioLengthHint" xml:space="preserve">
+    <value>Length estimated – check it in the Sequence tab</value>
+  </data>
+  <data name="Play_AudioSequencePending" xml:space="preserve">
+    <value>Settings of the audio loop (length, start, level, key, stretching) follow in the next step.</value>
+  </data>
+  <data name="Play_AudioPlayPending" xml:space="preserve">
+    <value>Recording audio loops with the microphone follows in the next step.</value>
   </data>
 </root>

@@ -2,6 +2,15 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Audio-Körper mit Audio-Loops aus dem Browser (Zwischenstand, 14.12.2026)
+
+- Neuer Klangkörper-Typ **Audio-Körper**: acht Plätze mit Audio-Loops statt Noten; Start/Stopp, Lage, Lautstärke, Szenen und Energie wie bei den anderen Körpern. Im Kern zeigt eine kleine Welle, dass es ein Audio-Körper ist.
+- Der Browser des Spielplatzes zeigt wieder Audio-Loops. Audio-Loop auf freie Bühnenfläche ziehen: neuer Audio-Körper, der Loop in Platz 1 setzt am nächsten Takt ein. Auf einen Audio-Körper oder seine Platz-Karte: nächster freier bzw. dieser Platz. Auf Instrument-Körper nicht möglich. Doppelklick: auf den gewählten Audio-Körper, sonst neuer Audio-Körper.
+- Länge aus Dauer und Tempo der Datei (1, 2, 4 oder 8 Takte); bei geschätztem Tempo oder mehr als 3 % Abweichung zeigt die Platz-Karte einen Hinweis.
+- Audio-Loops folgen dem Spielplatz-Tempo (Zeitdehnung im Hintergrund, rhythmisch für Drums, tonal sonst; während des Rechnens läuft die alte Fassung im Takt weiter) und auf Wunsch der Tonart (±6 Halbtöne). Gerechnete Fassungen liegen in einem Zwischenspeicher (höchstens 512 MB); die Engine hält nur die eingeschalteten Plätze.
+- Beim Speichern werden Audio-Loops des Spielplatzes in den Audio-Ordner des Projekts kopiert.
+- Zwischenstand: Einstellungen im Reiter Sequenz und das Einspielen per Mikrofon im Reiter Spielen folgen; dort steht für Audio-Körper vorerst ein Hinweis.
+
 ## Spielplatz: Loop-Aufnahme baut Takte neu auf, Absturz am Loop-Ende behoben, Alle starten startet alle (14.12.2026)
 
 - Fehler behoben: Eine Note, die weniger als ein 64stel vor dem Loop-Ende angeschlagen wurde, ließ den Spielplatz abstürzen („'0,0625' cannot be greater than …“), z. B. beim Einspielen einer Kick.

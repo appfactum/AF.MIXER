@@ -346,7 +346,11 @@ public partial class PlaygroundView : UserControl
             {
                 dragEventArguments.Effects = (dragEventArguments.KeyStates & DragDropKeyStates.ControlKey) != 0 ? DragDropEffects.Copy : DragDropEffects.Move;
             }
-            else if (BrowserDragData.Loop(dragEventArguments.Data) is { Generated: { } loop } && loop.InstrumentKind.IsDrumKit() == slot.Body.IsDrumKit)
+            else if (BrowserDragData.Loop(dragEventArguments.Data) is { IsAudio: true })
+            {
+                dragEventArguments.Effects = slot.Body.IsAudio ? DragDropEffects.Copy : DragDropEffects.None;
+            }
+            else if (BrowserDragData.Loop(dragEventArguments.Data) is { Generated: { } loop } && !slot.Body.IsAudio && loop.InstrumentKind.IsDrumKit() == slot.Body.IsDrumKit)
             {
                 dragEventArguments.Effects = DragDropEffects.Copy;
             }
@@ -365,6 +369,10 @@ public partial class PlaygroundView : UserControl
         if (dragEventArguments.Data.GetData(SlotFormat) is PlaygroundSlotViewModel source)
         {
             viewModel.MoveSlot(source, slot, isCopy: (dragEventArguments.KeyStates & DragDropKeyStates.ControlKey) != 0);
+        }
+        else if (PlaygroundAudioLoop.From(BrowserDragData.Loop(dragEventArguments.Data)) is { } audioLoop)
+        {
+            viewModel.DropAudioLoop(slot.Body, audioLoop, slot);
         }
         else if (BrowserDragData.Loop(dragEventArguments.Data) is { Generated: { } loop })
         {

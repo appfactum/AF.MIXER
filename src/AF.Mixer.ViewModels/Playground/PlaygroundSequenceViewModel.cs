@@ -51,6 +51,9 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
     /// <summary>True für einen Schlagzeug-Körper (Drum-Editor statt Piano-Roll; Swing sitzt dann im Drum-Editor).</summary>
     public bool IsDrumBody => Body?.IsDrumKit == true;
 
+    /// <summary>True für einen Audio-Körper (statt Piano-Roll die Einstellungen des Audio-Loops).</summary>
+    public bool IsAudioBody => Body?.IsAudio == true;
+
     /// <summary>Klangkörper.</summary>
     public PlaygroundBodyViewModel? Body { get; private set => SetProperty(ref field, value); }
 
@@ -460,6 +463,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         OnPropertyChanged(nameof(SwingPercent));
         OnPropertyChanged(nameof(FollowsChords));
         OnPropertyChanged(nameof(IsDrumBody));
+        OnPropertyChanged(nameof(IsAudioBody));
         OnPropertyChanged(nameof(PianoRoll));
     }
 }

@@ -98,6 +98,8 @@ public sealed class PlaygroundBodyRuntime
     private readonly ConcurrentQueue<MidiEvent> _liveEvents = new();
     private PlaygroundPattern?[] _patterns = new PlaygroundPattern?[PlaygroundDefinition.SlotCount];
     private PlaygroundPattern? _takePattern;
+    private PlaygroundAudioClip?[] _audioClips = new PlaygroundAudioClip?[PlaygroundDefinition.SlotCount];
+    private PlaygroundAudioClip? _takeAudio;
     private int _desiredMask;
     private float _targetLeftGain;
     private float _targetRightGain;
@@ -175,6 +177,32 @@ public sealed class PlaygroundBodyRuntime
     /// </summary>
     public void SetTakePattern(PlaygroundPattern? pattern) => Volatile.Write(ref _takePattern, pattern);
 
+    /// <summary>
+    /// Ersetzt die Audio-Loops der Plätze (Bedien- oder Hintergrund-Thread; Audio-Körper). Ein Platz ohne fertigen Clip
+    /// bleibt still, bis er da ist; laufende Plätze spielen die neue Fassung ab ihrer Stelle weiter.
+    /// </summary>
+    public void SetAudioClip(int slotIndex, PlaygroundAudioClip? clip)
+    {
+        if ((uint)slotIndex >= (uint)PlaygroundDefinition.SlotCount)
+        {
+            return;
+        }
+
+        // Kopieren statt Ändern: Der Audio-Thread sieht immer einen vollständigen Stand.
+        lock (_audioClipLock)
+        {
+            PlaygroundAudioClip?[] copy = (PlaygroundAudioClip?[])Volatile.Read(ref _audioClips).Clone();
+            copy[slotIndex] = clip;
+            Volatile.Write(ref _audioClips, copy);
+        }
+    }
+
+    /// <summary>Audio-Loop eines Platzes (null = keiner oder noch nicht gerechnet).</summary>
+    public PlaygroundAudioClip? AudioClip(int slotIndex) => (uint)slotIndex < (uint)PlaygroundDefinition.SlotCount ? Volatile.Read(ref _audioClips)[slotIndex] : null;
+
+    /// <summary>Setzt die Mikrofon-Aufnahme des Play-Bereichs (null: keine); sie läuft ab Schlag 0 im Raster ihrer Länge.</summary>
+    public void SetTakeAudio(PlaygroundAudioClip? clip) => Volatile.Write(ref _takeAudio, clip);
+
     /// <summary>Setzt die gewünschten Plätze (Bit je Platz); sie wechseln am nächsten Einsatzpunkt.</summary>
     public void SetDesiredMask(int mask) => Volatile.Write(ref _desiredMask, mask & ((1 << PlaygroundDefinition.SlotCount) - 1));
 
@@ -224,6 +252,14 @@ public sealed class PlaygroundBodyRuntime
     internal PlaygroundPattern?[] Patterns => Volatile.Read(ref _patterns);
 
     internal PlaygroundPattern? TakePattern => Volatile.Read(ref _takePattern);
+
+    internal PlaygroundAudioClip?[] AudioClips => Volatile.Read(ref _audioClips);
+
+    internal PlaygroundAudioClip? TakeAudio => Volatile.Read(ref _takeAudio);
+
+    // Pegel je Audio-Platz (acht Plätze und die Aufnahme) für weiche Ein- und Ausblenden (Audio-Thread).
+    internal readonly float[] AudioSlotGains = new float[PlaygroundDefinition.SlotCount + 1];
+    private readonly Lock _audioClipLock = new();
 
     // Zuletzt gespielte Fassung der Loop-Aufnahme (Audio-Thread): endet die Aufnahme, verstummen ihre Noten.
     internal PlaygroundPattern? PlayedTakePattern;

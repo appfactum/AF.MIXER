@@ -20,8 +20,10 @@ public sealed partial class PlaygroundViewModel
         PlaygroundBodyViewModel? body = SelectedBody;
         Volatile.Write(ref _liveTarget, body?.Runtime);
         _liveTargetIdentifier = body?.Identifier ?? Guid.Empty;
-        if (body is null)
+        if (body is null || body.IsAudio)
         {
+            // Audio-Körper: keine Spielfläche (der Play-Bereich nimmt dort vom Mikrofon auf).
+            attachLooper();
             return;
         }
 
@@ -39,7 +41,13 @@ public sealed partial class PlaygroundViewModel
     }
 
     // Loop-Aufnahme an den gewählten Körper hängen; sie nimmt nur auf, solange der Play-Bereich zu sehen ist.
-    private void attachLooper() => Looper.Attach(SelectedBody, IsActive && SelectedTab == PlaygroundTab.Play, heightInSurface);
+    private void attachLooper()
+    {
+        PlaygroundBodyViewModel? body = SelectedBody;
+        bool isPlayArea = IsActive && SelectedTab == PlaygroundTab.Play;
+        Looper.Attach(body is { IsAudio: false } ? body : null, isPlayArea, heightInSurface);
+        attachAudioLooper(body is { IsAudio: true } ? body : null, isPlayArea);
+    }
 
     // Höhe einer Note in den Kacheln: Lage ihrer Taste auf der Spielfläche (andere Noten nach Tonhöhe dazwischen).
     private double heightInSurface(int noteNumber)

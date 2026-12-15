@@ -695,7 +695,12 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <TextBlock Grid.Row="4" Text="{loc:Loc Play_SurfaceHint}" FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" />
+                <!-- Audio-Körper: Einspielen per Mikrofon (Zwischenstand) -->
+              <Border Grid.Row="1" Grid.RowSpan="4" Background="{DynamicResource Brush.Surface.Panel}"
+                      Visibility="{Binding SelectedBody.IsAudio, Converter={StaticResource BooleanToVisibility}, FallbackValue=Collapsed}">
+                <TextBlock Text="{loc:Loc Play_AudioPlayPending}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+              </Border>
+              <TextBlock Grid.Row="4" Text="{loc:Loc Play_SurfaceHint}" FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" />
                 <ItemsControl Grid.Row="3" ItemsSource="{Binding Keys}" loc:ContextHelp.Key="Help_PlaySurface">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -784,6 +789,18 @@
                                 <TextBlock FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis">
                                   <Run Text="{Binding LengthText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SourceText, Mode=OneWay}" />
                                 </TextBlock>
+                                <!-- Audio-Loop mit geschätztem Tempo oder unsicherer Länge -->
+                                <TextBlock Text="{Binding AudioHint}" FontSize="11" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" Margin="0,2,0,0">
+                                  <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                      <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AudioHint}" Value="">
+                                          <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                      </Style.Triggers>
+                                    </Style>
+                                  </TextBlock.Style>
+                                </TextBlock>
                                 <Border Background="{DynamicResource Brush.Surface.Panel}" CornerRadius="3" Padding="6,1" Margin="0,3,0,0" HorizontalAlignment="Left">
                                   <TextBlock Text="{Binding EnergyText}" FontSize="11" />
                                 </Border>
@@ -812,6 +829,10 @@
                                            Visibility="{Binding DataContext.DrumEditor.IsActive, RelativeSource={RelativeSource AncestorType=Border}, Converter={StaticResource InverseBooleanToVisibility}}" />
                       <views:DrumEditorView DataContext="{Binding DrumEditor}"
                                             Visibility="{Binding IsActive, Converter={StaticResource BooleanToVisibility}}" />
+                      <!-- Audio-Körper: Einstellungen des Audio-Loops (Zwischenstand) -->
+                      <Border Background="{DynamicResource Brush.Surface.Panel}" Visibility="{Binding IsAudioBody, Converter={StaticResource BooleanToVisibility}}">
+                        <TextBlock Text="{loc:Loc Play_AudioSequencePending}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      </Border>
                     </Grid>
                   </Border>
                   <TextBlock Text="{loc:Loc Play_SeqEmpty}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"

@@ -32,7 +32,7 @@ public sealed class BrowserFilterTests
         Assert.All(browser.InstrumentOptions.Skip(1), option => Assert.True(AF.Mixer.ViewModels.Playground.PlaygroundViewModel.CanPlaceSound((InstrumentKind)option.Key!)));
         Assert.Equal(browser.FilteredSounds.Count, browser.AllSoundsCount);
         Assert.Equal(browser.FilteredSounds.Count, browser.InstrumentOptions.Skip(1).Sum(option => option.Count));
-        Assert.All(browser.Loops.FilteredLoops, loop => Assert.True(loop.HasMidi));
+        Assert.All(browser.Loops.FilteredLoops, loop => Assert.True(loop.HasMidi || loop.IsAudio));
 
         // Zurück ins Arrangement: wieder alles.
         main.ActiveView = WorkspaceView.Arrangement;

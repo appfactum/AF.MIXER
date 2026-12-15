@@ -95,6 +95,12 @@ public sealed class PlaygroundSlotViewModel : ObservableObject
     public int Revision { get; private set => SetProperty(ref field, value); }
 
     /// <summary>Texte aus dem Inhalt neu bilden (nach Änderung der Noten oder der Sprache).</summary>
+    /// <summary>True, wenn der Platz einen Audio-Loop hält.</summary>
+    public bool IsAudio => Definition.IsAudio;
+
+    /// <summary>Hinweis bei geschätztem Tempo oder unsicherer Länge eines Audio-Loops (sonst leer).</summary>
+    public string AudioHint { get; private set => SetProperty(ref field, value); } = string.Empty;
+
     internal void RefreshTexts(ILocalizationService localization)
     {
         PlaygroundSlotDefinition slot = Definition;
@@ -102,7 +108,7 @@ public sealed class PlaygroundSlotViewModel : ObservableObject
         Name = slot.HasLoop ? slot.Name : string.Format(culture, localization["Play_SlotEmpty"], Index + 1);
         LengthText = slot.HasLoop ? string.Format(culture, localization[slot.Bars == 1 ? "Play_OneBar" : "Play_Bars"], slot.Bars) : string.Empty;
         string time = slot.CreatedAt == default ? string.Empty : " " + slot.CreatedAt.ToString("t", culture);
-        SourceText = slot.Source switch
+        SourceText = slot.IsAudio ? localization["Play_SourceAudio"] + time : slot.Source switch
         {
             PlaygroundSlotSource.Captured => localization["Play_SourceCaptured"] + time,
             PlaygroundSlotSource.Library => localization["Play_SourceLibrary"],
@@ -112,6 +118,8 @@ public sealed class PlaygroundSlotViewModel : ObservableObject
             _ => string.Empty,
         };
         EnergyText = string.Format(culture, localization["Play_EnergyFrom"], Math.Round(slot.EnergyThreshold * 100.0));
+        AudioHint = slot.IsAudio && (slot.IsLengthUncertain || slot.IsTempoEstimated) ? localization["Play_AudioLengthHint"] : string.Empty;
+        OnPropertyChanged(nameof(IsAudio));
         IsActive = slot.IsActive;
         IsMuted = slot.IsMuted;
         OnPropertyChanged(nameof(HasLoop));
@@ -170,6 +178,9 @@ public sealed class PlaygroundBodyViewModel : ObservableObject
 
     /// <summary>Schlagzeug (Spielfläche und Sequenz-Editor zeigen Klänge statt Töne).</summary>
     public bool IsDrumKit => Definition.InstrumentKind.IsDrumKit();
+
+    /// <summary>True für einen Audio-Körper (Plätze mit Audio-Loops, kein Instrument).</summary>
+    public bool IsAudio => Definition.IsAudio;
 
     /// <summary>Bass (tiefere Spielfläche).</summary>
     public bool IsBass { get; internal set; }

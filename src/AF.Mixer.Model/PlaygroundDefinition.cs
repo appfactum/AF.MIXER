@@ -74,7 +74,10 @@ public enum PlaygroundLaunchMode
     LoopEnd,
 }
 
-/// <summary>Ein Klangkörper: ein Instrument von AF.MIXER mit Platz auf der Bühne und einem Schleifen-Fach.</summary>
+/// <summary>
+/// Ein Klangkörper: ein Instrument von AF.MIXER mit Platz auf der Bühne und einem Schleifen-Fach. Mit
+/// <see cref="InstrumentKind.Audio"/> ist es ein Audio-Körper: seine Plätze halten Audio-Loops statt Noten.
+/// </summary>
 public sealed class PlaygroundBodyDefinition
 {
     /// <summary>Kennung (auch Aufnahmequelle einer Einzelspur).</summary>
@@ -127,6 +130,13 @@ public sealed class PlaygroundBodyDefinition
         }
     }
 
+    /// <summary>True für einen Audio-Körper (Plätze mit Audio-Loops, kein Instrument).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsAudio => InstrumentKind == InstrumentKind.Audio;
+
+    /// <summary>Schwelle der Mikrofon-Aufnahme in dBFS (Audio-Körper): darunter gilt ein Takt als nicht gespielt.</summary>
+    public double InputThresholdDecibels { get; set; } = -40.0;
+
     /// <summary>Spurdefinition, mit der das Instrument erzeugt wird (Instrument, Preset, Klangdaten).</summary>
     public TrackDefinition ToSoundDefinition() => new()
     {
@@ -151,11 +161,12 @@ public sealed class PlaygroundBodyDefinition
         Depth = Depth,
         Volume = Volume,
         IsRunning = IsRunning,
+        InputThresholdDecibels = InputThresholdDecibels,
         Slots = [.. Slots.Select(slot => slot.Clone())],
     };
 }
 
-/// <summary>Ein Platz im Schleifen-Fach: eine Schleife aus Noten, 1 … 8 Takte lang.</summary>
+/// <summary>Ein Platz im Schleifen-Fach: eine Schleife aus Noten oder (Audio-Körper) ein Audio-Loop, 1 … 8 Takte lang.</summary>
 public sealed class PlaygroundSlotDefinition
 {
     /// <summary>Name der Schleife.</summary>
@@ -192,9 +203,43 @@ public sealed class PlaygroundSlotDefinition
     /// <summary>Swing der Sechzehntel 0 … 0,5 (0 = gerade).</summary>
     public double Swing { get; set; }
 
-    /// <summary>True, wenn der Platz eine Schleife enthält.</summary>
+    /// <summary>Audiodatei des Audio-Loops (relativ zum Projektordner oder absolut); leer = kein Audio.</summary>
+    public string AudioFilePath { get; set; } = string.Empty;
+
+    /// <summary>Tempo, in dem die Audiodatei aufgenommen ist (BPM); daraus folgen Länge und Dehnung.</summary>
+    public double SourceTempoBeatsPerMinute { get; set; }
+
+    /// <summary>True, wenn das Tempo der Datei nur geschätzt ist (Hinweis auf der Platz-Karte).</summary>
+    public bool IsTempoEstimated { get; set; }
+
+    /// <summary>Grundton der Datei (0 = C … 11 = H), null = ohne Tonart (z. B. Schlagzeug).</summary>
+    public int? SourceKeyRootPitchClass { get; set; }
+
+    /// <summary>True, wenn die Datei in Moll ist.</summary>
+    public bool SourceIsMinor { get; set; }
+
+    /// <summary>Audio auf die Tonart des Spielplatzes transponieren (höchstens ±6 Halbtöne).</summary>
+    public bool FollowsKey { get; set; }
+
+    /// <summary>Beginn des Loops in der Datei, in Schlägen ab Dateianfang.</summary>
+    public double StartOffsetBeats { get; set; }
+
+    /// <summary>Pegel des Audio-Loops in dB (−24 … +12).</summary>
+    public double GainDecibels { get; set; }
+
+    /// <summary>Verfahren der Zeitdehnung.</summary>
+    public AudioStretchMode StretchMode { get; set; }
+
+    /// <summary>True, wenn die Länge in Takten nur gerundet ist (Datei passt nicht genau auf 1, 2, 4 oder 8 Takte).</summary>
+    public bool IsLengthUncertain { get; set; }
+
+    /// <summary>True, wenn der Platz einen Audio-Loop enthält.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool HasLoop => Notes.Count > 0;
+    public bool IsAudio => AudioFilePath.Length > 0;
+
+    /// <summary>True, wenn der Platz eine Schleife enthält (Noten oder Audio).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasLoop => Notes.Count > 0 || AudioFilePath.Length > 0;
 
     /// <summary>Länge in Schlägen.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -213,7 +258,33 @@ public sealed class PlaygroundSlotDefinition
         IsMuted = IsMuted,
         FollowsChords = FollowsChords,
         Swing = Swing,
+        AudioFilePath = AudioFilePath,
+        SourceTempoBeatsPerMinute = SourceTempoBeatsPerMinute,
+        IsTempoEstimated = IsTempoEstimated,
+        SourceKeyRootPitchClass = SourceKeyRootPitchClass,
+        SourceIsMinor = SourceIsMinor,
+        FollowsKey = FollowsKey,
+        StartOffsetBeats = StartOffsetBeats,
+        GainDecibels = GainDecibels,
+        StretchMode = StretchMode,
+        IsLengthUncertain = IsLengthUncertain,
     };
+
+    /// <summary>Leert den Platz (Noten und Audio), Einstellungen der Schleife zurück auf Anfang.</summary>
+    public void ClearContent()
+    {
+        Notes = [];
+        AudioFilePath = string.Empty;
+        SourceTempoBeatsPerMinute = 0;
+        IsTempoEstimated = false;
+        SourceKeyRootPitchClass = null;
+        SourceIsMinor = false;
+        FollowsKey = false;
+        StartOffsetBeats = 0;
+        GainDecibels = 0;
+        StretchMode = AudioStretchMode.Automatic;
+        IsLengthUncertain = false;
+    }
 }
 
 /// <summary>Herkunft einer Schleife.</summary>

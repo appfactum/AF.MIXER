@@ -99,7 +99,14 @@ public partial class BrowserView : UserControl
         mouseButtonEventArguments.Handled = true;
         if (Window.GetWindow(this)?.DataContext is MainViewModel main)
         {
-            main.Playground.DropLoopOnSelectedBody(loop.Generated);
+            if (ViewModels.Playground.PlaygroundAudioLoop.From(loop) is { } audioLoop)
+            {
+                main.Playground.DropAudioLoopOnSelectedBody(audioLoop);
+            }
+            else
+            {
+                main.Playground.DropLoopOnSelectedBody(loop.Generated);
+            }
         }
     }
 
