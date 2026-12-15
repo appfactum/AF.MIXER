@@ -56,12 +56,17 @@
         <!-- Vorhören ganz vorn, wie bei den Loops -->
         <Button DockPanel.Dock="Left" Style="{StaticResource Button.Preview}" Width="26" Height="26" MinHeight="26" Margin="0,0,6,0"
                 Command="{Binding DataContext.PreviewCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                IsEnabled="{Binding CanPreview}"
                 loc:ContextHelp.Title="{loc:Loc Browser_Preview}" AutomationProperties.Name="{loc:Loc Browser_Preview}" loc:ContextHelp.Key="Help_Preview">
           <TextBlock FontSize="11">
             <TextBlock.Style>
               <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
                 <Setter Property="Text" Value="&#xE768;" />
                 <Style.Triggers>
+                  <!-- „Mikrofon / Audio“: Mikrofon statt Vorhören -->
+                  <DataTrigger Binding="{Binding IsMicrophone}" Value="True">
+                    <Setter Property="Text" Value="&#xE720;" />
+                  </DataTrigger>
                   <DataTrigger Binding="{Binding IsPreviewing}" Value="True">
                     <Setter Property="Text" Value="&#xE71A;" />
                     <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />

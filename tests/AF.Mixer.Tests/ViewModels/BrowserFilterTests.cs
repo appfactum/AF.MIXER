@@ -31,7 +31,10 @@ public sealed class BrowserFilterTests
         Assert.All(browser.FilteredSounds, sound => Assert.True(AF.Mixer.ViewModels.Playground.PlaygroundViewModel.CanPlaceSound(sound.Kind)));
         Assert.All(browser.InstrumentOptions.Skip(1), option => Assert.True(AF.Mixer.ViewModels.Playground.PlaygroundViewModel.CanPlaceSound((InstrumentKind)option.Key!)));
         Assert.Equal(browser.FilteredSounds.Count, browser.AllSoundsCount);
-        Assert.Equal(browser.FilteredSounds.Count, browser.InstrumentOptions.Skip(1).Sum(option => option.Count));
+        // „Mikrofon / Audio“ steht ganz oben und gehört zu keinem Instrument.
+        Assert.True(browser.FilteredSounds[0].IsMicrophone);
+        Assert.False(browser.FilteredSounds[0].CanPreview);
+        Assert.Equal(browser.FilteredSounds.Count - 1, browser.InstrumentOptions.Skip(1).Sum(option => option.Count));
         Assert.All(browser.Loops.FilteredLoops, loop => Assert.True(loop.HasMidi || loop.IsAudio));
 
         // Zurück ins Arrangement: wieder alles.
@@ -39,6 +42,8 @@ public sealed class BrowserFilterTests
         Assert.False(browser.IsPlaygroundScope);
         Assert.False(browser.Loops.IsPlaygroundScope);
         Assert.Equal(all, browser.FilteredSounds.Count);
+        Assert.DoesNotContain(browser.FilteredSounds, sound => sound.IsMicrophone);
+        Assert.DoesNotContain(browser.SuggestedSounds, sound => sound.IsMicrophone);
     }
 
     [Fact]

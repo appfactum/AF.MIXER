@@ -20190,7 +20190,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Acht Loops je Klangkörper, höchstens drei laufen gleichzeitig. Klick = im Editor öffnen · ▶ = an oder aus am nächsten Takt · Strg+Klick = nur dieser · Ziehen = verschieben (Strg kopiert) · Loop aus dem Browser auf eine Karte ziehen · Rechtsklick für mehr.</value>
   </data>
   <data name="Help_PlayLibrary" xml:space="preserve">
-    <value>Die Loops, die auf der Bühne funktionieren: Loops mit Noten für Instrumente und Audio-Loops für Audio-Körper. Einen Loop auf einen passenden Körper ziehen: Er belegt den nächsten freien Platz; ein Audio-Loop auf freier Fläche stellt einen neuen Audio-Körper auf. Doppelklick legt ihn auf den gewählten Körper.</value>
+    <value>Die Loops, die auf der Bühne funktionieren: Loops mit Noten für Instrumente und Audio-Loops (deine eigenen Loops) für Audio-Körper. Einen Loop auf einen passenden Körper ziehen: Er belegt den nächsten freien Platz; ein Audio-Loop auf freier Fläche stellt einen neuen Audio-Körper auf. Doppelklick legt ihn auf den gewählten Körper. Audiodateien kannst du auch direkt aus dem Explorer auf die Bühne ziehen – sie kommen dabei zu deinen eigenen Loops.</value>
   </data>
   <data name="Help_PlaySequenceTools" xml:space="preserve">
     <value>Würfeln behält den Groove und ändert Einzelheiten; halbe und doppelte Zeit dehnen den Loop; die Pfeile verschieben ihn um ein Sechzehntel.</value>

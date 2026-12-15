@@ -51,6 +51,12 @@ public sealed class PlaygroundContext
     /// </summary>
     public Func<string, string, string?> SaveAudioLoop { get; init; } = (_, _) => null;
 
+    /// <summary>
+    /// Übernimmt eine Audiodatei (z. B. aus dem Explorer) in die eigenen Loops und liefert den Pfad dort; liegt sie schon
+    /// in einem Loop-Ordner, bleibt sie, wo sie ist. Ohne Bibliothek (Tests): die Datei selbst.
+    /// </summary>
+    public Func<string, string> ImportAudioLoop { get; init; } = path => path;
+
     /// <summary>Startet die Latenzmessung (Pulse über Lautsprecher und Mikrofon).</summary>
     public Action MeasureLatency { get; init; } = () => { };
 }
@@ -717,7 +723,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         => definition.PresetIdentifier.Contains("bass", StringComparison.OrdinalIgnoreCase) || definition.PresetIdentifier.Contains("sub", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>True, wenn ein Klang dieses Instruments auf die Bühne darf (eingebaute Instrumente ohne Dateien und Plugins).</summary>
-    public static bool CanPlaceSound(InstrumentKind kind) => PlaygroundSounds.Kinds.Contains(kind);
+    public static bool CanPlaceSound(InstrumentKind kind) => kind == InstrumentKind.Audio || PlaygroundSounds.Kinds.Contains(kind);
 
     /// <summary>
     /// Stellt einen Klang aus dem Browser auf die Bühne: das passende Instrument mit diesem Preset (bei eigenen Klängen
@@ -730,6 +736,19 @@ public sealed partial class PlaygroundViewModel : ObservableObject
         {
             _context.ShowStatus(_localization["Play_SoundNotPlaceable"]);
             return null;
+        }
+
+        if (kind == InstrumentKind.Audio)
+        {
+            // „Mikrofon / Audio“: leerer Audio-Körper, gleich mit der Mikrofon-Leiste im Play-Bereich.
+            if (AddAudioBody() is not { } audioBody)
+            {
+                return null;
+            }
+
+            SelectedBody = audioBody;
+            SelectedTab = PlaygroundTab.Play;
+            return audioBody;
         }
 
         return AddBody(kind, presetIdentifier, instrumentData, soundName);

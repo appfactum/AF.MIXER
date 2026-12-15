@@ -38,6 +38,13 @@ public sealed partial class PlaygroundViewModel
 
     private static readonly int[] AllowedBars = [1, 2, 4, 8];
 
+    // Bereich, in dem ein geschätztes Tempo liegen darf.
+    private const double MinimumFittingTempo = 60.0;
+    private const double MaximumFittingTempo = 200.0;
+
+    // Wörter im Dateinamen, an denen Schlagzeug zu erkennen ist.
+    private static readonly string[] DrumWords = ["drum", "beat", "perc", "kick", "snare", "hihat", "hi-hat", "groove", "schlagzeug", "break"];
+
     // Tonart im Dateinamen, wie der Browser sie liest („Am“, „F#“).
     private static readonly string[] FileKeyNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
@@ -196,13 +203,17 @@ public sealed partial class PlaygroundViewModel
     // Belegt einen Platz mit einem Audio-Loop (Länge, Tempo, Tonart, Dehnung) und schaltet ihn ein.
     private void fillAudioSlot(PlaygroundSlotViewModel slot, PlaygroundAudioLoop loop, double durationSeconds)
     {
-        double tempo = loop.TempoBeatsPerMinute > 0 ? loop.TempoBeatsPerMinute : _context.Project().TempoBeatsPerMinute;
+        double projectTempo = _context.Project().TempoBeatsPerMinute;
+        bool isEstimated = loop.IsTempoEstimated || loop.TempoBeatsPerMinute <= 0;
+
+        // Tempo unbekannt: so wählen, dass die Datei genau 1, 2, 4 oder 8 Takte lang ist (nah am Tempo des Spielplatzes).
+        double tempo = isEstimated ? FittingTempo(durationSeconds, projectTempo) : loop.TempoBeatsPerMinute;
         PlaygroundSlotDefinition definition = slot.Definition;
         definition.ClearContent();
         definition.Bars = BarsOf(durationSeconds, tempo, out bool isUncertain);
         definition.AudioFilePath = loop.FilePath;
         definition.SourceTempoBeatsPerMinute = tempo;
-        definition.IsTempoEstimated = loop.IsTempoEstimated || loop.TempoBeatsPerMinute <= 0;
+        definition.IsTempoEstimated = isEstimated;
         definition.IsLengthUncertain = isUncertain;
         definition.SourceKeyRootPitchClass = loop.IsDrums ? null : loop.KeyRootPitchClass;
         definition.SourceIsMinor = loop.IsMinor;
@@ -221,6 +232,87 @@ public sealed partial class PlaygroundViewModel
         }
 
         _context.ShowStatus(string.Format(_localization.CurrentCulture, _localization["Play_LoopPlaced"], definition.Name, slot.Index + 1));
+    }
+
+    /// <summary>
+    /// Tempo, bei dem eine Datei ohne Tempoangabe genau 1, 2, 4 oder 8 Takte lang ist – das nächste am Tempo des
+    /// Spielplatzes zwischen 60 und 200 BPM (keins passt: das Tempo des Spielplatzes).
+    /// </summary>
+    public static double FittingTempo(double durationSeconds, double projectTempo)
+    {
+        if (!(durationSeconds > 0) || !(projectTempo > 0))
+        {
+            return projectTempo;
+        }
+
+        double bestTempo = projectTempo;
+        double bestDistance = double.MaxValue;
+        foreach (int bars in AllowedBars)
+        {
+            double candidate = bars * PlaygroundEngine.BeatsPerBar * 60.0 / durationSeconds;
+            double distance = Math.Abs(Math.Log(candidate / projectTempo));
+            if (candidate is >= MinimumFittingTempo and <= MaximumFittingTempo && distance < bestDistance)
+            {
+                bestDistance = distance;
+                bestTempo = candidate;
+            }
+        }
+
+        return Math.Round(bestTempo, 2);
+    }
+
+    /// <summary>
+    /// Audiodateien, die aus dem Explorer abgelegt wurden: kommen zu den eigenen Loops (damit sie danach auch im Browser
+    /// stehen) und auf den Audio-Körper unter der Maus – sonst auf einen neuen Audio-Körper an dieser Stelle. Weitere
+    /// Dateien folgen auf die nächsten freien Plätze desselben Körpers.
+    /// </summary>
+    /// <returns>Der Körper mit den Dateien oder null (keine Audiodatei, kein Platz).</returns>
+    public PlaygroundBodyViewModel? ImportAudioFiles(IEnumerable<string> filePaths, PlaygroundBodyViewModel? body = null, PlaygroundSlotViewModel? slot = null,
+        double? pan = null, double? depth = null)
+    {
+        ArgumentNullException.ThrowIfNull(filePaths);
+        PlaygroundBodyViewModel? target = body is { Definition.IsAudio: true } ? body : null;
+        PlaygroundSlotViewModel? targetSlot = target is not null && ReferenceEquals(slot?.Body, target) ? slot : null;
+        foreach (string filePath in filePaths.Where(LoopLibrary.IsAudioFile))
+        {
+            string imported = _context.ImportAudioLoop(filePath);
+            UserLoopFile file = LoopLibrary.Describe(imported, _context.Project().TempoBeatsPerMinute);
+            string name = Path.GetFileNameWithoutExtension(imported);
+            bool isDrums = LooksLikeDrums(name);
+            PlaygroundAudioLoop loop = new(imported, name, file.TempoBeatsPerMinute, file.IsTempoEstimated, file.KeyRootPitchClass, file.IsMinor, isDrums,
+                isDrums ? "track-red" : "track-teal");
+            if (target is null)
+            {
+                target = PlaceAudioLoop(loop, pan, depth);
+                if (target is null)
+                {
+                    return null;
+                }
+            }
+            else if (DropAudioLoop(target, loop, targetSlot) is null)
+            {
+                break;
+            }
+
+            targetSlot = null;
+        }
+
+        return target;
+    }
+
+    /// <summary>True, wenn der Dateiname nach Schlagzeug klingt (dann rhythmisch gedehnt und ohne Tonart).</summary>
+    public static bool LooksLikeDrums(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        foreach (string word in DrumWords)
+        {
+            if (name.Contains(word, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Dauer einer Audiodatei (lädt sie in den Zwischenspeicher, den die Wiedergabe ohnehin braucht).

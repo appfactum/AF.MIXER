@@ -48,6 +48,20 @@ public sealed class SoundItemViewModel : ObservableObject
         UserPreset = userPreset;
     }
 
+    /// <summary>Kennung des Eintrags „Mikrofon / Audio“ (leerer Audio-Körper im Spielplatz).</summary>
+    public const string MicrophoneIdentifier = "microphone";
+
+    /// <summary>Der Eintrag „Mikrofon / Audio“: nur im Spielplatz, legt einen leeren Audio-Körper an.</summary>
+    internal static SoundItemViewModel CreateMicrophone(BrowserViewModel browser, bool isFavorite)
+        => new(browser, InstrumentKind.Audio, new InstrumentPresetInfo(InstrumentKind.Audio, MicrophoneIdentifier,
+            new AF.Mixer.Dsp.Instruments.LocalizedName("Microphone / audio", "Mikrofon / Audio")), isFavorite);
+
+    /// <summary>True für „Mikrofon / Audio“: kein Klang zum Vorhören, nur im Spielplatz.</summary>
+    public bool IsMicrophone => Kind == InstrumentKind.Audio;
+
+    /// <summary>True, wenn sich der Eintrag vorhören lässt (alles außer „Mikrofon / Audio“).</summary>
+    public bool CanPreview => !IsMicrophone;
+
     /// <summary>Der eigene Klang hinter diesem Eintrag (null: Werksklang).</summary>
     public Instruments.UserPreset? UserPreset { get; }
 
@@ -295,7 +309,8 @@ public sealed class BrowserViewModel : ObservableObject
     }
 
     // Klang im aktuellen Umfang (im Spielplatz nur Instrumente, die auf die Bühne dürfen).
-    private bool isInScope(SoundItemViewModel sound) => !IsPlaygroundScope || Playground.PlaygroundViewModel.CanPlaceSound(sound.Kind);
+    // „Mikrofon / Audio“ gibt es nur im Spielplatz.
+    private bool isInScope(SoundItemViewModel sound) => IsPlaygroundScope ? Playground.PlaygroundViewModel.CanPlaceSound(sound.Kind) : !sound.IsMicrophone;
 
     /// <summary>Reiter Loops aktiv.</summary>
     public bool IsLoopsTab => _activeTab == BrowserTab.Loops;
@@ -508,8 +523,8 @@ public sealed class BrowserViewModel : ObservableObject
 
 
     /// <summary>Vorgeschlagene Klänge für den Coach (Einstieg): je Instrument der erste Klang, Favoriten zuerst.</summary>
-    public IReadOnlyList<SoundItemViewModel> SuggestedSounds => [.. _allSounds.Where(sound => sound.IsFavorite)
-        .Concat(_allSounds.GroupBy(sound => sound.Kind).Select(group => group.First()))
+    public IReadOnlyList<SoundItemViewModel> SuggestedSounds => [.. _allSounds.Where(sound => sound.IsFavorite && !sound.IsMicrophone)
+        .Concat(_allSounds.Where(sound => !sound.IsMicrophone).GroupBy(sound => sound.Kind).Select(group => group.First()))
         .Distinct()
         .Take(6)];
 
@@ -874,7 +889,7 @@ public sealed class BrowserViewModel : ObservableObject
 
     private void TogglePreview(SoundItemViewModel? sound)
     {
-        if (sound is null)
+        if (sound is null || sound.IsMicrophone)
         {
             return;
         }
@@ -1057,6 +1072,9 @@ public sealed class BrowserViewModel : ObservableObject
     private void BuildSounds()
     {
         HashSet<string> favorites = _main.AppSettings.FavoriteSounds;
+
+        // Ganz oben: „Mikrofon / Audio“ (nur im Spielplatz sichtbar).
+        _allSounds.Add(SoundItemViewModel.CreateMicrophone(this, favorites.Contains(InstrumentKind.Audio + "/" + SoundItemViewModel.MicrophoneIdentifier)));
         foreach (InstrumentKindInfo kindInfo in InstrumentCatalog.Kinds)
         {
             foreach (InstrumentPresetInfo preset in InstrumentCatalog.PresetsFor(kindInfo.Kind))

@@ -2,6 +2,13 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Mikrofon / Audio im Browser, Audiodateien aus dem Explorer (15.12.2026)
+
+- Neuer Eintrag **„Mikrofon / Audio“** ganz oben in den Klängen des Spielplatz-Browsers: Auf die Bühne ziehen oder doppelklicken stellt einen leeren Audio-Körper auf, wählt ihn und öffnet den Play-Bereich mit der Mikrofon-Leiste. Im Arrangement ist der Eintrag nicht zu sehen.
+- Audiodateien (WAV, MP3, FLAC, AIFF, OGG, M4A) lassen sich direkt aus dem Explorer auf die Bühne ziehen: auf freie Fläche als neuer Audio-Körper, auf einen Audio-Körper oder eine seiner Platz-Karten auf die freien Plätze. Mehrere Dateien landen nacheinander auf einem Körper. Die Dateien kommen dabei zu den eigenen Loops und stehen danach auch im Browser (liegen sie schon in einem Loop-Ordner, werden sie nicht kopiert).
+- Dateien ohne Tempo im Namen: Das Tempo wird so geschätzt, dass die Datei genau 1, 2, 4 oder 8 Takte lang ist (nah am Tempo des Spielplatzes, 60–200 BPM). Die Platz-Karte zeigt weiter den Hinweis; im Reiter „Sequenz“ lässt sich das Tempo korrigieren.
+- Dateinamen mit „Drum“, „Beat“, „Perc“, „Kick“, „Groove“ u. a. gelten als Schlagzeug: rhythmische Dehnung, keine Tonart.
+
 ## Spielplatz: Audio-Loops bearbeiten und mit dem Mikrofon aufnehmen (15.12.2026)
 
 - Reiter „Sequenz“ eines Audio-Körpers: Wellenform der ganzen Datei mit dem Ausschnitt, den der Loop spielt; Start (in Sechzehnteln), Pegel, Tempo der Datei (korrigiert geschätzte Tempi), „Tonart folgen“ und Dehnung (Ausgewogen, Rhythmisch, Tonal, Tonband). Länge über die bekannten Takt-Knöpfe. Noten-Werkzeuge und Swing sind dort ausgeblendet.

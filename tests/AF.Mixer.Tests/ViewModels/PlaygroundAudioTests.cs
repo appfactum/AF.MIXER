@@ -318,4 +318,63 @@ public sealed class PlaygroundAudioTests : IDisposable
         Assert.False(looper.HasAudio);
         Assert.Equal(1, looper.TargetIndex);
     }
+
+    [Theory]
+    [InlineData(7.5, 120.0, 128.0)]
+    [InlineData(2.0, 120.0, 120.0)]
+    [InlineData(3.0, 90.0, 80.0)]
+    [InlineData(16.0, 100.0, 120.0)]
+    [InlineData(0.5, 120.0, 120.0)]
+    public void WithoutATempo_TheFileBecomesWholeBars_NearThePlaygroundTempo(double seconds, double projectTempo, double expectedTempo)
+        => Assert.Equal(expectedTempo, PlaygroundViewModel.FittingTempo(seconds, projectTempo), 2);
+
+    [Fact]
+    public void TheMicrophoneEntry_PutsAnEmptyAudioBodyOnTheStage_WithThePlayArea()
+    {
+        using Stage stage = new(_folder);
+        Assert.True(PlaygroundViewModel.CanPlaceSound(InstrumentKind.Audio));
+        PlaygroundBodyViewModel body = stage.Playground.AddBodyFromSound(InstrumentKind.Audio, SoundItemViewModel.MicrophoneIdentifier, string.Empty, "Mikrofon / Audio")!;
+        Assert.NotNull(body);
+        Assert.True(body.IsAudio);
+        Assert.All(body.Definition.Slots, slot => Assert.False(slot.HasLoop));
+        Assert.Same(body, stage.Playground.SelectedBody);
+        Assert.Equal(PlaygroundTab.Play, stage.Playground.SelectedTab);
+    }
+
+    [Fact]
+    public void AudioFilesFromExplorer_LandOnOneAudioBody_WithFittedTempoAndDrumsDetected()
+    {
+        using Stage stage = new(_folder);
+        string groove = writeLoop("Mein Groove", 7.5);
+        string pad = writeLoop("Fläche - 100 BPM - Am", 4.8);
+        string text = Path.Combine(_folder, "Notizen.txt");
+        File.WriteAllText(text, "kein Audio");
+
+        PlaygroundBodyViewModel body = stage.Playground.ImportAudioFiles([text, groove, pad], pan: 0.2, depth: 0.4)!;
+        Assert.NotNull(body);
+        Assert.True(body.IsAudio);
+        Assert.Single(stage.Playground.Bodies);
+        Assert.Equal(0.2, body.Pan, 3);
+
+        PlaygroundSlotDefinition first = body.Definition.Slots[0];
+        Assert.Equal(groove, first.AudioFilePath);
+        Assert.True(first.IsTempoEstimated);
+        Assert.Equal(128.0, first.SourceTempoBeatsPerMinute, 2);
+        Assert.Equal(4, first.Bars);
+        Assert.False(first.IsLengthUncertain);
+        Assert.Equal(AudioStretchMode.Rhythmic, first.StretchMode);
+
+        PlaygroundSlotDefinition second = body.Definition.Slots[1];
+        Assert.Equal(pad, second.AudioFilePath);
+        Assert.False(second.IsTempoEstimated);
+        Assert.Equal(100.0, second.SourceTempoBeatsPerMinute, 2);
+        Assert.Equal(2, second.Bars);
+        Assert.Equal(9, second.SourceKeyRootPitchClass);
+        Assert.True(second.FollowsKey);
+
+        // Auf den vorhandenen Körper: nächster freier Platz.
+        Assert.Same(body, stage.Playground.ImportAudioFiles([writeLoop("Noch eins - 120 BPM", 2.0)], body));
+        Assert.True(body.Definition.Slots[2].IsAudio);
+        Assert.Null(stage.Playground.ImportAudioFiles([text]));
+    }
 }

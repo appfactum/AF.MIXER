@@ -1985,3 +1985,13 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 186.8 SPEICHERN (oder Leertaste): Aufnahme liegt auf dem gewählten freien Platz, läuft mit, Looper ist leer; die WAV liegt im Audio-Ordner des Projekts.
 - [ ] 186.9 Rechtsklick auf einen Audio-Platz → „Als Audio-Loop sichern“: erscheint im Browser unter den eigenen Loops mit Tempo und Tonart.
 - [ ] 186.10 Mithören einschalten (Kopfhörer!): der Eingang ist zu hören; aus: nicht.
+
+## 187. Spielplatz: Mikrofon / Audio und Audiodateien aus dem Explorer
+
+- [ ] 187.1 Spielplatz öffnen, Browser → Klänge: „Mikrofon / Audio“ steht ganz oben, mit Mikrofon-Symbol statt Vorhören; im Arrangement fehlt der Eintrag.
+- [ ] 187.2 „Mikrofon / Audio“ auf die Bühne ziehen: leerer Audio-Körper an dieser Stelle, gewählt, Play-Bereich mit Mikrofon-Leiste offen. Doppelklick: dasselbe an freier Stelle.
+- [ ] 187.3 Eine WAV- oder MP3-Datei aus dem Explorer auf freie Bühnenfläche ziehen: neuer Audio-Körper, die Datei spielt in Platz 1 im Takt.
+- [ ] 187.4 Drei Dateien gleichzeitig auf einen Audio-Körper ziehen: sie belegen die nächsten freien Plätze. Auf eine Platz-Karte: die erste Datei landet auf genau diesem Platz.
+- [ ] 187.5 Browser → Loops → Eigene: die abgelegten Dateien stehen dort; eine Datei, die schon in einem Loop-Ordner lag, erscheint nicht doppelt.
+- [ ] 187.6 Eine Datei ohne Tempo im Namen (z. B. 7,5 s lang) bei 120 BPM ablegen: sie läuft sauber als 4-Takt-Loop (128 BPM geschätzt), die Karte zeigt den Hinweis.
+- [ ] 187.7 Eine Datei auf ein Instrument (kein Audio-Körper) ziehen: wird nicht angenommen.

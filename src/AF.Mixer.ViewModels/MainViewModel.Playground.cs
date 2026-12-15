@@ -36,6 +36,7 @@ public sealed partial class MainViewModel
             ResolveAudioPath = ResolveAudioPath,
             AudioFolder = () => Projects.ProjectFolders.AudioFolder(_project, _projectFilePath) ?? UnsavedRecordingsFolder,
             SaveAudioLoop = SavePlaygroundAudioLoop,
+            ImportAudioLoop = ImportPlaygroundAudioFile,
             MeasureLatency = () => LatencyMeasurement.StartCommand.Execute(null),
         });
         PianoRollViewModel pianoRoll = playground.Sequence.PianoRoll;
@@ -214,6 +215,23 @@ public sealed partial class MainViewModel
             StatusText = string.Format(_localizationService.CurrentCulture, _localizationService["Play_SaveFailed"], exception.Message);
             return null;
         }
+    }
+
+    // Audiodatei aus dem Explorer: liegt sie schon in einem Loop-Ordner, bleibt sie dort; sonst kommt eine Kopie zu den
+    // eigenen Loops (scheitert das, wird die Datei selbst verwendet).
+    private string ImportPlaygroundAudioFile(string sourcePath)
+    {
+        string fullPath = Path.GetFullPath(sourcePath);
+        foreach (string folder in _settings.LoopFolders)
+        {
+            string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + Path.DirectorySeparatorChar;
+            if (fullPath.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+            {
+                return fullPath;
+            }
+        }
+
+        return SavePlaygroundAudioLoop(fullPath, Path.GetFileNameWithoutExtension(fullPath)) ?? fullPath;
     }
 
     // Nächster Taktanfang hinter dem letzten Clip der Spur (leere Spur: Anfang).

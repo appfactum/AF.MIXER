@@ -788,9 +788,10 @@ public sealed class PlaygroundStage : FrameworkElement
             // Klang aus dem Browser: nur eingebaute Instrumente, die auf den Spielplatz dürfen.
             e.Effects = PlaygroundViewModel.CanPlaceSound(sound.Kind) ? DragDropEffects.Copy : DragDropEffects.None;
         }
-        else if (BrowserDragData.Loop(e.Data) is { IsAudio: true })
+        else if (BrowserDragData.Loop(e.Data) is { IsAudio: true } || AudioFiles(e.Data).Length > 0)
         {
-            // Audio-Loop: auf einen Audio-Körper mit freiem Platz oder auf freie Fläche (neuer Audio-Körper).
+            // Audio-Loop oder Audiodatei aus dem Explorer: auf einen Audio-Körper mit freiem Platz oder auf freie Fläche
+            // (neuer Audio-Körper).
             _dropSlot = null;
             (PlaygroundBodyViewModel? body, PlaygroundSlotViewModel? slot, _) = hitDetail(e.GetPosition(this), includeKranz: true, forceKranz: true);
             if (body is null || PlaygroundViewModel.CanAcceptAudioLoop(body))
@@ -867,6 +868,16 @@ public sealed class PlaygroundStage : FrameworkElement
             return;
         }
 
+        if (AudioFiles(e.Data) is { Length: > 0 } files)
+        {
+            // Audiodateien aus dem Explorer: zu den eigenen Loops und auf den Audio-Körper (oder einen neuen an dieser Stelle).
+            pointToPlacement(e.GetPosition(this), out double pan, out double depth);
+            PlaygroundBodyViewModel? audioTarget = target ?? hitTest(e.GetPosition(this));
+            playground.ImportAudioFiles(files, audioTarget is { IsAudio: true } ? audioTarget : null, targetSlot, pan, depth);
+            e.Handled = true;
+            return;
+        }
+
         if (PlaygroundAudioLoop.From(BrowserDragData.Loop(e.Data)) is { } audioLoop)
         {
             if ((target ?? hitTest(e.GetPosition(this))) is { } audioBody)
@@ -890,6 +901,12 @@ public sealed class PlaygroundStage : FrameworkElement
             e.Handled = true;
         }
     }
+
+    /// <summary>Audiodateien in einem Ablegen aus dem Explorer (leer: keine).</summary>
+    internal static string[] AudioFiles(IDataObject data)
+        => data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] paths
+            ? [.. paths.Where(LoopLibrary.IsAudioFile)]
+            : [];
 
     // ===== Neuzeichnen je Bildschirmbild, nur solange sichtbar =====
 
