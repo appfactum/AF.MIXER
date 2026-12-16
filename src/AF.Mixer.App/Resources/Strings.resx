@@ -20413,9 +20413,6 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Play_AudioStretch" xml:space="preserve">
     <value>Stretching</value>
   </data>
-  <data name="Play_MicLatency" xml:space="preserve">
-    <value>Latency {0:0} ms</value>
-  </data>
   <data name="Play_MicInputMono" xml:space="preserve">
     <value>Input {0}</value>
   </data>
@@ -20431,14 +20428,8 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Play_MicLatencyMeasuring" xml:space="preserve">
     <value>Measuring latency – hold the microphone near the speaker and keep quiet.</value>
   </data>
-  <data name="Play_MicArm" xml:space="preserve">
-    <value>Record armed</value>
-  </data>
   <data name="Play_MicInput" xml:space="preserve">
     <value>Input</value>
-  </data>
-  <data name="Play_MicThreshold" xml:space="preserve">
-    <value>Threshold</value>
   </data>
   <data name="Play_MicMonitor" xml:space="preserve">
     <value>Monitor</value>
@@ -20452,20 +20443,14 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Play_MicMeasureLatency" xml:space="preserve">
     <value>Measure latency</value>
   </data>
-  <data name="Play_MicHint" xml:space="preserve">
-    <value>Play into the microphone while a bar runs: that bar is replaced · silent bars stay · lock protects a bar · Space = SAVE</value>
-  </data>
   <data name="Help_PlayMicArm" xml:space="preserve">
-    <value>Only when armed does the playground record from the input. The loop runs endlessly over the set bars.</value>
+    <value>Record on: every bar you sing or play into (above the threshold) replaces the bar at its end. Record off: the loop just plays.</value>
   </data>
   <data name="Help_PlayMicInput" xml:space="preserve">
     <value>Input channel of the audio interface (or a stereo pair). The device itself is chosen in the audio settings.</value>
   </data>
   <data name="Help_PlayMicLevel" xml:space="preserve">
-    <value>Input level; the mark is the threshold. Red = clipping, turn down the input.</value>
-  </data>
-  <data name="Help_PlayMicThreshold" xml:space="preserve">
-    <value>Above this level for at least 30 ms, a bar counts as played and is replaced at its end. Below it, nothing is deleted. Saved per audio body.</value>
+    <value>Input level. The white line is the threshold – drag it with the mouse (or arrow keys): whatever goes above it is recorded. Red = clipping, turn the input down.</value>
   </data>
   <data name="Help_PlayMicMonitor" xml:space="preserve">
     <value>Hear the input through the playground. Off by default – with speakers it can feed back.</value>
@@ -20493,5 +20478,53 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Help_PlayAudioWave" xml:space="preserve">
     <value>The whole file; the highlighted part is what the loop plays.</value>
+  </data>
+  <data name="Play_MicRecord" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Play_MicRecordingNow" xml:space="preserve">
+    <value>● recording</value>
+  </data>
+  <data name="Play_MicFresh" xml:space="preserve">
+    <value>new</value>
+  </data>
+  <data name="Play_MicEmptyBar" xml:space="preserve">
+    <value>What you sing or play appears here</value>
+  </data>
+  <data name="Play_MicHintReady" xml:space="preserve">
+    <value>Press Record and just start – the loop runs round and round over {0} bars.</value>
+  </data>
+  <data name="Play_MicHintRecording" xml:space="preserve">
+    <value>Every bar you sing into is replaced at its end. Silent bars stay. Lock = keep the bar.</value>
+  </data>
+  <data name="Play_MicHintDone" xml:space="preserve">
+    <value>Like the loop? SAVE puts it on slot {1} – then the recorder is free again.</value>
+  </data>
+  <data name="Play_MicPosition" xml:space="preserve">
+    <value>Round {0} · Bar {1}.{2}</value>
+  </data>
+  <data name="Play_MicSaveTarget" xml:space="preserve">
+    <value>→ Slot {0}</value>
+  </data>
+  <data name="Play_MicSettings" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="Play_MicDeviceHint" xml:space="preserve">
+    <value>The device is chosen in the audio settings.</value>
+  </data>
+  <data name="Play_MicLatencyLabel" xml:space="preserve">
+    <value>Latency</value>
+  </data>
+  <data name="Play_MicMeasure" xml:space="preserve">
+    <value>Measure</value>
+  </data>
+  <data name="Play_MicLatencyValue" xml:space="preserve">
+    <value>{0:0} ms</value>
+  </data>
+  <data name="Play_MicThresholdShort" xml:space="preserve">
+    <value>Threshold</value>
+  </data>
+  <data name="Help_PlayMicSettings" xml:space="preserve">
+    <value>Input channel and latency: set once, not needed while playing.</value>
   </data>
 </root>

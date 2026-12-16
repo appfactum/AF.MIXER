@@ -20414,9 +20414,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Play_AudioStretch" xml:space="preserve">
     <value>Dehnung</value>
   </data>
-  <data name="Play_MicLatency" xml:space="preserve">
-    <value>Latenz {0:0} ms</value>
-  </data>
   <data name="Play_MicInputMono" xml:space="preserve">
     <value>Eingang {0}</value>
   </data>
@@ -20432,14 +20429,8 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Play_MicLatencyMeasuring" xml:space="preserve">
     <value>Latenz wird gemessen – Mikrofon nah an den Lautsprecher halten und leise sein.</value>
   </data>
-  <data name="Play_MicArm" xml:space="preserve">
-    <value>Aufnahme scharf</value>
-  </data>
   <data name="Play_MicInput" xml:space="preserve">
     <value>Eingang</value>
-  </data>
-  <data name="Play_MicThreshold" xml:space="preserve">
-    <value>Schwelle</value>
   </data>
   <data name="Play_MicMonitor" xml:space="preserve">
     <value>Mithören</value>
@@ -20453,20 +20444,14 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Play_MicMeasureLatency" xml:space="preserve">
     <value>Latenz messen</value>
   </data>
-  <data name="Play_MicHint" xml:space="preserve">
-    <value>In das Mikrofon spielen, während ein Takt läuft: dieser Takt wird ersetzt · stille Takte bleiben · Schloss schützt · Leertaste = SPEICHERN</value>
-  </data>
   <data name="Help_PlayMicArm" xml:space="preserve">
-    <value>Nur scharf geschaltet nimmt der Spielplatz vom Eingang auf. Der Loop läuft endlos über die eingestellten Takte.</value>
+    <value>Record an: Jeder Takt, in den du (über der Schwelle) singst oder spielst, ersetzt an seinem Ende den Takt. Record aus: Der Loop spielt nur.</value>
   </data>
   <data name="Help_PlayMicInput" xml:space="preserve">
     <value>Eingangskanal des Audio-Interfaces (oder ein Stereo-Paar). Das Gerät selbst wählst du in den Audio-Einstellungen.</value>
   </data>
   <data name="Help_PlayMicLevel" xml:space="preserve">
-    <value>Eingangspegel; der Strich ist die Schwelle. Rot = übersteuert, Eingang leiser stellen.</value>
-  </data>
-  <data name="Help_PlayMicThreshold" xml:space="preserve">
-    <value>Liegt der Eingang mindestens 30 ms darüber, gilt ein Takt als gespielt und wird an seinem Ende ersetzt. Darunter wird nichts gelöscht. Wird je Audio-Körper gespeichert.</value>
+    <value>Eingangspegel. Der weiße Strich ist die Schwelle – mit der Maus (oder den Pfeiltasten) ziehen: Was darüber geht, wird aufgenommen. Rot = übersteuert, Eingang leiser stellen.</value>
   </data>
   <data name="Help_PlayMicMonitor" xml:space="preserve">
     <value>Den Eingang über den Spielplatz hören. Vorgabe aus – über Lautsprecher kann es rückkoppeln.</value>
@@ -20494,5 +20479,53 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_PlayAudioWave" xml:space="preserve">
     <value>Die ganze Datei; hervorgehoben ist der Teil, den der Loop spielt.</value>
+  </data>
+  <data name="Play_MicRecord" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Play_MicRecordingNow" xml:space="preserve">
+    <value>● wird aufgenommen</value>
+  </data>
+  <data name="Play_MicFresh" xml:space="preserve">
+    <value>neu</value>
+  </data>
+  <data name="Play_MicEmptyBar" xml:space="preserve">
+    <value>Hier erscheint, was du singst oder spielst</value>
+  </data>
+  <data name="Play_MicHintReady" xml:space="preserve">
+    <value>Record drücken und einfach loslegen – der Loop läuft über {0} Takte im Kreis.</value>
+  </data>
+  <data name="Play_MicHintRecording" xml:space="preserve">
+    <value>Jeder Takt, in den du singst, wird an seinem Ende ersetzt. Stille Takte bleiben. Schloss = Takt behalten.</value>
+  </data>
+  <data name="Play_MicHintDone" xml:space="preserve">
+    <value>Gefällt der Loop? SPEICHERN legt ihn auf Platz {1} – danach ist der Rekorder wieder frei.</value>
+  </data>
+  <data name="Play_MicPosition" xml:space="preserve">
+    <value>Runde {0} · Takt {1}.{2}</value>
+  </data>
+  <data name="Play_MicSaveTarget" xml:space="preserve">
+    <value>→ Platz {0}</value>
+  </data>
+  <data name="Play_MicSettings" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="Play_MicDeviceHint" xml:space="preserve">
+    <value>Das Gerät wählst du in den Audio-Einstellungen.</value>
+  </data>
+  <data name="Play_MicLatencyLabel" xml:space="preserve">
+    <value>Latenz</value>
+  </data>
+  <data name="Play_MicMeasure" xml:space="preserve">
+    <value>Messen</value>
+  </data>
+  <data name="Play_MicLatencyValue" xml:space="preserve">
+    <value>{0:0} ms</value>
+  </data>
+  <data name="Play_MicThresholdShort" xml:space="preserve">
+    <value>Schwelle</value>
+  </data>
+  <data name="Help_PlayMicSettings" xml:space="preserve">
+    <value>Eingang und Latenz: einmal einstellen, beim Spielen nicht nötig.</value>
   </data>
 </root>

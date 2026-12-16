@@ -105,6 +105,7 @@ public sealed partial class PlaygroundViewModel : ObservableObject
             _context.MeasureLatency();
             _context.ShowStatus(_localization["Play_MicLatencyMeasuring"]);
         });
+        AudioLooper.MeasureLatencyCommand = MeasureLatencyCommand;
         ToggleRecordingCommand = new RelayCommand(() => _context.ToggleRecording());
         SaveRetroCommand = new RelayCommand(SaveRetro);
         SaveSceneCommand = new RelayCommand(SaveScene);

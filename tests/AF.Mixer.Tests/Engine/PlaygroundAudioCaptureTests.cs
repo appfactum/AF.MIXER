@@ -141,4 +141,26 @@ public sealed class PlaygroundAudioCaptureTests
         Assert.False(rig.Capture.HasAudio);
         Assert.True(rig.Capture.TakeInputPeak() > 0.4f);
     }
+
+    [Fact]
+    public void WhileRecording_TheLiveWaveformGrows_AndRecordOffKeepsTheFinishedBar()
+    {
+        Rig rig = new(bars: 2);
+        float[] live = new float[PlaygroundAudioCapture.LivePeakCount * 2];
+
+        // Mitten im ersten Takt: etwa die Hälfte der Spalten ist schon da, mit dem Pegel des Gesangs.
+        rig.Run(BarSeconds * 0.5, 0.5f);
+        int columns = rig.Capture.CopyLivePeaks(live);
+        Assert.InRange(columns, PlaygroundAudioCapture.LivePeakCount / 4, (PlaygroundAudioCapture.LivePeakCount * 3) / 4);
+        Assert.InRange(live[((columns / 2) * 2) + 1], 0.3f, 0.55f);
+
+        // Kurz nach dem Taktende Record aus: der fertig gesungene Takt bleibt, der angefangene entfällt.
+        rig.Run((BarSeconds * 0.5) + 0.1, 0.5f);
+        rig.Capture.IsArmed = false;
+        rig.Run(0.05, 0f);
+        Assert.Equal(0, rig.Capture.CopyLivePeaks(live));
+        Assert.True(rig.Capture.HasAudio);
+        Assert.InRange(rig.BarPeak(0), 0.4f, 0.55f);
+        Assert.Equal(0f, rig.BarPeak(1));
+    }
 }

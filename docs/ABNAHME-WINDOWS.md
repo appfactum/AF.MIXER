@@ -1995,3 +1995,16 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 187.5 Browser → Loops → Eigene: die abgelegten Dateien stehen dort; eine Datei, die schon in einem Loop-Ordner lag, erscheint nicht doppelt.
 - [ ] 187.6 Eine Datei ohne Tempo im Namen (z. B. 7,5 s lang) bei 120 BPM ablegen: sie läuft sauber als 4-Takt-Loop (128 BPM geschätzt), die Karte zeigt den Hinweis.
 - [ ] 187.7 Eine Datei auf ein Instrument (kein Audio-Körper) ziehen: wird nicht angenommen.
+
+## 188. Spielplatz: Mikrofon-Looper nach Entwurf
+
+- [ ] 188.1 Audio-Körper wählen, Reiter Spielen: oben Körper → Ziel-Reihe (freier Platz pulsiert), Länge, Position; großer roter Knopf „Record“ pulsiert, Takte sind gestrichelt, im ersten steht „Hier erscheint, was du singst oder spielst“.
+- [ ] 188.2 Ins Mikrofon sprechen ohne Record: Pegel bewegt sich, nichts wird aufgenommen.
+- [ ] 188.3 Weißen Strich auf der Pegelanzeige ziehen: „Schwelle … dB“ ändert sich; Pfeiltasten verschieben ihn in 1-dB-Schritten; nach Speichern und Laden des Projekts ist der Wert noch da.
+- [ ] 188.4 Record drücken und fortlaufend singen (4 Takte): der laufende Takt ist rot umrandet mit „● wird aufgenommen“, die Wellenform wächst hinter dem Abspielkopf; am Taktende steht sie in Körperfarbe mit „neu“.
+- [ ] 188.5 In der nächsten Runde einen Takt schweigen: er bleibt. Einen Takt sperren und hineinsingen: er bleibt. ✕ leert einen Takt.
+- [ ] 188.6 Record kurz nach einem Taktende ausschalten: der gerade gesungene Takt ist noch da; Record ist nur umrandet, SPEICHERN pulsiert mit „→ Platz …“.
+- [ ] 188.7 SPEICHERN (oder Leertaste): Loop liegt auf dem Ziel-Platz, Rekorder ist leer und wieder bereit.
+- [ ] 188.8 Zahnrad: Fenster mit Eingang (Auswahl), Hinweis auf die Audio-Einstellungen, Latenz mit „Messen“; Klick daneben schließt es, Zahnrad öffnet es wieder.
+- [ ] 188.9 „Dazu“ wählen und zu einem vorhandenen Takt singen: beide Stimmen sind zu hören. Mithören an (Kopfhörer!): Eingang hörbar.
+- [ ] 188.10 Instrument wählen: der gewohnte MIDI-Looper mit Akkorden und Spielfläche erscheint unverändert.

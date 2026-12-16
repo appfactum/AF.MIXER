@@ -2,6 +2,14 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Mikrofon-Looper neu gestaltet (16.12.2026)
+
+- Der Play-Bereich eines Audio-Körpers folgt dem Entwurf „Play-Bereich Audio – Mikrofon-Looper“: oben Körper → Ziel-Platz, Länge 1/2/4/8 Takte und Runde/Position; darunter ein großer roter Knopf **Record** und die Pegelanzeige; darunter die Takte mit der Wellenform der Aufnahme; unten ein Hinweis, was als Nächstes zu tun ist, Leeren und SPEICHERN → Platz.
+- Record an = Aufnahme: Jeder Takt, in den gesungen oder gespielt wird, wird an seinem Ende ersetzt (bei „Dazu“ überlagert), stille Takte bleiben – man kann durchsingen und sich so einen Loop über X Takte bauen. Record aus = der Loop spielt nur; ein gerade zu Ende gesungener Takt wird dabei noch übernommen.
+- Drei Zustände: bereit (Record pulsiert, leere gestrichelte Takte mit Hinweis), Aufnahme (Record leuchtet mit Stopp-Quadrat, der laufende Takt ist rot umrandet mit „● wird aufgenommen“, die neue Wellenform wächst live, die alte steht blass darunter, gerade ersetzte Takte zeigen „neu“), fertig (Record nur umrandet, SPEICHERN pulsiert).
+- Die Schwelle ist der weiße Strich auf der Pegelanzeige: mit der Maus ziehen oder mit den Pfeiltasten verschieben (−60 … −6 dB).
+- Eingang und Latenz (mit „Messen“) liegen hinter dem Zahnrad; Ersetzen/Dazu und Mithören stehen klein rechts neben dem Pegel.
+
 ## Spielplatz: Mikrofon / Audio im Browser, Audiodateien aus dem Explorer (15.12.2026)
 
 - Neuer Eintrag **„Mikrofon / Audio“** ganz oben in den Klängen des Spielplatz-Browsers: Auf die Bühne ziehen oder doppelklicken stellt einen leeren Audio-Körper auf, wählt ihn und öffnet den Play-Bereich mit der Mikrofon-Leiste. Im Arrangement ist der Eintrag nicht zu sehen.

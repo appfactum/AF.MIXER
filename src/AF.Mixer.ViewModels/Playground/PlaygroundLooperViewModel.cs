@@ -50,7 +50,26 @@ public sealed class PlaygroundLoopBarViewModel : ObservableObject
     /// <summary>True, wenn der Takt Noten oder Audio enthält (dann lässt er sich leeren).</summary>
     public bool HasNotes => Notes.Count > 0 || Peaks.Count > 0;
 
-    internal void RaiseHasNotes() => OnPropertyChanged(nameof(HasNotes));
+    /// <summary>True, solange dieser Takt gerade vom Mikrofon aufgenommen wird (Record an, Abspielkopf darin).</summary>
+    public bool IsRecordingNow { get; internal set => SetProperty(ref field, value); }
+
+    /// <summary>Live-Wellenform des laufenden Durchlaufs (Min/Max-Paare); gültig sind die ersten <see cref="LiveCount"/> Spalten.</summary>
+    public float[] LivePeaks { get; } = new float[AF.Mixer.Engine.Playground.PlaygroundAudioCapture.LivePeakCount * 2];
+
+    /// <summary>Wie viele Spalten der Live-Wellenform schon aufgenommen sind (0: keine).</summary>
+    public int LiveCount { get; internal set => SetProperty(ref field, value); }
+
+    /// <summary>True, wenn der Takt leer ist und nicht gerade aufgenommen wird (gestrichelte Fläche).</summary>
+    public bool IsEmpty => !HasNotes && !IsRecordingNow;
+
+    internal void RaiseHasNotes()
+    {
+        OnPropertyChanged(nameof(HasNotes));
+        OnPropertyChanged(nameof(IsEmpty));
+    }
+
+    /// <summary>Meldet, dass sich die Live-Wellenform geändert hat (gleiche Spaltenzahl, neue Werte).</summary>
+    internal void RaiseLivePeaks() => OnPropertyChanged(nameof(LivePeaks));
 }
 
 /// <summary>Ein Platz in der Zielauswahl der Loop-Aufnahme.</summary>

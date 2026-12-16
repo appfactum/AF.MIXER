@@ -27,6 +27,9 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
     private const double ClipHoldSeconds = 1.0;
     private const int PeaksPerBar = 128;
 
+    // Höchste Schwelle (darüber würde kaum noch etwas aufgenommen).
+    private const double MaximumThresholdDecibels = -6.0;
+
     private readonly ILocalizationService _localization;
     private readonly int[] _shownVersions = new int[PlaygroundAudioCapture.MaximumBars];
     private PlaygroundEngine? _engine;
@@ -52,6 +55,7 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
         SaveCommand = new RelayCommand(() => SaveRequested?.Invoke(this, EventArgs.Empty), () => CanSave);
         SelectTargetCommand = new RelayCommand<PlaygroundLoopTargetViewModel>(target => SelectTarget(target?.Index ?? -1));
         rebuildBars();
+        refreshState();
     }
 
     /// <summary>Wird ausgelöst, wenn „Speichern“ gedrückt wurde.</summary>
@@ -79,6 +83,7 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
             OnPropertyChanged();
             rebuildBars();
             configure();
+            refreshState();
         }
     }
 
@@ -103,6 +108,9 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
     /// <inheritdoc />
     public IRelayCommand<PlaygroundLoopTargetViewModel> SelectTargetCommand { get; }
 
+    /// <summary>Latenz messen (im Fenster hinter dem Zahnrad; vom Spielplatz gesetzt).</summary>
+    public IRelayCommand? MeasureLatencyCommand { get; internal set; }
+
     /// <summary>Eingänge zur Wahl (Kanäle und Stereo-Paare des Interfaces).</summary>
     public ObservableCollection<PlaygroundInputItem> Inputs { get; } = [];
 
@@ -112,10 +120,14 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
         get;
         set
         {
-            if (SetProperty(ref field, value) && _engine is { } engine && value is not null)
+            if (SetProperty(ref field, value))
             {
-                engine.AudioCapture.InputChannel = value.Channel;
-                engine.AudioCapture.IsStereo = value.IsStereo;
+                OnPropertyChanged(nameof(InputName));
+                if (_engine is { } engine && value is not null)
+                {
+                    engine.AudioCapture.InputChannel = value.Channel;
+                    engine.AudioCapture.IsStereo = value.IsStereo;
+                }
             }
         }
     }
@@ -126,12 +138,35 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
         get;
         set
         {
-            if (SetProperty(ref field, value) && _engine is { } engine)
+            if (SetProperty(ref field, value))
             {
-                engine.AudioCapture.IsArmed = value && _isRecordingArea;
+                if (_engine is { } engine)
+                {
+                    engine.AudioCapture.IsArmed = value && _isRecordingArea;
+                }
+
+                refreshState();
             }
         }
     }
+
+    /// <summary>Hinweis unter den Takten: was als Nächstes zu tun ist (bereit, Aufnahme läuft, fertig).</summary>
+    public string HintText { get; private set => SetProperty(ref field, value); } = string.Empty;
+
+    /// <summary>True, wenn noch nichts aufgenommen ist und Record aus ist: Record pulsiert.</summary>
+    public bool IsReady { get; private set => SetProperty(ref field, value); } = true;
+
+    /// <summary>True, wenn eine Aufnahme da ist und Record aus ist: SPEICHERN pulsiert.</summary>
+    public bool IsSaveHighlighted { get; private set => SetProperty(ref field, value); }
+
+    /// <summary>Ziel neben SPEICHERN („→ Platz 3“).</summary>
+    public string SaveTargetText => TargetIndex >= 0 ? string.Format(_localization.CurrentCulture, _localization["Play_MicSaveTarget"], TargetNumber) : string.Empty;
+
+    /// <summary>Runde und Position im Loop („Runde 3 · Takt 3.2“).</summary>
+    public string PositionText { get; private set => SetProperty(ref field, value); } = string.Empty;
+
+    /// <summary>Name des gewählten Eingangs für die Pegelanzeige.</summary>
+    public string InputName => SelectedInput?.Name ?? string.Empty;
 
     /// <summary>Mithören (Vorgabe aus, gegen Rückkopplung über Lautsprecher).</summary>
     public bool IsMonitoring
@@ -176,7 +211,7 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
         get => _body?.Definition.InputThresholdDecibels ?? -40.0;
         set
         {
-            double clamped = Math.Clamp(Math.Round(value), -70.0, -10.0);
+            double clamped = Math.Clamp(Math.Round(value), MeterFloorDecibels, MaximumThresholdDecibels);
             if (_body is { } body && Math.Abs(body.Definition.InputThresholdDecibels - clamped) > 0.01)
             {
                 body.Definition.InputThresholdDecibels = clamped;
@@ -198,7 +233,11 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
     internal event EventHandler? ThresholdChanged;
 
     /// <summary>Schwelle auf der Pegelanzeige (0 … 1).</summary>
-    public double ThresholdLevel => levelOf(ThresholdDecibels);
+    public double ThresholdLevel
+    {
+        get => levelOf(ThresholdDecibels);
+        set => ThresholdDecibels = MeterFloorDecibels + (Math.Clamp(value, 0.0, 1.0) * -MeterFloorDecibels);
+    }
 
     /// <summary>Schwelle als Text.</summary>
     public string ThresholdText => string.Format(_localization.CurrentCulture, "{0:0} dB", ThresholdDecibels);
@@ -210,7 +249,17 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
     public bool IsClipping { get; private set => SetProperty(ref field, value); }
 
     /// <summary>True, wenn der Loop Aufnahme enthält.</summary>
-    public bool HasAudio { get; private set => SetProperty(ref field, value); }
+    public bool HasAudio
+    {
+        get;
+        private set
+        {
+            if (SetProperty(ref field, value))
+            {
+                refreshState();
+            }
+        }
+    }
 
     /// <summary>True, wenn gespeichert werden kann (Aufnahme und freier Platz).</summary>
     public bool CanSave => HasAudio && TargetIndex >= 0;
@@ -238,7 +287,7 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
             engine.AudioCapture.IsOverdub = IsOverdub;
         }
 
-        LatencyText = string.Format(_localization.CurrentCulture, _localization["Play_MicLatency"], latencyFrames / Math.Max(1.0, sampleRate) * 1000.0);
+        LatencyText = string.Format(_localization.CurrentCulture, _localization["Play_MicLatencyValue"], latencyFrames / Math.Max(1.0, sampleRate) * 1000.0);
         if (changed || Math.Abs(tempo - _configuredTempo) > 0.005)
         {
             _configuredTempo = tempo;
@@ -336,7 +385,10 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
         double lengthBeats = Math.Max(1, bars) * PlaygroundEngine.BeatsPerBar;
         double position = ((beat % lengthBeats) + lengthBeats) % lengthBeats;
         int currentBar = (int)(position / PlaygroundEngine.BeatsPerBar);
-        int recordingBar = capture.RecordingBar;
+        int recordingBar = IsArmed ? capture.RecordingBar : -1;
+        long round = (long)Math.Floor(beat / lengthBeats) + 1;
+        double beatInBar = position - (currentBar * PlaygroundEngine.BeatsPerBar);
+        PositionText = string.Format(_localization.CurrentCulture, _localization["Play_MicPosition"], Math.Max(1, round), currentBar + 1, (int)beatInBar + 1);
         bool isPassPlayed = capture.IsPassPlayed;
         long currentAbsoluteBar = (long)Math.Floor(beat / PlaygroundEngine.BeatsPerBar);
         for (int barIndex = 0; barIndex < Bars.Count && barIndex < bars; barIndex++)
@@ -344,7 +396,24 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
             PlaygroundLoopBarViewModel bar = Bars[barIndex];
             bar.IsCurrent = barIndex == currentBar;
             bar.Playhead = (position / PlaygroundEngine.BeatsPerBar) - barIndex;
-            bar.IsRecordingPlayed = IsArmed && barIndex == recordingBar && isPassPlayed;
+            bar.IsRecordingPlayed = barIndex == recordingBar && isPassPlayed;
+            bool isRecordingNow = barIndex == recordingBar;
+            if (bar.IsRecordingNow != isRecordingNow)
+            {
+                bar.IsRecordingNow = isRecordingNow;
+                bar.RaiseHasNotes();
+            }
+
+            // Live-Wellenform nur im Takt, der gerade aufgenommen wird.
+            int liveCount = isRecordingNow ? capture.CopyLivePeaks(bar.LivePeaks) : 0;
+            if (liveCount != bar.LiveCount)
+            {
+                bar.LiveCount = liveCount;
+            }
+            else if (liveCount > 0)
+            {
+                bar.RaiseLivePeaks();
+            }
             long recorded = capture.RecordedPass(barIndex);
             bar.IsFreshAudio = recorded >= 0 && currentAbsoluteBar - recorded <= bars;
             int version = capture.BarVersion(barIndex);
@@ -360,6 +429,15 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
         OnPropertyChanged(nameof(CanSave));
         ClearCommand.NotifyCanExecuteChanged();
         SaveCommand.NotifyCanExecuteChanged();
+    }
+
+    // Zustand des Rekorders: bereit (nichts da), Aufnahme läuft, fertig (Aufnahme da, Record aus).
+    private void refreshState()
+    {
+        IsReady = !HasAudio && !IsArmed;
+        IsSaveHighlighted = HasAudio && !IsArmed && TargetIndex >= 0;
+        string key = IsArmed ? "Play_MicHintRecording" : HasAudio ? "Play_MicHintDone" : "Play_MicHintReady";
+        HintText = string.Format(_localization.CurrentCulture, _localization[key], BarCount, Math.Max(1, TargetNumber));
     }
 
     // Aufnahme neu einrichten (leer) – nach Körper-, Tempo- oder Längenwechsel.
@@ -438,6 +516,8 @@ public sealed class PlaygroundAudioLooperViewModel : ObservableObject, IPlaygrou
 
         TargetIndex = target;
         OnPropertyChanged(nameof(TargetNumber));
+        OnPropertyChanged(nameof(SaveTargetText));
+        refreshState();
         OnPropertyChanged(nameof(CanSave));
         SaveCommand.NotifyCanExecuteChanged();
     }

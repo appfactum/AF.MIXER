@@ -17,6 +17,9 @@ public sealed class PlaygroundAudioCapture
     /// <summary>Höchstzahl der Takte eines Loops.</summary>
     public const int MaximumBars = 8;
 
+    /// <summary>Spalten (Min/Max-Paare) der Live-Wellenform des Takts, der gerade aufgenommen wird.</summary>
+    public const int LivePeakCount = 128;
+
     private const double TailSeconds = 0.25;
     private const double FadeSeconds = 0.005;
     private const double MinimumSignalSeconds = 0.03;
@@ -179,6 +182,24 @@ public sealed class PlaygroundAudioCapture
     /// <summary>Kopie des Loops (links, rechts) zum Speichern.</summary>
     public (float[] Left, float[] Right) Snapshot() => (LoopLeft.ToArray(), LoopRight.ToArray());
 
+    /// <summary>
+    /// Kopiert die Live-Wellenform des Takts, der gerade aufgenommen wird (Min/Max-Paare, nur zur Anzeige), und liefert,
+    /// wie viele Spalten davon schon aufgenommen sind (0: keine Aufnahme).
+    /// </summary>
+    public int CopyLivePeaks(float[] destination)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        if (Volatile.Read(ref _state) is not { } state || Volatile.Read(ref state.CurrentBar) < 0)
+        {
+            return 0;
+        }
+
+        int filled = Volatile.Read(ref state.LiveFilled);
+        int length = Math.Min(destination.Length, filled * 2);
+        Array.Copy(state.LivePeaks, destination, length);
+        return length / 2;
+    }
+
     /// <summary>Mithören: den Eingang des letzten Blocks in den Bus mischen (Audio-Thread, vor dem Eingang dieses Blocks).</summary>
     internal void MixMonitor(Span<float> busLeft, Span<float> busRight)
     {
@@ -248,7 +269,7 @@ public sealed class PlaygroundAudioCapture
         state.ApplyClearRequests();
         if (!IsArmed)
         {
-            state.AbortPasses();
+            state.AbortPasses(IsOverdub);
             return;
         }
 
@@ -279,6 +300,8 @@ public sealed class PlaygroundAudioCapture
         public int ClearRequestMask;
         public int RecordedMask;
         public int CurrentBar = -1;
+        public readonly float[] LivePeaks = new float[LivePeakCount * 2];
+        public int LiveFilled;
         public int CurrentPlayed;
         private readonly double _framesPerBeat;
         private int _current = -1;
@@ -326,15 +349,22 @@ public sealed class PlaygroundAudioCapture
         }
 
         // Nicht scharf: laufende Durchläufe verwerfen.
-        public void AbortPasses()
+        public void AbortPasses(bool isOverdub)
         {
             foreach (Pass pass in Passes)
             {
+                // Ein schon zu Ende gespielter Takt (sammelt nur noch den Nachklang) zählt noch; der laufende entfällt.
+                if (pass.IsTail)
+                {
+                    finish(pass, isOverdub);
+                }
+
                 pass.IsActive = false;
                 pass.IsTail = false;
             }
 
             _current = -1;
+            Volatile.Write(ref LiveFilled, 0);
             Volatile.Write(ref CurrentBar, -1);
             Volatile.Write(ref CurrentPlayed, 0);
         }
@@ -385,6 +415,8 @@ public sealed class PlaygroundAudioCapture
                     }
 
                     fresh.Start(absoluteBar, (int)(absoluteBar % BarCount));
+                    Array.Clear(LivePeaks);
+                    Volatile.Write(ref LiveFilled, 0);
                     _current = next;
                     current = fresh;
                     Volatile.Write(ref CurrentBar, current.Bar);
@@ -396,6 +428,16 @@ public sealed class PlaygroundAudioCapture
                 {
                     current.Left[offset] = sampleLeft;
                     current.Right[offset] = sampleRight;
+
+                    // Live-Wellenform für die Anzeige.
+                    int column = (int)((long)offset * LivePeakCount / BarFrames);
+                    float mono = 0.5f * (sampleLeft + sampleRight);
+                    LivePeaks[column * 2] = MathF.Min(LivePeaks[column * 2], mono);
+                    LivePeaks[(column * 2) + 1] = MathF.Max(LivePeaks[(column * 2) + 1], mono);
+                    if (column + 1 > LiveFilled)
+                    {
+                        Volatile.Write(ref LiveFilled, column + 1);
+                    }
                 }
 
                 float level = MathF.Max(MathF.Abs(sampleLeft), MathF.Abs(sampleRight));

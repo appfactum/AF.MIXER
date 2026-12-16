@@ -283,7 +283,24 @@ public sealed class PlaygroundAudioTests : IDisposable
         Assert.Same(looper, stage.Playground.ActiveLooper);
         Assert.True(looper.HasInputs);
         looper.BarCount = 1;
+
+        // Bereit: Record pulsiert, Hinweis sagt, was zu tun ist; SPEICHERN ist noch aus.
+        Assert.True(looper.IsReady);
+        Assert.False(looper.IsSaveHighlighted);
+        Assert.Contains("Play_MicHintReady", looper.HintText, StringComparison.Ordinal);
+        Assert.Contains("Play_MicSaveTarget", looper.SaveTargetText, StringComparison.Ordinal);
+
+        // Schwelle über die Pegelanzeige (0 … 1 = −60 … 0 dB).
+        looper.ThresholdLevel = 0.5;
+        Assert.Equal(-30.0, looper.ThresholdDecibels, 3);
+        Assert.Equal(-30.0, body.Definition.InputThresholdDecibels, 3);
+        looper.ThresholdLevel = 1.0;
+        Assert.Equal(-6.0, looper.ThresholdDecibels, 3);
+        looper.ThresholdLevel = 0.4;
+
         looper.IsArmed = true;
+        Assert.False(looper.IsReady);
+        Assert.Contains("Play_MicHintRecording", looper.HintText, StringComparison.Ordinal);
         Assert.Equal(0, looper.TargetIndex);
 
         // Drei Takte lang in das Mikrofon singen (Sinus), Engine wie im Betrieb.
@@ -306,6 +323,13 @@ public sealed class PlaygroundAudioTests : IDisposable
         stage.Playground.RefreshLive();
         Assert.True(looper.HasAudio, "Aufnahme");
         Assert.True(looper.CanSave);
+        Assert.Contains("Play_MicPosition", looper.PositionText, StringComparison.Ordinal);
+        Assert.Contains(looper.Bars, bar => bar.IsRecordingNow && bar.LiveCount > 0);
+
+        // Record aus: fertig – SPEICHERN leuchtet.
+        looper.IsArmed = false;
+        Assert.True(looper.IsSaveHighlighted);
+        Assert.Contains("Play_MicHintDone", looper.HintText, StringComparison.Ordinal);
 
         stage.Playground.SaveAudioTake();
         PlaygroundSlotDefinition slot = body.Definition.Slots[0];

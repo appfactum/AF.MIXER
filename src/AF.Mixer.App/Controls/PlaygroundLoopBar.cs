@@ -37,6 +37,9 @@ public sealed class PlaygroundLoopBar : FrameworkElement
     private const double FreshHighlightOpacity = 0.45;
     private const double OldNoteOpacity = 0.6;
 
+    // Deckkraft der alten Aufnahme unter der laufenden (wird am Taktende ersetzt).
+    private const double ReplacedAudioOpacity = 0.22;
+
     /// <summary>Der Takt.</summary>
     public PlaygroundLoopBarViewModel? Bar
     {
@@ -96,9 +99,22 @@ public sealed class PlaygroundLoopBar : FrameworkElement
             return;
         }
 
-        if (bar.Peaks.Count >= 2)
+        if (bar.IsRecordingNow)
         {
-            drawWaveform(drawingContext, bar, width, height);
+            // Wird gerade aufgenommen: alte Aufnahme blass darunter, die neue wächst live in Aufnahmefarbe.
+            if (bar.Peaks.Count >= 4)
+            {
+                drawWaveform(drawingContext, bar.Peaks, bar.Peaks.Count / 2, bar.Peaks.Count / 2, NoteBrush, ReplacedAudioOpacity, width, height);
+            }
+
+            if (bar.LiveCount >= 2)
+            {
+                drawWaveform(drawingContext, bar.LivePeaks, bar.LiveCount, bar.LivePeaks.Length / 2, RecordBrush, 1.0, width, height);
+            }
+        }
+        else if (bar.Peaks.Count >= 4)
+        {
+            drawWaveform(drawingContext, bar.Peaks, bar.Peaks.Count / 2, bar.Peaks.Count / 2, NoteBrush, bar.IsFreshAudio ? 1.0 : OldNoteOpacity, width, height);
         }
 
         double usableHeight = height - NoteHeight;
@@ -133,31 +149,31 @@ public sealed class PlaygroundLoopBar : FrameworkElement
         }
     }
 
-    // Wellenform der Mikrofon-Aufnahme: Min/Max je Spalte um die Mittellinie, frisch hell, älter gedeckt.
-    private void drawWaveform(DrawingContext drawingContext, PlaygroundLoopBarViewModel bar, double width, double height)
+    // Wellenform: Min/Max je Spalte um die Mittellinie; die ersten „count“ von „totalColumns“ Spalten (live: bis zum Abspielkopf).
+    private static void drawWaveform(DrawingContext drawingContext, IReadOnlyList<float> peaks, int count, int totalColumns, Brush brush, double opacity,
+        double width, double height)
     {
-        IReadOnlyList<float> peaks = bar.Peaks;
-        int count = peaks.Count / 2;
         double middle = height / 2.0;
         double half = (height / 2.0) - 1.0;
+        double step = width / Math.Max(1.0, totalColumns - 1.0);
         StreamGeometry geometry = new();
         using (StreamGeometryContext context = geometry.Open())
         {
             context.BeginFigure(new Point(0, middle - (peaks[1] * half)), true, true);
             for (int peakIndex = 1; peakIndex < count; peakIndex++)
             {
-                context.LineTo(new Point(width * peakIndex / (count - 1.0), middle - (peaks[(peakIndex * 2) + 1] * half)), true, false);
+                context.LineTo(new Point(step * peakIndex, middle - (peaks[(peakIndex * 2) + 1] * half)), true, false);
             }
 
             for (int peakIndex = count - 1; peakIndex >= 0; peakIndex--)
             {
-                context.LineTo(new Point(width * peakIndex / Math.Max(1.0, count - 1.0), middle - (peaks[peakIndex * 2] * half)), true, false);
+                context.LineTo(new Point(step * peakIndex, middle - (peaks[peakIndex * 2] * half)), true, false);
             }
         }
 
         geometry.Freeze();
-        drawingContext.PushOpacity(bar.IsFreshAudio ? 1.0 : OldNoteOpacity);
-        drawingContext.DrawGeometry(NoteBrush, null, geometry);
+        drawingContext.PushOpacity(opacity);
+        drawingContext.DrawGeometry(brush, null, geometry);
         drawingContext.Pop();
     }
 
