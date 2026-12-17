@@ -255,6 +255,11 @@ public enum InstrumentKind
     /// AF GMSynth: spielt einen General-MIDI-Klang aus der Klangbank des Projekts (Windows-Klangsatz, SoundFont, DLS).
     /// </summary>
     GmSynth,
+
+    /// <summary>
+    /// AF.Rack: monophoner modularer Synthesizer im Eurorack-Stil – Module einbauen, mit Kabeln verbinden, Sequenzer.
+    /// </summary>
+    Rack,
 }
 
 /// <summary>Hilfen zu <see cref="InstrumentKind"/>.</summary>

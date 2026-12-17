@@ -10,6 +10,7 @@ using AF.Mixer.Dsp.Instruments.Organ;
 using AF.Mixer.Dsp.Instruments.Pads;
 using AF.Mixer.Dsp.Instruments.Poly;
 using AF.Mixer.Dsp.Instruments.Sampler;
+using AF.Mixer.Dsp.Instruments.Rack;
 using AF.Mixer.Dsp.Instruments.Saw;
 using AF.Mixer.Dsp.Instruments.Wave;
 using AF.Mixer.Model;
@@ -125,6 +126,7 @@ public static class InstrumentMacros
         InstrumentKind.Poly => PolyMacros.Definitions,
         InstrumentKind.Pads => PadsMacros.Definitions,
         InstrumentKind.GmSynth => GmMacros.Definitions,
+        InstrumentKind.Rack => RackMacros.Definitions,
         _ => [],
     };
 
@@ -183,6 +185,7 @@ public static class InstrumentMacros
                 PolyParameters polyWithoutMacros => PolySynthesizer.PrepareForPlaying(polyWithoutMacros),
                 SawParameters sawWithoutMacros => SawSynthesizer.PrepareForPlaying(sawWithoutMacros),
                 PadsParameters padsWithoutMacros => PadsInstrument.PrepareForPlaying(padsWithoutMacros),
+                RackPatch rackWithoutMacros => RackInstrument.PrepareForPlaying(rackWithoutMacros),
                 GmSynthParameters generalWithoutMacros => GmSynth.PrepareForPlaying(generalWithoutMacros),
                 FmPatch fmWithoutMacros when fmWithoutMacros.IsMorphActive => FmSynthesizer.PrepareForPlaying(FmMorph.Resolve(fmWithoutMacros)),
                 _ => parameters,
@@ -207,6 +210,9 @@ public static class InstrumentMacros
             case PolyParameters poly:
                 PolyMacros.Apply(poly, Value);
                 return PolySynthesizer.PrepareForPlaying(poly);
+            case RackPatch rack:
+                RackMacros.Apply(rack, Value);
+                return RackInstrument.PrepareForPlaying(rack);
             case PadsParameters pads:
                 PadsMacros.Apply(pads, Value);
                 return PadsInstrument.PrepareForPlaying(pads);
@@ -282,6 +288,9 @@ public static class InstrumentMacros
                 break;
             case (PolySynthesizer poly, PolyParameters polyParameters):
                 poly.LoadParameters(polyParameters);
+                break;
+            case (RackInstrument rack, RackPatch rackPatch):
+                rack.LoadPatch(rackPatch);
                 break;
             case (PadsInstrument pads, PadsParameters padsParameters):
                 pads.LoadParameters(padsParameters);
@@ -478,6 +487,11 @@ public static class InstrumentMacros
         if (parameters is PolyParameters poly)
         {
             return PolyMacros.Read(poly, identifier);
+        }
+
+        if (parameters is RackPatch rack)
+        {
+            return RackMacros.Read(rack, identifier);
         }
 
         if (parameters is PadsParameters pads)

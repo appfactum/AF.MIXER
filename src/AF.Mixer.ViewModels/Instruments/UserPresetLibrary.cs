@@ -307,6 +307,19 @@ public sealed class PolyPresetLibrary : UserPresetLibrary
     public static string DefaultFolder => Path.Combine(ProjectFolders.DefaultProjectsRoot, "Presets", "Poly");
 }
 
+/// <summary>Eigene Patches von AF.Rack (Standard: &lt;Arbeitsordner&gt;\Presets\Rack).</summary>
+public sealed class RackPresetLibrary : UserPresetLibrary
+{
+    /// <summary>Erzeugt die Bibliothek im Standardordner.</summary>
+    public RackPresetLibrary()
+        : base(InstrumentKind.Rack, DefaultFolder, "AF.Rack", data => AF.Mixer.Dsp.Instruments.Rack.RackSerializer.TryDecode(data) is not null)
+    {
+    }
+
+    /// <summary>Standardordner.</summary>
+    public static string DefaultFolder => Path.Combine(ProjectFolders.DefaultProjectsRoot, "Presets", "Rack");
+}
+
 /// <summary>Eigene Kits von AF Pads (Standard: &lt;Arbeitsordner&gt;\Presets\Pads).</summary>
 public sealed class PadsPresetLibrary : UserPresetLibrary
 {

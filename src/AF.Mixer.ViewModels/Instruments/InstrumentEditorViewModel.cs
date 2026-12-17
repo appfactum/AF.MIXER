@@ -43,6 +43,8 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
     private SamplerEditorViewModel? _samplerEditor;
     private readonly SamplerEditorServices? _samplerServices;
     private GmEditorViewModel? _gmEditor;
+    private readonly RackEditorServices? _rackServices;
+    private RackEditorViewModel? _rackEditor;
     private readonly GmEditorServices? _gmServices;
 
     /// <summary>Erzeugt das Fenster-Modell.</summary>
@@ -63,7 +65,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
     /// <param name="samplerServices">Dialoge, Projekt-Dienste und Stem-Trennung für den Editor des AF Sampler (optional).</param>
     /// <param name="sawServices">Preset-Bibliothek und Dialoge für den Editor von AF Saw (optional).</param>
     /// <param name="gmServices">Klangbank des Projekts, Datei-Dialog und Favoriten für den Editor des AF GMSynth (optional).</param>
-    public InstrumentEditorViewModel(TrackViewModel track, InstrumentCardViewModel card, ILocalizationService localizationService, Action<InstrumentEditorViewModel> close, UndoHistory undoHistory, AreaLevel level, FmEditorServices? fmServices = null, MonoEditorServices? monoServices = null, OrganEditorServices? organServices = null, IEditorLayoutStore? layoutStore = null, KeysEditorServices? keysServices = null, WaveEditorServices? waveServices = null, PolyEditorServices? polyServices = null, PadsEditorServices? padsServices = null, SamplerEditorServices? samplerServices = null, SawEditorServices? sawServices = null, GmEditorServices? gmServices = null)
+    public InstrumentEditorViewModel(TrackViewModel track, InstrumentCardViewModel card, ILocalizationService localizationService, Action<InstrumentEditorViewModel> close, UndoHistory undoHistory, AreaLevel level, FmEditorServices? fmServices = null, MonoEditorServices? monoServices = null, OrganEditorServices? organServices = null, IEditorLayoutStore? layoutStore = null, KeysEditorServices? keysServices = null, WaveEditorServices? waveServices = null, PolyEditorServices? polyServices = null, PadsEditorServices? padsServices = null, SamplerEditorServices? samplerServices = null, SawEditorServices? sawServices = null, GmEditorServices? gmServices = null, RackEditorServices? rackServices = null)
     {
         Layout = new EditorLayoutViewModel(layoutStore ?? new MemoryEditorLayoutStore());
         Track = track;
@@ -81,6 +83,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
         _samplerServices = samplerServices;
         _sawServices = sawServices;
         _gmServices = gmServices;
+        _rackServices = rackServices;
         Level = level;
         level.PropertyChanged += (_, _) =>
         {
@@ -95,6 +98,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowsPadsEditor));
             OnPropertyChanged(nameof(ShowsSamplerEditor));
             OnPropertyChanged(nameof(ShowsGmEditor));
+            OnPropertyChanged(nameof(ShowsRackEditor));
             OnPropertyChanged(nameof(ShowsParameterList));
             OnPropertyChanged(nameof(ShowsGenericContent));
         };
@@ -153,7 +157,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
     public bool IsPlugin => Card.IsPlugin;
 
     /// <summary>True für eingebaute Instrumente ohne eigenen Editor (allgemeine Reglerliste).</summary>
-    public bool IsBuiltIn => !Card.IsPlugin && _fmEditor is null && _monoEditor is null && _organEditor is null && _keysEditor is null && _waveEditor is null && _polyEditor is null && _sawEditor is null && _padsEditor is null && _samplerEditor is null && _gmEditor is null;
+    public bool IsBuiltIn => !Card.IsPlugin && _fmEditor is null && _monoEditor is null && _organEditor is null && _keysEditor is null && _waveEditor is null && _polyEditor is null && _sawEditor is null && _padsEditor is null && _samplerEditor is null && _gmEditor is null && _rackEditor is null;
 
     /// <summary>Eingebautes Instrument (kein Plugin): Vergleich und Zurücksetzen in der Kopfzeile.</summary>
     public bool IsBuiltInInstrument => !Card.IsPlugin;
@@ -162,13 +166,19 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
     public bool ShowsFmEditor => _fmEditor is not null;
 
     /// <summary>Die allgemeine Reglerliste zeigen.</summary>
-    public bool ShowsParameterList => !Card.IsPlugin && !ShowsFmEditor && !ShowsMonoEditor && !ShowsOrganEditor && !ShowsKeysEditor && !ShowsWaveEditor && !ShowsPolyEditor && !ShowsSawEditor && !ShowsPadsEditor && !ShowsSamplerEditor && !ShowsGmEditor;
+    public bool ShowsParameterList => !Card.IsPlugin && !ShowsFmEditor && !ShowsMonoEditor && !ShowsOrganEditor && !ShowsKeysEditor && !ShowsWaveEditor && !ShowsPolyEditor && !ShowsSawEditor && !ShowsPadsEditor && !ShowsSamplerEditor && !ShowsGmEditor && !ShowsRackEditor;
 
     /// <summary>Weder FM- noch AF-Mono-Editor: allgemeiner Inhalt (Reglerliste bzw. Plugin).</summary>
-    public bool ShowsGenericContent => !ShowsFmEditor && !ShowsMonoEditor && !ShowsOrganEditor && !ShowsKeysEditor && !ShowsWaveEditor && !ShowsPolyEditor && !ShowsSawEditor && !ShowsPadsEditor && !ShowsSamplerEditor && !ShowsGmEditor;
+    public bool ShowsGenericContent => !ShowsFmEditor && !ShowsMonoEditor && !ShowsOrganEditor && !ShowsKeysEditor && !ShowsWaveEditor && !ShowsPolyEditor && !ShowsSawEditor && !ShowsPadsEditor && !ShowsSamplerEditor && !ShowsGmEditor && !ShowsRackEditor;
 
     /// <summary>Den Editor des AF GMSynth zeigen (alle Stufen).</summary>
     public bool ShowsGmEditor => _gmEditor is not null;
+
+    /// <summary>AF.Rack: eigener Editor mit dem Rack.</summary>
+    public bool ShowsRackEditor => _rackEditor is not null;
+
+    /// <summary>Editor von AF.Rack (nur bei Spuren mit AF.Rack).</summary>
+    public RackEditorViewModel? RackEditor => _rackEditor;
 
     /// <summary>Editor des AF GMSynth; null für andere Instrumente.</summary>
     public GmEditorViewModel? GmEditor => _gmEditor;
@@ -324,6 +334,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
         _padsEditor?.EndAudition();
         _samplerEditor?.EndAudition();
         _gmEditor?.EndAudition();
+        _rackEditor?.EndAudition();
     }
 
     /// <summary>Aktualisiert Texte nach einem Sprachwechsel.</summary>
@@ -461,6 +472,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
         UpdatePadsEditor();
         UpdateSamplerEditor();
         UpdateGmEditor();
+        UpdateRackEditor();
         RaiseLayoutScopeIfChanged();
         bool isFm = Track.InstrumentKind == InstrumentKind.FmSynth && !Card.IsPlugin;
         if (isFm == _fmEditor is not null)
@@ -725,6 +737,31 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
 
         OnPropertyChanged(nameof(GmEditor));
         OnPropertyChanged(nameof(ShowsGmEditor));
+        OnPropertyChanged(nameof(IsBuiltIn));
+        OnPropertyChanged(nameof(ShowsParameterList));
+        OnPropertyChanged(nameof(ShowsGenericContent));
+    }
+
+    private void UpdateRackEditor()
+    {
+        bool isRack = Track.InstrumentKind == InstrumentKind.Rack && !Card.IsPlugin;
+        if (isRack == _rackEditor is not null)
+        {
+            return;
+        }
+
+        _rackEditor?.EndAudition();
+        _rackEditor = isRack ? new RackEditorViewModel(Track, Card, _localizationService, _undoHistory, Level, _rackServices) : null;
+        bool isNeverOpened = WindowState.Left is null && WindowState.Width <= InstrumentEditorWindowState.DefaultWidth;
+        if (isRack && isNeverOpened)
+        {
+            // Noch nie geöffnet: Platz für Browser und zwei Reihen zu 104 HP.
+            WindowState.Width = InstrumentEditorWindowState.RackDefaultWidth;
+            WindowState.Height = InstrumentEditorWindowState.RackDefaultHeight;
+        }
+
+        OnPropertyChanged(nameof(RackEditor));
+        OnPropertyChanged(nameof(ShowsRackEditor));
         OnPropertyChanged(nameof(IsBuiltIn));
         OnPropertyChanged(nameof(ShowsParameterList));
         OnPropertyChanged(nameof(ShowsGenericContent));

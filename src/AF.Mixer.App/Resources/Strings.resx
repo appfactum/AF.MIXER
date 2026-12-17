@@ -20530,4 +20530,163 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Play_MicStop" xml:space="preserve">
     <value>Stop</value>
   </data>
+  <data name="Edit_RackPatch" xml:space="preserve">
+    <value>Edit AF.Rack patch</value>
+  </data>
+  <data name="Rack_Status" xml:space="preserve">
+    <value>{0} modules · {1} cables · {2} of {3} HP used</value>
+  </data>
+  <data name="Rack_Full" xml:space="preserve">
+    <value>The rack is full.</value>
+  </data>
+  <data name="Rack_OnlyOnce" xml:space="preserve">
+    <value>“{0}” can only be used once per rack.</value>
+  </data>
+  <data name="Rack_RowNotEmpty" xml:space="preserve">
+    <value>The last row still holds modules – remove them first.</value>
+  </data>
+  <data name="Rack_StepDisplay" xml:space="preserve">
+    <value>Step {0} · {1}</value>
+  </data>
+  <data name="Rack_ColorRed" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Rack_ColorBlue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Rack_ColorYellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="Rack_ColorGreen" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Rack_ColorViolet" xml:space="preserve">
+    <value>Violet</value>
+  </data>
+  <data name="Rack_ColorOrange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Rack_ColorTeal" xml:space="preserve">
+    <value>Teal</value>
+  </data>
+  <data name="Rack_ColorWhite" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="Rack_RemoveCable" xml:space="preserve">
+    <value>Remove cable</value>
+  </data>
+  <data name="Rack_ResetModule" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Rack_DuplicateModule" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Rack_RemoveModule" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Rack_Signal_Audio" xml:space="preserve">
+    <value>audio ±5 V</value>
+  </data>
+  <data name="Rack_Signal_Control" xml:space="preserve">
+    <value>CV</value>
+  </data>
+  <data name="Rack_Signal_Pitch" xml:space="preserve">
+    <value>pitch 1 V/oct</value>
+  </data>
+  <data name="Rack_Signal_Gate" xml:space="preserve">
+    <value>gate/trigger 0–10 V</value>
+  </data>
+  <data name="Rack_Input" xml:space="preserve">
+    <value>input</value>
+  </data>
+  <data name="Rack_Output" xml:space="preserve">
+    <value>output</value>
+  </data>
+  <data name="Rack_Normal" xml:space="preserve">
+    <value>without cable:</value>
+  </data>
+  <data name="Rack_PageRack" xml:space="preserve">
+    <value>Rack</value>
+  </data>
+  <data name="Rack_PreviousPatch" xml:space="preserve">
+    <value>Previous patch</value>
+  </data>
+  <data name="Rack_NextPatch" xml:space="preserve">
+    <value>Next patch</value>
+  </data>
+  <data name="Rack_Patch" xml:space="preserve">
+    <value>Patch</value>
+  </data>
+  <data name="Rack_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Rack_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Rack_Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="Rack_Cables" xml:space="preserve">
+    <value>Cables</value>
+  </data>
+  <data name="Rack_CableOpacity" xml:space="preserve">
+    <value>Cable opacity</value>
+  </data>
+  <data name="Rack_ShowNormals" xml:space="preserve">
+    <value>Show normals</value>
+  </data>
+  <data name="Rack_Zoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Rack_AddRow" xml:space="preserve">
+    <value>+ Row</value>
+  </data>
+  <data name="Rack_RemoveRow" xml:space="preserve">
+    <value>− Row</value>
+  </data>
+  <data name="Rack_Cpu" xml:space="preserve">
+    <value>CPU load</value>
+  </data>
+  <data name="Rack_Modules" xml:space="preserve">
+    <value>Modules</value>
+  </data>
+  <data name="Rack_SearchModules" xml:space="preserve">
+    <value>Search modules</value>
+  </data>
+  <data name="Rack_BrowserHint" xml:space="preserve">
+    <value>Drag a module into the rack or double-click it.</value>
+  </data>
+  <data name="Rack_Rack" xml:space="preserve">
+    <value>Rack</value>
+  </data>
+  <data name="Rack_Keyboard" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="Rack_Hint" xml:space="preserve">
+    <value>Drag from jack to jack to connect · right-click empty space: add a module · F1: help</value>
+  </data>
+  <data name="Rack_Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Help_Rack" xml:space="preserve">
+    <value>A modular synthesizer in Eurorack style. Drag from an output to an input to patch a cable (a new cable every time); drag a plug at an input to move or remove it; right-click a cable for its colour. Knobs: drag up and down (Shift: fine), double-click resets, mouse wheel. Drag a module by its panel to move it – neighbours make room. Delete removes the selected module, Ctrl+D duplicates it. Inputs without a cable use their normal (blue text under the jack). Double-click the oscilloscope to enlarge it.</value>
+  </data>
+  <data name="Help_Rack_Pages" xml:space="preserve">
+    <value>Rack: modules, cables and keyboard. Sounds: factory and own patches, save under a new name.</value>
+  </data>
+  <data name="Help_Rack_CableOpacity" xml:space="preserve">
+    <value>Makes the cables more transparent so you can see the panels behind them.</value>
+  </data>
+  <data name="Help_Rack_Normals" xml:space="preserve">
+    <value>Shows the internal connections of inputs without a cable as dashed lines (e.g. VCO 1V/Oct ← MIDI pitch).</value>
+  </data>
+  <data name="Help_Rack_Cpu" xml:space="preserve">
+    <value>Processing load of the rack on the audio thread.</value>
+  </data>
+  <data name="Help_Rack_Browser" xml:space="preserve">
+    <value>All modules by group. Drag one into a gap in the rack or double-click it to place it at the next free spot.</value>
+  </data>
+  <data name="Help_Rack_Keyboard" xml:space="preserve">
+    <value>Plays the patch. Sequencer patches in mode Key run while a key is held and follow it.</value>
+  </data>
 </root>

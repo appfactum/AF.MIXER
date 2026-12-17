@@ -429,7 +429,7 @@ internal static class PlaygroundSounds
     public static IReadOnlyList<InstrumentKind> Kinds { get; } =
     [
         InstrumentKind.Pads, InstrumentKind.DrumMachine, InstrumentKind.MonoSynth, InstrumentKind.Keys, InstrumentKind.Organ,
-        InstrumentKind.Poly, InstrumentKind.Wavetable, InstrumentKind.FmSynth, InstrumentKind.Supersaw,
+        InstrumentKind.Poly, InstrumentKind.Wavetable, InstrumentKind.FmSynth, InstrumentKind.Supersaw, InstrumentKind.Rack,
     ];
 
     /// <summary>Name des Presets oder des Instruments.</summary>

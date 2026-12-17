@@ -8,6 +8,7 @@ using AF.Mixer.Dsp.Instruments.Organ;
 using AF.Mixer.Dsp.Instruments.Pads;
 using AF.Mixer.Dsp.Instruments.Poly;
 using AF.Mixer.Dsp.Instruments.Sampler;
+using AF.Mixer.Dsp.Instruments.Rack;
 using AF.Mixer.Dsp.Instruments.Saw;
 using AF.Mixer.Dsp.Instruments.Wave;
 using AF.Mixer.Model;
@@ -60,6 +61,7 @@ public static class InstrumentCatalog
         new(InstrumentKind.Wavetable, new("AF Wave", "AF Wave"), WavePresets.DefaultIdentifier, "track-violet", SoundFileKind.None),
         new(InstrumentKind.Poly, new("AF Poly", "AF Poly"), PolyPresets.DefaultIdentifier, "track-teal", SoundFileKind.None),
         new(InstrumentKind.Supersaw, new("AF Saw", "AF Saw"), SawPresets.DefaultIdentifier, "track-violet", SoundFileKind.None),
+        new(InstrumentKind.Rack, new("AF.Rack", "AF.Rack"), RackPresets.DefaultIdentifier, "track-green", SoundFileKind.None),
         new(InstrumentKind.FmSynth, new("FM Synth", "FM-Synth"), FmPresets.TineElectricPiano.Identifier, "track-violet", SoundFileKind.Dx7Sysex),
         new(InstrumentKind.Pads, new("AF Pads", "AF Pads"), PadsKits.DefaultIdentifier, "track-red", SoundFileKind.None),
         new(InstrumentKind.DrumMachine, new("Drum Machine", "Drum-Machine"), DrumKitPresets.PunchyClub.Identifier, "track-red", SoundFileKind.None),
@@ -93,6 +95,7 @@ public static class InstrumentCatalog
         InstrumentKind.Organ => [.. OrganPresets.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, OrganPresets.CategoryOf(preset.Identifier)))],
         InstrumentKind.Keys => [.. AfKeysPresets.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, AfKeysPresets.CategoryOf(preset.Identifier)))],
         InstrumentKind.Supersaw => [.. SawPresets.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, SawPresets.CategoryOf(preset.Identifier)))],
+        InstrumentKind.Rack => [.. RackPresets.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, RackPresets.CategoryOf(preset.Identifier)))],
         InstrumentKind.Poly => [.. PolyPresets.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, PolyPresets.CategoryOf(preset.Identifier)))],
         InstrumentKind.Pads => [.. PadsKits.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, PadsKits.CategoryOf(preset.Identifier)))],
         InstrumentKind.Wavetable => [.. WavePresets.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, WavePresets.CategoryOf(preset.Identifier)))],
@@ -196,6 +199,11 @@ public static class InstrumentCatalog
         if (trackDefinition.InstrumentKind == InstrumentKind.Poly && PolySerializer.TryDecode(trackDefinition.InstrumentData) is { } ownPolySound)
         {
             return string.IsNullOrWhiteSpace(ownPolySound.Name) ? trackDefinition.PresetIdentifier : ownPolySound.Name;
+        }
+
+        if (trackDefinition.InstrumentKind == InstrumentKind.Rack && RackSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownRackPatch)
+        {
+            return string.IsNullOrWhiteSpace(ownRackPatch.Name) ? trackDefinition.PresetIdentifier : ownRackPatch.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Supersaw && SawSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownSawSound)

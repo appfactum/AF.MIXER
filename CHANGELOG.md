@@ -2,6 +2,16 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF.Rack: modularer Synthesizer – Engine, Module und Editor (17.12.2026)
+
+- Neues Instrument **AF.Rack** (12. eingebautes Instrument): ein monophoner modularer Synthesizer im Eurorack-Stil. Module einbauen, mit Kabeln verbinden, Regler drehen – nach dem Konzept „AF.Rack“ und dem UI-Entwurf.
+- 20 Module: MIDI und Ausgang (fest), Makro, VCO (Sinus, Säge, Puls), Rauschen (weiß, rosa, rot), Ladder-VCF, Multimode-VCF, VCA, Mischer, Abschwächer, ADSR, LFO, Funktion (Anstieg/Abfall, Cycle, Slew), Clock, Sequenzer (8 Schritte, Betrieb „Taste“), Quantisierer, Sample & Hold, Wavefolder, Ringmodulator, Delay und Oszilloskop.
+- Spannungsnormen wie im Eurorack: 1 V/Okt (0 V = C4, auf unter 1 Cent genau über acht Oktaven), Audio ±5 V, Ausgang ±10 V = 0 dBFS, Gates 0/10 V. Eingänge ohne Kabel nutzen ihre Normalverbindung (z. B. VCO 1V/Okt ← MIDI-Ton, Oszilloskop ← Ausgang).
+- Engine: Der Patch wird außerhalb des Audio-Threads übersetzt (Tarjan) und als Ganzes getauscht; Rückkopplungen laufen Sample für Sample mit einem Sample Verzögerung. Zweifache Überabtastung, Regler in 5 ms geglättet, ungültige Werte werden zu Stille und setzen das Modul zurück.
+- Aus AF Mono/Poly übernommen, damit die damals behobenen Fehler nicht auftreten: Puls gleichphasig zum Sägezahn, Oszillatoren mit versetzter Startphase, Mischer summiert analog mit weicher Sättigung, warmer Ladder-Drive mit Bassausgleich, weiche Ausgangsstufe (bis −4,4 dBFS unverändert, kein hartes Clipping), Pegelabgleich auf −20 LUFS, der beim Bearbeiten eines Werks-Patches in den Patch wandert.
+- Editor im Instrumentfenster: Kopfleiste (Rack/Klänge, Patch-Auswahl, Rückgängig, Kabel-Deckkraft, „Normale zeigen“, Zoom, Reihen, CPU), Modul-Browser mit Suche (ziehen oder doppelklicken), das Rack mit 2 bis 4 Reihen zu 104 HP ohne Abstände und ohne Schrauben, LCD-Anzeigen, LEDs, Oszilloskop (Doppelklick vergrößert), Kabel reihum aus acht Farben (Rechtsklick: Farbe, Abziehen), Kontextmenüs, kleine Tastatur, Notizen.
+- AF.Rack im Klang-Browser, auf der Instrumentkarte (Makro 1–4, Lautstärke), mit eigenen Patches (Presets\Rack) und auf dem Spielplatz.
+
 ## Spielplatz: Stop während der Aufnahme, Audio-Loops auf ganze Takte gedehnt (17.12.2026)
 
 - Mikrofon-Looper: Während der Aufnahme heißt der Knopf „Stop“ statt „Record“.

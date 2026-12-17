@@ -111,7 +111,7 @@ public static class InstrumentLevelCalibration
     {
         ArgumentNullException.ThrowIfNull(trackDefinition);
         if (trackDefinition.InstrumentKind is InstrumentKind.Sampler or InstrumentKind.Audio or InstrumentKind.GmSynth
-            || ((trackDefinition.InstrumentKind is InstrumentKind.FmSynth or InstrumentKind.Supersaw or InstrumentKind.MonoSynth or InstrumentKind.Organ or InstrumentKind.Keys or InstrumentKind.Wavetable or InstrumentKind.Poly or InstrumentKind.Pads) && !string.IsNullOrEmpty(trackDefinition.InstrumentData)))
+            || ((trackDefinition.InstrumentKind is InstrumentKind.FmSynth or InstrumentKind.Supersaw or InstrumentKind.MonoSynth or InstrumentKind.Organ or InstrumentKind.Keys or InstrumentKind.Wavetable or InstrumentKind.Poly or InstrumentKind.Pads or InstrumentKind.Rack) && !string.IsNullOrEmpty(trackDefinition.InstrumentData)))
         {
             return 0.0;
         }
@@ -127,6 +127,11 @@ public static class InstrumentLevelCalibration
         if (trackDefinition.InstrumentKind == InstrumentKind.Poly)
         {
             return PolyLevelTrims.TrimDecibels.TryGetValue(presetIdentifier, out double polyTrim) ? polyTrim : 0.0;
+        }
+
+        if (trackDefinition.InstrumentKind == InstrumentKind.Rack)
+        {
+            return RackLevelTrims.TrimDecibels.TryGetValue(presetIdentifier, out double rackTrim) ? rackTrim : 0.0;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Supersaw)

@@ -2014,3 +2014,15 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 189.1 Mikrofon-Looper: Record drücken – der Knopf heißt „Stop“; nochmal drücken – wieder „Record“.
 - [ ] 189.2 Audio-Loop mit Tempo im Namen, dessen Länge nicht genau auf Takte passt, auf einen Audio-Körper ziehen: Platz zeigt 4 (bzw. 1/2/8) Takte, der Loop läuft ohne Lücke und ohne Sprung im Takt; Reiter Sequenz zeigt das angepasste Tempo der Datei.
 - [ ] 189.3 Audio-Loop, der genau passt (z. B. 2 Takte bei 120 BPM = 4 s): Tempo der Datei unverändert 120 BPM.
+
+## 190. AF.Rack: Engine, Module und Editor
+
+- [ ] 190.1 Neue Spur → AF.Rack: Der Grundpatch (VCO → Ladder-VCF → VCA → Ausgang, ADSR auf VCA und Filter) klingt beim Spielen und verklingt nach dem Loslassen; das Oszilloskop zeigt den Ausgang.
+- [ ] 190.2 Instrumentfenster öffnen: Browser links, Rack mit zwei Reihen ohne Abstände und ohne Schrauben, Tastatur unten; mit der Tastatur spielen, die Note leuchtet.
+- [ ] 190.3 Modul aus dem Browser in eine Lücke ziehen (Platzhalter erscheint, Nachbarn rücken zur Seite) und per Doppelklick an die nächste freie Stelle setzen; Modul an der Frontplatte verschieben.
+- [ ] 190.4 Kabel von einem Ausgang zu einem Eingang ziehen (passende Buchsen leuchten); Stecker am Eingang umstecken und ins Leere ziehen (abgezogen); Rechtsklick aufs Kabel: Farbe ändern.
+- [ ] 190.5 Regler ziehen (Umschalt fein), Doppelklick setzt zurück, Mausrad; das LCD zeigt zwei Sekunden lang den bewegten Wert, Filter-LCD folgt der Hüllkurve.
+- [ ] 190.6 Entf löscht, Strg+D verdoppelt das gewählte Modul; Rückgängig/Wiederholen in der Kopfleiste; MIDI und Ausgang lassen sich nicht löschen.
+- [ ] 190.7 „Normale zeigen“ zeichnet gestrichelte Linien (z. B. MIDI → VCO 1V/Okt); Kabel-Deckkraft und Zoom wirken; „+ Reihe“ bis vier Reihen, „− Reihe“ nur bei leerer letzter Reihe.
+- [ ] 190.8 Oszilloskop: Doppelklick vergrößert, ein Klick schließt; Kabel in „Signal“ zeigt das gesteckte Signal statt des Ausgangs.
+- [ ] 190.9 Patch bearbeiten und unter „Klänge“ speichern; Lautstärke bleibt gleich wie beim Werks-Patch.

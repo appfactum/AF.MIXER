@@ -395,6 +395,11 @@
         <views:SamplerEditorView DataContext="{Binding SamplerEditor}" />
       </ScrollViewer>
 
+      <!-- AF.Rack: Modul-Browser, Rack und Tastatur, auf allen Stufen (das Rack scrollt selbst) -->
+      <Grid Margin="16,14,16,10" Visibility="{Binding ShowsRackEditor, Converter={StaticResource BooleanToVisibility}}">
+        <views:RackEditorView DataContext="{Binding RackEditor}" />
+      </Grid>
+
       <!-- AF GMSynth: Klangbank, Klanggruppen, Klangliste und Formung, auf allen Stufen -->
       <Grid Visibility="{Binding ShowsGmEditor, Converter={StaticResource BooleanToVisibility}}">
         <views:GmEditorView DataContext="{Binding GmEditor}" />

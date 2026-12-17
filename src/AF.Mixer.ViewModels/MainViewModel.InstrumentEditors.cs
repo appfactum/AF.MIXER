@@ -29,7 +29,7 @@ public sealed partial class MainViewModel
 
     /// <summary>Die Bibliotheken eigener Klänge aller Instrumente.</summary>
     public IReadOnlyList<UserPresetLibrary> PresetLibraries =>
-        [FmPresetLibrary, MonoPresetLibrary, OrganPresetLibrary, KeysPresetLibrary, WavePresetLibrary, PolyPresetLibrary, SawPresetLibrary, PadsPresetLibrary, SamplerPresetLibrary];
+        [FmPresetLibrary, MonoPresetLibrary, OrganPresetLibrary, KeysPresetLibrary, WavePresetLibrary, PolyPresetLibrary, SawPresetLibrary, PadsPresetLibrary, SamplerPresetLibrary, RackPresetLibrary];
 
     /// <summary>Bibliothek eigener Klänge eines Instruments (null: das Instrument hat keine).</summary>
     public UserPresetLibrary? PresetLibraryFor(InstrumentKind kind) => PresetLibraries.FirstOrDefault(library => library.Instrument == kind);
@@ -128,6 +128,9 @@ public sealed partial class MainViewModel
     /// <summary>Eigene Klänge von AF Poly (Dokumente\AF.MIXER\Presets\Poly).</summary>
     public PolyPresetLibrary PolyPresetLibrary { get; } = new();
 
+    /// <summary>Eigene Patches von AF.Rack (Dokumente\AF.MIXER\Presets\Rack).</summary>
+    public RackPresetLibrary RackPresetLibrary { get; } = new();
+
     /// <summary>Eigene Klänge von AF Saw (Dokumente\AF.MIXER\Presets\Saw).</summary>
     public SawPresetLibrary SawPresetLibrary { get; } = new();
 
@@ -150,7 +153,8 @@ public sealed partial class MainViewModel
                 CreatePadsServices(),
                 CreateSamplerServices(),
                 new SawEditorServices(SawPresetLibrary, _dialogService, text => StatusText = text),
-                CreateGmServices())
+                CreateGmServices(),
+                new RackEditorServices(RackPresetLibrary, _dialogService, text => StatusText = text))
             : null;
 
     // Dienste des Editors des AF Sampler: Dialoge, Projekttonart, Projektordner (für die Stems), Stem-Trennung.

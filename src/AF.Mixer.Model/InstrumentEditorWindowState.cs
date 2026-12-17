@@ -49,6 +49,12 @@ public sealed class InstrumentEditorWindowState
     /// <summary>Standardhöhe der kompakten Oberfläche von AF Poly und AF Wave.</summary>
     public const double PolyDefaultHeight = 860.0;
 
+    /// <summary>Standardbreite für AF.Rack (Browser und eine Reihe zu 104 HP).</summary>
+    public const double RackDefaultWidth = 1500.0;
+
+    /// <summary>Standardhöhe für AF.Rack (zwei Reihen, Kopfleiste und Tastatur).</summary>
+    public const double RackDefaultHeight = 940.0;
+
     /// <summary>Kleinste Breite.</summary>
     public const double MinimumWidth = 520.0;
 
