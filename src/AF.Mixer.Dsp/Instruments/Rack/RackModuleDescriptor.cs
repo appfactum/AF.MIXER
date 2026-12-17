@@ -303,6 +303,13 @@ public sealed class RackModuleDescriptor
     /// <summary>Gruppe im Browser.</summary>
     public RackModuleGroup Group { get; }
 
+    /// <summary>Titel auf der Frontplatte, wenn der Name dafür zu lang ist (sonst der Name).</summary>
+    public LocalizedName PanelName
+    {
+        get => field.English is null ? Name : field;
+        init;
+    }
+
     /// <summary>Breite in HP.</summary>
     public int WidthHp { get; }
 

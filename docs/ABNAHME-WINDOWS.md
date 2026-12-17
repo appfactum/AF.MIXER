@@ -2052,3 +2052,8 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 193.3 LCDs, Oszilloskop und Ausgangsfelder in Display-Farben mit Akzentfarbe, Schrift in den Ausgangsfeldern hell und gut lesbar.
 - [ ] 193.4 Helles Design und andere Akzentfarbe einstellen: das Rack folgt sofort.
 - [ ] 193.5 Virtuelles Keyboard einschalten: im Hauptfenster sichtbar, in keinem Instrumentfenster.
+
+## 194. AF.Rack: Miniaturen im Browser
+
+- [ ] 194.1 Modul-Browser: jedes Modul erscheint als kleine Miniatur, die seiner Frontplatte entspricht (z. B. VCO mit LCD, vier Reglern und Buchsen; Sequenzer mit acht Reglern und Schritt-Tasten).
+- [ ] 194.2 Sample & Hold einsetzen: Titel „S & H“ passt ins Modul; im Browser steht „Sample & Hold“.

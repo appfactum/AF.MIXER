@@ -424,6 +424,7 @@ public static class RackModuleCatalog
             [port("out", "Out", "Out", RackSignalType.Control, 0.5, OutputRow)],
             descriptor => new RackSampleHoldProcessor(descriptor))
         {
+            PanelName = new("S & H", "S & H"),
             Description = new("Holds the input on each trigger – without a cable random voltages from internal noise.", "Hält bei jedem Trigger den Eingang fest – ohne Kabel zufällige Spannungen aus internem Rauschen."),
         });
 

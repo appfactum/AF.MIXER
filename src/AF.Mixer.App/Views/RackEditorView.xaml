@@ -15,21 +15,15 @@
         <ResourceDictionary Source="/Views/SoundEditorResources.xaml" />
       </ResourceDictionary.MergedDictionaries>
 
-      <!-- Ein Modul im Browser: kleine Frontplatte (Breite nach HP), Name, Breite. -->
+      <!-- Ein Modul im Browser: Miniatur des Moduls (Breite nach HP, Regler, Buchsen und LCD an ihren Plätzen), Name, Breite. -->
       <DataTemplate x:Key="RackBrowserItemTemplate" DataType="{x:Type instruments:RackBrowserItemViewModel}">
-        <Border x:Name="Row" Height="32" Padding="8,0" CornerRadius="6" Background="Transparent" Cursor="Hand"
+        <Border x:Name="Row" MinHeight="64" Padding="8,4" CornerRadius="6" Background="Transparent" Cursor="Hand"
                 ToolTip="{Binding Description}"
                 MouseLeftButtonDown="onBrowserItemMouseDown" MouseMove="onBrowserItemMouseMove">
           <DockPanel VerticalAlignment="Center">
-            <Border DockPanel.Dock="Left" Height="26" Width="{Binding PlateWidth}" CornerRadius="2"
-                    BorderBrush="#474E5A" BorderThickness="1" Margin="0,0,10,0">
-              <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                  <GradientStop Color="#3A3F48" Offset="0" />
-                  <GradientStop Color="#2B3038" Offset="1" />
-                </LinearGradientBrush>
-              </Border.Background>
-            </Border>
+            <Grid DockPanel.Dock="Left" Width="72" Margin="0,0,10,0">
+              <controls:RackModuleThumbnail Descriptor="{Binding Descriptor}" Height="56" HorizontalAlignment="Left" />
+            </Grid>
             <TextBlock DockPanel.Dock="Right" Text="{Binding WidthText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text.Primary}" />
           </DockPanel>

@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF.Rack: Miniaturen im Modul-Browser, Titel „S & H“ (17.12.2026)
+
+- Der Modul-Browser zeigt jedes Modul als Miniatur: Feld in seiner Breite mit LCD, Reglern, Tasten, Buchsen und Ausgangsfeld an ihren Plätzen, in den Farben des Racks.
+- Sample & Hold trägt auf der Frontplatte den Titel „S & H“ (der volle Name passte nicht); im Browser heißt es weiter „Sample & Hold“.
+
 ## AF.Rack: Optik wie die anderen Instrumente, Tastatur nur im Hauptfenster (17.12.2026)
 
 - Das Rack nutzt jetzt die Gestaltung der übrigen Instrumente: Jede Reihe ist ein Gruppenfeld (wie der Hintergrund der Module von AF Saw/AF Poly), jedes Modul ein Feld wie „Stack A“ – das gewählte Modul mit Akzentrahmen auf zarter Akzentfläche.

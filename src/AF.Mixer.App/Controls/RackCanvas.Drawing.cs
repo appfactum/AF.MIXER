@@ -192,7 +192,7 @@ public sealed partial class RackCanvas
             isSelected ? penOf(themeBrush("Brush.Accent"), 2.0) : penOf(themeBrush("Brush.Border"), 1.0),
             isSelected ? new Rect(panel.X + 1.0, panel.Y + 1.0, panel.Width - 2.0, panel.Height - 2.0) : new Rect(panel.X + 0.5, panel.Y + 0.5, panel.Width - 1.0, panel.Height - 1.0),
             5, 5);
-        drawCentered(drawingContext, descriptor.Name.ForCulture(culture), fontSize("FontSize.Overline", 11.0) + 1.0, SansBoldFace,
+        drawCentered(drawingContext, descriptor.PanelName.ForCulture(culture), fontSize("FontSize.Overline", 11.0) + 1.0, SansBoldFace,
             themeBrush(isSelected ? "Brush.Text.Primary" : "Brush.Text.Secondary"), new Point(panel.X + (panel.Width / 2.0), panel.Y + 22.0));
         if (descriptor.OutputZoneTop > 0.0 && descriptor.Outputs.Any(port => !port.IsHidden))
         {
