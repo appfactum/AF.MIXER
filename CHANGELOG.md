@@ -2,6 +2,14 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF.Rack: Optik wie die anderen Instrumente, Tastatur nur im Hauptfenster (17.12.2026)
+
+- Das Rack nutzt jetzt die Gestaltung der übrigen Instrumente: Jede Reihe ist ein Gruppenfeld (wie der Hintergrund der Module von AF Saw/AF Poly), jedes Modul ein Feld wie „Stack A“ – das gewählte Modul mit Akzentrahmen auf zarter Akzentfläche.
+- Regler sehen aus wie überall in AF.MIXER (Kappe mit Fase, Stellweg, Wert und Zeiger in der Akzentfarbe, bipolare Regler von der Mitte) und verhalten sich gleich: 180 Pixel für den ganzen Weg, Umschalt fünfmal feiner, Doppelklick Vorgabe, Mausrad und Pfeiltasten in 1-%-Schritten. Beschriftung über, Wert unter dem Regler.
+- LCDs und Oszilloskop in den Farben der Displays (Akzentfarbe auf der Display-Fläche, im hellen Design „Papier“). Die Patchfelder der Ausgänge (z. B. Ton, Gate, Velo am MIDI-Modul) haben dieselbe Fläche wie die LCDs mit heller Schrift.
+- Tasten, Schritte, LEDs, Hinweise und Platzhalter folgen dem Thema und der Akzentfarbe; alles wechselt mit hellem/dunklem Design.
+- Das virtuelle Keyboard erscheint nur noch im Hauptfenster, nicht mehr zusätzlich unten in den Instrumentfenstern.
+
 ## AF.Rack: drei Reihen, Breite nach Fenster, größere Module, VCO mit Dreieck (17.12.2026)
 
 - Das Rack hat immer drei Reihen. Ältere Patches mit einer vierten Reihe werden beim Laden umgestellt (die Module rücken an freie Stellen).

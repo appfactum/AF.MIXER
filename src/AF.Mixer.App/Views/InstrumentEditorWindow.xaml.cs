@@ -52,13 +52,6 @@ public partial class InstrumentEditorWindow : ChromeWindow
         SizeChanged += (_, _) => RememberBounds();
         Activated += (_, _) => _mainViewModel.OnInstrumentEditorActivated(Editor);
         Deactivated += (_, _) => _mainViewModel.ReleaseComputerKeyboard();
-        // Virtuelles Keyboard: dasselbe wie im Hauptfenster, eingeblendet solange es eingeschaltet ist.
-        VirtualKeyboardPanel.DataContext = mainViewModel.VirtualKeyboard;
-        VirtualKeyboardPanel.SetBinding(VisibilityProperty, new Binding(nameof(VirtualKeyboardViewModel.IsShown))
-        {
-            Source = mainViewModel.VirtualKeyboard,
-            Converter = new BooleanToVisibilityConverter(),
-        });
         PreviewKeyDown += Window_PreviewKeyDown;
         PreviewKeyUp += Window_PreviewKeyUp;
         CompositionTarget.Rendering += OnRendering;

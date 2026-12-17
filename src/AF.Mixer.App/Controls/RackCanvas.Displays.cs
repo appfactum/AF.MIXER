@@ -7,20 +7,12 @@ using AF.Mixer.ViewModels.Instruments;
 namespace AF.Mixer.App.Controls;
 
 /// <summary>
-/// LCD-Anzeigen der Module (grün auf dunkel) und das Oszilloskop. Oben links steht der zuletzt bewegte Regler (zwei
+/// LCD-Anzeigen der Module und das Oszilloskop in den Farben der Displays der Instrumente (Akzentfarbe auf der
+/// Display-Fläche, im hellen Design „Papier“). Oben links steht der zuletzt bewegte Regler (zwei
 /// Sekunden lang), sonst der wichtigste Wert; die Bilder folgen der Modulation aus der Engine.
 /// </summary>
 public sealed partial class RackCanvas
 {
-    private static readonly Brush LcdBrush = frozen("#0c1714");
-    private static readonly Pen LcdPen = frozenPen("#050807", 1.0);
-    private static readonly Brush InkBrush = frozen("#6fd39a");
-    private static readonly Brush InkDimBrush = frozen("#2a5a44");
-    private static readonly Pen InkPen = frozenPen("#6fd39a", 1.6, PenLineCap.Round);
-    private static readonly Pen InkThinPen = frozenPen("#6fd39a", 1.2, PenLineCap.Round);
-    private static readonly Brush ScopeBrush = frozen("#0c1512");
-    private static readonly Pen ScopeGridPen = frozenPen("#1d2b25", 1.0);
-    private static readonly Pen ScopeTracePen = frozenPen("#6fd39a", 1.5, PenLineCap.Round);
     private static readonly string[] NoteNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 
     private readonly float[] _scopeBuffer = new float[RackScopeProcessor.BufferLength];
@@ -28,7 +20,7 @@ public sealed partial class RackCanvas
     // Ein LCD mit Beschriftung und Bild.
     private void drawLcd(DrawingContext drawingContext, Rect lcd, RackEditorViewModel editor, RackModuleState module, RackModuleDescriptor descriptor, RackModuleProcessor? processor)
     {
-        drawingContext.DrawRoundedRectangle(LcdBrush, LcdPen, lcd, 3, 3);
+        drawingContext.DrawRoundedRectangle(DisplayBackground, null, lcd, 3, 3);
         CultureInfo culture = editor.Culture;
         double value(string name)
         {
@@ -44,7 +36,7 @@ public sealed partial class RackCanvas
             case RackDisplayKind.Midi:
                 RackMidiProcessor? midi = processor as RackMidiProcessor;
                 int note = midi?.CurrentNote ?? -1;
-                drawCentered(drawingContext, note < 0 ? "—" : noteName(note) + " " + ((int)Math.Round((midi?.CurrentVelocity ?? 0.0) * 127.0)).ToString(culture), 18.0, MonoFace, InkBrush, new Point(lcd.X + (lcd.Width / 2.0), lcd.Y + (lcd.Height / 2.0)));
+                drawCentered(drawingContext, note < 0 ? "—" : noteName(note) + " " + ((int)Math.Round((midi?.CurrentVelocity ?? 0.0) * 127.0)).ToString(culture), 18.0, MonoFace, DisplayInk, new Point(lcd.X + (lcd.Width / 2.0), lcd.Y + (lcd.Height / 2.0)));
                 break;
             case RackDisplayKind.Oscillator:
                 double frequency = (processor as RackVcoProcessor)?.CurrentFrequencyHz ?? 0.0;
@@ -68,7 +60,7 @@ public sealed partial class RackCanvas
                 double share = rise / Math.Max(0.1, rise + Math.Log10(Math.Max(1.0, value("fall"))));
                 double level = (processor as RackFunctionProcessor)?.CurrentLevel ?? 0.0;
                 drawPolyline(drawingContext, graph, [(0.0, 1.0), (share, 0.0), (1.0, 1.0)]);
-                drawingContext.DrawEllipse(InkBrush, null, new Point(graph.Right - 4.0, graph.Bottom - (level * graph.Height)), 2.5, 2.5);
+                drawingContext.DrawEllipse(DisplayInk, null, new Point(graph.Right - 4.0, graph.Bottom - (level * graph.Height)), 2.5, 2.5);
                 break;
             case RackDisplayKind.Lfo:
                 bool isSynced = value("sync") >= 0.5;
@@ -82,7 +74,7 @@ public sealed partial class RackCanvas
 
                 drawPolyline(drawingContext, graph, sine);
                 double phase = (processor as RackLfoProcessor)?.CurrentPhase ?? 0.0;
-                drawingContext.DrawEllipse(InkBrush, null, new Point(graph.X + (phase * graph.Width / 2.0), graph.Y + ((0.5 - (Math.Sin(phase * 2.0 * Math.PI) * 0.45)) * graph.Height)), 2.5, 2.5);
+                drawingContext.DrawEllipse(DisplayInk, null, new Point(graph.X + (phase * graph.Width / 2.0), graph.Y + ((0.5 - (Math.Sin(phase * 2.0 * Math.PI) * 0.45)) * graph.Height)), 2.5, 2.5);
                 break;
             case RackDisplayKind.Mixer:
                 RackMixerProcessor? mixer = processor as RackMixerProcessor;
@@ -91,8 +83,8 @@ public sealed partial class RackCanvas
                 {
                     double height = Math.Clamp((mixer?.InputPeak(channel) ?? 0.0) / 10.0, 0.0, 1.0) * (lcd.Height - 8.0);
                     double width = (lcd.Width - 20.0) / 4.0;
-                    drawingContext.DrawRectangle(InkDimBrush, null, new Rect(lcd.X + 4.0 + (channel * (width + 4.0)), lcd.Y + 4.0, width, lcd.Height - 8.0));
-                    drawingContext.DrawRectangle(InkBrush, null, new Rect(lcd.X + 4.0 + (channel * (width + 4.0)), lcd.Bottom - 4.0 - height, width, height));
+                    drawingContext.DrawRectangle(DisplayGrid, null, new Rect(lcd.X + 4.0 + (channel * (width + 4.0)), lcd.Y + 4.0, width, lcd.Height - 8.0));
+                    drawingContext.DrawRectangle(DisplayFill, null, new Rect(lcd.X + 4.0 + (channel * (width + 4.0)), lcd.Bottom - 4.0 - height, width, height));
                 }
 
                 break;
@@ -105,14 +97,14 @@ public sealed partial class RackCanvas
                 for (int semitone = 0; semitone < 12; semitone++)
                 {
                     bool isInScale = (mask & (1 << ((semitone - root + 12) % 12))) != 0;
-                    Brush brush = semitone == current ? WhiteBrush : isInScale ? InkBrush : InkDimBrush;
+                    Brush brush = semitone == current ? DisplayText : isInScale ? DisplayInk : DisplayGrid;
                     drawingContext.DrawRectangle(brush, null, new Rect(graph.X + (semitone * cell) + 0.5, graph.Y + 4.0, cell - 1.0, graph.Height - 6.0));
                 }
 
                 break;
             case RackDisplayKind.Clock:
                 double tempo = (processor as RackClockProcessor)?.Tempo ?? 120.0;
-                drawCentered(drawingContext, tempo.ToString("0", culture), 20.0, MonoFace, InkBrush, new Point(lcd.X + (lcd.Width / 2.0), lcd.Y + (lcd.Height / 2.0)));
+                drawCentered(drawingContext, tempo.ToString("0", culture), 20.0, MonoFace, DisplayInk, new Point(lcd.X + (lcd.Width / 2.0), lcd.Y + (lcd.Height / 2.0)));
                 break;
             case RackDisplayKind.Sequencer:
                 int currentStep = (processor as RackSequencerProcessor)?.CurrentStep ?? -1;
@@ -121,7 +113,7 @@ public sealed partial class RackCanvas
                 {
                     double semitones = value("step" + (step + 1).ToString(CultureInfo.InvariantCulture));
                     double height = Math.Max(2.0, (semitones + 12.0) / 36.0 * graph.Height);
-                    drawingContext.DrawRectangle(step == currentStep ? WhiteBrush : InkBrush, null, new Rect(graph.X + (step * barWidth) + 1.0, graph.Bottom - height, barWidth - 2.0, height));
+                    drawingContext.DrawRectangle(step == currentStep ? DisplayText : DisplayFill, null, new Rect(graph.X + (step * barWidth) + 1.0, graph.Bottom - height, barWidth - 2.0, height));
                 }
 
                 label = currentStep < 0 ? string.Empty
@@ -137,7 +129,7 @@ public sealed partial class RackCanvas
                 for (int echo = 0; echo < 6 && tap > 0.05; echo++)
                 {
                     double x = graph.X + 4.0 + (echo * (graph.Width - 8.0) / 5.0);
-                    drawingContext.DrawLine(InkPen, new Point(x, graph.Bottom), new Point(x, graph.Bottom - (tap * graph.Height)));
+                    drawingContext.DrawLine(penOf(DisplayInk, 1.6), new Point(x, graph.Bottom), new Point(x, graph.Bottom - (tap * graph.Height)));
                     tap *= Math.Max(0.05, feedback);
                 }
 
@@ -164,14 +156,14 @@ public sealed partial class RackCanvas
 
         if (label.Length > 0)
         {
-            drawingContext.DrawText(formatted(label, 11.5, MonoFace, InkBrush), new Point(lcd.X + 5.0, lcd.Y + 2.0));
+            drawingContext.DrawText(formatted(label, 11.5, MonoFace, DisplayInk), new Point(lcd.X + 5.0, lcd.Y + 2.0));
         }
 
         drawingContext.Pop();
     }
 
     // Die Wellen, die am VCO ausgeleitet werden, übereinander in der Farbe ihres Kabels (ohne Kabel: nichts).
-    private static void drawOscillatorWaves(DrawingContext drawingContext, Rect area, RackEditorViewModel editor, RackModuleState module, double pulseWidth)
+    private void drawOscillatorWaves(DrawingContext drawingContext, Rect area, RackEditorViewModel editor, RackModuleState module, double pulseWidth)
     {
         HashSet<string> drawn = [];
         foreach (RackCable cable in editor.Patch.Cables)
@@ -204,7 +196,7 @@ public sealed partial class RackCanvas
     }
 
     // Linienzug in einem Bereich (x, y jeweils 0 bis 1, y nach unten).
-    private static void drawPolyline(DrawingContext drawingContext, Rect area, IReadOnlyList<(double X, double Y)> points, Pen? pen = null)
+    private void drawPolyline(DrawingContext drawingContext, Rect area, IReadOnlyList<(double X, double Y)> points, Pen? pen = null)
     {
         if (points.Count < 2)
         {
@@ -219,11 +211,11 @@ public sealed partial class RackCanvas
         }
 
         geometry.Freeze();
-        drawingContext.DrawGeometry(null, pen ?? InkThinPen, geometry);
+        drawingContext.DrawGeometry(null, pen ?? penOf(DisplayInk, 1.4), geometry);
     }
 
     // Frequenzgang eines Filters (Näherung: Tiefpass 4. bzw. Multimode 2. Ordnung mit Resonanzspitze), 20 Hz bis 20 kHz.
-    private static void drawFilterCurve(DrawingContext drawingContext, Rect area, double cutoff, double resonance, double mode, bool isLadder)
+    private void drawFilterCurve(DrawingContext drawingContext, Rect area, double cutoff, double resonance, double mode, bool isLadder)
     {
         List<(double, double)> points = [];
         double quality = 0.6 + (resonance * 6.0);
@@ -253,7 +245,7 @@ public sealed partial class RackCanvas
     }
 
     // Hüllkurve: Zeiten logarithmisch, Halten fest, laufender Punkt rechts am Rand.
-    private static void drawEnvelope(DrawingContext drawingContext, Rect area, double attack, double decay, double sustain, double release, double level)
+    private void drawEnvelope(DrawingContext drawingContext, Rect area, double attack, double decay, double sustain, double release, double level)
     {
         double attackWidth = Math.Log10(Math.Max(1.0, attack) + 1.0);
         double decayWidth = Math.Log10(Math.Max(1.0, decay) + 1.0);
@@ -263,14 +255,14 @@ public sealed partial class RackCanvas
         double d = a + (decayWidth / total);
         double s = d + (2.0 / total);
         drawPolyline(drawingContext, area, [(0.0, 1.0), (a, 0.0), (d, 1.0 - sustain), (s, 1.0 - sustain), (1.0, 1.0)]);
-        drawingContext.DrawEllipse(InkBrush, null, new Point(area.Right - 3.0, area.Bottom - (Math.Clamp(level, 0.0, 1.0) * area.Height)), 2.5, 2.5);
+        drawingContext.DrawEllipse(DisplayInk, null, new Point(area.Right - 3.0, area.Bottom - (Math.Clamp(level, 0.0, 1.0) * area.Height)), 2.5, 2.5);
     }
 
     // Oszilloskop: Spur aus dem Ringpuffer, Triggerung, Anzeige von Spitzenspannung und Note.
     private void drawScope(DrawingContext drawingContext, Rect screen, RackModuleState module, RackModuleDescriptor descriptor, RackScopeProcessor? scope, CultureInfo culture, bool isLarge)
     {
-        drawingContext.DrawRoundedRectangle(ScopeBrush, KnobPen, screen, 3, 3);
-        drawingContext.DrawLine(ScopeGridPen, new Point(screen.X, screen.Y + (screen.Height / 2.0)), new Point(screen.Right, screen.Y + (screen.Height / 2.0)));
+        drawingContext.DrawRoundedRectangle(DisplayBackground, null, screen, 3, 3);
+        drawingContext.DrawLine(penOf(DisplayGrid, 1.0), new Point(screen.X, screen.Y + (screen.Height / 2.0)), new Point(screen.Right, screen.Y + (screen.Height / 2.0)));
         double timeMilliseconds = module.GetParameter("time", 20.0);
         double heightVolts = Math.Max(0.5, module.GetParameter("height", 6.0));
         int trigger = (int)module.GetParameter("trigger", 0.0);
@@ -319,7 +311,7 @@ public sealed partial class RackCanvas
 
                 geometry.Freeze();
                 drawingContext.PushClip(new RectangleGeometry(screen));
-                drawingContext.DrawGeometry(null, ScopeTracePen, geometry);
+                drawingContext.DrawGeometry(null, penOf(DisplayInk, 1.5), geometry);
                 drawingContext.Pop();
             }
         }
@@ -331,7 +323,7 @@ public sealed partial class RackCanvas
             readout += " · " + frequencyName(frequency, culture);
         }
 
-        drawCentered(drawingContext, readout, isLarge ? 13.0 : 11.5, MonoFace, InkBrush, new Point(screen.X + (screen.Width / 2.0), screen.Bottom + 14.0));
+        drawCentered(drawingContext, readout, isLarge ? 13.0 : 11.5, MonoFace, DisplayInk, new Point(screen.X + (screen.Width / 2.0), screen.Bottom + 14.0));
         _ = descriptor;
     }
 
@@ -344,8 +336,8 @@ public sealed partial class RackCanvas
         }
 
         double width = Math.Min(720.0, RackWidth - 80.0);
-        Rect frame = new((RackWidth - width) / 2.0, RailHeight + 20.0, width, 340.0);
-        drawingContext.DrawRoundedRectangle(HintBackground, HintPen, frame, 8, 8);
+        Rect frame = new((RackWidth - width) / 2.0, 20.0, width, 340.0);
+        drawingContext.DrawRoundedRectangle(themeBrush("Brush.Surface.Raised"), penOf(themeBrush("Brush.Border"), 1.0), frame, 8, 8);
         Rect screen = new(frame.X + 16.0, frame.Y + 16.0, frame.Width - 32.0, frame.Height - 56.0);
         drawScope(drawingContext, screen, module, descriptor, editor.Live?.FindProcessor(module.Id) as RackScopeProcessor, editor.Culture, isLarge: true);
     }

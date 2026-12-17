@@ -2044,3 +2044,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 192.4 Kopfleiste: nur Seiten, Kabel, Normale zeigen, Zoom, CPU mit grünem Balken und die Notizen des Patches (abgeschnitten mit Tooltip).
 - [ ] 192.5 Klänge-Seite: Beim Speichern Name und Notizen eingeben; danach stehen die Notizen in der Kopfleiste.
 - [ ] 192.6 VCO: Säge und Dreieck auskabeln – das LCD zeigt beide Wellen in den Kabelfarben; Kabel abziehen – die Welle verschwindet.
+
+## 193. AF.Rack: Optik der Instrumente
+
+- [ ] 193.1 AF.Rack öffnen: Reihen als Gruppenfelder, Module als Felder wie bei AF Saw; ein Klick auf ein Modul hebt es mit Akzentrahmen hervor.
+- [ ] 193.2 Regler: Optik wie bei AF Saw; ziehen, Umschalt fein, Doppelklick, Mausrad und Pfeiltasten wirken wie bei den anderen Instrumenten.
+- [ ] 193.3 LCDs, Oszilloskop und Ausgangsfelder in Display-Farben mit Akzentfarbe, Schrift in den Ausgangsfeldern hell und gut lesbar.
+- [ ] 193.4 Helles Design und andere Akzentfarbe einstellen: das Rack folgt sofort.
+- [ ] 193.5 Virtuelles Keyboard einschalten: im Hauptfenster sichtbar, in keinem Instrumentfenster.

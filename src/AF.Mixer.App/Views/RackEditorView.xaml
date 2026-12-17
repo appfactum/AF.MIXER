@@ -128,7 +128,7 @@
       </Border>
 
       <!-- Rack -->
-      <Border Grid.Column="2" Background="#0F1115" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Padding="6">
+      <Border Grid.Column="2">
         <ScrollViewer x:Name="RackScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" PreviewMouseWheel="onRackMouseWheel"
                       SizeChanged="onRackScrollerSizeChanged">
           <controls:RackCanvas x:Name="Rack" Editor="{Binding}" HorizontalAlignment="Left" VerticalAlignment="Top"

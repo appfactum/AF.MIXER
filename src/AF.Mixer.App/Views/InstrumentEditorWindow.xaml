@@ -101,8 +101,6 @@
 
   <Grid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
     <DockPanel>
-      <!-- Virtuelles Keyboard (DataContext im Code: VirtualKeyboard des Hauptfensters) -->
-      <views:VirtualKeyboardView x:Name="VirtualKeyboardPanel" DockPanel.Dock="Bottom" />
       <!-- Kopf: Spur, Preset mit Vor/Zurück, Vergleich, Zurücksetzen, Ausgang -->
       <Border DockPanel.Dock="Top" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="14,8">
         <DockPanel LastChildFill="False">

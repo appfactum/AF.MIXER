@@ -10,8 +10,8 @@ using AF.Mixer.ViewModels.Instruments;
 namespace AF.Mixer.App.Controls;
 
 /// <summary>
-/// Das Rack von AF.Rack: zeichnet Reihen, Frontplatten (aus den Modulbeschreibungen), LCDs, Kabel und das Oszilloskop
-/// selbst und nimmt alle Bedienung entgegen – Regler drehen (Ziehen, Umschalt fein, Doppelklick Vorgabe, Mausrad),
+/// Das Rack von AF.Rack: zeichnet Reihen (Gruppenfelder), Module (Felder wie in den anderen Instrumenten), Regler wie
+/// <see cref="RotaryKnob"/>, LCDs, Kabel und das Oszilloskop selbst und nimmt alle Bedienung entgegen – Regler drehen (Ziehen, Umschalt fein, Doppelklick Vorgabe, Mausrad),
 /// Kabel ziehen (vom Ausgang immer ein neues, Stecker am Eingang umstecken oder abziehen), Module verschieben und aus
 /// dem Browser ablegen, Kontextmenüs für Module, Kabel und freie Fläche. Alle Änderungen führt
 /// <see cref="RackEditorViewModel"/> aus. Etwa 30-mal je Sekunde liest es LEDs, LCDs und Oszilloskop aus der Engine und
@@ -27,8 +27,14 @@ public sealed partial class RackCanvas : FrameworkElement
     private const double Scale = 1.5;
     private const double Hp = RackModuleCatalog.PixelsPerHp * Scale;
     private const double PanelHeight = RackModuleCatalog.PanelHeight * Scale;
-    private const double RailHeight = 10.0;
+    // Jede Reihe ist ein Gruppenfeld wie in den anderen Instrumenten (Innenabstand, kleiner Abstand zur nächsten Reihe);
+    // die Module sind Felder darin mit 3 px Luft zu den Nachbarn.
+    private const double RowPadding = 5.0;
+    private const double RowGap = 6.0;
+    private const double RackLeft = RowPadding;
+    private const double ModuleGap = 3.0;
     private const double TitleHeight = 40.0;
+    private const double RowPitch = PanelHeight + (2.0 * RowPadding) + RowGap;
     private const double PortRadius = 9.0;
     private const double DragThreshold = 3.0;
 
@@ -54,6 +60,7 @@ public sealed partial class RackCanvas : FrameworkElement
     private (int Row, int Position, int Width)? _ghost;
     private string _hoverText = string.Empty;
     private long _liveSignature;
+    private (int ModuleId, string Name) _focusedKnob;
 
     static RackCanvas()
     {
@@ -101,7 +108,7 @@ public sealed partial class RackCanvas : FrameworkElement
     // Gezeichnete Breite in Rack-Koordinaten (ohne Zoom): sichtbarer Bereich oder bis zum äußersten Modul.
     private double RackWidth => RenderSize.Width > 0.0 ? RenderSize.Width / Zoom : RackPatch.DefaultRowWidthHp * Hp;
 
-    private static double RackHeight => RailHeight + (RackPatch.RowCount * (PanelHeight + RailHeight));
+    private static double RackHeight => (RackPatch.RowCount * RowPitch) - RowGap;
 
     /// <inheritdoc />
     protected override Size MeasureOverride(Size availableSize)
@@ -110,7 +117,7 @@ public sealed partial class RackCanvas : FrameworkElement
         int usedHp = editor is null || editor.Patch.Modules.Count == 0 ? 0
             : editor.Patch.Modules.Max(module => module.Position + (RackModuleCatalog.Find(module.Type)?.WidthHp ?? RackModuleCatalog.BlankWidthHp));
         Size viewport = ViewportSize.IsEmpty ? new Size(RackPatch.DefaultRowWidthHp * Hp * Zoom, RackHeight * Zoom) : ViewportSize;
-        return new Size(Math.Max(viewport.Width, usedHp * Hp * Zoom), Math.Max(viewport.Height, RackHeight * Zoom));
+        return new Size(Math.Max(viewport.Width, ((usedHp * Hp) + (2.0 * RackLeft)) * Zoom), Math.Max(viewport.Height, RackHeight * Zoom));
     }
 
     // Sichtbare Breite in HP an den Editor melden (neue Module kommen dorthin, wo man sie sieht).
@@ -118,20 +125,23 @@ public sealed partial class RackCanvas : FrameworkElement
     {
         if (Editor is { } editor && !ViewportSize.IsEmpty)
         {
-            editor.AvailableWidthHp = (int)Math.Floor(ViewportSize.Width / Zoom / Hp);
+            editor.AvailableWidthHp = (int)Math.Floor(((ViewportSize.Width / Zoom) - (2.0 * RackLeft)) / Hp);
         }
     }
 
     private static void onViewportChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args) => ((RackCanvas)owner).reportAvailableWidth();
 
     /// <summary>Oberkante einer Reihe.</summary>
-    private static double rowTop(int row) => RailHeight + (row * (PanelHeight + RailHeight));
+    private static double rowTop(int row) => (row * RowPitch) + RowPadding;
+
+    /// <summary>Reihe unter einer Höhe im Rack.</summary>
+    private static int rowAt(double y) => Math.Clamp((int)Math.Floor(y / RowPitch), 0, RackPatch.RowCount - 1);
 
     /// <summary>Fläche eines Moduls im Rack (ohne Zoom).</summary>
     private static Rect moduleRect(RackModuleState module)
     {
         int width = RackModuleCatalog.Find(module.Type)?.WidthHp ?? RackModuleCatalog.BlankWidthHp;
-        return new Rect(module.Position * Hp, rowTop(module.Row), (width * Hp) - 2.0, PanelHeight);
+        return new Rect(RackLeft + (module.Position * Hp) + (ModuleGap / 2.0), rowTop(module.Row), (width * Hp) - ModuleGap, PanelHeight);
     }
 
     /// <summary>Mitte einer Buchse oder eines Reglers im Rack.</summary>
@@ -217,6 +227,8 @@ public sealed partial class RackCanvas : FrameworkElement
             signature = (signature * 31) + displaySignature(processor);
         }
 
+        // Farbschema oder Akzentfarbe gewechselt: neu zeichnen.
+        signature = (signature * 31) + (TryFindResource("Brush.Accent")?.GetHashCode() ?? 0) + (TryFindResource("Brush.Surface.Panel")?.GetHashCode() ?? 0) + (DisplayScope.IsLight ? 1 : 0);
         long now = Environment.TickCount64;
         foreach (KeyValuePair<int, (string Text, long Tick)> entry in _lastMoved)
         {
@@ -514,6 +526,7 @@ public sealed partial class RackCanvas : FrameworkElement
 
         _interaction = RackInteraction.Knob;
         _pressName = parameter.Name;
+        _focusedKnob = (module.Id, parameter.Name);
         _pressNormalized = parameter.ToNormalized(value);
     }
 
@@ -546,7 +559,8 @@ public sealed partial class RackCanvas : FrameworkElement
             && RackModuleCatalog.Find(module.Type) is { } descriptor && descriptor.FindParameter(_pressName) is int index and >= 0)
         {
             RackParameterDescriptor parameter = descriptor.Parameters[index];
-            double sensitivity = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 1_000.0 : 200.0;
+            // Wie RotaryKnob: 180 Pixel für den ganzen Weg, mit Umschalt fünfmal feiner.
+            double sensitivity = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 900.0 : 180.0;
             double normalized = Math.Clamp(_pressNormalized - ((point.Y - _pressPoint.Y) / sensitivity), 0.0, 1.0);
             setParameter(editor, module, parameter, parameter.FromNormalized(normalized));
         }
@@ -625,7 +639,7 @@ public sealed partial class RackCanvas : FrameworkElement
         double steps = e.Delta / 120.0;
         double next = parameter.IsInteger
             ? value + steps
-            : parameter.FromNormalized(parameter.ToNormalized(value) + (steps * (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 0.005 : 0.025)));
+            : parameter.FromNormalized(parameter.ToNormalized(value) + (steps * (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 0.002 : 0.01)));
         setParameter(editor, module, parameter, next);
         e.Handled = true;
     }
@@ -673,7 +687,29 @@ public sealed partial class RackCanvas : FrameworkElement
         ArgumentNullException.ThrowIfNull(e);
         base.OnKeyDown(e);
         RackEditorViewModel? editor = Editor;
-        if (editor is null || _selectedModuleId == 0)
+        if (editor is null)
+        {
+            return;
+        }
+
+        // Pfeiltasten stellen den zuletzt angefassten Regler (wie RotaryKnob: 1 % je Schritt, ganze Zahlen um 1).
+        double direction = e.Key switch
+        {
+            Key.Up or Key.Right => 1.0,
+            Key.Down or Key.Left => -1.0,
+            _ => 0.0,
+        };
+        if (direction != 0.0 && editor.Patch.FindModule(_focusedKnob.ModuleId) is { } knobModule
+            && RackModuleCatalog.Find(knobModule.Type) is { } knobDescriptor && knobDescriptor.FindParameter(_focusedKnob.Name ?? string.Empty) is int knobIndex and >= 0)
+        {
+            RackParameterDescriptor parameter = knobDescriptor.Parameters[knobIndex];
+            double value = editor.ParameterValue(knobModule, parameter);
+            setParameter(editor, knobModule, parameter, parameter.IsInteger ? value + direction : parameter.FromNormalized(parameter.ToNormalized(value) + (direction * 0.01)));
+            e.Handled = true;
+            return;
+        }
+
+        if (_selectedModuleId == 0)
         {
             return;
         }
@@ -745,10 +781,10 @@ public sealed partial class RackCanvas : FrameworkElement
         }
 
         int width = RackModuleCatalog.Find(module.Type)?.WidthHp ?? RackModuleCatalog.BlankWidthHp;
-        int row = Math.Clamp((int)Math.Floor((point.Y - RailHeight) / (PanelHeight + RailHeight)), 0, RackPatch.RowCount - 1);
+        int row = rowAt(point.Y);
         double grabOffset = module.Id > 0 && _interaction == RackInteraction.MoveModule ? _pressPoint.X - moduleRect(module).X : width * Hp / 2.0;
         int rowWidth = editor.RowWidthHp;
-        int position = Math.Clamp((int)Math.Round((point.X - grabOffset) / Hp), 0, Math.Max(0, rowWidth - width));
+        int position = Math.Clamp((int)Math.Round((point.X - RackLeft - grabOffset) / Hp), 0, Math.Max(0, rowWidth - width));
         RackPatch probe = editor.Patch.Clone();
         RackModuleState? target = probe.FindModule(module.Id);
         if (target is null)
@@ -815,8 +851,8 @@ public sealed partial class RackCanvas : FrameworkElement
     // Freie Fläche: Module nach Gruppen einsetzen (an dieser Stelle).
     private ContextMenu addMenu(RackEditorViewModel editor, Point point)
     {
-        int row = Math.Clamp((int)Math.Floor((point.Y - RailHeight) / (PanelHeight + RailHeight)), 0, RackPatch.RowCount - 1);
-        int position = Math.Clamp((int)Math.Floor(point.X / Hp), 0, Math.Max(0, editor.RowWidthHp - 1));
+        int row = rowAt(point.Y);
+        int position = Math.Clamp((int)Math.Floor((point.X - RackLeft) / Hp), 0, Math.Max(0, editor.RowWidthHp - 1));
         ContextMenu menu = new();
         foreach (RackBrowserGroupViewModel group in editor.BrowserGroups)
         {
