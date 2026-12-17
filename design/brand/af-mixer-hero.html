@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1600px;height:720px;overflow:hidden;font-family:'DM Sans','Fira Sans',sans-serif;color:#eef0f4;
+background:radial-gradient(900px 520px at 78% 30%,rgba(76,139,255,.28),transparent 70%),radial-gradient(700px 500px at 95% 95%,rgba(232,131,58,.22),transparent 70%),linear-gradient(135deg,#0d0f14 0%,#141823 55%,#10121a 100%);position:relative}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(90deg,#000 0%,transparent 60%)}
+.left{position:absolute;left:84px;top:118px;width:620px}
+.brand{display:flex;align-items:center;gap:22px}
+.brand img{width:92px;height:92px;filter:drop-shadow(0 10px 30px rgba(76,139,255,.45))}
+.name{font-size:74px;font-weight:800;letter-spacing:1px}
+.tag{margin-top:30px;font-size:31px;line-height:1.32;font-weight:500;color:#d7dbe4}
+.tag b{color:#f5a524;font-weight:700}
+.sub{margin-top:16px;font-size:19px;color:#8e96a8;letter-spacing:.3px}
+.chips{margin-top:34px;display:flex;flex-wrap:wrap;gap:10px;width:600px}
+.chip{padding:8px 15px;border-radius:999px;font-size:16px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#cfd5e1}
+.chip.a{background:rgba(245,165,36,.14);border-color:rgba(245,165,36,.45);color:#f7c46b}
+.wave{position:absolute;left:84px;bottom:70px;display:flex;align-items:center;gap:5px;opacity:.55}
+.wave i{display:block;width:5px;border-radius:3px;background:linear-gradient(#4c8bff,#e8833a)}
+.stage{position:absolute;right:-60px;top:40px;width:1000px;height:680px;perspective:1800px}
+.shot{position:absolute;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.4)}
+.shot img{display:block;width:100%}
+.s1{width:820px;left:150px;top:40px;transform:rotateY(-16deg) rotateX(6deg) rotateZ(1deg);z-index:1;opacity:.9}
+.s2{width:560px;left:60px;top:330px;transform:rotateY(-14deg) rotateX(6deg);z-index:2}
+.s3{width:470px;left:540px;top:300px;transform:rotateY(-18deg) rotateX(6deg) rotateZ(1deg);z-index:3}
+.glow{position:absolute;inset:0;background:linear-gradient(90deg,#10121a 0%,rgba(16,18,26,.0) 22%)}
+</style></head><body><div class="grid"></div>
+<div class="stage">
+<div class="shot s1"><img src="../../docs/screenshots/shot1.png"></div>
+<div class="shot s2"><img src="../../docs/screenshots/mixer.png"></div>
+<div class="shot s3"><img src="../../docs/screenshots/af_rack.png"></div>
+</div>
+<div class="left">
+<div class="brand"><img src="./af-mixer-mark.svg"><div class="name">AF.MIXER</div></div>
+<div class="tag">The <b>free, open-source</b> digital audio workstation for Windows</div>
+<div class="sub">C# 14 · .NET 10 · WPF · GPL-3.0-or-later</div>
+<div class="chips"><span class="chip a">Built-in synths &amp; samplers</span><span class="chip a">Modular AF.Rack</span><span class="chip">VST3 · CLAP · ARA</span><span class="chip">ASIO · WASAPI</span><span class="chip">AI stem separation</span><span class="chip">Light &amp; dark</span></div>
+</div>
+<div class="wave" id="w"></div>
+<script>const w=document.getElementById('w');for(let k=0;k<64;k++){const h=8+Math.abs(Math.sin(k*0.37)*Math.cos(k*0.11))*44+((k*7)%5)*2;const i=document.createElement('i');i.style.height=h+'px';w.appendChild(i);}</script>
+</body></html>

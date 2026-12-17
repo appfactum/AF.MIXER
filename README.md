@@ -1,7 +1,6 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="design/brand/af-mixer-logo-dark.png">
-  <img src="design/brand/af-mixer-logo-light.png" alt="AF.MIXER" width="330">
-</picture>
+<p align="center">
+  <img src="design/brand/af-mixer-hero.png" alt="AF.MIXER – the free, open-source digital audio workstation for Windows" width="100%">
+</p>
 
 # AF.MIXER
 
