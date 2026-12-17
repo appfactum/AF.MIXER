@@ -2070,3 +2070,13 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 195.8 Rechtsklick auf Reihen-Taste A → kopieren, auf D → einfügen: D gleicht A; „Reihe D leeren“ schaltet alle Gates von D aus; Strg+Z stellt jeweils in einem Schritt zurück.
 - [ ] 195.9 Länge auf 5: im LCD sind die Schritte 6–16 nur Rahmen; Regler drehen, Mausrad und Doppelklick (Vorgabe) wirken auf die bearbeitete Reihe.
 - [ ] 195.10 Sound mit Matrix-Sequenzer speichern und neu laden: alle vier Reihen bleiben erhalten.
+
+## 196. AF.Rack – Techno-Presets
+
+- [ ] 196.1 Im Klang-Browser von AF.Rack erscheint die Kategorie „AF.Rack · Techno“ mit fünf Patches; jedes zeigt seine Notizen im Kopf des Editors.
+- [ ] 196.2 Acid-Matrix: C4 halten – vier Takte Acid, LED und Spielkopf wandern A → B → C → D; die Linie folgt der Taste.
+- [ ] 196.3 Trance-Akkordfolge: C4 halten – Arpeggios über Am, F, C, G, danach wieder von vorn; das Echo läuft punktiert im Songtempo.
+- [ ] 196.4 Rave-Hoover: C4, C5, C6 und C7 nacheinander halten – vier verschiedene Rhythmen in gleicher Tonlage, jeder Schlag mit kurzem Tonhöhen-Einbruch und schwebender Pulsbreite.
+- [ ] 196.5 Rollender Bass: zusammen mit einer Bassdrum auf den Vierteln – der Bass lässt die Schläge frei; C5/C6/C7 schalten auf Oktavsprünge, Quinte bzw. Offbeats.
+- [ ] 196.6 Dub-Akkorde: C4 halten – Offbeat-Stabs mit langem Echo, das Muster variiert über vier Takte; nach dem Loslassen klingt das Echo aus.
+- [ ] 196.7 Lautstärke der fünf Patches im Vergleich zu den übrigen Rack-Sounds etwa gleich; kein Übersteuern im Ausgang.

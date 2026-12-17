@@ -17,6 +17,9 @@ public static class RackPresetCategories
 
     /// <summary>Perkussion und Effekte.</summary>
     public const string Effects = "AF.Rack · Percussion & FX";
+
+    /// <summary>Techno und Hardtrance der 90er (Matrix-Sequenzer).</summary>
+    public const string Techno = "AF.Rack · Techno";
 }
 
 /// <summary>Ein Werks-Patch mit Kategorie und zweisprachigen Notizen.</summary>

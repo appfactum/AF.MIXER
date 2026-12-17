@@ -2,6 +2,16 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF.Rack: Techno-Presets mit dem Matrix-Sequenzer
+
+- Neue Kategorie **AF.Rack · Techno** mit fünf Werks-Patches im Stil von Techno und Hardtrance der frühen bis Mitte der 90er, alle mit dem Matrix-Sequenzer (Betrieb Taste, Sechzehntel) und auf −20 LUFS abgeglichen:
+  - **Acid-Matrix:** quietschende Acid-Linie über vier Takte (Kette A–D), resonantes Ladder-Filter mit langsamem LFO, kurzes punktiertes Echo.
+  - **Trance-Akkordfolge:** Sechzehntel-Arpeggios über Am – F – C – G (Kette A–D), zwei verstimmte Sägezähne, punktiertes Achtel-Echo.
+  - **Rave-Hoover:** zwei verstimmte Pulswellen mit schneller PWM und Tonhöhen-Einbruch je Schlag; die Oktave der Taste wählt den Rhythmus (Reihen-Modus Taste).
+  - **Rollender Bass:** Hardtrance-Bass, der den Schlag für die Bassdrum frei lässt; Varianten per Oktave (schlicht, Oktavsprünge, Quinte, nur Offbeats).
+  - **Dub-Akkorde:** Offbeat-Stabs durch einen Bandpass in ein langes Echo, Muster wechseln als Kette, ein sehr langsamer LFO bewegt den Bandpass.
+- Das Werks-Archiv von AF.Rack umfasst damit 37 Patches.
+
 ## AF.Rack: Matrix-Sequenzer
 
 - Neues Modul **Matrix-Sequenzer** (32 HP, Gruppe Sequenzer): vier Reihen A–D zu je 16 Schritten mit Tonhöhe (−12 bis +24 Halbtöne) und Gate; Länge (1–16), Richtung, Betrieb (Frei/Taste) und Takt wie beim Sequenzer mit acht Schritten.

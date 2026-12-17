@@ -326,11 +326,12 @@ public sealed class AfRackTests
     }
 
     [Fact]
-    public void Library_Has32Patches_MostlySequences_AllTrimmed()
+    public void Library_Has37Patches_MostlySequences_AllTrimmed()
     {
-        Assert.Equal(32, RackPresets.All.Count);
+        Assert.Equal(37, RackPresets.All.Count);
         Assert.Equal(RackPresets.All.Count, RackPresets.All.Select(preset => preset.Identifier).Distinct().Count());
         Assert.Equal(14, RackPresets.Factory.Count(entry => entry.Category == RackPresetCategories.Sequences));
+        Assert.Equal(5, RackPresets.Factory.Count(entry => entry.Category == RackPresetCategories.Techno));
         foreach (RackFactoryPatch factory in RackPresets.Factory)
         {
             Assert.True(RackLevelTrims.TrimDecibels.ContainsKey(factory.Preset.Identifier), factory.Preset.Identifier + ": no level trim");
@@ -341,6 +342,11 @@ public sealed class AfRackTests
             if (factory.Category == RackPresetCategories.Sequences)
             {
                 Assert.Contains(patch.Modules, module => module.Type == "sequencer");
+            }
+
+            if (factory.Category == RackPresetCategories.Techno)
+            {
+                Assert.Contains(patch.Modules, module => module.Type == "matrixSequencer");
             }
         }
     }

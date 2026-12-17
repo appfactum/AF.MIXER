@@ -1,7 +1,7 @@
 namespace AF.Mixer.Dsp.Instruments.Rack;
 
 /// <summary>
-/// Die 31 weiteren Werks-Patches: Grundlagen, 14 Sequenzen nach dem Vorbild der Berliner Schule, von Jean-Michel Jarre,
+/// Die weiteren Werks-Patches: Grundlagen, 14 Sequenzen nach dem Vorbild der Berliner Schule, von Jean-Michel Jarre,
 /// Tangerine Dream, Kraftwerk und Giorgio Moroder, Bässe, Leads sowie Perkussion und Effekte. Die Sequenzen laufen im
 /// Betrieb „Taste“: eine gehaltene Taste startet die Folge bei Schritt 1 und transponiert sie (C4 = wie eingestellt).
 /// </summary>
@@ -440,6 +440,7 @@ public static partial class RackFactoryPatches
                         .Cable(envelope, "envelope", amplifier, "cv").Cable(amplifier, "out", delay, "audio").Cable(delay, "out", output, "left");
                 }),
         ]);
+        patches.AddRange(technoPatches());
     }
 
     // Wert des Zeit-Reglers des Delays für einen Notenwert (Index in RackDelayProcessor.SyncedBeats).

@@ -41,5 +41,10 @@ internal static class RackLevelTrims
         ["rack.noise-snare"] = 8.4, // gemessen -28.4 LUFS
         ["rack.space-wind"] = 1.6, // gemessen -21.6 LUFS
         ["rack.ring-bells"] = -3.2, // gemessen -16.8 LUFS
+        ["rack.acid-matrix"] = 1.2, // gemessen -21.2 LUFS
+        ["rack.trance-progression"] = -0.4, // gemessen -19.6 LUFS
+        ["rack.rave-hoover"] = -6.7, // gemessen -13.3 LUFS
+        ["rack.rolling-bass"] = -2.2, // gemessen -17.8 LUFS
+        ["rack.dub-chords"] = 6.3, // gemessen -26.3 LUFS
     };
 }
