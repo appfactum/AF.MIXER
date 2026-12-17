@@ -2026,3 +2026,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 190.7 „Normale zeigen“ zeichnet gestrichelte Linien (z. B. MIDI → VCO 1V/Okt); Kabel-Deckkraft und Zoom wirken; „+ Reihe“ bis vier Reihen, „− Reihe“ nur bei leerer letzter Reihe.
 - [ ] 190.8 Oszilloskop: Doppelklick vergrößert, ein Klick schließt; Kabel in „Signal“ zeigt das gesteckte Signal statt des Ausgangs.
 - [ ] 190.9 Patch bearbeiten und unter „Klänge“ speichern; Lautstärke bleibt gleich wie beim Werks-Patch.
+
+## 191. AF.Rack: 32 Werks-Patches
+
+- [ ] 191.1 Klänge-Seite von AF.Rack: 32 Patches in fünf Gruppen; jeder Patch zeigt im Notizfeld unter dem Rack einen Spielhinweis.
+- [ ] 191.2 „Berliner Sequenz“: Taste halten – die Sechzehntel laufen ab Schritt 1 und folgen der Taste (eine Oktave höher = Folge eine Oktave höher); Loslassen beendet die Folge, das Echo klingt aus. Die laufende Gate-Taste im Sequenzer leuchtet, das LCD zeigt den Schritt.
+- [ ] 191.3 „Zahlenwerk“: zufällige Töne in C-Moll-Pentatonik, transponiert von der Taste; „Trans-Europa“: zwei VCOs im Quintabstand.
+- [ ] 191.4 Spielplatz: einen AF.Rack-Patch auf die Bühne legen und abspielen – Sequenz-Patches laufen mit gehaltenen Noten (Flächen-Loops).
+- [ ] 191.5 Patches nacheinander mit ‹ › durchschalten: alle etwa gleich laut, keine Übersteuerung.

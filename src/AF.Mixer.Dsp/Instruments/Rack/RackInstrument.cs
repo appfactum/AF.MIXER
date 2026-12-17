@@ -275,6 +275,7 @@ public sealed class RackInstrument : IInstrument, ITempoAwareInstrument, ITransp
             }
 
             RackModuleProcessor created = descriptor.CreateProcessor();
+            created.ModuleId = module.Id;
             created.LoadState(module);
             created.Prepare(_context);
             _processorCache[module.Id] = created;

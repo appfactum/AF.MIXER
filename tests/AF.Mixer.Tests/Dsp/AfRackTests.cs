@@ -326,6 +326,65 @@ public sealed class AfRackTests
     }
 
     [Fact]
+    public void Library_Has32Patches_MostlySequences_AllTrimmed()
+    {
+        Assert.Equal(32, RackPresets.All.Count);
+        Assert.Equal(RackPresets.All.Count, RackPresets.All.Select(preset => preset.Identifier).Distinct().Count());
+        Assert.Equal(14, RackPresets.Factory.Count(entry => entry.Category == RackPresetCategories.Sequences));
+        foreach (RackFactoryPatch factory in RackPresets.Factory)
+        {
+            Assert.True(RackLevelTrims.TrimDecibels.ContainsKey(factory.Preset.Identifier), factory.Preset.Identifier + ": no level trim");
+            Assert.False(string.IsNullOrWhiteSpace(factory.Preset.Name.German));
+            RackPatch patch = factory.Preset.CreateParameters();
+            Assert.InRange(patch.Rows, RackPatch.MinimumRows, RackPatch.MaximumRows);
+            if (factory.Category == RackPresetCategories.Sequences)
+            {
+                Assert.Contains(patch.Modules, module => module.Type == "sequencer");
+            }
+        }
+    }
+
+    [Fact]
+    public void Peaks_StayBelowMinusOneDbfs_WithTheLevelTrim()
+    {
+        List<string> loud = [];
+        foreach (InstrumentPreset<RackPatch> preset in RackPresets.All)
+        {
+            ProjectDocument project = new() { TempoBeatsPerMinute = 120 };
+            MidiClipDefinition clip = new() { LengthBeats = 8 };
+            foreach (int note in InstrumentLevelCalibration.MeasurementNotes(InstrumentKind.Rack))
+            {
+                clip.Notes.Add(new NoteDefinition { StartBeat = 0, LengthBeats = 2, NoteNumber = note, Velocity = 1.0 });
+            }
+
+            project.Tracks.Add(new TrackDefinition { Name = "Peak", InstrumentKind = InstrumentKind.Rack, PresetIdentifier = preset.Identifier, Clips = [clip] });
+            using PlaybackEngine engine = new(project, workerThreadCount: 0);
+            engine.AppliesMacrosSynchronously = true;
+            engine.StopsAtSongEnd = false;
+            engine.Prepare(48_000, 512);
+            engine.Play();
+            float[] interleaved = new float[1_024];
+            double peak = 0.0;
+            for (int block = 0; block < 48_000 * 3 / 512; block++)
+            {
+                engine.RenderInterleaved(interleaved);
+                foreach (float sample in interleaved)
+                {
+                    peak = Math.Max(peak, Math.Abs(sample));
+                }
+            }
+
+            Console.WriteLine($"AF.Rack peak {preset.Identifier}: {20.0 * Math.Log10(peak):F1} dBFS");
+            if (peak >= 0.891)
+            {
+                loud.Add($"{preset.Identifier} {20.0 * Math.Log10(peak):F1} dBFS");
+            }
+        }
+
+        Assert.True(loud.Count == 0, "too loud: " + string.Join(", ", loud));
+    }
+
+    [Fact]
     public void BasicPatch_RendersFastEnough()
     {
         RackInstrument rack = new(RackFactoryPatches.CreateBasicPatch());

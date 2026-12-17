@@ -2,6 +2,13 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF.Rack: 32 Werks-Patches mit Sequenzen (17.12.2026)
+
+- AF.Rack hat 32 Werks-Patches mit Spielhinweisen im Notizfeld: 4 Grundlagen (Grundpatch, Zwei Oszillatoren, Filterfahrt, Makro-Patch), 14 Sequenzen, 5 Bässe, 5 Leads, 4 Perkussion & Effekte.
+- Vorbild ist die elektronische Musik der späten 70er und frühen 80er: Berliner Sequenz, Phaedra-Drift, Rubycon-Puls, Stratosfear-Echo (Tangerine Dream), Oxygène-Arpeggio, Equinoxe-Sequenz, Oxygène-Lead, Weltraumwind (Jean-Michel Jarre), Autobahn-Bass, Trans-Europa, Zahlenwerk, Roboter-Bass (Kraftwerk), Münchner Puls (Giorgio Moroder), Nachtfahrt, Synthpop-Arpeggio u. a.
+- Die Sequenzen laufen im Betrieb „Taste“: Eine gehaltene Taste startet die Folge bei Schritt 1 und transponiert sie; beim Loslassen endet sie. So sind sie in Clips, mit der MIDI-Tastatur und im Spielplatz spielbar.
+- Alle Patches sind auf −20 LUFS abgeglichen (Spitzen unter −1 dBFS); Rauschen, Zufallsfolgen und Startphasen sind je Modul wiederholbar, damit ein Patch immer gleich klingt.
+
 ## AF.Rack: modularer Synthesizer – Engine, Module und Editor (17.12.2026)
 
 - Neues Instrument **AF.Rack** (12. eingebautes Instrument): ein monophoner modularer Synthesizer im Eurorack-Stil. Module einbauen, mit Kabeln verbinden, Regler drehen – nach dem Konzept „AF.Rack“ und dem UI-Entwurf.

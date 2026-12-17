@@ -139,6 +139,7 @@ public sealed class RackSequencerProcessor : RackModuleProcessor
         _lastStepIndex = -1;
         _isStepGateOpen = false;
         _transposeVolts = 0.0;
+        _randomState = 0x9E37_79B9u ^ ((uint)ModuleId * 2_246_822_519u);
     }
 
     /// <inheritdoc />
@@ -355,8 +356,7 @@ public sealed class RackQuantizerProcessor : RackModuleProcessor
 /// <summary>Sample &amp; Hold: hält bei jeder steigenden Flanke den Eingang fest (ohne Kabel internes weißes Rauschen ±5 V).</summary>
 public sealed class RackSampleHoldProcessor : RackModuleProcessor
 {
-    private static int s_instanceCounter;
-    private readonly ColoredNoise _noise;
+    private ColoredNoise _noise = new(1) { Color = NoiseColor.White };
     private readonly int _signalInput;
     private readonly int _triggerInput;
     private RackGateDetector _trigger;
@@ -366,7 +366,6 @@ public sealed class RackSampleHoldProcessor : RackModuleProcessor
     public RackSampleHoldProcessor(RackModuleDescriptor descriptor)
         : base(descriptor)
     {
-        _noise = new ColoredNoise((uint)Interlocked.Increment(ref s_instanceCounter) * 747_796_405u) { Color = NoiseColor.White };
         _signalInput = InputIndex("signal");
         _triggerInput = InputIndex("trigger");
     }
@@ -377,6 +376,9 @@ public sealed class RackSampleHoldProcessor : RackModuleProcessor
         _trigger.Reset();
         _held = 0.0;
     }
+
+    /// <inheritdoc />
+    protected override void OnPrepare() => _noise = new ColoredNoise(((uint)ModuleId + 7u) * 747_796_405u) { Color = NoiseColor.White };
 
     /// <inheritdoc />
     public override void Process(in RackInputs inputs, int firstSample, int endSample)

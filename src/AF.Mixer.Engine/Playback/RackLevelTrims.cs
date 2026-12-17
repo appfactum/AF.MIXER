@@ -10,5 +10,36 @@ internal static class RackLevelTrims
     internal static readonly Dictionary<string, double> TrimDecibels = new(StringComparer.Ordinal)
     {
         ["rack.basic"] = -3.9, // gemessen -16.1 LUFS
+        ["rack.two-oscillators"] = -7.2, // gemessen -12.8 LUFS
+        ["rack.filter-sweep"] = -4.3, // gemessen -15.7 LUFS
+        ["rack.macro-patch"] = -5.9, // gemessen -14.1 LUFS
+        ["rack.berlin-sequence"] = 1.0, // gemessen -21.0 LUFS
+        ["rack.phaedra-drift"] = -3.2, // gemessen -16.8 LUFS
+        ["rack.rubycon-pulse"] = 0.5, // gemessen -20.5 LUFS
+        ["rack.oxygene-arp"] = -2.7, // gemessen -17.3 LUFS
+        ["rack.equinoxe-sequence"] = 1.5, // gemessen -21.5 LUFS
+        ["rack.autobahn-bass"] = -1.6, // gemessen -18.4 LUFS
+        ["rack.computer-world"] = -1.0, // gemessen -19.0 LUFS
+        ["rack.trans-europe"] = 2.6, // gemessen -22.6 LUFS
+        ["rack.stratosfear-echo"] = 4.6, // gemessen -24.6 LUFS
+        ["rack.random-bubbles"] = 6.6, // gemessen -26.6 LUFS
+        ["rack.synth-pop-arp"] = -2.0, // gemessen -18.0 LUFS
+        ["rack.wavefold-sequence"] = -2.7, // gemessen -17.3 LUFS
+        ["rack.munich-pulse"] = 5.7, // gemessen -25.7 LUFS
+        ["rack.night-drive"] = 2.1, // gemessen -22.1 LUFS
+        ["rack.fat-bass"] = -9.6, // gemessen -10.4 LUFS
+        ["rack.acid-squelch"] = 5.6, // gemessen -25.6 LUFS
+        ["rack.sub-pulse"] = -8.2, // gemessen -11.8 LUFS
+        ["rack.robot-bass"] = 3.3, // gemessen -23.3 LUFS
+        ["rack.fm-growl"] = -9.1, // gemessen -10.9 LUFS
+        ["rack.oxygene-lead"] = -9.9, // gemessen -10.1 LUFS
+        ["rack.berlin-solo"] = -2.5, // gemessen -17.5 LUFS
+        ["rack.theremin"] = -11.6, // gemessen -8.4 LUFS
+        ["rack.pwm-lead"] = -7.7, // gemessen -12.3 LUFS
+        ["rack.folded-lead"] = -11.8, // gemessen -8.2 LUFS
+        ["rack.analog-kick"] = -2.3, // gemessen -17.7 LUFS
+        ["rack.noise-snare"] = 8.4, // gemessen -28.4 LUFS
+        ["rack.space-wind"] = 1.6, // gemessen -21.6 LUFS
+        ["rack.ring-bells"] = -3.2, // gemessen -16.8 LUFS
     };
 }

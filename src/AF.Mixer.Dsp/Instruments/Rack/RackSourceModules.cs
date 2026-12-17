@@ -12,7 +12,6 @@ public sealed class RackVcoProcessor : RackModuleProcessor
 {
     private const double MinimumFrequencyHz = 0.5;
     private const double PulseWidthPerVolt = 0.08;
-    private static int s_instanceCounter;
 
     private readonly int _octave;
     private readonly int _fine;
@@ -24,7 +23,6 @@ public sealed class RackVcoProcessor : RackModuleProcessor
     private readonly int _sineOutput;
     private readonly int _sawOutput;
     private readonly int _pulseOutput;
-    private readonly double _startPhase;
     private double _phase;
     private double _frequency;
 
@@ -42,17 +40,13 @@ public sealed class RackVcoProcessor : RackModuleProcessor
         _sineOutput = OutputIndex("sine");
         _sawOutput = OutputIndex("saw");
         _pulseOutput = OutputIndex("pulse");
-
-        // Goldener Schnitt: aufeinanderfolgende Oszillatoren starten gut verteilt.
-        int instance = Interlocked.Increment(ref s_instanceCounter);
-        _startPhase = (instance * 0.618_033_988_749_895) % 1.0;
     }
 
     /// <summary>Aktuelle Frequenz (für das LCD).</summary>
     public double CurrentFrequencyHz => Volatile.Read(ref _frequency);
 
     /// <inheritdoc />
-    public override void Reset() => _phase = _startPhase;
+    public override void Reset() => _phase = (ModuleId * 0.618_033_988_749_895) % 1.0;
 
     /// <inheritdoc />
     public override void Process(in RackInputs inputs, int firstSample, int endSample)
@@ -119,10 +113,9 @@ public sealed class RackVcoProcessor : RackModuleProcessor
 /// <summary>Rauschgenerator: weißes, rosa und rotes Rauschen (etwa ±5 V).</summary>
 public sealed class RackNoiseProcessor : RackModuleProcessor
 {
-    private static int s_instanceCounter;
-    private readonly ColoredNoise _white;
-    private readonly ColoredNoise _pink;
-    private readonly ColoredNoise _red;
+    private ColoredNoise _white = new(1);
+    private ColoredNoise _pink = new(2);
+    private ColoredNoise _red = new(3);
     private readonly int _whiteOutput;
     private readonly int _pinkOutput;
     private readonly int _redOutput;
@@ -131,10 +124,6 @@ public sealed class RackNoiseProcessor : RackModuleProcessor
     public RackNoiseProcessor(RackModuleDescriptor descriptor)
         : base(descriptor)
     {
-        uint seed = (uint)Interlocked.Increment(ref s_instanceCounter) * 2_654_435_761u;
-        _white = new ColoredNoise(seed + 1) { Color = NoiseColor.White };
-        _pink = new ColoredNoise(seed + 2) { Color = NoiseColor.Pink };
-        _red = new ColoredNoise(seed + 3) { Color = NoiseColor.Red };
         _whiteOutput = OutputIndex("white");
         _pinkOutput = OutputIndex("pink");
         _redOutput = OutputIndex("red");
@@ -143,6 +132,16 @@ public sealed class RackNoiseProcessor : RackModuleProcessor
     /// <inheritdoc />
     public override void Reset()
     {
+    }
+
+    /// <inheritdoc />
+    protected override void OnPrepare()
+    {
+        // Je Modul ein eigener, wiederholbarer Zufall (gleicher Patch = gleiches Rauschen).
+        uint seed = ((uint)ModuleId + 1u) * 2_654_435_761u;
+        _white = new ColoredNoise(seed + 1) { Color = NoiseColor.White };
+        _pink = new ColoredNoise(seed + 2) { Color = NoiseColor.Pink };
+        _red = new ColoredNoise(seed + 3) { Color = NoiseColor.Red };
     }
 
     /// <inheritdoc />
