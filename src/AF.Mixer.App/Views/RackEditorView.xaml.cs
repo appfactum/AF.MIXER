@@ -7,8 +7,9 @@ using AF.Mixer.ViewModels.Instruments;
 namespace AF.Mixer.App.Views;
 
 /// <summary>
-/// Editor von AF.Rack: Kopfleiste, Modul-Browser, Rack und Tastatur. Hier liegt nur, was die Ansicht selbst betrifft:
-/// Ziehen aus dem Browser (Doppelklick setzt an der nächsten freien Stelle ein) und Zoom mit Strg+Mausrad.
+/// Editor von AF.Rack: Kopfleiste, Modul-Browser und Rack. Hier liegt nur, was die Ansicht selbst betrifft: Ziehen aus
+/// dem Browser (Doppelklick setzt an der nächsten freien Stelle ein), Zoom mit Strg+Mausrad und die Größe des sichtbaren
+/// Bereichs, nach der sich das Rack richtet.
 /// </summary>
 public partial class RackEditorView : UserControl
 {
@@ -61,6 +62,18 @@ public partial class RackEditorView : UserControl
         RackBrowserItemViewModel item = _browserPressItem;
         _browserPressItem = null;
         DragDrop.DoDragDrop(element, new DataObject(RackCanvas.ModuleDragFormat, item.Type), DragDropEffects.Copy);
+    }
+
+    // Sichtbarer Bereich ohne Rollbalken (immer abgezogen, damit ein erscheinender Balken die Breite nicht hin- und
+    // herspringen lässt): Das Rack füllt ihn; liegen Module außerhalb, erscheinen Rollbalken.
+    private void onRackScrollerSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (sender is ScrollViewer scroller)
+        {
+            Rack.ViewportSize = new Size(
+                Math.Max(0.0, scroller.ActualWidth - SystemParameters.VerticalScrollBarWidth - 1.0),
+                Math.Max(0.0, scroller.ActualHeight - SystemParameters.HorizontalScrollBarHeight - 1.0));
+        }
     }
 
     // Strg+Mausrad zoomt das Rack.

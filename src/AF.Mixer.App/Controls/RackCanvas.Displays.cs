@@ -37,19 +37,19 @@ public sealed partial class RackCanvas
         }
 
         string label = string.Empty;
-        Rect graph = new(lcd.X + 4.0, lcd.Y + 14.0, lcd.Width - 8.0, lcd.Height - 18.0);
+        Rect graph = new(lcd.X + 5.0, lcd.Y + 18.0, lcd.Width - 10.0, lcd.Height - 23.0);
         drawingContext.PushClip(new RectangleGeometry(lcd));
         switch (descriptor.Display)
         {
             case RackDisplayKind.Midi:
                 RackMidiProcessor? midi = processor as RackMidiProcessor;
                 int note = midi?.CurrentNote ?? -1;
-                drawCentered(drawingContext, note < 0 ? "—" : noteName(note) + " " + ((int)Math.Round((midi?.CurrentVelocity ?? 0.0) * 127.0)).ToString(culture), 14.0, MonoFace, InkBrush, new Point(lcd.X + (lcd.Width / 2.0), lcd.Y + 22.0));
+                drawCentered(drawingContext, note < 0 ? "—" : noteName(note) + " " + ((int)Math.Round((midi?.CurrentVelocity ?? 0.0) * 127.0)).ToString(culture), 18.0, MonoFace, InkBrush, new Point(lcd.X + (lcd.Width / 2.0), lcd.Y + (lcd.Height / 2.0)));
                 break;
             case RackDisplayKind.Oscillator:
                 double frequency = (processor as RackVcoProcessor)?.CurrentFrequencyHz ?? 0.0;
                 label = frequency > 0.0 ? frequencyName(frequency, culture) : value("octave").ToString("+0;−0;0", culture) + " Okt";
-                drawPolyline(drawingContext, graph, [(0.0, 0.5), (0.0, 0.9), (0.33, 0.1), (0.33, 0.9), (0.66, 0.1), (0.66, 0.9), (1.0, 0.1)]);
+                drawOscillatorWaves(drawingContext, graph, editor, module, value("pulseWidth"));
                 break;
             case RackDisplayKind.Filter:
                 RackFilterProcessor? filter = processor as RackFilterProcessor;
@@ -112,7 +112,7 @@ public sealed partial class RackCanvas
                 break;
             case RackDisplayKind.Clock:
                 double tempo = (processor as RackClockProcessor)?.Tempo ?? 120.0;
-                drawCentered(drawingContext, tempo.ToString("0", culture), 16.0, MonoFace, InkBrush, new Point(lcd.X + (lcd.Width / 2.0), lcd.Y + 22.0));
+                drawCentered(drawingContext, tempo.ToString("0", culture), 20.0, MonoFace, InkBrush, new Point(lcd.X + (lcd.Width / 2.0), lcd.Y + (lcd.Height / 2.0)));
                 break;
             case RackDisplayKind.Sequencer:
                 int currentStep = (processor as RackSequencerProcessor)?.CurrentStep ?? -1;
@@ -164,14 +164,47 @@ public sealed partial class RackCanvas
 
         if (label.Length > 0)
         {
-            drawingContext.DrawText(formatted(label, 10.5, MonoFace, InkBrush), new Point(lcd.X + 5.0, lcd.Y + 1.5));
+            drawingContext.DrawText(formatted(label, 11.5, MonoFace, InkBrush), new Point(lcd.X + 5.0, lcd.Y + 2.0));
         }
 
         drawingContext.Pop();
     }
 
+    // Die Wellen, die am VCO ausgeleitet werden, übereinander in der Farbe ihres Kabels (ohne Kabel: nichts).
+    private static void drawOscillatorWaves(DrawingContext drawingContext, Rect area, RackEditorViewModel editor, RackModuleState module, double pulseWidth)
+    {
+        HashSet<string> drawn = [];
+        foreach (RackCable cable in editor.Patch.Cables)
+        {
+            if (cable.FromModule != module.Id || !drawn.Add(cable.FromPort))
+            {
+                continue;
+            }
+
+            List<(double, double)> points = [];
+            double rise = 1.0 - Math.Clamp(pulseWidth, 0.05, 0.95);
+            for (int step = 0; step <= 80; step++)
+            {
+                double x = step / 80.0;
+                double phase = (x * 2.0) - Math.Floor(x * 2.0);
+                double level = cable.FromPort switch
+                {
+                    "sine" => Math.Sin(2.0 * Math.PI * phase),
+                    "triangle" => 1.0 - (4.0 * Math.Abs(((phase + 0.25) - Math.Floor(phase + 0.25)) - 0.5)),
+                    "saw" => (2.0 * phase) - 1.0,
+                    _ => phase < rise ? -1.0 : 1.0,
+                };
+                points.Add((x, 0.5 - (level * 0.42)));
+            }
+
+            Pen pen = new(CableBrushes[Math.Clamp(cable.Color, 0, CableBrushes.Length - 1)], 1.6) { LineJoin = PenLineJoin.Round };
+            pen.Freeze();
+            drawPolyline(drawingContext, area, points, pen);
+        }
+    }
+
     // Linienzug in einem Bereich (x, y jeweils 0 bis 1, y nach unten).
-    private static void drawPolyline(DrawingContext drawingContext, Rect area, IReadOnlyList<(double X, double Y)> points)
+    private static void drawPolyline(DrawingContext drawingContext, Rect area, IReadOnlyList<(double X, double Y)> points, Pen? pen = null)
     {
         if (points.Count < 2)
         {
@@ -186,7 +219,7 @@ public sealed partial class RackCanvas
         }
 
         geometry.Freeze();
-        drawingContext.DrawGeometry(null, InkThinPen, geometry);
+        drawingContext.DrawGeometry(null, pen ?? InkThinPen, geometry);
     }
 
     // Frequenzgang eines Filters (Näherung: Tiefpass 4. bzw. Multimode 2. Ordnung mit Resonanzspitze), 20 Hz bis 20 kHz.
@@ -298,8 +331,7 @@ public sealed partial class RackCanvas
             readout += " · " + frequencyName(frequency, culture);
         }
 
-        Point readoutPoint = isLarge ? new Point(screen.X + (screen.Width / 2.0), screen.Bottom + 12.0) : new Point(screen.X + (screen.Width / 2.0), screen.Bottom + 12.0);
-        drawCentered(drawingContext, readout, isLarge ? 13.0 : 10.5, MonoFace, InkBrush, readoutPoint);
+        drawCentered(drawingContext, readout, isLarge ? 13.0 : 11.5, MonoFace, InkBrush, new Point(screen.X + (screen.Width / 2.0), screen.Bottom + 14.0));
         _ = descriptor;
     }
 

@@ -3,7 +3,8 @@ using AF.Mixer.Dsp.Instruments.MonoSynth;
 namespace AF.Mixer.Dsp.Instruments.Rack;
 
 /// <summary>
-/// Spannungsgesteuerter Oszillator mit Sinus, Sägezahn und Puls (±5 V, PolyBLEP-geglättet). Tonhöhe 1 V/Okt (ohne Kabel
+/// Spannungsgesteuerter Oszillator mit Sinus, Dreieck, Sägezahn und Puls (±5 V; Sägezahn und Puls PolyBLEP-geglättet,
+/// das Dreieck fällt mit 12 dB je Oktave ab und bleibt bei zweifacher Überabtastung sauber). Tonhöhe 1 V/Okt (ohne Kabel
 /// vom MIDI-Modul), Oktave, Feinstimmung, exponentielle FM und Pulsbreite. Der Puls läuft gleichphasig zum Sägezahn
 /// (beide fallen am Periodenende), damit sich ihre Grundtöne beim Mischen verstärken statt auslöschen. Jeder Oszillator
 /// beginnt mit einer anderen Phase.
@@ -21,6 +22,7 @@ public sealed class RackVcoProcessor : RackModuleProcessor
     private readonly int _fmInput;
     private readonly int _pulseWidthInput;
     private readonly int _sineOutput;
+    private readonly int _triangleOutput;
     private readonly int _sawOutput;
     private readonly int _pulseOutput;
     private double _phase;
@@ -38,6 +40,7 @@ public sealed class RackVcoProcessor : RackModuleProcessor
         _fmInput = InputIndex("fm");
         _pulseWidthInput = InputIndex("pulseWidth");
         _sineOutput = OutputIndex("sine");
+        _triangleOutput = OutputIndex("triangle");
         _sawOutput = OutputIndex("saw");
         _pulseOutput = OutputIndex("pulse");
     }
@@ -55,6 +58,7 @@ public sealed class RackVcoProcessor : RackModuleProcessor
         double[] fm = inputs.Buffers[_fmInput];
         double[] pulseWidthCv = inputs.Buffers[_pulseWidthInput];
         double[] sine = Outputs[_sineOutput];
+        double[] triangle = Outputs[_triangleOutput];
         double[] saw = Outputs[_sawOutput];
         double[] pulse = Outputs[_pulseOutput];
         double offset = Parameter(_octave) + (Parameter(_fine) / 12.0);
@@ -72,6 +76,11 @@ public sealed class RackVcoProcessor : RackModuleProcessor
             double rise = 1.0 - pulseWidth;
 
             sine[sampleIndex] = Math.Sin(2.0 * Math.PI * phase) * RackVolts.AudioPeak;
+
+            // Dreieck gleichphasig zum Sinus: 0 bei Phase 0, Spitze bei 0,25.
+            double shifted = phase + 0.25;
+            shifted -= Math.Floor(shifted);
+            triangle[sampleIndex] = (1.0 - (4.0 * Math.Abs(shifted - 0.5))) * RackVolts.AudioPeak;
             double sawValue = (2.0 * phase) - 1.0 - polyBlep(phase, increment);
             double pulseValue = phase < rise ? -1.0 : 1.0;
             pulseValue -= polyBlep(phase, increment);

@@ -103,6 +103,13 @@
               </Button>
               <TextBox Style="{StaticResource TextBox.Field}" Text="{Binding SaveCategory, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Loc FmPresets_Category}" />
             </DockPanel>
+            <!-- Notizen (nur bei Instrumenten mit Notizen, z. B. AF.Rack): werden mit dem Klang gespeichert -->
+            <StackPanel Visibility="{Binding HasNotes, Converter={StaticResource BooleanToVisibility}}">
+              <TextBlock Text="{loc:Loc Rack_Notes}" Style="{StaticResource Text.Caption}" />
+              <TextBox Style="{StaticResource TextBox.Field}" Text="{Binding SaveNotes, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,10"
+                       TextWrapping="Wrap" AcceptsReturn="True" Height="96" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+                       AutomationProperties.Name="{loc:Loc Rack_Notes}" />
+            </StackPanel>
             <Button Style="{StaticResource Button.Primary}" Content="{loc:Loc FmPresets_Save}" Command="{Binding SaveCommand}" HorizontalAlignment="Left"
                     AutomationProperties.Name="{loc:Loc FmPresets_Save}" />
           </StackPanel>

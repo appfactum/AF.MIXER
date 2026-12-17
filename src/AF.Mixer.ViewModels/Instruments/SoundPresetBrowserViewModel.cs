@@ -51,6 +51,15 @@ internal interface ISoundPresetHost
     /// <summary>Klangdaten des aktuellen Klangs unter neuem Namen (zum Speichern).</summary>
     string EncodeSoundForSaving(string name);
 
+    /// <summary>Der Klang hat Notizen, die beim Speichern mit eingegeben werden (AF.Rack).</summary>
+    bool HasNotes => false;
+
+    /// <summary>Notizen des aktuellen Klangs.</summary>
+    string Notes => string.Empty;
+
+    /// <summary>Klangdaten unter neuem Namen und mit neuen Notizen (ohne Notizen: wie ohne).</summary>
+    string EncodeSoundForSaving(string name, string notes) => EncodeSoundForSaving(name);
+
     /// <summary>Nach dem Speichern: Die Spur spielt jetzt das eigene Preset.</summary>
     void UseUserPreset(UserPreset preset);
 }
@@ -130,6 +139,8 @@ public sealed class SoundPresetBrowserViewModel : ObservableObject
     private string _searchText = string.Empty;
     private string _saveName;
     private string _saveCategory;
+    private string _saveNotes;
+    private string _syncedNotes;
     private string _statusText = string.Empty;
     private FmPresetItemViewModel? _selectedItem;
     private bool _isSyncingSelection;
@@ -143,6 +154,8 @@ public sealed class SoundPresetBrowserViewModel : ObservableObject
         _fileDialogs = fileDialogs;
         _saveName = editor.SoundName;
         _saveCategory = editor.Localization["FmPresets_DefaultCategory"];
+        _saveNotes = editor.Notes;
+        _syncedNotes = editor.Notes;
         SaveCommand = new RelayCommand(Save, () => HasLibrary && !string.IsNullOrWhiteSpace(_saveName));
         ImportBankCommand = new RelayCommand(ImportBank, () => CanImportBank);
         ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
@@ -278,6 +291,16 @@ public sealed class SoundPresetBrowserViewModel : ObservableObject
         set => SetProperty(ref _saveCategory, value ?? string.Empty);
     }
 
+    /// <summary>Das Instrument speichert Notizen mit dem Klang (Feld beim Speichern zeigen).</summary>
+    public bool HasNotes => _editor.HasNotes;
+
+    /// <summary>Notizen für „Als eigenes Preset speichern“ (vorbelegt mit denen des aktuellen Klangs).</summary>
+    public string SaveNotes
+    {
+        get => _saveNotes;
+        set => SetProperty(ref _saveNotes, value ?? string.Empty);
+    }
+
     /// <summary>Vorhandene eigene Kategorien zur Auswahl.</summary>
     public IReadOnlyList<MenuEntryViewModel> SaveCategoryMenu => [.. OwnCategories().DefaultIfEmpty(_editor.Localization["FmPresets_DefaultCategory"])
         .Select(category => MenuEntryViewModel.Item(category, new RelayCommand(() => SaveCategory = category), category == _saveCategory))];
@@ -311,6 +334,13 @@ public sealed class SoundPresetBrowserViewModel : ObservableObject
         if (!string.Equals(_saveName, _editor.SoundName, StringComparison.Ordinal) && _editor.SoundName.Length > 0)
         {
             SaveName = _editor.SoundName;
+        }
+
+        // Anderer Klang geladen: seine Notizen vorbelegen (eigene Eingaben bleiben, solange der Klang derselbe ist).
+        if (!string.Equals(_syncedNotes, _editor.Notes, StringComparison.Ordinal))
+        {
+            _syncedNotes = _editor.Notes;
+            SaveNotes = _editor.Notes;
         }
     }
 
@@ -414,7 +444,7 @@ public sealed class SoundPresetBrowserViewModel : ObservableObject
 
         try
         {
-            UserPreset saved = _library.SaveData(name, _saveCategory, _editor.EncodeSoundForSaving(name));
+            UserPreset saved = _library.SaveData(name, _saveCategory, _editor.HasNotes ? _editor.EncodeSoundForSaving(name, _saveNotes) : _editor.EncodeSoundForSaving(name));
             _editor.UseUserPreset(saved);
             Report(string.Format(_editor.Culture, localization["FmPresets_Saved"], saved.Name));
         }

@@ -13,14 +13,14 @@ public sealed class RackPatch
     /// <summary>Aktuelle Version des Formats.</summary>
     public const int CurrentVersion = 1;
 
-    /// <summary>Kleinste Zahl der Reihen.</summary>
-    public const int MinimumRows = 2;
+    /// <summary>Zahl der Reihen (immer drei).</summary>
+    public const int RowCount = 3;
 
-    /// <summary>Größte Zahl der Reihen.</summary>
-    public const int MaximumRows = 4;
+    /// <summary>Breite einer Reihe, für die die Werks-Patches gesetzt sind (HP); die sichtbare Breite folgt dem Fenster.</summary>
+    public const int DefaultRowWidthHp = 104;
 
-    /// <summary>Breite einer Reihe in HP.</summary>
-    public const int RowWidthHp = 104;
+    /// <summary>Größte Breite einer Reihe in HP (Grenze beim Laden).</summary>
+    public const int MaximumRowWidthHp = 400;
 
     /// <summary>Höchstzahl der Module.</summary>
     public const int MaximumModules = 64;
@@ -43,8 +43,8 @@ public sealed class RackPatch
     /// </summary>
     public double OutputTrimDecibels { get; set; }
 
-    /// <summary>Zahl der Reihen (2 bis 4).</summary>
-    public int Rows { get; set; } = MinimumRows;
+    /// <summary>Zahl der Reihen (immer <see cref="RowCount"/>; ältere Patches mit anderen Werten werden umgestellt).</summary>
+    public int Rows { get; set; } = RowCount;
 
     /// <summary>Eingebaute Module.</summary>
     public List<RackModuleState> Modules { get; set; } = [];
@@ -104,7 +104,7 @@ public sealed class RackPatch
         Version = CurrentVersion;
         Name ??= string.Empty;
         Notes ??= string.Empty;
-        Rows = Math.Clamp(Rows, MinimumRows, MaximumRows);
+        Rows = RowCount;
         VolumeDecibels = double.IsFinite(VolumeDecibels) ? Math.Clamp(VolumeDecibels, -36.0, 6.0) : 0.0;
         OutputTrimDecibels = double.IsFinite(OutputTrimDecibels) ? Math.Clamp(OutputTrimDecibels, -40.0, 20.0) : 0.0;
         Modules ??= [];
@@ -121,12 +121,8 @@ public sealed class RackPatch
 
             module.Type ??= string.Empty;
             module.Parameters ??= [];
-            module.Row = Math.Clamp(module.Row, 0, MaximumRows - 1);
-            module.Position = Math.Clamp(module.Position, 0, RowWidthHp - 1);
-            if (module.Row >= Rows)
-            {
-                Rows = Math.Min(MaximumRows, module.Row + 1);
-            }
+            module.Row = Math.Max(0, module.Row);
+            module.Position = Math.Clamp(module.Position, 0, MaximumRowWidthHp - 1);
 
             if (RackModuleCatalog.Find(module.Type) is { } descriptor)
             {
@@ -137,6 +133,17 @@ public sealed class RackPatch
         }
 
         Modules = validModules;
+
+        // Module aus einer vierten Reihe (ältere Patches) wandern an die erste freie Stelle.
+        foreach (RackModuleState module in Modules.Where(module => module.Row >= RowCount).ToArray())
+        {
+            int width = RackModuleCatalog.Find(module.Type)?.WidthHp ?? RackModuleCatalog.BlankWidthHp;
+            module.Row = -1;
+            (int row, int position) = RackLayout.FindFreeSpot(this, width, MaximumRowWidthHp) ?? (0, 0);
+            module.Row = row;
+            module.Position = position;
+        }
+
         ensureFixedModule(RackModuleCatalog.MidiType);
         ensureFixedModule(RackModuleCatalog.OutputType);
 
@@ -191,7 +198,7 @@ public sealed class RackPatch
         }
 
         RackModuleDescriptor descriptor = RackModuleCatalog.Find(type)!;
-        (int row, int position) = RackLayout.FindFreeSpot(this, descriptor.WidthHp) ?? (0, 0);
+        (int row, int position) = RackLayout.FindFreeSpot(this, descriptor.WidthHp, MaximumRowWidthHp) ?? (0, 0);
         Modules.Add(descriptor.CreateState(NextModuleId(), row, position));
     }
 }
@@ -276,21 +283,21 @@ public static class RackSerializer
 [JsonSerializable(typeof(RackPatch))]
 internal sealed partial class RackJsonContext : JsonSerializerContext;
 
-/// <summary>Platzsuche im Rack (Module liegen lückenlos oder mit Lücken in Reihen zu 104 HP).</summary>
+/// <summary>Platzsuche im Rack (drei Reihen; ihre Breite in HP gibt der Aufrufer vor, meist die sichtbare Breite).</summary>
 public static class RackLayout
 {
     /// <summary>True, wenn der Bereich in der Reihe frei ist (ein Modul darf ausgenommen werden).</summary>
-    public static bool IsFree(RackPatch patch, int row, int position, int widthHp, int ignoredModuleId = 0)
+    public static bool IsFree(RackPatch patch, int row, int position, int widthHp, int ignoredModuleId = 0, int rowWidthHp = RackPatch.MaximumRowWidthHp)
     {
         ArgumentNullException.ThrowIfNull(patch);
-        if (row < 0 || row >= patch.Rows || position < 0 || position + widthHp > RackPatch.RowWidthHp)
+        if (row < 0 || row >= RackPatch.RowCount || position < 0 || position + widthHp > rowWidthHp)
         {
             return false;
         }
 
         foreach (RackModuleState module in patch.Modules)
         {
-            if (module.Id == ignoredModuleId || module.Row != row)
+            if (module.Id == ignoredModuleId || module.Row != row || module.Row < 0)
             {
                 continue;
             }
@@ -305,15 +312,15 @@ public static class RackLayout
         return true;
     }
 
-    /// <summary>Erste freie Stelle (Reihe für Reihe von links) oder null, wenn das Rack voll ist.</summary>
-    public static (int Row, int Position)? FindFreeSpot(RackPatch patch, int widthHp)
+    /// <summary>Erste freie Stelle (Reihe für Reihe von links, innerhalb der Breite) oder null, wenn kein Platz ist.</summary>
+    public static (int Row, int Position)? FindFreeSpot(RackPatch patch, int widthHp, int rowWidthHp)
     {
         ArgumentNullException.ThrowIfNull(patch);
-        for (int row = 0; row < patch.Rows; row++)
+        for (int row = 0; row < RackPatch.RowCount; row++)
         {
-            for (int position = 0; position + widthHp <= RackPatch.RowWidthHp; position++)
+            for (int position = 0; position + widthHp <= rowWidthHp; position++)
             {
-                if (IsFree(patch, row, position, widthHp))
+                if (IsFree(patch, row, position, widthHp, rowWidthHp: rowWidthHp))
                 {
                     return (row, position);
                 }

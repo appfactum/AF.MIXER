@@ -5,9 +5,10 @@
              xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
              xmlns:views="clr-namespace:AF.Mixer.App.Views"
              xmlns:instruments="clr-namespace:AF.Mixer.ViewModels.Instruments;assembly=AF.Mixer.ViewModels">
-  <!-- DataContext: RackEditorViewModel. Kopfleiste mit Seiten (Rack, Klänge), Patch-Auswahl, Rückgängig, Kabel-Deckkraft,
-       Normalverbindungen, Zoom, Reihen und Rechenlast. Seite Rack: links der Modul-Browser (Suche, Gruppen; ziehen oder
-       doppelklicken setzt ein), rechts das Rack (RackCanvas zeichnet alles selbst), unten Tastatur, Belegung und Notizen. -->
+  <!-- DataContext: RackEditorViewModel. Kopfleiste mit Seiten (Rack, Klänge), Kabel-Deckkraft, Normalverbindungen, Zoom,
+       Rechenlast (Balken und Wert) und den Notizen des Patches. Seite Rack: links der Modul-Browser (Suche, Gruppen; ziehen
+       oder doppelklicken setzt ein), rechts das Rack mit drei Reihen, so breit wie der sichtbare Bereich (RackCanvas
+       zeichnet alles selbst; Rollbalken, wenn Module außerhalb liegen). -->
   <UserControl.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -60,21 +61,6 @@
         </StackPanel>
       </Border>
 
-      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center">
-        <Button Style="{StaticResource Button.Secondary}" Content="‹" MinWidth="28" Padding="6,0" Command="{Binding PreviousPatchCommand}"
-                AutomationProperties.Name="{loc:Loc Rack_PreviousPatch}" ToolTip="{loc:Loc Rack_PreviousPatch}" />
-        <ComboBox Style="{StaticResource ComboBox.Compact}" MinWidth="200" Margin="4,0" ItemsSource="{Binding PatchChoices}" SelectedItem="{Binding SelectedPatchChoice}"
-                  DisplayMemberPath="Name" AutomationProperties.Name="{loc:Loc Rack_Patch}" />
-        <Button Style="{StaticResource Button.Secondary}" Content="›" MinWidth="28" Padding="6,0" Command="{Binding NextPatchCommand}"
-                AutomationProperties.Name="{loc:Loc Rack_NextPatch}" ToolTip="{loc:Loc Rack_NextPatch}" />
-        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Rack_Save}" Margin="6,0,0,0" Command="{Binding SavePatchCommand}" />
-      </StackPanel>
-
-      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center">
-        <Button Style="{StaticResource Button.Secondary}" Content="↶" MinWidth="30" Command="{Binding UndoCommand}" AutomationProperties.Name="{loc:Loc Rack_Undo}" ToolTip="{loc:Loc Rack_Undo}" />
-        <Button Style="{StaticResource Button.Secondary}" Content="↷" MinWidth="30" Margin="4,0,0,0" Command="{Binding RedoCommand}" AutomationProperties.Name="{loc:Loc Rack_Redo}" ToolTip="{loc:Loc Rack_Redo}" />
-      </StackPanel>
-
       <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rack_Cables}" loc:ContextHelp.Key="Help_Rack_CableOpacity">
         <TextBlock Text="{loc:Loc Rack_Cables}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
         <Slider Width="80" Minimum="0.2" Maximum="1" Value="{Binding CableOpacity}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Rack_CableOpacity}" />
@@ -89,13 +75,30 @@
         <TextBlock Text="{Binding ZoomText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="6,0,0,0" MinWidth="40" />
       </StackPanel>
 
-      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center">
-        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Rack_AddRow}" Command="{Binding AddRowCommand}" />
-        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Rack_RemoveRow}" Margin="4,0,0,0" Command="{Binding RemoveRowCommand}" />
+      <!-- Rechenlast: Balken (grün, ab 50 % rot) und Wert -->
+      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center"
+                  loc:ContextHelp.Title="{loc:Loc Rack_Cpu}" loc:ContextHelp.Key="Help_Rack_Cpu">
+        <Border Width="60" Height="8" CornerRadius="4" Background="{DynamicResource Brush.Depth.Well}" VerticalAlignment="Center" Margin="0,0,8,0">
+          <Border HorizontalAlignment="Left" CornerRadius="4" Width="{Binding CpuBarWidth}">
+            <Border.Style>
+              <Style TargetType="Border">
+                <Setter Property="Background" Value="#30A46C" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsCpuHigh}" Value="True">
+                    <Setter Property="Background" Value="#E5484D" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+          </Border>
+        </Border>
+        <TextBlock Text="{Binding CpuText}" Style="{StaticResource Text.Caption}" FontFamily="Consolas" VerticalAlignment="Center" MinWidth="80" />
       </StackPanel>
 
-      <TextBlock Text="{Binding CpuText}" Style="{StaticResource Text.Caption}" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,0,6"
-                 loc:ContextHelp.Title="{loc:Loc Rack_Cpu}" loc:ContextHelp.Key="Help_Rack_Cpu" />
+      <!-- Notizen des Patches (nur lesen; bearbeiten beim Speichern unter „Klänge“) -->
+      <TextBlock Text="{Binding Notes}" ToolTip="{Binding Notes}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
+                 MaxWidth="520" VerticalAlignment="Center" Margin="0,0,0,6"
+                 Visibility="{Binding HasNotes, Converter={StaticResource BooleanToVisibility}}" />
     </WrapPanel>
 
     <Grid>
@@ -111,13 +114,9 @@
         <ColumnDefinition Width="16" />
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
-      <Grid.RowDefinitions>
-        <RowDefinition Height="*" />
-        <RowDefinition Height="Auto" />
-      </Grid.RowDefinitions>
 
       <!-- Modul-Browser -->
-      <Border Grid.RowSpan="2" Style="{StaticResource Border.RaisedGroup}" Padding="12" loc:ContextHelp.Title="{loc:Loc Rack_Modules}" loc:ContextHelp.Key="Help_Rack_Browser">
+      <Border Style="{StaticResource Border.RaisedGroup}" Padding="12" loc:ContextHelp.Title="{loc:Loc Rack_Modules}" loc:ContextHelp.Key="Help_Rack_Browser">
         <DockPanel>
           <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding ModuleSearch, UpdateSourceTrigger=PropertyChanged}"
                    AutomationProperties.Name="{loc:Loc Rack_SearchModules}" />
@@ -129,29 +128,14 @@
       </Border>
 
       <!-- Rack -->
-      <Border Grid.Column="2" Background="#0F1115" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Padding="14,12">
-        <ScrollViewer x:Name="RackScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" PreviewMouseWheel="onRackMouseWheel">
-          <controls:RackCanvas Editor="{Binding}" HorizontalAlignment="Left" VerticalAlignment="Top"
+      <Border Grid.Column="2" Background="#0F1115" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Padding="6">
+        <ScrollViewer x:Name="RackScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" PreviewMouseWheel="onRackMouseWheel"
+                      SizeChanged="onRackScrollerSizeChanged">
+          <controls:RackCanvas x:Name="Rack" Editor="{Binding}" HorizontalAlignment="Left" VerticalAlignment="Top"
                                AutomationProperties.Name="{loc:Loc Rack_Rack}" loc:ContextHelp.Title="AF.Rack" loc:ContextHelp.Key="Help_Rack" />
         </ScrollViewer>
       </Border>
 
-      <!-- Tastatur, Belegung, Notizen -->
-      <Border Grid.Column="2" Grid.Row="1" Style="{StaticResource Border.RaisedGroup}" Padding="16,10" Margin="0,12,0,0">
-        <DockPanel>
-          <controls:RackKeyStrip DockPanel.Dock="Left" Editor="{Binding}" Margin="0,0,18,0" VerticalAlignment="Center"
-                                 AutomationProperties.Name="{loc:Loc Rack_Keyboard}" loc:ContextHelp.Key="Help_Rack_Keyboard" />
-          <StackPanel DockPanel.Dock="Left" Width="360" VerticalAlignment="Center" Margin="0,0,18,0">
-            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
-            <TextBlock Text="{loc:Loc Rack_Hint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
-          </StackPanel>
-          <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Rack_Notes}" Style="{StaticResource Text.Caption}" Margin="0,0,0,4" />
-            <TextBox Style="{StaticResource TextBox.Field}" Text="{Binding Notes, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" AcceptsReturn="True"
-                     Height="48" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{loc:Loc Rack_Notes}" />
-          </DockPanel>
-        </DockPanel>
-      </Border>
     </Grid>
     </Grid>
   </DockPanel>

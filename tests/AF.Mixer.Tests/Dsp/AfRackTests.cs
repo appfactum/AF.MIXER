@@ -234,7 +234,7 @@ public sealed class AfRackTests
     {
         foreach (RackModuleDescriptor descriptor in RackModuleCatalog.All.Where(descriptor => !descriptor.IsFixed))
         {
-            RackPatchBuilder builder = new(3);
+            RackPatchBuilder builder = new();
             builder.Add(RackModuleCatalog.MidiType, 0, 0);
             int lfo = builder.Add("lfo", 0, 8, ("rate", 7.0));
             int vco = builder.Add("vco", 0, 16);
@@ -336,7 +336,8 @@ public sealed class AfRackTests
             Assert.True(RackLevelTrims.TrimDecibels.ContainsKey(factory.Preset.Identifier), factory.Preset.Identifier + ": no level trim");
             Assert.False(string.IsNullOrWhiteSpace(factory.Preset.Name.German));
             RackPatch patch = factory.Preset.CreateParameters();
-            Assert.InRange(patch.Rows, RackPatch.MinimumRows, RackPatch.MaximumRows);
+            Assert.Equal(RackPatch.RowCount, patch.Rows);
+            Assert.All(patch.Modules, module => Assert.True(module.Row < RackPatch.RowCount && module.Position + RackModuleCatalog.Find(module.Type)!.WidthHp <= RackPatch.DefaultRowWidthHp, factory.Preset.Identifier));
             if (factory.Category == RackPresetCategories.Sequences)
             {
                 Assert.Contains(patch.Modules, module => module.Type == "sequencer");

@@ -2,6 +2,15 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF.Rack: drei Reihen, Breite nach Fenster, größere Module, VCO mit Dreieck (17.12.2026)
+
+- Das Rack hat immer drei Reihen. Ältere Patches mit einer vierten Reihe werden beim Laden umgestellt (die Module rücken an freie Stellen).
+- Die Breite der Reihen richtet sich nach dem sichtbaren Bereich: Das Rack füllt den Platz neben dem Browser; liegen Module nach dem Verkleinern außerhalb, erscheinen Rollbalken (waagrecht und senkrecht). Doppelklick im Browser setzt ein Modul an die nächste freie Stelle im sichtbaren Bereich.
+- Die Frontplatten sind um 50 % größer (Höhe und Breite), die Regler und Buchsen nur leicht – mehr Platz für Beschriftungen, LCDs und Oszilloskop.
+- Die Leiste unter dem Rack (Tastatur, Belegung, Notizen) entfällt. Die Notizen des Patches stehen in der Kopfleiste hinter der CPU-Anzeige (nur lesen); bearbeitet werden sie beim Speichern auf der Seite „Klänge“ zusammen mit dem Namen.
+- Kopfleiste: Patch-Auswahl, Speichern, Rückgängig/Wiederholen und + Reihe/− Reihe entfallen. Die CPU-Anzeige hat einen Balken: grün, ab 50 % Last rot.
+- VCO: neuer Ausgang „Dreieck“. Das LCD zeigt die Wellen, die tatsächlich ausgeleitet werden, übereinander in der Farbe ihrer Kabel (Puls mit der eingestellten Pulsbreite).
+
 ## AF.Rack: 32 Werks-Patches mit Sequenzen (17.12.2026)
 
 - AF.Rack hat 32 Werks-Patches mit Spielhinweisen im Notizfeld: 4 Grundlagen (Grundpatch, Zwei Oszillatoren, Filterfahrt, Makro-Patch), 14 Sequenzen, 5 Bässe, 5 Leads, 4 Perkussion & Effekte.

@@ -156,14 +156,15 @@ public static class RackModuleCatalog
                 port("pulseWidth", "PW", "PW", RackSignalType.Control, 0.8, InputRow),
             ],
             [
-                port("sine", "Sine", "Sinus", RackSignalType.Audio, 0.2, OutputRow),
-                port("saw", "Saw", "Säge", RackSignalType.Audio, 0.5, OutputRow),
-                port("pulse", "Pulse", "Puls", RackSignalType.Audio, 0.8, OutputRow),
+                port("sine", "Sine", "Sinus", RackSignalType.Audio, 0.14, OutputRow),
+                port("triangle", "Tri", "Dreieck", RackSignalType.Audio, 0.38, OutputRow),
+                port("saw", "Saw", "Säge", RackSignalType.Audio, 0.62, OutputRow),
+                port("pulse", "Pulse", "Puls", RackSignalType.Audio, 0.86, OutputRow),
             ],
             descriptor => new RackVcoProcessor(descriptor))
         {
             Display = RackDisplayKind.Oscillator,
-            Description = new("Voltage-controlled oscillator: sine, saw and pulse. FM: 1 octave per volt at full amount.", "Spannungsgesteuerter Oszillator: Sinus, Sägezahn und Puls. FM: 1 Oktave je Volt bei vollem Weg."),
+            Description = new("Voltage-controlled oscillator: sine, triangle, saw and pulse. FM: 1 octave per volt at full amount.", "Spannungsgesteuerter Oszillator: Sinus, Dreieck, Sägezahn und Puls. FM: 1 Oktave je Volt bei vollem Weg."),
         });
 
         all.Add(new RackModuleDescriptor(

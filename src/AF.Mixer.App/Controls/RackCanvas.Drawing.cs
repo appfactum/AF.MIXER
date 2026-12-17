@@ -81,7 +81,7 @@ public sealed partial class RackCanvas
 
         RackPatch patch = editor.Patch;
         drawingContext.PushTransform(new ScaleTransform(Zoom, Zoom));
-        for (int rail = 0; rail <= patch.Rows; rail++)
+        for (int rail = 0; rail <= RackPatch.RowCount; rail++)
         {
             drawRail(drawingContext, rail * (PanelHeight + RailHeight));
         }
@@ -122,12 +122,13 @@ public sealed partial class RackCanvas
     }
 
     // Schiene zwischen den Reihen.
-    private static void drawRail(DrawingContext drawingContext, double top)
+    private void drawRail(DrawingContext drawingContext, double top)
     {
-        drawingContext.DrawRoundedRectangle(RailBrush, null, new Rect(0, top, RackWidth, RailHeight), 2, 2);
-        for (int hole = 0; hole < 26; hole++)
+        double width = RackWidth;
+        drawingContext.DrawRoundedRectangle(RailBrush, null, new Rect(0, top, width, RailHeight), 2, 2);
+        for (double x = 22.0; x < width - 4.0; x += Hp * 4.0)
         {
-            drawingContext.DrawEllipse(RailHoleBrush, null, new Point((hole * Hp * 4.0) + 22.0, top + 5.0), 2.0, 2.0);
+            drawingContext.DrawEllipse(RailHoleBrush, null, new Point(x, top + 5.0), 2.0, 2.0);
         }
     }
 
@@ -146,11 +147,12 @@ public sealed partial class RackCanvas
 
         bool isSelected = module.Id == _selectedModuleId;
         drawingContext.DrawRoundedRectangle(PanelBrush, isSelected ? SelectedPen : PanelPen, panel, 3, 3);
-        drawCentered(drawingContext, descriptor.Name.ForCulture(culture).ToUpper(culture), 11.0, TitleFace, TitleBrush, new Point(panel.X + (panel.Width / 2.0), panel.Y + 15.0));
+        drawCentered(drawingContext, descriptor.Name.ForCulture(culture).ToUpper(culture), 12.0, TitleFace, TitleBrush, new Point(panel.X + (panel.Width / 2.0), panel.Y + 22.0));
         if (descriptor.OutputZoneTop > 0.0 && descriptor.Outputs.Any(port => !port.IsHidden))
         {
             double left = panel.X + 4.0 + (descriptor.OutputZoneLeft * (panel.Width - 8.0));
-            drawingContext.DrawRoundedRectangle(OutputZoneBrush, null, new Rect(left, panel.Y + descriptor.OutputZoneTop, panel.Right - 4.0 - left, PanelHeight - descriptor.OutputZoneTop - 14.0), 4, 4);
+            double top = descriptor.OutputZoneTop * Scale;
+            drawingContext.DrawRoundedRectangle(OutputZoneBrush, null, new Rect(left, panel.Y + top, panel.Right - 4.0 - left, PanelHeight - top - 16.0), 4, 4);
         }
 
         RackModuleProcessor? processor = editor.Live?.FindProcessor(module.Id);
@@ -160,7 +162,7 @@ public sealed partial class RackCanvas
         }
         else if (descriptor.Display != RackDisplayKind.None)
         {
-            drawLcd(drawingContext, new Rect(panel.X + 6.0, panel.Y + 32.0, panel.Width - 12.0, 40.0), editor, module, descriptor, processor);
+            drawLcd(drawingContext, new Rect(panel.X + 8.0, panel.Y + 46.0, panel.Width - 16.0, 62.0), editor, module, descriptor, processor);
         }
 
         if (module.Type == RackModuleCatalog.OutputType)
@@ -217,33 +219,33 @@ public sealed partial class RackCanvas
     // Ein Regler, Schalter, eine Auswahl oder ein Schritt.
     private void drawParameter(DrawingContext drawingContext, Rect panel, RackParameterDescriptor parameter, double value, CultureInfo culture, bool isCurrent)
     {
-        Point center = new(panel.X + (parameter.X * panel.Width), panel.Y + parameter.Y);
+        Point center = new(panel.X + (parameter.X * panel.Width), panel.Y + (parameter.Y * Scale));
         switch (parameter.Control)
         {
             case RackControlKind.Knob or RackControlKind.SmallKnob:
-                double radius = parameter.Control == RackControlKind.Knob ? 17.0 : 12.0;
+                double radius = parameter.Control == RackControlKind.Knob ? 20.0 : 14.0;
                 drawingContext.DrawEllipse(KnobBrush, KnobPen, center, radius - 0.75, radius - 0.75);
                 double angle = (-135.0 + (parameter.ToNormalized(value) * 270.0) - 90.0) * Math.PI / 180.0;
                 drawingContext.DrawLine(PointerPen, center, new Point(center.X + (Math.Cos(angle) * (radius - 4.0)), center.Y + (Math.Sin(angle) * (radius - 4.0))));
-                drawCentered(drawingContext, parameter.Label.ForCulture(culture), 10.5, LabelFace, LabelBrush, new Point(center.X, center.Y + radius + 9.0));
+                drawCentered(drawingContext, parameter.Label.ForCulture(culture), 11.0, LabelFace, LabelBrush, new Point(center.X, center.Y + radius + 10.0));
                 break;
             case RackControlKind.Switch:
-                Rect switchRect = new(center.X - (buttonWidth(panel) / 2.0), center.Y - 9.0, buttonWidth(panel), 18.0);
+                Rect switchRect = new(center.X - (buttonWidth(panel) / 2.0), center.Y - 10.0, buttonWidth(panel), 20.0);
                 drawingContext.DrawRoundedRectangle(value >= 0.5 ? ButtonOnBrush : ButtonOffBrush, null, switchRect, 4, 4);
-                drawCentered(drawingContext, parameter.Label.ForCulture(culture), 10.5, BoldFace, WhiteBrush, center);
+                drawCentered(drawingContext, parameter.Label.ForCulture(culture), 11.0, BoldFace, WhiteBrush, center);
                 break;
             case RackControlKind.Choice:
-                Rect choiceRect = new(center.X - (buttonWidth(panel) / 2.0), center.Y - 9.0, buttonWidth(panel), 18.0);
+                Rect choiceRect = new(center.X - (buttonWidth(panel) / 2.0), center.Y - 10.0, buttonWidth(panel), 20.0);
                 drawingContext.DrawRoundedRectangle(ButtonOffBrush, null, choiceRect, 4, 4);
-                drawCentered(drawingContext, parameter.FormatValue(value, culture), 10.5, BoldFace, WhiteBrush, center);
+                drawCentered(drawingContext, parameter.FormatValue(value, culture), 11.0, BoldFace, WhiteBrush, center);
                 break;
             case RackControlKind.Step:
                 Brush stepBrush = value >= 0.5 ? StepOnBrush : ButtonOffBrush;
-                Rect stepRect = new(center.X - 7.0, center.Y - 7.0, 14.0, 14.0);
+                Rect stepRect = new(center.X - 8.0, center.Y - 8.0, 16.0, 16.0);
                 drawingContext.DrawRoundedRectangle(stepBrush, StepPen, stepRect, 3, 3);
                 if (isCurrent)
                 {
-                    drawingContext.DrawRoundedRectangle(null, frozenPen("#ffffff", 1.5), new Rect(stepRect.X - 2, stepRect.Y - 2, 18, 18), 4, 4);
+                    drawingContext.DrawRoundedRectangle(null, frozenPen("#ffffff", 1.5), new Rect(stepRect.X - 2, stepRect.Y - 2, 20, 20), 4, 4);
                 }
 
                 break;
@@ -254,7 +256,7 @@ public sealed partial class RackCanvas
     private void drawPort(DrawingContext drawingContext, Rect panel, RackPortDescriptor port, bool isInput, CultureInfo culture, string? normalLabel, float level, bool? highlight)
     {
         Point center = controlCenter(panel, port.X, port.Y);
-        drawCentered(drawingContext, port.Label.ForCulture(culture), 10.5, isInput ? LabelFace : BoldFace, isInput ? LabelBrush : OutputLabelBrush, new Point(center.X, center.Y - 19.0));
+        drawCentered(drawingContext, port.Label.ForCulture(culture), 11.0, isInput ? LabelFace : BoldFace, isInput ? LabelBrush : OutputLabelBrush, new Point(center.X, center.Y - 21.0));
         if (highlight == true)
         {
             drawingContext.DrawEllipse(GlowBrush, null, center, 14.0, 14.0);
@@ -266,7 +268,7 @@ public sealed partial class RackCanvas
         drawingContext.DrawRoundedRectangle(SignalBrush(port.Signal), null, new Rect(center.X + 7.0, center.Y - 11.0, 6.0, 6.0), 3, 3);
         if (!string.IsNullOrEmpty(normalLabel))
         {
-            drawCentered(drawingContext, normalLabel, 10.0, LabelFace, NormalLabelBrush, new Point(center.X, center.Y + 18.0));
+            drawCentered(drawingContext, normalLabel, 10.5, LabelFace, NormalLabelBrush, new Point(center.X, center.Y + 20.0));
         }
 
         if (!isInput && level > 0.05f)
@@ -290,7 +292,7 @@ public sealed partial class RackCanvas
         (double X, double Threshold, string Color)[] leds = [(0.3, 1.0, "#30a46c"), (0.5, 5.0, "#30a46c"), (0.7, 9.0, "#f5a524")];
         foreach ((double x, double threshold, string color) in leds)
         {
-            Point center = new(panel.X + (x * panel.Width), panel.Y + 104.0);
+            Point center = new(panel.X + (x * panel.Width), panel.Y + (104.0 * Scale));
             drawingContext.DrawEllipse(peak >= threshold ? frozen(color) : ButtonOffBrush, null, center, 3.0, 3.0);
         }
     }

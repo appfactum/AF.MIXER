@@ -2035,3 +2035,12 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 191.4 Spielplatz: einen AF.Rack-Patch auf die Bühne legen und abspielen – Sequenz-Patches laufen mit gehaltenen Noten (Flächen-Loops).
 - [ ] 191.5 Patches nacheinander mit ‹ › durchschalten: alle etwa gleich laut, keine Übersteuerung.
 - [ ] 191.6 Werksklang (z. B. AF Mono „Warmer Bass“ oder AF.Rack „Fetter Bass“) spielen, im Instrumentfenster einen Regler leicht bewegen: Die Lautstärke springt nicht (vorher wurde sie um den Pegelabgleich leiser oder lauter).
+
+## 192. AF.Rack: Rack-Ansicht überarbeitet
+
+- [ ] 192.1 AF.Rack öffnen: drei Reihen; das Rack füllt den Bereich neben dem Browser, keine Leiste darunter.
+- [ ] 192.2 Fenster verkleinern, bis Module außerhalb liegen: waagrechte und senkrechte Rollbalken erscheinen; vergrößern: Rack wird breiter, Rollbalken verschwinden.
+- [ ] 192.3 Module sind deutlich größer, Beschriftungen überlappen nicht; Regler, Kabel und Oszilloskop lassen sich wie bisher bedienen.
+- [ ] 192.4 Kopfleiste: nur Seiten, Kabel, Normale zeigen, Zoom, CPU mit grünem Balken und die Notizen des Patches (abgeschnitten mit Tooltip).
+- [ ] 192.5 Klänge-Seite: Beim Speichern Name und Notizen eingeben; danach stehen die Notizen in der Kopfleiste.
+- [ ] 192.6 VCO: Säge und Dreieck auskabeln – das LCD zeigt beide Wellen in den Kabelfarben; Kabel abziehen – die Welle verschwindet.

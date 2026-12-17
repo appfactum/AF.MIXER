@@ -334,7 +334,6 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
         _padsEditor?.EndAudition();
         _samplerEditor?.EndAudition();
         _gmEditor?.EndAudition();
-        _rackEditor?.EndAudition();
     }
 
     /// <summary>Aktualisiert Texte nach einem Sprachwechsel.</summary>
@@ -750,7 +749,6 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
             return;
         }
 
-        _rackEditor?.EndAudition();
         _rackEditor = isRack ? new RackEditorViewModel(Track, Card, _localizationService, _undoHistory, Level, _rackServices) : null;
         bool isNeverOpened = WindowState.Left is null && WindowState.Width <= InstrumentEditorWindowState.DefaultWidth;
         if (isRack && isNeverOpened)

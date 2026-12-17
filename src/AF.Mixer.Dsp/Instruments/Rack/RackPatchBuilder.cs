@@ -9,8 +9,7 @@ public sealed class RackPatchBuilder
     private int _cursorPosition;
 
     /// <summary>Beginnt einen leeren Patch.</summary>
-    /// <param name="rows">Zahl der Reihen.</param>
-    public RackPatchBuilder(int rows = RackPatch.MinimumRows) => _patch = new RackPatch { Rows = rows };
+    public RackPatchBuilder() => _patch = new RackPatch();
 
     /// <summary>Setzt ein Modul an eine Stelle und stellt Regler; liefert seine Kennung.</summary>
     public int Add(string type, int row, int position, params (string Name, double Value)[] values)
@@ -28,7 +27,6 @@ public sealed class RackPatchBuilder
         }
 
         _patch.Modules.Add(state);
-        _patch.Rows = Math.Max(_patch.Rows, row + 1);
         return state.Id;
     }
 
@@ -36,7 +34,7 @@ public sealed class RackPatchBuilder
     public int Next(string type, params (string Name, double Value)[] values)
     {
         int width = RackModuleCatalog.Find(type)?.WidthHp ?? throw new ArgumentException("Unknown rack module: " + type, nameof(type));
-        if (_cursorPosition + width > RackPatch.RowWidthHp)
+        if (_cursorPosition + width > RackPatch.DefaultRowWidthHp)
         {
             NextRow();
         }

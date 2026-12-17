@@ -94,7 +94,7 @@ public sealed class RackEditorTests
         RackModuleState newModule = RackModuleCatalog.Find("noise")!.CreateState(patch.NextModuleId(), 0, 0);
         patch.Modules.Add(newModule);
 
-        Assert.True(RackEditorViewModel.TryPlace(patch, newModule, 0, vcaPosition));
+        Assert.True(RackEditorViewModel.TryPlace(patch, newModule, 0, vcaPosition, RackPatch.DefaultRowWidthHp));
 
         Assert.Equal(vcaPosition, newModule.Position);
         Assert.Equal(vcaPosition + 4, vca.Position);
@@ -110,33 +110,54 @@ public sealed class RackEditorTests
         {
             RackModuleState filler = RackModuleCatalog.Find("sequencer")!.CreateState(patch.NextModuleId(), 1, 0);
             patch.Modules.Add(filler);
-            Assert.True(RackEditorViewModel.TryPlace(patch, filler, 0, 70));
+            Assert.True(RackEditorViewModel.TryPlace(patch, filler, 0, 70, RackPatch.DefaultRowWidthHp));
         }
 
         huge.Row = 1;
 
         int[] before = [.. patch.Modules.Select(module => module.Position)];
-        Assert.False(RackEditorViewModel.TryPlace(patch, huge, 0, 0));
+        Assert.False(RackEditorViewModel.TryPlace(patch, huge, 0, 0, RackPatch.DefaultRowWidthHp));
         Assert.Equal(before, patch.Modules.Select(module => module.Position));
     }
 
     [Fact]
-    public void Rows_GrowToFour_AndOnlyEmptyRowsAreRemoved()
+    public void Rack_HasThreeRows_AndPlacesNewModulesInsideTheVisibleWidth()
     {
         using MainViewModel main = createMainViewModel();
         RackEditorViewModel editor = openWindow(main, rackTrack(main)).RackEditor!;
-        Assert.Equal(2, editor.Patch.Rows);
-        editor.AddRowCommand.Execute(null);
-        editor.AddRowCommand.Execute(null);
-        Assert.Equal(4, editor.Patch.Rows);
-        Assert.False(editor.AddRowCommand.CanExecute(null));
-        int? module = editor.AddModule("noise", 3, 0);
-        Assert.NotNull(module);
-        editor.RemoveRowCommand.Execute(null);
-        Assert.Equal(4, editor.Patch.Rows);
-        editor.RemoveModule(module!.Value);
-        editor.RemoveRowCommand.Execute(null);
-        Assert.Equal(3, editor.Patch.Rows);
+        Assert.Equal(RackPatch.RowCount, editor.Patch.Rows);
+
+        // Schmales Fenster: 40 HP sichtbar – neue Module landen in den Reihen darunter, nie rechts außerhalb.
+        editor.AvailableWidthHp = 40;
+        Assert.Equal(editor.Patch.Modules.Max(module => module.Position + RackModuleCatalog.Find(module.Type)!.WidthHp), editor.RowWidthHp);
+        int? lfo = editor.AddModuleAtFreeSpot("lfo");
+        Assert.NotNull(lfo);
+        RackModuleState placed = editor.Patch.FindModule(lfo!.Value)!;
+        Assert.True(placed.Row > 0 && placed.Position + 8 <= 40, $"row {placed.Row}, position {placed.Position}");
+
+        // Alte Patches mit vier Reihen: Module der vierten Reihe rücken an freie Stellen.
+        RackPatch old = RackFactoryPatches.CreateBasicPatch();
+        old.Modules.Add(RackModuleCatalog.Find("noise")!.CreateState(old.NextModuleId(), 3, 0));
+        old.Rows = 4;
+        old.Normalize();
+        Assert.Equal(3, old.Rows);
+        Assert.All(old.Modules, module => Assert.InRange(module.Row, 0, 2));
+    }
+
+    [Fact]
+    public void Notes_AreSavedTogetherWithTheName_OnTheSoundsPage()
+    {
+        using MainViewModel main = createMainViewModel();
+        RackEditorViewModel editor = openWindow(main, rackTrack(main)).RackEditor!;
+        Assert.True(editor.Presets.HasNotes);
+        Assert.Equal(editor.Notes, editor.Presets.SaveNotes);
+        editor.Presets.SaveName = "Mein Rack";
+        editor.Presets.SaveNotes = "Mit dem Modulationsrad spielen.";
+        editor.Presets.SaveCommand.Execute(null);
+
+        Assert.Equal("Mit dem Modulationsrad spielen.", editor.Notes);
+        Assert.True(editor.HasNotes);
+        Assert.Equal("Mein Rack", editor.Patch.Name);
     }
 
     [Fact]

@@ -69,22 +69,12 @@ public sealed class RackBrowserItemViewModel
 /// <param name="Items">Modultypen.</param>
 public sealed record RackBrowserGroupViewModel(string Title, IReadOnlyList<RackBrowserItemViewModel> Items);
 
-/// <summary>Ein Patch in der Auswahlliste der Kopfleiste.</summary>
-/// <param name="Identifier">Kennung („rack.basic“, „user:…“).</param>
-/// <param name="Name">Name.</param>
-/// <param name="Data">Daten eigener Patches (leer bei Werks-Patches).</param>
-public sealed record RackPatchChoice(string Identifier, string Name, string Data)
-{
-    /// <inheritdoc />
-    public override string ToString() => Name;
-}
-
 /// <summary>
 /// Editor von AF.Rack im Instrumentfenster. Seite „Rack“: links der Modul-Browser (Suche, Gruppen), rechts das Rack
-/// mit zwei bis vier Reihen zu 104 HP, unten eine kleine Tastatur und die Belegung. Die Frontplatten zeichnet die Ansicht
+/// mit drei Reihen, so breit wie der sichtbare Bereich (<see cref="AvailableWidthHp"/>). Die Frontplatten zeichnet die Ansicht
 /// aus den Modulbeschreibungen; dieses Modell führt alle Änderungen aus (Module einsetzen, verschieben, löschen, Kabel
 /// stecken, Regler drehen) – jede ist ein Rückgängig-Schritt, schnelle Folgeänderungen desselben Reglers verschmelzen.
-/// Seite „Klänge“: Werks- und eigene Patches.
+/// Seite „Klänge“: Werks- und eigene Patches; Name und Notizen werden beim Speichern eingegeben.
 /// </summary>
 public sealed partial class RackEditorViewModel : ObservableObject, ISoundPresetHost
 {
@@ -106,7 +96,7 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
     private IReadOnlyList<RackBrowserGroupViewModel> _browserGroups = [];
     private RackBrowserItemViewModel? _selectedBrowserItem;
     private string _cpuText = string.Empty;
-    private int _heldNote = -1;
+    private double _cpuLoad;
 
     /// <summary>Erzeugt den Editor für eine Spur mit AF.Rack.</summary>
     public RackEditorViewModel(TrackViewModel track, InstrumentCardViewModel card, ILocalizationService localizationService, UndoHistory undoHistory, AreaLevel level, RackEditorServices? services = null)
@@ -120,13 +110,6 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         _patch = loadStoredPatch();
         _patchData = RackSerializer.Encode(_patch);
         Presets = new SoundPresetBrowserViewModel(this, services?.Library, services?.Dialogs, services?.ReportStatus);
-        UndoCommand = new RelayCommand(() => _undoHistory.Undo());
-        RedoCommand = new RelayCommand(() => _undoHistory.Redo());
-        PreviousPatchCommand = new RelayCommand(() => stepPatch(-1));
-        NextPatchCommand = new RelayCommand(() => stepPatch(1));
-        SavePatchCommand = new RelayCommand(() => Page = RackEditorPage.Presets);
-        AddRowCommand = new RelayCommand(() => Change("rows", patch => patch.Rows++), () => _patch.Rows < RackPatch.MaximumRows);
-        RemoveRowCommand = new RelayCommand(removeLastRow, () => _patch.Rows > RackPatch.MinimumRows);
         rebuildBrowser();
         track.SoundChanged += (_, _) => Reload();
         _localizationService.CultureChanged += (_, _) =>
@@ -255,73 +238,57 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         private set => SetProperty(ref _cpuText, value);
     }
 
-    /// <summary>Belegung („13 Module · 10 Kabel · 110 von 208 HP belegt“).</summary>
+    /// <summary>Rechenlast 0 bis 1 (Anteil der Blockzeit eines Kerns).</summary>
+    public double CpuLoad
+    {
+        get => _cpuLoad;
+        private set
+        {
+            if (SetProperty(ref _cpuLoad, value))
+            {
+                OnPropertyChanged(nameof(CpuBarWidth));
+                OnPropertyChanged(nameof(IsCpuHigh));
+            }
+        }
+    }
+
+    /// <summary>Breite des Balkens der CPU-Anzeige in Pixeln (60 = Vollast; ab 1 % sichtbar).</summary>
+    public double CpuBarWidth => Math.Clamp(_cpuLoad, 0.0, 1.0) * 60.0;
+
+    /// <summary>Hohe Last (ab 50 %): Balken rot statt grün.</summary>
+    public bool IsCpuHigh => _cpuLoad >= 0.5;
+
+    /// <summary>
+    /// Breite der Reihen in HP, wie sie das Fenster gerade zeigt (setzt die Ansicht). Neue Module kommen an freie Stellen
+    /// innerhalb dieser Breite; Module, die nach einem Verkleinern außerhalb liegen, bleiben, wo sie sind.
+    /// </summary>
+    public int AvailableWidthHp
+    {
+        get;
+        set => SetProperty(ref field, Math.Clamp(value, 8, RackPatch.MaximumRowWidthHp));
+    } = RackPatch.DefaultRowWidthHp;
+
+    /// <summary>Wirksame Breite der Reihen: sichtbare Breite, mindestens bis zum rechten Rand des äußersten Moduls.</summary>
+    public int RowWidthHp => Math.Max(AvailableWidthHp, _patch.Modules.Count == 0 ? 0 : _patch.Modules.Max(module => module.Position + widthOf(module)));
+
+    /// <summary>Belegung („13 Module · 10 Kabel · 110 von 312 HP belegt“).</summary>
     public string StatusText
     {
         get
         {
             int usedHp = _patch.Modules.Sum(module => widthOf(module));
-            return string.Format(Culture, Text("Rack_Status"), _patch.Modules.Count, _patch.Cables.Count, usedHp, _patch.Rows * RackPatch.RowWidthHp);
+            return string.Format(Culture, Text("Rack_Status"), _patch.Modules.Count, _patch.Cables.Count, usedHp, RackPatch.RowCount * RowWidthHp);
         }
     }
 
     /// <summary>Name des Patches (Kopfleiste).</summary>
     public string SoundName => string.IsNullOrWhiteSpace(_patch.Name) ? InstrumentCatalog.DescribeSound(Definition, Culture) : _patch.Name;
 
-    /// <summary>Notizen des Patches (änderbar, ein Rückgängig-Schritt je Bearbeitung).</summary>
-    public string Notes
-    {
-        get => _patch.Notes;
-        set
-        {
-            string text = value ?? string.Empty;
-            if (text != _patch.Notes)
-            {
-                Change("notes", patch => patch.Notes = text);
-            }
-        }
-    }
+    /// <summary>Notizen des Patches (nur lesen; bearbeitet werden sie beim Speichern auf der Seite „Klänge“).</summary>
+    public string Notes => _patch.Notes;
 
-    /// <summary>Werks- und eigene Patches für die Auswahl in der Kopfleiste.</summary>
-    public IReadOnlyList<RackPatchChoice> PatchChoices =>
-    [
-        .. RackPresets.Factory.Select(entry => new RackPatchChoice(entry.Preset.Identifier, entry.Preset.Name.ForCulture(Culture), string.Empty)),
-        .. (_services?.Library.Presets ?? []).Select(preset => new RackPatchChoice(preset.Identifier, preset.Name, preset.Data)),
-    ];
-
-    /// <summary>Der gespielte Patch in der Auswahl (setzen lädt einen anderen, rückgängig zu machen).</summary>
-    public RackPatchChoice? SelectedPatchChoice
-    {
-        get => PatchChoices.FirstOrDefault(choice => choice.Identifier == Definition.PresetIdentifier);
-        set
-        {
-            if (value is not null && value.Identifier != Definition.PresetIdentifier)
-            {
-                loadChoice(value);
-            }
-        }
-    }
-
-    /// <summary>Rückgängig.</summary>
-    public IRelayCommand UndoCommand { get; }
-
-    /// <summary>Wiederholen.</summary>
-    public IRelayCommand RedoCommand { get; }
-
-    /// <summary>Vorheriger Patch.</summary>
-    public IRelayCommand PreviousPatchCommand { get; }
-
-    /// <summary>Nächster Patch.</summary>
-    public IRelayCommand NextPatchCommand { get; }
-
-    /// <summary>Speichern: öffnet die Seite „Klänge“ mit Namensfeld.</summary>
-    public IRelayCommand SavePatchCommand { get; }
-
-    /// <summary>Eine Reihe anfügen (höchstens vier).</summary>
-    public IRelayCommand AddRowCommand { get; }
-
-    /// <summary>Die letzte Reihe entfernen, wenn sie leer ist (mindestens zwei).</summary>
-    public IRelayCommand RemoveRowCommand { get; }
+    /// <summary>True, wenn der Patch Notizen hat (Kopfleiste).</summary>
+    public bool HasNotes => _patch.Notes.Length > 0;
 
     InstrumentKind ISoundPresetHost.Kind => InstrumentKind.Rack;
 
@@ -357,7 +324,7 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
     public RackCable? CableAt(int moduleId, string inputName) => _patch.Cables.FirstOrDefault(cable => cable.ToModule == moduleId && cable.ToPort == inputName);
 
     /// <summary>True, wenn das Modul an diese Stelle passt (ohne andere zu verschieben).</summary>
-    public bool IsFree(int row, int position, int widthHp, int ignoredModuleId = 0) => RackLayout.IsFree(_patch, row, position, widthHp, ignoredModuleId);
+    public bool IsFree(int row, int position, int widthHp, int ignoredModuleId = 0) => RackLayout.IsFree(_patch, row, position, widthHp, ignoredModuleId, RowWidthHp);
 
     // ---- Änderungen ----
 
@@ -374,12 +341,14 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         }
 
         int moduleId = _patch.NextModuleId();
+        int rowWidth = RowWidthHp;
         bool isPlaced = false;
         Change("add." + moduleId.ToString(CultureInfo.InvariantCulture), patch =>
         {
             RackModuleState state = descriptor.CreateState(moduleId, row, position);
+            state.Row = -1;
             patch.Modules.Add(state);
-            isPlaced = TryPlace(patch, state, row, position);
+            isPlaced = TryPlace(patch, state, row, position, rowWidth);
             if (!isPlaced)
             {
                 patch.Modules.Remove(state);
@@ -397,16 +366,10 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
             return null;
         }
 
-        if (RackLayout.FindFreeSpot(_patch, descriptor.WidthHp) is not { } spot)
+        if (freeSpot(descriptor.WidthHp) is not { } spot)
         {
-            if (_patch.Rows >= RackPatch.MaximumRows)
-            {
-                _services?.ReportStatus(Text("Rack_Full"));
-                return null;
-            }
-
-            spot = (_patch.Rows, 0);
-            Change("rows", patch => patch.Rows++);
+            _services?.ReportStatus(Text("Rack_Full"));
+            return null;
         }
 
         return AddModule(type, spot.Row, spot.Position);
@@ -422,10 +385,11 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         }
 
         bool isPlaced = false;
+        int rowWidth = RowWidthHp;
         Change("move." + moduleId.ToString(CultureInfo.InvariantCulture), patch =>
         {
             RackModuleState moved = patch.FindModule(moduleId)!;
-            isPlaced = TryPlace(patch, moved, row, position);
+            isPlaced = TryPlace(patch, moved, row, position, rowWidth);
         });
         return isPlaced;
     }
@@ -451,7 +415,7 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
     {
         RackModuleState? module = _patch.FindModule(moduleId);
         RackModuleDescriptor? descriptor = RackModuleCatalog.Find(module?.Type);
-        if (module is null || descriptor is null || !canAdd(descriptor) || RackLayout.FindFreeSpot(_patch, descriptor.WidthHp) is not { } spot)
+        if (module is null || descriptor is null || !canAdd(descriptor) || freeSpot(descriptor.WidthHp) is not { } spot)
         {
             return null;
         }
@@ -594,6 +558,7 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         if (Live?.CurrentPlan is not { } plan)
         {
             CpuText = string.Empty;
+            CpuLoad = 0.0;
             return;
         }
 
@@ -601,37 +566,8 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         double ticks = plan.Processors.Sum(processor => processor.AverageTicksPerBlock);
         double blockSeconds = RackModuleProcessor.BlockSize / Math.Max(1.0, Live.Context.SampleRate);
         double load = ticks / Stopwatch.Frequency / blockSeconds;
+        CpuLoad = load;
         CpuText = "CPU " + (load * 100.0).ToString("0.0", Culture) + " %";
-    }
-
-    /// <summary>Spielt eine Taste der kleinen Tastatur (an) oder lässt sie los (aus).</summary>
-    public void PlayNote(int noteNumber, bool isNoteOn)
-    {
-        if (isNoteOn)
-        {
-            if (_heldNote >= 0 && _heldNote != noteNumber)
-            {
-                _track.SendLiveNote(false, _heldNote, 0.0);
-            }
-
-            _heldNote = noteNumber;
-            _track.SendLiveNote(true, noteNumber, 0.8);
-        }
-        else if (_heldNote == noteNumber)
-        {
-            _track.SendLiveNote(false, noteNumber, 0.0);
-            _heldNote = -1;
-        }
-    }
-
-    /// <summary>Fenster geschlossen: eine gehaltene Taste der Tastatur beenden.</summary>
-    public void EndAudition()
-    {
-        if (_heldNote >= 0)
-        {
-            _track.SendLiveNote(false, _heldNote, 0.0);
-            _heldNote = -1;
-        }
     }
 
     /// <summary>Liest den Patch neu aus der Spur (anderer Patch, Rückgängig).</summary>
@@ -642,8 +578,6 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         raiseChanged();
         Presets.Refresh();
         OnPropertyChanged(nameof(SoundName));
-        OnPropertyChanged(nameof(PatchChoices));
-        OnPropertyChanged(nameof(SelectedPatchChoice));
     }
 
     /// <summary>Ändert den Patch (ein Rückgängig-Schritt; schnelle Folgeänderungen mit gleichem Schlüssel verschmelzen).</summary>
@@ -665,20 +599,21 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
 
     /// <summary>
     /// Setzt ein Modul an eine Stelle im Patch: frei → direkt; sonst rücken die Module ab dieser Stelle in derselben Reihe
-    /// nach rechts, soweit die Reihe reicht. False, wenn es nicht passt (der Patch bleibt dann unverändert).
+    /// nach rechts, soweit die Reihe (<paramref name="rowWidthHp"/>) reicht. False, wenn es nicht passt (der Patch bleibt
+    /// dann unverändert).
     /// </summary>
-    public static bool TryPlace(RackPatch patch, RackModuleState module, int row, int position)
+    public static bool TryPlace(RackPatch patch, RackModuleState module, int row, int position, int rowWidthHp)
     {
         ArgumentNullException.ThrowIfNull(patch);
         ArgumentNullException.ThrowIfNull(module);
         int width = widthOf(module);
-        if (row < 0 || row >= patch.Rows)
+        if (row < 0 || row >= RackPatch.RowCount || width > rowWidthHp)
         {
             return false;
         }
 
-        position = Math.Clamp(position, 0, RackPatch.RowWidthHp - width);
-        if (RackLayout.IsFree(patch, row, position, width, module.Id))
+        position = Math.Clamp(position, 0, rowWidthHp - width);
+        if (RackLayout.IsFree(patch, row, position, width, module.Id, rowWidthHp))
         {
             module.Row = row;
             module.Position = position;
@@ -704,7 +639,7 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
             cursor = newPosition + widthOf(other);
         }
 
-        if (cursor > RackPatch.RowWidthHp || position + width > RackPatch.RowWidthHp)
+        if (cursor > rowWidthHp || position + width > rowWidthHp)
         {
             return false;
         }
@@ -718,6 +653,10 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         module.Position = position;
         return true;
     }
+
+    // Freie Stelle: zuerst im sichtbaren Bereich, sonst bis zum äußersten Modul.
+    private (int Row, int Position)? freeSpot(int widthHp)
+        => RackLayout.FindFreeSpot(_patch, widthHp, AvailableWidthHp) ?? RackLayout.FindFreeSpot(_patch, widthHp, RowWidthHp);
 
     // Breite eines Moduls in HP (unbekannte Module: Leerplatz).
     private static int widthOf(RackModuleState module) => RackModuleCatalog.Find(module.Type)?.WidthHp ?? RackModuleCatalog.BlankWidthHp;
@@ -740,40 +679,18 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         return true;
     }
 
-    // Letzte Reihe entfernen – nur wenn sie leer ist.
-    private void removeLastRow()
-    {
-        int lastRow = _patch.Rows - 1;
-        if (_patch.Modules.Any(module => module.Row == lastRow))
-        {
-            _services?.ReportStatus(Text("Rack_RowNotEmpty"));
-            return;
-        }
-
-        Change("rows", patch => patch.Rows--);
-    }
-
-    // Vorheriger/nächster Patch der Auswahl.
-    private void stepPatch(int direction)
-    {
-        IReadOnlyList<RackPatchChoice> choices = PatchChoices;
-        if (choices.Count == 0)
-        {
-            return;
-        }
-
-        int index = choices.ToList().FindIndex(choice => choice.Identifier == Definition.PresetIdentifier);
-        int next = ((index < 0 ? 0 : index + direction) + choices.Count) % choices.Count;
-        loadChoice(choices[next]);
-    }
-
-    // Lädt einen Patch der Auswahl (rückgängig zu machen).
-    private void loadChoice(RackPatchChoice choice)
-        => ((ISoundPresetHost)this).LoadSound(new TrackSoundState(InstrumentKind.Rack, choice.Identifier, choice.Data, string.Empty, 0), "Edit_ChangeSound");
-
     void ISoundPresetHost.LoadSound(TrackSoundState sound, string descriptionKey) => _ = _track.ApplySoundAsync(sound, descriptionKey);
 
     string ISoundPresetHost.EncodeSoundForSaving(string name) => RackSerializer.Encode(patchWithCardMacros(name.Trim()));
+
+    bool ISoundPresetHost.HasNotes => true;
+
+    string ISoundPresetHost.EncodeSoundForSaving(string name, string notes)
+    {
+        RackPatch named = patchWithCardMacros(name.Trim());
+        named.Notes = notes ?? string.Empty;
+        return RackSerializer.Encode(named);
+    }
 
     void ISoundPresetHost.UseUserPreset(UserPreset preset)
     {
@@ -831,9 +748,9 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         OnPropertyChanged(nameof(Patch));
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(Notes));
+        OnPropertyChanged(nameof(HasNotes));
         OnPropertyChanged(nameof(SoundName));
-        AddRowCommand.NotifyCanExecuteChanged();
-        RemoveRowCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(RowWidthHp));
     }
 
     // Browser nach Suche und Gruppen neu aufbauen.

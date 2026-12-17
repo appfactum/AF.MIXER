@@ -20538,13 +20538,10 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>{0} Module · {1} Kabel · {2} von {3} HP belegt</value>
   </data>
   <data name="Rack_Full" xml:space="preserve">
-    <value>Das Rack ist voll.</value>
+    <value>Im sichtbaren Rack ist kein Platz frei – Fenster vergrößern oder Platz schaffen.</value>
   </data>
   <data name="Rack_OnlyOnce" xml:space="preserve">
     <value>„{0}“ gibt es nur einmal im Rack.</value>
-  </data>
-  <data name="Rack_RowNotEmpty" xml:space="preserve">
-    <value>In der letzten Reihe stecken noch Module – erst entfernen.</value>
   </data>
   <data name="Rack_StepDisplay" xml:space="preserve">
     <value>Schritt {0} · {1}</value>
@@ -20609,24 +20606,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Rack_PageRack" xml:space="preserve">
     <value>Rack</value>
   </data>
-  <data name="Rack_PreviousPatch" xml:space="preserve">
-    <value>Vorheriger Patch</value>
-  </data>
-  <data name="Rack_NextPatch" xml:space="preserve">
-    <value>Nächster Patch</value>
-  </data>
-  <data name="Rack_Patch" xml:space="preserve">
-    <value>Patch</value>
-  </data>
-  <data name="Rack_Save" xml:space="preserve">
-    <value>Speichern</value>
-  </data>
-  <data name="Rack_Undo" xml:space="preserve">
-    <value>Rückgängig</value>
-  </data>
-  <data name="Rack_Redo" xml:space="preserve">
-    <value>Wiederholen</value>
-  </data>
   <data name="Rack_Cables" xml:space="preserve">
     <value>Kabel</value>
   </data>
@@ -20638,12 +20617,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Rack_Zoom" xml:space="preserve">
     <value>Zoom</value>
-  </data>
-  <data name="Rack_AddRow" xml:space="preserve">
-    <value>+ Reihe</value>
-  </data>
-  <data name="Rack_RemoveRow" xml:space="preserve">
-    <value>− Reihe</value>
   </data>
   <data name="Rack_Cpu" xml:space="preserve">
     <value>Rechenlast</value>
@@ -20660,12 +20633,6 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Rack_Rack" xml:space="preserve">
     <value>Rack</value>
   </data>
-  <data name="Rack_Keyboard" xml:space="preserve">
-    <value>Tastatur</value>
-  </data>
-  <data name="Rack_Hint" xml:space="preserve">
-    <value>Ziehen von Buchse zu Buchse verbindet · Rechtsklick auf freie Fläche: Modul einsetzen · F1: Hilfe</value>
-  </data>
   <data name="Rack_Notes" xml:space="preserve">
     <value>Notizen</value>
   </data>
@@ -20673,7 +20640,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Ein modularer Synthesizer im Eurorack-Stil. Von einem Ausgang zu einem Eingang ziehen steckt ein Kabel (jedes Mal ein neues); einen Stecker am Eingang ziehen steckt ihn um oder zieht ihn ab; Rechtsklick aufs Kabel wählt seine Farbe. Regler: nach oben und unten ziehen (Umschalt: fein), Doppelklick setzt zurück, Mausrad. Ein Modul an seiner Frontplatte ziehen verschiebt es – Nachbarn rücken zur Seite. Entf löscht das gewählte Modul, Strg+D verdoppelt es. Eingänge ohne Kabel nutzen ihre Normalverbindung (blauer Text unter der Buchse). Doppelklick aufs Oszilloskop vergrößert es.</value>
   </data>
   <data name="Help_Rack_Pages" xml:space="preserve">
-    <value>Rack: Module, Kabel und Tastatur. Klänge: Werks- und eigene Patches, unter neuem Namen speichern.</value>
+    <value>Rack: Module und Kabel. Klänge: Werks- und eigene Patches; Name und Notizen beim Speichern eingeben.</value>
   </data>
   <data name="Help_Rack_CableOpacity" xml:space="preserve">
     <value>Macht die Kabel durchsichtiger, damit die Frontplatten dahinter zu sehen sind.</value>
@@ -20682,12 +20649,9 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Zeigt die inneren Verbindungen der Eingänge ohne Kabel gestrichelt (z. B. VCO 1V/Okt ← MIDI-Ton).</value>
   </data>
   <data name="Help_Rack_Cpu" xml:space="preserve">
-    <value>Rechenlast des Racks im Audio-Thread.</value>
+    <value>Rechenlast des Racks im Audio-Thread – bis 50 % grün, darüber rot.</value>
   </data>
   <data name="Help_Rack_Browser" xml:space="preserve">
-    <value>Alle Module nach Gruppen. In eine Lücke im Rack ziehen oder doppelklicken – dann kommt es an die nächste freie Stelle.</value>
-  </data>
-  <data name="Help_Rack_Keyboard" xml:space="preserve">
-    <value>Spielt den Patch. Sequenzer-Patches im Betrieb „Taste“ laufen, solange eine Taste gehalten wird, und folgen ihr.</value>
+    <value>Alle Module nach Gruppen. In eine Lücke im Rack ziehen oder doppelklicken – dann kommt es an die nächste freie Stelle im sichtbaren Bereich.</value>
   </data>
 </root>
