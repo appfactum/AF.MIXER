@@ -104,11 +104,12 @@ public static class ProjectTemplates
 
 /// <summary>
 /// Ersteinrichtung beim ersten Start (und erneut aus den Einstellungen): Audio prüfen, Arbeitsordner wählen,
-/// Zweck wählen (Vorlage), Erfahrung wählen (Bedienstufe), loslegen.
+/// Zweck wählen (Vorlage), Erfahrung wählen (Bedienstufe), Klänge der Sample-Bibliothek laden (läuft im Hintergrund
+/// weiter), loslegen.
 /// </summary>
 public sealed class FirstRunViewModel : ObservableObject
 {
-    private const int StepCount = 5;
+    private const int StepCount = 6;
 
     private readonly MainViewModel _main;
     private readonly ILocalizationService _localizationService;
@@ -139,7 +140,7 @@ public sealed class FirstRunViewModel : ObservableObject
         private set => SetProperty(ref _isOpen, value);
     }
 
-    /// <summary>Schritt 0 … 4.</summary>
+    /// <summary>Schritt 0 … 5.</summary>
     public int StepIndex
     {
         get => _stepIndex;
@@ -151,6 +152,7 @@ public sealed class FirstRunViewModel : ObservableObject
                 OnPropertyChanged(nameof(IsWorkFolderStep));
                 OnPropertyChanged(nameof(IsPurposeStep));
                 OnPropertyChanged(nameof(IsExperienceStep));
+                OnPropertyChanged(nameof(IsSamplesStep));
                 OnPropertyChanged(nameof(IsStartStep));
                 OnPropertyChanged(nameof(StepText));
                 OnPropertyChanged(nameof(NextText));
@@ -171,8 +173,14 @@ public sealed class FirstRunViewModel : ObservableObject
     /// <summary>Schritt Erfahrung.</summary>
     public bool IsExperienceStep => _stepIndex == 3;
 
+    /// <summary>Schritt Klänge (Sample-Bibliothek laden).</summary>
+    public bool IsSamplesStep => _stepIndex == 4;
+
     /// <summary>Schritt Loslegen.</summary>
-    public bool IsStartStep => _stepIndex == 4;
+    public bool IsStartStep => _stepIndex == 5;
+
+    /// <summary>Sample-Bibliothek (Schritt Klänge): Pakete laden, auch nach dem Abschluss weiter im Hintergrund.</summary>
+    public Samples.SampleLibraryViewModel SampleLibrary => _main.SampleLibrary;
 
     /// <summary>Gewählter Arbeitsordner (Projekte, eigene Presets); wird beim Abschluss übernommen.</summary>
     public string WorkFolder

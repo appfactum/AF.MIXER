@@ -37,6 +37,12 @@ StemSplitio/htdemucs-ft-onnx). The Demucs code is MIT; the weights are labelled 
 earlier described them as provided for research purposes (see https://huggingface.co/adefossez/HTDemucs/discussions/1).
 Users can instead choose any compatible ONNX file of their own.
 
+Sample library (not distributed): AF.MIXER downloads packages of the Versilian Community Sample Library (VCSL,
+Versilian Studios LLC, https://github.com/sgossner/VCSL, CC0 1.0 / public domain) only when the user asks for it
+(first-run setup or Settings › Sample library), from a fixed commit of the repository, and verifies every file against
+its Git blob checksum. The sounds of the AF Sampler (VCSL Keys, VCSL Mallets, VCSL Orchestral & World) and the AF Pads
+kits „Acoustic Kit (VCSL)“ and „World Percussion (VCSL)“ use these files.
+
 ARA (Audio Random Access): AF.Mixer.PluginHost talks to ARA plug-ins through its own C# declarations of the interface
 structures and constants defined in ARA_API (Celemony Software GmbH, https://github.com/Celemony/ARA_API, Apache-2.0).
 No source or binary of the ARA SDK is distributed. ARA is a trademark of Celemony Software GmbH.

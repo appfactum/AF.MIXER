@@ -116,7 +116,42 @@
             <TextBlock Text="{loc:Loc FirstRun_ExperienceHint}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" />
           </StackPanel>
 
-          <!-- Schritt 5: Loslegen -->
+          <!-- Schritt 5: Klänge aus der Sample-Bibliothek (VCSL) laden – läuft im Hintergrund weiter -->
+          <StackPanel Visibility="{Binding IsSamplesStep, Converter={StaticResource BooleanToVisibility}}">
+            <TextBlock Text="{loc:Loc FirstRun_SamplesTitle}" Style="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" Margin="0,0,0,8" />
+            <TextBlock Text="{loc:Loc FirstRun_SamplesBody}" TextWrapping="Wrap" Margin="0,0,0,10" />
+            <ItemsControl ItemsSource="{Binding SampleLibrary.Rows}" Focusable="False" loc:ContextHelp.Key="Help_SampleLibrary">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid Margin="0,4">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="80" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" />
+                      <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding StateText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
+                      <ProgressBar Height="6" Margin="0,3,0,0" Minimum="0" Maximum="1" Value="{Binding Fraction, Mode=OneWay}"
+                                   Foreground="{DynamicResource Brush.Accent}" Background="{DynamicResource Brush.Surface.Lane}" BorderThickness="0"
+                                   Visibility="{Binding IsDownloading, Converter={StaticResource BooleanToVisibility}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <Button Grid.Column="2" Style="{StaticResource Button.Secondary}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" MinWidth="96"
+                            VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <DockPanel Margin="0,8,0,0">
+              <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc SampleLibrary_DownloadAll}" Command="{Binding SampleLibrary.DownloadAllCommand}" MinWidth="96" />
+              <TextBlock Text="{Binding SampleLibrary.UsedSpaceText}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="{loc:Loc FirstRun_SamplesHint}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,8,0,0" />
+          </StackPanel>
+
+          <!-- Schritt 6: Loslegen -->
           <StackPanel Visibility="{Binding IsStartStep, Converter={StaticResource BooleanToVisibility}}">
             <TextBlock Text="{loc:Loc FirstRun_StartTitle}" Style="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
             <TextBlock Text="{loc:Loc FirstRun_StartBody}" TextWrapping="Wrap" Margin="0,8,0,0" />

@@ -27,6 +27,8 @@ Audio output is supported via WASAPI and ASIO with variable bit rates. You can r
 
 Numerous built-in instruments and effects are available for creating music (various synthesizers and much more - all with a big bunch of presets and loops). ARA, VST3 and CLAP plugins are also supported as instruments or effects.
 
+Real recorded instruments can be added with one click: during setup or later under Settings › Sample library, AF.MIXER downloads packages of the free [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0) – pianos and harpsichord, mallets and bells, orchestral and world instruments for the AF Sampler, an acoustic kit and world percussion for AF Pads (about 2.2 GB in total, each package on its own).
+
 Input via MIDI controller including MIDI learn for mappings.
 
 ## Screenshots

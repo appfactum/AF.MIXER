@@ -2,6 +2,13 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Sample-Bibliothek: Klänge aus der VCSL laden
+
+- Neue **Sample-Bibliothek**: Pakete der Versilian Community Sample Library (VCSL, CC0) lassen sich in der Ersteinrichtung (neuer Schritt „Klänge laden“) oder unter **Einstellungen › Sample-Bibliothek** laden, abbrechen und wieder entfernen. Geladen wird im Hintergrund von einem festen Stand des GitHub-Repositorys, vier Dateien gleichzeitig, jede gegen ihre Git-Prüfsumme geprüft; abgebrochene Ladevorgänge setzen fort.
+- Fünf Pakete (zusammen etwa 2,2 GB): **Klaviere & Tasten** (Klavier, Flügel, Cembalo, TX81Z FM-Piano und Clavisynth), **Schlagzeug & Percussion** (Kits „Akustik-Kit (VCSL)“ und „Weltpercussion (VCSL)“ für AF Pads), **Mallets & Glocken** (Vibraphon weich/hart, Marimba, Xylophon, Glockenspiel, Röhrenglocken, Handglocken, Kalimba, Weingläser), **Orchester & Welt** (Konzert- und Volksharfe, Tenorsaxophon, Altblockflöte, Pfeifenorgel, Mundharmonika, Okarina, Đàn tranh, Strumstick) und **Konzertflügel (Steinway B)**.
+- Geladene Klänge erscheinen sofort im Klang-Browser und in den Klangmenüs (AF Sampler: VCSL Keys, VCSL Mallets, VCSL Orchestral & World; AF Pads: VCSL Acoustic) – 24 Sampler-Klänge mit Anschlagsstufen und Round-Robin, auf −20 LUFS abgeglichen. Die Zuordnung der Töne ist je Instrument mit einer Tonhöhenerkennung geprüft (die meisten VCSL-Dateien zählen C3 = MIDI 60).
+- Projekte speichern die Samples als Bibliothekspfad („afmixer-library:vcsl/…“) und klingen so auf jedem Rechner gleich, auf dem das Paket geladen ist.
+
 ## AF.Rack: Compressor
 
 - Neues Modul **Compressor** (18 HP, Gruppe Effekte): Stereo-Kompressor nach dem Feed-Forward-Prinzip mit Seitenkette.

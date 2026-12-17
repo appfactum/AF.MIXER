@@ -45,6 +45,9 @@ public enum SettingsCategory
 
     /// <summary>KI-Modelle: Stem-Trennung des AF Sampler (Modelle, Rechengerät, Ablage der Stems).</summary>
     AiModels,
+
+    /// <summary>Sample-Bibliothek: Pakete der VCSL laden und entfernen.</summary>
+    SampleLibrary,
 }
 
 /// <summary>Eintrag der Kategorie-Liste.</summary>
@@ -203,6 +206,7 @@ public sealed class SettingsPageViewModel : ObservableObject
         [SettingsCategory.Shortcuts] = ["Settings_ShortcutRecord", "Settings_ShortcutsHint", "Settings_KeymapTemplate", "Keymap_Ableton", "Keymap_ProTools", "Keymap_Logic"],
         [SettingsCategory.Plugins] = ["Settings_PluginFolders", "Settings_PluginProblems", "Settings_PluginRescanAll", "Settings_PluginScan", "Settings_PluginScanOnStart", "Settings_PluginStandardFolders", "Settings_PluginsIntro"],
         [SettingsCategory.Advanced] = ["Settings_Engine", "Settings_File", "Settings_LoudnessTarget", "Settings_Precompute", "Settings_PrecomputeInterval", "Settings_DiagnosticsLog", "Settings_SoundFolders"],
+        [SettingsCategory.SampleLibrary] = ["SampleLibrary_Title", "SampleLibrary_Intro", "SampleLibrary_DownloadAll"],
         [SettingsCategory.AiModels] = ["Stems_SettingsModels", "Stems_SettingsDevice", "Stems_SettingsLocation", "Stems_LocationProject", "Stems_LocationShared", "Stems_SettingsIntro"],
     };
 
@@ -223,6 +227,7 @@ public sealed class SettingsPageViewModel : ObservableObject
             new(SettingsCategory.Hints, ""),
             new(SettingsCategory.Accessibility, ""),
             new(SettingsCategory.Saving, ""),
+            new(SettingsCategory.SampleLibrary, "\uEC4F"),
             new(SettingsCategory.AiModels, ""),
             new(SettingsCategory.Advanced, ""),
         ];
@@ -346,6 +351,9 @@ public sealed class SettingsPageViewModel : ObservableObject
     /// <summary>KI-Modelle (Stem-Trennung).</summary>
     public Stems.StemSettingsViewModel Stems => _main.StemSettings;
 
+    /// <summary>Sample-Bibliothek (VCSL).</summary>
+    public Samples.SampleLibraryViewModel SampleLibrary => _main.SampleLibrary;
+
     /// <summary>Gewählte Kategorie.</summary>
     public SettingsCategory SelectedCategory
     {
@@ -362,6 +370,11 @@ public sealed class SettingsPageViewModel : ObservableObject
                 if (value == SettingsCategory.AiModels)
                 {
                     Stems.Refresh();
+                }
+
+                if (value == SettingsCategory.SampleLibrary)
+                {
+                    SampleLibrary.Refresh();
                 }
 
                 StopRecording();

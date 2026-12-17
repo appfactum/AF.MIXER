@@ -97,9 +97,17 @@ public static class InstrumentCatalog
         InstrumentKind.Supersaw => [.. SawPresets.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, SawPresets.CategoryOf(preset.Identifier)))],
         InstrumentKind.Rack => [.. RackPresets.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, RackPresets.CategoryOf(preset.Identifier)))],
         InstrumentKind.Poly => [.. PolyPresets.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, PolyPresets.CategoryOf(preset.Identifier)))],
-        InstrumentKind.Pads => [.. PadsKits.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, PadsKits.CategoryOf(preset.Identifier)))],
+        InstrumentKind.Pads =>
+        [
+            .. PadsKits.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, PadsKits.CategoryOf(preset.Identifier))),
+            .. Samples.VcslSounds.InstalledPadsKits.Select(kit => new InstrumentPresetInfo(kind, kit.Identifier, kit.Name, Samples.VcslSounds.PadsCategory)),
+        ],
         InstrumentKind.Wavetable => [.. WavePresets.All.Select(preset => new InstrumentPresetInfo(kind, preset.Identifier, preset.Name, WavePresets.CategoryOf(preset.Identifier)))],
-        InstrumentKind.Sampler => [.. SamplerFactorySounds.All.Select(sound => new InstrumentPresetInfo(kind, sound.Identifier, sound.Name, sound.Category))],
+        InstrumentKind.Sampler =>
+        [
+            .. SamplerFactorySounds.All.Select(sound => new InstrumentPresetInfo(kind, sound.Identifier, sound.Name, sound.Category)),
+            .. Samples.VcslSounds.InstalledSamplerSounds.Select(sound => new InstrumentPresetInfo(kind, sound.Identifier, sound.Name, sound.Category)),
+        ],
         InstrumentKind.GmSynth => GmPresetInfos,
         _ => [],
     };
@@ -253,6 +261,7 @@ public static class InstrumentCatalog
         if (SamplerSerializer.TryDecode(trackDefinition.InstrumentData) is not { } sampler)
         {
             return factorySound is not null ? factorySound.Name.ForCulture(culture)
+                : string.IsNullOrEmpty(trackDefinition.SoundFilePath) && Samples.VcslSounds.FindSamplerSound(trackDefinition.PresetIdentifier) is { } vcslSound ? vcslSound.Name.ForCulture(culture)
                 : string.IsNullOrEmpty(trackDefinition.SoundFilePath) ? string.Empty : Path.GetFileNameWithoutExtension(trackDefinition.SoundFilePath);
         }
 

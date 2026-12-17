@@ -401,8 +401,14 @@ public sealed class WorkspaceTests
         mainViewModel.FirstRun.NextCommand.Execute(null);
         Assert.True(mainViewModel.FirstRun.IsWorkFolderStep);
         mainViewModel.FirstRun.WorkFolder = workFolder;
-        for (int step = 1; step < 5; step++)
+        for (int step = 1; step < 6; step++)
         {
+            // Schritt Klänge: die Pakete der Sample-Bibliothek stehen zum Laden bereit (nichts wird geladen).
+            if (mainViewModel.FirstRun.IsSamplesStep)
+            {
+                Assert.Equal(5, mainViewModel.FirstRun.SampleLibrary.Rows.Count);
+            }
+
             mainViewModel.FirstRun.NextCommand.Execute(null);
         }
 

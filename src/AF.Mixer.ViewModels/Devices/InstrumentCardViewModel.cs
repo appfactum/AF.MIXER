@@ -413,7 +413,8 @@ public sealed partial class InstrumentCardViewModel : ObservableObject
             && Dsp.Instruments.Pads.PadsKits.FindByIdentifier(TrackDefinition.PresetIdentifier) is not null,
         InstrumentKind.Sampler => TrackDefinition.InstrumentData.StartsWith(Dsp.Instruments.Sampler.SamplerSerializer.Prefix, StringComparison.Ordinal)
             && string.IsNullOrEmpty(TrackDefinition.SoundFilePath)
-            && SamplerFactorySounds.FindByIdentifier(TrackDefinition.PresetIdentifier) is not null,
+            && (SamplerFactorySounds.FindByIdentifier(TrackDefinition.PresetIdentifier) is not null
+                || Engine.Samples.VcslSounds.FindSamplerSound(TrackDefinition.PresetIdentifier) is not null),
         _ => false,
     };
 

@@ -31,10 +31,18 @@ public static partial class PadsKits
 
     /// <summary>Sucht ein Kit über seinen Bezeichner.</summary>
     public static InstrumentPreset<PadsParameters>? FindByIdentifier(string? identifier)
-        => s_kits.FirstOrDefault(kit => kit.Preset.Identifier == identifier).Preset;
+        => s_kits.FirstOrDefault(kit => kit.Preset.Identifier == identifier).Preset
+            ?? (identifier is not null ? ExternalKit?.Invoke(identifier)?.Preset : null);
 
     /// <summary>Kategorie eines Kits (für das Klangmenü).</summary>
-    public static string? CategoryOf(string identifier) => s_kits.FirstOrDefault(kit => kit.Preset.Identifier == identifier).Category;
+    public static string? CategoryOf(string identifier) => s_kits.FirstOrDefault(kit => kit.Preset.Identifier == identifier).Category
+        ?? ExternalKit?.Invoke(identifier)?.Category;
+
+    /// <summary>
+    /// Kits außerhalb der Werks-Kits, etwa aus einer heruntergeladenen Bibliothek (die Engine meldet sie an): Kennung →
+    /// Preset und Kategorie, null, wenn es keins ist.
+    /// </summary>
+    public static Func<string, (InstrumentPreset<PadsParameters> Preset, string Category)?>? ExternalKit { get; set; }
 
     /// <summary>Kurzname eines Pads nach General MIDI (für leere Pads und die Klaviatur).</summary>
     public static string GeneralMidiName(int noteNumber) => noteNumber switch

@@ -182,6 +182,12 @@ public sealed partial class MainViewModel
     private StemSettingsViewModel? _stemSettings;
     private readonly Dictionary<string, DateTime> _stemRefreshTimes = new(StringComparer.OrdinalIgnoreCase);
 
+    private Samples.SampleLibraryViewModel? _sampleLibrary;
+
+    /// <summary>Sample-Bibliothek (VCSL): Pakete laden und entfernen (Einstellungen, Ersteinrichtung).</summary>
+    public Samples.SampleLibraryViewModel SampleLibrary => _sampleLibrary ??= new Samples.SampleLibraryViewModel(
+        new Engine.Samples.VcslLibrary(), _localizationService, _dialogService, () => Browser.RefreshLibrarySounds());
+
     /// <summary>Stem-Trennung des AF Sampler (Modelle, laufende Trennungen).</summary>
     public StemService Stems => _stems ??= CreateStemService();
 

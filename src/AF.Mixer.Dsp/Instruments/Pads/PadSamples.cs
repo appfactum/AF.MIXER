@@ -84,6 +84,8 @@ public static class PadSamples
     /// <summary>Liest eine Audiodatei (WAV, mit dem Leser der Engine auch AIFF, FLAC, MP3, Ogg); null, wenn sie fehlt oder unlesbar ist.</summary>
     public static PadSample? LoadFile(string path)
     {
+        // Heruntergeladene Bibliotheken (VCSL): Pfad im Bibliotheksordner.
+        path = LibrarySamplePaths.Resolve(path);
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
         {
             return null;

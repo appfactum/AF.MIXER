@@ -38,6 +38,9 @@ public static class InstrumentFactory
         // Werksklänge des AF Sampler: aus den eigenen Instrumenten gerechnet.
         SamplerFactorySounds.Register();
 
+        // Kits aus der heruntergeladenen VCSL für AF Pads.
+        Samples.VcslSounds.Register();
+
         // AF GMSynth: solange kein Projekt seine Klangbank nennt, gilt die Vorgabe (geladen erst beim ersten Gebrauch).
         if (GmBankHost.Version == 0)
         {
@@ -112,6 +115,8 @@ public static class InstrumentFactory
             InstrumentKind.Sampler => SamplerSerializer.TryDecode(trackDefinition.InstrumentData)
                 ?? (SamplerFactorySounds.FindByIdentifier(presetIdentifier) is { } factorySound && string.IsNullOrEmpty(trackDefinition.SoundFilePath)
                     ? SamplerFactorySounds.CreateParameters(factorySound)
+                    : Samples.VcslSounds.FindSamplerSound(presetIdentifier) is { } vcslSound && string.IsNullOrEmpty(trackDefinition.SoundFilePath)
+                    ? Samples.VcslSounds.CreateParameters(vcslSound)
                     : SamplerParameters.FromLibrary(trackDefinition.SoundFilePath, trackDefinition.SoundFilePresetIndex)),
             InstrumentKind.GmSynth => InstrumentCatalog.GmSettings(trackDefinition),
             InstrumentKind.Audio => new SamplerVolume(0.8),

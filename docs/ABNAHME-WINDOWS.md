@@ -2091,3 +2091,14 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 197.6 Gain auf Aus: stumm; LFO oder ADSR an Gain: das Modul arbeitet als Stereo-VCA.
 - [ ] 197.7 Warm einschalten bei hohem Gain: hörbar weiche Sättigung statt hartem Clipping; Bypass: Signal unverändert.
 - [ ] 197.8 Env-Ausgang an den Cutoff eines Filters: das Filter folgt der Pegelreduktion.
+
+## 198. Sample-Bibliothek (VCSL)
+
+- [ ] 198.1 Erster Start (oder Einstellungen › Allgemein › Ersteinrichtung): nach „Erfahrung“ folgt der Schritt „Klänge laden“ mit fünf Paketen, Größe und Knopf „Laden“; „Schritt 5 von 6“.
+- [ ] 198.2 „Laden“ bei „Schlagzeug & Percussion“: Fortschrittsbalken und „Wird geladen … %“; der Assistent kann weiter durchlaufen werden, das Laden läuft im Hintergrund weiter.
+- [ ] 198.3 Einstellungen › Sample-Bibliothek: dieselben Pakete mit Zustand („Geladen“/„Nicht geladen“), „Belegt: … von 2,2 GB“, Quelle und Lizenz; „Abbrechen“ während des Ladens, danach „Laden“ setzt fort.
+- [ ] 198.4 Nach dem Laden ohne Neustart: im Klang-Browser bei AF Pads „Akustik-Kit (VCSL)“ und „Weltpercussion (VCSL)“; Kick, Snare (fünf Anschlagsstufen), Hi-Hats (würgen sich ab), Crash, Ride, Congas, Bongos, Cajon klingen echt.
+- [ ] 198.5 „Klaviere & Tasten“, „Mallets & Glocken“, „Orchester & Welt“ laden: im AF Sampler die Kategorien VCSL Keys, VCSL Mallets, VCSL Orchestral & World; jeder Klang spielt in der richtigen Tonhöhe (C4 auf C4, Stimmgerät), leise/laute Anschläge klingen verschieden, Wiederholungen wechseln die Aufnahme.
+- [ ] 198.6 „Konzertflügel (Steinway B)“ laden: Konzertflügel im Sampler, gleich laut wie die anderen Klaviere.
+- [ ] 198.7 Projekt mit VCSL-Klängen speichern, Paket entfernen (Rückfrage), Projekt öffnen: Spur meldet fehlende Samples statt abzustürzen; Paket wieder laden → spielt wieder.
+- [ ] 198.8 Ohne Internet „Laden“: Hinweis „Laden fehlgeschlagen – Internetverbindung prüfen …“, keine halben Dateien.

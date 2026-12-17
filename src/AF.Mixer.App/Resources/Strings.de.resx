@@ -20669,4 +20669,61 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Rack_MatrixDisplay" xml:space="preserve">
     <value>{0} ✎ · ▶ {1} · Schritt {2} · {3}</value>
   </data>
+  <data name="SettingsCategory_SampleLibrary" xml:space="preserve">
+    <value>Sample-Bibliothek</value>
+  </data>
+  <data name="SampleLibrary_Title" xml:space="preserve">
+    <value>Klänge aus der VCSL</value>
+  </data>
+  <data name="SampleLibrary_Intro" xml:space="preserve">
+    <value>Echt aufgenommene Instrumente aus der Versilian Community Sample Library: Klaviere, Mallets, Orchester- und Weltinstrumente für den AF Sampler, akustische Kits für AF Pads. Lade die Pakete, die du brauchst – die Klänge erscheinen danach im Klang-Browser und in den Klangmenüs.</value>
+  </data>
+  <data name="SampleLibrary_Downloading" xml:space="preserve">
+    <value>Wird geladen … {0:0} %</value>
+  </data>
+  <data name="SampleLibrary_Installed" xml:space="preserve">
+    <value>Geladen</value>
+  </data>
+  <data name="SampleLibrary_NotInstalled" xml:space="preserve">
+    <value>Nicht geladen</value>
+  </data>
+  <data name="SampleLibrary_Download" xml:space="preserve">
+    <value>Laden</value>
+  </data>
+  <data name="SampleLibrary_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="SampleLibrary_Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="SampleLibrary_DownloadAll" xml:space="preserve">
+    <value>Alle laden</value>
+  </data>
+  <data name="SampleLibrary_Failed" xml:space="preserve">
+    <value>Laden fehlgeschlagen – Internetverbindung prüfen und erneut versuchen (fertige Dateien bleiben).</value>
+  </data>
+  <data name="SampleLibrary_RemoveTitle" xml:space="preserve">
+    <value>Paket entfernen</value>
+  </data>
+  <data name="SampleLibrary_RemoveMessage" xml:space="preserve">
+    <value>Das Paket „{0}“ von diesem Rechner entfernen? Projekte mit seinen Klängen bleiben unverändert und spielen wieder, sobald du das Paket erneut lädst.</value>
+  </data>
+  <data name="SampleLibrary_UsedSpace" xml:space="preserve">
+    <value>Geladen: {0} von {1}</value>
+  </data>
+  <data name="SampleLibrary_Source" xml:space="preserve">
+    <value>Quelle: Versilian Community Sample Library von Versilian Studios, Creative Commons 0 (gemeinfrei) – {0}. Geladen von GitHub und Datei für Datei geprüft.</value>
+  </data>
+  <data name="FirstRun_SamplesTitle" xml:space="preserve">
+    <value>Klänge laden</value>
+  </data>
+  <data name="FirstRun_SamplesBody" xml:space="preserve">
+    <value>AF.MIXER kann echt aufgenommene Instrumente (Klaviere, Mallets, Orchesterinstrumente, akustisches Schlagzeug) aus der freien Versilian Community Sample Library laden. Wähle, was du möchtest – das Laden läuft im Hintergrund weiter.</value>
+  </data>
+  <data name="FirstRun_SamplesHint" xml:space="preserve">
+    <value>Pakete lassen sich später unter Einstellungen › Sample-Bibliothek laden oder entfernen.</value>
+  </data>
+  <data name="Help_SampleLibrary" xml:space="preserve">
+    <value>Pakete der Versilian Community Sample Library (CC0). „Laden“ holt ein Paket im Hintergrund, „Entfernen“ löscht es von diesem Rechner. Geladene Klänge erscheinen im Klang-Browser (AF Sampler: VCSL Keys, VCSL Mallets, VCSL Orchestral &amp; World; AF Pads: VCSL Acoustic).</value>
+  </data>
 </root>

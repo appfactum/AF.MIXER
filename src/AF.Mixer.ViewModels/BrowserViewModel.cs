@@ -1102,6 +1102,28 @@ public sealed class BrowserViewModel : ObservableObject
     }
 
     // Eigene Klänge aller Instrumente (aus den Preset-Ordnern): bei jeder Änderung einer Bibliothek neu gelesen.
+    /// <summary>
+    /// Nimmt die Klänge geladener Bibliotheken (VCSL) neu in die Liste auf – nach dem Laden oder Entfernen eines Pakets.
+    /// </summary>
+    public void RefreshLibrarySounds()
+    {
+        HashSet<string> favorites = _main.AppSettings.FavoriteSounds;
+        _allSounds.RemoveAll(sound => !sound.IsUserSound && !sound.IsMicrophone && sound.Preset.Identifier.StartsWith(LibrarySoundPrefix, StringComparison.Ordinal));
+        foreach (InstrumentKind kind in (InstrumentKind[])[InstrumentKind.Sampler, InstrumentKind.Pads])
+        {
+            foreach (InstrumentPresetInfo preset in InstrumentCatalog.PresetsFor(kind).Where(preset => preset.Identifier.StartsWith(LibrarySoundPrefix, StringComparison.Ordinal)))
+            {
+                _allSounds.Add(new SoundItemViewModel(this, kind, preset, favorites.Contains(kind + "/" + preset.Identifier)));
+            }
+        }
+
+        RebuildSoundFilterOptions();
+        RaiseSoundFilterChanged();
+    }
+
+    // Kennungen der Klänge aus heruntergeladenen Bibliotheken.
+    private const string LibrarySoundPrefix = "vcsl.";
+
     private void RebuildUserSounds()
     {
         HashSet<string> favorites = _main.AppSettings.FavoriteSounds;

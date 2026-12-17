@@ -20668,4 +20668,61 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Rack_MatrixDisplay" xml:space="preserve">
     <value>{0} ✎ · ▶ {1} · Step {2} · {3}</value>
   </data>
+  <data name="SettingsCategory_SampleLibrary" xml:space="preserve">
+    <value>Sample library</value>
+  </data>
+  <data name="SampleLibrary_Title" xml:space="preserve">
+    <value>Sounds from the VCSL</value>
+  </data>
+  <data name="SampleLibrary_Intro" xml:space="preserve">
+    <value>Real recorded instruments from the Versilian Community Sample Library: pianos, mallets, orchestral and world instruments for the AF Sampler, acoustic kits for AF Pads. Load the packages you need – the sounds then appear in the sound browser and in the sound menus.</value>
+  </data>
+  <data name="SampleLibrary_Downloading" xml:space="preserve">
+    <value>Downloading … {0:0} %</value>
+  </data>
+  <data name="SampleLibrary_Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="SampleLibrary_NotInstalled" xml:space="preserve">
+    <value>Not installed</value>
+  </data>
+  <data name="SampleLibrary_Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="SampleLibrary_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SampleLibrary_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="SampleLibrary_DownloadAll" xml:space="preserve">
+    <value>Download all</value>
+  </data>
+  <data name="SampleLibrary_Failed" xml:space="preserve">
+    <value>Download failed – check the internet connection and try again (finished files are kept).</value>
+  </data>
+  <data name="SampleLibrary_RemoveTitle" xml:space="preserve">
+    <value>Remove package</value>
+  </data>
+  <data name="SampleLibrary_RemoveMessage" xml:space="preserve">
+    <value>Remove the package „{0}“ from this computer? Projects that use its sounds stay unchanged and play again once you load the package again.</value>
+  </data>
+  <data name="SampleLibrary_UsedSpace" xml:space="preserve">
+    <value>Installed: {0} of {1}</value>
+  </data>
+  <data name="SampleLibrary_Source" xml:space="preserve">
+    <value>Source: Versilian Community Sample Library by Versilian Studios, Creative Commons 0 (public domain) – {0}. Downloaded from GitHub and checked file by file.</value>
+  </data>
+  <data name="FirstRun_SamplesTitle" xml:space="preserve">
+    <value>Load sounds</value>
+  </data>
+  <data name="FirstRun_SamplesBody" xml:space="preserve">
+    <value>AF.MIXER can load real recorded instruments (pianos, mallets, orchestral instruments, acoustic drums) from the free Versilian Community Sample Library. Pick what you want – the download continues in the background.</value>
+  </data>
+  <data name="FirstRun_SamplesHint" xml:space="preserve">
+    <value>You can load or remove packages later under Settings › Sample library.</value>
+  </data>
+  <data name="Help_SampleLibrary" xml:space="preserve">
+    <value>Packages of the Versilian Community Sample Library (CC0). „Download“ fetches a package in the background, „Remove“ deletes it from this computer. Loaded sounds appear in the sound browser (AF Sampler: VCSL Keys, VCSL Mallets, VCSL Orchestral &amp; World; AF Pads: VCSL Acoustic).</value>
+  </data>
 </root>

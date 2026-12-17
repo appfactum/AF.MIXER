@@ -41,6 +41,8 @@ public static class SamplerZoneBuilder
             return LoadFactory(path);
         }
 
+        // Heruntergeladene Bibliotheken (VCSL): Pfad im Bibliotheksordner.
+        path = LibrarySamplePaths.Resolve(path);
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
         {
             return null;

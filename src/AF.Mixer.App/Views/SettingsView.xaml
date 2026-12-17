@@ -676,6 +676,48 @@
           </controls:MasonryPanel>
         </StackPanel>
 
+        <!-- Sample-Bibliothek: Pakete der VCSL (CC0) laden und entfernen; Klänge für AF Sampler und AF Pads -->
+        <StackPanel Visibility="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.SampleLibrary}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_SampleLibrary}" Style="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Style="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc SampleLibrary_Title}" Style="{StaticResource Text.CardTitle}" />
+                <TextBlock Text="{loc:Loc SampleLibrary_Intro}" Style="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding SampleLibrary.Rows}" Focusable="False" loc:ContextHelp.Key="Help_SampleLibrary">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="0,4">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="80" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <StackPanel>
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" />
+                            <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding StateText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
+                            <ProgressBar Height="6" Margin="0,3,0,0" Minimum="0" Maximum="1" Value="{Binding Fraction, Mode=OneWay}"
+                                         Foreground="{DynamicResource Brush.Accent}" Background="{DynamicResource Brush.Surface.Lane}" BorderThickness="0"
+                                         Visibility="{Binding IsDownloading, Converter={StaticResource BooleanToVisibility}}" />
+                          </StackPanel>
+                          <TextBlock Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                          <Button Grid.Column="2" Style="{StaticResource Button.Secondary}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" MinWidth="96"
+                                  VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                <DockPanel Margin="0,8,0,0">
+                  <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc SampleLibrary_DownloadAll}" Command="{Binding SampleLibrary.DownloadAllCommand}" MinWidth="96" />
+                  <TextBlock Text="{Binding SampleLibrary.UsedSpaceText}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="{Binding SampleLibrary.SourceText}" Style="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+
         <!-- KI-Modelle: Stem-Trennung des AF Sampler (Modelle, Rechengerät, wo die Stems liegen) -->
         <StackPanel Visibility="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.AiModels}, Mode=OneWay}">
           <TextBlock Text="{loc:Loc SettingsCategory_AiModels}" Style="{StaticResource Text.SettingsHeading}" />
