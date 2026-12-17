@@ -32,82 +32,122 @@ Input via MIDI controller including MIDI learn for mappings.
 
 ## Screenshots
 
-#### Arrangement
-<picture>
-  <img src="docs/screenshots/shot1.png" alt="AF.MIXER" width="100%">
-</picture>
+<a href="docs/screenshots/shot1.png"><img src="docs/screenshots/shot1.png" alt="AF.MIXER – arrangement" width="100%"></a>
+<p align="center"><sub><b>Arrangement</b> – tracks, clips, mixer and virtual keyboard in one window. Click any picture for full size.</sub></p>
 
-#### Mixer
-<picture>
-  <img src="docs/screenshots/shot2.png" alt="AF.MIXER" width="100%">
-</picture>
+### Workspace
 
-#### Automation
-<picture>
-  <img src="docs/screenshots/shot3.png" alt="AF.MIXER" width="100%">
-</picture>
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/mixer.png"><img src="docs/screenshots/mixer.png" alt="Mixer" width="100%"></a>
+      <br><b>Mixer</b><br><sub>Channel strips with inserts, sends and meters, loudness and mix check on the right.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/shot2.png"><img src="docs/screenshots/shot2.png" alt="Light mode" width="100%"></a>
+      <br><b>Light mode</b><br><sub>Every view also comes in a light theme – here the mixer with the effect chain.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/shot3.png"><img src="docs/screenshots/shot3.png" alt="Automation" width="100%"></a>
+      <br><b>Automation</b><br><sub>Automation lanes for every parameter, five automation modes.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/automation.png"><img src="docs/screenshots/automation.png" alt="Automation in the arrangement" width="100%"></a>
+      <br><b>Automation in the arrangement</b><br><sub>Curves drawn directly over the clips, parameter list of the selected instrument.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/shot4.png"><img src="docs/screenshots/shot4.png" alt="Routing" width="100%"></a>
+      <br><b>Routing</b><br><sub>Signal flow from tracks through groups and effects to the outputs.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/launchpad.png"><img src="docs/screenshots/launchpad.png" alt="Clip launcher" width="100%"></a>
+      <br><b>Clip launcher</b><br><sub>Scenes and slots for live arranging next to the timeline.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/playground.png"><img src="docs/screenshots/playground.png" alt="Playground" width="100%"></a>
+      <br><b>Playground</b><br><sub>Play chords and patterns on the pads, with chord helper and step lane.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/beginner.png"><img src="docs/screenshots/beginner.png" alt="Beginner level with coach" width="100%"></a>
+      <br><b>Beginner level with coach</b><br><sub>Fewer controls and a coach that guides through the first song.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/startup.png"><img src="docs/screenshots/startup.png" alt="Start page" width="100%"></a>
+      <br><b>Start page</b><br><sub>Start from a template, a style or a recent project.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/master_assistent.png"><img src="docs/screenshots/master_assistent.png" alt="Master assistant" width="100%"></a>
+      <br><b>Master assistant</b><br><sub>Masters a song for Spotify, YouTube, CD and more – optionally with a reference track.</sub>
+    </td>
+  </tr>
+</table>
 
-#### Routing
-<picture>
-  <img src="docs/screenshots/shot4.png" alt="AF.MIXER" width="100%">
-</picture>
+### Instruments
 
-### Comes with a wide range of instruments and effects. 
+A wide range of built-in instruments and effects – all with plenty of presets and loops.
 
-#### AF.Mono
-Monophonic analog synthesizer with four filter types, pad and morph; 64 presets.
-<picture>
-  <img src="docs/screenshots/af_mono.png" alt="AF.MIXER" width="100%">
-</picture>
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_rack.png"><img src="docs/screenshots/af_rack.png" alt="AF.Rack" width="100%"></a>
+      <br><b>AF.Rack</b><br><sub>Modular synthesizer: patch modules with cables, sequencers incl. a matrix sequencer; 37 patches.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_mono.png"><img src="docs/screenshots/af_mono.png" alt="AF.Mono" width="100%"></a>
+      <br><b>AF.Mono</b><br><sub>Monophonic analog synthesizer with four filter types, pad and morph; 64 presets.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_poly.png"><img src="docs/screenshots/af_poly.png" alt="AF.Poly" width="100%"></a>
+      <br><b>AF.Poly</b><br><sub>Polyphonic analog synthesizer with the models P-5, JP-8, OB-X, JU-60; 130 presets, including 66 factory presets of the Juno-60.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_wave.png"><img src="docs/screenshots/af_wave.png" alt="AF.Wave" width="100%"></a>
+      <br><b>AF.Wave</b><br><sub>Wavetable synthesizer with warps, two filters, matrix and wave editor; 120 wavetables, 64 presets.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/fm_synth.png"><img src="docs/screenshots/fm_synth.png" alt="FM.Synth" width="100%"></a>
+      <br><b>FM.Synth</b><br><sub>8-operator FM synthesizer with free matrix, pad with morph, DX7 import, 193 ROM voices.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/supersaw.png"><img src="docs/screenshots/supersaw.png" alt="AF.Saw" width="100%"></a>
+      <br><b>AF.Saw</b><br><sub>Supersaw synthesizer.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_pads.png"><img src="docs/screenshots/af_pads.png" alt="AF.Pads" width="100%"></a>
+      <br><b>AF.Pads</b><br><sub>Drum sampler with 64 pads, modulation per pad, slice, record to pad, busses and sound card; 400 one-shots, 48 kits, 24 loops.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_sampler.png"><img src="docs/screenshots/af_sampler.png" alt="AF.Sampler" width="100%"></a>
+      <br><b>AF.Sampler</b><br><sub>Keyboard sampler with zones from WAV, AIFF, FLAC, MP3, SF2 and SFZ; chops from songs with stems; time-stretching; 16 sampled presets.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_organ.png"><img src="docs/screenshots/af_organ.png" alt="AF.Organ" width="100%"></a>
+      <br><b>AF.Organ</b><br><sub>Tonewheel organ with Leslie, Vox, Farfisa; 48 presets.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_gmsynth.png"><img src="docs/screenshots/af_gmsynth.png" alt="AF.GMSynth" width="100%"></a>
+      <br><b>AF.GMSynth</b><br><sub>General MIDI synthesizer with 128 instruments and 9 drum kits.</sub>
+    </td>
+  </tr>
+</table>
 
-#### AF.Poly 
-Polyphonic analog synthesizer with the models P-5, JP-8, OB-X, JU-60; 130 presets, including 66 factory presets of the Juno-60.
-<picture>
-  <img src="docs/screenshots/af_poly.png" alt="AF.MIXER" width="100%">
-</picture>
-
-#### AF.Wave
-Wavetable synthesizer with warps, two filters, matrix and wave editor; 120 wavetables, 64 presets.
-<picture>
-  <img src="docs/screenshots/af_wave.png" alt="AF.MIXER" width="100%">
-</picture>
-
-#### AF.Pads 
-Drum sampler with 64 pads, modulation per pad, slice, record to pad, busses and sound card; 400 one-shots, 48 kits, 24 loops.
-<picture>
-  <img src="docs/screenshots/af_pads.png" alt="AF.MIXER" width="100%">
-</picture>
-
-#### FM.Synth 
-8-operator FM synthesizer with free matrix, pad with morph, DX7 import, 193 ROM voices.
-<picture>
-  <img src="docs/screenshots/fm_synth.png" alt="AF.MIXER" width="100%">
-</picture>
-
-#### AF.Sampler 
-Keyboard sampler with zones from WAV, AIFF, FLAC, MP3, SF2 and SFZ; chops from songs with stems; pitch with time-stretching; sound page with filter, morph pad and modulation; 16 sampled factory presets and 2 factory songs.
-<picture>
-  <img src="docs/screenshots/af_sampler.png" alt="AF.MIXER" width="100%">
-</picture>
-
-#### AF.Saw 
-Supersaw synthesizer.
-<picture>
-  <img src="docs/screenshots/supersaw.png" alt="AF.MIXER" width="100%">
-</picture>
-
-#### AF.Organ 
-Tonewheel organ with Leslie, Vox, Farfisa; 48 presets.
-<picture>
-  <img src="docs/screenshots/af_organ.png" alt="AF.MIXER" width="100%">
-</picture>
-
-#### AF.GMSynth 
-General midi synthesizer with 128 instruments and 9 drum kits.
-<picture>
-  <img src="docs/screenshots/af_gmsynth.png" alt="AF.MIXER" width="100%">
-</picture>
-
+## Features by component
 
 | Project part | Description and state |
 | --- | --- | 
