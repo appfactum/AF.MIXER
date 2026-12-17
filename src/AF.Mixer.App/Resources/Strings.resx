@@ -20653,4 +20653,19 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Help_Rack_Browser" xml:space="preserve">
     <value>All modules by group. Drag one into a gap in the rack or double-click it to place it at the next free spot in the visible area.</value>
   </data>
+  <data name="Rack_CopyRow" xml:space="preserve">
+    <value>Copy row {0}</value>
+  </data>
+  <data name="Rack_PasteRow" xml:space="preserve">
+    <value>Paste into row {0}</value>
+  </data>
+  <data name="Rack_ClearRow" xml:space="preserve">
+    <value>Clear row {0}</value>
+  </data>
+  <data name="Rack_MatrixEditDisplay" xml:space="preserve">
+    <value>{0} ✎</value>
+  </data>
+  <data name="Rack_MatrixDisplay" xml:space="preserve">
+    <value>{0} ✎ · ▶ {1} · Step {2} · {3}</value>
+  </data>
 </root>

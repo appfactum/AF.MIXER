@@ -34,6 +34,9 @@ public enum RackControlKind
     /// <summary>Kleine Schritt-Taste (Gate eines Sequenzerschritts).</summary>
     Step,
 
+    /// <summary>Nebeneinanderliegende Tasten, eine je Eintrag der Auswahl (z. B. Reihen A–D).</summary>
+    Segment,
+
     /// <summary>Ohne Bedienelement (nur über das LCD oder das Kontextmenü).</summary>
     Hidden,
 }
@@ -105,6 +108,9 @@ public enum RackDisplayKind
     /// <summary>Sequenzer: acht Balken, aktueller Schritt.</summary>
     Sequencer,
 
+    /// <summary>Matrix-Sequenzer: vier Reihen zu 16 Schritten, Spielkopf, Reihe in Bearbeitung.</summary>
+    Matrix,
+
     /// <summary>Delay: Zeit.</summary>
     Delay,
 
@@ -170,6 +176,18 @@ public sealed record RackParameterDescriptor(
 
     /// <summary>Hilfetext (Tooltip).</summary>
     public LocalizedName Help { get; init; }
+
+    /// <summary>Breite einer Taste (Schalter, Auswahl, Segment) in Pixeln des Entwurfs; 0 = Standard.</summary>
+    public double ButtonWidth { get; init; }
+
+    /// <summary>
+    /// Ansicht auf einen anderen Regler je Reihe: Muster des Namens mit „#“ für die Reihe (A–D), z. B. „step#1“. Solche
+    /// Bedienelemente werden nicht gespeichert; sie zeigen und stellen den Regler der gerade bearbeiteten Reihe.
+    /// </summary>
+    public string? ViewOf { get; init; }
+
+    /// <summary>True für Ansichten auf Regler einer Reihe (<see cref="ViewOf"/>).</summary>
+    public bool IsView => ViewOf is not null;
 
     /// <summary>True für Werte, die geglättet werden (stetige Drehregler).</summary>
     public bool IsSmoothed => !IsInteger && Control is RackControlKind.Knob or RackControlKind.SmallKnob or RackControlKind.Hidden;
@@ -328,6 +346,33 @@ public sealed class RackModuleDescriptor
     /// <summary>Oberkante des hellen Ausgangsfelds in Pixeln (0 = kein Feld).</summary>
     public double OutputZoneTop { get; init; } = 230.0;
 
+    /// <summary>Höhe des LCDs in Pixeln des Entwurfs (0 = Standard).</summary>
+    public double DisplayHeight { get; init; }
+
+    /// <summary>Regler, der die bearbeitete Reihe wählt (Matrix-Sequenzer), oder null.</summary>
+    public string? ViewRowParameter { get; init; }
+
+    /// <summary>Schalter „Folgen“: die bearbeitete Reihe folgt der spielenden (<see cref="IRackRowSource"/>), oder null.</summary>
+    public string? ViewFollowParameter { get; init; }
+
+    /// <summary>
+    /// Regler hinter einer Ansicht (<see cref="RackParameterDescriptor.IsView"/>) für eine Reihe (0 = A); andere Regler
+    /// unverändert.
+    /// </summary>
+    public RackParameterDescriptor ResolveView(RackParameterDescriptor parameter, int row)
+    {
+        ArgumentNullException.ThrowIfNull(parameter);
+        if (parameter.ViewOf is not { } pattern)
+        {
+            return parameter;
+        }
+
+        int index = FindParameter(pattern.Replace("#", ((char)('A' + Math.Clamp(row, 0, 25))).ToString(), StringComparison.Ordinal));
+
+        // Der echte Regler im Kleid der Ansicht: Name und Wertebereich von ihm, Bedienelement, Lage und Beschriftung von ihr.
+        return index >= 0 ? Parameters[index] with { Control = parameter.Control, X = parameter.X, Y = parameter.Y, Label = parameter.Label } : parameter;
+    }
+
     /// <summary>Linke Kante des Ausgangsfelds als Anteil der Breite.</summary>
     public double OutputZoneLeft { get; init; }
 
@@ -356,7 +401,7 @@ public sealed class RackModuleDescriptor
     public RackModuleState CreateState(int moduleId, int row, int position)
     {
         RackModuleState state = new() { Type = Type, Id = moduleId, Row = row, Position = position };
-        foreach (RackParameterDescriptor parameter in Parameters)
+        foreach (RackParameterDescriptor parameter in Parameters.Where(parameter => !parameter.IsView))
         {
             state.Parameters[parameter.Name] = parameter.Default;
         }
@@ -370,13 +415,13 @@ public sealed class RackModuleDescriptor
         ArgumentNullException.ThrowIfNull(values);
         foreach (string key in values.Keys.ToArray())
         {
-            if (FindParameter(key) < 0)
+            if (FindParameter(key) is int index && (index < 0 || Parameters[index].IsView))
             {
                 values.Remove(key);
             }
         }
 
-        foreach (RackParameterDescriptor parameter in Parameters)
+        foreach (RackParameterDescriptor parameter in Parameters.Where(parameter => !parameter.IsView))
         {
             values[parameter.Name] = parameter.Clamp(values.TryGetValue(parameter.Name, out double value) ? value : parameter.Default);
         }

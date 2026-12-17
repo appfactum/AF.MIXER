@@ -250,6 +250,7 @@ public sealed partial class RackCanvas : FrameworkElement
         RackFunctionProcessor function => (long)(function.CurrentLevel * 100.0),
         RackMixerProcessor mixer => (long)((mixer.InputPeak(0) + (mixer.InputPeak(1) * 3) + (mixer.InputPeak(2) * 7) + (mixer.InputPeak(3) * 11)) * 4.0),
         RackSequencerProcessor sequencer => sequencer.CurrentStep,
+        RackMatrixSequencerProcessor matrix => (matrix.CurrentRow * 32) + matrix.CurrentStep,
         RackQuantizerProcessor quantizer => quantizer.CurrentSemitone,
         RackClockProcessor clock => (long)clock.Tempo,
         RackDelayProcessor delay => (long)delay.CurrentTimeMilliseconds,
@@ -325,7 +326,8 @@ public sealed partial class RackCanvas : FrameworkElement
             {
                 if (parameter.Control != RackControlKind.Hidden && controlBounds(panel, parameter).Contains(point))
                 {
-                    return new RackHit(RackHitKind.Parameter, module, descriptor, parameter, null, null);
+                    // Ansichten (Matrix-Sequenzer) treffen den Regler der bearbeiteten Reihe.
+                    return new RackHit(RackHitKind.Parameter, module, descriptor, effectiveParameter(editor, module, descriptor, parameter), null, null);
                 }
             }
 
@@ -362,12 +364,48 @@ public sealed partial class RackCanvas : FrameworkElement
             RackControlKind.Knob => new Rect(center.X - 22, center.Y - 22, 44, 44),
             RackControlKind.SmallKnob => new Rect(center.X - 16, center.Y - 16, 32, 32),
             RackControlKind.Step => new Rect(center.X - 10, center.Y - 10, 20, 20),
-            _ => new Rect(center.X - (buttonWidth(panel) / 2.0), center.Y - 11, buttonWidth(panel), 22),
+            RackControlKind.Segment => new Rect(center.X - (segmentCount(parameter) * segmentWidth(parameter) / 2.0), center.Y - 11, segmentCount(parameter) * segmentWidth(parameter), 22),
+            _ => new Rect(center.X - (buttonWidth(panel, parameter) / 2.0), center.Y - 11, buttonWidth(panel, parameter), 22),
         };
     }
 
-    // Breite der Tasten (schmal in schmalen Modulen).
-    private static double buttonWidth(Rect panel) => panel.Width < 130.0 ? 46.0 : 54.0;
+    // Breite einer Taste: eigene Breite des Reglers, sonst schmal in schmalen Modulen.
+    private static double buttonWidth(Rect panel, RackParameterDescriptor parameter)
+        => parameter.ButtonWidth > 0.0 ? parameter.ButtonWidth * Scale : panel.Width < 130.0 ? 46.0 : 54.0;
+
+    // Breite einer Taste in einer Tastenreihe (Segment).
+    private static double segmentWidth(RackParameterDescriptor parameter) => (parameter.ButtonWidth > 0.0 ? parameter.ButtonWidth : 24.0) * Scale;
+
+    // Zahl der Tasten einer Tastenreihe.
+    private static int segmentCount(RackParameterDescriptor parameter) => Math.Max(1, parameter.Choices.Count);
+
+    // Taste einer Tastenreihe unter einem Punkt.
+    private static int segmentAt(RackModuleState module, RackParameterDescriptor parameter, Point point)
+    {
+        Rect bounds = controlBounds(moduleRect(module), parameter);
+        return Math.Clamp((int)Math.Floor((point.X - bounds.X) / segmentWidth(parameter)), 0, segmentCount(parameter) - 1);
+    }
+
+    // Bearbeitete Reihe eines Moduls mit Reihen: bei „Folgen“ die spielende, sonst die gewählte.
+    private static int viewRow(RackEditorViewModel editor, RackModuleState module, RackModuleDescriptor descriptor)
+    {
+        if (descriptor.ViewRowParameter is not { } rowName)
+        {
+            return 0;
+        }
+
+        if (descriptor.ViewFollowParameter is { } followName && module.GetParameter(followName, 0.0) >= 0.5
+            && editor.Live?.FindProcessor(module.Id) is IRackRowSource rowSource)
+        {
+            return rowSource.CurrentRow;
+        }
+
+        return (int)module.GetParameter(rowName, 0.0);
+    }
+
+    // Regler hinter einem Bedienelement: Ansichten zeigen und stellen den Regler der bearbeiteten Reihe.
+    private static RackParameterDescriptor effectiveParameter(RackEditorViewModel editor, RackModuleState module, RackModuleDescriptor descriptor, RackParameterDescriptor parameter)
+        => parameter.IsView ? descriptor.ResolveView(parameter, viewRow(editor, module, descriptor)) : parameter;
 
     // Bildschirm des Oszilloskops.
     private static Rect scopeRect(Rect panel) => new(panel.X + (panel.Width / 2.0) - 84.0, panel.Y + 52.0, 168.0, 160.0);
@@ -476,7 +514,7 @@ public sealed partial class RackCanvas : FrameworkElement
         switch (hit.Kind)
         {
             case RackHitKind.Parameter when hit.Parameter is { } parameter && hit.Module is { } module:
-                handleParameterPress(editor, module, parameter, e.ClickCount);
+                handleParameterPress(editor, module, parameter, e.ClickCount, point);
                 break;
             case RackHitKind.Output when hit.Port is { } output:
                 _interaction = RackInteraction.CableFromOutput;
@@ -504,11 +542,25 @@ public sealed partial class RackCanvas : FrameworkElement
     }
 
     // Regler: Schalter und Auswahl wirken beim Klick, Drehregler beim Ziehen; Doppelklick setzt die Vorgabe.
-    private void handleParameterPress(RackEditorViewModel editor, RackModuleState module, RackParameterDescriptor parameter, int clickCount)
+    private void handleParameterPress(RackEditorViewModel editor, RackModuleState module, RackParameterDescriptor parameter, int clickCount, Point point)
     {
         double value = editor.ParameterValue(module, parameter);
         switch (parameter.Control)
         {
+            case RackControlKind.Segment:
+                int segment = segmentAt(module, parameter, point);
+                if (RackModuleCatalog.Find(module.Type)?.ViewRowParameter == parameter.Name)
+                {
+                    // Reihe wählen: „Folgen“ geht aus, damit die Wahl stehen bleibt.
+                    editor.SelectViewRow(module.Id, segment);
+                    InvalidateVisual();
+                }
+                else
+                {
+                    setParameter(editor, module, parameter, segment);
+                }
+
+                return;
             case RackControlKind.Switch or RackControlKind.Step:
                 setParameter(editor, module, parameter, value >= 0.5 ? 0.0 : 1.0);
                 return;
@@ -661,6 +713,8 @@ public sealed partial class RackCanvas : FrameworkElement
         {
             RackHitKind.Cable when hit.Cable is { } cable => cableMenu(editor, cable),
             RackHitKind.Input when hit.Cable is { } plugged => cableMenu(editor, plugged),
+            RackHitKind.Parameter when hit.Parameter is { Control: RackControlKind.Segment } segmentParameter && hit.Module is { } rowModule
+                && hit.Descriptor?.ViewRowParameter == segmentParameter.Name => rowMenu(editor, rowModule, segmentAt(rowModule, segmentParameter, point)),
             RackHitKind.Empty => addMenu(editor, point),
             _ when hit.Module is { } module => moduleMenu(editor, module),
             _ => addMenu(editor, point),
@@ -845,6 +899,23 @@ public sealed partial class RackCanvas : FrameworkElement
             menu.Items.Add(new MenuItem { Header = descriptor.Description.ForCulture(editor.Culture), IsEnabled = false });
         }
 
+        return menu;
+    }
+
+    // Reihe eines Matrix-Sequenzers: kopieren, einfügen, leeren.
+    private static ContextMenu rowMenu(RackEditorViewModel editor, RackModuleState module, int row)
+    {
+        string letter = RackMatrixSequencerProcessor.RowLetter(row);
+        ContextMenu menu = new();
+        MenuItem copy = new() { Header = string.Format(editor.Culture, editor.Text("Rack_CopyRow"), letter) };
+        copy.Click += (_, _) => editor.CopyRow(module.Id, row);
+        MenuItem paste = new() { Header = string.Format(editor.Culture, editor.Text("Rack_PasteRow"), letter), IsEnabled = RackEditorViewModel.CanPasteRow };
+        paste.Click += (_, _) => editor.PasteRow(module.Id, row);
+        MenuItem clear = new() { Header = string.Format(editor.Culture, editor.Text("Rack_ClearRow"), letter) };
+        clear.Click += (_, _) => editor.ClearRow(module.Id, row);
+        menu.Items.Add(copy);
+        menu.Items.Add(paste);
+        menu.Items.Add(clear);
         return menu;
     }
 

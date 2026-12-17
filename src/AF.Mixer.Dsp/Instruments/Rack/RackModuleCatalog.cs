@@ -398,6 +398,8 @@ public static class RackModuleCatalog
             Description = new("8-step sequencer. Mode Key: runs while a key is held, restarts on each new key and is transposed by it (C4 = as set).", "Sequenzer mit acht Schritten. Betrieb „Taste“: läuft, solange eine Taste gehalten wird, beginnt bei jedem Anschlag neu und wird von ihr transponiert (C4 = wie eingestellt)."),
         });
 
+        all.Add(createMatrixSequencer());
+
         string[] noteNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
         all.Add(new RackModuleDescriptor(
             "quantizer", new("Quantizer", "Quantisierer"), RackModuleGroup.Sequencing, 6,
@@ -495,5 +497,85 @@ public static class RackModuleCatalog
         });
 
         return all;
+    }
+
+    // Matrix-Sequenzer (32 HP): vier Reihen zu 16 Schritten; Regler und Gate-Tasten zeigen die bearbeitete Reihe.
+    private static RackModuleDescriptor createMatrixSequencer()
+    {
+        const double Scale = 1.5;
+        int[][] defaultSteps =
+        [
+            [0, 12, 7, 3, 0, 10, 7, 12, 0, 12, 7, 3, 5, 15, 12, 10],
+            [0, 0, 12, 0, 7, 0, 10, 0, 0, 0, 12, 0, 5, 0, 3, 0],
+            [0, 3, 7, 10, 12, 15, 19, 22, 24, 22, 19, 15, 12, 10, 7, 3],
+            [-12, 0, -12, 0, -5, 7, -7, 5, -12, 0, -12, 0, -2, 10, -5, 7],
+        ];
+        List<RackParameterDescriptor> parameters = [];
+        for (int step = 0; step < RackMatrixSequencerProcessor.StepCount; step++)
+        {
+            string number = (step + 1).ToString(CultureInfo.InvariantCulture);
+            parameters.Add(knob("view" + number, number, number, -12.0, 24.0, 0.0, RackValueFormat.Semitones, ((step % 8) + 0.5) / 8.0, (step < 8 ? 182.0 : 252.0) / Scale)
+                with { IsInteger = true, ViewOf = "step#" + number });
+        }
+
+        for (int step = 0; step < RackMatrixSequencerProcessor.StepCount; step++)
+        {
+            string number = (step + 1).ToString(CultureInfo.InvariantCulture);
+            parameters.Add(new RackParameterDescriptor("viewGate" + number, new("Gate " + number, "Gate " + number), 0.0, 1.0, 1.0, RackControlKind.Step, RackValueFormat.Plain, (step + 0.5) / 16.0, 298.0 / Scale)
+            { IsInteger = true, ViewOf = "gate#" + number });
+        }
+
+        for (int row = 0; row < RackMatrixSequencerProcessor.RowCount; row++)
+        {
+            string letter = RackMatrixSequencerProcessor.RowLetter(row);
+            for (int step = 0; step < RackMatrixSequencerProcessor.StepCount; step++)
+            {
+                string number = (step + 1).ToString(CultureInfo.InvariantCulture);
+                parameters.Add(new RackParameterDescriptor("step" + letter + number, new(letter + number, letter + number), -12.0, 24.0, defaultSteps[row][step], RackControlKind.Hidden, RackValueFormat.Semitones, 0.5, 0.0) { IsInteger = true });
+                parameters.Add(new RackParameterDescriptor("gate" + letter + number, new("Gate " + letter + number, "Gate " + letter + number), 0.0, 1.0, 1.0, RackControlKind.Hidden, RackValueFormat.Plain, 0.5, 0.0) { IsInteger = true });
+            }
+        }
+
+        parameters.Add(new RackParameterDescriptor("editRow", new("Row", "Reihe"), 0.0, 3.0, 0.0, RackControlKind.Segment, RackValueFormat.Choice, 99.0 / 525.0, 136.0 / Scale)
+        { IsInteger = true, Choices = same("A", "B", "C", "D"), ButtonWidth = 40.0 / Scale });
+        parameters.Add(toggle("follow", "Follow", "Folgen", false, 228.0 / 525.0, 136.0 / Scale) with { ButtonWidth = 64.0 / Scale });
+        parameters.Add(choice("rowMode", "Rows", "Reihen", 0, 410.0 / 525.0, 136.0 / Scale,
+            new("Manual", "Manuell"), new("Chain A–B", "Kette A–B"), new("Chain A–C", "Kette A–C"), new("Chain A–D", "Kette A–D"), new("CV", "CV"), new("Key", "Taste")) with { ButtonWidth = 96.0 / Scale });
+        parameters.Add(choice("length", "Length", "Länge", 15, 36.0 / 525.0, 334.0 / Scale,
+            [.. Enumerable.Range(1, 16).Select(length => new LocalizedName(length.ToString(CultureInfo.InvariantCulture) + " st", length.ToString(CultureInfo.InvariantCulture) + " Sch"))]));
+        parameters.Add(choice("direction", "Direction", "Richtung", 0, 98.0 / 525.0, 334.0 / Scale, new("Fwd", "Vor"), new("Back", "Rück"), new("Pend", "Pendel"), new("Rand", "Zufall")));
+        parameters.Add(choice("mode", "Mode", "Betrieb", 1, 160.0 / 525.0, 334.0 / Scale, new("Free", "Frei"), new("Key", "Taste")));
+        parameters.Add(choice("rate", "Rate", "Takt", 1, 222.0 / 525.0, 334.0 / Scale, same(RackSequencerProcessor.RateLabels)));
+
+        double zoneLeft = 0.58;
+        double outputStart = (5.0 + (zoneLeft * 515.0) + 34.0) / 525.0;
+        return new RackModuleDescriptor(
+            "matrixSequencer", new("Matrix Sequencer", "Matrix-Sequenzer"), RackModuleGroup.Sequencing, 32,
+            parameters,
+            [
+                port("clock", "Clock", "Clock", RackSignalType.Gate, 32.0 / 525.0, OutputRow),
+                port("reset", "Reset", "Reset", RackSignalType.Gate, 94.0 / 525.0, OutputRow),
+                port("row", "Row", "Reihe", RackSignalType.Control, 156.0 / 525.0, OutputRow),
+                port("next", "Next", "Weiter", RackSignalType.Gate, 218.0 / 525.0, OutputRow),
+                port("transpose", "Transpose", "Transponieren", RackSignalType.Pitch, 0.0, 0.0, MidiPitchNormal) with { IsHidden = true },
+                port("run", "Run", "Lauf", RackSignalType.Gate, 0.0, 0.0, MidiGateNormal) with { IsHidden = true },
+            ],
+            [
+                port("pitch", "Pitch", "Ton", RackSignalType.Pitch, outputStart, OutputRow),
+                port("gate", "Gate", "Gate", RackSignalType.Gate, outputStart + (66.0 / 525.0), OutputRow),
+                port("end", "End", "Ende", RackSignalType.Gate, outputStart + (132.0 / 525.0), OutputRow),
+            ],
+            descriptor => new RackMatrixSequencerProcessor(descriptor))
+        {
+            Display = RackDisplayKind.Matrix,
+            DisplayHeight = 78.0 / Scale,
+            OutputZoneTop = 352.0 / Scale,
+            OutputZoneLeft = zoneLeft,
+            ViewRowParameter = "editRow",
+            ViewFollowParameter = "follow",
+            Description = new(
+                "16 steps in four rows A–D. Switch rows by hand, as a chain, by CV or with the key's octave; the knobs show the row being edited.",
+                "16 Schritte in vier Reihen A–D. Reihen wechseln von Hand, als Kette, per CV oder mit der Oktave der Taste; die Regler zeigen die bearbeitete Reihe."),
+        };
     }
 }

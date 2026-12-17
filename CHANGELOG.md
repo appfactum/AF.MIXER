@@ -2,6 +2,14 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF.Rack: Matrix-Sequenzer
+
+- Neues Modul **Matrix-Sequenzer** (32 HP, Gruppe Sequenzer): vier Reihen A–D zu je 16 Schritten mit Tonhöhe (−12 bis +24 Halbtöne) und Gate; Länge (1–16), Richtung, Betrieb (Frei/Taste) und Takt wie beim Sequenzer mit acht Schritten.
+- Reihen-Modi: **Manuell** (Wechsel gilt ab dem Ende der laufenden Reihe), **Kette A–B / A–C / A–D** (nach jedem Durchlauf die nächste Reihe), **CV** (Eingang „Reihe“, 0–10 V in vier Stufen) und **Taste** (die Oktave der gespielten Taste wählt die Reihe: C4 = A, C5 = B, C6 = C, C7 = D; transponiert wird nur innerhalb der Oktave).
+- Eingänge Clock, Reset, Reihe, Weiter (Trigger springt zur nächsten Reihe); Ausgänge Ton, Gate, Ende (Trigger am Ende jedes Durchlaufs).
+- Die 16 Regler und Gate-Tasten zeigen die bearbeitete Reihe; Reihen-Tasten A–D wählen sie (die spielende Reihe trägt eine grüne LED), „Folgen“ lässt die Ansicht der spielenden Reihe folgen. Rechtsklick auf eine Reihen-Taste: Reihe kopieren, einfügen, leeren – jeweils ein Rückgängig-Schritt.
+- LCD mit der ganzen Matrix: Balken in Höhe der Tonhöhe, spielende Reihe hell, bearbeitete Reihe gestrichelt, Spielkopf als Spalte, Schritte hinter der Länge nur als Rahmen.
+
 ## AF.Rack: Miniaturen im Modul-Browser, Titel „S & H“ (17.12.2026)
 
 - Der Modul-Browser zeigt jedes Modul als Miniatur: Feld in seiner Breite mit LCD, Reglern, Tasten, Buchsen und Ausgangsfeld an ihren Plätzen, in den Farben des Racks.

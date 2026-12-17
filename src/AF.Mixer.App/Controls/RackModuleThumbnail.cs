@@ -70,7 +70,7 @@ public sealed class RackModuleThumbnail : FrameworkElement
         {
             Rect lcd = descriptor.Display == RackDisplayKind.Scope
                 ? new Rect((RenderSize.Width / 2.0) - (56.0 * scale), 34.0 * scale, 112.0 * scale, 107.0 * scale)
-                : new Rect(5.0 * scale, 28.0 * scale, panel.Width - (10.0 * scale), 41.0 * scale);
+                : new Rect(5.0 * scale, 28.0 * scale, panel.Width - (10.0 * scale), (descriptor.DisplayHeight > 0.0 ? descriptor.DisplayHeight : 41.0) * scale);
             drawingContext.DrawRoundedRectangle(display, null, lcd, 1.5, 1.5);
             StreamGeometry wave = new();
             using (StreamGeometryContext context = wave.Open())
@@ -98,7 +98,19 @@ public sealed class RackModuleThumbnail : FrameworkElement
                     drawingContext.DrawEllipse(accent, null, new Point(center.X, center.Y - (radius * 0.55)), Math.Max(0.7, radius * 0.22), Math.Max(0.7, radius * 0.22));
                     break;
                 case RackControlKind.Switch or RackControlKind.Choice:
-                    drawingContext.DrawRoundedRectangle(brush("Brush.Surface.Raised"), new Pen(border, 0.8), new Rect(center.X - (16.0 * scale), center.Y - (6.0 * scale), 32.0 * scale, 12.0 * scale), 1, 1);
+                    double buttonWidth = (parameter.ButtonWidth > 0.0 ? parameter.ButtonWidth : 32.0) * scale;
+                    drawingContext.DrawRoundedRectangle(brush("Brush.Surface.Raised"), new Pen(border, 0.8), new Rect(center.X - (buttonWidth / 2.0), center.Y - (6.0 * scale), buttonWidth, 12.0 * scale), 1, 1);
+                    break;
+                case RackControlKind.Segment:
+                    // Tasten nebeneinander, die erste gewählt.
+                    int segmentCount = Math.Max(1, parameter.Choices.Count);
+                    double segmentWidth = (parameter.ButtonWidth > 0.0 ? parameter.ButtonWidth : 24.0) * scale;
+                    for (int segment = 0; segment < segmentCount; segment++)
+                    {
+                        double segmentLeft = center.X - (segmentCount * segmentWidth / 2.0) + (segment * segmentWidth);
+                        drawingContext.DrawRoundedRectangle(segment == 0 ? accent : brush("Brush.Surface.Raised"), new Pen(border, 0.8), new Rect(segmentLeft + (1.0 * scale), center.Y - (6.0 * scale), segmentWidth - (2.0 * scale), 12.0 * scale), 1, 1);
+                    }
+
                     break;
                 case RackControlKind.Step:
                     drawingContext.DrawRectangle(accent, null, new Rect(center.X - (5.0 * scale), center.Y - (5.0 * scale), 10.0 * scale, 10.0 * scale));

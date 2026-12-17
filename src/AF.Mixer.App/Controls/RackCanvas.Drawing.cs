@@ -209,7 +209,8 @@ public sealed partial class RackCanvas
         }
         else if (descriptor.Display != RackDisplayKind.None)
         {
-            drawLcd(drawingContext, new Rect(panel.X + 8.0, panel.Y + 42.0, panel.Width - 16.0, 62.0), editor, module, descriptor, processor);
+            double lcdHeight = descriptor.DisplayHeight > 0.0 ? descriptor.DisplayHeight * Scale : 62.0;
+            drawLcd(drawingContext, new Rect(panel.X + 8.0, panel.Y + 42.0, panel.Width - 16.0, lcdHeight), editor, module, descriptor, processor);
         }
 
         if (module.Type == RackModuleCatalog.OutputType)
@@ -217,11 +218,15 @@ public sealed partial class RackCanvas
             drawOutputLeds(drawingContext, panel, processor);
         }
 
+        int viewedRow = viewRow(editor, module, descriptor);
+        int playingRow = processor is IRackRowSource rowSource ? rowSource.CurrentRow : -1;
         foreach (RackParameterDescriptor parameter in descriptor.Parameters)
         {
             if (parameter.Control != RackControlKind.Hidden)
             {
-                drawParameter(drawingContext, panel, parameter, editor.ParameterValue(module, parameter), culture, isCurrentStep(processor, parameter));
+                // Ansichten zeigen den Regler der bearbeiteten Reihe.
+                RackParameterDescriptor shown = parameter.IsView ? descriptor.ResolveView(parameter, viewedRow) : parameter;
+                drawParameter(drawingContext, panel, shown, editor.ParameterValue(module, shown), culture, isCurrentStep(processor, shown), playingRow);
             }
         }
 
@@ -262,12 +267,18 @@ public sealed partial class RackCanvas
     }
 
     // Laufender Schritt des Sequenzers: seine Gate-Taste bekommt einen Rahmen.
-    private static bool isCurrentStep(RackModuleProcessor? processor, RackParameterDescriptor parameter)
-        => processor is RackSequencerProcessor sequencer && parameter.Control == RackControlKind.Step
-            && parameter.Name == "gate" + (sequencer.CurrentStep + 1).ToString(CultureInfo.InvariantCulture);
+    private static bool isCurrentStep(RackModuleProcessor? processor, RackParameterDescriptor parameter) => parameter.Control == RackControlKind.Step && processor switch
+    {
+        RackSequencerProcessor sequencer => parameter.Name == "gate" + (sequencer.CurrentStep + 1).ToString(CultureInfo.InvariantCulture),
+
+        // Matrix: nur, wenn die gezeigte Reihe gerade spielt.
+        RackMatrixSequencerProcessor matrix => matrix.CurrentStep >= 0
+            && parameter.Name == "gate" + RackMatrixSequencerProcessor.RowLetter(matrix.CurrentRow) + (matrix.CurrentStep + 1).ToString(CultureInfo.InvariantCulture),
+        _ => false,
+    };
 
     // Ein Regler (Beschriftung oben, Wert unten wie in den Feldern der Instrumente), Schalter, Auswahl oder Schritt.
-    private void drawParameter(DrawingContext drawingContext, Rect panel, RackParameterDescriptor parameter, double value, CultureInfo culture, bool isCurrent)
+    private void drawParameter(DrawingContext drawingContext, Rect panel, RackParameterDescriptor parameter, double value, CultureInfo culture, bool isCurrent, int playingRow)
     {
         Point center = new(panel.X + (parameter.X * panel.Width), panel.Y + (parameter.Y * Scale));
         double caption = fontSize("FontSize.Caption", 11.0);
@@ -282,10 +293,27 @@ public sealed partial class RackCanvas
                 break;
             case RackControlKind.Switch or RackControlKind.Choice:
                 bool isOn = parameter.Control == RackControlKind.Switch && value >= 0.5;
-                Rect button = new(center.X - (buttonWidth(panel) / 2.0), center.Y - 10.0, buttonWidth(panel), 20.0);
+                Rect button = new(center.X - (buttonWidth(panel, parameter) / 2.0), center.Y - 10.0, buttonWidth(panel, parameter), 20.0);
                 drawingContext.DrawRoundedRectangle(themeBrush(isOn ? "Brush.Accent" : "Brush.Surface.Raised"), isOn ? null : penOf(themeBrush("Brush.Border"), 1.0), button, 4, 4);
                 string text = parameter.Control == RackControlKind.Switch ? parameter.Label.ForCulture(culture) : parameter.FormatValue(value, culture);
                 drawCentered(drawingContext, text, caption, SansBoldFace, themeBrush(isOn ? "Brush.On.Accent" : "Brush.Text.Primary"), center);
+                break;
+            case RackControlKind.Segment:
+                // Tastenreihe: gewählte Taste in der Akzentfarbe, die spielende Reihe mit grüner LED.
+                double width = segmentWidth(parameter);
+                int count = segmentCount(parameter);
+                for (int segment = 0; segment < count; segment++)
+                {
+                    bool isSelected = segment == (int)Math.Round(value);
+                    Rect key = new(center.X - (count * width / 2.0) + (segment * width) + 1.5, center.Y - 10.0, width - 3.0, 20.0);
+                    drawingContext.DrawRoundedRectangle(themeBrush(isSelected ? "Brush.Accent" : "Brush.Surface.Raised"), isSelected ? null : penOf(themeBrush("Brush.Border"), 1.0), key, 4, 4);
+                    drawCentered(drawingContext, parameter.FormatValue(segment, culture), caption, SansBoldFace, themeBrush(isSelected ? "Brush.On.Accent" : "Brush.Text.Primary"), new Point(key.X + (key.Width / 2.0), center.Y));
+                    if (segment == playingRow)
+                    {
+                        drawingContext.DrawEllipse(themeBrush("Brush.Status.Ok"), penOf(themeBrush("Brush.Surface.Panel"), 1.0), new Point(key.Right - 4.0, key.Y + 4.0), 3.0, 3.0);
+                    }
+                }
+
                 break;
             case RackControlKind.Step:
                 Rect step = new(center.X - 8.0, center.Y - 8.0, 16.0, 16.0);

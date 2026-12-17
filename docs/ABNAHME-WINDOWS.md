@@ -2057,3 +2057,16 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 
 - [ ] 194.1 Modul-Browser: jedes Modul erscheint als kleine Miniatur, die seiner Frontplatte entspricht (z. B. VCO mit LCD, vier Reglern und Buchsen; Sequenzer mit acht Reglern und Schritt-Tasten).
 - [ ] 194.2 Sample & Hold einsetzen: Titel „S & H“ passt ins Modul; im Browser steht „Sample & Hold“.
+
+## 195. AF.Rack – Matrix-Sequenzer
+
+- [ ] 195.1 Matrix-Sequenzer aus dem Modul-Browser (Gruppe Sequenzer) einsetzen: 32 HP breit, Miniatur im Browser zeigt LCD, Reihen-Tasten und zwei Reglerreihen.
+- [ ] 195.2 Ton → VCO-Pitch, Gate → ADSR; Taste C4 halten: Reihe A läuft (LED an A, Spielkopf im LCD und Rahmen um die laufende Gate-Taste).
+- [ ] 195.3 Reihen-Taste B klicken: Regler und Gates zeigen Reihe B, LCD umrandet B gestrichelt; im Modus Manuell wechselt das Spiel erst am Ende der laufenden Reihe.
+- [ ] 195.4 „Folgen“ einschalten, Reihen auf „Kette A–D“: Ansicht und LED wandern nach jedem Durchlauf A → B → C → D → A; ein Klick auf eine Reihen-Taste schaltet „Folgen“ aus.
+- [ ] 195.5 Reihen auf „Taste“: C4 spielt A, C5 spielt B (gleiche Tonlage, nur andere Reihe), D4 transponiert Reihe A um zwei Halbtöne.
+- [ ] 195.6 Reihen auf „CV“, LFO oder Makro an „Reihe“: die Reihe folgt der Spannung (0–2,5 V = A … 7,5–10 V = D).
+- [ ] 195.7 Ende → Weiter eines zweiten Matrix-Sequenzers (oder Clock-Ausgang an Weiter): Reihen springen per Trigger.
+- [ ] 195.8 Rechtsklick auf Reihen-Taste A → kopieren, auf D → einfügen: D gleicht A; „Reihe D leeren“ schaltet alle Gates von D aus; Strg+Z stellt jeweils in einem Schritt zurück.
+- [ ] 195.9 Länge auf 5: im LCD sind die Schritte 6–16 nur Rahmen; Regler drehen, Mausrad und Doppelklick (Vorgabe) wirken auf die bearbeitete Reihe.
+- [ ] 195.10 Sound mit Matrix-Sequenzer speichern und neu laden: alle vier Reihen bleiben erhalten.

@@ -297,3 +297,10 @@ public abstract class RackModuleProcessor
     private static int checkedIndex(int index, string name)
         => index >= 0 ? index : throw new InvalidOperationException("Unknown rack port or parameter: " + name);
 }
+
+/// <summary>Modul mit Reihen (Matrix-Sequenzer): meldet die Reihe, die gerade spielt.</summary>
+public interface IRackRowSource
+{
+    /// <summary>Spielende Reihe (0 = A).</summary>
+    int CurrentRow { get; }
+}

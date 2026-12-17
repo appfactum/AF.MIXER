@@ -20654,4 +20654,19 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Help_Rack_Browser" xml:space="preserve">
     <value>Alle Module nach Gruppen. In eine Lücke im Rack ziehen oder doppelklicken – dann kommt es an die nächste freie Stelle im sichtbaren Bereich.</value>
   </data>
+  <data name="Rack_CopyRow" xml:space="preserve">
+    <value>Reihe {0} kopieren</value>
+  </data>
+  <data name="Rack_PasteRow" xml:space="preserve">
+    <value>In Reihe {0} einfügen</value>
+  </data>
+  <data name="Rack_ClearRow" xml:space="preserve">
+    <value>Reihe {0} leeren</value>
+  </data>
+  <data name="Rack_MatrixEditDisplay" xml:space="preserve">
+    <value>{0} ✎</value>
+  </data>
+  <data name="Rack_MatrixDisplay" xml:space="preserve">
+    <value>{0} ✎ · ▶ {1} · Schritt {2} · {3}</value>
+  </data>
 </root>

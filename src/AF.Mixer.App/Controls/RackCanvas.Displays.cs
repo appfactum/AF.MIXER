@@ -119,6 +119,9 @@ public sealed partial class RackCanvas
                 label = currentStep < 0 ? string.Empty
                     : string.Format(culture, editor.Text("Rack_StepDisplay"), currentStep + 1, value("step" + (currentStep + 1).ToString(CultureInfo.InvariantCulture)).ToString("+0;−0;0", culture));
                 break;
+            case RackDisplayKind.Matrix:
+                label = drawMatrix(drawingContext, graph, editor, module, descriptor, processor as RackMatrixSequencerProcessor, value);
+                break;
             case RackDisplayKind.Delay:
                 double time = (processor as RackDelayProcessor)?.CurrentTimeMilliseconds ?? value("time");
                 bool isDelaySynced = value("sync") >= 0.5;
@@ -160,6 +163,68 @@ public sealed partial class RackCanvas
         }
 
         drawingContext.Pop();
+    }
+
+    // Matrix-Sequenzer: vier Reihen zu 16 Zellen (Gate an = Balken in Höhe der Tonhöhe), spielende Reihe hell, bearbeitete
+    // Reihe gestrichelt umrandet, Spielkopf als Spalte; Schritte hinter der Länge nur als Rahmen. Liefert die Beschriftung.
+    private string drawMatrix(DrawingContext drawingContext, Rect graph, RackEditorViewModel editor, RackModuleState module, RackModuleDescriptor descriptor, RackMatrixSequencerProcessor? matrix, Func<string, double> value)
+    {
+        CultureInfo culture = editor.Culture;
+        int playingRow = matrix?.CurrentRow ?? -1;
+        int playingStep = matrix?.CurrentStep ?? -1;
+        int editedRow = viewRow(editor, module, descriptor);
+        int length = (int)value("length") + 1;
+        const double LetterWidth = 13.0;
+        double cellWidth = (graph.Width - LetterWidth) / RackMatrixSequencerProcessor.StepCount;
+        double rowHeight = graph.Height / RackMatrixSequencerProcessor.RowCount;
+        Pen gridPen = penOf(DisplayGrid, 1.0);
+        for (int row = 0; row < RackMatrixSequencerProcessor.RowCount; row++)
+        {
+            string letter = RackMatrixSequencerProcessor.RowLetter(row);
+            double top = graph.Y + (row * rowHeight);
+            bool isPlaying = row == playingRow;
+            drawCentered(drawingContext, letter, 10.0, MonoFace, isPlaying ? DisplayText : DisplayInk, new Point(graph.X + (LetterWidth / 2.0) - 1.0, top + (rowHeight / 2.0)));
+            for (int step = 0; step < RackMatrixSequencerProcessor.StepCount; step++)
+            {
+                string number = (step + 1).ToString(CultureInfo.InvariantCulture);
+                Rect cell = new(graph.X + LetterWidth + (step * cellWidth) + 1.0, top + 1.0, Math.Max(1.0, cellWidth - 2.0), Math.Max(1.0, rowHeight - 2.0));
+                if (step >= length)
+                {
+                    drawingContext.DrawRectangle(null, gridPen, cell);
+                    continue;
+                }
+
+                if (value("gate" + letter + number) < 0.5)
+                {
+                    drawingContext.DrawRectangle(DisplayGrid, null, new Rect(cell.X, cell.Bottom - 1.5, cell.Width, 1.5));
+                    continue;
+                }
+
+                // Balken in Höhe der Tonhöhe (−12 bis +24 Halbtöne, mindestens ein Viertel der Zelle).
+                double height = cell.Height * Math.Clamp(0.25 + ((value("step" + letter + number) + 12.0) / 36.0 * 0.75), 0.25, 1.0);
+                drawingContext.DrawRectangle(isPlaying ? DisplayText : DisplayFill, null, new Rect(cell.X, cell.Bottom - height, cell.Width, height));
+            }
+
+            if (row == editedRow)
+            {
+                drawingContext.DrawRectangle(null, dashedPen(DisplayInk), new Rect(graph.X + LetterWidth - 1.0, top, graph.Width - LetterWidth + 1.0, rowHeight));
+            }
+        }
+
+        if (playingStep >= 0)
+        {
+            drawingContext.DrawRectangle(null, penOf(DisplayText, 1.0), new Rect(graph.X + LetterWidth + (playingStep * cellWidth), graph.Y - 1.0, cellWidth, graph.Height + 2.0));
+        }
+
+        string edited = RackMatrixSequencerProcessor.RowLetter(editedRow);
+        if (playingStep < 0)
+        {
+            return string.Format(culture, editor.Text("Rack_MatrixEditDisplay"), edited);
+        }
+
+        string playing = RackMatrixSequencerProcessor.RowLetter(playingRow);
+        double semitones = value("step" + playing + (playingStep + 1).ToString(CultureInfo.InvariantCulture));
+        return string.Format(culture, editor.Text("Rack_MatrixDisplay"), edited, playing, playingStep + 1, semitones.ToString("+0;−0;0", culture));
     }
 
     // Die Wellen, die am VCO ausgeleitet werden, übereinander in der Farbe ihres Kabels (ohne Kabel: nichts).

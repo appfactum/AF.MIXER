@@ -89,6 +89,7 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
     private readonly ILocalizationService _localizationService;
     private readonly UndoHistory _undoHistory;
     private readonly RackEditorServices? _services;
+    private int _changeCount;
     private RackPatch _patch;
     private string _patchData;
     private RackEditorPage _page;
@@ -445,11 +446,119 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         Change("reset." + moduleId.ToString(CultureInfo.InvariantCulture), patch =>
         {
             RackModuleState target = patch.FindModule(moduleId)!;
-            foreach (RackParameterDescriptor parameter in descriptor.Parameters)
+            foreach (RackParameterDescriptor parameter in descriptor.Parameters.Where(parameter => !parameter.IsView))
             {
                 target.Parameters[parameter.Name] = parameter.Default;
             }
         });
+    }
+
+    /// <summary>Stellt mehrere Regler eines Moduls in einem Rückgängig-Schritt (z. B. eine ganze Reihe des Matrix-Sequenzers).</summary>
+    public void SetParameters(int moduleId, IReadOnlyDictionary<string, double> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        RackModuleState? module = _patch.FindModule(moduleId);
+        RackModuleDescriptor? descriptor = RackModuleCatalog.Find(module?.Type);
+        if (module is null || descriptor is null)
+        {
+            return;
+        }
+
+        Dictionary<string, double> clamped = [];
+        foreach ((string name, double value) in values)
+        {
+            int index = descriptor.FindParameter(name);
+            if (index >= 0 && !descriptor.Parameters[index].IsView)
+            {
+                clamped[name] = descriptor.Parameters[index].Clamp(value);
+                Live?.SetParameter(moduleId, name, clamped[name]);
+            }
+        }
+
+        _changeCount++;
+        Change("params." + moduleId.ToString(CultureInfo.InvariantCulture) + "." + _changeCount.ToString(CultureInfo.InvariantCulture), patch =>
+        {
+            RackModuleState target = patch.FindModule(moduleId)!;
+            foreach ((string name, double value) in clamped)
+            {
+                target.Parameters[name] = value;
+            }
+        });
+    }
+
+    /// <summary>
+    /// Wählt die bearbeitete Reihe eines Moduls mit Reihen (Matrix-Sequenzer) und schaltet „Folgen“ aus, damit die Wahl
+    /// stehen bleibt.
+    /// </summary>
+    public void SelectViewRow(int moduleId, int row)
+    {
+        RackModuleDescriptor? descriptor = RackModuleCatalog.Find(_patch.FindModule(moduleId)?.Type);
+        if (descriptor?.ViewRowParameter is not { } rowName)
+        {
+            return;
+        }
+
+        Dictionary<string, double> values = new(StringComparer.Ordinal) { [rowName] = row };
+        if (descriptor.ViewFollowParameter is { } followName)
+        {
+            values[followName] = 0.0;
+        }
+
+        SetParameters(moduleId, values);
+    }
+
+    /// <summary>Kopiert die Regler einer Reihe (Tonhöhen und Gates) in die Ablage für Reihen.</summary>
+    public void CopyRow(int moduleId, int row)
+    {
+        RackModuleState? module = _patch.FindModule(moduleId);
+        RackModuleDescriptor? descriptor = RackModuleCatalog.Find(module?.Type);
+        if (module is null || descriptor is null)
+        {
+            return;
+        }
+
+        // Je Ansicht (Regler 1–16, Gates 1–16) der Wert der Reihe.
+        RowClipboard = descriptor.Parameters.Where(parameter => parameter.IsView)
+            .ToDictionary(parameter => parameter.Name, parameter => ParameterValue(module, descriptor.ResolveView(parameter, row)), StringComparer.Ordinal);
+    }
+
+    /// <summary>True, wenn eine kopierte Reihe zum Einfügen bereitliegt.</summary>
+    public static bool CanPasteRow => RowClipboard is not null;
+
+    /// <summary>Fügt die kopierte Reihe in eine Reihe ein (ein Rückgängig-Schritt).</summary>
+    public void PasteRow(int moduleId, int row)
+    {
+        if (RowClipboard is { } clipboard)
+        {
+            setRow(moduleId, row, view => clipboard.TryGetValue(view.Name, out double value) ? value : null);
+        }
+    }
+
+    /// <summary>Leert eine Reihe: alle Tonhöhen auf 0, alle Gates aus (ein Rückgängig-Schritt).</summary>
+    public void ClearRow(int moduleId, int row) => setRow(moduleId, row, _ => 0.0);
+
+    // Ablage für Reihen (Ansicht → Wert), gemeinsam für alle Racks, damit Reihen zwischen Sounds wandern können.
+    private static Dictionary<string, double>? RowClipboard { get; set; }
+
+    // Setzt die Regler einer Reihe aus Werten je Ansicht (null = unverändert).
+    private void setRow(int moduleId, int row, Func<RackParameterDescriptor, double?> valueOf)
+    {
+        RackModuleDescriptor? descriptor = RackModuleCatalog.Find(_patch.FindModule(moduleId)?.Type);
+        if (descriptor is null)
+        {
+            return;
+        }
+
+        Dictionary<string, double> values = new(StringComparer.Ordinal);
+        foreach (RackParameterDescriptor view in descriptor.Parameters.Where(parameter => parameter.IsView))
+        {
+            if (valueOf(view) is double value)
+            {
+                values[descriptor.ResolveView(view, row).Name] = value;
+            }
+        }
+
+        SetParameters(moduleId, values);
     }
 
     /// <summary>

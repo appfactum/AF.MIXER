@@ -178,6 +178,41 @@ public sealed class RackEditorTests
         Assert.Equal(0.25, editor.ParameterValue(editor.Patch.FindModule(macro)!, m1), 6);
     }
 
+    [Fact]
+    public void MatrixRows_CanBeSelectedCopiedPastedAndCleared_EachInOneUndoStep()
+    {
+        using MainViewModel main = createMainViewModel();
+        RackEditorViewModel editor = openWindow(main, rackTrack(main)).RackEditor!;
+        int matrix = editor.AddModuleAtFreeSpot("matrixSequencer")!.Value;
+        editor.SetParameter(matrix, "follow", 1.0);
+        Assert.DoesNotContain("view1", editor.Patch.FindModule(matrix)!.Parameters.Keys);
+
+        // Reihe wählen schaltet „Folgen“ aus – ein Schritt.
+        editor.SelectViewRow(matrix, 2);
+        RackModuleState module = editor.Patch.FindModule(matrix)!;
+        Assert.Equal(2.0, module.Parameters["editRow"]);
+        Assert.Equal(0.0, module.Parameters["follow"]);
+        main.UndoHistory.Undo();
+        Assert.Equal(1.0, editor.Patch.FindModule(matrix)!.Parameters["follow"]);
+        main.UndoHistory.Redo();
+
+        editor.SetParameter(matrix, "stepA5", 19.0);
+        editor.SetParameter(matrix, "gateA6", 0.0);
+        editor.CopyRow(matrix, 0);
+        Assert.True(RackEditorViewModel.CanPasteRow);
+        editor.PasteRow(matrix, 3);
+        module = editor.Patch.FindModule(matrix)!;
+        Assert.Equal(19.0, module.Parameters["stepD5"]);
+        Assert.Equal(0.0, module.Parameters["gateD6"]);
+        Assert.Equal(module.Parameters["stepA12"], module.Parameters["stepD12"]);
+
+        editor.ClearRow(matrix, 3);
+        module = editor.Patch.FindModule(matrix)!;
+        Assert.All(Enumerable.Range(1, 16), step => Assert.Equal(0.0, module.Parameters["gateD" + step]));
+        main.UndoHistory.Undo();
+        Assert.Equal(19.0, editor.Patch.FindModule(matrix)!.Parameters["stepD5"]);
+    }
+
     private static TrackViewModel rackTrack(MainViewModel main)
     {
         TrackViewModel track = main.Tracks.First(candidate => candidate.InstrumentKind == InstrumentKind.MonoSynth);
