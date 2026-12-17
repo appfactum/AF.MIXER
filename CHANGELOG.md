@@ -8,6 +8,7 @@ Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abs
 - Vorbild ist die elektronische Musik der späten 70er und frühen 80er: Berliner Sequenz, Phaedra-Drift, Rubycon-Puls, Stratosfear-Echo (Tangerine Dream), Oxygène-Arpeggio, Equinoxe-Sequenz, Oxygène-Lead, Weltraumwind (Jean-Michel Jarre), Autobahn-Bass, Trans-Europa, Zahlenwerk, Roboter-Bass (Kraftwerk), Münchner Puls (Giorgio Moroder), Nachtfahrt, Synthpop-Arpeggio u. a.
 - Die Sequenzen laufen im Betrieb „Taste“: Eine gehaltene Taste startet die Folge bei Schritt 1 und transponiert sie; beim Loslassen endet sie. So sind sie in Clips, mit der MIDI-Tastatur und im Spielplatz spielbar.
 - Alle Patches sind auf −20 LUFS abgeglichen (Spitzen unter −1 dBFS); Rauschen, Zufallsfolgen und Startphasen sind je Modul wiederholbar, damit ein Patch immer gleich klingt.
+- Behoben (alle Instrumente): Wurde ein Werksklang bearbeitet, wanderte sein Pegelabgleich in den Klang, die Spur behielt ihn aber bis zum nächsten Laden zusätzlich – der Klang wurde nach der ersten Änderung um den Abgleich leiser bzw. lauter. Jetzt wechselt der Abgleich der Spur im selben Block wie die Klangparameter; auch „Mit Preset vergleichen“ hört beide Fassungen im richtigen Pegel.
 
 ## AF.Rack: modularer Synthesizer – Engine, Module und Editor (17.12.2026)
 

@@ -2034,3 +2034,4 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 191.3 „Zahlenwerk“: zufällige Töne in C-Moll-Pentatonik, transponiert von der Taste; „Trans-Europa“: zwei VCOs im Quintabstand.
 - [ ] 191.4 Spielplatz: einen AF.Rack-Patch auf die Bühne legen und abspielen – Sequenz-Patches laufen mit gehaltenen Noten (Flächen-Loops).
 - [ ] 191.5 Patches nacheinander mit ‹ › durchschalten: alle etwa gleich laut, keine Übersteuerung.
+- [ ] 191.6 Werksklang (z. B. AF Mono „Warmer Bass“ oder AF.Rack „Fetter Bass“) spielen, im Instrumentfenster einen Regler leicht bewegen: Die Lautstärke springt nicht (vorher wurde sie um den Pegelabgleich leiser oder lauter).

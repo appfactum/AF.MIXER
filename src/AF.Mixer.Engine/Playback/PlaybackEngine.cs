@@ -629,7 +629,7 @@ public sealed partial class PlaybackEngine : IDisposable
         ArgumentNullException.ThrowIfNull(track);
         if (_tracks.Contains(track))
         {
-            track.InstrumentNode.ScheduleParameterUpdate(InstrumentFactory.CreateParameters(track.Definition));
+            track.InstrumentNode.ScheduleParameterUpdate(InstrumentFactory.CreateParameters(track.Definition), InstrumentLevelCalibration.LinearTrim(track.Definition));
         }
     }
 
@@ -644,7 +644,7 @@ public sealed partial class PlaybackEngine : IDisposable
         ArgumentNullException.ThrowIfNull(soundDefinition);
         if (_tracks.Contains(track) && soundDefinition.InstrumentKind == track.Definition.InstrumentKind)
         {
-            track.InstrumentNode.ScheduleParameterUpdate(InstrumentFactory.CreateParameters(soundDefinition));
+            track.InstrumentNode.ScheduleParameterUpdate(InstrumentFactory.CreateParameters(soundDefinition), InstrumentLevelCalibration.LinearTrim(soundDefinition));
         }
     }
 

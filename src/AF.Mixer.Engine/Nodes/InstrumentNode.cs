@@ -30,6 +30,7 @@ public sealed class InstrumentNode : AudioNode
     private object? _pendingParameters;
     private float _levelTrim = 1f;
     private float _replacementLevelTrim = 1f;
+    private float _pendingLevelTrim = float.NaN;
     private int _noteOnCount;
 
     /// <summary>Erzeugt den Knoten für ein Instrument.</summary>
@@ -103,6 +104,17 @@ public sealed class InstrumentNode : AudioNode
     public void ScheduleParameterUpdate(object parameters) => Interlocked.Exchange(ref _pendingParameters, parameters);
 
     /// <summary>
+    /// Wie <see cref="ScheduleParameterUpdate(object)"/>, dazu der Pegel-Abgleich des Klangs: Er wechselt im selben Block
+    /// wie die Parameter. Wird ein Werksklang bearbeitet, wandert sein Abgleich in den Klang und der Abgleich der Spur
+    /// wird 1 – so bleibt der Pegel gleich, statt doppelt abgesenkt zu werden.
+    /// </summary>
+    public void ScheduleParameterUpdate(object parameters, float levelTrim)
+    {
+        Volatile.Write(ref _pendingLevelTrim, levelTrim);
+        Interlocked.Exchange(ref _pendingParameters, parameters);
+    }
+
+    /// <summary>
     /// Zahl der bisher gespielten Anschläge (läuft über; nur auf Änderung prüfen). Die Oberfläche fragt sie ab, z. B. damit
     /// der Physik-Modus des Pads die Kugel bei jeder neuen Note anstößt.
     /// </summary>
@@ -163,6 +175,11 @@ public sealed class InstrumentNode : AudioNode
         if (Interlocked.Exchange(ref _pendingParameters, null) is object pendingParameters)
         {
             Playback.InstrumentMacros.LoadInto(instrument, pendingParameters);
+            float pendingTrim = Interlocked.Exchange(ref _pendingLevelTrim, float.NaN);
+            if (!float.IsNaN(pendingTrim))
+            {
+                Volatile.Write(ref _levelTrim, pendingTrim);
+            }
         }
 
         if (instrument is ITempoAwareInstrument tempoAware)

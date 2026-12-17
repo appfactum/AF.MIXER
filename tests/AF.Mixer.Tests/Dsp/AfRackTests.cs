@@ -385,6 +385,30 @@ public sealed class AfRackTests
     }
 
     [Fact]
+    public void EditingAFactoryPatch_MovesTheTrackTrimIntoThePatch_WithoutDoubling()
+    {
+        ProjectDocument project = new() { TempoBeatsPerMinute = 120 };
+        TrackDefinition definition = new() { Name = "Rack", InstrumentKind = InstrumentKind.Rack, PresetIdentifier = "rack.fat-bass" };
+        project.Tracks.Add(definition);
+        using PlaybackEngine engine = new(project, workerThreadCount: 0);
+        engine.Prepare(48_000, 512);
+        float[] interleaved = new float[1_024];
+        engine.RenderInterleaved(interleaved);
+        TrackRuntime track = engine.Tracks[0];
+        float factoryTrim = track.InstrumentNode.LevelTrim;
+        Assert.True(factoryTrim < 0.9f);
+
+        // Wie der Editor: Abgleich in den Patch, eigene Daten in die Spur, dann live übernehmen.
+        RackPatch edited = RackPresets.FindByIdentifier("rack.fat-bass")!.CreateParameters();
+        edited.OutputTrimDecibels += InstrumentLevelCalibration.TrimDecibels(definition);
+        definition.InstrumentData = RackSerializer.Encode(edited);
+        engine.RefreshInstrumentMacros(track);
+        engine.RenderInterleaved(interleaved);
+
+        Assert.Equal(1f, track.InstrumentNode.LevelTrim);
+    }
+
+    [Fact]
     public void BasicPatch_RendersFastEnough()
     {
         RackInstrument rack = new(RackFactoryPatches.CreateBasicPatch());
