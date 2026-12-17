@@ -59,6 +59,15 @@ public enum RackValueFormat
     /// <summary>Millisekunden.</summary>
     Milliseconds,
 
+    /// <summary>Dezibel (Pegel, Schwelle).</summary>
+    Decibels,
+
+    /// <summary>Dezibel; ganz links „Aus“ (stumm).</summary>
+    GainDecibels,
+
+    /// <summary>Ratio eines Kompressors (Stellung 0 bis 1, siehe <see cref="RackCompressorProcessor.ReductionSlope"/>).</summary>
+    Ratio,
+
     /// <summary>Halbtöne.</summary>
     Semitones,
 
@@ -110,6 +119,9 @@ public enum RackDisplayKind
 
     /// <summary>Matrix-Sequenzer: vier Reihen zu 16 Schritten, Spielkopf, Reihe in Bearbeitung.</summary>
     Matrix,
+
+    /// <summary>Kompressor: Kennlinie, Pegel der Seitenkette und Pegelreduktion.</summary>
+    Compressor,
 
     /// <summary>Delay: Zeit.</summary>
     Delay,
@@ -242,6 +254,9 @@ public sealed record RackParameterDescriptor(
             RackValueFormat.Semitones => clamped.ToString(IsInteger ? "+0;−0;0" : "+0.00;−0.00;0", culture) + (culture.TwoLetterISOLanguageName == "de" ? " HT" : " st"),
             RackValueFormat.Octaves => clamped.ToString("+0;−0;0", culture) + (culture.TwoLetterISOLanguageName == "de" ? " Okt" : " oct"),
             RackValueFormat.Volts => clamped.ToString("+0.00;−0.00;0", culture) + " V",
+            RackValueFormat.Decibels => clamped.ToString("+0.0;−0.0;0", culture) + " dB",
+            RackValueFormat.GainDecibels => clamped <= Minimum + 0.01 ? (culture.TwoLetterISOLanguageName == "de" ? "Aus" : "Off") : clamped.ToString("+0.0;−0.0;0", culture) + " dB",
+            RackValueFormat.Ratio => RackCompressorProcessor.FormatRatio(clamped, culture),
             RackValueFormat.Choice => Choices.Count > 0 ? Choices[Math.Clamp((int)clamped, 0, Choices.Count - 1)].ForCulture(culture) : clamped.ToString("0", culture),
             _ => clamped.ToString(IsInteger ? "0" : "0.00", culture),
         };

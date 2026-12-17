@@ -119,6 +119,9 @@ public sealed partial class RackCanvas
                 label = currentStep < 0 ? string.Empty
                     : string.Format(culture, editor.Text("Rack_StepDisplay"), currentStep + 1, value("step" + (currentStep + 1).ToString(CultureInfo.InvariantCulture)).ToString("+0;−0;0", culture));
                 break;
+            case RackDisplayKind.Compressor:
+                label = drawCompressor(drawingContext, graph, processor as RackCompressorProcessor, value, culture);
+                break;
             case RackDisplayKind.Matrix:
                 label = drawMatrix(drawingContext, graph, editor, module, descriptor, processor as RackMatrixSequencerProcessor, value);
                 break;
@@ -163,6 +166,48 @@ public sealed partial class RackCanvas
         }
 
         drawingContext.Pop();
+    }
+
+    // Kompressor: Kennlinie (Eingang −40 bis +20 dBV waagrecht, Ausgang senkrecht) mit dem aktuellen Pegel als Punkt,
+    // rechts ein Balken der Pegelreduktion (0 bis 24 dB, von oben). Liefert die Beschriftung.
+    private string drawCompressor(DrawingContext drawingContext, Rect graph, RackCompressorProcessor? compressor, Func<string, double> value, CultureInfo culture)
+    {
+        const double MinimumDecibels = -40.0;
+        const double MaximumDecibels = 20.0;
+        const double MeterWidth = 8.0;
+        Rect curve = new(graph.X, graph.Y, graph.Width - MeterWidth - 6.0, graph.Height);
+        double slope = RackCompressorProcessor.ReductionSlope(value("ratio"));
+        double threshold = value("threshold");
+        Pen gridPen = penOf(DisplayGrid, 1.0);
+        drawingContext.DrawLine(gridPen, new Point(curve.X, curve.Bottom), new Point(curve.Right, curve.Y));
+        double thresholdX = curve.X + ((threshold - MinimumDecibels) / (MaximumDecibels - MinimumDecibels) * curve.Width);
+        drawingContext.DrawLine(gridPen, new Point(thresholdX, curve.Y), new Point(thresholdX, curve.Bottom));
+
+        // Kennlinie: Ausgang = Eingang − Reduktion (ohne Gain), auf die Fläche begrenzt.
+        List<(double, double)> points = [];
+        for (int index = 0; index <= 48; index++)
+        {
+            double input = MinimumDecibels + ((MaximumDecibels - MinimumDecibels) * index / 48.0);
+            double output = input - RackCompressorProcessor.StaticReduction(input, threshold, slope);
+            points.Add((index / 48.0, Math.Clamp(1.0 - ((output - MinimumDecibels) / (MaximumDecibels - MinimumDecibels)), 0.0, 1.0)));
+        }
+
+        drawPolyline(drawingContext, curve, points);
+        double reduction = compressor?.CurrentReductionDecibels ?? 0.0;
+        double level = compressor?.CurrentInputDecibels ?? -120.0;
+        if (level > MinimumDecibels)
+        {
+            double output = level - RackCompressorProcessor.StaticReduction(level, threshold, slope);
+            Point dot = new(
+                curve.X + (Math.Min(1.0, (level - MinimumDecibels) / (MaximumDecibels - MinimumDecibels)) * curve.Width),
+                curve.Y + (Math.Clamp(1.0 - ((output - MinimumDecibels) / (MaximumDecibels - MinimumDecibels)), 0.0, 1.0) * curve.Height));
+            drawingContext.DrawEllipse(DisplayText, null, dot, 2.5, 2.5);
+        }
+
+        Rect meter = new(graph.Right - MeterWidth, graph.Y, MeterWidth, graph.Height);
+        drawingContext.DrawRectangle(null, gridPen, meter);
+        drawingContext.DrawRectangle(DisplayFill, null, new Rect(meter.X, meter.Y, meter.Width, Math.Min(1.0, reduction / 24.0) * meter.Height));
+        return "GR " + (-reduction).ToString("0.0;−0.0;0.0", culture) + " dB";
     }
 
     // Matrix-Sequenzer: vier Reihen zu 16 Zellen (Gate an = Balken in Höhe der Tonhöhe), spielende Reihe hell, bearbeitete

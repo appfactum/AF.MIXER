@@ -254,6 +254,7 @@ public sealed partial class RackCanvas : FrameworkElement
         RackQuantizerProcessor quantizer => quantizer.CurrentSemitone,
         RackClockProcessor clock => (long)clock.Tempo,
         RackDelayProcessor delay => (long)delay.CurrentTimeMilliseconds,
+        RackCompressorProcessor compressor => (long)(compressor.CurrentReductionDecibels * 4.0) + ((long)Math.Max(-60.0, compressor.CurrentInputDecibels) * 1_000),
         _ => 0,
     };
 

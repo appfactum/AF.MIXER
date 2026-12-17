@@ -480,6 +480,43 @@ public static class RackModuleCatalog
         });
 
         all.Add(new RackModuleDescriptor(
+            "compressor", new("Compressor", "Compressor"), RackModuleGroup.Effects, 18,
+            [
+                knob("ratio", "Ratio", "Ratio", 0.0, 1.0, 0.25, RackValueFormat.Ratio, 0.15, 96.0, isLarge: true),
+                knob("threshold", "Threshold", "Schwelle", -30.0, 17.0, 0.0, RackValueFormat.Decibels, 0.42, 96.0, isLarge: true),
+                knob("gain", "Gain", "Gain", -30.0, 20.0, 0.0, RackValueFormat.GainDecibels, 0.69, 96.0, isLarge: true),
+                toggle("warm", "Warm", "Warm", false, 0.9, 84.0) with { ButtonWidth = 30.0 },
+                toggle("bypass", "Bypass", "Bypass", false, 0.9, 110.0) with { ButtonWidth = 30.0 },
+                logKnob("attack", "Attack", "Attack", 1.0, 500.0, 15.0, RackValueFormat.Milliseconds, 0.12, KnobRowSmall),
+                logKnob("release", "Release", "Release", 5.0, 3_500.0, 150.0, RackValueFormat.Milliseconds, 0.32, KnobRowSmall),
+                logKnob("cutoff", "SC Filter", "SC-Filter", 10.0, 9_000.0, 10.0, RackValueFormat.Hertz, 0.52, KnobRowSmall),
+                choice("filter", "Filter", "Filter", 1, 0.72, KnobRowSmall, new("LP", "TP"), new("HP", "HP")) with { ButtonWidth = 26.0 },
+            ],
+            [
+                port("sidechain", "SC In", "SC In", RackSignalType.Audio, 0.1, InputRow),
+                port("gain", "Gain", "Gain", RackSignalType.Control, 0.3, InputRow),
+                port("attack", "Atk", "Atk", RackSignalType.Control, 0.5, InputRow),
+                port("release", "Rel", "Rel", RackSignalType.Control, 0.7, InputRow),
+                port("cutoff", "Cutoff", "Cutoff", RackSignalType.Control, 0.9, InputRow),
+                port("left", "L", "L", RackSignalType.Audio, 0.1, OutputRow),
+                port("right", "R", "R", RackSignalType.Audio, 0.27, OutputRow, new RackNormal(null, null, 0.0, new("← L", "← L"))),
+            ],
+            [
+                port("envelope", "Env", "Env", RackSignalType.Control, 0.55, OutputRow),
+                port("leftOut", "L", "L", RackSignalType.Audio, 0.73, OutputRow),
+                port("rightOut", "R", "R", RackSignalType.Audio, 0.9, OutputRow),
+            ],
+            descriptor => new RackCompressorProcessor(descriptor))
+        {
+            Display = RackDisplayKind.Compressor,
+            OutputZoneTop = 234.0,
+            OutputZoneLeft = 0.42,
+            Description = new(
+                "Stereo compressor with side-chain filter: ratio from off through limiting into over-compression, Warm saturation, bypass, gain-reduction output. With Gain off, the Gain CV turns it into a stereo VCA.",
+                "Stereo-Kompressor mit Seitenketten-Filter: Ratio von Aus über Limit bis in die Überkompression, Warm-Sättigung, Bypass, Ausgang der Pegelreduktion. Mit Gain auf Aus macht die Gain-CV ihn zum Stereo-VCA."),
+        });
+
+        all.Add(new RackModuleDescriptor(
             "scope", new("Oscilloscope", "Oszilloskop"), RackModuleGroup.Utilities, 12,
             [
                 logKnob("time", "Time", "Zeit", 1.0, 2_000.0, 20.0, RackValueFormat.Milliseconds, 0.2, 180.0),

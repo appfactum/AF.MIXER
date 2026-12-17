@@ -2080,3 +2080,14 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 196.5 Rollender Bass: zusammen mit einer Bassdrum auf den Vierteln – der Bass lässt die Schläge frei; C5/C6/C7 schalten auf Oktavsprünge, Quinte bzw. Offbeats.
 - [ ] 196.6 Dub-Akkorde: C4 halten – Offbeat-Stabs mit langem Echo, das Muster variiert über vier Takte; nach dem Loslassen klingt das Echo aus.
 - [ ] 196.7 Lautstärke der fünf Patches im Vergleich zu den übrigen Rack-Sounds etwa gleich; kein Übersteuern im Ausgang.
+
+## 197. AF.Rack – Compressor
+
+- [ ] 197.1 Compressor aus dem Modul-Browser (Gruppe Effekte) einsetzen: 18 HP breit, Titel „Compressor“, Regler, Schalter und Buchsen überlappen nicht; im Ausgangsfeld Env, L, R.
+- [ ] 197.2 VCA-Ausgang in L, L-Ausgang in den Ausgang: Ratio auf Limit, Schwelle drehen – das LCD zeigt die Kennlinie mit Knick an der Schwelle, der Punkt wandert mit dem Pegel, der GR-Balken wächst; der Klang wird leiser, Gain holt ihn zurück.
+- [ ] 197.3 Ratio über Limit hinaus (−1/2, −1/1) mit einem perkussiven Patch und kurzem Attack: der Anschlag wird leiser als der Ausklang (umgekehrte Hüllkurve).
+- [ ] 197.4 Attack 30 ms bei Limit: der Anschlag kommt durch, danach greift die Reduktion; Release lang: die Reduktion klingt langsam ab.
+- [ ] 197.5 Kick (Analoge Bassdrum aus einem zweiten Patch-Zweig) an SC In, Pad an L: das Pad duckt sich im Takt der Kick (Sidechain-Pumpen); SC-Filter auf HP mit hohem Cutoff: Bässe lösen weniger Reduktion aus.
+- [ ] 197.6 Gain auf Aus: stumm; LFO oder ADSR an Gain: das Modul arbeitet als Stereo-VCA.
+- [ ] 197.7 Warm einschalten bei hohem Gain: hörbar weiche Sättigung statt hartem Clipping; Bypass: Signal unverändert.
+- [ ] 197.8 Env-Ausgang an den Cutoff eines Filters: das Filter folgt der Pegelreduktion.

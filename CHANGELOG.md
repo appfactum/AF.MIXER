@@ -2,6 +2,14 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF.Rack: Compressor
+
+- Neues Modul **Compressor** (18 HP, Gruppe Effekte): Stereo-Kompressor nach dem Feed-Forward-Prinzip mit Seitenkette.
+- Regler: **Ratio** von Aus über 4:1 und 8:1 bis Limit und weiter in die Überkompression (−1/4 … −1/1: laute Anschläge werden leiser als ihr Ausklang), **Schwelle** −30 bis +17 dBV, **Gain** Aus bis +20 dB, **Attack** 1–500 ms, **Release** 5 ms – 3,5 s, **SC-Filter** 10 Hz – 9 kHz mit Umschalter TP/HP (6 dB/Okt), Schalter **Warm** (röhrenartige weiche Sättigung) und **Bypass**; weiches Knie von 4 dB.
+- Eingänge SC In (externe Seitenkette, sonst die Summe aus L und R), Gain, Atk, Rel, Cutoff (CV; Zeiten und Cutoff 1 V = Faktor 2), L und R (R folgt L, wenn frei); Ausgänge Env (Pegelreduktion, 0,5 V je dB), L und R.
+- Mit Gain auf Aus ist das Modul stumm; die Gain-CV öffnet es dann wie einen Stereo-VCA (10 V = 0 dB).
+- LCD mit Kennlinie, Schwelle, aktuellem Pegel als Punkt und Balken der Pegelreduktion („GR −4,2 dB“).
+
 ## AF.Rack: Techno-Presets mit dem Matrix-Sequenzer
 
 - Neue Kategorie **AF.Rack · Techno** mit fünf Werks-Patches im Stil von Techno und Hardtrance der frühen bis Mitte der 90er, alle mit dem Matrix-Sequenzer (Betrieb Taste, Sechzehntel) und auf −20 LUFS abgeglichen:
