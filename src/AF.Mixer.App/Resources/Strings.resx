@@ -20527,4 +20527,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Help_PlayMicSettings" xml:space="preserve">
     <value>Input channel and latency: set once, not needed while playing.</value>
   </data>
+  <data name="Play_MicStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
 </root>

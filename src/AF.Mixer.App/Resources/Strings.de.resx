@@ -20528,4 +20528,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Help_PlayMicSettings" xml:space="preserve">
     <value>Eingang und Latenz: einmal einstellen, beim Spielen nicht nötig.</value>
   </data>
+  <data name="Play_MicStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
 </root>

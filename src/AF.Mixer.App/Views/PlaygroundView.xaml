@@ -125,7 +125,7 @@
 
 
     <!-- Record des Mikrofon-Loopers (DataContext: Mikrofon-Looper): bereit = rot gefüllt und pulsierend, Aufnahme = rot mit
-         Schein und Stopp-Quadrat, fertig (Aufnahme da, Record aus) = nur rot umrandet. Beschriftung nur „Record“. -->
+         Schein, Stopp-Quadrat und „Stop“, fertig (Aufnahme da, Record aus) = nur rot umrandet. Beschriftung „Record“ bzw. „Stop“. -->
     <Style x:Key="ToggleButton.MicRecord" TargetType="ToggleButton">
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -166,6 +166,7 @@
               <!-- Aufnahme: Stopp-Quadrat pulsiert, roter Schein -->
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="Dot" Property="CornerRadius" Value="3" />
+                <Setter TargetName="Label" Property="Text" Value="{loc:Loc Play_MicStop}" />
                 <Setter TargetName="Pill" Property="Effect">
                   <Setter.Value>
                     <DropShadowEffect BlurRadius="16" ShadowDepth="0" Opacity="0.8" Color="{StaticResource Color.Record}" />

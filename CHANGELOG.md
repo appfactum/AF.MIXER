@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Spielplatz: Stop während der Aufnahme, Audio-Loops auf ganze Takte gedehnt (17.12.2026)
+
+- Mikrofon-Looper: Während der Aufnahme heißt der Knopf „Stop“ statt „Record“.
+- Ein Audio-Loop, der auf einen Audio-Körper gelegt wird, wird auf die nächste sinnvolle Taktlänge (1, 2, 4 oder 8 Takte) gekürzt oder verlängert – per Timestretching wie bei den Audio-Clips im Arrangement, ohne Stille am Ende und ohne Abschneiden. Beispiel: 120 BPM laut Name, aber 4,2 Takte lang → genau 4 Takte (Tempo der Datei 114,3 BPM). Der Hinweis „Länge geschätzt“ erscheint dafür nicht mehr, nur noch bei geschätztem Tempo.
+
 ## Spielplatz: Mikrofon-Looper neu gestaltet (16.12.2026)
 
 - Der Play-Bereich eines Audio-Körpers folgt dem Entwurf „Play-Bereich Audio – Mikrofon-Looper“: oben Körper → Ziel-Platz, Länge 1/2/4/8 Takte und Runde/Position; darunter ein großer roter Knopf **Record** und die Pegelanzeige; darunter die Takte mit der Wellenform der Aufnahme; unten ein Hinweis, was als Nächstes zu tun ist, Leeren und SPEICHERN → Platz.

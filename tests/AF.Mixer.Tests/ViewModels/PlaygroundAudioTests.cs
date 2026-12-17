@@ -401,4 +401,42 @@ public sealed class PlaygroundAudioTests : IDisposable
         Assert.True(body.Definition.Slots[2].IsAudio);
         Assert.Null(stage.Playground.ImportAudioFiles([text]));
     }
+
+    [Theory]
+    [InlineData(8.4, 4, 120.0, 114.2857)]
+    [InlineData(7.6, 4, 120.0, 126.3158)]
+    [InlineData(4.0, 2, 120.0, 120.0)]
+    [InlineData(0.0, 4, 98.0, 98.0)]
+    public void ALoopIsStretchedToWholeBars(double seconds, int bars, double fileTempo, double expectedTempo)
+        => Assert.Equal(expectedTempo, PlaygroundViewModel.FitToBars(seconds, bars, fileTempo), 3);
+
+    [Fact]
+    public void ADroppedAudioLoop_IsStretchedToTheNextSensibleBarLength()
+    {
+        using Stage stage = new(_folder);
+
+        // 120 BPM laut Name, aber 8,4 s lang (4,2 Takte): wird auf genau 4 Takte gedehnt, ohne Hinweis.
+        string path = writeLoop("Gitarre - 120 BPM", 8.4);
+        PlaygroundAudioLoop loop = new(path, "Gitarre", 120.0, false, null, false, false, "track-teal");
+        PlaygroundBodyViewModel body = stage.Playground.PlaceAudioLoop(loop)!;
+        PlaygroundSlotDefinition slot = body.Definition.Slots[0];
+        Assert.Equal(4, slot.Bars);
+        Assert.Equal(114.2857, slot.SourceTempoBeatsPerMinute, 3);
+        Assert.False(slot.IsLengthUncertain);
+        Assert.False(slot.IsTempoEstimated);
+        Assert.Equal(string.Empty, body.Slots[0].AudioHint);
+
+        // Der Clip füllt die 4 Takte bis zum Ende (keine Stille, kein Abschneiden).
+        Assert.True(stage.Playground.WhenAudioReady().Wait(TimeSpan.FromSeconds(30)));
+        PlaygroundAudioClip clip = body.Runtime!.AudioClip(0)!;
+        Assert.Equal(16.0, clip.LengthBeats, 3);
+        int frames = clip.Left.Length;
+        float tailPeak = 0f;
+        for (int frameIndex = frames - (frames / 20); frameIndex < frames - 200; frameIndex++)
+        {
+            tailPeak = Math.Max(tailPeak, Math.Abs(clip.Left[frameIndex]));
+        }
+
+        Assert.True(tailPeak > 0.05f, $"Ende des Clips zu leise: {tailPeak}");
+    }
 }

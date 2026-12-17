@@ -210,11 +210,11 @@ public sealed partial class PlaygroundViewModel
         double tempo = isEstimated ? FittingTempo(durationSeconds, projectTempo) : loop.TempoBeatsPerMinute;
         PlaygroundSlotDefinition definition = slot.Definition;
         definition.ClearContent();
-        definition.Bars = BarsOf(durationSeconds, tempo, out bool isUncertain);
+        definition.Bars = BarsOf(durationSeconds, tempo, out _);
         definition.AudioFilePath = loop.FilePath;
-        definition.SourceTempoBeatsPerMinute = tempo;
+        definition.SourceTempoBeatsPerMinute = FitToBars(durationSeconds, definition.Bars, tempo);
         definition.IsTempoEstimated = isEstimated;
-        definition.IsLengthUncertain = isUncertain;
+        definition.IsLengthUncertain = false;
         definition.SourceKeyRootPitchClass = loop.IsDrums ? null : loop.KeyRootPitchClass;
         definition.SourceIsMinor = loop.IsMinor;
         definition.FollowsKey = !loop.IsDrums && loop.KeyRootPitchClass is not null;
@@ -233,6 +233,14 @@ public sealed partial class PlaygroundViewModel
 
         _context.ShowStatus(string.Format(_localization.CurrentCulture, _localization["Play_LoopPlaced"], definition.Name, slot.Index + 1));
     }
+
+    /// <summary>
+    /// Tempo, mit dem die Datei genau <paramref name="bars"/> Takte füllt: Beim Ablegen wird ein Audio-Loop so auf die
+    /// nächste sinnvolle Taktlänge gekürzt oder verlängert – per Timestretching wie bei den Audio-Clips im Arrangement
+    /// (der Clip wird von diesem Tempo aufs Spielplatz-Tempo gedehnt). Ohne Dauer bleibt das Tempo der Datei.
+    /// </summary>
+    public static double FitToBars(double durationSeconds, int bars, double fileTempo)
+        => durationSeconds > 0 && bars > 0 ? bars * PlaygroundEngine.BeatsPerBar * 60.0 / durationSeconds : fileTempo;
 
     /// <summary>
     /// Tempo, bei dem eine Datei ohne Tempoangabe genau 1, 2, 4 oder 8 Takte lang ist – das nächste am Tempo des

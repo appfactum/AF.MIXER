@@ -2008,3 +2008,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 188.8 Zahnrad: Fenster mit Eingang (Auswahl), Hinweis auf die Audio-Einstellungen, Latenz mit „Messen“; Klick daneben schließt es, Zahnrad öffnet es wieder.
 - [ ] 188.9 „Dazu“ wählen und zu einem vorhandenen Takt singen: beide Stimmen sind zu hören. Mithören an (Kopfhörer!): Eingang hörbar.
 - [ ] 188.10 Instrument wählen: der gewohnte MIDI-Looper mit Akkorden und Spielfläche erscheint unverändert.
+
+## 189. Spielplatz: Stop-Beschriftung und Einpassen von Audio-Loops
+
+- [ ] 189.1 Mikrofon-Looper: Record drücken – der Knopf heißt „Stop“; nochmal drücken – wieder „Record“.
+- [ ] 189.2 Audio-Loop mit Tempo im Namen, dessen Länge nicht genau auf Takte passt, auf einen Audio-Körper ziehen: Platz zeigt 4 (bzw. 1/2/8) Takte, der Loop läuft ohne Lücke und ohne Sprung im Takt; Reiter Sequenz zeigt das angepasste Tempo der Datei.
+- [ ] 189.3 Audio-Loop, der genau passt (z. B. 2 Takte bei 120 BPM = 4 s): Tempo der Datei unverändert 120 BPM.
