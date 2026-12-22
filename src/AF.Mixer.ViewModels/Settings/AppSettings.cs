@@ -212,6 +212,12 @@ public sealed class AppSettings
     /// <summary>Höhe der Geräte-Kette unter dem Mixer im Vollbild (0 = Standard).</summary>
     public double MixerDeviceChainHeight { get; set; }
 
+    /// <summary>Der Mixer steht in einem eigenen Fenster (z. B. auf einem zweiten Bildschirm).</summary>
+    public bool IsMixerDetached { get; set; }
+
+    /// <summary>Lage des eigenen Mixer-Fensters; null, wenn es noch nie offen war.</summary>
+    public MixerWindowPlacement? MixerWindowPlacement { get; set; }
+
     /// <summary>Breite der rechten Seite (Browser) in Pixeln; 0 = Standard der Stufe. Mit der Maus ziehbar.</summary>
     public double BrowserWidth { get; set; }
 

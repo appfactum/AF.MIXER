@@ -123,7 +123,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>True, wenn Mix-Analyse und Vorschläge gebraucht werden (sichtbarer Mix oder Smart Doctor „Immer“).</summary>
-    internal bool IsMixAssistNeeded => IsMixerActive || IsSimpleMixVisible || _settings.SmartDoctor == Settings.SmartDoctorMode.Always;
+    internal bool IsMixAssistNeeded => IsMixerVisible || IsSimpleMixVisible || _settings.SmartDoctor == Settings.SmartDoctorMode.Always;
 
     private void ResetMixAssist()
     {

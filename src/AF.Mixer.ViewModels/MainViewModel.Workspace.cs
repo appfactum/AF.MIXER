@@ -167,7 +167,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsInspectorVisible));
         OnPropertyChanged(nameof(IsBrowserVisible));
         RaiseAppearanceSettingsChanged();
-        RebuildMainMenu();
+        raiseMixerDetachedChanged();
     }
 
     /// <summary>Entfernt das Kürzel eines Befehls.</summary>
@@ -294,7 +294,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Geräte-Kette der gewählten Spur unter dem Mixer (Vollbild); da, wo es auch die Geräte-Kette im Dock gibt.</summary>
-    public bool IsMixerDeviceChainVisible => IsDockVisible;
+    public bool IsMixerDeviceChainVisible => IsDockVisible || IsMixerDetached;
 
     /// <summary>Höhe der Geräte-Kette unter dem Mixer (ziehbar, wird gespeichert).</summary>
     public double MixerDeviceChainHeight
@@ -341,7 +341,7 @@ public sealed partial class MainViewModel
     /// True, wenn die Gerätekarten irgendwo zu sehen sind – im Dock des Arrangements, im Vollbild der Geräte-Kette oder
     /// unter dem Mixer. Nur dann werden ihre Displays (Kurven, Pegelreduktion, wandernde Punkte) je Bild erneuert.
     /// </summary>
-    public bool AreDeviceDisplaysVisible => IsDeviceChainVisible || (_activeView == WorkspaceView.Mixer && IsMixerDeviceChainVisible);
+    public bool AreDeviceDisplaysVisible => IsDeviceChainVisible || (IsMixerVisible && IsMixerDeviceChainVisible);
 
     /// <summary>Linke Seite (Inspektor) sichtbar.</summary>
     public bool IsInspectorVisible

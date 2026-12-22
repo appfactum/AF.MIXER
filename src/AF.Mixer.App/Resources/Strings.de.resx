@@ -20726,4 +20726,22 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Help_SampleLibrary" xml:space="preserve">
     <value>Pakete der Versilian Community Sample Library (CC0). „Laden“ holt ein Paket im Hintergrund, „Entfernen“ löscht es von diesem Rechner. Geladene Klänge erscheinen im Klang-Browser (AF Sampler: VCSL Keys, VCSL Mallets, VCSL Orchestral &amp; World; AF Pads: VCSL Acoustic).</value>
   </data>
+  <data name="View_MixerWindow" xml:space="preserve">
+    <value>Mixer in eigenem Fenster</value>
+  </data>
+  <data name="Mixer_Detach" xml:space="preserve">
+    <value>Mixer in eigenes Fenster lösen</value>
+  </data>
+  <data name="Mixer_Attach" xml:space="preserve">
+    <value>Mixer wieder andocken</value>
+  </data>
+  <data name="Help_MixerDetach" xml:space="preserve">
+    <value>Zeigt Mixer und Geräte-Kette in einem eigenen Fenster, zum Beispiel auf einem zweiten Bildschirm. Das Hauptfenster bleibt frei für das Arrangement. Lage und Größe werden gemerkt; ist das Fenster beim Beenden offen, erscheint es beim nächsten Start wieder.</value>
+  </data>
+  <data name="Help_MixerAttach" xml:space="preserve">
+    <value>Schließt das Mixer-Fenster und zeigt den Mixer wieder im Hauptfenster. Auch das Schließen des Fensters dockt den Mixer an, lässt aber die Ansicht im Hauptfenster, wie sie ist.</value>
+  </data>
+  <data name="Help_MixerWindowShow" xml:space="preserve">
+    <value>Der Mixer steht in einem eigenen Fenster. Ein Klick holt es nach vorn.</value>
+  </data>
 </root>

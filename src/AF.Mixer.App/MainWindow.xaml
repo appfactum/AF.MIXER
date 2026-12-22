@@ -340,8 +340,28 @@
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
         <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Arrangement}" loc:ContextHelp.Key="Help_ViewArrangement" loc:ContextHelp.CommandId="view.arrangement"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Arrangement}}" />
-        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Mixer}" loc:ContextHelp.Key="Help_ViewMixer" loc:ContextHelp.CommandId="view.mixer" Margin="4,0,0,0"
-                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Mixer}}" />
+        <!-- Mixer mit Symbol zum Auslagern in ein eigenes Fenster -->
+        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" AutomationProperties.Name="{loc:Loc View_Mixer}"
+                     loc:ContextHelp.Title="{loc:Loc View_Mixer}" loc:ContextHelp.Key="Help_ViewMixer" loc:ContextHelp.CommandId="view.mixer" Margin="4,0,0,0"
+                     Visibility="{Binding IsMixerDetached, Converter={StaticResource InverseBooleanToVisibility}}"
+                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Mixer}}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{loc:Loc View_Mixer}" VerticalAlignment="Center" />
+            <Button Style="{StaticResource Button.TitleBarIcon}" MinWidth="24" Height="24" Padding="4,0" Margin="6,0,-6,0" Command="{Binding ToggleMixerWindowCommand}"
+                    AutomationProperties.Name="{loc:Loc Mixer_Detach}" loc:ContextHelp.Title="{loc:Loc Mixer_Detach}" loc:ContextHelp.Key="Help_MixerDetach" loc:ContextHelp.CommandId="view.mixerWindow">
+              <TextBlock Style="{StaticResource Text.Icon}" FontSize="12" Text="&#xE8A7;" />
+            </Button>
+          </StackPanel>
+        </RadioButton>
+        <!-- Ausgelagert: Klick holt das Mixer-Fenster nach vorn, das Symbol dockt wieder an -->
+        <StackPanel Orientation="Horizontal" Margin="4,0,0,0" Visibility="{Binding IsMixerDetached, Converter={StaticResource BooleanToVisibility}}">
+          <Button Style="{StaticResource Button.MenuText}" Content="{loc:Loc View_Mixer}" Command="{Binding ShowMixerCommand}" VerticalAlignment="Center"
+                  loc:ContextHelp.Title="{loc:Loc View_MixerWindow}" loc:ContextHelp.Key="Help_MixerWindowShow" loc:ContextHelp.CommandId="view.mixer" />
+          <Button Style="{StaticResource Button.TitleBarIcon}" MinWidth="24" Height="24" Padding="4,0" Command="{Binding ToggleMixerWindowCommand}"
+                  AutomationProperties.Name="{loc:Loc Mixer_Attach}" loc:ContextHelp.Title="{loc:Loc Mixer_Attach}" loc:ContextHelp.Key="Help_MixerAttach" loc:ContextHelp.CommandId="view.mixerWindow">
+            <TextBlock Style="{StaticResource Text.Icon}" FontSize="12" Text="&#xE73F;" />
+          </Button>
+        </StackPanel>
         <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Playground}" loc:ContextHelp.Key="Help_ViewPlayground" loc:ContextHelp.CommandId="view.playground" Margin="4,0,0,0"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Playground}}" />
         <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{Binding EditorViewTitle}" loc:ContextHelp.Key="Help_ViewPianoRoll" loc:ContextHelp.CommandId="view.pianoRoll" Margin="4,0,0,0"

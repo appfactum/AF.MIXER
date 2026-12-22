@@ -162,8 +162,8 @@ public partial class InstrumentEditorWindow : ChromeWindow
         Top = Math.Clamp(Top - ((newHeight - ActualHeight) / 2), workArea.Top, Math.Max(workArea.Top, workArea.Bottom - newHeight));
     }
 
-    // Fenster, die auf einem inzwischen abgezogenen Bildschirm lagen, wieder mittig öffnen.
-    private static bool IsOnAnyScreen(double left, double top)
+    /// <summary>True, wenn die Lage auf einem Bildschirm liegt (sonst öffnet das Fenster wieder mittig: Bildschirm abgezogen).</summary>
+    internal static bool IsOnAnyScreen(double left, double top)
         => left + 80 > SystemParameters.VirtualScreenLeft && top + 20 > SystemParameters.VirtualScreenTop
            && left < SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 80
            && top < SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 40;

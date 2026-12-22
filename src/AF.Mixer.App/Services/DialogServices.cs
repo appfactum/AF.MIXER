@@ -31,7 +31,7 @@ public sealed class FileDialogService : IFileDialogService
             Filter = ProjectFilter,
             CheckFileExists = true,
         };
-        return openFileDialog.ShowDialog(Application.Current.MainWindow) == true ? openFileDialog.FileName : null;
+        return openFileDialog.ShowDialog(DialogOwner()) == true ? openFileDialog.FileName : null;
     }
 
     /// <inheritdoc />
@@ -46,7 +46,7 @@ public sealed class FileDialogService : IFileDialogService
             AddExtension = true,
             DefaultExt = ProjectSerializer.FileExtension,
         };
-        return saveFileDialog.ShowDialog(Application.Current.MainWindow) == true ? saveFileDialog.FileName : null;
+        return saveFileDialog.ShowDialog(DialogOwner()) == true ? saveFileDialog.FileName : null;
     }
 
     /// <inheritdoc />
@@ -58,7 +58,7 @@ public sealed class FileDialogService : IFileDialogService
             InitialDirectory = ExistingOrEmpty(initialDirectory is { Length: > 0 } ? Path.GetDirectoryName(initialDirectory.TrimEnd('\\', '/')) ?? initialDirectory : null),
             FolderName = initialDirectory ?? string.Empty,
         };
-        return folderDialog.ShowDialog(Application.Current.MainWindow) == true ? folderDialog.FolderName : null;
+        return folderDialog.ShowDialog(DialogOwner()) == true ? folderDialog.FolderName : null;
     }
 
     // Nur vorhandene Ordner vorschlagen (sonst öffnet Windows einen beliebigen).
@@ -75,7 +75,7 @@ public sealed class FileDialogService : IFileDialogService
             Filter = MidiFilter,
             CheckFileExists = true,
         };
-        return openFileDialog.ShowDialog(Application.Current.MainWindow) == true ? openFileDialog.FileName : null;
+        return openFileDialog.ShowDialog(DialogOwner()) == true ? openFileDialog.FileName : null;
     }
 
     /// <inheritdoc />
@@ -90,7 +90,7 @@ public sealed class FileDialogService : IFileDialogService
             FileName = SanitizeFileName(suggestedFileName),
             InitialDirectory = ExistingOrEmpty(initialDirectory),
         };
-        return saveFileDialog.ShowDialog(Application.Current.MainWindow) == true ? saveFileDialog.FileName : null;
+        return saveFileDialog.ShowDialog(DialogOwner()) == true ? saveFileDialog.FileName : null;
     }
 
     /// <inheritdoc />
@@ -102,7 +102,7 @@ public sealed class FileDialogService : IFileDialogService
             Filter = $"{_localizationService["File_FilterPrograms"]} (*.exe)|*.exe|{_localizationService["File_FilterAll"]} (*.*)|*.*",
             CheckFileExists = true,
         };
-        return openFileDialog.ShowDialog(Application.Current.MainWindow) == true ? openFileDialog.FileName : null;
+        return openFileDialog.ShowDialog(DialogOwner()) == true ? openFileDialog.FileName : null;
     }
 
     /// <inheritdoc />
@@ -114,7 +114,7 @@ public sealed class FileDialogService : IFileDialogService
             Filter = $"{_localizationService["File_FilterAudio"]} (*.wav;*.mp3;*.flac;*.aif;*.aiff;*.m4a;*.ogg)|*.wav;*.mp3;*.flac;*.aif;*.aiff;*.m4a;*.ogg|{_localizationService["File_FilterAll"]} (*.*)|*.*",
             CheckFileExists = true,
         };
-        return openFileDialog.ShowDialog(Application.Current.MainWindow) == true ? openFileDialog.FileName : null;
+        return openFileDialog.ShowDialog(DialogOwner()) == true ? openFileDialog.FileName : null;
     }
 
     /// <inheritdoc />
@@ -127,7 +127,7 @@ public sealed class FileDialogService : IFileDialogService
             CheckFileExists = true,
             Multiselect = true,
         };
-        return openFileDialog.ShowDialog(Application.Current.MainWindow) == true ? openFileDialog.FileNames : [];
+        return openFileDialog.ShowDialog(DialogOwner()) == true ? openFileDialog.FileNames : [];
     }
 
     /// <inheritdoc />
@@ -163,6 +163,10 @@ public sealed class FileDialogService : IFileDialogService
     internal static Window ActiveWindow()
         => Application.Current.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive) ?? Application.Current.MainWindow;
 
+    /// <summary>Besitzer eines Dialogs: das ausgelagerte Mixer-Fenster, wenn es gerade aktiv ist, sonst das Hauptfenster.</summary>
+    internal static Window DialogOwner()
+        => ActiveWindow() is MixerWindow mixerWindow ? mixerWindow : Application.Current.MainWindow;
+
     /// <inheritdoc />
     public void ShowInFileExplorer(string filePath)
     {
@@ -192,7 +196,7 @@ public sealed class FileDialogService : IFileDialogService
             Filter = filter,
             CheckFileExists = true,
         };
-        Window dialogOwner = Application.Current.MainWindow;
+        Window dialogOwner = DialogOwner();
         AF.Mixer.Model.DiagnosticsLog.Write("dialog: open file (ShowOpenSoundFileDialog), owner " + dialogOwner.GetType().Name);
         bool? dialogResult = openFileDialog.ShowDialog(dialogOwner);
         AF.Mixer.Model.DiagnosticsLog.Write("dialog: closed, result " + (dialogResult?.ToString() ?? "-"));
@@ -218,7 +222,7 @@ public sealed class DialogService : IDialogService
         AudioSettingsWindow audioSettingsWindow = new()
         {
             DataContext = audioSettingsViewModel,
-            Owner = Application.Current.MainWindow,
+            Owner = FileDialogService.DialogOwner(),
         };
         return audioSettingsWindow.ShowDialog() == true;
     }
@@ -229,7 +233,7 @@ public sealed class DialogService : IDialogService
         ExportWindow exportWindow = new()
         {
             DataContext = exportViewModel,
-            Owner = Application.Current.MainWindow,
+            Owner = FileDialogService.DialogOwner(),
         };
         return exportWindow.ShowDialog() == true;
     }
@@ -263,7 +267,7 @@ public sealed class DialogService : IDialogService
         MasterAssistantWindow window = new()
         {
             DataContext = masterAssistant,
-            Owner = Application.Current.MainWindow,
+            Owner = FileDialogService.DialogOwner(),
         };
         return window.ShowDialog() == true;
     }
@@ -271,20 +275,20 @@ public sealed class DialogService : IDialogService
     /// <inheritdoc />
     public int? ShowItemPicker(string title, IReadOnlyList<string> items, int initiallySelectedIndex)
     {
-        ItemPickerWindow itemPickerWindow = new(title, items, initiallySelectedIndex) { Owner = Application.Current.MainWindow };
+        ItemPickerWindow itemPickerWindow = new(title, items, initiallySelectedIndex) { Owner = FileDialogService.DialogOwner() };
         return itemPickerWindow.ShowDialog() == true ? itemPickerWindow.SelectedItemIndex : null;
     }
 
     /// <inheritdoc />
     public IReadOnlyList<bool>? ShowMultiChoice(string title, string message, IReadOnlyList<string> items, IReadOnlyList<bool> initiallyChecked)
     {
-        MultiChoiceWindow window = new(title, message, items, initiallyChecked) { Owner = Application.Current.MainWindow };
+        MultiChoiceWindow window = new(title, message, items, initiallyChecked) { Owner = FileDialogService.DialogOwner() };
         return window.ShowDialog() == true ? window.CheckedItems : null;
     }
 
     /// <inheritdoc />
     public bool Confirm(string title, string message)
-        => new ConfirmWindow(title, message) { Owner = Application.Current.MainWindow }.ShowDialog() == true;
+        => new ConfirmWindow(title, message) { Owner = FileDialogService.DialogOwner() }.ShowDialog() == true;
 
     /// <inheritdoc />
     public void ShowMessage(string title, string message)
@@ -304,23 +308,23 @@ public sealed class DialogService : IDialogService
     /// <inheritdoc />
     public string? PromptText(string title, string label, string initialText)
     {
-        PromptWindow window = new(title, label, initialText) { Owner = Application.Current.MainWindow };
+        PromptWindow window = new(title, label, initialText) { Owner = FileDialogService.DialogOwner() };
         return window.ShowDialog() == true ? window.Text : null;
     }
 
     /// <inheritdoc />
     public PromptAnswer? PromptTextWithChoices(string title, string label, string initialText, IReadOnlyList<PromptChoice> choices)
     {
-        PromptWindow window = new(title, label, initialText, choices) { Owner = Application.Current.MainWindow };
+        PromptWindow window = new(title, label, initialText, choices) { Owner = FileDialogService.DialogOwner() };
         return window.ShowDialog() == true ? new PromptAnswer(window.Text, window.SelectedIndices) : null;
     }
 
     /// <inheritdoc />
     public void ShowKeyboardShortcuts(IReadOnlyList<ShortcutListEntry> shortcuts)
-        => new KeyboardShortcutsWindow(shortcuts) { Owner = Application.Current.MainWindow }.ShowDialog();
+        => new KeyboardShortcutsWindow(shortcuts) { Owner = FileDialogService.DialogOwner() }.ShowDialog();
 
     /// <inheritdoc />
-    public void ShowAbout() => new AboutWindow { Owner = Application.Current.MainWindow }.ShowDialog();
+    public void ShowAbout() => new AboutWindow { Owner = FileDialogService.DialogOwner() }.ShowDialog();
 
     /// <inheritdoc />
     public void RequestExit() => Application.Current.MainWindow?.Close();

@@ -186,10 +186,10 @@ public sealed class MixCheckViewModel : ObservableObject
         OnPropertyChanged(nameof(MonitorTrimText));
     }
 
-    /// <summary>Pro Bild; rechnet nur, wenn der Mixer im Vollbild sichtbar ist.</summary>
+    /// <summary>Pro Bild; rechnet nur, wenn der Mixer im Vollbild oder im eigenen Fenster sichtbar ist.</summary>
     public void RefreshFromEngine()
     {
-        if (_playbackEngine is null || !_main.IsMixerActive || ++_frameCounter < RefreshFrames)
+        if (_playbackEngine is null || !_main.IsMixerVisible || ++_frameCounter < RefreshFrames)
         {
             return;
         }

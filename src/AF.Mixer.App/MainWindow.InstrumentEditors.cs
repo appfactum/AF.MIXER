@@ -113,6 +113,7 @@ public partial class MainWindow
 
             _instrumentEditorWindows.Clear();
             CloseRecordingWindowsOnExit();
+            closeMixerWindow();
         }
     }
 

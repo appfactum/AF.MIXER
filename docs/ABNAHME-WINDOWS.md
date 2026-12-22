@@ -2108,3 +2108,14 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 199.1 Neu installiert (ohne vorhandene Einstellungen) starten: Einstellungen → Erweitert → „Ruhende Spuren vorausberechnen“ ist an, das ausführliche Diagnoseprotokoll aus.
 - [ ] 199.2 Projekt mit mehreren MIDI-Spuren abspielen: nach etwa 10–20 s erscheint ❄ bei den nicht gewählten Spuren.
 - [ ] 199.3 Vorausberechnung ausschalten, Programm neu starten: bleibt ausgeschaltet.
+
+## 200. Mixer in eigenem Fenster
+
+- [ ] 200.1 Ansicht „Mixer“ öffnen, Symbol im Knopf „Mixer“ anklicken: eigenes Fenster mit Mixer und Geräte-Kette, Hauptfenster zeigt das Arrangement.
+- [ ] 200.2 Das Fenster auf den zweiten Bildschirm ziehen, maximieren, abspielen: Pegel, Lautheit und Geräte-Displays laufen in beiden Fenstern flüssig.
+- [ ] 200.3 Im Mixer-Fenster eine Spur, einen Bus und den Master anklicken: die Geräte-Kette darunter folgt, das Hauptfenster behält seine Ansicht.
+- [ ] 200.4 Effekt aus dem Browser im Hauptfenster auf die Geräte-Kette im Mixer-Fenster ziehen: wird eingefügt.
+- [ ] 200.5 Im Mixer-Fenster Leertaste, M, Strg+Z drücken: wirken. Entf löscht keinen Clip.
+- [ ] 200.6 Mixer-Fenster hinter das Hauptfenster legen, „Mixer“ klicken (oder Strg+2): kommt nach vorn. Hauptfenster minimieren: das Mixer-Fenster bleibt stehen.
+- [ ] 200.7 Symbol zum Andocken (in der Ansichtsleiste und in der Titelzeile des Fensters): Mixer steht wieder im Hauptfenster. Fenster mit X schließen: angedockt, Ansicht im Hauptfenster bleibt.
+- [ ] 200.8 Mit offenem Mixer-Fenster beenden und neu starten: Fenster erscheint an derselben Stelle. Danach den zweiten Bildschirm abziehen und starten: Fenster liegt über dem Hauptfenster.

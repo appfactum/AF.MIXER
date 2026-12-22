@@ -192,6 +192,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ToggleLanguageCommand = new RelayCommand(ToggleLanguage);
         ShowArrangementCommand = new RelayCommand(() => ActiveView = WorkspaceView.Arrangement);
         ShowMixerCommand = new RelayCommand(() => ActiveView = WorkspaceView.Mixer);
+        ToggleMixerWindowCommand = new RelayCommand(toggleMixerWindow);
         ShowPlaygroundCommand = new RelayCommand(() => ActiveView = WorkspaceView.Playground);
         OpenProjectCommand = new AsyncRelayCommand(OpenProjectAsync);
         SaveProjectCommand = new AsyncRelayCommand(() => SaveProjectAsync(alwaysAskForPath: false));
@@ -511,10 +512,23 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 return;
             }
 
+            // Ausgelagerter Mixer: sein Fenster kommt nach vorn, das Hauptfenster behält seine Ansicht (die Einstellungen schließen).
+            if (value == WorkspaceView.Mixer && IsMixerDetached)
+            {
+                MixerWindowActivationRequested?.Invoke(this, EventArgs.Empty);
+                if (_activeView != WorkspaceView.Settings)
+                {
+                    return;
+                }
+
+                value = WorkspaceView.Arrangement;
+            }
+
             if (SetProperty(ref _activeView, value))
             {
                 OnPropertyChanged(nameof(IsArrangementActive));
                 OnPropertyChanged(nameof(IsMixerActive));
+                OnPropertyChanged(nameof(IsMixerVisible));
                 OnPropertyChanged(nameof(IsPianoRollActive));
                 OnPropertyChanged(nameof(IsDeviceChainFullActive));
                 OnPropertyChanged(nameof(IsSettingsActive));
@@ -2395,9 +2409,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         _devices.SelectedTarget = target;
-        if (_activeView == WorkspaceView.Mixer && IsMixerDeviceChainVisible)
+        if ((_activeView == WorkspaceView.Mixer && IsMixerDeviceChainVisible) || IsMixerWindowActive)
         {
-            // Im Mixer-Vollbild steht die Geräte-Kette direkt darunter: dort bleiben.
+            // Im Mixer (Vollbild oder eigenes Fenster) steht die Geräte-Kette direkt darunter: dort bleiben.
             EditFocus = EditFocus.DeviceChain;
         }
         else if (IsDockVisible)

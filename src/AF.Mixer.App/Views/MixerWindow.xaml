@@ -1,0 +1,25 @@
+<controls:ChromeWindow x:Class="AF.Mixer.App.Views.MixerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+        xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+        xmlns:views="clr-namespace:AF.Mixer.App.Views"
+        Style="{DynamicResource Window.Chrome}"
+        Title="{Binding ProjectName, StringFormat=Mixer – {0}}"
+        Width="1280" Height="820" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="Manual">
+  <!-- DataContext: MainViewModel (dasselbe wie im Hauptfenster). Inhalt: Mixer mit Mix-Check, darunter die Geräte-Kette. -->
+  <controls:ChromeWindow.TitleBarTrailingContent>
+    <Button Style="{StaticResource Button.TitleBarIcon}" Command="{Binding ToggleMixerWindowCommand}"
+            AutomationProperties.Name="{loc:Loc Mixer_Attach}" loc:ContextHelp.Title="{loc:Loc Mixer_Attach}"
+            loc:ContextHelp.Key="Help_MixerAttach" loc:ContextHelp.CommandId="view.mixerWindow">
+      <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE73F;" />
+    </Button>
+  </controls:ChromeWindow.TitleBarTrailingContent>
+
+  <Grid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
+    <controls:Plate Style="{StaticResource Plate.Island}" Margin="6">
+      <views:MixerFullView controls:Island.Radius="5" />
+    </controls:Plate>
+  </Grid>
+</controls:ChromeWindow>

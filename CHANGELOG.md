@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Mixer in eigenem Fenster
+
+- Der **Mixer** lässt sich über das Symbol im Knopf „Mixer“ (Ansichtsleiste) in ein **eigenes Fenster** lösen, z. B. auf einen zweiten Bildschirm. Es zeigt Mixer, Mix-Check und darunter die Geräte-Kette; das Hauptfenster wechselt ins Arrangement. Auch über Ansicht → „Mixer in eigenem Fenster“ (Strg+Umschalt+2).
+- Ausgelagert holt „Mixer“ das Fenster nach vorn, das Symbol daneben dockt es wieder an; Schließen des Fensters dockt ebenfalls an. Lage, Größe und Zustand werden gemerkt, das Fenster erscheint beim nächsten Start wieder.
+- Leertaste, Computer-Tastatur und Tastenkürzel wirken auch im Mixer-Fenster – außer denen, die Clips und Noten im Hauptfenster ändern (z. B. Entf). Dialoge erscheinen über dem Fenster, aus dem sie geöffnet wurden.
+
 ## Vorausberechnung standardmäßig an
 
 - Frisch installiert ist die **Vorausberechnung** (automatisches Einfrieren ruhender Spuren, ❄ im Spurkopf) jetzt eingeschaltet. Vorhandene Einstellungen bleiben, wie sie sind; ausschalten geht unter Einstellungen → Erweitert.

@@ -366,6 +366,7 @@ public sealed partial class MainViewModel
         // Ansicht
         Define("view.arrangement", "Menu_View", "View_Arrangement", "Help_ViewArrangement", ShowArrangementCommand, ShortcutKey.Control("D1"));
         Define("view.mixer", "Menu_View", "View_Mixer", "Help_ViewMixer", ShowMixerCommand, ShortcutKey.Control("D2"));
+        Define("view.mixerWindow", "Menu_View", "View_MixerWindow", "Help_MixerDetach", ToggleMixerWindowCommand, ShortcutKey.ControlShift("D2"));
         Define("view.playground", "Menu_View", "View_Playground", "Help_ViewPlayground", ShowPlaygroundCommand, ShortcutKey.Control("D7"));
         Define("view.pianoRoll", "Menu_View", "View_PianoRoll", "Help_ViewPianoRoll", ShowEditorCommand, ShortcutKey.Control("D3"));
         Define("view.deviceChainFull", "Menu_View", "View_DeviceChainFull", "Help_ViewDeviceChainFull", ShowDeviceChainFullscreenCommand);
@@ -728,6 +729,7 @@ public sealed partial class MainViewModel
     {
         yield return Entry("view.arrangement", () => _activeView == WorkspaceView.Arrangement);
         yield return Entry("view.mixer", () => _activeView == WorkspaceView.Mixer);
+        yield return Entry("view.mixerWindow", () => IsMixerDetached);
         yield return Entry("view.playground", () => _activeView == WorkspaceView.Playground);
         yield return Entry("view.pianoRoll", () => _activeView == WorkspaceView.PianoRoll);
         yield return Entry("view.automation", () => _activeView == WorkspaceView.Automation);

@@ -17,7 +17,7 @@ namespace AF.Mixer.App;
 /// </summary>
 public partial class MainWindow : ChromeWindow
 {
-    private readonly List<KeyBinding> _generatedKeyBindings = [];
+    private readonly Services.WindowShortcuts _shortcuts;
     private readonly ShortcutHintGesture _shortcutHintGesture = new();
     // Normale Priorität: Die Bildwiederholung der Anzeigen darf den Takt nicht verdrängen.
     private readonly System.Windows.Threading.DispatcherTimer _shortcutHintTimer = new(System.Windows.Threading.DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(50) };
@@ -25,6 +25,7 @@ public partial class MainWindow : ChromeWindow
     /// <summary>Erzeugt das Fenster.</summary>
     public MainWindow()
     {
+        _shortcuts = new Services.WindowShortcuts(this);
         InitializeComponent();
         CompositionTarget.Rendering += RefreshDisplayedEngineState;
         Closed += (_, _) => CompositionTarget.Rendering -= RefreshDisplayedEngineState;
@@ -61,6 +62,7 @@ public partial class MainWindow : ChromeWindow
         ApplyInspectorWidth();
         AttachInstrumentEditors(changeArguments.NewValue as MainViewModel);
         AttachRecordingWindows(changeArguments.NewValue as MainViewModel);
+        attachMixerWindow(changeArguments.NewValue as MainViewModel);
     }
 
     // Rechte Seite: Browser mit gespeicherter Breite, Coach mit fester Breite, sonst ausgeblendet.
@@ -303,41 +305,11 @@ public partial class MainWindow : ChromeWindow
         return false;
     }
 
-    private static bool IsTextInputFocused => Keyboard.FocusedElement is TextBoxBase or PasswordBox or ComboBox { IsEditable: true };
+    private static bool IsTextInputFocused => Services.WindowShortcuts.IsTextInputFocused;
 
     private static bool IsPlainKey() => (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) == 0;
 
-    private void BindKeyboardShortcuts()
-    {
-        foreach (KeyBinding generatedKeyBinding in _generatedKeyBindings)
-        {
-            InputBindings.Remove(generatedKeyBinding);
-        }
-
-        _generatedKeyBindings.Clear();
-        if (ViewModel is not MainViewModel mainViewModel)
-        {
-            return;
-        }
-
-        foreach (KeyboardShortcutBinding shortcutBinding in mainViewModel.KeyboardShortcuts)
-        {
-            if (!Enum.TryParse(shortcutBinding.Shortcut.KeyName, out Key key))
-            {
-                continue;
-            }
-
-            // Kürzel ohne Strg/Alt (Leertaste, R, Entf …) dürfen beim Tippen in Textfeldern nicht auslösen.
-            ICommand command = shortcutBinding.Shortcut.IsPlainKey
-                ? new SuppressedWhileTypingCommand(shortcutBinding.Command, () => IsTextInputFocused)
-                : shortcutBinding.Command;
-
-            // Eigenschaften statt Konstruktor: der Konstruktor von KeyGesture lehnt Buchstaben ohne Zusatztaste ab.
-            KeyBinding keyBinding = new() { Command = command, Key = key, Modifiers = ToModifierKeys(shortcutBinding.Shortcut.Modifiers) };
-            InputBindings.Add(keyBinding);
-            _generatedKeyBindings.Add(keyBinding);
-        }
-    }
+    private void BindKeyboardShortcuts() => _shortcuts.Bind(ViewModel?.KeyboardShortcuts ?? []);
 
     private static ShortcutModifiers ToShortcutModifiers(ModifierKeys modifierKeys)
     {
@@ -358,27 +330,6 @@ public partial class MainWindow : ChromeWindow
         }
 
         return shortcutModifiers;
-    }
-
-    private static ModifierKeys ToModifierKeys(ShortcutModifiers shortcutModifiers)
-    {
-        ModifierKeys modifierKeys = ModifierKeys.None;
-        if (shortcutModifiers.HasFlag(ShortcutModifiers.Control))
-        {
-            modifierKeys |= ModifierKeys.Control;
-        }
-
-        if (shortcutModifiers.HasFlag(ShortcutModifiers.Shift))
-        {
-            modifierKeys |= ModifierKeys.Shift;
-        }
-
-        if (shortcutModifiers.HasFlag(ShortcutModifiers.Alt))
-        {
-            modifierKeys |= ModifierKeys.Alt;
-        }
-
-        return modifierKeys;
     }
 
     private void RefreshDisplayedEngineState(object? sender, EventArgs eventArguments) => ViewModel?.RefreshFromEngine();
@@ -537,19 +488,5 @@ public partial class MainWindow : ChromeWindow
         _shortcutHintTimer.Stop();
         _shortcutHintGesture.Cancel();
         ShortcutHints.Hide();
-    }
-
-    /// <summary>Leitet einen Befehl weiter, sperrt ihn aber, solange in ein Textfeld getippt wird.</summary>
-    private sealed class SuppressedWhileTypingCommand(ICommand innerCommand, Func<bool> isTyping) : ICommand
-    {
-        public event EventHandler? CanExecuteChanged
-        {
-            add => innerCommand.CanExecuteChanged += value;
-            remove => innerCommand.CanExecuteChanged -= value;
-        }
-
-        public bool CanExecute(object? parameter) => !isTyping() && innerCommand.CanExecute(parameter);
-
-        public void Execute(object? parameter) => innerCommand.Execute(parameter);
     }
 }

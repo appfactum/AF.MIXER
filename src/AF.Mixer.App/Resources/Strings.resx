@@ -20725,4 +20725,22 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Help_SampleLibrary" xml:space="preserve">
     <value>Packages of the Versilian Community Sample Library (CC0). „Download“ fetches a package in the background, „Remove“ deletes it from this computer. Loaded sounds appear in the sound browser (AF Sampler: VCSL Keys, VCSL Mallets, VCSL Orchestral &amp; World; AF Pads: VCSL Acoustic).</value>
   </data>
+  <data name="View_MixerWindow" xml:space="preserve">
+    <value>Mixer in its own window</value>
+  </data>
+  <data name="Mixer_Detach" xml:space="preserve">
+    <value>Move mixer to its own window</value>
+  </data>
+  <data name="Mixer_Attach" xml:space="preserve">
+    <value>Dock mixer again</value>
+  </data>
+  <data name="Help_MixerDetach" xml:space="preserve">
+    <value>Shows the mixer and the device chain in a separate window, for example on a second screen. The main window stays free for the arrangement. Position and size are remembered; if the window is still open when you quit, it reappears at the next start.</value>
+  </data>
+  <data name="Help_MixerAttach" xml:space="preserve">
+    <value>Closes the mixer window and shows the mixer in the main window again. Closing the window docks the mixer too, but leaves the view in the main window as it is.</value>
+  </data>
+  <data name="Help_MixerWindowShow" xml:space="preserve">
+    <value>The mixer is in its own window. A click brings that window to the front.</value>
+  </data>
 </root>
