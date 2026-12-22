@@ -44,7 +44,7 @@ public partial class App : Application
         AF.Mixer.Model.DiagnosticsLog.IsEnabled = startupSettings.IsDiagnosticsLogEnabled;
         AF.Mixer.Model.DiagnosticsLog.Write("start, AF.MIXER " + typeof(App).Assembly.GetName().Version);
         ThemeService themeService = new();
-        themeService.ApplyAppearance(startupSettings.Accent, startupSettings.IsHighContrast);
+        themeService.ApplyAppearance(startupSettings.UiStyle, startupSettings.Accent, startupSettings.IsHighContrast);
         themeService.ApplyThemeMode(startupSettings.Theme);
 
         // Startbildschirm, solange geladen wird: in Farbschema, Akzentfarbe und Sprache der Einstellungen. Er läuft in

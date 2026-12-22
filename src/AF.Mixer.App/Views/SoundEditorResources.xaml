@@ -22,7 +22,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
-          <Border x:Name="Frame" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="{StaticResource Radius.Md}">
+          <Border x:Name="Frame" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="{DynamicResource Radius.Md}">
             <TextBlock Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Top"
                        Margin="0,2,3,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
           </Border>
@@ -181,7 +181,7 @@
     <Setter Property="Height" Value="380" />
     <Setter Property="Margin" Value="0,0,8,8" />
     <Setter Property="Padding" Value="12,10" />
-    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
     <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -200,7 +200,7 @@
         </DockPanel>
         <!-- Bild des Effekts: dasselbe wie auf der Karte der Effekt-Kette, gespeist mit den Werten des Instruments -->
         <Border x:Name="Screen" DockPanel.Dock="Top" controls:DisplayScope.IsScreen="True" Width="272" Height="160" Margin="0,6,0,6" HorizontalAlignment="Left"
-                CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+                CornerRadius="{DynamicResource Radius.Md}" ClipToBounds="True" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
           <controls:EffectDisplayView x:Name="Picture" Scene="{Binding DisplayScene}" />
         </Border>
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
@@ -359,9 +359,9 @@
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
                 <Button Style="{StaticResource Button.Icon}" Content="◂" Command="{Binding OctaveDownCommand}" AutomationProperties.Name="{loc:Loc Mono_OctaveDown}"
                         loc:ContextHelp.Title="{loc:Loc Mono_OctaveDown}" />
-                <Border Style="{StaticResource Border.RaisedGroup}" Padding="8,2" MinWidth="40" VerticalAlignment="Center">
+                <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="8,2" MinWidth="40" VerticalAlignment="Center">
                   <TextBlock Text="{Binding NoteText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
-                </Border>
+                </controls:Plate>
                 <Button Style="{StaticResource Button.Icon}" Content="▸" Command="{Binding OctaveUpCommand}" AutomationProperties.Name="{loc:Loc Mono_OctaveUp}"
                         loc:ContextHelp.Title="{loc:Loc Mono_OctaveUp}" />
               </StackPanel>
@@ -379,7 +379,7 @@
        gedimmt mit Erklärung per Klick. -->
   <DataTemplate x:Key="PadTargetRowTemplate" DataType="{x:Type instruments:MonoPadAssignmentViewModel}">
     <Grid Margin="0,0,0,3">
-      <Border x:Name="Row" Height="25" Padding="6,0,4,0" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+      <Border x:Name="Row" Height="25" Padding="6,0,4,0" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
               BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" loc:ContextHelp.Title="{Binding Destination.Label}" loc:ContextHelp.Key="{Binding Destination.HelpKey}">
         <Grid>
           <Grid.ColumnDefinitions>
@@ -420,7 +420,7 @@
     <StackPanel Width="236" Margin="0,0,18,0">
       <StackPanel Orientation="Horizontal" Height="24" Margin="0,0,0,4">
         <TextBlock Text="{Binding AxisName}" FontSize="15" FontWeight="Bold" Width="16" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Track.Blue}" />
-        <Border DataContext="{Binding Source}" loc:ModulationDrag.IsSource="True" Height="22" Padding="8,0" Margin="8,0,0,0" CornerRadius="{StaticResource Radius.Md}"
+        <Border DataContext="{Binding Source}" loc:ModulationDrag.IsSource="True" Height="22" Padding="8,0" Margin="8,0,0,0" CornerRadius="{DynamicResource Radius.Md}"
                 Background="{DynamicResource Brush.Accent.Soft}" BorderBrush="{DynamicResource Brush.Track.Blue}" BorderThickness="1" Cursor="SizeAll" VerticalAlignment="Center"
                 Visibility="{Binding DataContext.HasSource, RelativeSource={RelativeSource AncestorType=StackPanel}, Converter={StaticResource BooleanToVisibility}}"
                 AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_Pad_AxisSource">
@@ -507,7 +507,7 @@
        Das Feld öffnet die Liste aller Klänge (Kategorien links, Suche und Klänge rechts); jede Wahl klingt sofort,
        Enter oder Klick daneben behält sie, Esc stellt die vorherige zurück. Außerhalb des Pad-Modus Morph gesperrt. -->
   <DataTemplate x:Key="MorphCornerCardTemplate" DataType="{x:Type instruments:MorphCornerPickerViewModel}">
-    <Border Padding="10,7" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}">
+    <Border Padding="10,7" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}">
       <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
           <TextBlock DockPanel.Dock="Right" Text="{Binding WeightText}" Style="{StaticResource Text.Value}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
@@ -544,7 +544,7 @@
             </Button>
             <Popup IsOpen="{Binding IsOpen}" PlacementTarget="{Binding ElementName=Field}" Placement="Bottom" VerticalOffset="4" StaysOpen="False" AllowsTransparency="True"
                    PopupAnimation="None">
-              <Border Width="460" Height="330" Margin="0,0,8,8" Padding="8" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Panel}"
+              <Border Width="460" Height="330" Margin="0,0,8,8" Padding="8" CornerRadius="{DynamicResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Panel}"
                       BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" AutomationProperties.Name="{loc:Loc Morph_ChoosePreset}">
                 <Border.InputBindings>
                   <KeyBinding Key="Enter" Command="{Binding CloseCommand}" />
@@ -618,7 +618,7 @@
 
   <DataTemplate DataType="{x:Type instruments:MorphCornersTabViewModel}">
     <DockPanel>
-      <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,5" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+      <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,5" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
               Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}">
         <DockPanel>
           <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,1,8,0" VerticalAlignment="Center"

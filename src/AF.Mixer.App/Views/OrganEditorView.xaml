@@ -159,7 +159,7 @@
           <Setter.Value>
             <ControlTemplate TargetType="Button">
               <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="{StaticResource Radius.Lg}" Padding="{TemplateBinding Padding}">
+                      CornerRadius="{DynamicResource Radius.Lg}" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Stretch" />
               </Border>
               <ControlTemplate.Triggers>
@@ -217,7 +217,7 @@
           <Grid>
             <StackPanel x:Name="Body" HorizontalAlignment="Center">
               <TextBlock x:Name="TileTitle" Text="{Binding ShortTitle}" Style="{StaticResource Text.Overline}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              <Border controls:DisplayScope.IsScreen="True" Width="88" Height="28" Margin="0,4" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}">
+              <Border controls:DisplayScope.IsScreen="True" Width="88" Height="28" Margin="0,4" CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}">
                 <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" StrokeThickness="1.4"
                                            Stroke="{DynamicResource Brush.Accent.Text}" Fill="{DynamicResource Brush.Accent}" MarkerBrush="{DynamicResource Brush.Accent}" RingBrush="{DynamicResource Brush.Surface.Panel}"
                                            GridBrush="{DynamicResource Brush.Lane.Line}" />
@@ -256,7 +256,7 @@
 
       <!-- Ein Pad-Ziel unter „Bewegt von“: Punkt in Pad-Blau; Klick zeigt den Reiter Pad-Ziele, × entfernt es. -->
       <DataTemplate x:Key="ModulationLinkTemplate" DataType="{x:Type instruments:ModulationLinkViewModel}">
-        <Border x:Name="Link" Height="26" Margin="0,0,0,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+        <Border x:Name="Link" Height="26" Margin="0,0,0,4" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
                 BorderThickness="1" BorderBrush="Transparent" loc:ContextHelp.Key="Help_Poly_MovedBy" loc:ContextHelp.Title="{Binding SourceName}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="×" FontSize="13" MinWidth="22" MinHeight="22" Command="{Binding RemoveCommand}"
@@ -311,7 +311,7 @@
 
       <!-- Zugriegel groß wie am Instrument, darunter die Registrierung; bei Manualen A/B. -->
       <DataTemplate x:Key="DetailDrawbarsTemplate" DataType="{x:Type instruments:OrganDrawbarSetViewModel}">
-        <Border Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{StaticResource Radius.Md}" Padding="10,6,10,6" VerticalAlignment="Top"
+        <Border Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{DynamicResource Radius.Md}" Padding="10,6,10,6" VerticalAlignment="Top"
                 loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
           <StackPanel>
             <controls:DrawbarPanel Set="{Binding}" SurfaceBrush="{DynamicResource Brush.Surface.Panel}" LineBrush="{DynamicResource Brush.Border}"
@@ -333,7 +333,7 @@
       <!-- Gruppe der Zugriegel als Ziel fürs Pad (Fundament, Quinten, Oktaven, Glanz; Vox: Klangfarbe): Pad X/Y/Z hier ablegen legt ein
            Pad-Ziel an; blau umrandet mit den Stärken, solange das Pad sie bewegt. -->
       <DataTemplate x:Key="DrawbarGroupTemplate" DataType="{x:Type instruments:OrganDrawbarGroupViewModel}">
-        <Border x:Name="Row" Height="26" Margin="0,0,0,6" Padding="8,0" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+        <Border x:Name="Row" Height="26" Margin="0,0,0,6" Padding="8,0" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" loc:ModulationDrag.IsTarget="True"
                 AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="{Binding HelpKey}">
           <DockPanel>
@@ -369,7 +369,7 @@
                           Visibility="{Binding IsTonewheel, Converter={StaticResource BooleanToVisibility}}" />
           <ContentControl Content="{Binding Vox}" ContentTemplate="{StaticResource DetailDrawbarsTemplate}" Focusable="False" VerticalAlignment="Top"
                           Visibility="{Binding IsVox, Converter={StaticResource BooleanToVisibility}}" />
-          <Border Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{StaticResource Radius.Md}" Padding="10" Width="300" VerticalAlignment="Top"
+          <Border Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{DynamicResource Radius.Md}" Padding="10" Width="300" VerticalAlignment="Top"
                   Visibility="{Binding IsFarfisa, Converter={StaticResource BooleanToVisibility}}"
                   loc:ContextHelp.Title="{loc:Loc Organ_FarfisaVoices}" loc:ContextHelp.Key="Help_Organ_FarfisaVoices">
             <StackPanel>
@@ -405,7 +405,7 @@
 
       <!-- Scanner-Vibrato: Drehschalter V1–C3 wie am Instrument. -->
       <DataTemplate DataType="{x:Type instruments:OrganVibratoDisplayViewModel}">
-        <Border Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{StaticResource Radius.Md}" Padding="10,6" Width="260" VerticalAlignment="Top"
+        <Border Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{DynamicResource Radius.Md}" Padding="10,6" Width="260" VerticalAlignment="Top"
                 loc:ContextHelp.Title="{loc:Loc Organ_Vibrato}" loc:ContextHelp.Key="Help_Organ_Vibrato">
           <Grid>
             <StackPanel x:Name="Body" HorizontalAlignment="Center">
@@ -428,7 +428,7 @@
 
       <!-- Leslie: Halbmond und Rotoren mit Drehzahl; nimmt Pad X/Y/Z an (Pad-Ziel Leslie-Tempo). -->
       <DataTemplate DataType="{x:Type instruments:OrganLeslieSwitchViewModel}">
-        <Border x:Name="Frame" Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{StaticResource Radius.Md}" Padding="10,8" Width="260" VerticalAlignment="Top"
+        <Border x:Name="Frame" Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{DynamicResource Radius.Md}" Padding="10,8" Width="260" VerticalAlignment="Top"
                 BorderBrush="Transparent" BorderThickness="1" loc:ModulationDrag.IsTarget="True"
                 loc:ContextHelp.Title="{loc:Loc Organ_Leslie}" loc:ContextHelp.Key="Help_Organ_Leslie">
           <StackPanel>
@@ -455,7 +455,7 @@
 
       <!-- Kopf des Leslie: Aus · Langsam · Schnell, im Experten-Modus Bremse (wie der Schalter am Halbmond). -->
       <DataTemplate x:Key="LeslieSegmentTemplate" DataType="{x:Type instruments:OrganLeslieSwitchViewModel}">
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center"
+        <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center"
                 loc:ContextHelp.Title="{loc:Loc Organ_Leslie}" loc:ContextHelp.Key="Help_Organ_Leslie">
           <StackPanel Orientation="Horizontal">
             <Button x:Name="Off" Style="{StaticResource Button.MenuText}" Padding="10,0" MinHeight="24" Margin="0,0,2,0" Command="{Binding OffCommand}"
@@ -469,7 +469,7 @@
                     loc:ContextHelp.Title="{loc:Loc Organ_LeslieBrake}" loc:ContextHelp.Key="Help_Organ_LeslieBrake"
                     Visibility="{Binding ShowsBrake, Converter={StaticResource BooleanToVisibility}}" />
           </StackPanel>
-        </Border>
+        </controls:Plate>
         <DataTemplate.Triggers>
           <DataTrigger Binding="{Binding IsOff}" Value="True">
             <Setter TargetName="Off" Property="Background" Value="{DynamicResource Brush.Accent}" />
@@ -541,7 +541,7 @@
             <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
                        Margin="4,0,0,0" TextTrimming="CharacterEllipsis" />
           </DockPanel>
-          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,6" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
                   Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}">
             <DockPanel>
               <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="13" Margin="0,1,8,0" VerticalAlignment="Center"
@@ -562,7 +562,7 @@
                      Visibility="{Binding HasDisplay, Converter={StaticResource BooleanToVisibility}}">
               <ContentControl Content="{Binding Display}" Focusable="False" />
             </Viewbox>
-            <Border controls:DisplayScope.IsScreen="True" Width="260" Height="178" VerticalAlignment="Top" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+            <Border controls:DisplayScope.IsScreen="True" Width="260" Height="178" VerticalAlignment="Top" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Visibility="{Binding HasDisplay, Converter={StaticResource InverseBooleanToVisibility}}">
               <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" ShowsGrid="True" StrokeThickness="2" Margin="4"
                                          Stroke="{DynamicResource Brush.Accent.Text}" Fill="{DynamicResource Brush.Accent}" MarkerBrush="{DynamicResource Brush.Accent}" RingBrush="{DynamicResource Brush.Surface.Panel}"
@@ -570,7 +570,7 @@
             </Border>
             <StackPanel Grid.Column="1" Margin="16,0,8,0" VerticalAlignment="Top">
               <!-- Feste Gruppen (Experte): Vorstufe Klang · Tonrad-Charakter, Leslie Kabinett · Rotoren -->
-              <Border Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left"
+              <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left"
                       Visibility="{Binding ShowsGroups, Converter={StaticResource BooleanToVisibility}}">
                 <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource GroupButtonTemplate}" Focusable="False">
                   <ItemsControl.ItemsPanel>
@@ -579,7 +579,7 @@
                     </ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                 </ItemsControl>
-              </Border>
+              </controls:Plate>
               <!-- Bedienelemente: alle gleich breit (fünf Spalten, höchstens zwei Reihen), Regler mit Ring und Ablegen. -->
               <ItemsControl ItemsSource="{Binding DetailControls}" Focusable="False">
                 <ItemsControl.Resources>
@@ -716,7 +716,7 @@
            festen Spielhilfen. Bei Vox und Farfisa gesperrt mit Lösung. -->
       <DataTemplate DataType="{x:Type instruments:OrganKeyboardTabViewModel}">
         <DockPanel>
-          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,5" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,5" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
                   Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}">
             <DockPanel>
               <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,1,8,0" VerticalAlignment="Center"
@@ -728,7 +728,7 @@
           <StackPanel x:Name="Body" Orientation="Horizontal">
             <ContentControl Content="{Binding Section}" ContentTemplate="{StaticResource InlineSectionTemplate}" Focusable="False" VerticalAlignment="Top" />
             <StackPanel VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Organ_Keyboard}" loc:ContextHelp.Key="Help_Organ_KeyboardZones">
-              <Border Width="420" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}" Padding="0,4,0,0" ClipToBounds="True">
+              <Border Width="420" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}" Padding="0,4,0,0" ClipToBounds="True">
                 <StackPanel>
                   <ItemsControl ItemsSource="{Binding Zones}" Focusable="False" Height="16">
                     <ItemsControl.ItemsPanel>
@@ -864,16 +864,16 @@
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopf (ab Standard): Seiten Klang · Klänge, auf der Seite Klang das Modell -->
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding ShowsPages, Converter={StaticResource BooleanToVisibility}}">
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Organ_Pages">
+      <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Organ_Pages">
         <StackPanel Orientation="Horizontal">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="OrganEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="OrganEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
         </StackPanel>
-      </Border>
+      </controls:Plate>
       <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}"
                   loc:ContextHelp.Title="{loc:Loc Organ_Model}" loc:ContextHelp.Key="Help_Organ_Model">
         <TextBlock Text="{loc:Loc Organ_Model}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="2">
+        <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="2">
           <ItemsControl ItemsSource="{Binding Model.Options}" ItemTemplate="{StaticResource ModelOptionTemplate}" Focusable="False">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -881,7 +881,7 @@
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
           </ItemsControl>
-        </Border>
+        </controls:Plate>
       </StackPanel>
       <TextBlock Text="{loc:Loc Organ_MorphHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
                  Foreground="{DynamicResource Brush.Status.Warn.Text}"

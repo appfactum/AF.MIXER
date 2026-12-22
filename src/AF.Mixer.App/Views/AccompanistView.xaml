@@ -27,7 +27,7 @@
 
   <Grid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Border Width="560" MaxHeight="680" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24,20"
-            CornerRadius="{StaticResource Radius.2xl}" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+            CornerRadius="{DynamicResource Radius.2xl}" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
       <DockPanel>
         <DockPanel DockPanel.Dock="Top">
           <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="✕" Command="{Binding CloseCommand}" IsCancel="True"
@@ -81,7 +81,7 @@
 
             <TextBlock Text="{loc:Loc Accompanist_Chords}" Style="{StaticResource Text.BodyStrong}" Margin="0,14,0,2" />
             <TextBlock Text="{Binding ChordSourceText}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" />
-            <Border HorizontalAlignment="Left" Margin="0,6,0,0" Padding="10,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Accent.Soft}"
+            <Border HorizontalAlignment="Left" Margin="0,6,0,0" Padding="10,4" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Accent.Soft}"
                     loc:ContextHelp.Key="Help_AccompanistChords">
               <TextBlock Text="{Binding ChordPreviewText}" Foreground="{DynamicResource Brush.Accent.Text}" FontWeight="SemiBold" />
             </Border>

@@ -20743,4 +20743,10 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Help_MixerWindowShow" xml:space="preserve">
     <value>The mixer is in its own window. A click brings that window to the front.</value>
   </data>
+  <data name="UiStyle_Title" xml:space="preserve">
+    <value>Interface style</value>
+  </data>
+  <data name="Help_UiStyle" xml:space="preserve">
+    <value>Atelier: fine outlines and light edges on a dark ground. Neumorphism: controls in the colour of the background, shaped only by light and shadow; raised means you can operate it, recessed means input or switched on. Both work with the light and dark colour scheme and every accent colour; sizes stay the same.</value>
+  </data>
 </root>

@@ -147,7 +147,7 @@
             <ItemsControl ItemsSource="{Binding Devices}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type assist:MasterDeviceRow}">
-                  <Border Margin="0,0,0,6" Padding="12,8" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}">
+                  <Border Margin="0,0,0,6" Padding="12,8" CornerRadius="{DynamicResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}">
                     <StackPanel>
                       <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                       <TextBlock Text="{Binding Reason}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" />
@@ -159,7 +159,7 @@
             <ItemsControl ItemsSource="{Binding Warnings}" Margin="0,4,0,0" Visibility="{Binding HasWarnings, Converter={StaticResource BooleanToVisibility}}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border Margin="0,0,0,6" Padding="12,8" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Status.Warn.Soft}">
+                  <Border Margin="0,0,0,6" Padding="12,8" CornerRadius="{DynamicResource Radius.Lg}" Background="{DynamicResource Brush.Status.Warn.Soft}">
                     <TextBlock Text="{Binding}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" />
                   </Border>
                 </DataTemplate>
@@ -227,7 +227,7 @@
           <DockPanel loc:ContextHelp.Key="Help_MasterCompare">
             <Button DockPanel.Dock="Left" Style="{StaticResource Button.Secondary}" Content="▶ ⏸" Command="{Binding TogglePlaybackCommand}" Width="56" Margin="0,0,8,0"
                     AutomationProperties.Name="{loc:Loc Master_Play}" loc:ContextHelp.Title="{loc:Loc Master_Play}" loc:ContextHelp.CommandId="transport.toggle" />
-            <Border Style="{StaticResource Border.RaisedGroup}" Padding="3">
+            <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3">
               <UniformGrid Rows="1">
                 <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="MasterCompare" Content="{loc:Loc Master_Compare_Original}"
                              IsChecked="{Binding CompareMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static assist:MasterCompareMode.Original}}" />
@@ -236,7 +236,7 @@
                 <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="MasterCompare" Content="{loc:Loc Master_Compare_Reference}" IsEnabled="{Binding CanCompareReference}"
                              IsChecked="{Binding CompareMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static assist:MasterCompareMode.Reference}}" />
               </UniformGrid>
-            </Border>
+            </controls:Plate>
           </DockPanel>
           <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Master_LoudnessCompensation}" IsChecked="{Binding IsLoudnessCompensated}" Margin="0,8,0,0"
                     loc:ContextHelp.Key="Help_MasterCompensation" />

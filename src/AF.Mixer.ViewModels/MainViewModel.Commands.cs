@@ -159,6 +159,26 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>Namen der Oberflächen-Stile in der Reihenfolge von <see cref="Settings.UiStyle"/> (Eigennamen, nicht übersetzt).</summary>
+    public IReadOnlyList<string> UiStyleNames { get; } = Enum.GetNames<Settings.UiStyle>();
+
+    /// <summary>Gewählter Stil als Index in <see cref="UiStyleNames"/>; wirkt sofort und wird gespeichert.</summary>
+    public int UiStyleIndex
+    {
+        get => (int)_settings.UiStyle;
+        set
+        {
+            if (value >= 0 && value < UiStyleNames.Count && value != UiStyleIndex)
+            {
+                _settings.UiStyle = (Settings.UiStyle)value;
+                SaveSettings();
+                RaiseAppearanceSettingsChanged();
+                OnPropertyChanged();
+                RaiseThemeChanged();
+            }
+        }
+    }
+
     /// <summary>Beschreibung des aktuellen Farbschemas (Tooltip des Schalters).</summary>
     public string ThemeModeText => _localizationService[ThemeMode switch
     {

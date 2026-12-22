@@ -28,14 +28,14 @@
       <StackPanel Grid.Column="0" Margin="0,0,12,0">
         <!-- Treiber (der Titel steht in der Titelzeile) -->
         <TextBlock Text="{loc:Loc Audio_DriverLabel}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
-        <Border Style="{StaticResource Border.RaisedGroup}" HorizontalAlignment="Left" Padding="3">
+        <controls:Plate Style="{StaticResource Border.RaisedGroup}" HorizontalAlignment="Left" Padding="3">
           <StackPanel Orientation="Horizontal">
             <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Driver" Content="{loc:Loc Audio_DriverWasapi}"
                          IsChecked="{Binding SelectedDriverKind, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static services:AudioDriverKind.Wasapi}}" loc:ContextHelp.Key="Help_AudioDriverWasapi" />
             <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Driver" Content="{loc:Loc Audio_DriverAsio}"
                          IsChecked="{Binding SelectedDriverKind, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static services:AudioDriverKind.Asio}}" loc:ContextHelp.Key="Help_AudioDriverAsio" />
           </StackPanel>
-        </Border>
+        </controls:Plate>
         <TextBlock Text="{loc:Loc Audio_DriverHintWasapi}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0"
                    Visibility="{Binding IsWasapiSelected, Converter={StaticResource BooleanToVisibility}}" />
         <TextBlock Text="{loc:Loc Audio_DriverHintAsio}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0"
@@ -57,7 +57,7 @@
 
         <!-- MIDI-Eingänge (nur Anzeige: alle sind automatisch aktiv) -->
         <TextBlock Text="{loc:Loc Midi_InputsLabel}" Style="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="10,6">
+        <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="10,6">
           <StackPanel>
             <ItemsControl ItemsSource="{Binding MidiInputDeviceNames}">
               <ItemsControl.ItemTemplate>
@@ -69,7 +69,7 @@
             <TextBlock Text="{loc:Loc Midi_NoDevices}" Style="{StaticResource Text.Small}"
                        Visibility="{Binding HasNoMidiInputDevices, Converter={StaticResource BooleanToVisibility}}" />
           </StackPanel>
-        </Border>
+        </controls:Plate>
         <TextBlock Text="{loc:Loc Midi_InputsHint}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" />
 
       </StackPanel>

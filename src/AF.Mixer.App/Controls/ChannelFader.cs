@@ -90,6 +90,14 @@ public sealed class ChannelFader : RangeBase
     /// <summary>Schatten unter der Kappe.</summary>
     public static readonly DependencyProperty ShadowBrushProperty = RegisterBrush(nameof(ShadowBrush), Brushes.Black);
 
+    /// <summary>Heller Gegenschatten der Kappe (nur im Stil „Neumorphism“ sichtbar).</summary>
+    public static readonly DependencyProperty LightShadowBrushProperty = DependencyProperty.Register(
+        nameof(LightShadowBrush), typeof(Brush), typeof(ChannelFader), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Zeichnet den Fader im Stil „Neumorphism“: weiche Kappe mit Griffmulde statt Rillen. Alle Maße bleiben.</summary>
+    public static readonly DependencyProperty IsNeumorphicProperty = DependencyProperty.Register(
+        nameof(IsNeumorphic), typeof(bool), typeof(ChannelFader), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
     private const double Step = 0.1;
     private bool _isDragging;
     private double _dragPosition;
@@ -151,6 +159,12 @@ public sealed class ChannelFader : RangeBase
     /// <summary>Schatten unter der Kappe.</summary>
     public Brush ShadowBrush { get => (Brush)GetValue(ShadowBrushProperty); set => SetValue(ShadowBrushProperty, value); }
 
+    /// <summary>Heller Gegenschatten der Kappe.</summary>
+    public Brush? LightShadowBrush { get => (Brush?)GetValue(LightShadowBrushProperty); set => SetValue(LightShadowBrushProperty, value); }
+
+    /// <summary>Darstellung im Stil „Neumorphism“.</summary>
+    public bool IsNeumorphic { get => (bool)GetValue(IsNeumorphicProperty); set => SetValue(IsNeumorphicProperty, value); }
+
     private double LabelWidth => IsCompact ? 15.0 : 21.0;
 
     private double WellWidth => IsCompact ? 24.0 : 34.0;
@@ -205,8 +219,14 @@ public sealed class ChannelFader : RangeBase
         // Mulde, eingelassen: Fläche, darin oben ein Schatten (Licht von oben), ringsum eine dunkle Kante – oben kräftig,
         // nach unten schwächer, aber nirgends hell.
         Rect well = new(wellLeft, 0, wellWidth, height);
-        drawingContext.DrawRoundedRectangle(WellBrush, null, well, 4, 4);
-        if (WellEdgeBrush is SolidColorBrush edgeBrush)
+        bool isNeumorphic = IsNeumorphic;
+        double wellRadius = isNeumorphic ? 8.0 : 4.0;
+        drawingContext.DrawRoundedRectangle(WellBrush, null, well, wellRadius, wellRadius);
+        if (isNeumorphic)
+        {
+            Plate.DrawInsetShadows(drawingContext, well, wellRadius, ShadowBrush, LightShadowBrush, 2.0);
+        }
+        else if (WellEdgeBrush is SolidColorBrush edgeBrush)
         {
             Color rim = edgeBrush.Color;
             Color faint = Color.FromArgb((byte)(rim.A * 0.45), rim.R, rim.G, rim.B);
@@ -286,10 +306,31 @@ public sealed class ChannelFader : RangeBase
             }
         }
 
-        // Kappe: Schatten, Fläche mit Verlauf, Lichtkante, Griffrillen, Mittellinie in der Spurfarbe.
+        // Kappe
         Rect cap = new(centerX - (capWidth / 2.0), capCenterY - (capHeight / 2.0), capWidth, capHeight);
-        Plate.DrawShadow(drawingContext, new Rect(cap.X + 1.0, cap.Y + 2.0, cap.Width - 2.0, cap.Height), 3.0, ShadowBrush, compact ? 3.0 : 4.0);
         bool isGrabbed = _isDragging || IsKeyboardFocused;
+        if (isNeumorphic)
+        {
+            drawNeumorphicCap(drawingContext, cap, capCenterY, compact, isGrabbed);
+        }
+        else
+        {
+            drawAtelierCap(drawingContext, cap, capCenterY, compact, isGrabbed);
+        }
+
+        // Der gerade klingende Pegel als Marke über allem: ein Punkt in der Modulationsfarbe mit hellem Rand.
+        if (double.IsFinite(liveY))
+        {
+            Pen liveOutline = new(WellBrush, 1.5);
+            liveOutline.Freeze();
+            drawingContext.DrawEllipse(LiveBrush, liveOutline, new Point(centerX, liveY), compact ? 3.5 : 4.5, compact ? 3.5 : 4.5);
+        }
+    }
+
+    // Kappe im Atelier: Schatten, Fläche mit Verlauf, Lichtkante, Griffrillen, Mittellinie in der Spurfarbe.
+    private void drawAtelierCap(DrawingContext drawingContext, Rect cap, double capCenterY, bool compact, bool isGrabbed)
+    {
+        Plate.DrawShadow(drawingContext, new Rect(cap.X + 1.0, cap.Y + 2.0, cap.Width - 2.0, cap.Height), 3.0, ShadowBrush, compact ? 3.0 : 4.0);
         drawingContext.DrawRoundedRectangle(CapBrush, new Pen(isGrabbed ? AccentBrush : CapEdgeBrush, isGrabbed ? 1.4 : 1.0), new Rect(cap.X + 0.5, cap.Y + 0.5, cap.Width - 1.0, cap.Height - 1.0), 3, 3);
         Pen highlightPen = new(CapHighlightBrush, 1.0);
         drawingContext.DrawLine(highlightPen, new Point(cap.X + 3.0, cap.Y + 1.5), new Point(cap.Right - 3.0, cap.Y + 1.5));
@@ -310,14 +351,20 @@ public sealed class ChannelFader : RangeBase
         drawingContext.DrawRoundedRectangle(TrackBrush, null, new Rect(cap.X + 1.0, capCenterY - 2.5, cap.Width - 2.0, 5.0), 2, 2);
         drawingContext.Pop();
         drawingContext.DrawRoundedRectangle(TrackBrush, null, new Rect(cap.X + 2.0, capCenterY - 1.0, cap.Width - 4.0, 2.0), 1, 1);
+    }
 
-        // Der gerade klingende Pegel als Marke über allem: ein Punkt in der Modulationsfarbe mit hellem Rand.
-        if (double.IsFinite(liveY))
-        {
-            Pen liveOutline = new(WellBrush, 1.5);
-            liveOutline.Freeze();
-            drawingContext.DrawEllipse(LiveBrush, liveOutline, new Point(centerX, liveY), compact ? 3.5 : 4.5, compact ? 3.5 : 4.5);
-        }
+    // Kappe im Neumorphism: weiche Fläche aus Licht und Schatten, in der Mitte eine Griffmulde mit der Spurfarbe.
+    private void drawNeumorphicCap(DrawingContext drawingContext, Rect cap, double capCenterY, bool compact, bool isGrabbed)
+    {
+        double capRadius = compact ? 6.0 : 8.0;
+        Plate.DrawRaisedShadows(drawingContext, cap, capRadius, ShadowBrush, LightShadowBrush, compact ? 2.0 : 3.0);
+        Rect body = isGrabbed ? new Rect(cap.X + 0.7, cap.Y + 0.7, cap.Width - 1.4, cap.Height - 1.4) : cap;
+        drawingContext.DrawRoundedRectangle(CapBrush, isGrabbed ? new Pen(AccentBrush, 1.4) : null, body, capRadius, capRadius);
+        double dishHalfHeight = compact ? 6.0 : 9.0;
+        Rect dish = new(cap.X + 3.5, capCenterY - dishHalfHeight, cap.Width - 7.0, dishHalfHeight * 2.0);
+        drawingContext.DrawRoundedRectangle(WellBrush, null, dish, 5.0, 5.0);
+        Plate.DrawInsetShadows(drawingContext, dish, 5.0, ShadowBrush, LightShadowBrush, 1.5);
+        drawingContext.DrawRoundedRectangle(TrackBrush, null, new Rect(cap.X + 5.0, capCenterY - 1.5, cap.Width - 10.0, 3.0), 1.5, 1.5);
     }
 
     /// <inheritdoc />

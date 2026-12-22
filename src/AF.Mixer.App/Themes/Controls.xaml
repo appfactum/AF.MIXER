@@ -56,7 +56,7 @@
     <Setter Property="Control.Template">
       <Setter.Value>
         <ControlTemplate>
-          <Border Margin="-3" BorderThickness="2" CornerRadius="{StaticResource Radius.Lg}"
+          <Border Margin="-3" BorderThickness="2" CornerRadius="{DynamicResource Radius.Lg}"
                   BorderBrush="{DynamicResource Brush.Accent}" />
         </ControlTemplate>
       </Setter.Value>
@@ -84,13 +84,13 @@
                   Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}"
-                  CornerRadius="{StaticResource Radius.Md}"
+                  CornerRadius="{DynamicResource Radius.Md}"
                   controls:Plate.ShadowBrush="{DynamicResource Brush.Depth.Shadow.Small}"
                   SnapsToDevicePixels="True">
             <Grid>
-              <Border x:Name="Bevel" CornerRadius="{StaticResource Radius.Md}" BorderThickness="0,1,0,1" Visibility="Collapsed"
+              <Border x:Name="Bevel" CornerRadius="{DynamicResource Radius.Md}" BorderThickness="0,1,0,1" Visibility="Collapsed"
                       Background="{DynamicResource Brush.Relief.Sheen}" BorderBrush="{DynamicResource Brush.Relief.Edge}" />
-              <Border x:Name="HoverOverlay" CornerRadius="{StaticResource Radius.Md}"
+              <Border x:Name="HoverOverlay" CornerRadius="{DynamicResource Radius.Md}"
                       Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
               <ContentPresenter x:Name="Content" Margin="{TemplateBinding Padding}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -115,11 +115,13 @@
               <Setter TargetName="Bevel" Property="BorderBrush" Value="{DynamicResource Brush.Relief.Edge.Filled}" />
             </Trigger>
             <Trigger Property="controls:Relief.Kind" Value="Sunken">
+              <Setter TargetName="OuterBorder" Property="controls:Plate.IsInset" Value="True" />
               <Setter TargetName="Bevel" Property="Visibility" Value="Visible" />
               <Setter TargetName="Bevel" Property="Background" Value="{DynamicResource Brush.Relief.Sheen.Sunken}" />
               <Setter TargetName="Bevel" Property="BorderBrush" Value="{DynamicResource Brush.Relief.Edge.Sunken}" />
             </Trigger>
             <Trigger Property="controls:Relief.Kind" Value="SunkenFilled">
+              <Setter TargetName="OuterBorder" Property="controls:Plate.IsInset" Value="True" />
               <Setter TargetName="Bevel" Property="Visibility" Value="Visible" />
               <Setter TargetName="Bevel" Property="Background" Value="{DynamicResource Brush.Relief.Sheen.Filled.Sunken}" />
               <Setter TargetName="Bevel" Property="BorderBrush" Value="{DynamicResource Brush.Relief.Edge.Filled.Sunken}" />
@@ -137,6 +139,7 @@
                 <Condition Property="controls:Relief.Kind" Value="Raised" />
                 <Condition Property="IsPressed" Value="True" />
               </MultiTrigger.Conditions>
+              <Setter TargetName="OuterBorder" Property="controls:Plate.IsInset" Value="True" />
               <Setter TargetName="Bevel" Property="Background" Value="{DynamicResource Brush.Relief.Sheen.Sunken}" />
               <Setter TargetName="Bevel" Property="BorderBrush" Value="{DynamicResource Brush.Relief.Edge.Sunken}" />
             </MultiTrigger>
@@ -145,6 +148,7 @@
                 <Condition Property="controls:Relief.Kind" Value="RaisedFilled" />
                 <Condition Property="IsPressed" Value="True" />
               </MultiTrigger.Conditions>
+              <Setter TargetName="OuterBorder" Property="controls:Plate.IsInset" Value="True" />
               <Setter TargetName="Bevel" Property="Background" Value="{DynamicResource Brush.Relief.Sheen.Filled.Sunken}" />
               <Setter TargetName="Bevel" Property="BorderBrush" Value="{DynamicResource Brush.Relief.Edge.Filled.Sunken}" />
             </MultiTrigger>
@@ -168,7 +172,7 @@
        Transport-Knöpfe, Stumm/Solo/Aufnahme, Umschalter und Chips teilen sie – eine Fläche, ein Aussehen. -->
   <Style x:Key="Button.Secondary" TargetType="Button" BasedOn="{StaticResource Button.Base}">
     <Setter Property="Background" Value="{DynamicResource Brush.Depth.Button}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Control.Border}" />
     <Setter Property="BorderThickness" Value="{StaticResource Border.Hairline}" />
     <Setter Property="controls:Relief.Kind" Value="Raised" />
   </Style>
@@ -178,7 +182,7 @@
     <Setter Property="Height" Value="{StaticResource Size.Transport.Button}" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="Background" Value="{DynamicResource Brush.Depth.Button}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Control.Border}" />
     <Setter Property="BorderThickness" Value="{StaticResource Border.Hairline}" />
     <Setter Property="controls:Relief.Kind" Value="Raised" />
   </Style>
@@ -199,7 +203,7 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
     <Setter Property="Background" Value="{DynamicResource Brush.Depth.Button}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Control.Border}" />
     <Setter Property="BorderThickness" Value="{StaticResource Border.Hairline}" />
     <Setter Property="controls:Relief.Kind" Value="Raised" />
     <Style.Triggers>
@@ -207,7 +211,7 @@
       <Trigger Property="IsChecked" Value="True">
         <Setter Property="Background" Value="{DynamicResource Brush.Status.Warn}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Status.Warn}" />
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.On.Color}" />
         <Setter Property="controls:Relief.Kind" Value="SunkenFilled" />
       </Trigger>
     </Style.Triggers>
@@ -235,9 +239,9 @@
         <ControlTemplate TargetType="RadioButton">
           <!-- Gewählt: Fläche panel mit Verlauf und Lichtkante (3D-Stil E) statt eines Schattens nach außen. -->
           <Grid MinHeight="30">
-            <controls:Plate x:Name="SegmentBorder" Background="Transparent" CornerRadius="{StaticResource Radius.Md}"
+            <controls:Plate x:Name="SegmentBorder" Background="Transparent" CornerRadius="{DynamicResource Radius.Md}"
                             controls:Plate.ShadowBrush="{DynamicResource Brush.Depth.Shadow.Small}" />
-            <Border x:Name="Bevel" CornerRadius="{StaticResource Radius.Md}" BorderThickness="0,1,0,1" Visibility="Collapsed"
+            <Border x:Name="Bevel" CornerRadius="{DynamicResource Radius.Md}" BorderThickness="0,1,0,1" Visibility="Collapsed"
                     Background="{DynamicResource Brush.Relief.Sheen}" BorderBrush="{DynamicResource Brush.Relief.Edge}" />
             <ContentPresenter Margin="12,0" VerticalAlignment="Center" HorizontalAlignment="Center" />
           </Grid>
@@ -395,11 +399,11 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ProgressBar">
-          <Border CornerRadius="{StaticResource Radius.Xs}" Background="{TemplateBinding Background}" ClipToBounds="True">
+          <Border CornerRadius="{DynamicResource Radius.Xs}" Background="{TemplateBinding Background}" ClipToBounds="True">
             <Grid x:Name="PART_Track">
-              <Border Background="{DynamicResource Brush.Relief.Groove}" CornerRadius="{StaticResource Radius.Xs}" IsHitTestVisible="False" />
-              <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Xs}" Background="{TemplateBinding Foreground}" />
-              <Border x:Name="Wanderer" Visibility="Collapsed" HorizontalAlignment="Left" Width="64" CornerRadius="{StaticResource Radius.Xs}"
+              <Border Background="{DynamicResource Brush.Relief.Groove}" CornerRadius="{DynamicResource Radius.Xs}" IsHitTestVisible="False" />
+              <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="{DynamicResource Radius.Xs}" Background="{TemplateBinding Foreground}" />
+              <Border x:Name="Wanderer" Visibility="Collapsed" HorizontalAlignment="Left" Width="64" CornerRadius="{DynamicResource Radius.Xs}"
                       Background="{TemplateBinding Foreground}" RenderTransformOrigin="0,0">
                 <Border.RenderTransform>
                   <TranslateTransform x:Name="WandererShift" X="-64" />
@@ -435,10 +439,11 @@
   <!-- Mulde für Segment-Leisten und Knopfgruppen (Entwurf: dunkler Grund, darin die erhabenen Kappen): eingelassen,
        Schattenkante oben, helle Kante unten. Der Name ist geblieben, damit die Ansichten nichts ändern müssen. -->
   <Style x:Key="Border.RaisedGroup" TargetType="Border">
+    <Setter Property="controls:Plate.IsInset" Value="True" />
     <Setter Property="Background" Value="{DynamicResource Brush.Depth.Well}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Depth.Inset.Edge}" />
     <Setter Property="BorderThickness" Value="0,1,0,1" />
-    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
     <Setter Property="Padding" Value="4" />
   </Style>
 
@@ -447,18 +452,19 @@
     Farben aus Themes/Display.xaml (controls:DisplayScope); Menüs und Tooltips, die sich daraus öffnen, behalten das Thema.
   -->
   <Style x:Key="Border.Display" TargetType="Border">
+    <Setter Property="controls:Plate.IsInset" Value="True" />
     <Setter Property="controls:DisplayScope.IsScreen" Value="True" />
     <Setter Property="Background" Value="{DynamicResource Brush.Display.Background}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Depth.Inset.Edge}" />
     <Setter Property="BorderThickness" Value="0,1,0,1" />
-    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
     <Setter Property="Padding" Value="4" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Text.Primary}" />
   </Style>
 
   <!-- Insel des Hauptfensters (Atelier): trägt Schatten, Lichtkante und einen leichten Verlauf über der Ansicht darin. -->
   <Style x:Key="Plate.Island" TargetType="{x:Type controls:Plate}">
-    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
     <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
     <Setter Property="controls:Plate.ShadowDepth" Value="6" />
     <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
@@ -471,7 +477,7 @@
     <Setter Property="controls:Plate.ShadowDepth" Value="4" />
     <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
     <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
-    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
     <Setter Property="Padding" Value="{StaticResource Padding.Card}" />
     <Setter Property="Margin" Value="0,0,0,8" />
   </Style>
@@ -483,8 +489,8 @@
       <Setter.Value>
         <ControlTemplate TargetType="Thumb">
           <Grid Width="28" Height="14" Background="Transparent" SnapsToDevicePixels="True">
-            <Border CornerRadius="{StaticResource Radius.Xs}" Background="{DynamicResource Brush.Text.Primary}" />
-            <Border CornerRadius="{StaticResource Radius.Xs}" Background="{DynamicResource Brush.Relief.Cap}"
+            <Border CornerRadius="{DynamicResource Radius.Xs}" Background="{DynamicResource Brush.Text.Primary}" />
+            <Border CornerRadius="{DynamicResource Radius.Xs}" Background="{DynamicResource Brush.Relief.Cap}"
                     BorderBrush="{DynamicResource Brush.Relief.Cap.Edge}" BorderThickness="0,1,0,0" />
             <StackPanel VerticalAlignment="Center" Margin="6,0">
               <Rectangle Height="1" Fill="{DynamicResource Brush.Surface.Panel}" Opacity="0.45" />
@@ -558,15 +564,18 @@
     <Setter Property="CapHighlightBrush" Value="{DynamicResource Brush.Fader.Cap.Highlight}" />
     <Setter Property="GrooveBrush" Value="{DynamicResource Brush.Fader.Cap.Groove}" />
     <Setter Property="ShadowBrush" Value="{DynamicResource Brush.Fader.Cap.Shadow}" />
+    <Setter Property="LightShadowBrush" Value="{DynamicResource Brush.Depth.Shadow.Light}" />
+    <Setter Property="IsNeumorphic" Value="{DynamicResource Style.IsNeumorphic}" />
   </Style>
 
   <!-- Kleines Anzeigefeld (Lautstärke, Spitzenpegel, Pan): dunkles Display, in beiden Designs dunkel, eingelassen. -->
   <Style x:Key="Border.Readout" TargetType="Border">
+    <Setter Property="controls:Plate.IsInset" Value="True" />
     <Setter Property="controls:DisplayScope.IsScreen" Value="True" />
     <Setter Property="Background" Value="{DynamicResource Brush.Display.Deep}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Depth.Inset.Edge}" />
     <Setter Property="BorderThickness" Value="0,1,0,1" />
-    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Sm}" />
     <Setter Property="Height" Value="20" />
     <Setter Property="SnapsToDevicePixels" Value="True" />
   </Style>
@@ -602,6 +611,9 @@
                  und dunkler Kante – alles innerhalb der Kappe, die Größe bleibt. Darauf der Ring: Stellweg grau, Wert in der Akzentfarbe. -->
             <Grid Margin="{Binding RingThickness, RelativeSource={RelativeSource TemplatedParent}}">
               <!-- Atelier: die Kappe hebt sich ab – ein weicher Schatten darunter, die Fläche eine Stufe heller als der Grund. -->
+              <!-- Neumorphism: heller Schatten oben links, dunkler unten rechts (im Atelier durchsichtig). -->
+              <Ellipse Margin="-5,-5,1,1" Fill="{DynamicResource Brush.Relief.Knob.Shadow.Light}" IsHitTestVisible="False" />
+              <Ellipse Margin="1,1,-5,-5" Fill="{DynamicResource Brush.Relief.Knob.Shadow.Dark}" IsHitTestVisible="False" />
               <Ellipse Fill="{DynamicResource Brush.Relief.Knob.Edge}" IsHitTestVisible="False">
                 <Ellipse.RenderTransform>
                   <TranslateTransform Y="1.5" />
@@ -618,7 +630,7 @@
               <Grid.RenderTransform>
                 <RotateTransform Angle="{Binding RotationAngle, RelativeSource={RelativeSource TemplatedParent}}" />
               </Grid.RenderTransform>
-              <Rectangle Width="3" Height="10" RadiusX="1.5" RadiusY="1.5" VerticalAlignment="Top" Margin="0,4,0,0"
+              <Rectangle Width="{DynamicResource Size.Knob.Pointer.Width}" Height="{DynamicResource Size.Knob.Pointer.Length}" RadiusX="2" RadiusY="2" VerticalAlignment="Top" Margin="{DynamicResource Margin.Knob.Pointer}"
                          Fill="{DynamicResource Brush.Accent}" />
             </Grid>
           </Grid>
@@ -738,7 +750,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
-          <Border x:Name="ItemBorder" Padding="10,7" CornerRadius="{StaticResource Radius.Md}" Background="Transparent" Margin="0,1">
+          <Border x:Name="ItemBorder" Padding="10,7" CornerRadius="{DynamicResource Radius.Md}" Background="Transparent" Margin="0,1">
             <ContentPresenter HorizontalAlignment="Stretch" />
           </Border>
           <ControlTemplate.Triggers>
@@ -774,7 +786,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="ListBox">
           <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource Radius.Lg}" Padding="{TemplateBinding Padding}">
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Radius.Lg}" Padding="{TemplateBinding Padding}">
             <ScrollViewer Focusable="False" CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
                           HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
                           VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
@@ -796,9 +808,9 @@
       <Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
           <Grid MinHeight="28">
-            <controls:Plate x:Name="SegmentBorder" Background="Transparent" CornerRadius="{StaticResource Radius.Md}"
+            <controls:Plate x:Name="SegmentBorder" Background="Transparent" CornerRadius="{DynamicResource Radius.Md}"
                             controls:Plate.ShadowBrush="{DynamicResource Brush.Depth.Shadow.Small}" />
-            <Border x:Name="Bevel" CornerRadius="{StaticResource Radius.Md}" BorderThickness="0,1,0,1" Visibility="Collapsed"
+            <Border x:Name="Bevel" CornerRadius="{DynamicResource Radius.Md}" BorderThickness="0,1,0,1" Visibility="Collapsed"
                     Background="{DynamicResource Brush.Relief.Sheen}" BorderBrush="{DynamicResource Brush.Relief.Edge}" />
             <ContentPresenter Margin="8,0" VerticalAlignment="Center" HorizontalAlignment="Center" />
           </Grid>
@@ -833,7 +845,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="ListBox">
           <Border Background="{DynamicResource Brush.Depth.Well}" BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" BorderThickness="0,1,0,1"
-                  CornerRadius="{StaticResource Radius.Lg}" Padding="3,2">
+                  CornerRadius="{DynamicResource Radius.Lg}" Padding="3,2">
             <ItemsPresenter />
           </Border>
         </ControlTemplate>
@@ -1053,8 +1065,8 @@
     <Setter Property="Padding" Value="10,0" />
     <Style.Triggers>
       <Trigger Property="IsChecked" Value="True">
-        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Option.On}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Option.On.Border}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
         <!-- Akzent-Soft ist hell (Hell-Thema) bzw. gedämpft: neutral einsinken, nicht wie eine farbige Fläche. -->
         <Setter Property="controls:Relief.Kind" Value="Sunken" />
@@ -1067,7 +1079,7 @@
     <Setter Property="Background" Value="{DynamicResource Brush.Surface.Panel}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
     <Setter Property="Padding" Value="4" />
     <Setter Property="Effect">
       <Setter.Value>
@@ -1082,7 +1094,7 @@
 
   <ControlTemplate x:Key="MenuItem.EntryTemplate" TargetType="MenuItem">
     <Grid>
-      <Border x:Name="ItemBorder" Background="Transparent" CornerRadius="{StaticResource Radius.Md}" Padding="8,6" MinWidth="220">
+      <Border x:Name="ItemBorder" Background="Transparent" CornerRadius="{DynamicResource Radius.Md}" Padding="8,6" MinWidth="220">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="22" />
@@ -1244,8 +1256,8 @@
   -->
   <Style x:Key="Button.Dropdown" TargetType="Button">
     <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual.Accent}" />
-    <Setter Property="Background" Value="{DynamicResource Brush.Depth.Well}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Select.Background}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Control.Border}" />
     <Setter Property="BorderThickness" Value="{StaticResource Border.Hairline}" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize.Caption}" />
@@ -1259,19 +1271,19 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="FieldBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource Radius.Sm}" SnapsToDevicePixels="True">
+          <controls:Plate x:Name="FieldBorder" controls:Plate.ShadowBrush="{DynamicResource Brush.Select.Shadow}" controls:Plate.ShadowDepth="2" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Radius.Sm}" SnapsToDevicePixels="True">
             <Grid>
               <!-- Entwurf: Felder sind eingelassen (Mulde mit Innenschatten von oben), nicht erhaben. -->
-              <Border x:Name="Bevel" CornerRadius="{StaticResource Radius.Sm}" BorderThickness="0,1,0,1"
-                      Background="{DynamicResource Brush.Depth.Inset}" BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" />
+              <Border x:Name="Bevel" CornerRadius="{DynamicResource Radius.Sm}" BorderThickness="0,1,0,1"
+                      Background="{DynamicResource Brush.Select.Inset}" BorderBrush="{DynamicResource Brush.Select.Inset.Edge}" />
               <DockPanel Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center">
                 <TextBlock DockPanel.Dock="Right" Text="▾" Margin="4,0,0,0" FontWeight="Normal" VerticalAlignment="Center"
                            Foreground="{DynamicResource Brush.Text.Secondary}" />
                 <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="False" />
               </DockPanel>
             </Grid>
-          </Border>
+          </controls:Plate>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="FieldBorder" Property="BorderBrush" Value="{DynamicResource Brush.Text.Secondary}" />
@@ -1312,10 +1324,10 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
-          <Border x:Name="FieldBorder" Background="{DynamicResource Brush.Depth.Well}" BorderBrush="{DynamicResource Brush.Border}"
-                  BorderThickness="1" CornerRadius="{StaticResource Radius.Md}">
+          <Border x:Name="FieldBorder" Background="{DynamicResource Brush.Depth.Well}" BorderBrush="{DynamicResource Brush.Control.Border}"
+                  BorderThickness="1" CornerRadius="{DynamicResource Radius.Md}">
             <Grid>
-              <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="0,1,0,1" IsHitTestVisible="False"
+              <controls:Plate controls:Plate.IsInset="True" CornerRadius="{DynamicResource Radius.Md}" BorderThickness="0,1,0,1" IsHitTestVisible="False"
                       Background="{DynamicResource Brush.Depth.Inset}" BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" />
               <TextBlock x:Name="SearchHint" Text="⌕" Margin="8,0" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Visibility="Collapsed" />
               <ScrollViewer x:Name="PART_ContentHost" Margin="8,0" VerticalAlignment="Center" Focusable="False" />
@@ -1408,10 +1420,10 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
-          <Border x:Name="FieldBorder" Background="{DynamicResource Brush.Depth.Well}" BorderBrush="{DynamicResource Brush.Border}"
-                  BorderThickness="1" CornerRadius="{StaticResource Radius.Md}">
+          <Border x:Name="FieldBorder" Background="{DynamicResource Brush.Depth.Well}" BorderBrush="{DynamicResource Brush.Control.Border}"
+                  BorderThickness="1" CornerRadius="{DynamicResource Radius.Md}">
             <Grid>
-              <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="0,1,0,1" IsHitTestVisible="False"
+              <controls:Plate controls:Plate.IsInset="True" CornerRadius="{DynamicResource Radius.Md}" BorderThickness="0,1,0,1" IsHitTestVisible="False"
                       Background="{DynamicResource Brush.Depth.Inset}" BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" />
               <ScrollViewer x:Name="PART_ContentHost" Margin="8,0" VerticalAlignment="Center" Focusable="False" />
             </Grid>
@@ -1440,10 +1452,10 @@
   <Setter Property="Template">
     <Setter.Value>
       <ControlTemplate TargetType="RadioButton">
-        <Border x:Name="ChoiceBorder" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Border}"
+        <controls:Plate x:Name="ChoiceBorder" controls:Plate.ShadowBrush="{DynamicResource Brush.Select.Shadow}" controls:Plate.ShadowDepth="2" CornerRadius="{DynamicResource Radius.Lg}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Control.Border}"
                   Background="{DynamicResource Brush.Surface.Raised}" Padding="14,10">
           <ContentPresenter />
-        </Border>
+        </controls:Plate>
         <ControlTemplate.Triggers>
           <Trigger Property="IsChecked" Value="True">
             <Setter TargetName="ChoiceBorder" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
@@ -1469,13 +1481,13 @@
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
           <!-- Wie das Auswahlfeld: eingelassene Mulde mit Innenschatten. -->
-          <Border x:Name="FieldBorder" Background="{DynamicResource Brush.Depth.Well}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Md}">
+          <controls:Plate x:Name="FieldBorder" controls:Plate.ShadowBrush="{DynamicResource Brush.Select.Shadow}" controls:Plate.ShadowDepth="2" Background="{DynamicResource Brush.Select.Background}" BorderBrush="{DynamicResource Brush.Control.Border}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Md}">
             <Grid>
-              <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="0,1,0,1"
-                      Background="{DynamicResource Brush.Depth.Inset}" BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" />
+              <Border CornerRadius="{DynamicResource Radius.Md}" BorderThickness="0,1,0,1"
+                      Background="{DynamicResource Brush.Select.Inset}" BorderBrush="{DynamicResource Brush.Select.Inset.Edge}" />
               <TextBlock Text="▾" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
             </Grid>
-          </Border>
+          </controls:Plate>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="FieldBorder" Property="BorderBrush" Value="{DynamicResource Brush.Text.Secondary}" />
@@ -1494,7 +1506,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ComboBoxItem">
-          <Border x:Name="ItemBorder" Padding="10,6" CornerRadius="{StaticResource Radius.Sm}" Background="Transparent">
+          <Border x:Name="ItemBorder" Padding="10,6" CornerRadius="{DynamicResource Radius.Sm}" Background="Transparent">
             <ContentPresenter />
           </Border>
           <ControlTemplate.Triggers>
@@ -1543,13 +1555,13 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
-          <Border x:Name="FieldBorder" Background="{DynamicResource Brush.Depth.Well}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Sm}">
+          <controls:Plate x:Name="FieldBorder" controls:Plate.ShadowBrush="{DynamicResource Brush.Select.Shadow}" controls:Plate.ShadowDepth="2" Background="{DynamicResource Brush.Select.Background}" BorderBrush="{DynamicResource Brush.Control.Border}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Sm}">
             <Grid>
-              <Border CornerRadius="{StaticResource Radius.Sm}" BorderThickness="0,1,0,1"
-                      Background="{DynamicResource Brush.Depth.Inset}" BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" />
+              <Border CornerRadius="{DynamicResource Radius.Sm}" BorderThickness="0,1,0,1"
+                      Background="{DynamicResource Brush.Select.Inset}" BorderBrush="{DynamicResource Brush.Select.Inset.Edge}" />
               <TextBlock Text="▾" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="Normal" Foreground="{DynamicResource Brush.Text.Secondary}" />
             </Grid>
-          </Border>
+          </controls:Plate>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="FieldBorder" Property="BorderBrush" Value="{DynamicResource Brush.Text.Secondary}" />

@@ -57,7 +57,7 @@
       <!-- Ein Pad der Art Chops: Farbstreifen, Nummer, Taste, Lage und Länge, Punkte der Stems; gewählt mit Akzentrand,
            beim Anschlagen in seiner Farbe umrandet. Klick spielt (je höher, desto lauter), Ziehen tauscht (Strg: kopiert). -->
       <DataTemplate x:Key="ChopPadTemplate" DataType="{x:Type instruments:SamplerChopPadViewModel}">
-        <Border x:Name="Pad" Margin="3" Padding="8,5,8,6" MinHeight="78" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="1"
+        <Border x:Name="Pad" Margin="3" Padding="8,5,8,6" MinHeight="78" CornerRadius="{DynamicResource Radius.Lg}" BorderThickness="1"
                 Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" Cursor="Hand" AllowDrop="True" Tag="{Binding}"
                 MouseLeftButtonDown="OnChopPadMouseDown" MouseLeftButtonUp="OnChopPadMouseUp" MouseMove="OnChopPadMouseMove" DragOver="OnChopPadDragOver" Drop="OnChopPadDrop"
                 AutomationProperties.Name="{Binding AccessibleName}">
@@ -165,7 +165,7 @@
           <Setter.Value>
             <ControlTemplate TargetType="Button">
               <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="{StaticResource Radius.Lg}" Padding="{TemplateBinding Padding}">
+                      CornerRadius="{DynamicResource Radius.Lg}" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Stretch" />
               </Border>
               <ControlTemplate.Triggers>
@@ -213,7 +213,7 @@
 
       <!-- Eine Morph-Ecke: Name, übernehmen, laden, leeren. -->
       <DataTemplate x:Key="MorphCornerTemplate" DataType="{x:Type instruments:SamplerMorphCornerViewModel}">
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="8,5" Margin="0,0,4,4" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_Sampler_MorphCorner">
+        <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="8,5" Margin="0,0,4,4" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_Sampler_MorphCorner">
           <StackPanel>
             <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Overline}" />
             <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" Margin="0,2,0,4" />
@@ -224,7 +224,7 @@
                       ToolTip="{loc:Loc Sampler_CornerClear}" AutomationProperties.Name="{loc:Loc Sampler_CornerClear}" />
             </StackPanel>
           </StackPanel>
-        </Border>
+        </controls:Plate>
       </DataTemplate>
 
       <!-- Ein Effektplatz: Art als Menü, umgehen, darunter die Regler des Effekts. -->
@@ -250,28 +250,28 @@
   <DockPanel Background="{DynamicResource Brush.Surface.Base}" MinWidth="1100">
     <!-- ===== Kopf ===== -->
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="True">
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Sampler_Pages">
+      <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Sampler_Pages">
         <StackPanel Orientation="Horizontal">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageSample}" IsChecked="{Binding IsSamplePage}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageTone}" IsChecked="{Binding IsTonePage}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageSounds}" IsChecked="{Binding IsSoundsPage}" />
         </StackPanel>
-      </Border>
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Sampler_Mode}" loc:ContextHelp.Key="Help_Sampler_Mode">
+      </controls:Plate>
+      <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Sampler_Mode}" loc:ContextHelp.Key="Help_Sampler_Mode">
         <StackPanel Orientation="Horizontal">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerMode" Content="{loc:Loc Sampler_ModeZones}" IsChecked="{Binding IsZonesMode}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerMode" Content="{loc:Loc Sampler_ModeChops}" IsChecked="{Binding IsChopsMode}" />
         </StackPanel>
-      </Border>
+      </controls:Plate>
 
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="12,0,0,0" loc:ContextHelp.Title="{loc:Loc Sampler_Voices}" loc:ContextHelp.Key="Help_Sampler_Voices">
+        <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="12,0,0,0" loc:ContextHelp.Title="{loc:Loc Sampler_Voices}" loc:ContextHelp.Key="Help_Sampler_Voices">
           <StackPanel Orientation="Horizontal">
             <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerVoices" Content="{loc:Loc Sampler_Poly}" IsChecked="{Binding IsPolyphonic}" />
             <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SamplerVoices" Content="{loc:Loc Sampler_Mono}" IsChecked="{Binding IsMonophonic}" />
           </StackPanel>
-        </Border>
+        </controls:Plate>
         <StackPanel Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center"
                     Visibility="{Binding IsMonophonic, Converter={StaticResource BooleanToVisibility}}">
           <controls:RotaryKnob Minimum="0" Maximum="500" SmallChange="5" LargeChange="50" Width="24" Height="24" DefaultValue="0" Value="{Binding GlideMilliseconds}"
@@ -279,9 +279,9 @@
           <TextBlock Text="{Binding GlideText}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="6,0,0,0" />
         </StackPanel>
         <TextBlock Text="{loc:Loc Sampler_Velocity}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="14,0,6,0" />
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Title="{loc:Loc Sampler_Velocity}" loc:ContextHelp.Key="Help_Sampler_Velocity">
+        <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Title="{loc:Loc Sampler_Velocity}" loc:ContextHelp.Key="Help_Sampler_Velocity">
           <ItemsControl ItemsSource="{Binding VelocityChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerVelocity" Focusable="False" />
-        </Border>
+        </controls:Plate>
         <TextBlock Text="{Binding VoicesText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="14,0,0,0" MinWidth="96" />
       </StackPanel>
 
@@ -294,14 +294,14 @@
 
     <!-- Arbeit im Hintergrund und Ladeprobleme -->
     <StackPanel DockPanel.Dock="Top">
-      <Border Padding="10,6" Margin="0,0,0,8" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Accent.Soft}"
+      <Border Padding="10,6" Margin="0,0,0,8" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Accent.Soft}"
               Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibility}}">
         <DockPanel>
           <ProgressBar DockPanel.Dock="Right" Width="120" Height="4" IsIndeterminate="True" VerticalAlignment="Center" />
           <TextBlock Text="{Binding BusyText}" Foreground="{DynamicResource Brush.Accent.Text}" />
         </DockPanel>
       </Border>
-      <Border Padding="10,6" Margin="0,0,0,8" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+      <Border Padding="10,6" Margin="0,0,0,8" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
               Visibility="{Binding ShowsProblem, Converter={StaticResource BooleanToVisibility}}">
         <TextBlock Text="{Binding ProblemText}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" />
       </Border>
@@ -358,10 +358,10 @@
               DataContext="{Binding SelectedModule}" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
         <StackPanel>
           <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" HorizontalAlignment="Left"
+          <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" HorizontalAlignment="Left"
                   Visibility="{Binding HasChoices, Converter={StaticResource BooleanToVisibility}}">
             <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerModuleChoice" Focusable="False" />
-          </Border>
+          </controls:Plate>
           <ItemsControl ItemsSource="{Binding VisibleKnobs}" ItemTemplate="{StaticResource ToneKnobTemplate}" ItemsPanel="{StaticResource KnobWrap}" Focusable="False" Margin="0,10,0,0" />
           <TextBlock Text="{Binding Note}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0"
                      Visibility="{Binding HasNote, Converter={StaticResource BooleanToVisibility}}" />
@@ -469,7 +469,7 @@
                   </TextBlock>
                 </StackPanel>
               </DockPanel>
-              <Border controls:DisplayScope.IsScreen="True" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True">
+              <Border controls:DisplayScope.IsScreen="True" CornerRadius="{DynamicResource Radius.Md}" ClipToBounds="True">
                 <controls:SamplerWaveformView Height="150" Peaks="{Binding ZoneWaveform}" Start="{Binding ZoneStart}" End="{Binding ZoneEnd}"
                                               LoopStart="{Binding ZoneLoopStart}" LoopEnd="{Binding ZoneLoopEnd}" Crossfade="{Binding ZoneCrossfade}"
                                               ShowsLoop="{Binding ShowsLoop}" IsEditable="{Binding IsSelectedZoneEditable}"
@@ -505,14 +505,14 @@
               </StackPanel>
 
               <TextBlock Text="{loc:Loc Sampler_PitchMode}" Style="{StaticResource Text.SamplerLabel}" />
-              <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
+              <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
                 <ItemsControl ItemsSource="{Binding PitchModeChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerPitch" Focusable="False" />
-              </Border>
+              </controls:Plate>
 
               <TextBlock Text="{loc:Loc Sampler_Loop}" Style="{StaticResource Text.SamplerLabel}" />
-              <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
+              <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
                 <ItemsControl ItemsSource="{Binding LoopChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerLoop" Focusable="False" />
-              </Border>
+              </controls:Plate>
 
               <StackPanel Visibility="{Binding ShowsStandardValues, Converter={StaticResource BooleanToVisibility}}">
                 <TextBlock Text="{loc:Loc Sampler_Sequence}" Style="{StaticResource Text.SamplerLabel}" />
@@ -566,9 +566,9 @@
         <!-- Ablageflächen (beim Hineinziehen und solange noch keine Samples da sind) -->
         <StackPanel Grid.Row="1" Margin="0,0,0,8" Visibility="{Binding ShowsDropAreas, Converter={StaticResource BooleanToVisibility}}">
           <DockPanel Margin="0,0,0,6">
-            <Border DockPanel.Dock="Right" Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Title="{loc:Loc Sampler_Fill}" loc:ContextHelp.Key="Help_Sampler_Fill">
+            <controls:Plate DockPanel.Dock="Right" Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Title="{loc:Loc Sampler_Fill}" loc:ContextHelp.Key="Help_Sampler_Fill">
               <ItemsControl ItemsSource="{Binding FillChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerFill" Focusable="False" />
-            </Border>
+            </controls:Plate>
             <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Sampler_Fill}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,8,0" />
             <TextBlock VerticalAlignment="Center">
               <Run Text="{Binding DragFilesText, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{loc:Loc Sampler_DropHint}" Foreground="{DynamicResource Brush.Text.Secondary}" />
@@ -642,7 +642,7 @@
             <TextBlock Text="{loc:Loc Sampler_StemSoloHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,2,0,0" />
 
             <!-- Laufende Trennung -->
-            <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+            <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
                     Visibility="{Binding IsSeparating, Converter={StaticResource BooleanToVisibility}}">
               <StackPanel>
                 <DockPanel>
@@ -682,17 +682,17 @@
               </Button>
               <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{loc:Loc Sampler_Find}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Title="{loc:Loc Sampler_Find}" loc:ContextHelp.Key="Help_Sampler_Find">
+                <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Title="{loc:Loc Sampler_Find}" loc:ContextHelp.Key="Help_Sampler_Find">
                   <ItemsControl ItemsSource="{Binding FindChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerFind" Focusable="False" />
-                </Border>
-                <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="8,0,0,0" Visibility="{Binding IsGridFind, Converter={StaticResource BooleanToVisibility}}"
+                </controls:Plate>
+                <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="8,0,0,0" Visibility="{Binding IsGridFind, Converter={StaticResource BooleanToVisibility}}"
                         loc:ContextHelp.Key="Help_Sampler_Grid">
                   <ItemsControl ItemsSource="{Binding GridChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerGrid" Focusable="False" />
-                </Border>
-                <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="8,0,0,0" Visibility="{Binding IsManualFind, Converter={StaticResource InverseBooleanToVisibility}}"
+                </controls:Plate>
+                <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="8,0,0,0" Visibility="{Binding IsManualFind, Converter={StaticResource InverseBooleanToVisibility}}"
                         loc:ContextHelp.Key="Help_Sampler_FindCount">
                   <ItemsControl ItemsSource="{Binding FindCountChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerFindCount" Focusable="False" />
-                </Border>
+                </controls:Plate>
                 <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Sampler_FindAgain}" Command="{Binding FindChopsCommand}" Margin="8,0,0,0"
                         Visibility="{Binding IsManualFind, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_Sampler_FindAgain" />
                 <TextBlock Text="{loc:Loc Sampler_ManualHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0"
@@ -715,9 +715,9 @@
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Sampler_PadsHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
                 <StackPanel Orientation="Horizontal">
                   <TextBlock Text="{loc:Loc Sampler_Pads}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                  <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Key="Help_Sampler_Banks">
+                  <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Key="Help_Sampler_Banks">
                     <ItemsControl ItemsSource="{Binding BankChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerBank" Focusable="False" />
-                  </Border>
+                  </controls:Plate>
                 </StackPanel>
               </DockPanel>
               <ItemsControl ItemsSource="{Binding BankPads}" ItemTemplate="{StaticResource ChopPadTemplate}" Focusable="False">
@@ -753,9 +753,9 @@
                 <DockPanel Margin="0,8,0,0">
                   <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_Reverse}" IsChecked="{Binding IsChopReversed}" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Sampler_Reverse" />
                   <TextBlock Text="{loc:Loc Sampler_PlayMode}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                  <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
+                  <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
                     <ItemsControl ItemsSource="{Binding ChopPlayChoices}" ItemTemplate="{StaticResource SamplerChoiceTemplate}" ItemsPanel="{StaticResource SegmentRow}" Tag="SamplerChopPlay" Focusable="False" />
-                  </Border>
+                  </controls:Plate>
                 </DockPanel>
                 <DockPanel Margin="0,8,0,0" loc:ContextHelp.Key="Help_Sampler_KeyboardMode">
                   <CheckBox DockPanel.Dock="Left" Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_KeyboardMode}" IsChecked="{Binding IsKeyboardMode}" VerticalAlignment="Center" />

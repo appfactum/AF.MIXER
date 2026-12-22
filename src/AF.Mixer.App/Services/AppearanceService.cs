@@ -5,7 +5,7 @@ using AF.Mixer.ViewModels.Settings;
 namespace AF.Mixer.App.Services;
 
 /// <summary>
-/// Wendet die Darstellungs-Einstellungen an: Akzent und Kontrast (über den <see cref="ThemeService"/>),
+/// Wendet die Darstellungs-Einstellungen an: Stil, Akzent und Kontrast (über den <see cref="ThemeService"/>),
 /// Oberflächengröße (Skalierung des Fensterinhalts), Schriftgröße (alle FontSize-Tokens), Tooltips und Bewegung.
 /// </summary>
 public static class AppearanceService
@@ -26,7 +26,7 @@ public static class AppearanceService
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(themeService);
-        themeService.ApplyAppearance(settings.Accent, settings.IsHighContrast);
+        themeService.ApplyAppearance(settings.UiStyle, settings.Accent, settings.IsHighContrast);
         ApplyFontScale(settings.FontScalePercent / 100.0);
         if (scaledRoot is not null)
         {

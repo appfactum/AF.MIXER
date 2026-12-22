@@ -66,7 +66,7 @@
           <Setter.Value>
             <ControlTemplate TargetType="Button">
               <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="{StaticResource Radius.Lg}" Padding="{TemplateBinding Padding}">
+                      CornerRadius="{DynamicResource Radius.Lg}" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Stretch" />
               </Border>
               <ControlTemplate.Triggers>
@@ -130,12 +130,12 @@
             <StackPanel x:Name="Body" HorizontalAlignment="Center">
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock x:Name="TileTitle" Text="{Binding ShortTitle}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <Border x:Name="RoleTag" Margin="5,0,0,0" Padding="4,0" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}"
+                <Border x:Name="RoleTag" Margin="5,0,0,0" Padding="4,0" CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}"
                         VerticalAlignment="Center" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}">
                   <TextBlock x:Name="RoleText" Text="{Binding StatusText}" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Secondary}" />
                 </Border>
               </StackPanel>
-              <Border controls:DisplayScope.IsScreen="True" Width="96" Height="28" Margin="0,4" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}">
+              <Border controls:DisplayScope.IsScreen="True" Width="96" Height="28" Margin="0,4" CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}">
                 <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" StrokeThickness="1.2"
                                            Stroke="{DynamicResource Brush.Accent.Text}" Fill="{DynamicResource Brush.Accent}" MarkerBrush="{DynamicResource Brush.Accent}" RingBrush="{DynamicResource Brush.Surface.Panel}"
                                            GridBrush="{DynamicResource Brush.Lane.Line}" />
@@ -185,7 +185,7 @@
 
       <!-- Eine Verbindung unter „Bewegt von“ / „Ziele“: Punkt in der Farbe der Quelle; Klick zeigt sie in der Matrix (Experte), × entfernt sie. -->
       <DataTemplate x:Key="ModulationLinkTemplate" DataType="{x:Type instruments:ModulationLinkViewModel}">
-        <Border x:Name="Link" Height="26" Margin="0,0,0,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+        <Border x:Name="Link" Height="26" Margin="0,0,0,4" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
                 BorderThickness="1" BorderBrush="Transparent" loc:ContextHelp.Key="Help_Poly_MovedBy" loc:ContextHelp.Title="{Binding SourceName}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="×" FontSize="13" MinWidth="22" MinHeight="22" Command="{Binding RemoveCommand}"
@@ -214,7 +214,7 @@
       <!-- Eine Quelle zum Ziehen (Hüllkurve, LFO, Schritte, Makro, Mod-Rad …) in der Farbe ihrer Gruppe. -->
       <DataTemplate x:Key="DragSourceTemplate">
         <Border loc:ModulationDrag.IsSource="True" Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{Binding ColorKey, Converter={StaticResource ResourceKeyToBrush}}"
-                BorderThickness="1" CornerRadius="{StaticResource Radius.Md}" Padding="8,3" Margin="0,0,6,6" Cursor="SizeAll"
+                BorderThickness="1" CornerRadius="{DynamicResource Radius.Md}" Padding="8,3" Margin="0,0,6,6" Cursor="SizeAll"
                 AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_Poly_DragSource">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="⠿" Foreground="{Binding ColorKey, Converter={StaticResource ResourceKeyToBrush}}" Margin="0,0,6,0" VerticalAlignment="Center" />
@@ -232,7 +232,7 @@
                   VerticalAlignment="Top" Margin="0,2,8,0" />
             <TextBlock Text="{loc:Loc Fm_EnvelopeHint}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" />
           </DockPanel>
-          <Border CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+          <Border CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
             <Grid>
               <TextBlock Text="{Binding EnvelopeText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}"
                          Foreground="{DynamicResource Brush.Text.Secondary}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,8,0" />
@@ -273,7 +273,7 @@
             </Button>
           </DockPanel>
           <Grid>
-            <Border controls:DisplayScope.IsScreen="True" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+            <Border controls:DisplayScope.IsScreen="True" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                     Visibility="{Binding ShowsDiagram, Converter={StaticResource BooleanToVisibility}}">
               <controls:FmAlgorithmView Nodes="{Binding DiagramNodes}" Edges="{Binding DiagramEdges}" SelectCommand="{Binding SelectOperatorCommand}" Margin="4"
                                         LineBrush="{DynamicResource Brush.Text.Secondary}" AccentBrush="{DynamicResource Brush.Accent}"
@@ -323,7 +323,7 @@
                       <Button.Template>
                         <ControlTemplate TargetType="Button">
                           <Grid>
-                            <Border CornerRadius="{StaticResource Radius.Xs}" BorderThickness="1" Background="{DynamicResource Brush.Surface.Panel}">
+                            <Border CornerRadius="{DynamicResource Radius.Xs}" BorderThickness="1" Background="{DynamicResource Brush.Surface.Panel}">
                               <Border.Style>
                                 <Style TargetType="Border">
                                   <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
@@ -335,7 +335,7 @@
                                 </Style>
                               </Border.Style>
                             </Border>
-                            <Border CornerRadius="{StaticResource Radius.Xs}" Background="{DynamicResource Brush.Accent}" Opacity="{Binding FillOpacity}" Margin="1" />
+                            <Border CornerRadius="{DynamicResource Radius.Xs}" Background="{DynamicResource Brush.Accent}" Opacity="{Binding FillOpacity}" Margin="1" />
                             <TextBlock Text="{Binding DepthText}" FontSize="8" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Primary}" />
                           </Grid>
                         </ControlTemplate>
@@ -352,7 +352,7 @@
       <!-- Kopf eines Operators im Detailfeld: Rolle („Träger“, „Mod → OP 1“) und Solo zum Abhören. -->
       <DataTemplate x:Key="OperatorHeadTemplate" DataType="{x:Type instruments:FmOperatorDisplayViewModel}">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
-          <Border x:Name="Route" Padding="6,1" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}" VerticalAlignment="Center"
+          <Border x:Name="Route" Padding="6,1" CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}" VerticalAlignment="Center"
                   loc:ContextHelp.Title="{Binding RouteText}" loc:ContextHelp.Key="Help_FmCarrier">
             <TextBlock x:Name="RouteText" Text="{Binding RouteText}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Secondary}" />
           </Border>
@@ -443,7 +443,7 @@
             <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
                        Margin="4,0,0,0" TextTrimming="CharacterEllipsis" />
           </DockPanel>
-          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,6" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
                   Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}">
             <DockPanel>
               <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="13" Margin="0,1,8,0" VerticalAlignment="Center"
@@ -459,7 +459,7 @@
               <ColumnDefinition Width="*" MinWidth="406" />
               <ColumnDefinition Width="190" />
             </Grid.ColumnDefinitions>
-            <Border controls:DisplayScope.IsScreen="True" Height="178" VerticalAlignment="Top" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+            <Border controls:DisplayScope.IsScreen="True" Height="178" VerticalAlignment="Top" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                     Visibility="{Binding HasDisplay, Converter={StaticResource InverseBooleanToVisibility}}">
               <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" ShowsGrid="True" StrokeThickness="2" Margin="4"
@@ -470,7 +470,7 @@
                             Visibility="{Binding HasDisplay, Converter={StaticResource BooleanToVisibility}}" />
             <StackPanel Grid.Column="1" Margin="16,0,8,0" VerticalAlignment="Top">
               <!-- Feste Gruppen (Experte): Frequenz · Hüllkurve · Skalierung · Klang bzw. Ausgang · Stimmen -->
-              <Border Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left"
+              <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left"
                       Visibility="{Binding ShowsGroups, Converter={StaticResource BooleanToVisibility}}">
                 <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource GroupButtonTemplate}" Focusable="False">
                   <ItemsControl.ItemsPanel>
@@ -479,7 +479,7 @@
                     </ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                 </ItemsControl>
-              </Border>
+              </controls:Plate>
               <!-- Bedienelemente: alle gleich breit (fünf Spalten, höchstens zwei Reihen), Regler mit Ring und Ablegen. -->
               <ItemsControl ItemsSource="{Binding DetailControls}" Focusable="False">
                 <ItemsControl.Resources>
@@ -610,7 +610,7 @@
       <DataTemplate DataType="{x:Type instruments:ModulatorViewModel}">
         <DockPanel>
           <StackPanel DockPanel.Dock="Left" Margin="0,0,18,0">
-            <Border controls:DisplayScope.IsScreen="True" Width="250" Height="92" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+            <Border controls:DisplayScope.IsScreen="True" Width="250" Height="92" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
               <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" StrokeThickness="1.8" Margin="3"
                                          Stroke="{Binding ColorKey, Converter={StaticResource ResourceKeyToBrush}}" Fill="{Binding ColorKey, Converter={StaticResource ResourceKeyToBrush}}"
@@ -657,10 +657,10 @@
       <!-- Reiter Hüllkurven: Umschalter Tonhöhe · Mod 1 · Mod 2, darunter die gewählte Hüllkurve. -->
       <DataTemplate DataType="{x:Type instruments:ModulatorSetViewModel}">
         <DockPanel>
-          <Border DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,12,0" VerticalAlignment="Top"
+          <controls:Plate DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,12,0" VerticalAlignment="Top"
                   Visibility="{Binding ShowsChoice, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_Fm_TabEnvelopes">
             <ItemsControl ItemsSource="{Binding VisibleItems}" ItemTemplate="{StaticResource ModulatorChoiceTemplate}" Focusable="False" />
-          </Border>
+          </controls:Plate>
           <ContentControl Content="{Binding Selected}" Focusable="False" />
         </DockPanel>
       </DataTemplate>
@@ -721,7 +721,7 @@
       <!-- Eine Zeile der Matrix: Farbe der Quelle, Nummer, Quelle, × Steuerung, → Ziel, Stärke in der Einheit des Ziels, Leeren. Leere Zeilen
            gedimmt, Pad-Quellen blau umrandet, die Zeile zu einer gewählten Verbindung mit Akzentrahmen. Zwei Spalten. -->
       <DataTemplate x:Key="MatrixRowTemplate" DataType="{x:Type instruments:FmMatrixSlotViewModel}">
-        <Border x:Name="Row" Width="590" Height="26" Margin="0,0,10,3" Padding="0,0,4,0" CornerRadius="{StaticResource Radius.Md}"
+        <Border x:Name="Row" Width="590" Height="26" Margin="0,0,10,3" Padding="0,0,4,0" CornerRadius="{DynamicResource Radius.Md}"
                 Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                 loc:ContextHelp.Title="{Binding Number}" loc:ContextHelp.Key="Help_FmModMatrix">
           <Grid>
@@ -890,12 +890,12 @@
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Seiten (ab Standard): Klang, Klänge -->
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding ShowsPages, Converter={StaticResource BooleanToVisibility}}">
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Fm_Pages">
+      <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Fm_Pages">
         <StackPanel Orientation="Horizontal">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="FmEditorPage" Content="{loc:Loc Fm_PageSound}" IsChecked="{Binding IsSoundPage}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="FmEditorPage" Content="{loc:Loc Fm_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
         </StackPanel>
-      </Border>
+      </controls:Plate>
       <TextBlock Text="{Binding SoundName}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="16,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="260"
                  loc:ContextHelp.Title="{loc:Loc FmEditor_Name}" loc:ContextHelp.Key="Help_Fm_SoundName" />
       <TextBlock Text="{Binding SourceText}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" />

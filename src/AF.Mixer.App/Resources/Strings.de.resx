@@ -20744,4 +20744,10 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Help_MixerWindowShow" xml:space="preserve">
     <value>Der Mixer steht in einem eigenen Fenster. Ein Klick holt es nach vorn.</value>
   </data>
+  <data name="UiStyle_Title" xml:space="preserve">
+    <value>Stil der Oberfläche</value>
+  </data>
+  <data name="Help_UiStyle" xml:space="preserve">
+    <value>Atelier: feine Konturen und Lichtkanten auf dunklem Grund. Neumorphism: Bedienelemente in der Farbe des Grunds, geformt nur aus Licht und Schatten; erhaben heißt bedienbar, eingelassen heißt Eingabe oder eingeschaltet. Beide gibt es hell und dunkel und mit jeder Akzentfarbe; die Größen bleiben gleich.</value>
+  </data>
 </root>

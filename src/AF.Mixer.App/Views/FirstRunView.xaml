@@ -13,7 +13,7 @@
 
   <Grid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Border Width="580" MaxHeight="720" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28,24"
-            CornerRadius="{StaticResource Radius.2xl}" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+            CornerRadius="{DynamicResource Radius.2xl}" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
       <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding StepText}" Style="{StaticResource Text.Caption}" />
         <DockPanel DockPanel.Dock="Bottom" Margin="0,20,0,0" LastChildFill="False">
@@ -38,7 +38,7 @@
             </StackPanel>
             <TextBlock Text="{loc:Loc FirstRun_AudioHint}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,10,0,0" />
             <!-- Kopfhörer-Hinweis und Latenzmessung per Kabel -->
-            <Border Margin="0,10,0,0" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" loc:ContextHelp.Key="Help_HeadphoneHint"
+            <Border Margin="0,10,0,0" Padding="10,6" CornerRadius="{DynamicResource Radius.Md}" loc:ContextHelp.Key="Help_HeadphoneHint"
                     Visibility="{Binding DataContext.HasHeadphoneHint, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibility}}">
               <Border.Style>
                 <Style TargetType="Border">

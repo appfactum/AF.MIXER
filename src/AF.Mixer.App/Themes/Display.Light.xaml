@@ -61,6 +61,9 @@
   <SolidColorBrush x:Key="Brush.Lane.Line" Color="{StaticResource Color.Lane.Line}" />
   <SolidColorBrush x:Key="Brush.Lane.Out.Of.Scale" Color="{StaticResource Color.Lane.Out.Of.Scale}" />
   <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Border}" />
+  <SolidColorBrush x:Key="Brush.Control.Border" Color="{StaticResource Color.Border}" />
+  <SolidColorBrush x:Key="Brush.Option.On" Color="{StaticResource Color.Accent.Soft}" />
+  <SolidColorBrush x:Key="Brush.Option.On.Border" Color="{StaticResource Color.Accent}" />
   <SolidColorBrush x:Key="Brush.Text.Primary" Color="{StaticResource Color.Text.Primary}" />
   <SolidColorBrush x:Key="Brush.Text.Secondary" Color="{StaticResource Color.Text.Secondary}" />
   <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />

@@ -320,5 +320,26 @@
     <GradientStop Offset="0" Color="#73000000" />
     <GradientStop Offset="0.5" Color="#00000000" />
   </LinearGradientBrush>
+  <!-- Stilabhängig: im Atelier durchsichtig bzw. wie bisher; Themes/Neumorphism.*.xaml belegt sie anders. -->
+  <SolidColorBrush x:Key="Brush.Depth.Shadow.Light" Color="#00000000" />
+  <SolidColorBrush x:Key="Brush.Depth.Inset.Shadow" Color="#00000000" />
+  <SolidColorBrush x:Key="Brush.Relief.Knob.Shadow.Light" Color="#00000000" />
+  <SolidColorBrush x:Key="Brush.Relief.Knob.Shadow.Dark" Color="#00000000" />
+  <SolidColorBrush x:Key="Brush.Control.Border" Color="{StaticResource Color.Border}" />
+  <SolidColorBrush x:Key="Brush.Option.On" Color="{StaticResource Color.Accent.Soft}" />
+  <SolidColorBrush x:Key="Brush.Option.On.Border" Color="{StaticResource Color.Accent}" />
+  <!-- Auswahlfelder: im Atelier eingelassen wie Textfelder. -->
+  <SolidColorBrush x:Key="Brush.Select.Background" Color="#FF0E0F12" />
+  <SolidColorBrush x:Key="Brush.Select.Shadow" Color="#00000000" />
+  <LinearGradientBrush x:Key="Brush.Select.Inset" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,4">
+    <GradientStop Offset="0" Color="#B3000000" />
+    <GradientStop Offset="1" Color="#00000000" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Select.Inset.Edge" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Offset="0" Color="#99000000" />
+    <GradientStop Offset="0.5" Color="#99000000" />
+    <GradientStop Offset="0.5" Color="#12FFFFFF" />
+    <GradientStop Offset="1" Color="#12FFFFFF" />
+  </LinearGradientBrush>
   <!-- Tiefe: Ende -->
 </ResourceDictionary>

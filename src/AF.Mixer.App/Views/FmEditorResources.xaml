@@ -16,7 +16,7 @@
       <Setter Property="Background" Value="{DynamicResource Brush.Depth.Panel}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
       <Setter Property="Padding" Value="10,8" />
     </Style>
 

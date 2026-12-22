@@ -36,7 +36,7 @@
       <Setter Property="Background" Value="{DynamicResource Brush.Depth.Panel}" />
       <!-- Atelier: die Kopfzeile ist eine Insel auf dem Grund des Fensters (Abstand statt Trennlinie). -->
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
       <Setter Property="Margin" Value="6,6,6,0" />
       <Style.Triggers>
         <DataTrigger Binding="{Binding Complexity.Arrangement.IsBeginner}" Value="True">
@@ -81,6 +81,10 @@
   <!-- ===== Titelzeile rechts: Farbschema, Sprache, Einstellungen, Hilfe ===== -->
   <controls:ChromeWindow.TitleBarTrailingContent>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <!-- Stil der Oberfläche: Atelier oder Neumorphism -->
+      <ComboBox Style="{StaticResource ComboBox.Compact}" Width="116" Margin="4,0" VerticalAlignment="Center"
+                ItemsSource="{Binding UiStyleNames}" SelectedIndex="{Binding UiStyleIndex}"
+                AutomationProperties.Name="{loc:Loc UiStyle_Title}" loc:ContextHelp.Title="{loc:Loc UiStyle_Title}" loc:ContextHelp.Key="Help_UiStyle" />
       <controls:TriStateSwitch SelectedIndex="{Binding ThemeModeIndex}" FirstGlyph="&#xE706;" SecondGlyph="&#xE7F4;" ThirdGlyph="&#xE708;"
                                AutomationProperties.Name="{loc:Loc Theme_SwitchTitle}" AutomationProperties.ItemStatus="{Binding ThemeModeText}"
                                loc:ContextHelp.Title="{loc:Loc Theme_SwitchTitle}" loc:ContextHelp.Key="Help_ThemeSwitch" loc:ContextHelp.CommandId="options.theme" />
@@ -117,7 +121,7 @@
       <DockPanel LastChildFill="True" VerticalAlignment="Center">
 
         <!-- Transport: Anfang, Abspielen, Stopp, Aufnahme, Schleife, Metronom -->
-        <Border DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" VerticalAlignment="Center">
+        <controls:Plate DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal">
             <Button Style="{StaticResource Button.Transport}" Command="{Binding ReturnToStartCommand}"
                     loc:ContextHelp.Title="{loc:Loc Transport_ReturnToStart}" AutomationProperties.Name="{loc:Loc Transport_ReturnToStart}"
@@ -190,11 +194,11 @@
               <TextBlock Text="MIDI" FontWeight="SemiBold" FontSize="{DynamicResource FontSize.Caption}" />
             </ToggleButton>
           </StackPanel>
-        </Border>
+        </controls:Plate>
 
         <!-- Position (Takt·Schlag·Teil), Zeit, Länge, BPM, Taktart, Tonart – in allen Stufen gleich -->
         <!-- Atelier: die Transport-Anzeige ist ein Display – dunkel mit Bernstein-Schrift, in beiden Themen. -->
-        <Border DockPanel.Dock="Left" Style="{StaticResource Border.Display}" Padding="14,2" Margin="12,0,0,0"
+        <controls:Plate DockPanel.Dock="Left" Style="{StaticResource Border.Display}" Padding="14,2" Margin="12,0,0,0"
                 VerticalAlignment="Center" loc:ContextHelp.Key="Help_Position">
           <StackPanel Orientation="Horizontal">
             <StackPanel>
@@ -241,7 +245,7 @@
               </StackPanel>
             </Button>
           </StackPanel>
-        </Border>
+        </controls:Plate>
 
         <!-- Rechts: Rechenlast (Experte: je Kern), Stufenschalter -->
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0"
@@ -276,7 +280,7 @@
         </StackPanel>
 
         <Grid DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
-          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" AutomationProperties.Name="{loc:Loc Complexity_Label}" loc:ContextHelp.Key="Help_Complexity">
+          <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" AutomationProperties.Name="{loc:Loc Complexity_Label}" loc:ContextHelp.Key="Help_Complexity">
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="{loc:Loc Complexity_Individual}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,6,0"
                          Visibility="{Binding IsIndividualLevel, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_ComplexityIndividual" />
@@ -287,7 +291,7 @@
               <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Complexity" Content="{loc:Loc Complexity_Expert}"
                            IsChecked="{Binding HeaderLevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
             </StackPanel>
-          </Border>
+          </controls:Plate>
         </Grid>
 
         <!-- Mitte: Befehlssuche (Strg+K) -->
@@ -389,7 +393,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- Symbolleiste (Experte) -->
-        <controls:Plate Grid.Column="0" Width="{StaticResource Size.Rail}" Background="{DynamicResource Brush.Depth.Panel}" CornerRadius="{StaticResource Radius.Lg}" Margin="0,0,5,0"
+        <controls:Plate Grid.Column="0" Width="{StaticResource Size.Rail}" Background="{DynamicResource Brush.Depth.Panel}" CornerRadius="{DynamicResource Radius.Lg}" Margin="0,0,5,0"
                 controls:Plate.ShadowBrush="{DynamicResource Brush.Depth.Shadow}" controls:Plate.ShadowDepth="5" controls:Plate.Highlight="{DynamicResource Brush.Depth.Highlight}"
                 Padding="4,8" Visibility="{Binding Complexity.Arrangement.IsExpert, Converter={StaticResource BooleanToVisibility}}">
           <StackPanel>
@@ -430,7 +434,7 @@
         <!-- Inspektor -->
         <!-- Inspektor (Breite mit der Maus ziehbar, wird gespeichert) -->
         <controls:Plate Style="{StaticResource Plate.Island}" Grid.Column="1" DataContext="{Binding Inspector}" Visibility="{Binding DataContext.IsInspectorVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibility}}">
-          <views:InspectorView controls:Island.Radius="5" />
+          <views:InspectorView controls:Island.Radius="{DynamicResource Radius.Island}" />
         </controls:Plate>
         <GridSplitter x:Name="InspectorSplitter" Grid.Column="2" Width="5" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch"
                       Background="Transparent" Focusable="False" DragCompleted="InspectorSplitter_DragCompleted"
@@ -446,7 +450,7 @@
           </Grid.RowDefinitions>
 
           <controls:Plate Style="{StaticResource Plate.Island}" Grid.Row="0">
-            <DockPanel controls:Island.Radius="5">
+            <DockPanel controls:Island.Radius="{DynamicResource Radius.Island}">
             <views:ArrangementView DataContext="{Binding Arrangement}" PreviewMouseDown="ArrangementArea_PreviewMouseDown"
                                    AllowDrop="True" Drop="ArrangementArea_Drop" />
           </DockPanel>
@@ -459,7 +463,7 @@
 
           <!-- Dock (Standard, Experte) -->
           <controls:Plate Style="{StaticResource Plate.Island}" Grid.Row="2" Visibility="{Binding IsDockVisible, Converter={StaticResource BooleanToVisibility}}">
-            <DockPanel Background="{DynamicResource Brush.Surface.Lane}" controls:Island.Radius="5">
+            <DockPanel Background="{DynamicResource Brush.Surface.Lane}" controls:Island.Radius="{DynamicResource Radius.Island}">
             <Border DockPanel.Dock="Top" Height="{StaticResource Size.DockTabs}" Padding="8,0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
               <DockPanel VerticalAlignment="Center" LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
@@ -532,7 +536,7 @@
 
           <!-- Einfacher Mix (Einstieg) -->
           <controls:Plate Style="{StaticResource Plate.Island}" Grid.Row="2" Visibility="{Binding IsSimpleMixVisible, Converter={StaticResource BooleanToVisibility}}">
-            <views:SimpleMixView controls:Island.Radius="5" />
+            <views:SimpleMixView controls:Island.Radius="{DynamicResource Radius.Island}" />
           </controls:Plate>
         </Grid>
 
@@ -541,22 +545,22 @@
                       Background="Transparent" Focusable="False" DragCompleted="RightPanelSplitter_DragCompleted"
                       loc:ContextHelp.Title="{loc:Loc Browser_Resize}" loc:ContextHelp.Key="Help_BrowserResize" />
         <controls:Plate Style="{StaticResource Plate.Island}" Grid.Column="5" DataContext="{Binding Browser}" Visibility="{Binding DataContext.IsBrowserPanelVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibility}}">
-          <views:BrowserView controls:Island.Radius="5" />
+          <views:BrowserView controls:Island.Radius="{DynamicResource Radius.Island}" />
         </controls:Plate>
         <controls:Plate Style="{StaticResource Plate.Island}" Grid.Column="5" Visibility="{Binding IsCoachPanelVisible, Converter={StaticResource BooleanToVisibility}}">
-          <views:CoachView controls:Island.Radius="5" />
+          <views:CoachView controls:Island.Radius="{DynamicResource Radius.Island}" />
         </controls:Plate>
         <controls:Plate Style="{StaticResource Plate.Island}" Grid.Column="5" DataContext="{Binding History}" Visibility="{Binding DataContext.IsHistoryPanelVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibility}}">
-          <views:HistoryPanelView controls:Island.Radius="5" />
+          <views:HistoryPanelView controls:Island.Radius="{DynamicResource Radius.Island}" />
         </controls:Plate>
       </Grid>
 
       <!-- Vollbildansichten -->
       <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" Visibility="{Binding IsMixerActive, Converter={StaticResource BooleanToVisibility}}">
-        <views:MixerFullView controls:Island.Radius="5" />
+        <views:MixerFullView controls:Island.Radius="{DynamicResource Radius.Island}" />
       </controls:Plate>
       <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" Visibility="{Binding IsPianoRollActive, Converter={StaticResource BooleanToVisibility}}">
-        <Grid controls:Island.Radius="5">
+        <Grid controls:Island.Radius="{DynamicResource Radius.Island}">
         <Grid PreviewMouseDown="DockPianoRoll_PreviewMouseDown"
               Visibility="{Binding AudioEditor.IsActive, Converter={StaticResource InverseBooleanToVisibility}}">
         <views:PianoRollView DataContext="{Binding PianoRoll}"
@@ -569,23 +573,23 @@
       </Grid>
       </controls:Plate>
       <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" Visibility="{Binding IsAutomationActive, Converter={StaticResource BooleanToVisibility}}">
-        <views:AutomationView controls:Island.Radius="5" />
+        <views:AutomationView controls:Island.Radius="{DynamicResource Radius.Island}" />
       </controls:Plate>
       <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" DataContext="{Binding Routing}" Visibility="{Binding DataContext.IsRoutingActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibility}}">
-        <views:RoutingView controls:Island.Radius="5" />
+        <views:RoutingView controls:Island.Radius="{DynamicResource Radius.Island}" />
       </controls:Plate>
       <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" Visibility="{Binding IsPlaygroundActive, Converter={StaticResource BooleanToVisibility}}">
-        <views:PlaygroundView DataContext="{Binding Playground}" controls:Island.Radius="5" />
+        <views:PlaygroundView DataContext="{Binding Playground}" controls:Island.Radius="{DynamicResource Radius.Island}" />
       </controls:Plate>
       <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" Visibility="{Binding IsSettingsActive, Converter={StaticResource BooleanToVisibility}}">
-        <views:SettingsView controls:Island.Radius="5" />
+        <views:SettingsView controls:Island.Radius="{DynamicResource Radius.Island}" />
       </controls:Plate>
     </Grid>
 
     <!-- ===== Fußzeile ===== -->
     <!-- Virtuelles Keyboard: eingeblendet, solange es eingeschaltet ist (Menü „Virtuelles Keyboard verwenden“) -->
     <controls:Plate Style="{StaticResource Plate.Island}" Grid.Row="3" Margin="6,6,6,0" DataContext="{Binding VirtualKeyboard}" Visibility="{Binding IsShown, Converter={StaticResource BooleanToVisibility}}">
-      <views:VirtualKeyboardView controls:Island.Radius="5" />
+      <views:VirtualKeyboardView controls:Island.Radius="{DynamicResource Radius.Island}" />
     </controls:Plate>
 
     <Border Grid.Row="4" Height="{StaticResource Size.Statusbar}" Padding="{StaticResource Padding.Header}"
@@ -626,7 +630,7 @@
           <TextBlock Text="{Binding AudioFormatText}" Style="{StaticResource Text.Small}" VerticalAlignment="Center" loc:ContextHelp.Key="Help_AudioFormat" />
         </StackPanel>
         <!-- Smart Doctor: Problem, Ort, Lösung mit einem Klick; sonst die Statusmeldung -->
-        <Border DataContext="{Binding SmartDoctor}" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="8,2,6,2" CornerRadius="{StaticResource Radius.Sm}"
+        <Border DataContext="{Binding SmartDoctor}" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="8,2,6,2" CornerRadius="{DynamicResource Radius.Sm}"
                 Background="{DynamicResource Brush.Status.Warn.Soft}" Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibility}}"
                 loc:ContextHelp.Key="Help_SmartDoctor">
           <StackPanel Orientation="Horizontal">

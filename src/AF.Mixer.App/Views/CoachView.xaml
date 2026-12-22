@@ -27,7 +27,7 @@
         <TextBlock Text="{loc:Loc Coach_Intro}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
 
         <!-- Lernpfad: Karte „Nächster Schritt“ -->
-        <Border Margin="0,14,0,0" Padding="14" CornerRadius="{StaticResource Radius.Xl}" Background="{DynamicResource Brush.Accent.Soft}"
+        <Border Margin="0,14,0,0" Padding="14" CornerRadius="{DynamicResource Radius.Xl}" Background="{DynamicResource Brush.Accent.Soft}"
                 DataContext="{Binding Coach}" Visibility="{Binding HasActivePath, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_CoachCard">
           <StackPanel>
             <TextBlock Style="{StaticResource Text.Overline}" Foreground="{DynamicResource Brush.Accent.Text}">
@@ -74,7 +74,7 @@
           <ItemsControl ItemsSource="{Binding PathChoices}">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type assist:LearningPathChoice}">
-                <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}" loc:ContextHelp.Key="Help_CoachPaths">
+                <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="{DynamicResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}" loc:ContextHelp.Key="Help_CoachPaths">
                   <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="{loc:Loc Coach_StartPath}" Padding="10,0" Margin="6,0,0,0" VerticalAlignment="Center"
                             Command="{Binding DataContext.Coach.StartPathCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
@@ -91,7 +91,7 @@
         </StackPanel>
 
         <!-- Audio-Status -->
-        <Border Margin="0,14,0,0" Padding="12,10" CornerRadius="{StaticResource Radius.Lg}" loc:ContextHelp.Key="Help_CoachAudio">
+        <Border Margin="0,14,0,0" Padding="12,10" CornerRadius="{DynamicResource Radius.Lg}" loc:ContextHelp.Key="Help_CoachAudio">
           <Border.Style>
             <Style TargetType="Border">
               <Setter Property="Background" Value="{DynamicResource Brush.Status.Warn.Soft}" />
@@ -129,7 +129,7 @@
         <ItemsControl ItemsSource="{Binding Browser.SuggestedSounds}">
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="{x:Type viewModels:SoundItemViewModel}">
-              <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}"
+              <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="{DynamicResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}"
                       loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_CoachSound">
                 <DockPanel>
                   <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="{loc:Loc Coach_AddSound}" Padding="10,0" Margin="6,0,0,0"
@@ -161,7 +161,7 @@
         </ItemsControl>
 
         <!-- Tipp zur Spur -->
-        <Border Margin="0,12,0,0" Padding="12,10" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Accent.Soft}"
+        <Border Margin="0,12,0,0" Padding="12,10" CornerRadius="{DynamicResource Radius.Lg}" Background="{DynamicResource Brush.Accent.Soft}"
                 DataContext="{Binding Inspector}" Visibility="{Binding IsTipVisible, Converter={StaticResource BooleanToVisibility}}">
           <StackPanel>
             <TextBlock Text="{loc:Loc Inspector_Tip}" Style="{StaticResource Text.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}" />

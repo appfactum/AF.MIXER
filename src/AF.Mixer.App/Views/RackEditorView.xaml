@@ -48,12 +48,12 @@
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopfleiste -->
     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Rack_Pages">
+      <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Rack_Pages">
         <StackPanel Orientation="Horizontal">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="RackEditorPage" Content="{loc:Loc Rack_PageRack}" IsChecked="{Binding IsRackPage}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="RackEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
         </StackPanel>
-      </Border>
+      </controls:Plate>
 
       <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rack_Cables}" loc:ContextHelp.Key="Help_Rack_CableOpacity">
         <TextBlock Text="{loc:Loc Rack_Cables}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -110,7 +110,7 @@
       </Grid.ColumnDefinitions>
 
       <!-- Modul-Browser -->
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="12" loc:ContextHelp.Title="{loc:Loc Rack_Modules}" loc:ContextHelp.Key="Help_Rack_Browser">
+      <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="12" loc:ContextHelp.Title="{loc:Loc Rack_Modules}" loc:ContextHelp.Key="Help_Rack_Browser">
         <DockPanel>
           <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding ModuleSearch, UpdateSourceTrigger=PropertyChanged}"
                    AutomationProperties.Name="{loc:Loc Rack_SearchModules}" />
@@ -119,7 +119,7 @@
             <ItemsControl ItemsSource="{Binding BrowserGroups}" ItemTemplate="{StaticResource RackBrowserGroupTemplate}" Focusable="False" />
           </ScrollViewer>
         </DockPanel>
-      </Border>
+      </controls:Plate>
 
       <!-- Rack -->
       <Border Grid.Column="2">

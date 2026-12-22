@@ -41,7 +41,7 @@
 
       <!-- Stimmenanzeige: 16 (8, 32) Felder in Reihen zu sechzehn. -->
       <DataTemplate x:Key="PolyVoiceDisplayTemplate" DataType="{x:Type instruments:SawEditorViewModel}">
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="6,4" ToolTip="{Binding VoicesText}"
+        <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="6,4" ToolTip="{Binding VoicesText}"
                 loc:ContextHelp.Title="{loc:Loc Poly_VoiceDisplay}" loc:ContextHelp.Key="Help_Saw_VoiceDisplay">
           <ItemsControl ItemsSource="{Binding VisibleVoices}" ItemTemplate="{StaticResource PolyVoiceTemplate}" Focusable="False">
             <ItemsControl.ItemsPanel>
@@ -50,7 +50,7 @@
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
           </ItemsControl>
-        </Border>
+        </controls:Plate>
       </DataTemplate>
 
       <!-- ===== Signalweg ===== -->
@@ -68,7 +68,7 @@
           <Setter.Value>
             <ControlTemplate TargetType="Button">
               <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="{StaticResource Radius.Lg}" Padding="{TemplateBinding Padding}">
+                      CornerRadius="{DynamicResource Radius.Lg}" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Stretch" />
               </Border>
               <ControlTemplate.Triggers>
@@ -123,7 +123,7 @@
           <Grid>
             <StackPanel x:Name="Body" HorizontalAlignment="Center">
               <TextBlock x:Name="TileTitle" Text="{Binding ShortTitle}" Style="{StaticResource Text.Overline}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              <Border controls:DisplayScope.IsScreen="True" Width="88" Height="28" Margin="0,4" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}">
+              <Border controls:DisplayScope.IsScreen="True" Width="88" Height="28" Margin="0,4" CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}">
                 <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" StrokeThickness="1.4"
                                            Stroke="{DynamicResource Brush.Accent.Text}" Fill="{DynamicResource Brush.Accent}" MarkerBrush="{DynamicResource Brush.Accent}" RingBrush="{DynamicResource Brush.Surface.Panel}"
                                            GridBrush="{DynamicResource Brush.Lane.Line}" />
@@ -156,7 +156,7 @@
 
       <!-- Eine Verbindung unter „Bewegt von“ / „Ziele“: Klick zeigt sie in der Matrix, × entfernt sie. -->
       <DataTemplate x:Key="ModulationLinkTemplate" DataType="{x:Type instruments:ModulationLinkViewModel}">
-        <Border x:Name="Link" Height="26" Margin="0,0,0,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+        <Border x:Name="Link" Height="26" Margin="0,0,0,4" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
                 BorderThickness="1" BorderBrush="Transparent" loc:ContextHelp.Key="Help_Poly_MovedBy" loc:ContextHelp.Title="{Binding SourceName}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="×" FontSize="13" MinWidth="22" MinHeight="22" Command="{Binding RemoveCommand}"
@@ -185,7 +185,7 @@
       <!-- Eine Quelle zum Ziehen (Hüllkurve, LFO, Makro, Mod-Rad …). -->
       <DataTemplate x:Key="DragSourceTemplate">
         <Border loc:ModulationDrag.IsSource="True" Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Modulation}" BorderThickness="1"
-                CornerRadius="{StaticResource Radius.Md}" Padding="8,3" Margin="0,0,6,6" Cursor="SizeAll"
+                CornerRadius="{DynamicResource Radius.Md}" Padding="8,3" Margin="0,0,6,6" Cursor="SizeAll"
                 AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_Poly_DragSource">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="⠿" Foreground="{DynamicResource Brush.Modulation.Text}" Margin="0,0,6,0" VerticalAlignment="Center" />
@@ -202,7 +202,7 @@
             <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
                        Margin="14,0,0,0" TextTrimming="CharacterEllipsis" />
           </DockPanel>
-          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,6" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
                   Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}">
             <DockPanel>
               <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="13" Margin="0,1,8,0" VerticalAlignment="Center"
@@ -218,7 +218,7 @@
               <ColumnDefinition Width="*" MinWidth="406" />
               <ColumnDefinition Width="190" />
             </Grid.ColumnDefinitions>
-            <Border controls:DisplayScope.IsScreen="True" Height="178" VerticalAlignment="Top" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+            <Border controls:DisplayScope.IsScreen="True" Height="178" VerticalAlignment="Top" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
               <Grid>
                 <controls:ModuleVisualView x:Name="DetailVisual" Visual="{Binding Visual}" Version="{Binding Visual.Version}" ShowsGrid="True" StrokeThickness="2" Margin="4"
@@ -365,7 +365,7 @@
       <DataTemplate DataType="{x:Type instruments:ModulatorViewModel}">
         <DockPanel>
           <StackPanel DockPanel.Dock="Left" Margin="0,0,18,0">
-            <Border controls:DisplayScope.IsScreen="True" Width="210" Height="66" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+            <Border controls:DisplayScope.IsScreen="True" Width="210" Height="66" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
               <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" StrokeThickness="1.8" Margin="3"
                                          Stroke="{DynamicResource Brush.Modulation.Text}" Fill="{DynamicResource Brush.Modulation}" GridBrush="{DynamicResource Brush.Lane.Line}"
@@ -410,7 +410,7 @@
       <!-- Eine Zeile der Matrix: Nummer, Quelle → Ziel, Steuerung, Stärke, Leeren. Leere Zeilen gedimmt, Pad-Quellen violett,
            die Zeile zu einer gewählten Verbindung mit Akzentrahmen. Drei Spalten zu je 368 Pixel. -->
       <DataTemplate x:Key="MatrixRowTemplate" DataType="{x:Type instruments:SawSlotViewModel}">
-        <Border x:Name="Row" Width="368" Height="26" Margin="0,0,10,3" Padding="4,0" CornerRadius="{StaticResource Radius.Md}"
+        <Border x:Name="Row" Width="368" Height="26" Margin="0,0,10,3" Padding="4,0" CornerRadius="{DynamicResource Radius.Md}"
                 Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                 loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_Poly_Matrix">
           <Grid>
@@ -580,24 +580,24 @@
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopf (ab Standard): Seiten, Modell, Ebene A/B, Stimmenanzeige. Feste Breiten, damit nichts springt. -->
     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding ShowsPages, Converter={StaticResource BooleanToVisibility}}">
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Saw_Pages">
+      <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Saw_Pages">
         <StackPanel Orientation="Horizontal">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SawEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SawEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SawEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
         </StackPanel>
-      </Border>
+      </controls:Plate>
 
       <!-- Güte: Rechenaufwand des Klangkerns (einfache oder doppelte Abtastrate) -->
       <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center"
                   loc:ContextHelp.Title="{loc:Loc Saw_Quality}" loc:ContextHelp.Key="Help_Saw_Quality">
         <TextBlock Text="{loc:Loc Saw_Quality}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3">
+        <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3">
           <StackPanel Orientation="Horizontal">
             <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SawQuality" Content="{loc:Loc Saw_SawQuality_Eco}" IsChecked="{Binding IsQualityEco}" MinWidth="64" />
             <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SawQuality" Content="{loc:Loc Saw_SawQuality_High}" IsChecked="{Binding IsQualityHigh}" MinWidth="64" />
           </StackPanel>
-        </Border>
+        </controls:Plate>
       </StackPanel>
 
       <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PolyVoiceDisplayTemplate}" Margin="0,0,0,6" VerticalAlignment="Center" Focusable="False" />

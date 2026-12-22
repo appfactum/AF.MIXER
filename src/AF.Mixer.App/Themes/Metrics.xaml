@@ -59,6 +59,15 @@
   <CornerRadius x:Key="Radius.Xl">6</CornerRadius>
   <CornerRadius x:Key="Radius.2xl">7</CornerRadius>
   <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
+  <!-- Form des Stils: Themes/Shape.Neumorphism.xaml überschreibt Radien, Zeiger und Kennzeichen. -->
+  <system:Double x:Key="Radius.Island">5</system:Double>
+  <system:Double x:Key="Size.Knob.Pointer.Width">3</system:Double>
+  <system:Double x:Key="Size.Knob.Pointer.Length">10</system:Double>
+  <Thickness x:Key="Margin.Knob.Pointer">0,4,0,0</Thickness>
+  <!-- Farbbalken oben am Kanalzug -->
+  <Thickness x:Key="Margin.Strip.Bar">0</Thickness>
+  <CornerRadius x:Key="Radius.Strip.Bar">4,4,0,0</CornerRadius>
+  <system:Boolean x:Key="Style.IsNeumorphic">False</system:Boolean>
 
   <Thickness x:Key="Padding.Panel">16</Thickness>
   <Thickness x:Key="Padding.Header">16,0</Thickness>

@@ -36,7 +36,7 @@
 
     <!-- Modus-Kennzeichen an der Spur: Touch, Latch, Schreiben, Trim in Akzentfarbe -->
     <Style x:Key="Border.ModeBadge" TargetType="Border">
-      <Setter Property="CornerRadius" Value="{StaticResource Radius.Xs}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Xs}" />
       <Setter Property="Padding" Value="5,0" />
       <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
       <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
@@ -80,7 +80,7 @@
               DataContext="{Binding AutomationView}">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <TextBlock Text="{loc:Loc Automation_ModeLabel}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
-          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Key="Help_AutomationMode">
+          <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Key="Help_AutomationMode">
             <ItemsControl ItemsSource="{Binding ModeChoices}" ItemTemplate="{StaticResource ModeChoiceTemplate}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -88,9 +88,9 @@
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
             </ItemsControl>
-          </Border>
+          </controls:Plate>
           <TextBlock Text="{loc:Loc Automation_DrawLabel}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="16,0,8,0" />
-          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Key="Help_AutomationTool">
+          <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Key="Help_AutomationTool">
             <ItemsControl ItemsSource="{Binding ToolChoices}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -104,7 +104,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-          </Border>
+          </controls:Plate>
           <ToggleButton Style="{StaticResource ToggleButton.Small}" Width="Auto" Height="30" Padding="10,0" Margin="16,0,0,0"
                         Content="{loc:Loc Automation_FollowClips}" IsChecked="{Binding IsFollowingClips}" loc:ContextHelp.Key="Help_AutomationFollowClips" />
           <Button Style="{StaticResource Button.Dropdown}" Margin="8,0,0,0" loc:DropDownMenu.OpensOnClick="True" loc:ContextHelp.Key="Help_AutomationGrid">
@@ -297,7 +297,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type automation:AutomationParameterOptionViewModel}">
                 <DockPanel Margin="0,3">
-                  <Border DockPanel.Dock="Right" CornerRadius="{StaticResource Radius.Xs}" Padding="5,1" Background="{DynamicResource Brush.Accent.Soft}"
+                  <Border DockPanel.Dock="Right" CornerRadius="{DynamicResource Radius.Xs}" Padding="5,1" Background="{DynamicResource Brush.Accent.Soft}"
                           Visibility="{Binding IsAutomated, Converter={StaticResource BooleanToVisibility}}">
                     <TextBlock Text="{loc:Loc Automation_Automated}" FontSize="{DynamicResource FontSize.Caption}" Foreground="{DynamicResource Brush.Accent.Text}" />
                   </Border>

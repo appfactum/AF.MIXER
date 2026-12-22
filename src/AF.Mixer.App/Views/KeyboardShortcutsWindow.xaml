@@ -24,7 +24,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type menus:ShortcutListEntry}">
                     <DockPanel Margin="0,3">
-                      <Border DockPanel.Dock="Right" Padding="8,2" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Raised}"
+                      <Border DockPanel.Dock="Right" Padding="8,2" CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Raised}"
                               BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                         <TextBlock Text="{Binding ShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Small}" />
                       </Border>

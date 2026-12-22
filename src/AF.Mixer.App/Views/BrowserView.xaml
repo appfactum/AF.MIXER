@@ -111,7 +111,7 @@
         <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Width="24" Height="24" MinHeight="24" Padding="0" Margin="4,0,0,0" Content="+"
                 Command="{Binding DataContext.Plugins.AddToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                 loc:ContextHelp.Title="{loc:Loc Plugins_AddToTrack}" AutomationProperties.Name="{loc:Loc Plugins_AddToTrack}" loc:ContextHelp.Key="Help_BrowserPluginAdd" />
-        <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="{StaticResource Radius.Md}" Margin="0,0,8,0" Background="{DynamicResource Brush.Accent.Soft}">
+        <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="{DynamicResource Radius.Md}" Margin="0,0,8,0" Background="{DynamicResource Brush.Accent.Soft}">
           <TextBlock Text="{Binding Glyph}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Accent.Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
         <StackPanel VerticalAlignment="Center">
@@ -131,7 +131,7 @@
         <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Width="24" Height="24" MinHeight="24" Padding="0" Margin="4,0,0,0" Content="+"
                 Command="{Binding DataContext.Plugins.AddChainToSelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                 loc:ContextHelp.Title="{loc:Loc Plugins_AddToTrack}" AutomationProperties.Name="{loc:Loc Plugins_AddToTrack}" loc:ContextHelp.Key="Help_BrowserChain" />
-        <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="{StaticResource Radius.Md}" Margin="0,0,8,0" Background="{DynamicResource Brush.Accent.Soft}">
+        <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="{DynamicResource Radius.Md}" Margin="0,0,8,0" Background="{DynamicResource Brush.Accent.Soft}">
           <TextBlock Text="{Binding Glyph}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Accent.Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
         <StackPanel VerticalAlignment="Center">
@@ -223,7 +223,7 @@
                 loc:ContextHelp.Title="{loc:Loc Browser_ApplyToTrack}" AutomationProperties.Name="{loc:Loc Browser_ApplyToTrack}" loc:ContextHelp.Key="Help_BrowserApply" />
         <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Icon}" FontSize="10" Text="&#xE76C;" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="4,0,2,0"
                    Visibility="{Binding IsFolder, Converter={StaticResource BooleanToVisibility}}" />
-        <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="{StaticResource Radius.Md}" Margin="0,0,8,0">
+        <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="{DynamicResource Radius.Md}" Margin="0,0,8,0">
           <Border.Style>
             <Style TargetType="Border">
               <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
@@ -294,7 +294,7 @@
     <Style x:Key="Border.FilterField" TargetType="Border">
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Md}" />
       <Style.Triggers>
         <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
           <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
@@ -311,7 +311,7 @@
       <Setter Property="DockPanel.Dock" Value="Bottom" />
       <Setter Property="Margin" Value="0,8,0,0" />
       <Setter Property="Padding" Value="10" />
-      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
       <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
     </Style>
   </UserControl.Resources>
@@ -321,21 +321,21 @@
     <!-- Alle Reiter gleich aufgebaut: Suche bzw. Ordnerzeile, Chips, Liste, Karte des gewählten Eintrags. Nie ein Baum. -->
     <DockPanel Margin="12,10">
       <!-- Reiter: füllen die volle Breite -->
-      <Border x:Name="TabRow" DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3">
+      <controls:Plate x:Name="TabRow" DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3">
         <UniformGrid Rows="1">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Sounds}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Sounds}}" loc:ContextHelp.Key="Help_BrowserSounds" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Loops}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Loops}}" loc:ContextHelp.Key="Help_BrowserLoops" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Files}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Files}}" loc:ContextHelp.Key="Help_BrowserFiles" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Plugins}" IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Plugins}}" loc:ContextHelp.Key="Help_BrowserPlugins" />
         </UniformGrid>
-      </Border>
+      </controls:Plate>
       <!-- Reiter im Spielplatz: nur Klänge und Loops, mit eigener Auswahl (unabhängig vom Browser im Arrangement) -->
-      <Border x:Name="PlaygroundTabRow" DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Visibility="Collapsed">
+      <controls:Plate x:Name="PlaygroundTabRow" DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Visibility="Collapsed">
         <UniformGrid Rows="1">
           <RadioButton x:Name="PlaygroundSoundsTab" Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Browser_Sounds}" Checked="PlaygroundTab_Checked" loc:ContextHelp.Key="Help_PlayBrowserSounds" />
           <RadioButton x:Name="PlaygroundLoopsTab" Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Browser_Loops}" IsChecked="True" Checked="PlaygroundTab_Checked" loc:ContextHelp.Key="Help_PlayLibrary" />
         </UniformGrid>
-      </Border>
+      </controls:Plate>
 
       <!-- Die vier Reiter liegen übereinander in einem Raster und füllen immer die volle Breite
            (in der äußeren DockPanel würden sie sonst links andocken und sich nach ihrem Inhalt richten). -->
@@ -345,7 +345,7 @@
         <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
         <!-- Dreier-Wahl: alle, Favoriten, eigene – je mit Trefferzahl -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Browser_SourceTitle}" loc:ContextHelp.Key="Help_BrowserSource">
+        <controls:Plate DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Browser_SourceTitle}" loc:ContextHelp.Key="Help_BrowserSource">
         <UniformGrid Rows="1">
           <RadioButton Style="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
                        IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.All}}">
@@ -360,7 +360,7 @@
             <TextBlock><Run Text="{loc:Loc Browser_OwnSounds}" /><Run Text=" " /><Run Text="{Binding OwnSoundsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
           </RadioButton>
         </UniformGrid>
-        </Border>
+        </controls:Plate>
         <!-- Zwei Auswahlfelder nebeneinander; ein gesetztes Feld ist in der Akzentfarbe gerahmt -->
         <Grid DockPanel.Dock="Top" Margin="0,8,0,0">
           <Grid.ColumnDefinitions>
@@ -417,7 +417,7 @@
         <TextBox DockPanel.Dock="Top" Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
         <!-- Dreier-Wahl: alle, Favoriten, eigene – je mit Trefferzahl -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Browser_SourceTitle}" loc:ContextHelp.Key="Help_BrowserSource">
+        <controls:Plate DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Browser_SourceTitle}" loc:ContextHelp.Key="Help_BrowserSource">
         <UniformGrid Rows="1">
           <RadioButton Style="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
                        IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.All}}">
@@ -432,7 +432,7 @@
             <TextBlock><Run Text="{loc:Loc Browser_OwnSounds}" /><Run Text=" " /><Run Text="{Binding OwnLoopsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
           </RadioButton>
         </UniformGrid>
-        </Border>
+        </controls:Plate>
         <!-- Zwei Auswahlfelder nebeneinander; ein gesetztes Feld ist in der Akzentfarbe gerahmt -->
         <Grid DockPanel.Dock="Top" Margin="0,8,0,0">
           <Grid.ColumnDefinitions>
@@ -457,7 +457,7 @@
         <!-- Als was Loops eingefügt werden: Die Spur entscheidet, immer Audio oder immer MIDI (dann nur Loops mit Noten) -->
         <StackPanel x:Name="InsertAsRow" DockPanel.Dock="Top" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Loops_InsertAs}" loc:ContextHelp.Key="Help_LoopForm">
           <TextBlock Text="{loc:Loc Loops_InsertAs}" Style="{StaticResource Text.Overline}" Margin="0,0,0,3" />
-          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3">
+          <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3">
             <Grid>
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
@@ -471,7 +471,7 @@
               <RadioButton Grid.Column="2" Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Loops_FormMidi}"
                            IsChecked="{Binding InsertForm, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static loops:LoopInsertForm.Midi}}" loc:ContextHelp.Key="Help_LoopForm" />
             </Grid>
-          </Border>
+          </controls:Plate>
         </StackPanel>
         <!-- „Passt zu …“: folgt der Tonart des Projekts; eingeschaltet zeigt die Liste nur passende Loops -->
         <ToggleButton DockPanel.Dock="Top" HorizontalAlignment="Left" Style="{StaticResource ToggleButton.Option}" Height="24" Margin="0,8,0,0"
@@ -533,7 +533,7 @@
                  AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
         <!-- Zweier-Wahl: Plugins oder eigene Ketten – zwei getrennte Listen, je mit Anzahl. Die Filter darunter gehören
              nur zu den Plugins und sind bei den Ketten nicht zu sehen. -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Plugins_SourceTitle}" loc:ContextHelp.Key="Help_PluginSource">
+        <controls:Plate DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Plugins_SourceTitle}" loc:ContextHelp.Key="Help_PluginSource">
           <UniformGrid Rows="1">
             <RadioButton Style="{StaticResource RadioButton.Segment}" IsChecked="{Binding IsPluginsSource}" loc:ContextHelp.Key="Help_PluginSource">
               <TextBlock><Run Text="{loc:Loc Browser_Plugins}" /><Run Text=" " /><Run Text="{Binding PluginCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
@@ -542,7 +542,7 @@
               <TextBlock><Run Text="{loc:Loc Chains_Filter}" /><Run Text=" " /><Run Text="{Binding ChainCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
             </RadioButton>
           </UniformGrid>
-        </Border>
+        </controls:Plate>
         <WrapPanel DockPanel.Dock="Top" Margin="0,8,0,0" Visibility="{Binding IsPluginList, Converter={StaticResource BooleanToVisibility}}">
           <RadioButton Style="{StaticResource RadioButton.Chip}" GroupName="PluginFilter" Content="{loc:Loc Plugins_FilterAll}" loc:ContextHelp.Key="Help_PluginFilter"
                        IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static plugins:PluginFilter.All}}" />
@@ -563,7 +563,7 @@
                   loc:ContextHelp.Title="{loc:Loc Settings_PluginScanNow}" AutomationProperties.Name="{loc:Loc Settings_PluginScanNow}" />
           <TextBlock Text="{Binding ScanText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
         </DockPanel>
-        <Border DockPanel.Dock="Top" Margin="0,0,0,6" Padding="8,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+        <Border DockPanel.Dock="Top" Margin="0,0,0,6" Padding="8,4" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
                 Visibility="{Binding HasVst2Notice, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_PluginVst2">
           <TextBlock Text="{Binding Vst2NoticeText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" />
         </Border>
@@ -653,9 +653,9 @@
     </DockPanel>
   </Border>
   <!-- Etwas aus dem Arrangement (Clip, Spur, Effekt) schwebt über dem Browser: Rahmen in Akzentfarbe und was das Ablegen bewirkt -->
-  <Border IsHitTestVisible="False" Margin="4" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Accent}"
+  <Border IsHitTestVisible="False" Margin="4" CornerRadius="{DynamicResource Radius.Lg}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Accent}"
           Background="{DynamicResource Brush.Accent.Soft}" Visibility="{Binding HasDropHint, Converter={StaticResource BooleanToVisibility}}">
-    <Border VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" Padding="14,10" CornerRadius="{StaticResource Radius.Md}"
+    <Border VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" Padding="14,10" CornerRadius="{DynamicResource Radius.Md}"
             Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1">
       <TextBlock Text="{Binding DropHintText}" Style="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" TextAlignment="Center" />
     </Border>
