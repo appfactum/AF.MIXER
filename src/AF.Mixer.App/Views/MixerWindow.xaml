@@ -19,7 +19,7 @@
 
   <Grid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
     <controls:Plate Style="{StaticResource Plate.Island}" Margin="6">
-      <views:MixerFullView controls:Island.Radius="{DynamicResource Radius.Island}" />
+      <views:MixerFullView controls:Island.Radius="5" />
     </controls:Plate>
   </Grid>
 </controls:ChromeWindow>

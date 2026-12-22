@@ -64,16 +64,6 @@ public enum AccentColor
     Amber,
 }
 
-/// <summary>Stil der Oberfläche; unabhängig von Hell/Dunkel. Größen und Abstände sind in allen Stilen gleich.</summary>
-public enum UiStyle
-{
-    /// <summary>„Atelier“: feine Konturen, Lichtkanten, dunkler Grund (Standard).</summary>
-    Atelier,
-
-    /// <summary>„Neumorphism“: Element und Grund in einer Farbe, die Form entsteht aus hellem und dunklem Schatten.</summary>
-    Neumorphism,
-}
-
 /// <summary>Bereitstellung für Dauerhaftes (Einstellungen-Datei). Tests verwenden <see cref="InMemorySettingsStore"/>.</summary>
 public interface ISettingsStore
 {
@@ -137,9 +127,6 @@ public sealed class AppSettings
 
     /// <summary>Farbschema.</summary>
     public ThemePreference Theme { get; set; } = ThemePreference.System;
-
-    /// <summary>Stil der Oberfläche (Atelier oder Neumorphism).</summary>
-    public UiStyle UiStyle { get; set; } = UiStyle.Atelier;
 
     /// <summary>Sprache („de“ oder „en“); leer = Systemsprache.</summary>
     public string Language { get; set; } = string.Empty;

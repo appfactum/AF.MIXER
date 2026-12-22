@@ -70,10 +70,6 @@ public static class AccentPalette
     public static Color SelectedCardTopFor(AccentColor accent, bool isDarkTheme)
         => isDarkTheme ? Mix(ColorFor(accent), Color.FromRgb(0x22, 0x21, 0x1F), 0.85) : Mix(ColorFor(accent), Colors.White, 0.78);
 
-    /// <summary>Fläche eines gewählten Kanalzugs im Stil „Neumorphism“: der Grund mit einem Hauch der Akzentfarbe, ohne Verlauf.</summary>
-    public static Color SelectedSurfaceFor(AccentColor accent, bool isDarkTheme)
-        => Mix(ColorFor(accent), isDarkTheme ? Color.FromRgb(0x2A, 0x2C, 0x33) : Color.FromRgb(0xE3, 0xE0, 0xD9), 0.88);
-
     /// <summary>Fläche eines gewählten Kanalzugs, unten.</summary>
     public static Color SelectedCardBottomFor(AccentColor accent, bool isDarkTheme)
         => isDarkTheme ? Mix(ColorFor(accent), Color.FromRgb(0x17, 0x16, 0x1A), 0.9) : Mix(ColorFor(accent), Color.FromRgb(0xF0, 0xED, 0xE6), 0.82);

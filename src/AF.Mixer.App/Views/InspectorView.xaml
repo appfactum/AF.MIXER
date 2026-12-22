@@ -208,7 +208,7 @@
               <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc AudioClip_SoftFades}" IsChecked="{Binding HasSoftFades}" Foreground="{DynamicResource Brush.Text.Primary}"
                         Margin="0,0,0,8" loc:ContextHelp.Key="Help_ClipFades" />
               <!-- ===== Tempo & Dehnung: Faktor, Länge, Schnellbefehle, Quelltempo, Dehn-Art ===== -->
-              <Border Margin="0,0,0,0" Padding="10,8" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}" loc:ContextHelp.Key="Help_ClipStretch">
+              <Border Margin="0,0,0,0" Padding="10,8" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}" loc:ContextHelp.Key="Help_ClipStretch">
                 <StackPanel>
                   <DockPanel Margin="0,0,0,6">
                     <Border DockPanel.Dock="Right" loc:PillShape.IsPill="True" Padding="7,1" Background="{DynamicResource Brush.Accent.Soft}" VerticalAlignment="Center"
@@ -338,7 +338,7 @@
             <ItemsControl ItemsSource="{Binding Effects}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type devices:EffectViewModel}">
-                  <Border CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}" Margin="0,0,0,4" Padding="6,4">
+                  <Border CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}" Margin="0,0,0,4" Padding="6,4">
                     <DockPanel>
                       <ToggleButton DockPanel.Dock="Left" Style="{StaticResource ToggleButton.Small}" Width="22" Height="22" Content="⏻" IsChecked="{Binding IsActive}"
                                     loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" AutomationProperties.Name="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectPower" />
@@ -372,7 +372,7 @@
           </StackPanel>
 
           <!-- ===== Tipp ===== -->
-          <Border Margin="0,16,0,0" Padding="10,8" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Accent.Soft}"
+          <Border Margin="0,16,0,0" Padding="10,8" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Accent.Soft}"
                   Visibility="{Binding IsTipVisible, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_Tip">
             <StackPanel>
               <TextBlock Text="{loc:Loc Inspector_Tip}" Style="{StaticResource Text.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}" />

@@ -2,7 +2,6 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:AF.Mixer.App.Services"
-             xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
              xmlns:converters="clr-namespace:AF.Mixer.App.Converters"
              xmlns:instruments="clr-namespace:AF.Mixer.ViewModels.Instruments;assembly=AF.Mixer.ViewModels"
              xmlns:devices="clr-namespace:AF.Mixer.ViewModels.Devices;assembly=AF.Mixer.ViewModels"
@@ -67,12 +66,12 @@
                     Visibility="{Binding IsNotBeginner, Converter={StaticResource BooleanToVisibility}}">
           <StackPanel Margin="16,0,0,0" loc:ContextHelp.Title="{loc:Loc Gm_Mode}" loc:ContextHelp.Key="Help_GmMode">
             <TextBlock Text="{loc:Loc Gm_Mode}" Style="{StaticResource Text.Overline}" Margin="0,0,0,3" />
-            <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3">
+            <Border Style="{StaticResource Border.RaisedGroup}" Padding="3">
               <StackPanel Orientation="Horizontal">
                 <RadioButton Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Gm_ModeModern}" IsChecked="{Binding IsModernMode}" />
                 <RadioButton Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Gm_ModeCompatible}" IsChecked="{Binding IsCompatibleMode}" />
               </StackPanel>
-            </controls:Plate>
+            </Border>
           </StackPanel>
           <TextBlock Text="{Binding VoicesText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Bottom" Margin="14,0,0,8" />
         </StackPanel>
@@ -151,7 +150,7 @@
         </DockPanel>
 
         <!-- Gewählter Klang mit Pfeilen und Anspielen -->
-        <controls:Plate DockPanel.Dock="Bottom" Style="{StaticResource Border.RaisedGroup}" Padding="12,10" Margin="0,10,0,0">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.RaisedGroup}" Padding="12,10" Margin="0,10,0,0">
           <DockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
               <Button Style="{StaticResource Button.Icon}" Command="{Binding PreviousSoundCommand}" loc:ContextHelp.Title="{loc:Loc Gm_Previous}" AutomationProperties.Name="{loc:Loc Gm_Previous}">
@@ -167,7 +166,7 @@
               <TextBlock Text="{Binding SelectedMeta}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
             </StackPanel>
           </DockPanel>
-        </controls:Plate>
+        </Border>
 
         <!-- Schlagzeug: die Schlaginstrumente des Sets zum Anspielen -->
         <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="0,8,0,0" Margin="0,8,0,0" MaxHeight="190"

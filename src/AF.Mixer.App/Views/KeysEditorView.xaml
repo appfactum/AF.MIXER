@@ -109,7 +109,7 @@
           <Setter.Value>
             <ControlTemplate TargetType="Button">
               <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="{DynamicResource Radius.Lg}" Padding="{TemplateBinding Padding}">
+                      CornerRadius="{StaticResource Radius.Lg}" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Stretch" />
               </Border>
               <ControlTemplate.Triggers>
@@ -167,7 +167,7 @@
           <Grid>
             <StackPanel x:Name="Body" HorizontalAlignment="Center">
               <TextBlock x:Name="TileTitle" Text="{Binding ShortTitle}" Style="{StaticResource Text.Overline}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              <Border controls:DisplayScope.IsScreen="True" Width="88" Height="28" Margin="0,4" CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}">
+              <Border controls:DisplayScope.IsScreen="True" Width="88" Height="28" Margin="0,4" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}">
                 <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" StrokeThickness="1.4"
                                            Stroke="{DynamicResource Brush.Accent.Text}" Fill="{DynamicResource Brush.Accent}" MarkerBrush="{DynamicResource Brush.Accent}" RingBrush="{DynamicResource Brush.Surface.Panel}"
                                            GridBrush="{DynamicResource Brush.Lane.Line}" />
@@ -206,7 +206,7 @@
 
       <!-- Ein Pad-Ziel unter „Bewegt von“: Punkt in Pad-Blau; Klick zeigt den Reiter Pad-Ziele, × entfernt es. -->
       <DataTemplate x:Key="ModulationLinkTemplate" DataType="{x:Type instruments:ModulationLinkViewModel}">
-        <Border x:Name="Link" Height="26" Margin="0,0,0,4" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+        <Border x:Name="Link" Height="26" Margin="0,0,0,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
                 BorderThickness="1" BorderBrush="Transparent" loc:ContextHelp.Key="Help_Poly_MovedBy" loc:ContextHelp.Title="{Binding SourceName}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="×" FontSize="13" MinWidth="22" MinHeight="22" Command="{Binding RemoveCommand}"
@@ -295,7 +295,7 @@
 
       <!-- Instrument: Familie, Modelle der Familie und die Charakter-Voreinstellungen – für die Schicht im Kopf. -->
       <DataTemplate DataType="{x:Type instruments:KeysInstrumentDisplayViewModel}">
-        <Border Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{DynamicResource Radius.Md}" Padding="10,8" Width="300" VerticalAlignment="Top"
+        <Border Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{StaticResource Radius.Md}" Padding="10,8" Width="300" VerticalAlignment="Top"
                 loc:ContextHelp.Title="{loc:Loc Keys_Model}" loc:ContextHelp.Key="Help_Keys_Model">
           <StackPanel>
             <TextBlock Text="{Binding LayerText}" Style="{StaticResource Text.Overline}" Margin="0,0,0,6" />
@@ -324,7 +324,7 @@
       <!-- Mechanik je Modell: Flügel und Klavier von der Seite (Deckel im Winkel des Reglers, gestrichelt wohin das Pad ihn zieht),
            E-Piano Klangstab, Zinke und Tonabnehmer, Clavinet die vier Filter-Wippen, Cembalo die vier Register. -->
       <DataTemplate DataType="{x:Type instruments:KeysMechanicsDisplayViewModel}">
-        <Border Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{DynamicResource Radius.Md}" Width="300" VerticalAlignment="Top"
+        <Border Background="{DynamicResource Brush.Surface.Lane}" CornerRadius="{StaticResource Radius.Md}" Width="300" VerticalAlignment="Top"
                 loc:ContextHelp.Title="{loc:Loc Keys_Mechanics}" loc:ContextHelp.Key="Help_Keys_Mechanics">
           <StackPanel>
             <Canvas Width="300" Height="168" Visibility="{Binding ShowsLid, Converter={StaticResource BooleanToVisibility}}" AutomationProperties.Name="{Binding LidText}">
@@ -416,7 +416,7 @@
             <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
                        Margin="4,0,0,0" TextTrimming="CharacterEllipsis" />
           </DockPanel>
-          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,6" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
                   Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}">
             <DockPanel>
               <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="13" Margin="0,1,8,0" VerticalAlignment="Center"
@@ -437,7 +437,7 @@
                      Visibility="{Binding HasDisplay, Converter={StaticResource BooleanToVisibility}}">
               <ContentControl Content="{Binding Display}" Focusable="False" />
             </Viewbox>
-            <Border controls:DisplayScope.IsScreen="True" Width="260" Height="178" VerticalAlignment="Top" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+            <Border controls:DisplayScope.IsScreen="True" Width="260" Height="178" VerticalAlignment="Top" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Visibility="{Binding HasDisplay, Converter={StaticResource InverseBooleanToVisibility}}">
               <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" ShowsGrid="True" StrokeThickness="2" Margin="4"
                                          Stroke="{DynamicResource Brush.Accent.Text}" Fill="{DynamicResource Brush.Accent}" MarkerBrush="{DynamicResource Brush.Accent}" RingBrush="{DynamicResource Brush.Surface.Panel}"
@@ -445,7 +445,7 @@
             </Border>
             <StackPanel Grid.Column="1" Margin="16,0,8,0" VerticalAlignment="Top">
               <!-- Feste Gruppen (Experte): Effekte Kompressor · Modulation · Delay -->
-              <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left"
+              <Border Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left"
                       Visibility="{Binding ShowsGroups, Converter={StaticResource BooleanToVisibility}}">
                 <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource GroupButtonTemplate}" Focusable="False">
                   <ItemsControl.ItemsPanel>
@@ -454,7 +454,7 @@
                     </ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                 </ItemsControl>
-              </controls:Plate>
+              </Border>
               <!-- Bedienelemente: alle gleich breit (fünf Spalten, höchstens zwei Reihen), Regler mit Ring und Ablegen. -->
               <ItemsControl ItemsSource="{Binding DetailControls}" Focusable="False">
                 <ItemsControl.Resources>
@@ -589,7 +589,7 @@
         <StackPanel Orientation="Horizontal">
           <StackPanel Width="190" VerticalAlignment="Top" loc:ContextHelp.Title="{Binding Mode.Label}" loc:ContextHelp.Key="{Binding Mode.HelpKey}">
             <TextBlock Text="{loc:Loc Keys_Layers}" Style="{StaticResource Text.Overline}" Margin="0,0,0,4" />
-            <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="2" HorizontalAlignment="Left">
+            <Border Style="{StaticResource Border.RaisedGroup}" Padding="2" HorizontalAlignment="Left">
               <ItemsControl ItemsSource="{Binding Mode.Options}" ItemTemplate="{StaticResource SegmentOptionTemplate}" Focusable="False">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
@@ -597,7 +597,7 @@
                   </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
               </ItemsControl>
-            </controls:Plate>
+            </Border>
             <TextBlock Text="{Binding Hint}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0" />
           </StackPanel>
           <ItemsControl ItemsSource="{Binding Knobs}" Focusable="False" VerticalAlignment="Top" Margin="8,0,16,0">
@@ -608,7 +608,7 @@
             </ItemsControl.ItemsPanel>
           </ItemsControl>
           <StackPanel VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Keys_SplitPoint}" loc:ContextHelp.Key="Help_Keys_SplitPoint">
-            <Border Width="420" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}" Padding="0,4,0,4" ClipToBounds="True">
+            <Border Width="420" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}" Padding="0,4,0,4" ClipToBounds="True">
               <StackPanel>
                 <ItemsControl ItemsSource="{Binding Zones}" Focusable="False" Height="16">
                   <ItemsControl.ItemsPanel>
@@ -660,9 +660,9 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
                   <Button Style="{StaticResource Button.Icon}" Content="◂" Command="{Binding PreviousCommand}" AutomationProperties.Name="{loc:Loc Keys_KeyPrevious}"
                           loc:ContextHelp.Title="{loc:Loc Keys_KeyPrevious}" />
-                  <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="10,4" MinWidth="52" VerticalAlignment="Center">
+                  <Border Style="{StaticResource Border.RaisedGroup}" Padding="10,4" MinWidth="52" VerticalAlignment="Center">
                     <TextBlock Text="{Binding KeyName}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
-                  </controls:Plate>
+                  </Border>
                   <Button Style="{StaticResource Button.Icon}" Content="▸" Command="{Binding NextCommand}" AutomationProperties.Name="{loc:Loc Keys_KeyNext}"
                           loc:ContextHelp.Title="{loc:Loc Keys_KeyNext}" />
                 </StackPanel>
@@ -770,16 +770,16 @@
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopf (ab Standard): Seiten Klang · Klänge, auf der Seite Klang die Schicht und die Spielweise -->
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding ShowsPages, Converter={StaticResource BooleanToVisibility}}">
-      <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Keys_Pages">
+      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Keys_Pages">
         <StackPanel Orientation="Horizontal">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="KeysEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="KeysEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
         </StackPanel>
-      </controls:Plate>
+      </Border>
       <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}"
                   loc:ContextHelp.Title="{loc:Loc Keys_LayerHead}" loc:ContextHelp.Key="Help_Keys_LayerTabs">
         <TextBlock Text="{loc:Loc Keys_LayerHead}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="2">
+        <Border Style="{StaticResource Border.RaisedGroup}" Padding="2">
           <ItemsControl ItemsSource="{Binding LayerTabs}" ItemTemplate="{StaticResource LayerSegmentTemplate}" Focusable="False">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -787,7 +787,7 @@
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
           </ItemsControl>
-        </controls:Plate>
+        </Border>
         <TextBlock Text="{Binding ModeText}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" />
       </StackPanel>
       <TextBlock Text="{loc:Loc Keys_MorphHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"

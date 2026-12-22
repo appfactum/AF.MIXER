@@ -41,7 +41,7 @@
       <Setter Property="Background" Value="{DynamicResource Brush.Depth.Panel}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Xl}" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Xl}" />
       <Setter Property="Padding" Value="18,16,18,18" />
     </Style>
     <Style x:Key="Text.CardTitle" TargetType="TextBlock" BasedOn="{StaticResource Text.BodyStrong}">
@@ -59,7 +59,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="TileBorder" CornerRadius="{DynamicResource Radius.Lg}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Border}"
+            <Border x:Name="TileBorder" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Border}"
                     Background="{DynamicResource Brush.Surface.Raised}" Padding="10">
               <ContentPresenter VerticalAlignment="Bottom" />
             </Border>
@@ -118,7 +118,7 @@
                            Visibility="{Binding IsMatch, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_SettingsCategory">
                 <RadioButton.Template>
                   <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="ItemBorder" CornerRadius="{DynamicResource Radius.Md}" Padding="10,8" Background="Transparent">
+                    <Border x:Name="ItemBorder" CornerRadius="{StaticResource Radius.Md}" Padding="10,8" Background="Transparent">
                       <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Text.Icon}" Text="{Binding Glyph}" Margin="0,0,10,0" />
                         <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
@@ -154,14 +154,14 @@
             <controls:Plate Style="{StaticResource Border.SettingsCard}">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Settings_Language}" Style="{StaticResource Text.CardTitle}" />
-                <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
+                <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
                   <StackPanel Orientation="Horizontal">
                     <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Language" Content="Deutsch"
                                  IsChecked="{Binding LanguageIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" loc:ContextHelp.Key="Help_Language" />
                     <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Language" Content="English"
                                  IsChecked="{Binding LanguageIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" loc:ContextHelp.Key="Help_Language" />
                   </StackPanel>
-                </controls:Plate>
+                </Border>
               </StackPanel>
             </controls:Plate>
             <controls:Plate Style="{StaticResource Border.SettingsCard}">
@@ -320,7 +320,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type viewModels:AreaLevelSettingViewModel}">
                       <DockPanel Margin="0,0,0,14" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_AreaLevel">
-                        <controls:Plate DockPanel.Dock="Right" Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center">
                           <StackPanel Orientation="Horizontal">
                             <RadioButton Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Beginner}"
                                          IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" />
@@ -329,7 +329,7 @@
                             <RadioButton Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Expert}"
                                          IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
                           </StackPanel>
-                        </controls:Plate>
+                        </Border>
                         <StackPanel Margin="0,0,16,0">
                           <TextBlock Text="{Binding Title}" Style="{StaticResource Text.BodyStrong}" />
                           <TextBlock Text="{Binding Description}" Style="{StaticResource Text.SettingHint}" />
@@ -358,7 +358,7 @@
             <controls:Plate Style="{StaticResource Border.SettingsCard}">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Settings_SmartDoctor}" Style="{StaticResource Text.CardTitle}" />
-                <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_SmartDoctorMode">
+                <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_SmartDoctorMode">
                   <StackPanel Orientation="Horizontal">
                     <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SmartDoctor" Content="{loc:Loc SmartDoctor_Always}"
                                  IsChecked="{Binding SmartDoctorMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static settings:SmartDoctorMode.Always}}" />
@@ -367,7 +367,7 @@
                     <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SmartDoctor" Content="{loc:Loc SmartDoctor_Off}"
                                  IsChecked="{Binding SmartDoctorMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static settings:SmartDoctorMode.Off}}" />
                   </StackPanel>
-                </controls:Plate>
+                </Border>
                 <TextBlock Text="{loc:Loc Settings_SmartDoctorHint}" Style="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
                 <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Settings_ResetDoctorHints}" Command="{Binding ResetDoctorHintsCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"
                         Visibility="{Binding HasDisabledDoctorHints, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_SettingsResetDoctorHints" />
@@ -440,7 +440,7 @@
                 </DockPanel>
                 <TextBlock Text="{loc:Loc Settings_RecordingOffsetHint}" Style="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
                   <!-- Kopfhörer-Hinweis und Latenzmessung per Kabel -->
-                  <Border Margin="0,10,0,0" Padding="10,6" CornerRadius="{DynamicResource Radius.Md}" loc:ContextHelp.Key="Help_HeadphoneHint"
+                  <Border Margin="0,10,0,0" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" loc:ContextHelp.Key="Help_HeadphoneHint"
                           Visibility="{Binding DataContext.HasHeadphoneHint, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibility}}">
                     <Border.Style>
                       <Style TargetType="Border">
@@ -604,7 +604,7 @@
               <StackPanel>
                 <TextBlock Text="{loc:Loc Settings_PluginScan}" Style="{StaticResource Text.CardTitle}" />
                 <TextBlock Text="{Binding DataContext.PluginScanText, RelativeSource={RelativeSource AncestorType=UserControl}}" TextWrapping="Wrap" />
-                <Border Margin="0,8,0,0" Padding="10,6" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}" MaxWidth="560" HorizontalAlignment="Left"
+                <Border Margin="0,8,0,0" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}" MaxWidth="560" HorizontalAlignment="Left"
                         Visibility="{Binding DataContext.HasVst2Notice, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibility}}"
                         loc:ContextHelp.Key="Help_PluginVst2">
                   <TextBlock Text="{Binding DataContext.Vst2NoticeText, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource Text.Small}"
@@ -660,7 +660,7 @@
                 <ItemsControl ItemsSource="{Binding DataContext.PluginProblems, RelativeSource={RelativeSource AncestorType=UserControl}}" loc:ContextHelp.Key="Help_PluginProblems">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <Border Margin="0,0,0,4" Padding="8,4" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}" ToolTip="{Binding Path}">
+                      <Border Margin="0,0,0,4" Padding="8,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}" ToolTip="{Binding Path}">
                         <StackPanel>
                           <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
                           <TextBlock Text="{Binding Problem}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" />

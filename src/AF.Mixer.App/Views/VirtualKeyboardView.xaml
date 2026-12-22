@@ -100,7 +100,7 @@
                                    loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Keys}" loc:ContextHelp.Key="Help_VirtualKeyboard_Keys" />
 
         <!-- Akkord-Spieler (nur Einsteiger): sieben Felder mit den Akkorden der Tonart und ein Schalter „Ein Finger“ -->
-        <controls:Plate Grid.Column="3" Margin="10,0,0,0" Padding="10,8" Style="{StaticResource Border.RaisedGroup}" VerticalAlignment="Stretch"
+        <Border Grid.Column="3" Margin="10,0,0,0" Padding="10,8" Style="{StaticResource Border.RaisedGroup}" VerticalAlignment="Stretch"
                 Visibility="{Binding IsChordPlayerVisible, Converter={StaticResource BooleanToVisibility}}"
                 loc:ContextHelp.Title="{loc:Loc ChordPlayer_Name}" loc:ContextHelp.Key="Help_ChordPlayer">
           <DockPanel>
@@ -118,7 +118,7 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border x:Name="Pad" Width="56" MinHeight="72" Margin="0,0,4,0" CornerRadius="{DynamicResource Radius.Lg}" BorderThickness="1" Cursor="Hand"
+                  <Border x:Name="Pad" Width="56" MinHeight="72" Margin="0,0,4,0" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="1" Cursor="Hand"
                           Background="{DynamicResource Brush.Depth.Button}" BorderBrush="{DynamicResource Brush.Border}"
                           MouseLeftButtonDown="ChordPad_MouseDown" MouseEnter="ChordPad_MouseEnter" MouseLeftButtonUp="ChordPad_MouseRelease" MouseLeave="ChordPad_MouseRelease"
                           AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_ChordPlayerPad">
@@ -145,7 +145,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </DockPanel>
-        </controls:Plate>
+        </Border>
       </Grid>
     </DockPanel>
   </Border>

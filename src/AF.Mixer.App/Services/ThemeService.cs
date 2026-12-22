@@ -25,13 +25,7 @@ public sealed class ThemeService : IThemeService
     private static readonly Uri LightThemeUri = new("pack://application:,,,/AF.Mixer;component/Themes/Colors.Light.xaml", UriKind.Absolute);
     private static readonly Uri DarkThemeUri = new("pack://application:,,,/AF.Mixer;component/Themes/Colors.Dark.xaml", UriKind.Absolute);
 
-    private static readonly Uri NeumorphismLightUri = new("pack://application:,,,/AF.Mixer;component/Themes/Neumorphism.Light.xaml", UriKind.Absolute);
-    private static readonly Uri NeumorphismDarkUri = new("pack://application:,,,/AF.Mixer;component/Themes/Neumorphism.Dark.xaml", UriKind.Absolute);
-    private static readonly Uri NeumorphismShapeUri = new("pack://application:,,,/AF.Mixer;component/Themes/Shape.Neumorphism.xaml", UriKind.Absolute);
-
     private bool _isListeningToWindows;
-    private UiStyle _uiStyle = UiStyle.Atelier;
-    private ResourceDictionary? _shapeDictionary;
     private AccentColor _accent = AccentColor.Amber;
     private bool _isHighContrast;
 
@@ -44,11 +38,9 @@ public sealed class ThemeService : IThemeService
     /// <inheritdoc />
     public ThemePreference Mode { get; private set; } = ThemePreference.System;
 
-    /// <summary>Setzt Stil, Akzentfarbe und hohen Kontrast und wendet sie sofort an.</summary>
-    public void ApplyAppearance(UiStyle uiStyle, AccentColor accent, bool isHighContrast)
+    /// <summary>Setzt Akzentfarbe und hohen Kontrast und wendet sie sofort an.</summary>
+    public void ApplyAppearance(AccentColor accent, bool isHighContrast)
     {
-        _uiStyle = uiStyle;
-        applyShape();
         _accent = accent;
         _isHighContrast = isHighContrast;
         ApplyColors(IsDarkTheme);
@@ -118,41 +110,9 @@ public sealed class ThemeService : IThemeService
             }
         }
 
-        if (_uiStyle == UiStyle.Neumorphism)
-        {
-            // Die Abweichungen des Stils überschreiben einzelne Werte; es bleibt bei einem Farb-Wörterbuch.
-            ResourceDictionary styleColors = new() { Source = useDarkTheme ? NeumorphismDarkUri : NeumorphismLightUri };
-            foreach (object key in styleColors.Keys)
-            {
-                object? value = styleColors[key];
-                if (value is Freezable { CanFreeze: true } brush)
-                {
-                    brush.Freeze();
-                }
-
-                newColorDictionary[key] = value;
-            }
-        }
-
         ApplyAccentAndContrast(newColorDictionary, useDarkTheme);
         mergedDictionaries.Insert(insertionIndex, newColorDictionary);
         IsDarkTheme = useDarkTheme;
-    }
-
-    // Radien und Zeigerform des Stils: hinter allen anderen Wörterbüchern, denn das zuletzt eingebundene gewinnt.
-    private void applyShape()
-    {
-        Collection<ResourceDictionary> mergedDictionaries = Application.Current.Resources.MergedDictionaries;
-        if (_uiStyle == UiStyle.Neumorphism && _shapeDictionary is null)
-        {
-            _shapeDictionary = new ResourceDictionary { Source = NeumorphismShapeUri };
-            mergedDictionaries.Add(_shapeDictionary);
-        }
-        else if (_uiStyle != UiStyle.Neumorphism && _shapeDictionary is not null)
-        {
-            mergedDictionaries.Remove(_shapeDictionary);
-            _shapeDictionary = null;
-        }
     }
 
     // Akzent und Kontrast überschreiben die Farben der geladenen Hell/Dunkel-Datei.
@@ -179,25 +139,10 @@ public sealed class ThemeService : IThemeService
         colorDictionary["Brush.Display.Text"] = Frozen(displayText);
         colorDictionary["Color.Display.Label"] = displayLabel;
         colorDictionary["Brush.Display.Label"] = Frozen(displayLabel);
-        bool isNeumorphism = _uiStyle == UiStyle.Neumorphism;
-        Color selectedSurface = AccentPalette.SelectedSurfaceFor(_accent, useDarkTheme);
         LinearGradientBrush selectedCard = new(
-            isNeumorphism ? selectedSurface : AccentPalette.SelectedCardTopFor(_accent, useDarkTheme),
-            isNeumorphism ? selectedSurface : AccentPalette.SelectedCardBottomFor(_accent, useDarkTheme), new Point(0.5, 0), new Point(0.5, 1));
+            AccentPalette.SelectedCardTopFor(_accent, useDarkTheme), AccentPalette.SelectedCardBottomFor(_accent, useDarkTheme), new Point(0.5, 0), new Point(0.5, 1));
         selectedCard.Freeze();
         colorDictionary["Brush.Depth.Card.Selected"] = selectedCard;
-        if (!isNeumorphism)
-        {
-            colorDictionary["Brush.Option.On"] = Frozen(accentSoft);
-            colorDictionary["Brush.Option.On.Border"] = Frozen(accentColor);
-        }
-        else
-        {
-            // Eingeschaltet heißt hier eingelassen: Mulde statt farbiger Kontur, die Schrift trägt die Akzentfarbe.
-            colorDictionary["Brush.Option.On"] = colorDictionary["Brush.Depth.Well"];
-            colorDictionary["Brush.Option.On.Border"] = Brushes.Transparent;
-        }
-
         ApplyAccentToDisplays(accentColor, onAccent, useDarkTheme);
         if (_isHighContrast)
         {
@@ -207,7 +152,6 @@ public sealed class ThemeService : IThemeService
             colorDictionary["Brush.Text.Secondary"] = Frozen(strongText);
             colorDictionary["Color.Border"] = strongBorder;
             colorDictionary["Brush.Border"] = Frozen(strongBorder);
-            colorDictionary["Brush.Control.Border"] = Frozen(strongBorder);
         }
     }
 
@@ -235,8 +179,6 @@ public sealed class ThemeService : IThemeService
         displayPalette["Brush.Accent.Text"] = Frozen(accentText);
         displayPalette["Brush.Accent.Soft"] = Frozen(accentSoft);
         displayPalette["Brush.On.Accent"] = Frozen(onAccent);
-        displayPalette["Brush.Option.On"] = Frozen(accentSoft);
-        displayPalette["Brush.Option.On.Border"] = Frozen(accentColor);
 
         // In den dunklen Displays ist die Schrift selbst akzentfarben getönt – auch sie folgt der Einstellung.
         // In den hellen steht dunkle Tinte; die Akzentfarbe bleibt in Kurven und Markierungen.
@@ -257,7 +199,6 @@ public sealed class ThemeService : IThemeService
 
         displayPalette["Color.Border"] = displayBorder;
         displayPalette["Brush.Border"] = Frozen(displayBorder);
-        displayPalette["Brush.Control.Border"] = Frozen(displayBorder);
     }
 
     private static SolidColorBrush Frozen(Color color)

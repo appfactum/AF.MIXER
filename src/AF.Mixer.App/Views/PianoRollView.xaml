@@ -81,7 +81,7 @@
           </StackPanel>
 
           <!-- Werkzeuge (Einstieg ohne Schere) -->
-          <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,12,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PianoRollTools">
+          <Border Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,12,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PianoRollTools">
             <StackPanel Orientation="Horizontal">
               <RadioButton Style="{StaticResource RadioButton.Tool}" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:PianoRollTool.Select}}"
                            loc:ContextHelp.Title="{loc:Loc Tool_Select}" AutomationProperties.Name="{loc:Loc Tool_Select}" loc:ContextHelp.Key="Help_ToolSelect">
@@ -101,7 +101,7 @@
                 <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE8C6;" />
               </RadioButton>
             </StackPanel>
-          </controls:Plate>
+          </Border>
 
           <TextBlock Text="{loc:Loc Editor_GridLabel}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
           <ListBox Style="{StaticResource ListBox.Segments}" ItemsSource="{Binding GridDivisions}" SelectedItem="{Binding SelectedGridDivision}"
@@ -260,7 +260,7 @@
           <ItemsControl.ItemTemplate>
             <!-- Ein Akkord je Takt als Kachel (Name, Stufe); der aktuelle ist hervorgehoben (wie im UI-Konzept). -->
             <DataTemplate DataType="{x:Type viewModels:ChordTrackEntry}">
-              <Border Height="28" Margin="1.5,4,0,0" CornerRadius="{DynamicResource Radius.Md}" Padding="8,0" ClipToBounds="True">
+              <Border Height="28" Margin="1.5,4,0,0" CornerRadius="{StaticResource Radius.Md}" Padding="8,0" ClipToBounds="True">
                 <Border.Width>
                   <MultiBinding Converter="{StaticResource BeatsToWidth}" ConverterParameter="3">
                     <Binding Path="LengthBeats" />
@@ -346,7 +346,7 @@
               Visibility="{Binding IsChordHelperOpen, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_ChordHelper">
         <DockPanel>
           <!-- Melodie-Tipp unten -->
-          <Border DockPanel.Dock="Bottom" Margin="16,8,16,16" Padding="12" CornerRadius="{DynamicResource Radius.Lg}" Background="{DynamicResource Brush.Accent.Soft}">
+          <Border DockPanel.Dock="Bottom" Margin="16,8,16,16" Padding="12" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Accent.Soft}">
             <TextBlock Style="{StaticResource Text.Small}" TextWrapping="Wrap">
               <Run Text="{loc:Loc ChordHelper_MelodyTipTitle}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{loc:Loc ChordHelper_MelodyTip}" />
             </TextBlock>
@@ -356,7 +356,7 @@
               <TextBlock Text="{loc:Loc Editor_ChordHelper}" Style="{StaticResource Text.Heading}" />
 
               <!-- Aktueller Akkord mit kleiner Klaviatur -->
-              <Border Margin="0,12,0,0" Padding="12" CornerRadius="{DynamicResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}" loc:ContextHelp.Key="Help_CurrentChord">
+              <Border Margin="0,12,0,0" Padding="12" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}" loc:ContextHelp.Key="Help_CurrentChord">
                 <StackPanel>
                   <DockPanel>
                     <TextBlock DockPanel.Dock="Left" Text="{loc:Loc ChordHelper_CurrentChord}" Style="{StaticResource Text.Caption}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
@@ -438,7 +438,7 @@
               <ItemsControl ItemsSource="{Binding SuggestedChords}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type viewModels:ChordChoiceViewModel}">
-                    <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="{DynamicResource Radius.Lg}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                    <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="{StaticResource Radius.Lg}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                             loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_ChordChoice">
                       <DockPanel>
                         <Button DockPanel.Dock="Left" Style="{StaticResource Button.Secondary}" Width="28" Height="28" MinHeight="28" Padding="0" Margin="0,0,10,0" VerticalAlignment="Center"

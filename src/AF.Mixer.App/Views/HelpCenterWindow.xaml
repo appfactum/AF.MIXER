@@ -34,9 +34,9 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="RowBorder" Background="Transparent" CornerRadius="{DynamicResource Radius.Md}">
+            <Border x:Name="RowBorder" Background="Transparent" CornerRadius="{StaticResource Radius.Md}">
               <Grid>
-                <Border x:Name="HoverOverlay" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
+                <Border x:Name="HoverOverlay" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
                 <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch" />
               </Grid>
             </Border>
@@ -141,7 +141,7 @@
         <TextBlock Text="{loc:Loc HelpCenter_Element}" Style="{StaticResource Text.Overline}"
                    Visibility="{Binding IsElementPage, Converter={StaticResource BooleanToVisibility}}" />
         <DockPanel>
-          <Border DockPanel.Dock="Right" CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Raised}" Padding="8,2" VerticalAlignment="Center"
+          <Border DockPanel.Dock="Right" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Raised}" Padding="8,2" VerticalAlignment="Center"
                   Visibility="{Binding HasPageShortcut, Converter={StaticResource BooleanToVisibility}}" ToolTip="{loc:Loc HelpCenter_Shortcut}">
             <TextBlock Text="{Binding PageShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" />
           </Border>

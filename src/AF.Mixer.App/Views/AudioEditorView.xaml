@@ -60,7 +60,7 @@
         <TextBlock DockPanel.Dock="Right" Text="{Binding SelectionText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
         <WrapPanel>
           <!-- Werkzeuge -->
-          <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0" loc:ContextHelp.Title="{loc:Loc AudioEditor_Tools}" loc:ContextHelp.Key="Help_AudioEditorTools">
+          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0" loc:ContextHelp.Title="{loc:Loc AudioEditor_Tools}" loc:ContextHelp.Key="Help_AudioEditorTools">
             <StackPanel Orientation="Horizontal">
               <RadioButton Style="{StaticResource RadioButton.Tool}" loc:ContextHelp.Title="{loc:Loc AudioEditor_ToolArrow}" AutomationProperties.Name="{loc:Loc AudioEditor_ToolArrow}"
                            IsChecked="{Binding Tool, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static recording:AudioEditorTool.Arrow}}" loc:ContextHelp.Key="Help_AudioEditorTools">
@@ -80,9 +80,9 @@
                 <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE790;" />
               </RadioButton>
             </StackPanel>
-          </controls:Plate>
+          </Border>
           <!-- Ebene über der Wellenform -->
-          <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0" loc:ContextHelp.Title="{loc:Loc AudioEditor_Layers}" loc:ContextHelp.Key="Help_AudioEditorLayers">
+          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0" loc:ContextHelp.Title="{loc:Loc AudioEditor_Layers}" loc:ContextHelp.Key="Help_AudioEditorLayers">
             <StackPanel Orientation="Horizontal">
               <RadioButton Style="{StaticResource RadioButton.Segment}" Content="{loc:Loc AudioEditor_LayerClip}"
                            IsChecked="{Binding Layer, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static recording:AudioEditorLayer.Clip}}" loc:ContextHelp.Key="Help_AudioEditorLayers" />
@@ -101,7 +101,7 @@
                            Visibility="{Binding ShowPluginLayer, Converter={StaticResource BooleanToVisibility}}"
                            IsChecked="{Binding Layer, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static recording:AudioEditorLayer.Plugin}}" loc:ContextHelp.Key="Help_AudioEditorAra" />
             </StackPanel>
-          </controls:Plate>
+          </Border>
           <!-- Zoom -->
           <Button Style="{StaticResource Button.Secondary}" Content="−" Width="30" Padding="0" Command="{Binding ZoomOutCommand}"
                   loc:ContextHelp.Title="{loc:Loc Arrangement_ZoomOut}" AutomationProperties.Name="{loc:Loc Arrangement_ZoomOut}" loc:ContextHelp.Key="Help_AudioEditorZoom" />
@@ -383,7 +383,7 @@
                   Cursor="SizeWE" Focusable="False" loc:ContextHelp.Title="{loc:Loc AudioEditor_SidePanelWidth}" loc:ContextHelp.Key="Help_AudioEditorSidePanelWidth" />
 
     <!-- Arbeitsfläche -->
-    <Border Grid.Column="2" Margin="3,8,8,8" CornerRadius="{DynamicResource Radius.Md}" ClipToBounds="True" BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" BorderThickness="1"
+    <Border Grid.Column="2" Margin="3,8,8,8" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True" BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" BorderThickness="1"
             loc:ContextHelp.Title="{loc:Loc View_AudioEditor}" loc:ContextHelp.Key="Help_AudioEditorCanvas">
       <Grid>
         <controls:AudioEditorCanvas Editor="{Binding}" AutomationProperties.Name="{loc:Loc View_AudioEditor}"

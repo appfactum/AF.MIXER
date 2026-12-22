@@ -70,7 +70,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ButtonBase">
-          <Border x:Name="IconButtonBorder" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Radius.Md}"
+          <Border x:Name="IconButtonBorder" Background="{TemplateBinding Background}" CornerRadius="{StaticResource Radius.Md}"
                   BorderBrush="Transparent" BorderThickness="1" Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
@@ -146,7 +146,7 @@
 
                     <!-- Links: Logo und Menü -->
                     <Border x:Name="Logo" DockPanel.Dock="Left" Width="22" Height="22" Margin="12,0,6,0" VerticalAlignment="Center"
-                            CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Accent}">
+                            CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Accent}">
                       <Path Data="M3,11 L4.5,11 M7.5,8 L7.5,14 M11,5 L11,17 M14.5,8.5 L14.5,13.5 M18,10 L18,12"
                             Stroke="{DynamicResource Brush.On.Accent}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                             Width="22" Height="22" Stretch="None" />
@@ -273,7 +273,7 @@
   <!-- ===== Hauptmenü in der Titelzeile ===== -->
   <ControlTemplate x:Key="MenuItem.TopLevelTemplate" TargetType="MenuItem">
     <Grid>
-      <Border x:Name="TopLevelBorder" Background="Transparent" CornerRadius="{DynamicResource Radius.Md}" Padding="10,0" Height="28">
+      <Border x:Name="TopLevelBorder" Background="Transparent" CornerRadius="{StaticResource Radius.Md}" Padding="10,0" Height="28">
         <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
       </Border>
       <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" IsOpen="{TemplateBinding IsSubmenuOpen}"
@@ -421,7 +421,7 @@
             <StackPanel>
               <DockPanel x:Name="HeaderLine">
                 <Border x:Name="ShortcutBadge" DockPanel.Dock="Right" Margin="14,0,0,0" Padding="6,1" VerticalAlignment="Center"
-                        CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Raised}"
+                        CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Raised}"
                         BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                   <TextBlock Text="{Binding ShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}"
                              Foreground="{DynamicResource Brush.Text.Secondary}" />
@@ -476,7 +476,7 @@
             <StackPanel>
               <DockPanel x:Name="HeaderLine">
                 <Border x:Name="ShortcutBadge" DockPanel.Dock="Right" Margin="14,0,0,0" Padding="6,1" VerticalAlignment="Center"
-                        CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Raised}"
+                        CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Raised}"
                         BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                   <TextBlock Text="{Binding ShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}"
                              Foreground="{DynamicResource Brush.Text.Secondary}" />

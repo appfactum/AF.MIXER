@@ -99,7 +99,7 @@
           </StackPanel>
 
           <!-- Latenzausgleich -->
-          <Border Margin="0,20,0,0" Padding="10,8" CornerRadius="{DynamicResource Radius.Md}" loc:ContextHelp.Key="Help_RoutingLatency">
+          <Border Margin="0,20,0,0" Padding="10,8" CornerRadius="{StaticResource Radius.Md}" loc:ContextHelp.Key="Help_RoutingLatency">
             <Border.Style>
               <Style TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />

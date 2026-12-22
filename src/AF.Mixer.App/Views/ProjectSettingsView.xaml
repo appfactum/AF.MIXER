@@ -2,7 +2,6 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:AF.Mixer.App.Services"
-             xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
              xmlns:converters="clr-namespace:AF.Mixer.App.Converters"
              xmlns:viewModels="clr-namespace:AF.Mixer.ViewModels;assembly=AF.Mixer.ViewModels"
              xmlns:projects="clr-namespace:AF.Mixer.ViewModels.Projects;assembly=AF.Mixer.ViewModels">
@@ -19,7 +18,7 @@
 
   <Grid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Border Width="600" MaxHeight="760" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28,24"
-            CornerRadius="{DynamicResource Radius.2xl}" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+            CornerRadius="{StaticResource Radius.2xl}" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
       <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding StepText}" Style="{StaticResource Text.Caption}" />
         <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Style="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
@@ -43,7 +42,7 @@
                 <TextBox Style="{StaticResource TextBox.Field}" Text="{Binding WorkingDirectory, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Loc ProjectSettings_Folder}" />
               </DockPanel>
               <TextBlock Text="{Binding FolderHintText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0" />
-              <Border Margin="0,8,0,0" Padding="10,6" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+              <Border Margin="0,8,0,0" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
                       Visibility="{Binding HasFolderWarning, Converter={StaticResource BooleanToVisibility}}">
                 <TextBlock Text="{Binding FolderWarningText}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" />
               </Border>
@@ -59,7 +58,7 @@
               </StackPanel>
 
               <TextBlock Text="{loc:Loc Transport_TimeSignatureCaption}" Style="{StaticResource Text.FieldLabel}" />
-              <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_HeaderTimeSignature">
+              <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_HeaderTimeSignature">
                 <ItemsControl ItemsSource="{Binding TimeSignatureChoices}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -80,18 +79,18 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-              </controls:Plate>
+              </Border>
 
               <TextBlock Text="{loc:Loc Transport_KeyCaption}" Style="{StaticResource Text.FieldLabel}" />
-              <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_HeaderKey">
+              <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_HeaderKey">
                 <StackPanel Orientation="Horizontal">
                   <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="KeyMode" Content="{loc:Loc ProjectSettings_Major}"
                                IsChecked="{Binding IsMajor, Mode=OneWay}" Command="{Binding SetMajorCommand}" />
                   <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="KeyMode" Content="{loc:Loc ProjectSettings_Minor}"
                                IsChecked="{Binding IsMinor, Mode=OneWay}" Command="{Binding SetMinorCommand}" />
                 </StackPanel>
-              </controls:Plate>
-              <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" Margin="0,6,0,0">
+              </Border>
+              <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" Margin="0,6,0,0">
                 <ItemsControl ItemsSource="{Binding KeyRootChoices}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -112,7 +111,7 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-              </controls:Plate>
+              </Border>
               <TextBlock Text="{loc:Loc ProjectSettings_KeyHint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0" />
             </StackPanel>
 

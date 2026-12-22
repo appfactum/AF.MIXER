@@ -23,7 +23,7 @@
       <Setter Property="MaxWidth" Value="420" />
       <Setter Property="Margin" Value="0,0,0,0" />
       <Setter Property="Padding" Value="12,10" />
-      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
       <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
       <Setter Property="BorderThickness" Value="1" />
@@ -59,11 +59,10 @@
 
     <!-- Symbol des Effekts unten auf der zusammengeklappten Karte: kleines dunkles Display wie die Effektbilder. -->
     <Style x:Key="Border.GlyphTile" TargetType="Border">
-      <Setter Property="controls:Plate.IsInset" Value="True" />
       <Setter Property="controls:DisplayScope.IsScreen" Value="True" />
       <Setter Property="Width" Value="36" />
       <Setter Property="Height" Value="36" />
-      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Md}" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
       <Setter Property="Background" Value="{DynamicResource Brush.Display.Background}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.Depth.Inset.Edge}" />
       <Setter Property="BorderThickness" Value="1" />
@@ -194,9 +193,9 @@
             <DockPanel Width="36" Visibility="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
               <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
                         AutomationProperties.Name="{loc:Loc MidiFx_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
-              <controls:Plate DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+              <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
                 <controls:EffectGlyph Width="24" Height="24" Kind="midifx" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
-              </controls:Plate>
+              </Border>
               <TextBlock Text="{loc:Loc MidiFx_Title}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <TextBlock.LayoutTransform>
                   <RotateTransform Angle="-90" />
@@ -213,7 +212,7 @@
                   <TextBlock Text="{loc:Loc MidiFx_Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
                 </DockPanel>
                 <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
-                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{DynamicResource Radius.Md}" ClipToBounds="True"
+                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
                         loc:ContextHelp.Title="{loc:Loc MidiFx_Title}" loc:ContextHelp.Key="Help_MidiFxDisplay">
                   <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
                 </Border>
@@ -298,9 +297,9 @@
             <DockPanel Width="36" Visibility="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
               <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
                         AutomationProperties.Name="{loc:Loc Humanizer_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
-              <controls:Plate DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+              <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
                 <controls:EffectGlyph Width="24" Height="24" Kind="humanizer" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
-              </controls:Plate>
+              </Border>
               <TextBlock Text="{loc:Loc Humanizer_Title}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <TextBlock.LayoutTransform>
                   <RotateTransform Angle="-90" />
@@ -315,7 +314,7 @@
                   <TextBlock Text="{loc:Loc Humanizer_Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
                 </DockPanel>
                 <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
-                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{DynamicResource Radius.Md}" ClipToBounds="True"
+                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
                         loc:ContextHelp.Title="{loc:Loc Humanizer_Title}" loc:ContextHelp.Key="Help_HumanizerDisplay">
                   <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
                 </Border>
@@ -356,9 +355,9 @@
             <DockPanel Width="36" Visibility="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
               <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
                         AutomationProperties.Name="{loc:Loc Groove_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
-              <controls:Plate DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+              <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
                 <controls:EffectGlyph Width="24" Height="24" Kind="groove" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
-              </controls:Plate>
+              </Border>
               <TextBlock Text="{loc:Loc Groove_Title}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <TextBlock.LayoutTransform>
                   <RotateTransform Angle="-90" />
@@ -373,7 +372,7 @@
                   <TextBlock Text="{loc:Loc Groove_Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
                 </DockPanel>
                 <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
-                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{DynamicResource Radius.Md}" ClipToBounds="True"
+                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
                         loc:ContextHelp.Title="{loc:Loc Groove_Title}" loc:ContextHelp.Key="Help_GrooveDisplay">
                   <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
                 </Border>
@@ -417,9 +416,9 @@
             <DockPanel Width="36" Visibility="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
               <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
                         AutomationProperties.Name="{loc:Loc Arp_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
-              <controls:Plate DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+              <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
                 <controls:EffectGlyph Width="24" Height="24" Kind="arp" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
-              </controls:Plate>
+              </Border>
               <TextBlock Text="{loc:Loc Arp_Title}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <TextBlock.LayoutTransform>
                   <RotateTransform Angle="-90" />
@@ -434,7 +433,7 @@
                   <TextBlock Text="{loc:Loc Arp_Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
                 </DockPanel>
                 <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
-                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{DynamicResource Radius.Md}" ClipToBounds="True"
+                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
                         loc:ContextHelp.Title="{loc:Loc Arp_Title}" loc:ContextHelp.Key="Help_ArpDisplay">
                   <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
                 </Border>
@@ -545,7 +544,7 @@
                 </ItemsControl>
               </StackPanel>
               <TextBlock DockPanel.Dock="Bottom" Text="{Binding HiddenMacroText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
-              <Border controls:DisplayScope.IsScreen="True" DockPanel.Dock="Top" Height="44" Margin="0,6,0,6" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+              <Border controls:DisplayScope.IsScreen="True" DockPanel.Dock="Top" Height="44" Margin="0,6,0,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
                       loc:ContextHelp.Key="Help_Waveform">
                 <controls:WaveformView Samples="{Binding Waveform}" Stroke="{DynamicResource Brush.Accent}" Margin="4,2" />
               </Border>
@@ -579,9 +578,9 @@
                     <DockPanel Width="36" Visibility="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
                       <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
                                 AutomationProperties.Name="{loc:Loc Modulator_Enable}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
-                      <controls:Plate DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+                      <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
                         <controls:EffectGlyph Width="24" Height="24" Kind="modulator" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
-                      </controls:Plate>
+                      </Border>
                       <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
                         <TextBlock.LayoutTransform>
                           <RotateTransform Angle="-90" />
@@ -598,7 +597,7 @@
                           <TextBlock DockPanel.Dock="Right" Text="{Binding KindText}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Modulation.Text}" VerticalAlignment="Center" />
                           <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
-                        <Border controls:DisplayScope.IsScreen="True" DockPanel.Dock="Top" Height="44" Margin="0,8,0,6" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}">
+                        <Border controls:DisplayScope.IsScreen="True" DockPanel.Dock="Top" Height="44" Margin="0,8,0,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}">
                           <controls:ModulatorShapeView Shape="{Binding Shape}" Stroke="{DynamicResource Brush.Modulation}" Margin="6,2" />
                         </Border>
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
@@ -634,7 +633,7 @@
                           </Button>
                         </DockPanel>
                         <!-- Ziele mit Tiefe -->
-                        <Border Padding="6" CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Base}" loc:ContextHelp.Key="Help_ModulatorTargets">
+                        <Border Padding="6" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Base}" loc:ContextHelp.Key="Help_ModulatorTargets">
                           <StackPanel>
                             <DockPanel>
                               <Button DockPanel.Dock="Right" Style="{StaticResource Button.MenuText}" Content="{loc:Loc Modulator_AddTarget}" loc:DropDownMenu.OpensOnClick="True" Padding="2,0">
@@ -693,9 +692,9 @@
                     <DockPanel Width="36" Visibility="{Binding IsActive, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
                       <CheckBox DockPanel.Dock="Top" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsActive}" Width="36" HorizontalAlignment="Center"
                                 AutomationProperties.Name="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
-                      <controls:Plate DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
+                      <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.GlyphTile}">
                         <controls:EffectGlyph Width="24" Height="24" Kind="{Binding KindInfo.Identifier}" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
-                      </controls:Plate>
+                      </Border>
                     <Button DockPanel.Dock="Bottom" Style="{StaticResource Button.Icon}" Content="✕" Command="{Binding RemoveCommand}" Margin="0,10,0,0" VerticalAlignment="Bottom" HorizontalAlignment="Center" loc:ContextHelp.Key="Help_EffectRemove"
                             loc:ContextHelp.Title="{loc:Loc Effect_Remove}" AutomationProperties.Name="{loc:Loc Effect_Remove}" />
                       <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Cursor="SizeAll" Background="Transparent"
@@ -781,13 +780,13 @@
                           </StackPanel>
 
                           <!-- Equalizer: Kurve mit ziehbaren Punkten über dem Spektrum -->
-                          <Border controls:DisplayScope.IsScreen="True" Width="272" Height="160" Margin="0,6,0,4" HorizontalAlignment="Left" CornerRadius="{DynamicResource Radius.Md}" ClipToBounds="True"
+                          <Border controls:DisplayScope.IsScreen="True" Width="272" Height="160" Margin="0,6,0,4" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
                                   Visibility="{Binding IsEqualizer, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_EqCurve">
                             <controls:EqCurveView Effect="{Binding}" Response="{Binding ResponseCurve}" Spectrum="{Binding Spectrum}" />
                           </Border>
 
                           <!-- Bild des Effekts: was die Einstellungen bewirken, beim Abspielen was gerade passiert; Griffe zum Ziehen -->
-                          <Border controls:DisplayScope.IsScreen="True" Width="272" Height="160" Margin="0,6,0,4" HorizontalAlignment="Left" CornerRadius="{DynamicResource Radius.Md}" ClipToBounds="True"
+                          <Border controls:DisplayScope.IsScreen="True" Width="272" Height="160" Margin="0,6,0,4" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
                                   Visibility="{Binding HasDisplay, Converter={StaticResource BooleanToVisibility}}"
                                   loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="{Binding DisplayHelpKey}">
                             <controls:EffectDisplayView Scene="{Binding DisplayScene}" Effect="{Binding}" />
@@ -864,7 +863,7 @@
               <TextBlock Text="{loc:Loc Effect_AddHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
                          Visibility="{Binding HasEffects, Converter={StaticResource InverseBooleanToVisibility}}" />
               <!-- Ablagefläche für Plugins aus dem Browser oder .vst3/.clap-Dateien aus dem Explorer -->
-              <Border x:Name="PluginDropZone" Margin="0,8,0,0" Padding="8,10" CornerRadius="{DynamicResource Radius.Md}" BorderThickness="1"
+              <Border x:Name="PluginDropZone" Margin="0,8,0,0" Padding="8,10" CornerRadius="{StaticResource Radius.Md}" BorderThickness="1"
                       BorderBrush="{DynamicResource Brush.Border}" Background="{DynamicResource Brush.Surface.Base}" AllowDrop="True"
                       DragEnter="PluginDropZone_DragOver" DragOver="PluginDropZone_DragOver" DragLeave="PluginDropZone_DragLeave" Drop="PluginDropZone_Drop"
                       loc:BrowserDropTarget.Kinds="Plugin,Chain"

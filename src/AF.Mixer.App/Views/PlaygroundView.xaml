@@ -690,14 +690,14 @@
           <DockPanel>
             <!-- Reiterzeile: Reiter links, rechts das, was zum Reiter gehört -->
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-              <controls:Plate DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
+              <Border DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
                 <StackPanel Orientation="Horizontal">
                   <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PlaygroundTab" Content="{loc:Loc Play_TabPlay}" loc:ContextHelp.Key="Help_PlayTabPlay"
                                IsChecked="{Binding SelectedTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static playground:PlaygroundTab.Play}}" />
                   <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PlaygroundTab" Content="{loc:Loc Play_TabSequence}" Margin="4,0,0,0" loc:ContextHelp.Key="Help_PlayTabSequence"
                                IsChecked="{Binding SelectedTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static playground:PlaygroundTab.Sequence}}" />
                 </StackPanel>
-              </controls:Plate>
+              </Border>
 
               <Grid VerticalAlignment="Center">
                 <!-- Spielen -->
@@ -709,7 +709,7 @@
                            Visibility="{Binding DataContext.SelectedTab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumEqualsToVisibility}, ConverterParameter={x:Static playground:PlaygroundTab.Sequence}}">
                   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding HasSlot, Converter={StaticResource BooleanToVisibility}}">
                     <TextBlock Text="{loc:Loc Play_SeqLength}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
+                    <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
                       <StackPanel Orientation="Horizontal">
                         <RadioButton Style="{StaticResource RadioButton.Small}" GroupName="SequenceBars" Content="1"
                                      IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
@@ -720,7 +720,7 @@
                         <RadioButton Style="{StaticResource RadioButton.Small}" GroupName="SequenceBars" Content="{loc:Loc Play_SeqEightBars}" Margin="4,0,0,0"
                                      IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=8}" />
                       </StackPanel>
-                    </controls:Plate>
+                    </Border>
                     <!-- Werkzeuge der Sequenz direkt hinter der Länge -->
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0" loc:ContextHelp.Key="Help_PlaySequenceTools"
                                 Visibility="{Binding ShowsNoteTools, Converter={StaticResource BooleanToVisibility}}">
@@ -812,7 +812,7 @@
                     </ItemsControl.ItemsPanel>
                   </ItemsControl>
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Play_LoopLength}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="16,0,8,0" />
-                  <controls:Plate DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayLoopLength">
+                  <Border DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayLoopLength">
                     <StackPanel Orientation="Horizontal">
                       <RadioButton Style="{StaticResource RadioButton.Small}" GroupName="LoopBars" Content="1" MinWidth="28"
                                    IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
@@ -823,7 +823,7 @@
                       <RadioButton Style="{StaticResource RadioButton.Small}" GroupName="LoopBars" Content="8" MinWidth="28" Margin="3,0,0,0"
                                    IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=8}" />
                     </StackPanel>
-                  </controls:Plate>
+                  </Border>
                   <TextBlock Text="{loc:Loc Play_LoopBarsUnit}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="6,0,0,0" />
                 </DockPanel>
 
@@ -916,7 +916,7 @@
                 <DockPanel Grid.Row="0" Margin="0,0,0,12">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding PositionText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="12" MinWidth="150" TextAlignment="Right" VerticalAlignment="Center" />
                   <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Play_LoopBarsUnit}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="6,0,16,0" />
-                  <controls:Plate DockPanel.Dock="Right" Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayLoopLength">
+                  <Border DockPanel.Dock="Right" Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayLoopLength">
                     <StackPanel Orientation="Horizontal">
                       <RadioButton Style="{StaticResource RadioButton.Small}" GroupName="MicBars" Content="1" MinWidth="28"
                                    IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
@@ -927,7 +927,7 @@
                       <RadioButton Style="{StaticResource RadioButton.Small}" GroupName="MicBars" Content="8" MinWidth="28" Margin="3,0,0,0"
                                    IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=8}" />
                     </StackPanel>
-                  </controls:Plate>
+                  </Border>
                   <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Play_LoopLength}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
                   <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Margin="0,0,10,0" VerticalAlignment="Center"
                            Fill="{Binding DataContext.SelectedBody.ColorResourceKey, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ResourceKeyToBrush}}" />
@@ -1003,7 +1003,7 @@
                       <TextBlock Text="{loc:Loc Play_MicMonitor}" VerticalAlignment="Center" />
                     </StackPanel>
                   </ToggleButton>
-                  <controls:Plate DockPanel.Dock="Right" Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayMicMode">
+                  <Border DockPanel.Dock="Right" Style="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayMicMode">
                     <StackPanel Orientation="Horizontal">
                       <RadioButton Style="{StaticResource RadioButton.Small}" GroupName="MicMode" IsChecked="{Binding IsReplace}">
                         <StackPanel Orientation="Horizontal">
@@ -1018,7 +1018,7 @@
                         </StackPanel>
                       </RadioButton>
                     </StackPanel>
-                  </controls:Plate>
+                  </Border>
                   <Rectangle />
                 </DockPanel>
 
@@ -1075,7 +1075,7 @@
                            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
                   <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6" loc:ContextHelp.Key="Help_PlayLaunchMode">
                     <TextBlock Text="{loc:Loc Play_LaunchMode}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Right">
+                    <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Right">
                       <StackPanel Orientation="Horizontal">
                         <RadioButton Style="{StaticResource RadioButton.Small}" GroupName="LaunchMode" Content="{loc:Loc Play_LaunchNextBar}"
                                      IsChecked="{Binding LaunchMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static model:PlaygroundLaunchMode.NextBar}}" />
@@ -1084,7 +1084,7 @@
                         <RadioButton Style="{StaticResource RadioButton.Small}" GroupName="LaunchMode" Content="{loc:Loc Play_LaunchLoopEnd}"
                                      IsChecked="{Binding LaunchMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static model:PlaygroundLaunchMode.LoopEnd}}" />
                       </StackPanel>
-                    </controls:Plate>
+                    </Border>
                   </DockPanel>
                   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <ItemsControl ItemsSource="{Binding SelectedBody.Slots}" loc:ContextHelp.Key="Help_PlaySlots" Focusable="False">

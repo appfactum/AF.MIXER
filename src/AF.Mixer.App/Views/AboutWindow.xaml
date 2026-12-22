@@ -19,7 +19,7 @@
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <!-- Angaben in einem Anzeigefeld (in beiden Designs dunkel) -->
-        <Border controls:DisplayScope.IsScreen="True" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Display.Background}"
+        <Border controls:DisplayScope.IsScreen="True" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Display.Background}"
                 BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" BorderThickness="1" Padding="14,10" loc:ContextHelp.Key="Help_AboutInfo">
           <Grid>
             <Grid.ColumnDefinitions>

@@ -30,7 +30,7 @@
           <RadioButton GroupName="StemModel" IsChecked="{Binding IsSelected}" Margin="0,0,0,6" Cursor="Hand" AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Key="Help_Stems_Models">
             <RadioButton.Template>
               <ControlTemplate TargetType="RadioButton">
-                <Border x:Name="Card" CornerRadius="{DynamicResource Radius.Lg}" Padding="12,9" BorderThickness="1.5"
+                <Border x:Name="Card" CornerRadius="{StaticResource Radius.Lg}" Padding="12,9" BorderThickness="1.5"
                         BorderBrush="{DynamicResource Brush.Border}" Background="Transparent">
                   <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
@@ -63,7 +63,7 @@
     </DockPanel>
 
     <!-- Herkunft und Lizenz -->
-    <Border Padding="12,8" Margin="0,4,0,10" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}">
+    <Border Padding="12,8" Margin="0,4,0,10" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}">
       <StackPanel>
         <TextBlock Text="{Binding LicenseNote}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" />
         <TextBlock Margin="0,4,0,0" Visibility="{Binding HasLicenseUrl, Converter={StaticResource BooleanToVisibility}}">
@@ -75,7 +75,7 @@
     <!-- Rechengerät -->
     <DockPanel Margin="0,0,0,12">
       <TextBlock Text="{loc:Loc Stems_SettingsDevice}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,10,0" />
-      <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
+      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
         <ItemsControl ItemsSource="{Binding Devices}" Focusable="False">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -88,7 +88,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-      </controls:Plate>
+      </Border>
     </DockPanel>
 
     <!-- Laden -->

@@ -167,7 +167,6 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsInspectorVisible));
         OnPropertyChanged(nameof(IsBrowserVisible));
         RaiseAppearanceSettingsChanged();
-        OnPropertyChanged(nameof(UiStyleIndex));
         raiseMixerDetachedChanged();
     }
 

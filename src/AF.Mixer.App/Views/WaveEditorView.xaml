@@ -65,7 +65,7 @@
           <Setter.Value>
             <ControlTemplate TargetType="Button">
               <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="{DynamicResource Radius.Lg}" Padding="{TemplateBinding Padding}">
+                      CornerRadius="{StaticResource Radius.Lg}" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Stretch" />
               </Border>
               <ControlTemplate.Triggers>
@@ -121,7 +121,7 @@
           <Grid>
             <StackPanel x:Name="Body" HorizontalAlignment="Center">
               <TextBlock x:Name="TileTitle" Text="{Binding ShortTitle}" Style="{StaticResource Text.Overline}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              <Border controls:DisplayScope.IsScreen="True" Width="88" Height="28" Margin="0,4" CornerRadius="{DynamicResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}">
+              <Border controls:DisplayScope.IsScreen="True" Width="88" Height="28" Margin="0,4" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Lane}">
                 <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" StrokeThickness="1.4"
                                            Stroke="{DynamicResource Brush.Accent.Text}" Fill="{DynamicResource Brush.Accent}" MarkerBrush="{DynamicResource Brush.Accent}" RingBrush="{DynamicResource Brush.Surface.Panel}"
                                            GridBrush="{DynamicResource Brush.Lane.Line}" />
@@ -154,7 +154,7 @@
 
       <!-- Eine Verbindung unter „Bewegt von“ / „Ziele“: Punkt in der Farbe der Quelle; Klick zeigt sie in der Matrix (Experte), × entfernt sie. -->
       <DataTemplate x:Key="ModulationLinkTemplate" DataType="{x:Type instruments:ModulationLinkViewModel}">
-        <Border x:Name="Link" Height="26" Margin="0,0,0,4" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+        <Border x:Name="Link" Height="26" Margin="0,0,0,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
                 BorderThickness="1" BorderBrush="Transparent" loc:ContextHelp.Key="Help_Poly_MovedBy" loc:ContextHelp.Title="{Binding SourceName}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="×" FontSize="13" MinWidth="22" MinHeight="22" Command="{Binding RemoveCommand}"
@@ -183,7 +183,7 @@
       <!-- Eine Quelle zum Ziehen (Hüllkurve, LFO, Schritte, Makro, Mod-Rad …) in der Farbe ihrer Gruppe. -->
       <DataTemplate x:Key="DragSourceTemplate">
         <Border loc:ModulationDrag.IsSource="True" Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{Binding ColorKey, Converter={StaticResource ResourceKeyToBrush}}"
-                BorderThickness="1" CornerRadius="{DynamicResource Radius.Md}" Padding="8,3" Margin="0,0,6,6" Cursor="SizeAll"
+                BorderThickness="1" CornerRadius="{StaticResource Radius.Md}" Padding="8,3" Margin="0,0,6,6" Cursor="SizeAll"
                 AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_Poly_DragSource">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="⠿" Foreground="{Binding ColorKey, Converter={StaticResource ResourceKeyToBrush}}" Margin="0,0,6,0" VerticalAlignment="Center" />
@@ -301,7 +301,7 @@
             <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
                        Margin="4,0,0,0" TextTrimming="CharacterEllipsis" />
           </DockPanel>
-          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,6" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+          <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
                   Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}">
             <DockPanel>
               <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="13" Margin="0,1,8,0" VerticalAlignment="Center"
@@ -317,7 +317,7 @@
               <ColumnDefinition Width="*" MinWidth="406" />
               <ColumnDefinition Width="190" />
             </Grid.ColumnDefinitions>
-            <Border controls:DisplayScope.IsScreen="True" Height="178" VerticalAlignment="Top" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+            <Border controls:DisplayScope.IsScreen="True" Height="178" VerticalAlignment="Top" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                     Visibility="{Binding HasDisplay, Converter={StaticResource InverseBooleanToVisibility}}">
               <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" ShowsGrid="True" StrokeThickness="2" Margin="4"
@@ -328,7 +328,7 @@
                             Visibility="{Binding HasDisplay, Converter={StaticResource BooleanToVisibility}}" />
             <StackPanel Grid.Column="1" Margin="16,0,8,0" VerticalAlignment="Top">
               <!-- Vier feste Gruppen (Experte): Welle, Warp, Unison, Tonhöhe und Phase -->
-              <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left"
+              <Border Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left"
                       Visibility="{Binding ShowsGroups, Converter={StaticResource BooleanToVisibility}}">
                 <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource GroupButtonTemplate}" Focusable="False">
                   <ItemsControl.ItemsPanel>
@@ -337,7 +337,7 @@
                     </ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                 </ItemsControl>
-              </controls:Plate>
+              </Border>
               <!-- Bedienelemente: alle gleich breit (fünf Spalten, höchstens zwei Reihen), Regler mit Ring und Ablegen. -->
               <ItemsControl ItemsSource="{Binding DetailControls}" Focusable="False">
                 <ItemsControl.Resources>
@@ -468,7 +468,7 @@
       <DataTemplate DataType="{x:Type instruments:ModulatorViewModel}">
         <DockPanel>
           <StackPanel DockPanel.Dock="Left" Margin="0,0,18,0">
-            <Border x:Name="Picture" Width="250" Height="92" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
+            <Border x:Name="Picture" Width="250" Height="92" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
               <Grid controls:DisplayScope.IsScreen="True">
                 <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" StrokeThickness="1.8" Margin="3"
@@ -521,10 +521,10 @@
       <!-- Reiter Hüllkurven: Umschalter 2 · 3 · 4 (Experte), darunter die gewählte Hüllkurve. -->
       <DataTemplate DataType="{x:Type instruments:ModulatorSetViewModel}">
         <DockPanel>
-          <controls:Plate DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,12,0" VerticalAlignment="Top"
+          <Border DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,12,0" VerticalAlignment="Top"
                   Visibility="{Binding ShowsChoice, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Key="Help_Wave_TabEnvelopes">
             <ItemsControl ItemsSource="{Binding VisibleItems}" ItemTemplate="{StaticResource ModulatorChoiceTemplate}" Focusable="False" />
-          </controls:Plate>
+          </Border>
           <ContentControl Content="{Binding Selected}" Focusable="False" />
         </DockPanel>
       </DataTemplate>
@@ -585,7 +585,7 @@
       <!-- Eine Zeile der Matrix: Farbe der Quelle, Nummer, an/aus, Quelle, × Steuerung, → Ziel, Stärke, Kurve, Reihenfolge, Leeren.
            Leere Zeilen gedimmt, Pad-Quellen blau umrandet, die Zeile zu einer gewählten Verbindung mit Akzentrahmen. Zwei Spalten. -->
       <DataTemplate x:Key="MatrixRowTemplate" DataType="{x:Type instruments:WaveMatrixSlotViewModel}">
-        <Border x:Name="Row" Width="560" Height="26" Margin="0,0,10,3" Padding="0,0,4,0" CornerRadius="{DynamicResource Radius.Md}"
+        <Border x:Name="Row" Width="560" Height="26" Margin="0,0,10,3" Padding="0,0,4,0" CornerRadius="{StaticResource Radius.Md}"
                 Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                 loc:ContextHelp.Title="{Binding Number}" loc:ContextHelp.Key="Help_Wave_Matrix">
           <Grid>
@@ -775,7 +775,7 @@
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Seiten (ab Standard): Klang, Effekte, Klänge, Wellen (Experte) -->
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding ShowsPages, Converter={StaticResource BooleanToVisibility}}">
-      <controls:Plate Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Wave_Pages">
+      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Wave_Pages">
         <StackPanel Orientation="Horizontal">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
@@ -783,14 +783,14 @@
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Wave_PageTables}" IsChecked="{Binding IsTablesPage}"
                        Visibility="{Binding IsExpert, Converter={StaticResource BooleanToVisibility}}" />
         </StackPanel>
-      </controls:Plate>
+      </Border>
       <TextBlock Text="{loc:Loc Mono_MorphHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
                  Foreground="{DynamicResource Brush.Status.Warn.Text}"
                  Visibility="{Binding IsMorphActive, Converter={StaticResource BooleanToVisibility}}" />
     </DockPanel>
 
     <!-- Seite Effekte: Quellen zum Ziehen auf einen Effekt-Regler (auf der Seite Klang liegt die Modulationsleiste). -->
-    <controls:Plate DockPanel.Dock="Bottom" Style="{StaticResource Border.RaisedGroup}" Padding="6,4" Margin="0,10,0,0"
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.RaisedGroup}" Padding="6,4" Margin="0,10,0,0"
             Visibility="{Binding ShowsSourceRow, Converter={StaticResource BooleanToVisibility}}"
             loc:ContextHelp.Title="{loc:Loc Wave_ModulationRow}" loc:ContextHelp.Key="Help_Wave_ModulationRow">
       <DockPanel>
@@ -803,7 +803,7 @@
           </ItemsControl.ItemsPanel>
         </ItemsControl>
       </DockPanel>
-    </controls:Plate>
+    </Border>
 
     <Grid>
       <!-- Einsteiger: sechs große Regler, die Wellen von Oszillator A und das Pad -->
@@ -902,13 +902,13 @@
       <!-- Wellen-Editor (Experte) -->
       <StackPanel DataContext="{Binding Tables}" Visibility="{Binding DataContext.ShowsTablesPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibility}}">
         <DockPanel Margin="0,0,0,8">
-          <controls:Plate DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
+          <Border DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
             <StackPanel Orientation="Horizontal">
               <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="A" IsChecked="{Binding IsOscillatorA}" AutomationProperties.Name="{loc:Loc Wave_OscillatorA}" loc:ContextHelp.Key="Help_Wave_OscillatorA" />
               <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="B" IsChecked="{Binding IsOscillatorB}" AutomationProperties.Name="{loc:Loc Wave_OscillatorB}" loc:ContextHelp.Key="Help_Wave_OscillatorB" />
               <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="C" IsChecked="{Binding IsOscillatorC}" AutomationProperties.Name="{loc:Loc Wave_OscillatorC}" loc:ContextHelp.Key="Help_Wave_OscillatorC" />
             </StackPanel>
-          </controls:Plate>
+          </Border>
           <TextBlock DockPanel.Dock="Left" Text="{Binding TableName}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="0,0,12,0" />
           <TextBlock Text="{Binding SelectedFrameText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
         </DockPanel>

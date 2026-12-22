@@ -29,9 +29,9 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border Background="Transparent" CornerRadius="{DynamicResource Radius.Md}">
+            <Border Background="Transparent" CornerRadius="{StaticResource Radius.Md}">
               <Grid>
-                <Border x:Name="HoverOverlay" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
+                <Border x:Name="HoverOverlay" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
                 <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
               </Grid>
             </Border>
@@ -138,14 +138,14 @@
                 loc:ContextHelp.Title="{loc:Loc History_Title}" loc:ContextHelp.Key="Help_HistoryClose" AutomationProperties.Name="{loc:Loc History_Title}" />
         <TextBlock Text="{loc:Loc History_Title}" Style="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Title}" VerticalAlignment="Center" />
       </DockPanel>
-      <controls:Plate DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,8">
+      <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,8">
         <UniformGrid Rows="1">
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="HistoryPage" Content="{loc:Loc History_Steps}"
                        IsChecked="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static editing:HistoryPanelPage.Steps}}" loc:ContextHelp.Key="Help_HistoryStepsTab" />
           <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="HistoryPage" Content="{loc:Loc History_Snapshots}"
                        IsChecked="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static editing:HistoryPanelPage.Snapshots}}" loc:ContextHelp.Key="Help_HistorySnapshotsTab" />
         </UniformGrid>
-      </controls:Plate>
+      </Border>
 
       <!-- ===== Schritte ===== -->
       <DockPanel Visibility="{Binding IsStepsPage, Converter={StaticResource BooleanToVisibility}}">
@@ -161,7 +161,7 @@
       <!-- ===== Gespeicherte Stände ===== -->
       <DockPanel Visibility="{Binding IsSnapshotsPage, Converter={StaticResource BooleanToVisibility}}">
         <!-- Vorschau des gewählten Stands -->
-        <Border DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="10" CornerRadius="{DynamicResource Radius.Xl}" Background="{DynamicResource Brush.Surface.Raised}"
+        <Border DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="10" CornerRadius="{StaticResource Radius.Xl}" Background="{DynamicResource Brush.Surface.Raised}"
                 Visibility="{Binding HasProjectFile, Converter={StaticResource BooleanToVisibility}}">
           <StackPanel>
             <TextBlock Text="{loc:Loc History_SelectSnapshot}" TextWrapping="Wrap">

@@ -424,7 +424,7 @@
                                             HorizontalOffsetBeats="{Binding DataContext.HorizontalOffsetBeats, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 </Border>
                 <!-- Spur umordnen: fiele die gezogene Spur in diesen Bus, leuchtet die ganze Zeile -->
-                <Border Grid.ColumnSpan="3" IsHitTestVisible="False" CornerRadius="{DynamicResource Radius.Md}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Accent}">
+                <Border Grid.ColumnSpan="3" IsHitTestVisible="False" CornerRadius="{StaticResource Radius.Md}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Accent}">
                   <Border.Background>
                     <SolidColorBrush Color="{DynamicResource Color.Accent}" Opacity="0.16" />
                   </Border.Background>
@@ -493,11 +493,11 @@
                     <!-- ===== Einstieg: Avatar mit Initialen, Name, Klang, Stumm/Solo/Aufnahme und Meter ===== -->
                     <DockPanel Visibility="{Binding DataContext.Complexity.Arrangement.IsBeginner, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibility}}">
                       <!-- Entwurf: Kachel in der Spurfarbe mit Verlauf, Lichtkante und kleinem Schatten (keine runde Scheibe). -->
-                      <controls:Plate DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="{DynamicResource Radius.Lg}" VerticalAlignment="Center"
+                      <controls:Plate DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="{StaticResource Radius.Lg}" VerticalAlignment="Center"
                                       Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
                                       controls:Plate.ShadowBrush="{DynamicResource Brush.Depth.Shadow.Small}" controls:Plate.ShadowDepth="2">
                         <Grid>
-                          <Border CornerRadius="{DynamicResource Radius.Lg}" BorderThickness="0,1,0,1"
+                          <Border CornerRadius="{StaticResource Radius.Lg}" BorderThickness="0,1,0,1"
                                   Background="{DynamicResource Brush.Relief.Sheen.Filled}" BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" />
                           <TextBlock Text="{Binding Initials}" Foreground="{DynamicResource Brush.On.Color}" FontWeight="SemiBold"
                                      FontSize="{DynamicResource FontSize.Heading}" HorizontalAlignment="Center" VerticalAlignment="Center" />

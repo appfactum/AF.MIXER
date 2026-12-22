@@ -2,13 +2,6 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
-## Zweiter Stil der Oberfläche: Neumorphism
-
-- Neuer Stil **„Neumorphism“** neben „Atelier“: Bedienelemente in der Farbe des Grunds, geformt aus hellem Schatten oben links und dunklem unten rechts; erhaben heißt bedienbar, eingelassen heißt Eingabe oder eingeschaltet. Fader mit Griffmulde, Drehregler mit Punkt als Zeiger, rundere Ecken. Größen und Abstände sind in beiden Stilen gleich.
-- Auswahl in der Titelzeile vor Hell/System/Dunkel; wirkt sofort und wird gespeichert. Der Stil passt zu Hell und Dunkel, allen Akzentfarben und hohem Kontrast. Standard bleibt „Atelier“.
-- Im Neumorphism sind Auswahlfelder erhaben, Textfelder eingelassen; der dunkle Grund ist ein mittleres Anthrazit. Displays behalten ihr Aussehen.
-- In beiden Stilen: Eingeschaltete gelbe Umschalter (Stumm, „Mitlaufen“) haben im dunklen Farbschema jetzt dunkle statt heller Schrift.
-
 ## Mixer in eigenem Fenster
 
 - Der **Mixer** lässt sich über das Symbol im Knopf „Mixer“ (Ansichtsleiste) in ein **eigenes Fenster** lösen, z. B. auf einen zweiten Bildschirm. Es zeigt Mixer, Mix-Check und darunter die Geräte-Kette; das Hauptfenster wechselt ins Arrangement. Auch über Ansicht → „Mixer in eigenem Fenster“ (Strg+Umschalt+2).

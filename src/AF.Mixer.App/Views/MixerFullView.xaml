@@ -18,7 +18,7 @@
 
     <!-- Karte eines Mix-Vorschlags: Titel mit Marke, Erklärung, ggf. Spektren, bis zu zwei Lösungen -->
     <DataTemplate x:Key="MixSuggestionTemplate" DataType="{x:Type assist:MixSuggestionViewModel}">
-      <Border Margin="0,0,0,8" Padding="12" CornerRadius="{DynamicResource Radius.Xl}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+      <Border Margin="0,0,0,8" Padding="12" CornerRadius="{StaticResource Radius.Xl}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
               loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_MixSuggestion">
         <StackPanel>
           <DockPanel>
@@ -244,7 +244,7 @@
 
           <!-- Spektrum -->
           <TextBlock Text="{loc:Loc MixCheck_Spectrum}" Style="{StaticResource Text.Caption}" FontWeight="SemiBold" Margin="0,6,0,4" />
-          <Border controls:DisplayScope.IsScreen="True" Height="72" CornerRadius="{DynamicResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}" Padding="4" loc:ContextHelp.Key="Help_MixCheckSpectrum">
+          <Border controls:DisplayScope.IsScreen="True" Height="72" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}" Padding="4" loc:ContextHelp.Key="Help_MixCheckSpectrum">
             <controls:SpectrumBarsView Levels="{Binding MixCheck.Spectrum}" Fill="{DynamicResource Brush.Accent}" />
           </Border>
           <DockPanel Margin="0,2,0,0">

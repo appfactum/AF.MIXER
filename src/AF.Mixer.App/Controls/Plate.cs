@@ -28,17 +28,6 @@ public class Plate : Border
     public static readonly DependencyProperty SheenProperty = DependencyProperty.RegisterAttached(
         "Sheen", typeof(Brush), typeof(Plate), new FrameworkPropertyMetadata(null, OnOverlayChanged));
 
-    /// <summary>Die Fläche ist eingelassen: Im Stil „Neumorphism“ bekommt sie einen Innenschatten (im Atelier wirkungslos).</summary>
-    public static readonly DependencyProperty IsInsetProperty = DependencyProperty.RegisterAttached(
-        "IsInset", typeof(bool), typeof(Plate), new FrameworkPropertyMetadata(false, OnShadowChanged));
-
-    // Aus dem Stil: heller Gegenschatten (oben links) und Innenschatten. Im Atelier durchsichtig – dann bleibt alles beim einen Schatten.
-    private static readonly DependencyProperty LightShadowBrushProperty = DependencyProperty.Register(
-        "LightShadowBrush", typeof(Brush), typeof(Plate), new FrameworkPropertyMetadata(null, OnShadowChanged));
-
-    private static readonly DependencyProperty InsetShadowBrushProperty = DependencyProperty.Register(
-        "InsetShadowBrush", typeof(Brush), typeof(Plate), new FrameworkPropertyMetadata(null, OnShadowChanged));
-
     private readonly Underlay _underlay;
     private readonly Overlay _overlay;
 
@@ -49,8 +38,6 @@ public class Plate : Border
         _overlay = new Overlay(this);
         AddVisualChild(_underlay);
         AddVisualChild(_overlay);
-        SetResourceReference(LightShadowBrushProperty, "Brush.Depth.Shadow.Light");
-        SetResourceReference(InsetShadowBrushProperty, "Brush.Depth.Inset.Shadow");
     }
 
     /// <inheritdoc />
@@ -82,20 +69,6 @@ public class Plate : Border
     {
         ArgumentNullException.ThrowIfNull(element);
         element.SetValue(ShadowDepthProperty, value);
-    }
-
-    /// <summary>Liest <see cref="IsInsetProperty"/>.</summary>
-    public static bool GetIsInset(DependencyObject element)
-    {
-        ArgumentNullException.ThrowIfNull(element);
-        return (bool)element.GetValue(IsInsetProperty);
-    }
-
-    /// <summary>Setzt <see cref="IsInsetProperty"/>.</summary>
-    public static void SetIsInset(DependencyObject element, bool value)
-    {
-        ArgumentNullException.ThrowIfNull(element);
-        element.SetValue(IsInsetProperty, value);
     }
 
     /// <summary>Liest <see cref="HighlightProperty"/>.</summary>
@@ -166,102 +139,6 @@ public class Plate : Border
         }
     }
 
-    /// <summary>
-    /// Zeichnet die zwei Schatten des Stils „Neumorphism“ um eine erhabene Fläche: hell nach oben links, dunkel nach unten
-    /// rechts. Beide liegen außerhalb der Fläche und zählen nicht zum Layout.
-    /// </summary>
-    public static void DrawRaisedShadows(DrawingContext drawingContext, Rect bounds, double radius, Brush? darkBrush, Brush? lightBrush, double depth)
-    {
-        ArgumentNullException.ThrowIfNull(drawingContext);
-        if (depth <= 0 || bounds.Width <= 0 || bounds.Height <= 0)
-        {
-            return;
-        }
-
-        double offset = 0.5 + (depth * 0.45);
-        double sigma = (depth + 2.0) / 2.0;
-        drawOffsetShadow(drawingContext, bounds, radius, lightBrush, sigma, -offset);
-        drawOffsetShadow(drawingContext, bounds, radius, darkBrush, sigma, offset);
-    }
-
-    /// <summary>
-    /// Zeichnet den Innenschatten einer eingelassenen Fläche: dunkel an der oberen und linken Kante, ein schmaler heller
-    /// Saum unten und rechts.
-    /// </summary>
-    public static void DrawInsetShadows(DrawingContext drawingContext, Rect bounds, double radius, Brush? darkBrush, Brush? lightBrush, double depth)
-    {
-        ArgumentNullException.ThrowIfNull(drawingContext);
-        if (depth <= 0 || bounds.Width <= depth * 2.0 || bounds.Height <= depth * 2.0)
-        {
-            return;
-        }
-
-        drawInnerShadow(drawingContext, bounds, radius, lightBrush, -depth * 0.5, 0.55);
-        drawInnerShadow(drawingContext, bounds, radius, darkBrush, depth, 0.6);
-    }
-
-    /// <summary>True, wenn der Pinsel sichtbar ist (die Farben des anderen Stils sind durchsichtig hinterlegt).</summary>
-    internal static bool IsVisibleBrush(Brush? brush) => brush is SolidColorBrush { Color.A: > 0 };
-
-    private static void drawOffsetShadow(DrawingContext drawingContext, Rect bounds, double radius, Brush? brush, double sigma, double offset)
-    {
-        if (brush is not SolidColorBrush { Color.A: > 0 } solid)
-        {
-            return;
-        }
-
-        Color color = solid.Color;
-        double strength = color.A / 255.0 * solid.Opacity;
-        RectangleGeometry surface = new(bounds, radius, radius);
-        surface.Freeze();
-        int rings = Math.Clamp((int)Math.Ceiling(sigma * 2.4), 2, 12);
-        for (int ring = rings; ring >= 1; ring--)
-        {
-            byte alpha = (byte)Math.Clamp(Math.Round(strength * (ShadowFalloff((ring - 1) / sigma) - ShadowFalloff(ring / sigma)) * 255.0), 0, 255);
-            if (alpha == 0)
-            {
-                continue;
-            }
-
-            SolidColorBrush layerBrush = new(Color.FromArgb(alpha, color.R, color.G, color.B));
-            layerBrush.Freeze();
-            Rect layer = new(bounds.X - ring + offset, bounds.Y - ring + offset, bounds.Width + (ring * 2.0), bounds.Height + (ring * 2.0));
-            CombinedGeometry frame = new(GeometryCombineMode.Exclude, new RectangleGeometry(layer, radius + ring, radius + ring), surface);
-            frame.Freeze();
-            drawingContext.DrawGeometry(layerBrush, null, frame);
-        }
-    }
-
-    // Schichten zwischen der Fläche und einem verschobenen „Loch“: an der Kante am dunkelsten, nach innen auslaufend.
-    // Positiver Versatz: Schatten oben links; negativer: Saum unten rechts.
-    private static void drawInnerShadow(DrawingContext drawingContext, Rect bounds, double radius, Brush? brush, double offset, double strengthFactor)
-    {
-        if (brush is not SolidColorBrush { Color.A: > 0 } solid)
-        {
-            return;
-        }
-
-        Color color = solid.Color;
-        double reach = Math.Abs(offset);
-        int layers = Math.Max(2, (int)Math.Ceiling(reach * 2.0));
-        double strength = color.A / 255.0 * solid.Opacity * strengthFactor;
-        byte alpha = (byte)Math.Clamp(Math.Round((1.0 - Math.Pow(1.0 - strength, 1.0 / layers)) * 255.0), 1, 255);
-        SolidColorBrush layerBrush = new(Color.FromArgb(alpha, color.R, color.G, color.B));
-        layerBrush.Freeze();
-        RectangleGeometry surface = new(bounds, radius, radius);
-        surface.Freeze();
-        for (int layer = 1; layer <= layers; layer++)
-        {
-            // Das Loch schrumpft und wächst um höchstens den Versatz: Auf der Gegenseite bleibt die Fläche frei.
-            double inset = reach * ((2.0 * layer / layers) - 1.0);
-            double holeRadius = Math.Max(0.0, radius - inset);
-            Rect hole = new(bounds.X + offset + inset, bounds.Y + offset + inset, Math.Max(0.0, bounds.Width - (inset * 2.0)), Math.Max(0.0, bounds.Height - (inset * 2.0)));
-            CombinedGeometry rim = new(GeometryCombineMode.Exclude, surface, new RectangleGeometry(hole, holeRadius, holeRadius));
-            rim.Freeze();
-            drawingContext.DrawGeometry(layerBrush, null, rim);
-        }
-    }
-
     // Rest der Glockenkurve jenseits von x Standardabweichungen (1 − Φ(x)); Näherung nach Abramowitz/Stegun.
     private static double ShadowFalloff(double x)
     {
@@ -325,24 +202,7 @@ public class Plate : Border
 
         protected override void OnRender(DrawingContext drawingContext)
         {
-            Rect bounds = new(RenderSize);
-            double radius = Math.Min(_plate.CornerRadius.TopLeft, Math.Min(bounds.Width, bounds.Height) / 2.0);
-            Brush? lightBrush = (Brush?)_plate.GetValue(LightShadowBrushProperty);
-            if (GetIsInset(_plate) && _plate.GetValue(InsetShadowBrushProperty) is Brush insetBrush && IsVisibleBrush(insetBrush))
-            {
-                DrawInsetShadows(drawingContext, bounds, radius, insetBrush, lightBrush, Math.Min(bounds.Width, bounds.Height) < 24.0 ? 1.5 : 2.0);
-            }
-
-            if (IsVisibleBrush(lightBrush))
-            {
-                // Im Atelier heißt ein durchsichtiger Schatten „flach“; hier gehören heller und dunkler Schatten zusammen.
-                Brush? shadowBrush = GetShadowBrush(_plate);
-                DrawRaisedShadows(drawingContext, bounds, radius, shadowBrush, shadowBrush is null ? null : lightBrush, GetShadowDepth(_plate));
-            }
-            else
-            {
-                DrawShadow(drawingContext, bounds, _plate.CornerRadius.TopLeft, GetShadowBrush(_plate), GetShadowDepth(_plate));
-            }
+            DrawShadow(drawingContext, new Rect(RenderSize), _plate.CornerRadius.TopLeft, GetShadowBrush(_plate), GetShadowDepth(_plate));
         }
     }
 
