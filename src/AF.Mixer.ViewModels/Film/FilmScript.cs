@@ -21,6 +21,9 @@ public sealed class FilmScript
     /// <summary>Welches Fenster gefilmt wird: main, mixer, assistant oder editor:Spurname.</summary>
     public string Target { get; set; } = "main";
 
+    /// <summary>Arbeit im Hintergrund, auf die der Film wartet (Filmzeit steht so lange).</summary>
+    public Task Pending { get; set; } = Task.CompletedTask;
+
     /// <summary>Länge in Sekunden.</summary>
     public double Seconds => LengthBeats * 60.0 / BeatsPerMinute;
 

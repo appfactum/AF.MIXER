@@ -36,7 +36,10 @@ public partial class App : Application
             AF.Mixer.Model.DiagnosticsLog.WriteError("unobserved task: " + unobserved.Exception);
             unobserved.SetObserved();
         };
-        Services.ContextHelp.Initialize();
+        if (Environment.GetEnvironmentVariable("AFMIXER_FILM") is null)
+        {
+            Services.ContextHelp.Initialize();
+        }
 
         // Einstellungen zuerst lesen, damit Farbschema und Akzent schon beim ersten Bild stimmen.
         JsonFileSettingsStore settingsStore = new(JsonFileSettingsStore.DefaultFilePath);

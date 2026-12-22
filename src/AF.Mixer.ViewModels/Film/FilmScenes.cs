@@ -27,6 +27,7 @@ public sealed class FilmScenes(MainViewModel main, IFilmAudio audio, Action<Mast
     {
         main.Complexity.SetAll(ComplexityLevel.Expert);
         main.IsBrowserVisible = false;
+        main.VirtualKeyboard.IsShown = false;
         main.ActiveView = WorkspaceView.Arrangement;
         return name switch
         {
@@ -70,14 +71,18 @@ public sealed class FilmScenes(MainViewModel main, IFilmAudio audio, Action<Mast
         script.At(84, "Standard", () => main.HeaderLevelIndex = 1);
         script.At(92, "Experte", () => main.HeaderLevelIndex = 2);
         script.At(100, "Befehle", () => main.CommandPalette.OpenCommand.Execute(null));
-        const string Query = "sidechain";
+        const string Query = "export";
         for (int length = 1; length <= Query.Length; length++)
         {
             string text = Query[..length];
             script.At(101 + (length * 0.5), "Suche " + text, () => main.CommandPalette.QueryText = text);
         }
 
-        script.At(111, "Suche zu", () => main.CommandPalette.CloseCommand.Execute(null));
+        script.At(111, "Suche zu", () =>
+        {
+            main.CommandPalette.QueryText = string.Empty;
+            main.CommandPalette.CloseCommand.Execute(null);
+        });
         script.At(112, "Routing", () => main.ActiveView = WorkspaceView.Routing);
         start(40.0);
         return script;
@@ -534,7 +539,9 @@ public sealed class FilmScenes(MainViewModel main, IFilmAudio audio, Action<Mast
         RackEditorViewModel rackOf(int index)
         {
             main.OpenInstrumentEditor(track(index));
-            return main.InstrumentEditors.First(editor => ReferenceEquals(editor.Track, track(index))).RackEditor!;
+            RackEditorViewModel opened = main.InstrumentEditors.First(editor => ReferenceEquals(editor.Track, track(index))).RackEditor!;
+            opened.Zoom = index == 1 ? 0.85 : 0.75;
+            return opened;
         }
     }
 
@@ -576,7 +583,16 @@ public sealed class FilmScenes(MainViewModel main, IFilmAudio audio, Action<Mast
         main.LoadProject(project, null);
         main.ActiveView = WorkspaceView.Playground;
         PlaygroundViewModel stage = main.Playground;
+        foreach (PlaygroundBodyViewModel existing in stage.Bodies.ToList())
+        {
+            stage.RemoveBody(existing);
+        }
+
+        main.Project.Playground!.Scenes.Clear();
+        main.Project.Playground.CurrentSceneIndex = -1;
+        stage.Load();
         stage.IsBrowserVisible = true;
+        stage.PanelHeight = 300.0;
         stage.Energy = 0.3;
         FilmScript script = new() { BeatsPerMinute = 122.0, StartBeat = 0.0, LengthBeats = 200.0 };
 
@@ -689,6 +705,7 @@ public sealed class FilmScenes(MainViewModel main, IFilmAudio audio, Action<Mast
         });
         script.At(62, "Ziel", () => assistant!.NextCommand.Execute(null));
         script.At(68, "Analyse", () => assistant!.NextCommand.Execute(null));
+        script.At(74, "Warten", () => script.Pending = assistant!.WorkTask);
         script.At(94, "Vergleich", () => assistant!.CompareMode = MasterCompareMode.Original);
         script.At(100, "Vorschlag", () => assistant!.CompareMode = MasterCompareMode.Mastered);
         start(144.0);

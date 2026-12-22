@@ -39,7 +39,7 @@ public sealed partial class MainViewModel
     /// <summary>Etwa zehnmal pro Sekunde: Probleme sammeln und dem Doctor melden.</summary>
     private void RefreshDoctor()
     {
-        if (_playbackEngine is null)
+        if (_playbackEngine is null || Film.FilmClock.IsFilming)
         {
             return;
         }

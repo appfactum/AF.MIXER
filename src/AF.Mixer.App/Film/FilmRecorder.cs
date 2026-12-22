@@ -51,6 +51,7 @@ internal static class FilmRecorder
         FilmClock.IsFilming = true;
         window.WindowState = WindowState.Normal;
         place(window, 1680, 945);
+        SetCursorPos(1919, 1079);
         await Task.Delay(4000);
         FilmScenes scenes = new(main, audio, assistant =>
         {
@@ -90,8 +91,15 @@ internal static class FilmRecorder
                 main.RefreshFromEngine();
             }
 
+            if (!script.Pending.IsCompleted)
+            {
+                await Task.WhenAny(script.Pending, Task.Delay(240_000));
+                s_log.WriteLine($"{seconds:0.00} gewartet, fertig: {script.Pending.IsCompleted}");
+                await settleAsync(300);
+            }
+
             bool isSwitch = script.Target != previousTarget;
-            if (messages.Count > 0 && !messages[0].Contains("Taste", StringComparison.Ordinal))
+            if (messages.Count > 0 && !messages[0].Contains("Note", StringComparison.Ordinal) && !messages[0].Contains("Hat", StringComparison.Ordinal) && !messages[0].Contains("Taste", StringComparison.Ordinal))
             {
                 await settleAsync(isSwitch ? 900 : 350);
             }
@@ -158,6 +166,9 @@ internal static class FilmRecorder
         return Process.Start(info)!;
     }
 
+    [DllImport("user32.dll")]
+    private static extern bool SetCursorPos(int horizontal, int vertical);
+
     private static void place(Window window, double width, double height)
     {
         window.Left = 0;
@@ -182,16 +193,19 @@ internal static class FilmRecorder
     // Zeichnet das Fenster scharf in Filmgröße; kleinere Fenster stehen mittig auf dunklem Grund.
     private static void draw(Window window)
     {
-        if (window is InstrumentEditorWindow or MixerWindow && (window.Width != 1680 || window.Height != 945))
+        bool isTall = window is MixerWindow || (window is InstrumentEditorWindow { Editor: var editor } && (editor.ShowsRackEditor || editor.ShowsGmEditor || editor.ShowsSamplerEditor));
+        double wantedWidth = isTall ? 1680 : 1500;
+        double wantedHeight = isTall ? 945 : 844;
+        if (window is InstrumentEditorWindow or MixerWindow && (window.Width != wantedWidth || window.Height != wantedHeight))
         {
-            place(window, 1680, 945);
+            place(window, wantedWidth, wantedHeight);
             window.UpdateLayout();
         }
 
         double width = window.ActualWidth;
         double height = window.ActualHeight;
         double scale = Math.Min(FrameWidth / width, FrameHeight / height);
-        bool isFull = Math.Abs(width - 1680) < 2 && Math.Abs(height - 945) < 2;
+        bool isFull = Math.Abs((width / height) - (16.0 / 9.0)) < 0.01;
         if (!isFull)
         {
             scale *= 0.9;

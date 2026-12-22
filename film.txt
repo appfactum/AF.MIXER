@@ -1,2 +1,2 @@
 ["overview","editors","instruments","synths","rack","playground","mix","outro"]
-4
+3
