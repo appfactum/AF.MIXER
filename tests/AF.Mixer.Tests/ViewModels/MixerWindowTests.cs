@@ -79,11 +79,83 @@ public sealed class MixerWindowTests
         Assert.Equal(WorkspaceView.Automation, main.ActiveView);
         Assert.Same(main.Devices!.TargetFor(main.Tracks[0])!, main.Devices.SelectedTarget!);
 
-        // Aus dem Hauptfenster bleibt es beim Reiter unter dem Arrangement.
+        // Aus dem Hauptfenster holt „Effekte“ das Mixer-Fenster nach vorn: Dort steht die Kette.
+        int requestCount = 0;
+        main.MixerWindowActivationRequested += (_, _) => requestCount++;
         main.IsMixerWindowActive = false;
-        main.ShowTrackDevicesCommand.Execute(main.Tracks[0]);
-        Assert.Equal(WorkspaceView.Arrangement, main.ActiveView);
+        main.ShowTrackDevicesCommand.Execute(main.Tracks[^1]);
+        Assert.Equal(1, requestCount);
+        Assert.Equal(WorkspaceView.Automation, main.ActiveView);
+        Assert.Same(main.Devices.TargetFor(main.Tracks[^1])!, main.Devices.SelectedTarget!);
+    }
+
+    /// <summary>Ausgelagert stehen unter dem Arrangement weder Mixer noch Geräte-Kette, nur Automation und ggf. der Editor.</summary>
+    [Fact]
+    public void Detached_DockShowsOnlyAutomationAndEditor()
+    {
+        using MainViewModel main = createMainViewModel();
+        main.Arrangement.SelectClip(null);
+        main.ShowDockTabCommand.Execute(DockTab.DeviceChain);
+        Assert.False(main.IsDockAutomationTabVisible);
+
+        main.DetachMixer();
+        Assert.False(main.AreDockMixerTabsVisible);
+        Assert.True(main.IsDockAutomationTabVisible);
+        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
+
+        // Auch auf Umwegen kommt keiner der beiden Reiter zurück.
+        main.ActiveDockTab = DockTab.Mixer;
+        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
+        main.ShowDockTabCommand.Execute(DockTab.DeviceChain);
+        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
+
+        // Mit gewähltem Clip gibt es den Editor; ohne Clip fällt er auf die Automation zurück.
+        ClipViewModel clip = main.Tracks.SelectMany(track => track.Clips).First(candidate => !candidate.IsAudio);
+        main.OpenClipInEditor(clip);
+        Assert.Equal(DockTab.PianoRoll, main.ActiveDockTab);
+        main.Arrangement.SelectClip(null);
+        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
+
+        // Angedockt (Standard hat keinen Reiter „Automation“) kehrt der vorherige Reiter zurück.
+        main.DockMixer(showsMixer: false);
+        Assert.True(main.AreDockMixerTabsVisible);
         Assert.Equal(DockTab.DeviceChain, main.ActiveDockTab);
+    }
+
+    /// <summary>Mit gewähltem Clip zeigt das Dock beim Auslagern gleich dessen Editor.</summary>
+    [Fact]
+    public void Detach_WithSelectedClip_ShowsTheEditor()
+    {
+        using MainViewModel main = createMainViewModel();
+        main.ShowDockTabCommand.Execute(DockTab.Mixer);
+        main.Arrangement.SelectClip(main.Tracks.SelectMany(track => track.Clips).First(candidate => !candidate.IsAudio));
+
+        main.DetachMixer();
+        Assert.Equal(DockTab.PianoRoll, main.ActiveDockTab);
+    }
+
+    /// <summary>Einstieg: Statt des einfachen Mix steht das Dock mit Automation da; angedockt kommt der einfache Mix zurück.</summary>
+    [Fact]
+    public void Beginner_SimpleMixGivesWayToTheDock()
+    {
+        using MainViewModel main = createMainViewModel();
+        main.Complexity.SetAll(ComplexityLevel.Beginner);
+        main.Arrangement.SelectClip(null);
+        Assert.True(main.IsSimpleMixVisible);
+
+        main.DetachMixer();
+        Assert.False(main.IsSimpleMixVisible);
+        Assert.True(main.IsDockVisible);
+        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
+
+        // Ein Stufenwechsel holt den Mixer nicht zurück.
+        main.Complexity.SetAll(ComplexityLevel.Standard);
+        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
+        main.Complexity.SetAll(ComplexityLevel.Beginner);
+
+        main.DockMixer(showsMixer: false);
+        Assert.True(main.IsSimpleMixVisible);
+        Assert.Equal(DockTab.Mixer, main.ActiveDockTab);
     }
 
     /// <summary>Im eigenen Fenster steht die Geräte-Kette in jeder Stufe, auch im Einstieg.</summary>

@@ -743,6 +743,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsDockAutomationActive));
         OnPropertyChanged(nameof(IsDockRoutingActive));
         OnPropertyChanged(nameof(AreExpertDockTabsVisible));
+        OnPropertyChanged(nameof(IsDockAutomationTabVisible));
         OnPropertyChanged(nameof(IsClipLauncherVisible));
         ToggleClipLauncherCommand?.NotifyCanExecuteChanged();
         if (Tracks.Count > 0)

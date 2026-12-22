@@ -402,11 +402,11 @@
               <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE8B7;" />
             </Button>
             <Border Height="1" Margin="4,4,4,8" Background="{DynamicResource Brush.Border}" />
-            <Button Style="{StaticResource Button.Rail}" Command="{Binding ShowDockTabCommand}" CommandParameter="{x:Static viewModels:DockTab.Mixer}"
+            <Button Style="{StaticResource Button.Rail}" Command="{Binding ShowDockTabCommand}" CommandParameter="{x:Static viewModels:DockTab.Mixer}" Visibility="{Binding AreDockMixerTabsVisible, Converter={StaticResource BooleanToVisibility}}"
                     loc:ContextHelp.Title="{loc:Loc View_DockMixer}" AutomationProperties.Name="{loc:Loc View_DockMixer}" loc:ContextHelp.Key="Help_DockMixer" loc:ContextHelp.CommandId="view.dockMixer">
               <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE9E9;" />
             </Button>
-            <Button Style="{StaticResource Button.Rail}" Command="{Binding ShowDockTabCommand}" CommandParameter="{x:Static viewModels:DockTab.DeviceChain}"
+            <Button Style="{StaticResource Button.Rail}" Command="{Binding ShowDockTabCommand}" CommandParameter="{x:Static viewModels:DockTab.DeviceChain}" Visibility="{Binding AreDockMixerTabsVisible, Converter={StaticResource BooleanToVisibility}}"
                     loc:ContextHelp.Title="{loc:Loc View_DeviceChain}" AutomationProperties.Name="{loc:Loc View_DeviceChain}" loc:ContextHelp.Key="Help_ViewDeviceChain" loc:ContextHelp.CommandId="view.deviceChain">
               <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE8CB;" />
             </Button>
@@ -463,10 +463,10 @@
             <Border DockPanel.Dock="Top" Height="{StaticResource Size.DockTabs}" Padding="8,0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
               <DockPanel VerticalAlignment="Center" LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                  <RadioButton Style="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_Mixer}"
+                  <RadioButton Style="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_Mixer}" Visibility="{Binding AreDockMixerTabsVisible, Converter={StaticResource BooleanToVisibility}}"
                                IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.Mixer}}"
                                loc:ContextHelp.Key="Help_DockMixer" loc:ContextHelp.CommandId="view.dockMixer" />
-                  <RadioButton Style="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_DeviceChain}"
+                  <RadioButton Style="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_DeviceChain}" Visibility="{Binding AreDockMixerTabsVisible, Converter={StaticResource BooleanToVisibility}}"
                                IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.DeviceChain}}"
                                loc:ContextHelp.Key="Help_ViewDeviceChain" loc:ContextHelp.CommandId="view.deviceChain" />
                   <RadioButton Style="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{Binding EditorViewTitle}"
@@ -475,7 +475,7 @@
                                loc:ContextHelp.Key="Help_DockPianoRoll" loc:ContextHelp.CommandId="view.dockPianoRoll" />
                   <RadioButton Style="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_Automation}"
                                IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.Automation}}"
-                               Visibility="{Binding AreExpertDockTabsVisible, Converter={StaticResource BooleanToVisibility}}"
+                               Visibility="{Binding IsDockAutomationTabVisible, Converter={StaticResource BooleanToVisibility}}"
                                loc:ContextHelp.Key="Help_DockAutomation" loc:ContextHelp.CommandId="view.dockAutomation" />
                 </StackPanel>
                 <!-- Rechts: Master-Lautheit und Vollbild -->

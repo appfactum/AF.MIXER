@@ -220,6 +220,12 @@ public sealed partial class MainViewModel
         get => _activeDockTab;
         set
         {
+            // Mixer und Geräte-Kette stehen im Mixer-Fenster: Hier bleibt dafür die Automation.
+            if (IsMixerDetached && isMixerWindowTab(value))
+            {
+                value = DockTab.Automation;
+            }
+
             if (value == DockTab.PianoRoll && !EnsureEditorClip())
             {
                 return;
@@ -253,11 +259,11 @@ public sealed partial class MainViewModel
     /// <summary>Dock zeigt die Piano-Roll.</summary>
     public bool IsDockPianoRollActive => _activeDockTab == DockTab.PianoRoll;
 
-    /// <summary>Dock mit Reitern (Standard, Experte); im Einstieg steht dort der einfache Mix.</summary>
-    public bool IsDockVisible => Complexity.Arrangement.IsAtLeastStandard;
+    /// <summary>Dock mit Reitern (Standard, Experte; bei ausgelagertem Mixer immer); im Einstieg steht dort sonst der einfache Mix.</summary>
+    public bool IsDockVisible => Complexity.Arrangement.IsAtLeastStandard || IsMixerDetached;
 
     /// <summary>Einfacher Mix mit waagerechten Reglern und „Song exportieren“ (Einstieg).</summary>
-    public bool IsSimpleMixVisible => Complexity.Arrangement.IsBeginner;
+    public bool IsSimpleMixVisible => !IsDockVisible;
 
     /// <summary>Höhe des Docks (ziehbar, wird gespeichert).</summary>
     public double DockHeight
@@ -294,7 +300,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Geräte-Kette der gewählten Spur unter dem Mixer (Vollbild); da, wo es auch die Geräte-Kette im Dock gibt.</summary>
-    public bool IsMixerDeviceChainVisible => IsDockVisible || IsMixerDetached;
+    public bool IsMixerDeviceChainVisible => IsDockVisible;
 
     /// <summary>Höhe der Geräte-Kette unter dem Mixer (ziehbar, wird gespeichert).</summary>
     public double MixerDeviceChainHeight
@@ -713,6 +719,12 @@ public sealed partial class MainViewModel
 
     private void InitializeWorkspace()
     {
+        if (IsMixerDetached)
+        {
+            // Mit ausgelagertem Mixer gestartet: Der voreingestellte Reiter „Mixer“ steht im eigenen Fenster.
+            _activeDockTab = DockTab.Automation;
+        }
+
         Complexity.LoadFrom(_settings);
         Complexity.LevelsChanged += (_, _) => OnComplexityChanged();
         PianoRoll.Level = Complexity.Editor.Level;
@@ -806,6 +818,12 @@ public sealed partial class MainViewModel
             return;
         }
 
+        if (IsMixerDetached && isMixerWindowTab(dockTab))
+        {
+            MixerWindowActivationRequested?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
         ActiveView = WorkspaceView.Arrangement;
         ActiveDockTab = dockTab;
         EditFocus = dockTab switch
@@ -834,8 +852,8 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsTrackHeaderWide));
         // Experte hat links die Symbolleiste statt des Inspektors; die anderen Stufen zeigen ihn.
         _settings.IsInspectorVisible = !Complexity.Arrangement.IsExpert;
-        if ((!Complexity.Arrangement.IsAtLeastStandard && _activeDockTab != DockTab.Mixer)
-            || (!Complexity.Arrangement.IsExpert && _activeDockTab is DockTab.Automation or DockTab.Routing))
+        if (!IsMixerDetached && ((!Complexity.Arrangement.IsAtLeastStandard && _activeDockTab != DockTab.Mixer)
+            || (!Complexity.Arrangement.IsExpert && _activeDockTab is DockTab.Automation or DockTab.Routing)))
         {
             _activeDockTab = DockTab.Mixer;
             _editFocus = EditFocus.Arrangement;

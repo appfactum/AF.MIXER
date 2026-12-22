@@ -2119,3 +2119,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 200.6 Mixer-Fenster hinter das Hauptfenster legen, „Mixer“ klicken (oder Strg+2): kommt nach vorn. Hauptfenster minimieren: das Mixer-Fenster bleibt stehen.
 - [ ] 200.7 Symbol zum Andocken (in der Ansichtsleiste und in der Titelzeile des Fensters): Mixer steht wieder im Hauptfenster. Fenster mit X schließen: angedockt, Ansicht im Hauptfenster bleibt.
 - [ ] 200.8 Mit offenem Mixer-Fenster beenden und neu starten: Fenster erscheint an derselben Stelle. Danach den zweiten Bildschirm abziehen und starten: Fenster liegt über dem Hauptfenster.
+
+## 201. Details im Hauptfenster bei ausgelagertem Mixer
+
+- [ ] 201.1 Ansicht Arrangement, Reiter „Mixer“ offen, kein Clip gewählt: Mixer auslagern. Unter dem Arrangement steht nur noch „Automation“.
+- [ ] 201.2 Einen Noten-Clip bzw. Drum-Clip wählen: Reiter „Piano-Roll“ bzw. „Drum-Editor“ kommt dazu; Auswahl aufheben: zurück auf „Automation“.
+- [ ] 201.3 Im Inspektor „Geräte-Kette öffnen“ und Strg+4 drücken: Das Mixer-Fenster kommt nach vorn und zeigt die Kette der gewählten Spur.
+- [ ] 201.4 Mixer andocken: Reiter Mixer und Geräte-Kette sind wieder da (Standard: ohne Automation).
+- [ ] 201.5 Dasselbe in den Stufen Einstieg und Experte; Programm mit ausgelagertem Mixer neu starten: Details zeigen „Automation“.
