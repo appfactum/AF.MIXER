@@ -484,7 +484,7 @@ public sealed class FilmScenes(MainViewModel main, IFilmAudio audio, Action<Mast
         project.Tracks[3].Clips.Add(held("Progression", 96.0, 108.0, 60));
         project.Tracks[4].Clips.Add(held("Dub", 144.0, 60.0, 57));
         project.EnsureDefaultMixerSetup();
-        project.MasterEffects.Add(new EffectDefinition { Kind = "limiter", Parameters = new() { ["inputGain"] = 6.0 } });
+        project.MasterEffects.Add(new EffectDefinition { Kind = "limiter", Parameters = new() { ["inputGain"] = 9.5 } });
         main.LoadProject(project, null);
 
         FilmScript script = new() { BeatsPerMinute = 128.0, StartBeat = 0.0, LengthBeats = Length };
@@ -579,7 +579,7 @@ public sealed class FilmScenes(MainViewModel main, IFilmAudio audio, Action<Mast
     {
         ProjectDocument project = new() { Name = "Playground Jam", TempoBeatsPerMinute = 122.0, KeyRootPitchClass = 9, KeyIsMinor = true };
         project.EnsureDefaultMixerSetup();
-        project.MasterEffects.Add(new EffectDefinition { Kind = "limiter", Parameters = new() { ["inputGain"] = 7.0 } });
+        project.MasterEffects.Add(new EffectDefinition { Kind = "limiter", Parameters = new() { ["inputGain"] = 11.0 } });
         main.LoadProject(project, null);
         main.ActiveView = WorkspaceView.Playground;
         PlaygroundViewModel stage = main.Playground;
