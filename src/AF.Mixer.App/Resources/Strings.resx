@@ -3499,7 +3499,7 @@
     <value>Precompute idle tracks</value>
   </data>
   <data name="Settings_PrecomputeHint" xml:space="preserve">
-    <value>Off by default. When on, tracks you are not working on are rendered in the background and played from memory (❄ in the track header). That saves CPU for more plug-ins. Any change makes the track live again immediately; a check round looks for new candidates in the interval below.</value>
+    <value>On by default. Tracks you are not working on are rendered in the background and played from memory (❄ in the track header). That saves CPU for more plug-ins. Any change makes the track live again immediately; a check round looks for new candidates in the interval below.</value>
   </data>
   <data name="Cue_Title" xml:space="preserve">
     <value>Headphone mix (cue)</value>

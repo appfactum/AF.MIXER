@@ -21,14 +21,18 @@ public sealed class DiagnosticsLogGroup
 [Collection(DiagnosticsLogGroup.Name)]
 public sealed class BackgroundWorkDefaultsTests
 {
-    /// <summary>Neue Einstellungen: Vorausberechnung und ausführliches Protokoll aus.</summary>
+    /// <summary>Neue Einstellungen (frisch installiert): Vorausberechnung an, ausführliches Protokoll aus.</summary>
     [Fact]
-    public void NewSettings_HaveBackgroundWorkSwitchedOff()
+    public void NewSettings_HavePrecomputeOnAndDiagnosticsOff()
     {
         AppSettings settings = new();
 
-        Assert.False(settings.IsPrecomputeEnabled);
+        Assert.True(settings.IsPrecomputeEnabled);
         Assert.False(settings.IsDiagnosticsLogEnabled);
+
+        // Wer sie ausschaltet, behält das nach dem Neustart.
+        settings.IsPrecomputeEnabled = false;
+        Assert.False(AppSettings.FromJson(settings.ToJson()).IsPrecomputeEnabled);
     }
 
     /// <summary>Ältere Einstellungen (ohne Leistungsstand) bekommen einmal die neuen Vorgaben; danach zählt die eigene Wahl.</summary>
@@ -146,10 +150,10 @@ public sealed class BackgroundWorkDefaultsTests
 
     /// <summary>Ausgeschaltete Vorausberechnung rechnet nichts vor.</summary>
     [Fact]
-    public async Task Precompute_IsOffByDefaultAndFreezesNothing()
+    public async Task Precompute_SwitchedOff_FreezesNothing()
     {
         using MainViewModel mainViewModel = CreateMainViewModel(new FakeAudioOutputService());
-        Assert.False(mainViewModel.IsPrecomputeEnabled);
+        mainViewModel.IsPrecomputeEnabled = false;
 
         mainViewModel.RefreshPrecompute(force: true);
         mainViewModel.RefreshPrecompute(force: true);

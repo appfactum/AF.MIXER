@@ -2,6 +2,10 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Vorausberechnung standardmäßig an
+
+- Frisch installiert ist die **Vorausberechnung** (automatisches Einfrieren ruhender Spuren, ❄ im Spurkopf) jetzt eingeschaltet. Vorhandene Einstellungen bleiben, wie sie sind; ausschalten geht unter Einstellungen → Erweitert.
+
 ## Sample-Bibliothek: Klänge aus der VCSL laden
 
 - Neue **Sample-Bibliothek**: Pakete der Versilian Community Sample Library (VCSL, CC0) lassen sich in der Ersteinrichtung (neuer Schritt „Klänge laden“) oder unter **Einstellungen › Sample-Bibliothek** laden, abbrechen und wieder entfernen. Geladen wird im Hintergrund von einem festen Stand des GitHub-Repositorys, vier Dateien gleichzeitig, jede gegen ihre Git-Prüfsumme geprüft; abgebrochene Ladevorgänge setzen fort.

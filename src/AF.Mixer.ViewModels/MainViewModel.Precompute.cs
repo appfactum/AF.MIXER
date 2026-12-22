@@ -93,7 +93,7 @@ public sealed partial class MainViewModel
             return;
         }
 
-        // Ausgeschaltet (Voreinstellung) und nichts mehr vorausberechnet: gar keine Arbeit im Bild-Takt.
+        // Ausgeschaltet und nichts mehr vorausberechnet: gar keine Arbeit im Bild-Takt.
         if (!_settings.IsPrecomputeEnabled && _precompute.Count == 0)
         {
             return;

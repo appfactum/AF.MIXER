@@ -3499,7 +3499,7 @@
     <value>Ruhende Spuren vorausberechnen</value>
   </data>
   <data name="Settings_PrecomputeHint" xml:space="preserve">
-    <value>Standardmäßig aus. Eingeschaltet werden Spuren, an denen du gerade nicht arbeitest, im Hintergrund berechnet und aus dem Speicher gespielt (❄ im Spurkopf). Das spart Rechenzeit für mehr Plugins. Jede Änderung macht die Spur sofort wieder live; nach neuen Kandidaten sucht eine Prüfrunde im Abstand unten.</value>
+    <value>Standardmäßig an. Spuren, an denen du gerade nicht arbeitest, werden im Hintergrund berechnet und aus dem Speicher gespielt (❄ im Spurkopf). Das spart Rechenzeit für mehr Plugins. Jede Änderung macht die Spur sofort wieder live; nach neuen Kandidaten sucht eine Prüfrunde im Abstand unten.</value>
   </data>
   <data name="Cue_Title" xml:space="preserve">
     <value>Kopfhörer-Mix (Cue)</value>

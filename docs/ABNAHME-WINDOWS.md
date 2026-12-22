@@ -1653,7 +1653,7 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 
 ## 153. Hintergrundarbeit nur auf Wunsch
 
-- [ ] 153.1 Neu installiert bzw. mit alten Einstellungen starten: Einstellungen → Erweitert → „Vorausberechnung“ und „Ausführliches Diagnoseprotokoll“ sind aus.
+- [ ] 153.1 Mit alten Einstellungen starten: Einstellungen → Erweitert → „Vorausberechnung“ und „Ausführliches Diagnoseprotokoll“ sind aus (neu installiert: siehe 199).
 - [ ] 153.2 %LOCALAPPDATA%\AF.MIXER\diagnose.txt löschen, Programm starten, arbeiten: Die Datei entsteht nicht (außer bei einem Fehler).
 - [ ] 153.3 Protokoll einschalten, ein Plugin laden: diagnose.txt enthält Einträge; ausschalten: keine neuen Einträge mehr.
 - [ ] 153.4 Vorausberechnung einschalten, Programm neu starten: bleibt eingeschaltet.
@@ -2102,3 +2102,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 198.6 „Konzertflügel (Steinway B)“ laden: Konzertflügel im Sampler, gleich laut wie die anderen Klaviere.
 - [ ] 198.7 Projekt mit VCSL-Klängen speichern, Paket entfernen (Rückfrage), Projekt öffnen: Spur meldet fehlende Samples statt abzustürzen; Paket wieder laden → spielt wieder.
 - [ ] 198.8 Ohne Internet „Laden“: Hinweis „Laden fehlgeschlagen – Internetverbindung prüfen …“, keine halben Dateien.
+
+## 199. Vorausberechnung nach der Installation
+
+- [ ] 199.1 Neu installiert (ohne vorhandene Einstellungen) starten: Einstellungen → Erweitert → „Ruhende Spuren vorausberechnen“ ist an, das ausführliche Diagnoseprotokoll aus.
+- [ ] 199.2 Projekt mit mehreren MIDI-Spuren abspielen: nach etwa 10–20 s erscheint ❄ bei den nicht gewählten Spuren.
+- [ ] 199.3 Vorausberechnung ausschalten, Programm neu starten: bleibt ausgeschaltet.

@@ -145,7 +145,8 @@ public sealed class AppSettings
 
     /// <summary>
     /// Stand der Leistungs-Voreinstellungen, mit dem die Einstellungen zuletzt gespeichert wurden. Ältere Einstellungen
-    /// bekommen beim Lesen einmal die neuen Voreinstellungen (Hintergrundarbeit aus); danach gilt wieder die eigene Wahl.
+    /// bekommen beim Lesen einmal die Hintergrundarbeit ausgeschaltet; danach gilt wieder die eigene Wahl. Neue
+    /// Installationen starten mit eingeschalteter Vorausberechnung.
     /// </summary>
     public int PerformanceGeneration { get; set; }
 
@@ -268,8 +269,8 @@ public sealed class AppSettings
     /// <summary>Plugins beim Start prüfen (nur neue oder geänderte Dateien).</summary>
     public bool ScanPluginsOnStart { get; set; } = true;
 
-    /// <summary>Vorausberechnung: ruhende Spuren im Hintergrund vorrechnen und aus dem Speicher spielen (Voreinstellung: aus).</summary>
-    public bool IsPrecomputeEnabled { get; set; }
+    /// <summary>Vorausberechnung: ruhende Spuren im Hintergrund vorrechnen und aus dem Speicher spielen (Voreinstellung: an).</summary>
+    public bool IsPrecomputeEnabled { get; set; } = true;
 
     /// <summary>Abstand der Prüfrunden der Vorausberechnung in Sekunden (2 … 120; Voreinstellung 10).</summary>
     public int PrecomputeCheckIntervalSeconds { get; set; } = 10;
@@ -372,7 +373,8 @@ public sealed class AppSettings
 
             if (settings.PerformanceGeneration < CurrentPerformanceGeneration)
             {
-                // Früher liefen Vorausberechnung und Diagnoseprotokoll ungefragt mit: einmal auf die neuen Vorgaben (aus).
+                // Früher liefen Vorausberechnung und Diagnoseprotokoll ungefragt mit: einmal ausschalten. Nur neue
+                // Installationen starten mit eingeschalteter Vorausberechnung.
                 settings.IsPrecomputeEnabled = false;
                 settings.IsDiagnosticsLogEnabled = false;
                 settings.PerformanceGeneration = CurrentPerformanceGeneration;
