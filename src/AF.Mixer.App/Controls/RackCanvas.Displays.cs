@@ -155,7 +155,7 @@ public sealed partial class RackCanvas
                 break;
         }
 
-        if (_lastMoved.TryGetValue(module.Id, out (string Text, long Tick) moved) && Environment.TickCount64 - moved.Tick < 2_000)
+        if (_lastMoved.TryGetValue(module.Id, out (string Text, long Tick) moved) && global::AF.Mixer.ViewModels.Film.FilmClock.Now - moved.Tick < 2_000)
         {
             label = moved.Text;
         }

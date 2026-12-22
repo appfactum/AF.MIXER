@@ -229,7 +229,7 @@ public sealed partial class RackCanvas : FrameworkElement
 
         // Farbschema oder Akzentfarbe gewechselt: neu zeichnen.
         signature = (signature * 31) + (TryFindResource("Brush.Accent")?.GetHashCode() ?? 0) + (TryFindResource("Brush.Surface.Panel")?.GetHashCode() ?? 0) + (DisplayScope.IsLight ? 1 : 0);
-        long now = Environment.TickCount64;
+        long now = global::AF.Mixer.ViewModels.Film.FilmClock.Now;
         foreach (KeyValuePair<int, (string Text, long Tick)> entry in _lastMoved)
         {
             signature = (signature * 31) + (now - entry.Value.Tick < 2_000 ? 1 : 0);
@@ -952,7 +952,7 @@ public sealed partial class RackCanvas : FrameworkElement
     {
         double clamped = parameter.Clamp(value);
         editor.SetParameter(module.Id, parameter.Name, clamped);
-        _lastMoved[module.Id] = (parameter.Label.ForCulture(editor.Culture) + " " + parameter.FormatValue(clamped, editor.Culture), Environment.TickCount64);
+        _lastMoved[module.Id] = (parameter.Label.ForCulture(editor.Culture) + " " + parameter.FormatValue(clamped, editor.Culture), global::AF.Mixer.ViewModels.Film.FilmClock.Now);
         InvalidateVisual();
     }
 

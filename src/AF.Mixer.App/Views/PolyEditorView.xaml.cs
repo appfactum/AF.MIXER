@@ -13,7 +13,7 @@ namespace AF.Mixer.App.Views;
 public partial class PolyEditorView : UserControl
 {
     private const double LiveIntervalSeconds = 1.0 / 30.0;
-    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly global::AF.Mixer.ViewModels.Film.FilmStopwatch _clock = global::AF.Mixer.ViewModels.Film.FilmStopwatch.StartNew();
     private double _lastLiveRefresh;
     private bool _isRendering;
 

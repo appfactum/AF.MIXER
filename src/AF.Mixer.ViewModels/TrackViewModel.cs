@@ -1336,7 +1336,7 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
     /// <summary>Übernimmt den aktuellen Pegel aus der Engine (einmal pro Bildschirmbild aufrufen).</summary>
     public void RefreshMeter()
     {
-        Peak.Refresh(Environment.TickCount64);
+        Peak.Refresh(global::AF.Mixer.ViewModels.Film.FilmClock.Now);
         if (_trackRuntime.AudioNode is Engine.Audio.AudioTrackNode audioNode)
         {
             InputMeterPosition = MeterScale.ToDisplayPosition(audioNode.InputPeak);

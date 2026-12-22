@@ -88,7 +88,7 @@ public sealed class XyPad : FrameworkElement
 
     // Spur in Pad-Werten (0 … 1, schon auf die Fläche begrenzt), damit sie nie über den Rand hinaus zeichnet.
     private readonly List<(Point Value, double Time)> _trail = [];
-    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly global::AF.Mixer.ViewModels.Film.FilmStopwatch _clock = global::AF.Mixer.ViewModels.Film.FilmStopwatch.StartNew();
     private bool _isDragging;
     private bool _isAnimating;
     private Point _springFrom;

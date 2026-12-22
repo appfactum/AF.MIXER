@@ -44,7 +44,7 @@ public sealed class LeslieView : FrameworkElement
     private const double RotorRadius = 25.0;
     private const double RampSettleFactor = 3.0;
 
-    private readonly Stopwatch _clock = new();
+    private readonly global::AF.Mixer.ViewModels.Film.FilmStopwatch _clock = new();
     private OrganLeslieSwitchViewModel? _subscribed;
     private bool _isAnimating;
     private double _lastSeconds;

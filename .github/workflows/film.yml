@@ -1,0 +1,91 @@
+name: Film
+on:
+  push:
+    branches: [pruefung-neumorphism]
+permissions:
+  contents: write
+jobs:
+  bau:
+    runs-on: windows-latest
+    outputs:
+      szenen: ${{ steps.plan.outputs.szenen }}
+      standbild: ${{ steps.plan.outputs.standbild }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        shell: bash
+        run: |
+          echo "szenen=$(sed -n 1p film.txt | tr -d '\r')" >> $GITHUB_OUTPUT
+          echo "standbild=$(sed -n 2p film.txt | tr -d '\r')" >> $GITHUB_OUTPUT
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build src/AF.Mixer.App/AF.Mixer.App.csproj --configuration Release -p:AfMixerBuildInstaller=false
+      - shell: bash
+        run: mv "$(dirname "$(find src/AF.Mixer.App/bin/Release -name AF.Mixer.exe | head -1)")" programm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: programm
+          path: programm
+          retention-days: 1
+          compression-level: 1
+  dreh:
+    needs: bau
+    runs-on: windows-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        szene: ${{ fromJSON(needs.bau.outputs.szenen) }}
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: programm
+          path: programm
+      - shell: powershell
+        run: |
+          if ('${{ needs.bau.outputs.standbild }}' -eq '0') { choco install ffmpeg -y --no-progress | Select-Object -Last 3 }
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
+          $folder = Join-Path $env:APPDATA 'AF.MIXER'
+          New-Item -ItemType Directory -Force $folder | Out-Null
+          '{"IsFirstRunCompleted":true,"ShowStartPage":false,"ScanPluginsOnStart":false,"DesignGeneration":1,"PerformanceGeneration":1,"Language":"en","Theme":"Dark","IsPrecomputeEnabled":false}' | Set-Content "$folder\settings.json"
+          $env:AFMIXER_FILM = '${{ matrix.szene }}'
+          $env:AFMIXER_FILM_OUT = "$pwd\film"
+          $env:AFMIXER_FILM_STILLS = '${{ needs.bau.outputs.standbild }}'
+          $p = Start-Process "$pwd\programm\AF.Mixer.exe" -PassThru
+          if (-not $p.WaitForExit(8400000)) { Stop-Process -Id $p.Id -Force; "ZEIT UM" }
+          Get-Content "film\*.log" -Encoding utf8
+          $diagnose = "$env:LOCALAPPDATA\AF.MIXER\diagnose.txt"
+          if (Test-Path $diagnose) { Copy-Item $diagnose "film\${{ matrix.szene }}-diagnose.txt" }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: film-${{ matrix.szene }}
+          path: film
+          retention-days: 1
+          compression-level: 0
+  ablage:
+    needs: dreh
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: film-*
+          path: bilder
+          merge-multiple: true
+      - run: |
+          find bilder -size +90M -exec split -b 90M -d {} {}.teil \; -delete
+          ls -la bilder | tail -300
+          git config user.name pruefung
+          git config user.email pruefung@localhost
+          git checkout --orphan pruefung-bilder
+          git reset -q
+          git add -f bilder
+          git commit -q -m "Bilder"
+          git push -q -f origin pruefung-bilder

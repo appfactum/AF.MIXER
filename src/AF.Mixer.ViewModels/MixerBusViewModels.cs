@@ -256,7 +256,7 @@ public sealed class ReturnBusChannelViewModel : ObservableObject
     /// <summary>Übernimmt die Pegel aus der Engine.</summary>
     public void RefreshMeter()
     {
-        Peak.Refresh(Environment.TickCount64);
+        Peak.Refresh(global::AF.Mixer.ViewModels.Film.FilmClock.Now);
         if (Automation?.AutomatedValue(ChannelKey, RoutingKeys.Volume) is not null)
         {
             OnPropertyChanged(nameof(VolumeDecibels));
@@ -473,7 +473,7 @@ public sealed class GroupBusChannelViewModel : ObservableObject
     /// <summary>Übernimmt Pegel und automatisierte Werte.</summary>
     public void RefreshMeter()
     {
-        Peak.Refresh(Environment.TickCount64);
+        Peak.Refresh(global::AF.Mixer.ViewModels.Film.FilmClock.Now);
         if (Automation?.AutomatedValue(ChannelKey, RoutingKeys.Volume) is not null)
         {
             OnPropertyChanged(nameof(VolumeDecibels));

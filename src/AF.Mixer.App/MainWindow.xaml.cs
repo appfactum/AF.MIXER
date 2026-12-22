@@ -338,7 +338,13 @@ public partial class MainWindow : ChromeWindow
         return shortcutModifiers;
     }
 
-    private void RefreshDisplayedEngineState(object? sender, EventArgs eventArguments) => ViewModel?.RefreshFromEngine();
+    private void RefreshDisplayedEngineState(object? sender, EventArgs eventArguments)
+    {
+        if (!global::AF.Mixer.ViewModels.Film.FilmClock.IsFilming)
+        {
+            ViewModel?.RefreshFromEngine();
+        }
+    }
 
     private void MainMenuBar_SubmenuOpened(object sender, RoutedEventArgs routedEventArguments)
     {

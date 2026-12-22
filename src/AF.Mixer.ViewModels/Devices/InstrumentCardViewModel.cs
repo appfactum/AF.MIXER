@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using AF.Mixer.Dsp.Effects;
 using AF.Mixer.Engine.Playback;
 using AF.Mixer.Model;
@@ -352,7 +352,7 @@ public sealed partial class InstrumentCardViewModel : ObservableObject
     /// Zeigt, wie Automation und Modulatoren die Schnellregler beim Abspielen bewegen (aus der Ansicht, etwa 30-mal je
     /// Sekunde): Jeder automatisierte Regler bekommt den Wert, den das Instrument gerade spielt.
     /// </summary>
-    public void RefreshLiveMacros() => RefreshLiveMacros(Environment.TickCount64);
+    public void RefreshLiveMacros() => RefreshLiveMacros(global::AF.Mixer.ViewModels.Film.FilmClock.Now);
 
     internal void RefreshLiveMacros(long nowMilliseconds)
     {

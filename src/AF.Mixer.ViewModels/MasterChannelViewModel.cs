@@ -216,7 +216,7 @@ public sealed class MasterChannelViewModel : ObservableObject, IDisposable
 
     public void RefreshMeter()
     {
-        Peak.Refresh(Environment.TickCount64);
+        Peak.Refresh(global::AF.Mixer.ViewModels.Film.FilmClock.Now);
         if (Automation?.AutomatedValue(Model.RoutingKeys.Master, Model.RoutingKeys.Volume) is not null)
         {
             OnPropertyChanged(nameof(VolumeDecibels));

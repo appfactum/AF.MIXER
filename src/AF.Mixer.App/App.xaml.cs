@@ -63,10 +63,12 @@ public partial class App : Application
 
         // Weitere Aufnahmequellen (Fenster „Aufnahme“): ohne das Gerät, das schon als Interface-Eingang läuft.
         AudioOutputService audioOutputService = new();
+        string? filmScene = Environment.GetEnvironmentVariable("AFMIXER_FILM");
+        Film.FilmAudioOutput filmAudio = new();
         _mainViewModel = new MainViewModel(
             LocalizationService.Instance,
             themeService,
-            audioOutputService,
+            filmScene is null ? audioOutputService : filmAudio,
             new FileDialogService(LocalizationService.Instance),
             new DialogService(),
             new MidiInputService(),
@@ -82,6 +84,12 @@ public partial class App : Application
         mainWindow.ContentRendered += (_, _) => SplashScreenHost.Close();
         mainWindow.Show();
         mainWindow.Activate();
+        if (filmScene is not null)
+        {
+            _ = Film.FilmRecorder.RunAsync(_mainViewModel, mainWindow, filmAudio, filmScene);
+            return;
+        }
+
 
         // Mit Projektdatei gestartet (Doppelklick auf eine .afmix-Datei): diese öffnen; die Ersteinrichtung kommt dann
         // beim nächsten Start ohne Datei, damit ihre Vorlage das geöffnete Projekt nicht ersetzt.

@@ -226,7 +226,7 @@ public sealed class PlaygroundStage : FrameworkElement
         bool isLoopDrag = _dragOverLoop is not null || browserLoop is not null;
         GeneratedLoopDefinition? draggedLoop = _dragOverLoop ?? browserLoop?.Generated;
         bool isAudioDrag = browserLoop is { IsAudio: true };
-        double time = Environment.TickCount64 / 1000.0;
+        double time = global::AF.Mixer.ViewModels.Film.FilmClock.Now / 1000.0;
 
         // Hintere Körper zuerst, damit vordere darüber liegen.
         foreach (PlaygroundBodyViewModel body in playground.Bodies.OrderByDescending(candidate => candidate.Depth))

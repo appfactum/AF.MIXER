@@ -1,0 +1,290 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using AF.Mixer.App.Views;
+using AF.Mixer.ViewModels;
+using AF.Mixer.ViewModels.Film;
+
+namespace AF.Mixer.App.Film;
+
+/// <summary>Filmt eine Szene: Ton und Bild laufen Schritt für Schritt, unabhängig von der Rechenzeit.</summary>
+internal static class FilmRecorder
+{
+    private const int FrameWidth = 2560;
+    private const int FrameHeight = 1440;
+    private const int FramesPerSecond = 30;
+    private const int SamplesPerFrame = 48_000 / FramesPerSecond;
+
+    private static readonly byte[] s_frame = new byte[FrameWidth * FrameHeight * 4];
+    private static readonly byte[] s_piece = new byte[FrameWidth * FrameHeight * 4];
+    private static StreamWriter? s_log;
+
+    /// <summary>Filmt die Szene und beendet das Programm.</summary>
+    public static async Task RunAsync(MainViewModel main, Window window, FilmAudioOutput audio, string scene)
+    {
+        string folder = Environment.GetEnvironmentVariable("AFMIXER_FILM_OUT") ?? ".";
+        double stillSeconds = double.Parse(Environment.GetEnvironmentVariable("AFMIXER_FILM_STILLS") ?? "0", CultureInfo.InvariantCulture);
+        Directory.CreateDirectory(folder);
+        s_log = new StreamWriter(Path.Combine(folder, scene + ".log")) { AutoFlush = true };
+        int exitCode = 0;
+        try
+        {
+            await filmAsync(main, window, audio, scene, folder, stillSeconds);
+        }
+        catch (Exception exception)
+        {
+            s_log.WriteLine("ABBRUCH " + exception);
+            exitCode = 1;
+        }
+
+        s_log.Dispose();
+        Environment.Exit(exitCode);
+    }
+
+    private static async Task filmAsync(MainViewModel main, Window window, FilmAudioOutput audio, string scene, string folder, double stillSeconds)
+    {
+        FilmClock.IsFilming = true;
+        window.WindowState = WindowState.Normal;
+        place(window, 1680, 945);
+        await Task.Delay(4000);
+        FilmScenes scenes = new(main, audio, assistant =>
+        {
+            MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
+            assistantWindow.Show();
+        });
+        FilmScript script = scenes.Create(scene);
+        await settleAsync(3000);
+        int frameCount = (int)Math.Round(script.Seconds * FramesPerSecond);
+        s_log!.WriteLine($"{scene}: {frameCount} Bilder");
+        using FileStream sound = File.Create(Path.Combine(folder, scene + ".f32"));
+        float[] block = new float[SamplesPerFrame];
+        byte[] soundBytes = new byte[SamplesPerFrame * 4];
+        Process? encoder = stillSeconds > 0 ? null : startEncoder(Path.Combine(folder, scene + ".mp4"));
+        double previousBeat = -1.0;
+        string previousTarget = string.Empty;
+        Stopwatch watch = Stopwatch.StartNew();
+        for (int frame = 0; frame < frameCount; frame++)
+        {
+            double seconds = frame / (double)FramesPerSecond;
+            double beat = seconds * script.BeatsPerMinute / 60.0;
+            FilmClock.FilmMilliseconds = seconds * 1000.0;
+            IReadOnlyList<string> messages = script.Advance(beat, previousBeat);
+            previousBeat = beat;
+            foreach (string message in messages)
+            {
+                s_log.WriteLine($"{seconds:0.00} {message}");
+            }
+
+            // Zwei halbe Schritte: Die Anzeigen rechnen mit 60 Bildern je Sekunde.
+            for (int half = 0; half < 2; half++)
+            {
+                audio.Engine!.RenderInterleaved(block);
+                Buffer.BlockCopy(block, 0, soundBytes, 0, soundBytes.Length);
+                sound.Write(soundBytes);
+                FilmClock.FilmMilliseconds = (seconds + (half * 0.5 / FramesPerSecond)) * 1000.0;
+                main.RefreshFromEngine();
+            }
+
+            bool isSwitch = script.Target != previousTarget;
+            if (messages.Count > 0 && !messages[0].Contains("Taste", StringComparison.Ordinal))
+            {
+                await settleAsync(isSwitch ? 900 : 350);
+            }
+            else if (stillSeconds <= 0)
+            {
+                await nextRenderingAsync();
+            }
+
+            previousTarget = script.Target;
+            bool isStill = stillSeconds > 0 && frame % (int)(stillSeconds * FramesPerSecond) == FramesPerSecond / 2;
+            if (encoder is null && !isStill)
+            {
+                continue;
+            }
+
+            if (isStill)
+            {
+                await settleAsync(200);
+            }
+
+            Window shown = findWindow(window, script.Target);
+            if (isSwitch || isStill)
+            {
+                s_log.WriteLine($"{seconds:0.00} Fenster {shown.GetType().Name} {shown.ActualWidth:0} x {shown.ActualHeight:0}");
+            }
+
+            draw(shown);
+            if (encoder is null)
+            {
+                BitmapSource still = BitmapSource.Create(FrameWidth, FrameHeight, 96, 96, PixelFormats.Bgr32, null, s_frame, FrameWidth * 4);
+                JpegBitmapEncoder jpeg = new() { QualityLevel = 85 };
+                jpeg.Frames.Add(BitmapFrame.Create(new TransformedBitmap(still, new ScaleTransform(0.625, 0.625))));
+                using FileStream file = File.Create(Path.Combine(folder, $"{scene}-{seconds:000.0}.jpg"));
+                jpeg.Save(file);
+            }
+            else
+            {
+                encoder.StandardInput.BaseStream.Write(s_frame);
+                if (frame % 300 == 0)
+                {
+                    s_log.WriteLine($"{seconds:0.00} Bild {frame}, {watch.Elapsed.TotalSeconds:0} s");
+                }
+            }
+        }
+
+        if (encoder is not null)
+        {
+            encoder.StandardInput.Close();
+            encoder.WaitForExit();
+            s_log.WriteLine("ffmpeg " + encoder.ExitCode);
+        }
+
+        s_log.WriteLine($"fertig nach {watch.Elapsed.TotalSeconds:0} s");
+    }
+
+    private static Process startEncoder(string path)
+    {
+        ProcessStartInfo info = new("ffmpeg", $"-y -v error -f rawvideo -pix_fmt bgr0 -s {FrameWidth}x{FrameHeight} -r {FramesPerSecond} -i - -c:v libx264 -preset veryfast -crf 15 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709:out_range=tv \"{path}\"")
+        {
+            RedirectStandardInput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        return Process.Start(info)!;
+    }
+
+    private static void place(Window window, double width, double height)
+    {
+        window.Left = 0;
+        window.Top = 0;
+        window.Width = width;
+        window.Height = height;
+    }
+
+    private static Window findWindow(Window mainWindow, string target)
+    {
+        IEnumerable<Window> windows = Application.Current.Windows.OfType<Window>().Where(candidate => candidate.IsVisible);
+        return target switch
+        {
+            "mixer" => windows.OfType<MixerWindow>().FirstOrDefault() ?? mainWindow,
+            "assistant" => windows.OfType<MasterAssistantWindow>().FirstOrDefault() ?? mainWindow,
+            _ when target.StartsWith("editor:", StringComparison.Ordinal)
+                => windows.OfType<InstrumentEditorWindow>().FirstOrDefault(editor => editor.Editor.Track.Name == target[7..]) ?? mainWindow,
+            _ => mainWindow,
+        };
+    }
+
+    // Zeichnet das Fenster scharf in Filmgröße; kleinere Fenster stehen mittig auf dunklem Grund.
+    private static void draw(Window window)
+    {
+        if (window is InstrumentEditorWindow or MixerWindow && (window.Width != 1680 || window.Height != 945))
+        {
+            place(window, 1680, 945);
+            window.UpdateLayout();
+        }
+
+        double width = window.ActualWidth;
+        double height = window.ActualHeight;
+        double scale = Math.Min(FrameWidth / width, FrameHeight / height);
+        bool isFull = Math.Abs(width - 1680) < 2 && Math.Abs(height - 945) < 2;
+        if (!isFull)
+        {
+            scale *= 0.9;
+        }
+
+        int pixelWidth = Math.Min(FrameWidth, (int)Math.Round(width * scale));
+        int pixelHeight = Math.Min(FrameHeight, (int)Math.Round(height * scale));
+        int left = (FrameWidth - pixelWidth) / 2;
+        int top = (FrameHeight - pixelHeight) / 2;
+        for (int offset = 0; offset < s_frame.Length; offset += 4)
+        {
+            s_frame[offset] = 0x14;
+            s_frame[offset + 1] = 0x0E;
+            s_frame[offset + 2] = 0x0C;
+        }
+
+        copy(window, pixelWidth, pixelHeight, scale, left, top, isTransparent: false);
+        Point origin = window.PointToScreen(new Point(0, 0));
+        foreach (HwndSource source in PresentationSource.CurrentSources.OfType<HwndSource>().ToList())
+        {
+            if (source.RootVisual is FrameworkElement { IsVisible: true, ActualWidth: > 1 } root and not Window && root.GetType().Name == "PopupRoot")
+            {
+                Point corner = root.PointToScreen(new Point(0, 0));
+                copy(root, (int)(root.ActualWidth * scale), (int)(root.ActualHeight * scale), scale,
+                    left + (int)((corner.X - origin.X) * scale), top + (int)((corner.Y - origin.Y) * scale), isTransparent: true);
+            }
+        }
+    }
+
+    private static void copy(Visual visual, int pixelWidth, int pixelHeight, double scale, int left, int top, bool isTransparent)
+    {
+        pixelWidth = Math.Min(pixelWidth, FrameWidth);
+        pixelHeight = Math.Min(pixelHeight, FrameHeight);
+        if (pixelWidth < 1 || pixelHeight < 1)
+        {
+            return;
+        }
+
+        RenderTargetBitmap bitmap = new(pixelWidth, pixelHeight, 96.0 * scale, 96.0 * scale, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        int stride = pixelWidth * 4;
+        bitmap.CopyPixels(s_piece, stride, 0);
+        for (int row = 0; row < pixelHeight; row++)
+        {
+            int targetRow = row + top;
+            if (targetRow < 0 || targetRow >= FrameHeight)
+            {
+                continue;
+            }
+
+            if (!isTransparent)
+            {
+                Buffer.BlockCopy(s_piece, row * stride, s_frame, ((targetRow * FrameWidth) + left) * 4, stride);
+                continue;
+            }
+
+            for (int column = 0; column < pixelWidth; column++)
+            {
+                int targetColumn = column + left;
+                if (targetColumn < 0 || targetColumn >= FrameWidth)
+                {
+                    continue;
+                }
+
+                int from = (row * stride) + (column * 4);
+                int to = ((targetRow * FrameWidth) + targetColumn) * 4;
+                int rest = 255 - s_piece[from + 3];
+                for (int channel = 0; channel < 3; channel++)
+                {
+                    s_frame[to + channel] = (byte)Math.Min(255, s_piece[from + channel] + (s_frame[to + channel] * rest / 255));
+                }
+            }
+        }
+    }
+
+    // Wartet Rechenzeit ab, ohne dass Filmzeit vergeht (Fenster öffnen, Übergänge, Laden).
+    private static async Task settleAsync(int milliseconds)
+    {
+        await Task.Delay(milliseconds);
+        await nextRenderingAsync();
+    }
+
+    private static async Task nextRenderingAsync()
+    {
+        TaskCompletionSource completion = new();
+        void onRendering(object? sender, EventArgs arguments)
+        {
+            CompositionTarget.Rendering -= onRendering;
+            completion.TrySetResult();
+        }
+
+        CompositionTarget.Rendering += onRendering;
+        await completion.Task;
+        await Application.Current.Dispatcher.InvokeAsync(static () => { }, DispatcherPriority.Loaded);
+    }
+}

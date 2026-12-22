@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using AF.Mixer.Dsp;
 using AF.Mixer.Dsp.Instruments.Fm;
 using AF.Mixer.Dsp.Sampling;
@@ -624,7 +624,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         PianoRoll.UpdatePlayhead(positionBeats, IsPlaying);
         Step("PianoRoll.UpdatePlayhead", ref stepStart);
         MasterChannel?.RefreshMeter();
-        _outputAnalyzer?.Refresh(_playbackEngine.Master, _playbackEngine.SampleRate, Environment.TickCount64, MasterChannel?.LoudnessTargetLufs ?? -14.0);
+        _outputAnalyzer?.Refresh(_playbackEngine.Master, _playbackEngine.SampleRate, global::AF.Mixer.ViewModels.Film.FilmClock.Now, MasterChannel?.LoudnessTargetLufs ?? -14.0);
         foreach (TrackViewModel trackViewModel in Tracks)
         {
             trackViewModel.RefreshMeter();
@@ -1502,6 +1502,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// </summary>
     private void SuperviseAudioOutput()
     {
+        if (Film.FilmClock.IsFilming)
+        {
+            return;
+        }
+
         ShowPendingAudioNotice();
         long nowTimestamp = Stopwatch.GetTimestamp();
         if (_audioRestartDueTimestamp != 0)

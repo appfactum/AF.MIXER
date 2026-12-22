@@ -1006,7 +1006,7 @@ public sealed partial class MainViewModel
 
         DspLoad = _playbackEngine.Performance.AverageLoad;
         DspPeakLoad = _playbackEngine.Performance.TakePeakLoad();
-        DropoutCount = _playbackEngine.Performance.OverloadCount;
+        DropoutCount = Film.FilmClock.IsFilming ? 0 : _playbackEngine.Performance.OverloadCount;
         RefreshCoreLoads();
         RefreshAudioDiagnostics();
     }

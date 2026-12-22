@@ -46,7 +46,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Erzeugt den Assistenten mit der letzten Wahl dieses Projekts (für Tests ohne Fenster).</summary>
-    internal MasterAssistantViewModel CreateMasterAssistant()
+    public MasterAssistantViewModel CreateMasterAssistant()
     {
         MasterAssistant?.Close(applied: false);
         MasterAssistant = new MasterAssistantViewModel(this, _localizationService, _project.MasterAssistant?.Clone());
