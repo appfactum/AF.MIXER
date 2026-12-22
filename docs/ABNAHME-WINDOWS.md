@@ -2122,8 +2122,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 
 ## 201. Details im Hauptfenster bei ausgelagertem Mixer
 
-- [ ] 201.1 Ansicht Arrangement, Reiter „Mixer“ offen, kein Clip gewählt: Mixer auslagern. Unter dem Arrangement steht nur noch „Automation“.
-- [ ] 201.2 Einen Noten-Clip bzw. Drum-Clip wählen: Reiter „Piano-Roll“ bzw. „Drum-Editor“ kommt dazu; Auswahl aufheben: zurück auf „Automation“.
-- [ ] 201.3 Im Inspektor „Geräte-Kette öffnen“ und Strg+4 drücken: Das Mixer-Fenster kommt nach vorn und zeigt die Kette der gewählten Spur.
-- [ ] 201.4 Mixer andocken: Reiter Mixer und Geräte-Kette sind wieder da (Standard: ohne Automation).
-- [ ] 201.5 Dasselbe in den Stufen Einstieg und Experte; Programm mit ausgelagertem Mixer neu starten: Details zeigen „Automation“.
+- [ ] 201.1 Mixer auslagern, kein Clip gewählt: Unter dem Arrangement steht nichts mehr, das Arrangement füllt die ganze Höhe.
+- [ ] 201.2 Noten-, Drum- und Audio-Clip nacheinander anklicken: Piano-Roll, Drum-Editor bzw. Audio-Editor erscheint; Klick auf eine leere Stelle blendet ihn wieder aus. Entf nach dem Anklicken löscht den Clip, nach einem Klick in den Editor die gewählten Noten.
+- [ ] 201.3 Höhe des Editors ziehen, Auswahl aufheben, Clip erneut wählen: Höhe bleibt gemerkt.
+- [ ] 201.4 Mixer-Fenster: zwischen „Geräte-Kette“ und „Automation“ wechseln; Spur, Bus und Master anklicken – beide Reiter zeigen den gewählten Kanal. Automationspunkte zeichnen und abspielen.
+- [ ] 201.5 Im Inspektor „Geräte-Kette öffnen“, Strg+4 und Alt+5: Das Mixer-Fenster kommt mit dem passenden Reiter nach vorn.
+- [ ] 201.6 Mixer andocken: Reiter Mixer und Geräte-Kette (Experte auch Automation) stehen wieder unter dem Arrangement.
+- [ ] 201.7 Dasselbe in den Stufen Einstieg und Experte; Programm mit ausgelagertem Mixer neu starten.
+

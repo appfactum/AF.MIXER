@@ -255,6 +255,11 @@
     </Setter>
   </Style>
 
+  <!-- Reiter der Details: unter dem Arrangement und im Mixer-Fenster. -->
+  <Style x:Key="RadioButton.DockTab" TargetType="RadioButton" BasedOn="{StaticResource RadioButton.Segment}">
+    <Setter Property="Margin" Value="0,0,2,0" />
+  </Style>
+
   <!-- ===== Schieberegler (waagerecht) ======================================
        Wie im Entwurf „Bedienelemente“ (Atelier): eingelassene Rille (6 px hoch, Radius 3), bis zum Knopf in der Akzentfarbe gefüllt,
        runder Knopf (18 px) mit Verlauf, Lichtkante oben und weichem Schatten darunter. Keine Griffrillen, keine eckige Kappe.

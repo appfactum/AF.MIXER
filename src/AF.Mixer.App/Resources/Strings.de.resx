@@ -20744,4 +20744,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Help_MixerWindowShow" xml:space="preserve">
     <value>Der Mixer steht in einem eigenen Fenster. Ein Klick holt es nach vorn.</value>
   </data>
+  <data name="Help_MixerWindowAutomation" xml:space="preserve">
+    <value>Automation des im Mixer gewählten Kanals: Spur, Bus oder Master. Die Geräte-Kette liegt einen Reiter weiter links.</value>
+  </data>
 </root>

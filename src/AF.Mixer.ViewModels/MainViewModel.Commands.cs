@@ -373,15 +373,15 @@ public sealed partial class MainViewModel
         Define("view.deviceChain", "Menu_View", "View_DeviceChain", "Help_ViewDeviceChain", ShowDevicesCommand, ShortcutKey.Control("D4"));
         Define("view.automation", "Menu_View", "View_Automation", "Help_ViewAutomation", ShowAutomationCommand, ShortcutKey.Control("D5"));
         Define("view.routing", "Menu_View", "View_Routing", "Help_ViewRouting", ShowRoutingCommand, ShortcutKey.Control("D6"));
-        Define("view.dockAutomation", "Menu_View", "View_DockAutomation", "Help_DockAutomation", new RelayCommand(() => ShowDockTab(DockTab.Automation), () => IsDockAutomationTabVisible), ShortcutKey.Alt("D5"));
+        Define("view.dockAutomation", "Menu_View", "View_DockAutomation", "Help_DockAutomation", new RelayCommand(() => ShowDockTab(DockTab.Automation), () => AreExpertDockTabsVisible || IsMixerDetached), ShortcutKey.Alt("D5"));
         Define("view.clipLauncher", "Menu_View", "View_ClipLauncher", "Help_ViewClipLauncher", ToggleClipLauncherCommand, ShortcutKey.Alt("L"));
         Define("view.arrangementOverview", "Menu_View", "View_ArrangementOverview", "Help_ViewArrangementOverview", ToggleArrangementOverviewCommand);
         Define("view.dockRouting", "Menu_View", "View_DockRouting", "Help_DockRouting", new RelayCommand(() => ShowDockTab(DockTab.Routing), () => AreExpertDockTabsVisible), ShortcutKey.Alt("D6"));
         Define("mix.createBus", "Menu_View", "Bus_Create", "Help_BusCreate", CreateGroupBusCommand);
         Define("mix.createVca", "Menu_Track", "Vca_Create", "Help_VcaCreate", CreateVcaGroupCommand);
         Define("mix.insertBuildUp", "Menu_Edit", "BuildUp_Insert", "Help_BuildUpInsert", InsertBuildUpCommand);
-        Define("view.dockMixer", "Menu_View", "View_DockMixer", "Help_DockMixer", new RelayCommand(() => ShowDockTab(DockTab.Mixer), () => IsDockVisible), ShortcutKey.Alt("D1"));
-        Define("view.dockPianoRoll", "Menu_View", "View_DockPianoRoll", "Help_DockPianoRoll", new RelayCommand(() => ShowDockTab(DockTab.PianoRoll), () => IsDockVisible), ShortcutKey.Alt("D3"));
+        Define("view.dockMixer", "Menu_View", "View_DockMixer", "Help_DockMixer", new RelayCommand(() => ShowDockTab(DockTab.Mixer), () => AreTrackDetailsAvailable), ShortcutKey.Alt("D1"));
+        Define("view.dockPianoRoll", "Menu_View", "View_DockPianoRoll", "Help_DockPianoRoll", new RelayCommand(() => ShowDockTab(DockTab.PianoRoll), () => AreTrackDetailsAvailable), ShortcutKey.Alt("D3"));
         Define("view.inspector", "Menu_View", "View_Inspector", "Help_Inspector", ToggleInspectorCommand, ShortcutKey.Control("I"));
         Define("view.browser", "Menu_View", "View_Browser", "Help_Browser", ToggleBrowserCommand, ShortcutKey.Control("B"));
         Define("view.coach", "Menu_View", "View_Coach", "Help_ViewCoach", ToggleCoachCommand, ShortcutKey.Alt("C"));
@@ -415,7 +415,7 @@ public sealed partial class MainViewModel
         Define("track.next", "Menu_Track", "Menu_TrackNext", "Help_TrackNext", SelectNextTrackCommand, ShortcutKey.Control("Down"));
         Define("track.mute", "Menu_Track", "Menu_TrackMute", "Help_Mute", ToggleMuteSelectedTrackCommand, new ShortcutKey("M"));
         Define("track.solo", "Menu_Track", "Menu_TrackSolo", "Help_Solo", ToggleSoloSelectedTrackCommand, ShortcutKey.Shift("M"));
-        Define("track.devices", "Menu_Track", "Menu_TrackDevices", "Help_TrackEffects", new RelayCommand(() => ShowTrackDevices(_selectedTrack), () => _selectedTrack is not null && IsDockVisible));
+        Define("track.devices", "Menu_Track", "Menu_TrackDevices", "Help_TrackEffects", new RelayCommand(() => ShowTrackDevices(_selectedTrack), () => _selectedTrack is not null && AreTrackDetailsAvailable));
         Define("track.instrumentEditor", "Menu_Track", "Menu_InstrumentEditor", "Help_InstrumentEditor", OpenInstrumentEditorCommand, ShortcutKey.ControlShift("E"));
         Define("track.recordingSource", "Menu_Track", "Menu_RecordingSource", "Help_Rec_Open", OpenRecordingWindowCommand, ShortcutKey.ControlShift("R"));
         Define("track.delete", "Menu_Track", "Menu_TrackDelete", "Help_TrackDelete", DeleteSelectedTrackCommand, ShortcutKey.Control("Delete"));
@@ -734,7 +734,7 @@ public sealed partial class MainViewModel
         yield return Entry("view.pianoRoll", () => _activeView == WorkspaceView.PianoRoll);
         yield return Entry("view.automation", () => _activeView == WorkspaceView.Automation);
         yield return Entry("view.routing", () => _activeView == WorkspaceView.Routing);
-        if (IsDockVisible)
+        if (AreTrackDetailsAvailable)
         {
             yield return MenuEntryViewModel.Separator();
             if (AreDockMixerTabsVisible)
@@ -850,7 +850,7 @@ public sealed partial class MainViewModel
             yield return MenuEntryViewModel.Submenu(_localizationService["Menu_TrackSound"], selectedTrack.SoundMenu);
             yield return Entry("track.mute", () => selectedTrack.IsMuted);
             yield return Entry("track.solo", () => selectedTrack.IsSoloed);
-            if (IsDockVisible)
+            if (AreTrackDetailsAvailable)
             {
                 yield return Entry("track.devices");
             }

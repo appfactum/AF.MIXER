@@ -8,7 +8,7 @@ public sealed partial class MainViewModel
 {
     private DockTab _dockTabBeforeDetach = DockTab.Mixer;
 
-    /// <summary>Das Mixer-Fenster soll nach vorn kommen (Mixer oder Geräte-Kette verlangt, während der Mixer ausgelagert ist).</summary>
+    /// <summary>Das Mixer-Fenster soll nach vorn kommen (Mixer, Geräte-Kette oder Automation verlangt, während der Mixer ausgelagert ist).</summary>
     public event EventHandler? MixerWindowActivationRequested;
 
     /// <summary>True, wenn der Mixer in einem eigenen Fenster steht (wird gespeichert).</summary>
@@ -17,11 +17,39 @@ public sealed partial class MainViewModel
     /// <summary>True, wenn der große Mixer zu sehen ist – als Ansicht im Hauptfenster oder im eigenen Fenster.</summary>
     public bool IsMixerVisible => IsMixerActive || IsMixerDetached;
 
-    /// <summary>Reiter „Mixer“ und „Geräte-Kette“ unter dem Arrangement: nur, solange beide nicht im Mixer-Fenster stehen.</summary>
+    /// <summary>Reiter „Mixer“ und „Geräte-Kette“ unter dem Arrangement: nur, solange sie nicht im Mixer-Fenster stehen.</summary>
     public bool AreDockMixerTabsVisible => !IsMixerDetached;
 
-    /// <summary>Reiter „Automation“ unter dem Arrangement: für Experten, und in jeder Stufe, solange der Mixer ausgelagert ist.</summary>
-    public bool IsDockAutomationTabVisible => AreExpertDockTabsVisible || IsMixerDetached;
+    /// <summary>Reiter „Automation“ unter dem Arrangement: für Experten, solange der Mixer nicht ausgelagert ist.</summary>
+    public bool IsDockAutomationTabVisible => AreExpertDockTabsVisible && !IsMixerDetached;
+
+    /// <summary>Unter dem Mixer im eigenen Fenster: Geräte-Kette oder Automation des gewählten Kanals.</summary>
+    public DockTab MixerWindowTab
+    {
+        get;
+        set
+        {
+            if (value is DockTab.DeviceChain or DockTab.Automation && SetProperty(ref field, value))
+            {
+                raiseMixerDetailsChanged();
+            }
+        }
+    } = DockTab.DeviceChain;
+
+    /// <summary>True, wenn unter dem Mixer (Vollbild oder eigenes Fenster) die Geräte-Kette steht.</summary>
+    public bool IsMixerDeviceChainShown => IsMixerDeviceChainVisible && !IsMixerWindowAutomationShown;
+
+    /// <summary>True, wenn im Mixer-Fenster statt der Geräte-Kette die Automation steht.</summary>
+    public bool IsMixerWindowAutomationShown => IsMixerDetached && MixerWindowTab == DockTab.Automation;
+
+    /// <summary>
+    /// True, wenn es Geräte-Kette und Editor gibt – im Dock (ab Standard) oder, bei ausgelagertem Mixer, in jeder Stufe.
+    /// Das Dock selbst kann dabei gerade ausgeblendet sein (<see cref="IsDockVisible"/>).
+    /// </summary>
+    public bool AreTrackDetailsAvailable => Complexity.Arrangement.IsAtLeastStandard || IsMixerDetached;
+
+    /// <summary>True, wenn unter dem Arrangement etwas steht (Dock oder einfacher Mix); sonst bekommt es die ganze Höhe.</summary>
+    public bool IsDetailAreaVisible => IsDockVisible || IsSimpleMixVisible;
 
     /// <summary>True, solange das Mixer-Fenster das aktive Fenster ist (setzt das Fenster selbst).</summary>
     public bool IsMixerWindowActive { get; set; }
@@ -105,25 +133,63 @@ public sealed partial class MainViewModel
         }
     }
 
-    // Passt den Reiter unter dem Arrangement an: ausgelagert stehen dort nur der Editor (bei gewähltem Clip) und die
-    // Automation; angedockt kehrt der vorherige Reiter zurück, wenn es die Automation in dieser Stufe nicht gibt.
+    // Ausgelagert gibt es unter dem Arrangement nur den Editor des gewählten Clips; angedockt kehrt der vorherige Reiter zurück.
     private void syncDockTabWithMixerWindow()
     {
         if (IsMixerDetached)
         {
-            if (isMixerWindowTab(_activeDockTab))
+            if (_activeDockTab != DockTab.PianoRoll)
             {
                 _dockTabBeforeDetach = _activeDockTab;
-                ActiveDockTab = IsEditorTabVisible ? DockTab.PianoRoll : DockTab.Automation;
+                applyDockTab(DockTab.PianoRoll);
+                // Der Editor erscheint von selbst: Löschen, Kopieren usw. gelten weiter dem Arrangement.
+                EditFocus = EditFocus.Arrangement;
             }
+
+            if (IsEditorTabVisible)
+            {
+                ShowSelectedClipInPianoRoll();
+            }
+
+            return;
         }
-        else if (_activeDockTab == DockTab.Automation && !AreExpertDockTabsVisible)
+
+        bool staysInEditor = IsDockVisible && IsEditorTabVisible;
+        if (_activeDockTab == DockTab.PianoRoll && !staysInEditor)
         {
-            ActiveDockTab = IsDockVisible ? _dockTabBeforeDetach : DockTab.Mixer;
+            bool isPreviousTabAvailable = IsDockVisible && (_dockTabBeforeDetach != DockTab.Automation || AreExpertDockTabsVisible);
+            applyDockTab(isPreviousTabAvailable ? _dockTabBeforeDetach : DockTab.Mixer);
         }
     }
 
-    private static bool isMixerWindowTab(DockTab dockTab) => dockTab is DockTab.Mixer or DockTab.DeviceChain;
+    // Mixer, Geräte-Kette und Automation stehen im Mixer-Fenster: Reiter dort wählen und das Fenster nach vorn holen.
+    private void showInMixerWindow(DockTab dockTab)
+    {
+        MixerWindowTab = dockTab;
+        MixerWindowActivationRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static bool isMixerWindowTab(DockTab dockTab) => dockTab is DockTab.Mixer or DockTab.DeviceChain or DockTab.Automation;
+
+    // Der Reiter des Editors kommt oder geht mit der Clip-Auswahl – ausgelagert samt dem ganzen Bereich unter dem Arrangement.
+    private void raiseEditorTabChanged()
+    {
+        OnPropertyChanged(nameof(IsEditorTabVisible));
+        OnPropertyChanged(nameof(EditorViewTitle));
+        if (IsMixerDetached)
+        {
+            OnPropertyChanged(nameof(IsDockVisible));
+            OnPropertyChanged(nameof(IsDetailAreaVisible));
+        }
+    }
+
+    private void raiseMixerDetailsChanged()
+    {
+        OnPropertyChanged(nameof(IsMixerDeviceChainShown));
+        OnPropertyChanged(nameof(IsMixerWindowAutomationShown));
+        OnPropertyChanged(nameof(AreDeviceDisplaysVisible));
+        OnPropertyChanged(nameof(IsAutomationVisible));
+    }
 
     private void raiseMixerDetachedChanged()
     {
@@ -133,9 +199,10 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsDockAutomationTabVisible));
         OnPropertyChanged(nameof(IsDockVisible));
         OnPropertyChanged(nameof(IsSimpleMixVisible));
+        OnPropertyChanged(nameof(IsDetailAreaVisible));
         OnPropertyChanged(nameof(IsMixerVisible));
         OnPropertyChanged(nameof(IsMixerDeviceChainVisible));
-        OnPropertyChanged(nameof(AreDeviceDisplaysVisible));
+        raiseMixerDetailsChanged();
         RebuildMainMenu();
     }
 }

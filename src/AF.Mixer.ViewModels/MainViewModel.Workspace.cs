@@ -220,10 +220,10 @@ public sealed partial class MainViewModel
         get => _activeDockTab;
         set
         {
-            // Mixer und Geräte-Kette stehen im Mixer-Fenster: Hier bleibt dafür die Automation.
-            if (IsMixerDetached && isMixerWindowTab(value))
+            // Mixer, Geräte-Kette und Automation stehen im Mixer-Fenster: Hier bleibt der Editor (ohne Clip ausgeblendet).
+            if (IsMixerDetached && value != DockTab.PianoRoll)
             {
-                value = DockTab.Automation;
+                return;
             }
 
             if (value == DockTab.PianoRoll && !EnsureEditorClip())
@@ -231,22 +231,27 @@ public sealed partial class MainViewModel
                 return;
             }
 
-            if (SetProperty(ref _activeDockTab, value))
+            applyDockTab(value);
+        }
+    }
+
+    private void applyDockTab(DockTab dockTab)
+    {
+        if (SetProperty(ref _activeDockTab, dockTab, nameof(ActiveDockTab)))
+        {
+            OnPropertyChanged(nameof(IsDockMixerActive));
+            OnPropertyChanged(nameof(IsDockDeviceChainActive));
+            OnPropertyChanged(nameof(IsDockPianoRollActive));
+            RaiseMixingViewChanged();
+            EditFocus = dockTab switch
             {
-                OnPropertyChanged(nameof(IsDockMixerActive));
-                OnPropertyChanged(nameof(IsDockDeviceChainActive));
-                OnPropertyChanged(nameof(IsDockPianoRollActive));
-                RaiseMixingViewChanged();
-                EditFocus = value switch
-                {
-                    // Im Audio-Editor gelten Löschen, Kopieren usw. dem Clip – nicht den Noten eines früheren Clips.
-                    DockTab.PianoRoll when Arrangement.SelectedClip is { IsAudio: true } => EditFocus.Arrangement,
-                    DockTab.PianoRoll => EditFocus.PianoRoll,
-                    DockTab.DeviceChain => EditFocus.DeviceChain,
-                    _ => EditFocus.Arrangement,
-                };
-                RebuildMainMenu();
-            }
+                // Im Audio-Editor gelten Löschen, Kopieren usw. dem Clip – nicht den Noten eines früheren Clips.
+                DockTab.PianoRoll when Arrangement.SelectedClip is { IsAudio: true } => EditFocus.Arrangement,
+                DockTab.PianoRoll => EditFocus.PianoRoll,
+                DockTab.DeviceChain => EditFocus.DeviceChain,
+                _ => EditFocus.Arrangement,
+            };
+            RebuildMainMenu();
         }
     }
 
@@ -259,11 +264,11 @@ public sealed partial class MainViewModel
     /// <summary>Dock zeigt die Piano-Roll.</summary>
     public bool IsDockPianoRollActive => _activeDockTab == DockTab.PianoRoll;
 
-    /// <summary>Dock mit Reitern (Standard, Experte; bei ausgelagertem Mixer immer); im Einstieg steht dort sonst der einfache Mix.</summary>
-    public bool IsDockVisible => Complexity.Arrangement.IsAtLeastStandard || IsMixerDetached;
+    /// <summary>Dock mit Reitern (Standard, Experte); bei ausgelagertem Mixer nur, solange ein Clip gewählt ist (sein Editor).</summary>
+    public bool IsDockVisible => IsMixerDetached ? IsEditorTabVisible : Complexity.Arrangement.IsAtLeastStandard;
 
     /// <summary>Einfacher Mix mit waagerechten Reglern und „Song exportieren“ (Einstieg).</summary>
-    public bool IsSimpleMixVisible => !IsDockVisible;
+    public bool IsSimpleMixVisible => Complexity.Arrangement.IsBeginner && !IsMixerDetached;
 
     /// <summary>Höhe des Docks (ziehbar, wird gespeichert).</summary>
     public double DockHeight
@@ -300,7 +305,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Geräte-Kette der gewählten Spur unter dem Mixer (Vollbild); da, wo es auch die Geräte-Kette im Dock gibt.</summary>
-    public bool IsMixerDeviceChainVisible => IsDockVisible;
+    public bool IsMixerDeviceChainVisible => AreTrackDetailsAvailable;
 
     /// <summary>Höhe der Geräte-Kette unter dem Mixer (ziehbar, wird gespeichert).</summary>
     public double MixerDeviceChainHeight
@@ -347,7 +352,7 @@ public sealed partial class MainViewModel
     /// True, wenn die Gerätekarten irgendwo zu sehen sind – im Dock des Arrangements, im Vollbild der Geräte-Kette oder
     /// unter dem Mixer. Nur dann werden ihre Displays (Kurven, Pegelreduktion, wandernde Punkte) je Bild erneuert.
     /// </summary>
-    public bool AreDeviceDisplaysVisible => IsDeviceChainVisible || (IsMixerVisible && IsMixerDeviceChainVisible);
+    public bool AreDeviceDisplaysVisible => IsDeviceChainVisible || (IsMixerVisible && IsMixerDeviceChainShown);
 
     /// <summary>Linke Seite (Inspektor) sichtbar.</summary>
     public bool IsInspectorVisible
@@ -722,7 +727,7 @@ public sealed partial class MainViewModel
         if (IsMixerDetached)
         {
             // Mit ausgelagertem Mixer gestartet: Der voreingestellte Reiter „Mixer“ steht im eigenen Fenster.
-            _activeDockTab = DockTab.Automation;
+            _activeDockTab = DockTab.PianoRoll;
         }
 
         Complexity.LoadFrom(_settings);
@@ -820,7 +825,7 @@ public sealed partial class MainViewModel
 
         if (IsMixerDetached && isMixerWindowTab(dockTab))
         {
-            MixerWindowActivationRequested?.Invoke(this, EventArgs.Empty);
+            showInMixerWindow(dockTab);
             return;
         }
 
@@ -866,6 +871,8 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(ShowExpertDetails));
         OnPropertyChanged(nameof(IsDockVisible));
         OnPropertyChanged(nameof(IsMixerDeviceChainVisible));
+        OnPropertyChanged(nameof(IsMixerDeviceChainShown));
+        OnPropertyChanged(nameof(IsDetailAreaVisible));
         OnPropertyChanged(nameof(IsSimpleMixVisible));
         OnPropertyChanged(nameof(DockHeight));
         OnPropertyChanged(nameof(ActiveDockTab));

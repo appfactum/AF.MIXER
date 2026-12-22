@@ -199,7 +199,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         NewDemoProjectCommand = new RelayCommand(() => LoadProject(DemoProjectFactory.CreateInstrumentShowcase(), projectFilePath: null));
         NewProjectCommand = new RelayCommand(CreateNewProject);
         ShowAudioSettingsCommand = new RelayCommand(ShowAudioSettings);
-        ShowDevicesCommand = new RelayCommand(() => ShowDockTab(DockTab.DeviceChain), () => IsDockVisible);
+        ShowDevicesCommand = new RelayCommand(() => ShowDockTab(DockTab.DeviceChain), () => AreTrackDetailsAvailable);
         ShowTrackDevicesCommand = new RelayCommand<TrackViewModel>(ShowTrackDevices);
         ShowBusDevicesCommand = new RelayCommand<ReturnBusChannelViewModel>(bus => ShowDeviceTarget(bus?.DeviceTarget));
         ShowMasterDevicesCommand = new RelayCommand(() => ShowDeviceTarget(_devices?.MasterTarget));
@@ -1186,8 +1186,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Arrangement.SelectClip(null);
         SelectTrack(track);
         PianoRoll.OpenLauncherClip(track, sceneIndex, ClipLauncher.SceneName(sceneIndex), slot.Clip, _project);
-        OnPropertyChanged(nameof(IsEditorTabVisible));
-        OnPropertyChanged(nameof(EditorViewTitle));
+        raiseEditorTabChanged();
         if (_activeView == WorkspaceView.Arrangement && IsDockVisible)
         {
             ActiveDockTab = DockTab.PianoRoll;
@@ -1279,7 +1278,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (ReferenceEquals(_selectedTrack, track))
         {
-            // Erneut gewählt (z. B. nach Klick auf den Master): die Geräte-Kette zeigt wieder diese Spur.
+            // Erneut gewählt (z. B. nach Klick auf den Master): Geräte-Kette und Automation zeigen wieder diese Spur.
+            _automationView?.SelectChannel(track.ChannelKey);
             if (_devices?.TargetFor(track) is { } sameTarget)
             {
                 _devices.SelectedTarget = sameTarget;
@@ -1961,8 +1961,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     // Auswahl weg (oder Audio-Clip): Reiter verschwindet, eine offene Editor-Ansicht macht Platz.
     private void OnSelectedClipChangedForEditorTab()
     {
-        OnPropertyChanged(nameof(IsEditorTabVisible));
-        OnPropertyChanged(nameof(EditorViewTitle));
+        raiseEditorTabChanged();
         if (IsEditorTabVisible)
         {
             // Wechsel auf einen Audio-Clip bei offenem Editor: Löschen usw. gelten jetzt dem Clip, nicht den Noten des vorigen.
@@ -2398,6 +2397,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         _devices.SelectedTarget = current;
+        if (current.ChannelKey.Length > 0)
+        {
+            // Die Automation unter dem Mixer zeigt denselben Kanal wie die Geräte-Kette, auch Busse und Master.
+            _automationView?.SelectChannel(current.ChannelKey);
+        }
+
         return true;
     }
 
@@ -2412,9 +2417,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if ((_activeView == WorkspaceView.Mixer && IsMixerDeviceChainVisible) || IsMixerWindowActive)
         {
             // Im Mixer (Vollbild oder eigenes Fenster) steht die Geräte-Kette direkt darunter: dort bleiben.
+            MixerWindowTab = DockTab.DeviceChain;
             EditFocus = EditFocus.DeviceChain;
         }
-        else if (IsDockVisible)
+        else if (AreTrackDetailsAvailable)
         {
             ShowDockTab(DockTab.DeviceChain);
         }

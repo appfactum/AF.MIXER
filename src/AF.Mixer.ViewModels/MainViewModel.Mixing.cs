@@ -70,7 +70,7 @@ public sealed partial class MainViewModel
     public bool AreExpertDockTabsVisible => Complexity.Arrangement.IsExpert;
 
     /// <summary>True, wenn die Automation sichtbar ist (Vollbild oder Dock).</summary>
-    public bool IsAutomationVisible => IsAutomationActive || (_activeView == WorkspaceView.Arrangement && IsDockVisible && _activeDockTab == DockTab.Automation);
+    public bool IsAutomationVisible => IsAutomationActive || IsMixerWindowAutomationShown || (_activeView == WorkspaceView.Arrangement && IsDockVisible && _activeDockTab == DockTab.Automation);
 
     /// <summary>True, wenn das Routing sichtbar ist (Vollbild oder Dock).</summary>
     public bool IsRoutingVisible => IsRoutingActive || (_activeView == WorkspaceView.Arrangement && IsDockVisible && _activeDockTab == DockTab.Routing);
@@ -623,7 +623,15 @@ public sealed partial class MainViewModel
             Devices.StructureChangeRequested = (descriptionKey, change) => ChangeStructure(descriptionKey, change, () => SelectedTrackIndex);
             Devices.ShowAutomationRequested += (_, request) =>
             {
-                ActiveView = WorkspaceView.Automation;
+                if (IsMixerDetached)
+                {
+                    showInMixerWindow(DockTab.Automation);
+                }
+                else
+                {
+                    ActiveView = WorkspaceView.Automation;
+                }
+
                 AutomationView.ShowLane(request.ChannelKey, request.TargetKey);
             };
         }

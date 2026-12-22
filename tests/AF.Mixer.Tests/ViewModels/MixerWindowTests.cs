@@ -89,54 +89,117 @@ public sealed class MixerWindowTests
         Assert.Same(main.Devices.TargetFor(main.Tracks[^1])!, main.Devices.SelectedTarget!);
     }
 
-    /// <summary>Ausgelagert stehen unter dem Arrangement weder Mixer noch Geräte-Kette, nur Automation und ggf. der Editor.</summary>
+    /// <summary>Ausgelagert steht unter dem Arrangement nur der Editor des gewählten Clips; ohne Clip ist der Bereich weg.</summary>
     [Fact]
-    public void Detached_DockShowsOnlyAutomationAndEditor()
+    public void Detached_DetailAreaFollowsTheClipSelection()
     {
         using MainViewModel main = createMainViewModel();
         main.Arrangement.SelectClip(null);
         main.ShowDockTabCommand.Execute(DockTab.DeviceChain);
-        Assert.False(main.IsDockAutomationTabVisible);
 
         main.DetachMixer();
         Assert.False(main.AreDockMixerTabsVisible);
-        Assert.True(main.IsDockAutomationTabVisible);
-        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
+        Assert.False(main.IsDockAutomationTabVisible);
+        Assert.False(main.IsDetailAreaVisible);
 
-        // Auch auf Umwegen kommt keiner der beiden Reiter zurück.
-        main.ActiveDockTab = DockTab.Mixer;
-        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
-        main.ShowDockTabCommand.Execute(DockTab.DeviceChain);
-        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
+        // Ein Klick auf einen Clip blendet seinen Editor ein und meldet es dem Fenster.
+        List<string?> changedProperties = [];
+        main.PropertyChanged += (_, changeArguments) => changedProperties.Add(changeArguments.PropertyName);
+        ClipViewModel clip = firstNoteClip(main);
+        main.Arrangement.SelectClip(clip);
+        Assert.True(main.IsDockVisible);
+        Assert.True(main.IsDockPianoRollActive);
+        Assert.Same(clip, main.PianoRoll.Clip!);
+        Assert.Contains(nameof(MainViewModel.IsDetailAreaVisible), changedProperties);
 
-        // Mit gewähltem Clip gibt es den Editor; ohne Clip fällt er auf die Automation zurück.
-        ClipViewModel clip = main.Tracks.SelectMany(track => track.Clips).First(candidate => !candidate.IsAudio);
-        main.OpenClipInEditor(clip);
-        Assert.Equal(DockTab.PianoRoll, main.ActiveDockTab);
+        // „Entf“ gilt weiter dem Clip, solange niemand in den Editor klickt.
+        Assert.True(main.IsArrangementEditTarget);
+
         main.Arrangement.SelectClip(null);
-        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
+        Assert.False(main.IsDetailAreaVisible);
 
-        // Angedockt (Standard hat keinen Reiter „Automation“) kehrt der vorherige Reiter zurück.
+        // Angedockt kehrt der vorherige Reiter zurück.
         main.DockMixer(showsMixer: false);
         Assert.True(main.AreDockMixerTabsVisible);
+        Assert.True(main.IsDetailAreaVisible);
         Assert.Equal(DockTab.DeviceChain, main.ActiveDockTab);
     }
 
-    /// <summary>Mit gewähltem Clip zeigt das Dock beim Auslagern gleich dessen Editor.</summary>
+    /// <summary>Unter dem Mixer im eigenen Fenster stehen Geräte-Kette und Automation zur Wahl.</summary>
+    [Fact]
+    public void Window_SwitchesBetweenDeviceChainAndAutomation()
+    {
+        using MainViewModel main = createMainViewModel();
+        main.DetachMixer();
+        Assert.True(main.IsMixerDeviceChainShown);
+        Assert.False(main.IsMixerWindowAutomationShown);
+
+        main.MixerWindowTab = DockTab.Automation;
+        Assert.False(main.IsMixerDeviceChainShown);
+        Assert.True(main.IsMixerWindowAutomationShown);
+        Assert.True(main.IsAutomationVisible);
+        Assert.False(main.AreDeviceDisplaysVisible);
+
+        // Andere Reiter gibt es dort nicht; angedockt zeigt der Mixer im Hauptfenster wieder die Geräte-Kette.
+        main.MixerWindowTab = DockTab.PianoRoll;
+        Assert.Equal(DockTab.Automation, main.MixerWindowTab);
+        main.DockMixer(showsMixer: true);
+        Assert.True(main.IsMixerDeviceChainShown);
+        Assert.False(main.IsMixerWindowAutomationShown);
+    }
+
+    /// <summary>Befehle für Geräte-Kette und Automation wählen den Reiter im Mixer-Fenster und holen es nach vorn.</summary>
+    [Fact]
+    public void Commands_ShowTheTabInTheWindow()
+    {
+        using MainViewModel main = createMainViewModel();
+        main.DetachMixer();
+        main.Arrangement.SelectClip(null);
+        int requestCount = 0;
+        main.MixerWindowActivationRequested += (_, _) => requestCount++;
+
+        main.ShowDockTabCommand.Execute(DockTab.Automation);
+        Assert.Equal(DockTab.Automation, main.MixerWindowTab);
+        Assert.True(main.ShowDevicesCommand.CanExecute(null));
+        main.ShowDevicesCommand.Execute(null);
+        Assert.Equal(DockTab.DeviceChain, main.MixerWindowTab);
+        Assert.Equal(2, requestCount);
+        Assert.False(main.IsDetailAreaVisible);
+    }
+
+    /// <summary>Die Automation unter dem Mixer folgt dem angeklickten Kanal, auch dem Master.</summary>
+    [Fact]
+    public void Automation_FollowsTheSelectedMixerChannel()
+    {
+        using MainViewModel main = createMainViewModel();
+        main.DetachMixer();
+        main.MixerWindowTab = DockTab.Automation;
+
+        Assert.True(main.SelectMixerChannel(main.Devices!.MasterTarget));
+        Assert.Equal(main.Devices.MasterTarget.ChannelKey, main.AutomationView.SelectedRow!.Channel.Key);
+        main.SelectTrack(main.Tracks[0]);
+        Assert.Equal(main.Tracks[0].ChannelKey, main.AutomationView.SelectedRow!.Channel.Key);
+    }
+
+    /// <summary>Mit gewähltem Clip zeigt der Bereich unter dem Arrangement beim Auslagern gleich dessen Editor.</summary>
     [Fact]
     public void Detach_WithSelectedClip_ShowsTheEditor()
     {
         using MainViewModel main = createMainViewModel();
         main.ShowDockTabCommand.Execute(DockTab.Mixer);
-        main.Arrangement.SelectClip(main.Tracks.SelectMany(track => track.Clips).First(candidate => !candidate.IsAudio));
+        ClipViewModel clip = firstNoteClip(main);
+        main.Arrangement.SelectClip(clip);
 
         main.DetachMixer();
+        Assert.True(main.IsDockVisible);
         Assert.Equal(DockTab.PianoRoll, main.ActiveDockTab);
+        Assert.Same(clip, main.PianoRoll.Clip!);
+        Assert.True(main.IsArrangementEditTarget);
     }
 
-    /// <summary>Einstieg: Statt des einfachen Mix steht das Dock mit Automation da; angedockt kommt der einfache Mix zurück.</summary>
+    /// <summary>Einstieg: Der einfache Mix weicht, solange der Mixer ausgelagert ist; ein Stufenwechsel ändert daran nichts.</summary>
     [Fact]
-    public void Beginner_SimpleMixGivesWayToTheDock()
+    public void Beginner_SimpleMixIsHiddenWhileDetached()
     {
         using MainViewModel main = createMainViewModel();
         main.Complexity.SetAll(ComplexityLevel.Beginner);
@@ -144,17 +207,17 @@ public sealed class MixerWindowTests
         Assert.True(main.IsSimpleMixVisible);
 
         main.DetachMixer();
-        Assert.False(main.IsSimpleMixVisible);
+        Assert.False(main.IsDetailAreaVisible);
+        main.Arrangement.SelectClip(firstNoteClip(main));
         Assert.True(main.IsDockVisible);
-        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
 
-        // Ein Stufenwechsel holt den Mixer nicht zurück.
         main.Complexity.SetAll(ComplexityLevel.Standard);
-        Assert.Equal(DockTab.Automation, main.ActiveDockTab);
+        Assert.Equal(DockTab.PianoRoll, main.ActiveDockTab);
         main.Complexity.SetAll(ComplexityLevel.Beginner);
 
         main.DockMixer(showsMixer: false);
         Assert.True(main.IsSimpleMixVisible);
+        Assert.False(main.IsDockVisible);
         Assert.Equal(DockTab.Mixer, main.ActiveDockTab);
     }
 
@@ -203,6 +266,8 @@ public sealed class MixerWindowTests
         Assert.False(main.IsMixerDetached);
         Assert.Contains(nameof(MainViewModel.IsMixerDetached), changedProperties);
     }
+
+    private static ClipViewModel firstNoteClip(MainViewModel main) => main.Tracks.SelectMany(track => track.Clips).First(candidate => !candidate.IsAudio);
 
     private static MainViewModel createMainViewModel()
     {

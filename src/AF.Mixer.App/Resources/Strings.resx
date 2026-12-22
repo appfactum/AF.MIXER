@@ -20743,4 +20743,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Help_MixerWindowShow" xml:space="preserve">
     <value>The mixer is in its own window. A click brings that window to the front.</value>
   </data>
+  <data name="Help_MixerWindowAutomation" xml:space="preserve">
+    <value>Automation of the channel selected in the mixer: track, bus or master. The device chain is one tab to the left.</value>
+  </data>
 </root>

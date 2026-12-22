@@ -2,11 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
-## Ausgelagerter Mixer: Details ohne Mixer und Geräte-Kette
+## Ausgelagerter Mixer: Geräte-Kette und Automation im Mixer-Fenster
 
-- Steht der Mixer im eigenen Fenster, zeigen die Details unter dem Arrangement nur noch **Automation** und – bei gewähltem Clip – Piano-Roll, Drum- oder Audio-Editor. Die Reiter Mixer und Geräte-Kette verschwinden, auch im Menü „Ansicht“ und in der Symbolleiste (Experte).
-- Der Reiter Automation steht dann in jeder Stufe bereit; im Einstieg ersetzt er so lange den einfachen Mix.
-- „Geräte-Kette öffnen“, „Effekte“ und die Tastenkürzel für Mixer und Geräte-Kette holen das Mixer-Fenster nach vorn. Nach dem Andocken sind die Reiter wieder da.
+- Steht der Mixer im eigenen Fenster, liegen unter ihm die Reiter **Geräte-Kette** und **Automation**. Beide folgen dem gewählten Kanal: Spur, Bus oder Master. „Kette speichern“ steht rechts daneben.
+- Unter dem Arrangement erscheint dann nur noch der **Editor des gewählten Clips** (Piano-Roll, Drum- oder Audio-Editor). Ohne gewählten Clip ist der Bereich ausgeblendet, das Arrangement bekommt die ganze Höhe. Das gilt in jeder Stufe, auch statt des einfachen Mix im Einstieg.
+- Befehle und Tastenkürzel für Mixer, Geräte-Kette und Automation (Details) sowie „Automation zeigen“ an einem Regler holen das Mixer-Fenster mit dem passenden Reiter nach vorn. Nach dem Andocken sind die Reiter unter dem Arrangement wieder da.
 
 ## Mixer in eigenem Fenster
 

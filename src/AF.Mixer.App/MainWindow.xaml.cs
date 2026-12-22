@@ -17,6 +17,8 @@ namespace AF.Mixer.App;
 /// </summary>
 public partial class MainWindow : ChromeWindow
 {
+    private const double MinimumDetailAreaHeight = 140.0;
+
     private readonly Services.WindowShortcuts _shortcuts;
     private readonly ShortcutHintGesture _shortcutHintGesture = new();
     // Normale Priorität: Die Bildwiederholung der Anzeigen darf den Takt nicht verdrängen.
@@ -116,7 +118,8 @@ public partial class MainWindow : ChromeWindow
             case nameof(MainViewModel.KeyboardShortcuts):
                 BindKeyboardShortcuts();
                 break;
-            case nameof(MainViewModel.DockHeight) or nameof(MainViewModel.SimpleMixHeight) or nameof(MainViewModel.IsDockVisible) or nameof(MainViewModel.IsSimpleMixVisible):
+            case nameof(MainViewModel.DockHeight) or nameof(MainViewModel.SimpleMixHeight) or nameof(MainViewModel.IsDockVisible) or nameof(MainViewModel.IsSimpleMixVisible)
+                or nameof(MainViewModel.IsDetailAreaVisible):
                 ApplyDockHeight();
                 break;
             case nameof(MainViewModel.BrowserWidth) or nameof(MainViewModel.IsBrowserPanelVisible) or nameof(MainViewModel.IsCoachPanelVisible)
@@ -148,7 +151,10 @@ public partial class MainWindow : ChromeWindow
     {
         if (ViewModel is MainViewModel mainViewModel)
         {
-            DockRow.Height = new GridLength(mainViewModel.IsDockVisible ? mainViewModel.DockHeight : mainViewModel.SimpleMixHeight);
+            // Mixer ausgelagert und kein Clip gewählt: nichts zu zeigen, das Arrangement bekommt die ganze Höhe.
+            bool isDetailAreaVisible = mainViewModel.IsDetailAreaVisible;
+            DockRow.MinHeight = isDetailAreaVisible ? MinimumDetailAreaHeight : 0.0;
+            DockRow.Height = new GridLength(!isDetailAreaVisible ? 0.0 : mainViewModel.IsDockVisible ? mainViewModel.DockHeight : mainViewModel.SimpleMixHeight);
         }
     }
 
