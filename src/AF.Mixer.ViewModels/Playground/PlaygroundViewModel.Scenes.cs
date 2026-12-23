@@ -352,6 +352,7 @@ public sealed partial class PlaygroundViewModel
             InstrumentKind.Pads or InstrumentKind.DrumMachine => [LoopCategory.Drums, LoopCategory.Percussion],
             InstrumentKind.MonoSynth => isBass ? [LoopCategory.Bass, LoopCategory.Sequences, LoopCategory.Leads] : [LoopCategory.Leads, LoopCategory.Sequences, LoopCategory.Bass],
             InstrumentKind.Rack => isBass ? [LoopCategory.Bass, LoopCategory.Sequences, LoopCategory.Leads] : [LoopCategory.Pads, LoopCategory.Leads, LoopCategory.Sequences],
+            InstrumentKind.Swarm => [LoopCategory.Pads, LoopCategory.Keys],
             InstrumentKind.Keys => [LoopCategory.Keys],
             InstrumentKind.Organ => [LoopCategory.Organ, LoopCategory.Keys],
             InstrumentKind.Poly or InstrumentKind.Wavetable or InstrumentKind.FmSynth or InstrumentKind.Supersaw => [LoopCategory.Pads, LoopCategory.Sequences, LoopCategory.Leads, LoopCategory.Keys, LoopCategory.Bass],

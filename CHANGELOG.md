@@ -2,6 +2,15 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Neues Instrument: AF Schwarm
+
+- **AF Schwarm** ist ein Schwarm aus 64 Stimmen in drei Schichten (Tief, Mitte, Hoch). Ein Akkord ist kein Anschlag, sondern ein Ziel: Jede Stimme fliegt auf ihrem eigenen Weg zum nächsten Akkordton. Ab einem Schlag Flugzeit landet der Schwarm beim Abspielen genau auf dem Schlag, auf Wunsch mit einem tiefen Einschlag.
+- **Bühne:** Jeder Lichtpunkt ist eine klingende Stimme: Höhe = Tonhöhe, links und rechts = Stereoposition, Größe = Pegel. Mit gedrückter Maustaste ziehst du den ganzen Schwarm; losgelassen fliegt er zurück zum Akkord.
+- **Fünf Hauptregler:** Spannung (vom reinen Akkord zum Chaos), Größe, Licht, Puls (von der Fläche zum Rhythmus aus Achteln, Muster und Arpeggio) und Druck. Diese und alle übrigen Drehregler, auch Flugzeit und Magnet, sind automatisierbar und mit LFO belegbar. Das Modulationsrad erhöht die Spannung, Aftertouch macht heller.
+- **Melodien:** Eine einzelne Taste bündelt alle Stimmen auf einen Ton. Die **Akkordhilfe** macht aus jeder Taste einen Akkord.
+- Je Schicht zehn Klangquellen: Synth, Streicher, Chor, Blech, Orgel, Glas, Puls, Glocken, Metall, Sync. Jede Stimme wandert dabei durch acht verwandte Wellen.
+- 37 Werksklänge in sechs Gruppen, drei Klangbeispiele (Reise, Akkorde, Melodie), eigene Klänge unter Presets\Schwarm. AF Schwarm steht auch auf dem Spielplatz bereit.
+
 ## Audio-Editor: zusammengesetzte Takes werden richtig untersucht
 
 - Bei einem Clip aus mehreren Takes (Ebene „Takes“) untersuchten **Timing**, **Tonhöhe** und **Spektrum** nur den aktiven Take. In den Bereichen der anderen Takes zog „Quantisieren“ deshalb an falschen Stellen, und Töne und Reparaturen landeten im falschen Take. Jetzt zählt die Aufnahme, die wirklich erklingt; jede Korrektur geht an den Take, der dort spielt.

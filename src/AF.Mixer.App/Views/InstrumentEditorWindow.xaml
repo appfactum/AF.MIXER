@@ -398,6 +398,11 @@
         <views:RackEditorView DataContext="{Binding RackEditor}" />
       </Grid>
 
+      <!-- AF Schwarm: Bühne, Hauptregler und Kästen; die Bühne füllt den freien Platz -->
+      <Grid Margin="16,14,16,10" Visibility="{Binding ShowsSwarmEditor, Converter={StaticResource BooleanToVisibility}}">
+        <views:SwarmEditorView DataContext="{Binding SwarmEditor}" />
+      </Grid>
+
       <!-- AF GMSynth: Klangbank, Klanggruppen, Klangliste und Formung, auf allen Stufen -->
       <Grid Visibility="{Binding ShowsGmEditor, Converter={StaticResource BooleanToVisibility}}">
         <views:GmEditorView DataContext="{Binding GmEditor}" />

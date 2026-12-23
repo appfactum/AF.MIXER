@@ -20749,4 +20749,217 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Common_Off" xml:space="preserve">
     <value>Off</value>
   </data>
+  <data name="Edit_SwarmSound" xml:space="preserve">
+    <value>Edit AF Swarm sound</value>
+  </data>
+  <data name="Demo_SwarmJourney" xml:space="preserve">
+    <value>Journey</value>
+  </data>
+  <data name="Help_Demo_SwarmJourney" xml:space="preserve">
+    <value>A dense cluster, then the swarm lands on A minor, flies through the key and arrives on A major.</value>
+  </data>
+  <data name="Demo_SwarmProgression" xml:space="preserve">
+    <value>Chords</value>
+  </data>
+  <data name="Help_Demo_SwarmProgression" xml:space="preserve">
+    <value>A chord progression: every chord is a flight.</value>
+  </data>
+  <data name="Demo_SwarmMelody" xml:space="preserve">
+    <value>Melody</value>
+  </data>
+  <data name="Help_Demo_SwarmMelody" xml:space="preserve">
+    <value>Single notes gather the whole swarm; chords open it again.</value>
+  </data>
+  <data name="Swarm_PageSwarm" xml:space="preserve">
+    <value>Swarm</value>
+  </data>
+  <data name="Help_Swarm_Pages" xml:space="preserve">
+    <value>Swarm: stage and controls. Sounds: factory sounds and your own.</value>
+  </data>
+  <data name="Swarm_Stage" xml:space="preserve">
+    <value>Stage</value>
+  </data>
+  <data name="Help_Swarm_Stage" xml:space="preserve">
+    <value>64 voices, one dot each: height is pitch, left and right is the stereo position, size is loudness. Hold the mouse button to pull the swarm; let go and it flies back to the chord.</value>
+  </data>
+  <data name="Swarm_StageHint" xml:space="preserve">
+    <value>Play a chord or press here and pull</value>
+  </data>
+  <data name="Swarm_Chords" xml:space="preserve">
+    <value>Chords</value>
+  </data>
+  <data name="Help_Swarm_Chords" xml:space="preserve">
+    <value>Chords in the key of the project, for trying things out. Click to play, click again to let the sound fade.</value>
+  </data>
+  <data name="Swarm_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Swarm_Main" xml:space="preserve">
+    <value>Main controls</value>
+  </data>
+  <data name="Help_SwarmMacro_tension" xml:space="preserve">
+    <value>From the pure chord to chaos: the voices stray from their notes. Turn it back and they land again.</value>
+  </data>
+  <data name="Help_SwarmMacro_size" xml:space="preserve">
+    <value>From a tight core to a wide horizon: stereo width, upper octaves and reverb.</value>
+  </data>
+  <data name="Help_SwarmMacro_light" xml:space="preserve">
+    <value>From dark to blazing: opens the filters of all three layers.</value>
+  </data>
+  <data name="Help_SwarmMacro_pulse" xml:space="preserve">
+    <value>From a pad to a rhythm in time with the song: eighths below, the pattern in the middle, an arpeggio on top.</value>
+  </data>
+  <data name="Help_SwarmMacro_drive" xml:space="preserve">
+    <value>From clean to brutal: saturation of all layers.</value>
+  </data>
+  <data name="Help_SwarmMacro_reverb" xml:space="preserve">
+    <value>Amount of reverb. The size control adds to it.</value>
+  </data>
+  <data name="Help_SwarmMacro_echo" xml:space="preserve">
+    <value>Echo of the high layer in dotted eighths, left and right in turn.</value>
+  </data>
+  <data name="Help_SwarmMacro_air" xml:space="preserve">
+    <value>Noise like breath and wind; it grows with the tension.</value>
+  </data>
+  <data name="Help_SwarmMacro_attack" xml:space="preserve">
+    <value>Time until the swarm reaches full level after silence.</value>
+  </data>
+  <data name="Help_SwarmMacro_release" xml:space="preserve">
+    <value>Time for the sound to fade after the last key is released.</value>
+  </data>
+  <data name="Help_SwarmMacro_volume" xml:space="preserve">
+    <value>Volume of the instrument.</value>
+  </data>
+  <data name="Help_SwarmMacro_impact" xml:space="preserve">
+    <value>A deep hit when the swarm lands. It needs a flight of at least one beat.</value>
+  </data>
+  <data name="Help_SwarmMacro_pull" xml:space="preserve">
+    <value>Pulls the swarm to the pitch and position on the right, like grabbing the stage. Made for automation.</value>
+  </data>
+  <data name="Help_SwarmMacro_pullPitch" xml:space="preserve">
+    <value>Pitch the magnet pulls to (60 = middle C).</value>
+  </data>
+  <data name="Help_SwarmMacro_pullPan" xml:space="preserve">
+    <value>Stereo position the magnet pulls to.</value>
+  </data>
+  <data name="Help_SwarmMacro_flight" xml:space="preserve">
+    <value>Flight time in beats.</value>
+  </data>
+  <data name="Swarm_Flight" xml:space="preserve">
+    <value>Flight</value>
+  </data>
+  <data name="Help_Swarm_Flight" xml:space="preserve">
+    <value>How long the voices take to the next chord. From one beat on, they land exactly on a beat while the song plays.</value>
+  </data>
+  <data name="Swarm_FlightBeats" xml:space="preserve">
+    <value>{0} beats</value>
+  </data>
+  <data name="Swarm_FlightNow" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="Swarm_FlightHalf" xml:space="preserve">
+    <value>½ beat</value>
+  </data>
+  <data name="Swarm_FlightOne" xml:space="preserve">
+    <value>1 beat</value>
+  </data>
+  <data name="Swarm_FlightTwo" xml:space="preserve">
+    <value>2 beats</value>
+  </data>
+  <data name="Swarm_FlightBar" xml:space="preserve">
+    <value>1 bar</value>
+  </data>
+  <data name="Swarm_FlightTwoBars" xml:space="preserve">
+    <value>2 bars</value>
+  </data>
+  <data name="Swarm_Way" xml:space="preserve">
+    <value>Way</value>
+  </data>
+  <data name="Help_Swarm_Way" xml:space="preserve">
+    <value>Glide: all together. Wave: from low to high. Scatter: the voices burst apart and gather at the target.</value>
+  </data>
+  <data name="Swarm_WayGlide" xml:space="preserve">
+    <value>Glide</value>
+  </data>
+  <data name="Swarm_WayWave" xml:space="preserve">
+    <value>Wave</value>
+  </data>
+  <data name="Swarm_WayScatter" xml:space="preserve">
+    <value>Scatter</value>
+  </data>
+  <data name="Swarm_Entry" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Help_Swarm_Entry" xml:space="preserve">
+    <value>After silence: start right on the chord, or let the first chord form out of a dense swarm.</value>
+  </data>
+  <data name="Swarm_EntryChord" xml:space="preserve">
+    <value>On the chord</value>
+  </data>
+  <data name="Swarm_EntrySwarm" xml:space="preserve">
+    <value>Out of the swarm</value>
+  </data>
+  <data name="Swarm_ChordHelper" xml:space="preserve">
+    <value>Chord helper</value>
+  </data>
+  <data name="Help_Swarm_ChordHelper" xml:space="preserve">
+    <value>Turns every key into a chord on that root.</value>
+  </data>
+  <data name="Swarm_ChordOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Swarm_ChordPower" xml:space="preserve">
+    <value>Root and fifth</value>
+  </data>
+  <data name="Swarm_ChordMajor" xml:space="preserve">
+    <value>Major</value>
+  </data>
+  <data name="Swarm_ChordMinor" xml:space="preserve">
+    <value>Minor</value>
+  </data>
+  <data name="Swarm_ChordSuspended" xml:space="preserve">
+    <value>Suspended (4)</value>
+  </data>
+  <data name="Swarm_ChordMinorSeventh" xml:space="preserve">
+    <value>Minor 7</value>
+  </data>
+  <data name="Swarm_ChordMajorNinth" xml:space="preserve">
+    <value>Major 7/9</value>
+  </data>
+  <data name="Swarm_Layers" xml:space="preserve">
+    <value>Layers</value>
+  </data>
+  <data name="Help_Swarm_Layers" xml:space="preserve">
+    <value>Three layers in the colours of the stage: 12 low, 30 middle and 22 high voices. Choose a sound source, level and octave for each.</value>
+  </data>
+  <data name="Swarm_Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Swarm_Middle" xml:space="preserve">
+    <value>Middle</value>
+  </data>
+  <data name="Swarm_High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Swarm_Octave" xml:space="preserve">
+    <value>Octave</value>
+  </data>
+  <data name="Swarm_OctaveDown" xml:space="preserve">
+    <value>One octave down</value>
+  </data>
+  <data name="Swarm_OctaveUp" xml:space="preserve">
+    <value>One octave up</value>
+  </data>
+  <data name="Swarm_Pattern" xml:space="preserve">
+    <value>Pulse pattern</value>
+  </data>
+  <data name="Help_Swarm_Pattern" xml:space="preserve">
+    <value>Rhythm of the middle layer, one bar in sixteenths. You hear it once the pulse control is up.</value>
+  </data>
+  <data name="Swarm_Space" xml:space="preserve">
+    <value>Space and envelope</value>
+  </data>
+  <data name="Swarm_Magnet" xml:space="preserve">
+    <value>Magnet</value>
+  </data>
 </root>
