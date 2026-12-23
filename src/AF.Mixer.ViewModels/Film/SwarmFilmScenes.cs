@@ -330,7 +330,7 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
         {
             main.Arrangement.SelectClip(null);
             main.Arrangement.ZoomToFitCommand.Execute(null);
-            main.IsDockVisible = false;
+            main.IsMixerDetached = true;
         });
         openEditorHidden(script, 0.0);
         script.At(0.4, "Einpassen", () => main.Arrangement.ZoomToFitCommand.Execute(null));
