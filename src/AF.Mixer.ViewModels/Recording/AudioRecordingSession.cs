@@ -11,6 +11,9 @@ namespace AF.Mixer.ViewModels.Recording;
 /// </summary>
 public sealed class AudioRecordingSession : IDisposable
 {
+    /// <summary>Kürzer angefangene letzte Schleifendurchgänge zählen nicht als Take (Sekunden).</summary>
+    private const double MinimumTakeSeconds = 0.5;
+
     private readonly PlaybackEngine _playbackEngine;
     private readonly RecordingTap _tap;
     private readonly WaveFileWriter _writer;
@@ -104,8 +107,16 @@ public sealed class AudioRecordingSession : IDisposable
             return null;
         }
 
+        // Kurz nach dem Schleifenanfang gestoppt: Der angefangene Durchgang ist kein Take, wenn es vollständige gibt.
+        bool isSinglePass = passes.Count == 1;
+        long longestPass = passes.Max(pass => pass.Frames);
+        if (passes[^1].Frames < Math.Min(longestPass, MinimumTakeSeconds * SampleRate))
+        {
+            passes.RemoveAt(passes.Count - 1);
+        }
+
         long clipStart = passes.Min(pass => pass.Timeline);
-        long clipEnd = passes.Max(pass => pass.Timeline + pass.Frames - (passes.Count == 1 ? latencyFrames : 0));
+        long clipEnd = passes.Max(pass => pass.Timeline + pass.Frames - (isSinglePass ? latencyFrames : 0));
         AudioClipContent audio = new() { IsWarped = false, SourceTempoBeatsPerMinute = _playbackEngine.Project.TempoBeatsPerMinute };
         for (int passIndex = 0; passIndex < passes.Count; passIndex++)
         {
@@ -119,7 +130,8 @@ public sealed class AudioRecordingSession : IDisposable
             });
         }
 
-        audio.ActiveTakeIndex = audio.Takes.Count - 1;
+        // Es spielt der letzte Take, der mindestens halb so lang ist wie der längste (sonst bliebe der Rest des Clips still).
+        audio.ActiveTakeIndex = passes.FindLastIndex(pass => pass.Frames * 2 >= longestPass);
         return new MidiClipDefinition
         {
             Name = clipName,

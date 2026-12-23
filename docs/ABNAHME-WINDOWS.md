@@ -2135,3 +2135,8 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 202.1 Master-Assistent bis Schritt 4: Die beiden Felder unten zeigen Ziel (z. B. „Spotify“) und Charakter (z. B. „Transparent“).
 - [ ] 202.2 Audio-Einstellungen und Spielplatz: Zugeklappte Auswahlfelder zeigen weiter den Namen der Auswahl.
 - [ ] 202.3 AF GMSynth: Portamento auf 0 zeigt „Aus“.
+
+## 203. Loop-Aufnahme kurz nach dem Schleifenanfang stoppen
+
+- [ ] 203.1 Schleife über 4 Takte, Audiospur aufnahmebereit, drei Durchgänge aufnehmen und kurz nach dem Schleifenanfang stoppen: Der Clip hat drei Takes, der dritte spielt.
+- [ ] 203.2 Dasselbe, aber etwa einen Takt nach dem Schleifenanfang stoppen: vier Takes, es spielt der dritte; der angefangene vierte steht im Audio-Editor unter „Takes“.

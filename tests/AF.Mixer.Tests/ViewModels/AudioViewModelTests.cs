@@ -91,6 +91,53 @@ public sealed class AudioViewModelTests
         }
     }
 
+    /// <summary>
+    /// Schleife mit zwei vollen Durchgängen und einem angefangenen: ein sehr kurzer Rest wird kein Take, ein längerer
+    /// bleibt erhalten, spielt aber nicht (sonst wäre der Clip fast ganz still).
+    /// </summary>
+    [Theory]
+    [InlineData(0.1, 2)]
+    [InlineData(1.5, 3)]
+    public void LoopRecording_StoppedShortlyAfterTheLoopStart_PlaysTheLastCompleteTake(double extraBeats, int expectedTakes)
+    {
+        FakeAudioOutputService audioOutputService = new();
+        using MainViewModel mainViewModel = CreateMainViewModel(audioOutputService);
+        mainViewModel.AddAudioTrack();
+        TrackViewModel audioTrack = mainViewModel.Tracks[^1];
+        audioTrack.IsRecordArmed = true;
+        PlaybackEngine engine = audioOutputService.Engine!;
+        engine.LiveInput.Configure(2);
+        mainViewModel.SelectTrack(audioTrack);
+        mainViewModel.CountInBars = 0;
+        mainViewModel.PreRollBars = 0;
+        mainViewModel.SetLoopRange(0.0, 4.0);
+        mainViewModel.IsLoopEnabled = true;
+
+        mainViewModel.ToggleRecordCommand.Execute(null);
+        float[] input = new float[256 * 2];
+        Array.Fill(input, 0.25f);
+        float[] output = new float[256 * 2];
+        double seconds = (8.0 + extraBeats) * 60.0 / mainViewModel.Project.TempoBeatsPerMinute;
+        for (int block = 0; block < seconds * engine.SampleRate / 256.0; block++)
+        {
+            engine.LiveInput.Write(input, 2);
+            engine.RenderInterleaved(output);
+        }
+
+        mainViewModel.ToggleRecordCommand.Execute(null);
+
+        AudioClipContent audio = Assert.Single(audioTrack.Clips).Definition.Audio!;
+        try
+        {
+            Assert.Equal(expectedTakes, audio.Takes.Count);
+            Assert.Equal(1, audio.ActiveTakeIndex);
+        }
+        finally
+        {
+            TestFiles.DeleteFile(audio.ActiveTake!.FilePath);
+        }
+    }
+
     [Fact]
     public void SplitClip_SplitsNotesAndAudioOffsets()
     {
