@@ -430,6 +430,7 @@ internal static class PlaygroundSounds
     [
         InstrumentKind.Pads, InstrumentKind.DrumMachine, InstrumentKind.MonoSynth, InstrumentKind.Keys, InstrumentKind.Organ,
         InstrumentKind.Poly, InstrumentKind.Wavetable, InstrumentKind.FmSynth, InstrumentKind.Supersaw, InstrumentKind.Rack,
+        InstrumentKind.Swarm,
     ];
 
     /// <summary>Name des Presets oder des Instruments.</summary>

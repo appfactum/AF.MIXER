@@ -55,6 +55,12 @@ public sealed class InstrumentEditorWindowState
     /// <summary>Standardhöhe für AF.Rack (zwei Reihen, Kopfleiste und Tastatur).</summary>
     public const double RackDefaultHeight = 940.0;
 
+    /// <summary>Standardbreite für AF Schwarm (Welten, Bühne und Regler nebeneinander).</summary>
+    public const double SwarmDefaultWidth = 1320.0;
+
+    /// <summary>Standardhöhe für AF Schwarm.</summary>
+    public const double SwarmDefaultHeight = 900.0;
+
     /// <summary>Kleinste Breite.</summary>
     public const double MinimumWidth = 520.0;
 

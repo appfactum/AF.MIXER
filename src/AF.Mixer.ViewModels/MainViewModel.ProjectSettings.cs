@@ -59,6 +59,9 @@ public sealed partial class MainViewModel
     /// <summary>Ordner der eigenen Patches von AF.Rack in einem Arbeitsordner.</summary>
     public static string RackPresetFolderFor(string workFolder) => Path.Combine(workFolder, "Presets", "Rack");
 
+    /// <summary>Ordner der eigenen Klänge von AF Schwarm in einem Arbeitsordner.</summary>
+    public static string SwarmPresetFolderFor(string workFolder) => Path.Combine(workFolder, "Presets", "Schwarm");
+
     /// <summary>Ordner der eigenen Klänge von AF Saw in einem Arbeitsordner.</summary>
     public static string SawPresetFolderFor(string workFolder) => Path.Combine(workFolder, "Presets", "Saw");
 
@@ -218,6 +221,12 @@ public sealed partial class MainViewModel
         if (!string.Equals(RackPresetLibrary.FolderPath, rackFolder, StringComparison.OrdinalIgnoreCase))
         {
             RackPresetLibrary.FolderPath = rackFolder;
+        }
+
+        string swarmFolder = SwarmPresetFolderFor(ProjectsFolder);
+        if (!string.Equals(SwarmPresetLibrary.FolderPath, swarmFolder, StringComparison.OrdinalIgnoreCase))
+        {
+            SwarmPresetLibrary.FolderPath = swarmFolder;
         }
 
         string padsFolder = PadsPresetFolderFor(ProjectsFolder);

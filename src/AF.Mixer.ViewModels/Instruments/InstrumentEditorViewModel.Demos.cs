@@ -37,6 +37,7 @@ public sealed partial class InstrumentEditorViewModel
         InstrumentKind.Organ => DemoFamily.Organ,
         InstrumentKind.MonoSynth or InstrumentKind.Rack => DemoFamily.Mono,
         InstrumentKind.Poly or InstrumentKind.Wavetable or InstrumentKind.Supersaw => DemoFamily.Poly,
+        InstrumentKind.Swarm => DemoFamily.Swarm,
         InstrumentKind.FmSynth => DemoFamily.Fm,
         InstrumentKind.DrumMachine or InstrumentKind.Pads => DemoFamily.Drums,
         _ => DemoFamily.General,

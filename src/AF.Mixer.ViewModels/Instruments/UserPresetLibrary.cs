@@ -320,6 +320,19 @@ public sealed class RackPresetLibrary : UserPresetLibrary
     public static string DefaultFolder => Path.Combine(ProjectFolders.DefaultProjectsRoot, "Presets", "Rack");
 }
 
+/// <summary>Eigene Klänge von AF Schwarm (Standard: &lt;Arbeitsordner&gt;\Presets\Schwarm).</summary>
+public sealed class SwarmPresetLibrary : UserPresetLibrary
+{
+    /// <summary>Erzeugt die Bibliothek im Standardordner.</summary>
+    public SwarmPresetLibrary()
+        : base(InstrumentKind.Swarm, DefaultFolder, "AF Schwarm", data => AF.Mixer.Dsp.Instruments.Swarm.SwarmSerializer.TryDecode(data) is not null)
+    {
+    }
+
+    /// <summary>Standardordner.</summary>
+    public static string DefaultFolder => Path.Combine(ProjectFolders.DefaultProjectsRoot, "Presets", "Schwarm");
+}
+
 /// <summary>Eigene Kits von AF Pads (Standard: &lt;Arbeitsordner&gt;\Presets\Pads).</summary>
 public sealed class PadsPresetLibrary : UserPresetLibrary
 {

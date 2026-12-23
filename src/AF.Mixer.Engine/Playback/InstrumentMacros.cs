@@ -12,6 +12,7 @@ using AF.Mixer.Dsp.Instruments.Poly;
 using AF.Mixer.Dsp.Instruments.Sampler;
 using AF.Mixer.Dsp.Instruments.Rack;
 using AF.Mixer.Dsp.Instruments.Saw;
+using AF.Mixer.Dsp.Instruments.Swarm;
 using AF.Mixer.Dsp.Instruments.Wave;
 using AF.Mixer.Model;
 
@@ -127,6 +128,7 @@ public static class InstrumentMacros
         InstrumentKind.Pads => PadsMacros.Definitions,
         InstrumentKind.GmSynth => GmMacros.Definitions,
         InstrumentKind.Rack => RackMacros.Definitions,
+        InstrumentKind.Swarm => SwarmMacros.Definitions,
         _ => [],
     };
 
@@ -186,6 +188,7 @@ public static class InstrumentMacros
                 SawParameters sawWithoutMacros => SawSynthesizer.PrepareForPlaying(sawWithoutMacros),
                 PadsParameters padsWithoutMacros => PadsInstrument.PrepareForPlaying(padsWithoutMacros),
                 RackPatch rackWithoutMacros => RackInstrument.PrepareForPlaying(rackWithoutMacros),
+                SwarmParameters swarmWithoutMacros => SwarmSynthesizer.PrepareForPlaying(swarmWithoutMacros),
                 GmSynthParameters generalWithoutMacros => GmSynth.PrepareForPlaying(generalWithoutMacros),
                 FmPatch fmWithoutMacros when fmWithoutMacros.IsMorphActive => FmSynthesizer.PrepareForPlaying(FmMorph.Resolve(fmWithoutMacros)),
                 _ => parameters,
@@ -213,6 +216,9 @@ public static class InstrumentMacros
             case RackPatch rack:
                 RackMacros.Apply(rack, Value);
                 return RackInstrument.PrepareForPlaying(rack);
+            case SwarmParameters swarm:
+                SwarmMacros.Apply(swarm, Value);
+                return SwarmSynthesizer.PrepareForPlaying(swarm);
             case PadsParameters pads:
                 PadsMacros.Apply(pads, Value);
                 return PadsInstrument.PrepareForPlaying(pads);
@@ -291,6 +297,9 @@ public static class InstrumentMacros
                 break;
             case (RackInstrument rack, RackPatch rackPatch):
                 rack.LoadPatch(rackPatch);
+                break;
+            case (SwarmSynthesizer swarm, SwarmParameters swarmParameters):
+                swarm.LoadParameters(swarmParameters);
                 break;
             case (PadsInstrument pads, PadsParameters padsParameters):
                 pads.LoadParameters(padsParameters);
@@ -492,6 +501,11 @@ public static class InstrumentMacros
         if (parameters is RackPatch rack)
         {
             return RackMacros.Read(rack, identifier);
+        }
+
+        if (parameters is SwarmParameters swarm)
+        {
+            return SwarmMacros.Read(swarm, identifier);
         }
 
         if (parameters is PadsParameters pads)

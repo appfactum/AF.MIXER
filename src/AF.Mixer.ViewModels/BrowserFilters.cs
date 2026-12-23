@@ -64,7 +64,7 @@ public static class SoundArts
 {
     private static readonly (string Word, SoundArt Art)[] Words =
     [
-        ("bass", SoundArt.Bass), ("lead", SoundArt.Lead), ("pad", SoundArt.Pad), ("drone", SoundArt.Pad),
+        ("bass", SoundArt.Bass), ("lead", SoundArt.Lead), ("pad", SoundArt.Pad), ("cinematic", SoundArt.Pad), ("drone", SoundArt.Pad),
         ("key", SoundArt.Keys), ("stab", SoundArt.Keys), ("chord", SoundArt.Keys), ("grand", SoundArt.Keys), ("upright", SoundArt.Keys),
         ("electric", SoundArt.Keys), ("clav", SoundArt.Keys), ("piano", SoundArt.Keys),
         ("organ", SoundArt.Organ), ("pluck", SoundArt.Pluck), ("brass", SoundArt.BrassStrings), ("string", SoundArt.BrassStrings),

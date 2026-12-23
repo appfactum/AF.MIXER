@@ -1,0 +1,270 @@
+<UserControl x:Class="AF.Mixer.App.Views.SwarmEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:AF.Mixer.App.Services"
+             xmlns:controls="clr-namespace:AF.Mixer.App.Controls"
+             xmlns:views="clr-namespace:AF.Mixer.App.Views"
+             xmlns:devices="clr-namespace:AF.Mixer.ViewModels.Devices;assembly=AF.Mixer.ViewModels"
+             xmlns:instruments="clr-namespace:AF.Mixer.ViewModels.Instruments;assembly=AF.Mixer.ViewModels">
+  <!-- DataContext: SwarmEditorViewModel. Seite Schwarm: oben die Bühne (füllt den freien Platz), darunter die Akkorde zum
+       Ausprobieren, die fünf Hauptregler und die Kästen Flug, Schichten, Puls-Muster, Raum (Einsteiger: bis zu den Hauptreglern).
+       Seite Klänge: gemeinsamer Preset-Browser. -->
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Views/SoundEditorResources.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- Hauptregler: groß. -->
+      <DataTemplate x:Key="SwarmMainKnobTemplate" DataType="{x:Type devices:InstrumentMacroViewModel}">
+        <StackPanel Margin="16,0" Background="Transparent" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="{Binding Identifier, StringFormat='Help_SwarmMacro_{0}'}">
+          <StackPanel.ContextMenu>
+            <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+          </StackPanel.ContextMenu>
+          <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" HorizontalAlignment="Center" />
+          <Grid Width="68" Height="68" Margin="0,6,0,4" HorizontalAlignment="Center">
+            <controls:ModulationRing Width="80" Height="80" Margin="-6" Position="{Binding KnobPosition, Mode=OneWay}"
+                                     Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}"
+                                     LivePosition="{Binding LiveKnobPosition, Mode=OneWay}" LiveOutline="{DynamicResource Brush.Surface.Panel}"
+                                     Visibility="{Binding HasLiveMotion, Converter={StaticResource BooleanToVisibility}}" />
+            <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="68" Height="68" RingThickness="6"
+                                 DefaultValue="{Binding DefaultKnobPosition, Mode=OneWay}" Value="{Binding KnobPosition}" AutomationProperties.Name="{Binding Name}" />
+          </Grid>
+          <TextBlock Text="{Binding ValueText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </DataTemplate>
+
+      <!-- Kleiner Regler in den Kästen. -->
+      <DataTemplate x:Key="SwarmKnobTemplate" DataType="{x:Type devices:InstrumentMacroViewModel}">
+        <StackPanel Width="78" Margin="0,0,4,8" Background="Transparent" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="{Binding Identifier, StringFormat='Help_SwarmMacro_{0}'}">
+          <StackPanel.ContextMenu>
+            <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+          </StackPanel.ContextMenu>
+          <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <Grid HorizontalAlignment="Center" Width="36" Height="36" Margin="0,4">
+            <controls:ModulationRing Width="44" Height="44" Margin="-4" Position="{Binding KnobPosition, Mode=OneWay}"
+                                     Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}"
+                                     LivePosition="{Binding LiveKnobPosition, Mode=OneWay}" LiveOutline="{DynamicResource Brush.Surface.Panel}"
+                                     Visibility="{Binding HasLiveMotion, Converter={StaticResource BooleanToVisibility}}" />
+            <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="36" Height="36"
+                                 DefaultValue="{Binding DefaultKnobPosition, Mode=OneWay}" Value="{Binding KnobPosition}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
+                                 AutomationProperties.Name="{Binding Name}" />
+          </Grid>
+          <TextBlock Text="{Binding ValueText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </DataTemplate>
+
+      <!-- Noch schmaler: sechs in einer Reihe. -->
+      <DataTemplate x:Key="SwarmSmallKnobTemplate" DataType="{x:Type devices:InstrumentMacroViewModel}">
+        <StackPanel Margin="0,0,2,0" Background="Transparent" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="{Binding Identifier, StringFormat='Help_SwarmMacro_{0}'}">
+          <StackPanel.ContextMenu>
+            <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+          </StackPanel.ContextMenu>
+          <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <Grid HorizontalAlignment="Center" Width="36" Height="36" Margin="0,4">
+            <controls:ModulationRing Width="44" Height="44" Margin="-4" Position="{Binding KnobPosition, Mode=OneWay}"
+                                     Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}"
+                                     LivePosition="{Binding LiveKnobPosition, Mode=OneWay}" LiveOutline="{DynamicResource Brush.Surface.Panel}"
+                                     Visibility="{Binding HasLiveMotion, Converter={StaticResource BooleanToVisibility}}" />
+            <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="36" Height="36"
+                                 DefaultValue="{Binding DefaultKnobPosition, Mode=OneWay}" Value="{Binding KnobPosition}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
+                                 AutomationProperties.Name="{Binding Name}" />
+          </Grid>
+          <TextBlock Text="{Binding ValueText}" Style="{StaticResource Text.Value}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </DataTemplate>
+
+      <!-- Auswahl als Reihe von Schaltflächen. -->
+      <DataTemplate x:Key="SwarmOptionTemplate" DataType="{x:Type instruments:SwarmOptionViewModel}">
+        <ToggleButton Style="{StaticResource ToggleButton.Option}" Height="28" Margin="0,0,4,4" Content="{Binding Name}"
+                      IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}" AutomationProperties.Name="{Binding Name}" />
+      </DataTemplate>
+      <ItemsPanelTemplate x:Key="SwarmWrap">
+        <WrapPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+      <ItemsPanelTemplate x:Key="SwarmRow">
+        <StackPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+
+      <!-- Eine Schicht: Farbe und Name, Klangquelle, Pegel, Oktave. -->
+      <DataTemplate x:Key="SwarmLayerTemplate" DataType="{x:Type instruments:SwarmLayerViewModel}">
+        <Grid Margin="0,0,0,8" Height="30">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="52" />
+            <ColumnDefinition Width="104" />
+            <ColumnDefinition Width="*" MinWidth="90" />
+            <ColumnDefinition Width="44" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Ellipse Width="8" Height="8" Fill="{Binding Color}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Style="{StaticResource Button.Dropdown}" Height="28" HorizontalContentAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                  AutomationProperties.Name="{Binding SourceName}">
+            <Button.ContextMenu>
+              <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SourceMenu}" />
+            </Button.ContextMenu>
+            <TextBlock Text="{Binding SourceName}" TextTrimming="CharacterEllipsis" />
+          </Button>
+          <Slider Grid.Column="3" Minimum="0" Maximum="1" Value="{Binding Level.KnobPosition}" Margin="10,0,6,0" VerticalAlignment="Center"
+                  AutomationProperties.Name="{Binding Level.Name}">
+            <Slider.ContextMenu>
+              <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Level.ContextMenu}" />
+            </Slider.ContextMenu>
+          </Slider>
+          <TextBlock Grid.Column="4" Text="{Binding Level.ValueText}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{loc:Loc Swarm_Octave}">
+            <Button Style="{StaticResource Button.Icon}" Content="−" Width="24" Height="24" Padding="0" Command="{Binding OctaveDownCommand}" AutomationProperties.Name="{loc:Loc Swarm_OctaveDown}" />
+            <TextBlock Text="{Binding OctaveText}" Style="{StaticResource Text.Value}" Width="24" TextAlignment="Center" VerticalAlignment="Center" />
+            <Button Style="{StaticResource Button.Icon}" Content="+" Width="24" Height="24" Padding="0" Command="{Binding OctaveUpCommand}" AutomationProperties.Name="{loc:Loc Swarm_OctaveUp}" />
+          </StackPanel>
+        </Grid>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <DockPanel Background="{DynamicResource Brush.Surface.Base}">
+    <!-- Kopfleiste: Seiten und Akkorde zum Ausprobieren -->
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Border DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,20,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Swarm_Pages">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SwarmEditorPage" Content="{loc:Loc Swarm_PageSwarm}" IsChecked="{Binding IsSwarmPage}" />
+          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="SwarmEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
+        </StackPanel>
+      </Border>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Swarm_Chords}" loc:ContextHelp.Key="Help_Swarm_Chords">
+        <TextBlock Text="{loc:Loc Swarm_Chords}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <ItemsControl ItemsSource="{Binding Chords}" ItemsPanel="{StaticResource SwarmRow}" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type instruments:SwarmChordViewModel}">
+              <ToggleButton Style="{StaticResource ToggleButton.Option}" MinWidth="48" Margin="0,0,4,0" Content="{Binding Name}"
+                            IsChecked="{Binding IsPlaying, Mode=OneWay}" Command="{Binding ToggleCommand}" AutomationProperties.Name="{Binding Name}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Style="{StaticResource Button.Secondary}" Height="32" Margin="8,0,0,0" Content="{loc:Loc Swarm_Stop}" Command="{Binding StopCommand}" />
+      </StackPanel>
+    </DockPanel>
+
+    <Grid>
+      <!-- Seite Klänge -->
+      <Grid Visibility="{Binding IsPresetsPage, Converter={StaticResource BooleanToVisibility}}">
+        <views:FmPresetsView DataContext="{Binding Presets}" />
+      </Grid>
+
+      <!-- Seite Schwarm -->
+      <DockPanel Visibility="{Binding IsSwarmPage, Converter={StaticResource BooleanToVisibility}}">
+        <!-- Kästen (ab Standard) -->
+        <ScrollViewer DockPanel.Dock="Bottom" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto"
+                      Visibility="{Binding Level.IsAtLeastStandard, Converter={StaticResource BooleanToVisibility}}">
+          <Grid MinWidth="1180">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="370" />
+              <ColumnDefinition Width="12" />
+              <ColumnDefinition Width="*" MinWidth="400" />
+              <ColumnDefinition Width="12" />
+              <ColumnDefinition Width="352" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Flug -->
+            <Border Style="{StaticResource Border.RaisedGroup}" Padding="14,12">
+              <StackPanel>
+                <StackPanel loc:ContextHelp.Title="{loc:Loc Swarm_Flight}" loc:ContextHelp.Key="Help_Swarm_Flight">
+                  <DockPanel Margin="0,0,0,6">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Flight.ValueText}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Loc Swarm_Flight}" Style="{StaticResource Text.Heading}" />
+                  </DockPanel>
+                  <ItemsControl ItemsSource="{Binding FlightOptions}" ItemTemplate="{StaticResource SwarmOptionTemplate}" ItemsPanel="{StaticResource SwarmWrap}" Focusable="False" />
+                </StackPanel>
+                <DockPanel Margin="0,6,0,0" loc:ContextHelp.Title="{loc:Loc Swarm_Way}" loc:ContextHelp.Key="Help_Swarm_Way">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Swarm_Way}" Style="{StaticResource Text.Caption}" Width="86" VerticalAlignment="Center" Margin="0,0,0,4" />
+                  <ItemsControl ItemsSource="{Binding WayOptions}" ItemTemplate="{StaticResource SwarmOptionTemplate}" ItemsPanel="{StaticResource SwarmWrap}" Focusable="False" />
+                </DockPanel>
+                <DockPanel Margin="0,2,0,0" loc:ContextHelp.Title="{loc:Loc Swarm_Entry}" loc:ContextHelp.Key="Help_Swarm_Entry">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Swarm_Entry}" Style="{StaticResource Text.Caption}" Width="86" VerticalAlignment="Center" Margin="0,0,0,4" />
+                  <ItemsControl ItemsSource="{Binding EntryOptions}" ItemTemplate="{StaticResource SwarmOptionTemplate}" ItemsPanel="{StaticResource SwarmWrap}" Focusable="False" />
+                </DockPanel>
+                <DockPanel Margin="0,2,0,0" loc:ContextHelp.Title="{loc:Loc Swarm_ChordHelper}" loc:ContextHelp.Key="Help_Swarm_ChordHelper">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Swarm_ChordHelper}" Style="{StaticResource Text.Caption}" Width="86" VerticalAlignment="Center" />
+                  <Button Style="{StaticResource Button.Dropdown}" Height="28" Width="190" HorizontalAlignment="Left" HorizontalContentAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                          AutomationProperties.Name="{loc:Loc Swarm_ChordHelper}">
+                    <Button.ContextMenu>
+                      <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ChordHelperMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock Text="{Binding ChordHelperName}" TextTrimming="CharacterEllipsis" />
+                  </Button>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- Schichten und Puls-Muster -->
+            <Border Grid.Column="2" Style="{StaticResource Border.RaisedGroup}" Padding="14,12">
+              <StackPanel>
+                <StackPanel loc:ContextHelp.Title="{loc:Loc Swarm_Layers}" loc:ContextHelp.Key="Help_Swarm_Layers">
+                  <TextBlock Text="{loc:Loc Swarm_Layers}" Style="{StaticResource Text.Heading}" Margin="0,0,0,8" />
+                  <ItemsControl ItemsSource="{Binding Layers}" ItemTemplate="{StaticResource SwarmLayerTemplate}" Focusable="False" />
+                </StackPanel>
+                <StackPanel Margin="0,4,0,0" loc:ContextHelp.Title="{loc:Loc Swarm_Pattern}" loc:ContextHelp.Key="Help_Swarm_Pattern">
+                  <TextBlock Text="{loc:Loc Swarm_Pattern}" Style="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                  <ItemsControl ItemsSource="{Binding PatternSteps}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="{x:Type instruments:SwarmPatternStepViewModel}">
+                        <ToggleButton x:Name="Step" Style="{StaticResource ToggleButton.Option}" Height="28" Padding="0" Margin="0,0,3,0" MinWidth="0"
+                                      IsChecked="{Binding IsOn}" Content="{Binding Label}" AutomationProperties.Name="{Binding StepIndex}" />
+                        <DataTemplate.Triggers>
+                          <DataTrigger Binding="{Binding IsBeat}" Value="False">
+                            <Setter TargetName="Step" Property="Opacity" Value="0.8" />
+                          </DataTrigger>
+                        </DataTemplate.Triggers>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- Raum, Verlauf und Magnet -->
+            <Border Grid.Column="4" Style="{StaticResource Border.RaisedGroup}" Padding="14,12">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Swarm_Space}" Style="{StaticResource Text.Heading}" Margin="0,0,0,8" />
+                <WrapPanel>
+                  <ContentPresenter Content="{Binding Impact}" ContentTemplate="{StaticResource SwarmKnobTemplate}" />
+                  <ItemsControl ItemsSource="{Binding MagnetMacros}" ItemTemplate="{StaticResource SwarmKnobTemplate}" ItemsPanel="{StaticResource SwarmRow}" Focusable="False" />
+                </WrapPanel>
+                <ItemsControl ItemsSource="{Binding SpaceMacros}" ItemTemplate="{StaticResource SwarmSmallKnobTemplate}" Focusable="False">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </ScrollViewer>
+
+        <!-- Hauptregler -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.RaisedGroup}" Padding="14,10" Margin="0,12">
+          <ItemsControl ItemsSource="{Binding MainMacros}" ItemTemplate="{StaticResource SwarmMainKnobTemplate}" Focusable="False" AutomationProperties.Name="{loc:Loc Swarm_Main}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Rows="1" MaxWidth="900" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </Border>
+
+        <!-- Bühne -->
+        <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Md}" MinHeight="180">
+          <controls:SwarmStage Editor="{Binding}" Hint="{loc:Loc Swarm_StageHint}" AutomationProperties.Name="{loc:Loc Swarm_Stage}"
+                               loc:ContextHelp.Title="{loc:Loc Swarm_Stage}" loc:ContextHelp.Key="Help_Swarm_Stage" />
+        </Border>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>
