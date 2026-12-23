@@ -727,7 +727,8 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                 }
 
                 voice.Pitch = Math.Clamp(pitch + _pitchBend, 8.0, 124.0);
-                voice.Pan = Math.Clamp(pan, -1.0, 1.0);
+                // Am Rand weich begrenzt: Die äußeren Stimmen bleiben nebeneinander, statt sich zu stapeln.
+                voice.Pan = AudioMath.SoftKnee(pan, 0.75, 1.0);
 
                 double wantedLevel = layerLevel * (0.82 + (0.25 * voice.Wander(breathPhase)));
                 if (layerIndex == 1 && voice.TargetPitch > _highestPlayedNote)
