@@ -6,6 +6,7 @@ Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abs
 
 - **AF Schwarm** ist ein Schwarm aus 64 Stimmen in drei Schichten (Tief, Mitte, Hoch). Ein Akkord ist kein Anschlag, sondern ein Ziel: Jede Stimme fliegt auf ihrem eigenen Weg zum nächsten Akkordton. Ab einem Schlag Flugzeit landet der Schwarm beim Abspielen genau auf dem Schlag, auf Wunsch mit einem tiefen Einschlag.
 - **Bühne:** Jeder Lichtpunkt ist eine klingende Stimme: Höhe = Tonhöhe, links und rechts = Stereoposition, Größe = Pegel. Mit gedrückter Maustaste ziehst du den ganzen Schwarm; losgelassen fliegt er zurück zum Akkord.
+- Schein und Schweife der Bühne sehen bei jeder Bildrate gleich aus: heller Kern, farbiger Schein, ein Schweif entlang des Flugwegs. Die äußeren Stimmen stapeln sich nicht mehr am Rand.
 - **Fünf Hauptregler:** Spannung (vom reinen Akkord zum Chaos), Größe, Licht, Puls (von der Fläche zum Rhythmus aus Achteln, Muster und Arpeggio) und Druck. Diese und alle übrigen Drehregler, auch Flugzeit und Magnet, sind automatisierbar und mit LFO belegbar. Das Modulationsrad erhöht die Spannung, Aftertouch macht heller.
 - **Melodien:** Eine einzelne Taste bündelt alle Stimmen auf einen Ton. Die **Akkordhilfe** macht aus jeder Taste einen Akkord.
 - Je Schicht zehn Klangquellen: Synth, Streicher, Chor, Blech, Orgel, Glas, Puls, Glocken, Metall, Sync. Jede Stimme wandert dabei durch acht verwandte Wellen.
