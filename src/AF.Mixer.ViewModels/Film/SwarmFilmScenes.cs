@@ -268,7 +268,7 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
         chords(brass, 12, 20);
         foreach (TrackDefinition voice in new[] { choir, brass })
         {
-            MidiClipDefinition last = clipOf(voice.Name, 80, 16);
+            MidiClipDefinition last = clipOf(voice.Name, 80, 20);
             chord(last, 0, 13, [57, 62, 66, 69], 1.0);
             voice.Clips.Add(last);
         }
@@ -330,9 +330,10 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
         {
             main.Arrangement.SelectClip(null);
             main.Arrangement.ZoomToFitCommand.Execute(null);
-            main.ActiveDockTab = DockTab.Mixer;
+            main.IsDockVisible = false;
         });
         openEditorHidden(script, 0.0);
+        script.At(0.4, "Einpassen", () => main.Arrangement.ZoomToFitCommand.Execute(null));
         script.At(0.1, "Bühne Aurora", () => script.StageTrack = "Aurora");
         script.At(24.0, "Bühne Engine", () => script.StageTrack = "Engine");
         script.At(36.0, "Bühne Choir", () => script.StageTrack = "Choir");
@@ -386,7 +387,11 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
         project.EnsureDefaultMixerSetup();
         project.MasterEffects.Clear();
         project.MasterEffects.Add(new EffectDefinition { Kind = "limiter", Parameters = new() { ["inputGain"] = gain } });
-        project.Tracks[0].Clips.Add(clipOf(string.Empty, lengthBeats + 8.0, 1.0));
+        if (project.Tracks.Count < 7 || title == "Eight Skies")
+        {
+            project.Tracks[0].Clips.Add(clipOf(string.Empty, lengthBeats + 8.0, 1.0));
+        }
+
         main.LoadProject(project, null);
         FilmScript script = new() { BeatsPerMinute = tempo, LengthBeats = lengthBeats };
         script.At(0.0, "Start", () => { });

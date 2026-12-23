@@ -73,7 +73,7 @@ internal static class FilmRecorder
         Process? encoder = stillSeconds > 0 ? null : startEncoder(Path.Combine(folder, scene + ".mp4"), FrameWidth, FrameHeight);
         bool hasStage = scene.StartsWith("s_", StringComparison.Ordinal);
         Process? stageEncoder = stillSeconds > 0 || !hasStage ? null : startEncoder(Path.Combine(folder, scene + "-stage.mp4"), StageWidth, StageHeight);
-        global::AF.Mixer.ViewModels.Instruments.SwarmStageRenderer stage = new() { TrailSeconds = 0.32 };
+        global::AF.Mixer.ViewModels.Instruments.SwarmStageRenderer stage = new() { TrailSeconds = 0.45 };
         stage.Resize(StageWidth, StageHeight);
         byte[] stageBytes = new byte[StageWidth * StageHeight * 4];
         double previousBeat = -1.0;
