@@ -1,2 +1,2 @@
-["a_record"]
+["a_intro","a_record","a_edit","a_loop","a_arr","a_play","a_outro"]
 0

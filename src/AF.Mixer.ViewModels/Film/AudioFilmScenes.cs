@@ -11,7 +11,7 @@ namespace AF.Mixer.ViewModels.Film;
 /// <summary>Zweiter Film: Aufnehmen, bearbeiten, als Loop ablegen, im Arrangement und im Spielplatz verwenden.</summary>
 public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmStage stage)
 {
-    private const string LoopName = "Porch Riff";
+    private const string LoopName = "Rock Riff";
     private const double RecordTempo = 100.0;
     private const double WarmupSeconds = 12.0;
     private static readonly int[] s_roots = [57, 53, 48, 55];
@@ -45,13 +45,13 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         => new() { Name = name, InstrumentKind = kind, PresetIdentifier = preset, ColorToken = color, VolumeDecibels = volume };
 
     // Begleitung in a-Moll (Am F C G, je ein Takt): Schlagzeug, Bass, Fläche.
-    private static ProjectDocument createBacking(string name, double tempo, string drumLoop, double lengthBeats, double gain, Func<double, bool>? hasDrums = null, Func<double, bool>? hasBass = null)
+    private static ProjectDocument createBacking(string name, double tempo, string drumLoop, double lengthBeats, double gain, Func<double, bool>? hasDrums = null, Func<double, bool>? hasBass = null, double reversedStart = -1.0)
     {
         ProjectDocument project = new() { Name = name, TempoBeatsPerMinute = tempo, KeyRootPitchClass = 9, KeyIsMinor = true };
         GeneratedLoopDefinition loop = LoopLibrary.Find(drumLoop) ?? throw new InvalidOperationException(drumLoop);
         TrackDefinition drums = newTrack("Drums", InstrumentKind.Pads, loop.PresetIdentifier, "track-red", -8.0);
-        TrackDefinition bass = newTrack("Bass", InstrumentKind.MonoSynth, "mono.round-bass", "track-violet", -9.0);
-        TrackDefinition pad = newTrack("Pad", InstrumentKind.Poly, "poly.pad-warm-strings", "track-blue", -17.0);
+        TrackDefinition bass = newTrack("Bass", InstrumentKind.MonoSynth, "mono.ladder-bass", "track-violet", -9.0);
+        TrackDefinition pad = newTrack("Pad", InstrumentKind.Poly, "poly.pad-warm-strings", "track-blue", -21.0);
         for (double start = 0.0; start < lengthBeats - 1e-6; start += 16.0)
         {
             double length = Math.Min(16.0, lengthBeats - start);
@@ -77,13 +77,15 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
             MidiClipDefinition padClip = new() { Name = "Pad", StartBeat = start, LengthBeats = length };
             for (int bar = 0; bar < length / 4.0; bar++)
             {
-                int root = s_roots[bar % 4];
-                foreach ((double beat, double hold, double velocity) in new[] { (0.0, 1.4, 0.9), (1.5, 0.45, 0.65), (2.5, 0.9, 0.75), (3.5, 0.45, 0.6) })
+                // Unter dem rückwärts gespielten Riff laufen auch die Akkorde rückwärts.
+                int step = Math.Abs(start - reversedStart) < 1e-6 ? 3 - (bar % 4) : bar % 4;
+                int root = s_roots[step];
+                foreach ((double beat, double hold, double velocity) in new[] { (0.0, 0.9, 0.95), (1.0, 0.35, 0.75), (1.5, 0.35, 0.7), (2.0, 0.45, 0.8), (2.5, 0.45, 0.7), (3.0, 0.45, 0.8), (3.5, 0.45, 0.7) })
                 {
                     bassClip.Notes.Add(new NoteDefinition { StartBeat = (bar * 4.0) + beat, LengthBeats = hold, NoteNumber = (root > 50 ? root - 24 : root - 12), Velocity = velocity });
                 }
 
-                bool isMinorChord = bar % 4 == 0;
+                bool isMinorChord = step == 0;
                 foreach (int interval in new[] { 0, isMinorChord ? 3 : 4, 7 })
                 {
                     int note = root + interval;
@@ -117,6 +119,7 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         added.VolumeDecibels = volume;
         added.IsRecordArmed = false;
         added.IsInputMonitoringEnabled = true;
+        added.Sends[0].Level = 0.16;
         return added;
     }
 
@@ -144,8 +147,8 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
 
     private TrackViewModel loadSession()
     {
-        main.LoadProject(createBacking("Porch Session", RecordTempo, "pads.indie-drive", 16.0, 7.0), null);
-        TrackViewModel guitar = addAudioTrack("Strumstick", -1.0);
+        main.LoadProject(createBacking("Rock Session", RecordTempo, "pads.rock-straight", 16.0, 10.0), null);
+        TrackViewModel guitar = addAudioTrack("Guitar", -7.5);
         main.SetLoopRange(0.0, 16.0);
         main.IsLoopEnabled = true;
         return guitar;
@@ -213,8 +216,8 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
 
     private void removeBeep()
     {
-        main.AudioEditor.SetSelection(5.05, 6.65);
-        main.AudioEditor.SetFrequencySelection(2600.0, 3900.0);
+        main.AudioEditor.SetSelection(4.35, 8.0);
+        main.AudioEditor.SetFrequencySelection(5500.0, 7800.0);
         main.AudioEditor.AttenuateDecibels = -48.0;
         main.AudioEditor.AttenuateCommand.Execute(null);
     }
@@ -252,7 +255,7 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         quantize();
         editor.Layer = AudioEditorLayer.Pitch;
         await editor.PitchTask;
-        editor.SnapAllToKeyCommand.Execute(null);
+        fixPitch(editor);
         editor.Layer = AudioEditorLayer.Spectrum;
         await editor.SpectrumTask;
         removeBeep();
@@ -278,7 +281,7 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
     private async Task<LoopItemViewModel> makeLoopAsync()
     {
         LoopItemViewModel item = await saveLoopAsync(await recordAndEditAsync());
-        main.Browser!.Loops.SetLoopTags(item, LoopCategory.Leads, LoopGenre.Folk);
+        main.Browser!.Loops.SetLoopTags(item, LoopCategory.Leads, LoopGenre.Rock);
         return item;
     }
 
@@ -349,8 +352,8 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         AudioEditorViewModel editor = main.AudioEditor;
 
         // Unbearbeitete Fassung für den Vergleich am Ende.
-        TrackViewModel raw = addAudioTrack("Before", -1.0);
-        guitar = trackNamed("Strumstick");
+        TrackViewModel raw = addAudioTrack("Before", -7.5);
+        guitar = trackNamed("Guitar");
         clip = guitar.Clips[^1];
         MidiClipDefinition rawClip = clip.Definition.Clone();
         rawClip.Name = "Take 3, untouched";
@@ -400,8 +403,8 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
             editor.Layer = AudioEditorLayer.Pitch;
             script.Pending = editor.PitchTask;
         });
-        script.Ramp(114, 117, part => shiftWorstNote(editor, ease(part)));
-        script.At(122, "Tonart", () => editor.SnapAllToKeyCommand.Execute(null));
+        script.Ramp(114, 117, part => shiftNoteAt(editor, 2.75, ease(part)));
+        script.At(122, "Tonart", () => editor.SnapNoteToKey(noteAt(editor, 14.75)));
 
         // Spektrum: hier hört man nur die Aufnahme.
         script.At(136, "Spektrum", () =>
@@ -412,8 +415,8 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         });
         script.At(144, "Bereich", () =>
         {
-            editor.SetSelection(5.05, 6.65);
-            editor.SetFrequencySelection(2600.0, 3900.0);
+            editor.SetSelection(4.35, 8.0);
+            editor.SetFrequencySelection(5500.0, 7800.0);
         });
         script.At(150, "Dämpfen", () =>
         {
@@ -438,7 +441,7 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
             editor.Layer = AudioEditorLayer.Clip;
             setBacking(false);
             trackNamed("Before").IsMuted = false;
-            trackNamed("Strumstick").IsMuted = true;
+            trackNamed("Guitar").IsMuted = true;
             main.ActiveView = WorkspaceView.Arrangement;
             main.ActiveDockTab = DockTab.Mixer;
             main.Arrangement.SelectClip(null);
@@ -447,7 +450,7 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         script.At(192, "Nachher", () =>
         {
             trackNamed("Before").IsMuted = true;
-            trackNamed("Strumstick").IsMuted = false;
+            trackNamed("Guitar").IsMuted = false;
         });
         play(0.0);
         return script;
@@ -461,26 +464,26 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         }
     }
 
-    // Zieht den am stärksten verstimmten Ton von Hand auf die richtige Höhe.
-    private int _worstNote = -1;
-    private double _worstTarget;
+    // Nur zwei Töne sind verstimmt; Akkorde und Bendings bleiben, wie sie gespielt wurden.
+    private static void fixPitch(AudioEditorViewModel editor)
+    {
+        editor.SnapNoteToKey(noteAt(editor, 2.75));
+        editor.SnapNoteToKey(noteAt(editor, 14.75));
+    }
 
-    private void shiftWorstNote(AudioEditorViewModel editor, double part)
+    private static int noteAt(AudioEditorViewModel editor, double beat)
     {
         IReadOnlyList<AudioPitchNote> notes = editor.PitchNotes;
-        if (notes.Count == 0)
-        {
-            return;
-        }
+        int found = Enumerable.Range(0, notes.Count).FirstOrDefault(index => notes[index].StartBeat <= beat && notes[index].EndBeat > beat, -1);
+        return found >= 0 ? found : throw new InvalidOperationException($"Kein Ton bei Schlag {beat}");
+    }
 
-        if (_worstNote < 0)
-        {
-            _worstNote = Enumerable.Range(0, notes.Count).Where(index => notes[index].StartBeat is >= 0 and < 8.0)
-                .MaxBy(index => Math.Abs(notes[index].OriginalPitch - Math.Round(notes[index].OriginalPitch)));
-            _worstTarget = AudioEditorViewModel.SnapPitchToKey(notes[_worstNote].OriginalPitch, 9, true) - notes[_worstNote].OriginalPitch;
-        }
-
-        editor.ShiftNote(_worstNote, _worstTarget * part);
+    // Zieht einen Ton von Hand auf die richtige Höhe.
+    private static void shiftNoteAt(AudioEditorViewModel editor, double beat, double part)
+    {
+        int index = noteAt(editor, beat);
+        double original = editor.PitchNotes[index].OriginalPitch;
+        editor.ShiftNote(index, (AudioEditorViewModel.SnapPitchToKey(original, 9, true) - original) * part);
     }
 
     // ===== 3 Als Loop ablegen =====
@@ -541,12 +544,12 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
             script.Overlay = "prompt";
         });
         script.At(36, "Art", () => stage.SelectPromptChoice(0, Array.IndexOf(arts, LoopCategory.Leads) + 1));
-        script.At(39, "Stil", () => stage.SelectPromptChoice(1, Array.IndexOf(styles, LoopGenre.Folk) + 1));
+        script.At(39, "Stil", () => stage.SelectPromptChoice(1, Array.IndexOf(styles, LoopGenre.Rock) + 1));
         script.At(42, "Fertig", () =>
         {
             stage.ClosePrompt();
             script.Overlay = string.Empty;
-            loops.SetLoopTags(item!, LoopCategory.Leads, LoopGenre.Folk);
+            loops.SetLoopTags(item!, LoopCategory.Leads, LoopGenre.Rock);
             loops.SelectedLoop = item;
         });
         script.At(44, "Favorit", () => item!.IsFavorite = true);
@@ -564,19 +567,19 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
 
     // ===== 4 Arrangement =====
 
-    private const double SongTempo = 112.0;
+    private const double SongTempo = 108.0;
 
     private void loadSong()
-        => main.LoadProject(createBacking("Porch Song", SongTempo, "pads.indie-drive", 104.0, 7.5,
-            start => start is not (48.0 or 0.0), start => start is not 48.0), null);
+        => main.LoadProject(createBacking("Rock Song", SongTempo, "pads.rock-straight", 104.0, 10.0,
+            start => start is not (48.0 or 0.0), start => start is not 48.0, 48.0), null);
 
     private async Task<FilmScript> arrangementAsync()
     {
         LoopItemViewModel made = await makeLoopAsync();
         string path = made.FilePath!;
         loadSong();
-        TrackViewModel riff = addAudioTrack("Riff", -2.0);
-        addAudioTrack("Riff high", -9.0);
+        TrackViewModel riff = addAudioTrack("Riff", -8.0);
+        addAudioTrack("Riff double", -9.0);
         riff = trackNamed("Riff");
         LoopBrowserViewModel loops = main.Browser!.Loops;
         LoopItemViewModel item = loops.ItemForFile(path)!;
@@ -603,9 +606,10 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         });
         script.At(57, "Oktave", () =>
         {
-            TrackViewModel high = trackNamed("Riff high");
-            addVariation(high, 64.0, reversed: false, transpose: 12);
-            addVariation(high, 80.0, reversed: false, transpose: 12);
+            TrackViewModel high = trackNamed("Riff double");
+            addVariation(high, 64.0 + DoubleDelayBeats, reversed: false, "double");
+            addVariation(high, 80.0 + DoubleDelayBeats, reversed: false, "double");
+            spreadGuitars();
             main.Arrangement.SelectClip(high.Clips[0]);
         });
         script.At(76, "Mixer", () =>
@@ -625,28 +629,36 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         }
     }
 
-    private static void addVariation(TrackViewModel target, double startBeat, bool reversed, int transpose = 0)
+    private static void addVariation(TrackViewModel target, double startBeat, bool reversed, string? suffix = null)
     {
         TrackViewModel source = target;
         MidiClipDefinition copy = s_loopClip!.Clone();
         copy.StartBeat = startBeat;
         copy.Audio!.IsReversed = reversed;
-        copy.Audio.TransposeSemitones = transpose;
-        copy.Name = LoopName + (reversed ? " (reversed)" : transpose != 0 ? " +12" : string.Empty);
+        copy.Name = LoopName + (reversed ? " (reversed)" : suffix is null ? string.Empty : " " + suffix);
         source.AddClip(copy, "Edit_AddClip");
     }
 
     private static MidiClipDefinition? s_loopClip;
+
+    // Doppelung wie im Studio: dieselbe Gitarre rund 20 ms später auf der anderen Seite.
+    private const double DoubleDelayBeats = 0.04;
+
+    private void spreadGuitars()
+    {
+        trackNamed("Riff").Pan = -0.75;
+        trackNamed("Riff double").Pan = 0.75;
+    }
 
     private async Task<FilmScript> songAsync(double startBeat, double lengthBeats)
     {
         LoopItemViewModel made = await makeLoopAsync();
         string path = made.FilePath!;
         loadSong();
-        addAudioTrack("Riff", -2.0);
-        addAudioTrack("Riff high", -9.0);
+        addAudioTrack("Riff", -8.0);
+        addAudioTrack("Riff double", -9.0);
         TrackViewModel riff = trackNamed("Riff");
-        TrackViewModel high = trackNamed("Riff high");
+        TrackViewModel high = trackNamed("Riff double");
         LoopItemViewModel item = main.Browser!.Loops.ItemForFile(path)!;
         ClipViewModel first = (await main.Browser.Loops.DropAsync(item, riff, 16.0))!;
         s_loopClip = first.Definition;
@@ -655,8 +667,10 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         foreach (double beat in new[] { 64.0, 80.0 })
         {
             addVariation(riff, beat, reversed: false);
-            addVariation(high, beat, reversed: false, transpose: 12);
+            addVariation(high, beat + DoubleDelayBeats, reversed: false, "double");
         }
+
+        spreadGuitars();
 
         await Task.Delay(1500);
         FilmScript script = new() { BeatsPerMinute = SongTempo, StartBeat = startBeat, LengthBeats = lengthBeats };
@@ -678,9 +692,9 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         string path = made.FilePath!;
 
         // Anderes Tempo, andere Tonart: Der Loop muss sich anpassen.
-        ProjectDocument project = new() { Name = "Porch Jam", TempoBeatsPerMinute = 122.0, KeyRootPitchClass = 2, KeyIsMinor = true };
+        ProjectDocument project = new() { Name = "Rock Jam", TempoBeatsPerMinute = 114.0, KeyRootPitchClass = 11, KeyIsMinor = true };
         project.EnsureDefaultMixerSetup();
-        project.MasterEffects.Add(new EffectDefinition { Kind = "limiter", Parameters = new() { ["inputGain"] = 9.0 } });
+        project.MasterEffects.Add(new EffectDefinition { Kind = "limiter", Parameters = new() { ["inputGain"] = 13.0 } });
         main.LoadProject(project, null);
         main.ActiveView = WorkspaceView.Playground;
         PlaygroundViewModel jam = main.Playground;
@@ -698,16 +712,16 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         LoopBrowserViewModel loops = main.Browser!.Loops;
         loops.Source = BrowserSource.Own;
         LoopItemViewModel item = loops.ItemForFile(path)!;
-        FilmScript script = new() { BeatsPerMinute = 122.0, StartBeat = 0.0, LengthBeats = 124.0 };
+        FilmScript script = new() { BeatsPerMinute = 114.0, StartBeat = 0.0, LengthBeats = 124.0 };
         PlaygroundBodyViewModel? riff = null;
-        script.At(3, "Drums", () => add(InstrumentKind.Pads, "pads.house-deep", "Drums", "pads.house-deep", -0.45, 0.3));
+        script.At(3, "Drums", () => add(InstrumentKind.Pads, "pads.breaks-big-beat", "Drums", "pads.big-beat", -0.45, 0.3));
         script.At(12, "Loop auf die Bühne", () =>
         {
             riff = jam.PlaceAudioLoop(PlaygroundAudioLoop.From(item)!, 0.05, 0.2);
-            riff!.Volume = 1.0;
+            riff!.Volume = 0.75;
             script.Pending = jam.WhenAudioReady();
         });
-        script.At(27, "Bass", () => add(InstrumentKind.MonoSynth, "mono.octave-duo-bass", "Bass", "mono.bass-house", 0.75, 0.35));
+        script.At(27, "Bass", () => add(InstrumentKind.MonoSynth, "mono.ladder-bass", "Bass", "mono.bass-rock", 0.75, 0.35));
         script.At(40, "Loop-Editor", () =>
         {
             jam.SelectedBody = riff;
