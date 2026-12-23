@@ -30,6 +30,7 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         return name switch
         {
             "a_record" => record(),
+            "a_swarm" => swarm(),
             "a_edit" => await editAsync(),
             "a_loop" => await loopAsync(),
             "a_arr" => await arrangementAsync(),
@@ -37,6 +38,43 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
             "a_intro" => await songAsync(40.0, 44.0),
             _ => await songAsync(72.0, 32.0),
         };
+    }
+
+    // Prüfbilder: Fenster von AF Schwarm.
+    private FilmScript swarm()
+    {
+        ProjectDocument project = new() { Name = "Swarm", TempoBeatsPerMinute = 96.0, KeyRootPitchClass = 9, KeyIsMinor = true };
+        TrackDefinition track = newTrack("Swarm", InstrumentKind.Swarm, "swarm.sunrise", "track-amber", -6.0);
+        MidiClipDefinition clip = new() { Name = "Swarm", StartBeat = 0.0, LengthBeats = 32.0 };
+        int[][] chords = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]];
+        for (int bar = 0; bar < 8; bar++)
+        {
+            foreach (int note in chords[bar % 4])
+            {
+                clip.Notes.Add(new NoteDefinition { StartBeat = bar * 4.0, LengthBeats = 4.0, NoteNumber = note, Velocity = 0.9 });
+            }
+        }
+
+        track.Clips.Add(clip);
+        AutomationLaneDefinition lane = new() { TargetKey = RoutingKeys.InstrumentMacro("tension") };
+        lane.Points.Add(new AutomationPoint { Beat = 16.0, Value = 0.0 });
+        lane.Points.Add(new AutomationPoint { Beat = 23.0, Value = 90.0 });
+        lane.Points.Add(new AutomationPoint { Beat = 24.0, Value = 0.0 });
+        track.AutomationLanes.Add(lane);
+        project.Tracks.Add(track);
+        main.LoadProject(project, null);
+        FilmScript script = new() { BeatsPerMinute = 96.0, LengthBeats = 32.0, Target = "editor:Swarm" };
+        script.At(0, "Fenster", () => main.OpenInstrumentEditor(main.Tracks[0]));
+        script.At(8, "Ziehen", () => main.InstrumentEditors[0].SwarmEditor!.GrabStage(80.0, 0.6));
+        script.At(11, "Loslassen", () => main.InstrumentEditors[0].SwarmEditor!.ReleaseStage());
+        script.At(26, "Klänge", () => main.InstrumentEditors[0].SwarmEditor!.IsPresetsPage = true);
+        script.At(29, "Einstieg", () =>
+        {
+            main.InstrumentEditors[0].SwarmEditor!.IsSwarmPage = true;
+            main.Complexity.SetAll(ComplexityLevel.Beginner);
+        });
+        audio.Engine!.Play();
+        return script;
     }
 
     // ===== Grundlagen =====
