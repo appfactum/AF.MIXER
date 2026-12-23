@@ -138,7 +138,7 @@ internal static class FilmRecorder
             };
             if (overlay is not null)
             {
-                drawOverlay(overlay, 1.0 / 0.65625);
+                drawOverlay(overlay, overlay is PromptWindow ? 2.3 : 1.0 / 0.65625);
             }
 
             if (encoder is null)

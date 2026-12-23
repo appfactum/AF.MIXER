@@ -24,6 +24,7 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
     {
         main.Complexity.SetAll(ComplexityLevel.Expert);
         main.IsBrowserVisible = false;
+        main.BrowserWidth = 360.0;
         main.VirtualKeyboard.IsShown = false;
         main.ActiveView = WorkspaceView.Arrangement;
         return name switch
@@ -311,13 +312,12 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
             guitar.IsRecordArmed = true;
             FilmInput.Start(0.0, 0);
         });
-        script.At(34, "Pegel", () => window!.GainDecibels = 2.0);
+        script.Ramp(31, 33, part => window!.GainDecibels = -3.0 * part);
         script.At(39, "Fenster zu", () =>
         {
             FilmInput.Stop();
-            window!.GainDecibels = 0.0;
             script.Overlay = string.Empty;
-            window.CloseCommand.Execute(null);
+            window!.CloseCommand.Execute(null);
         });
         ClipViewModel? clip = null;
         script.At(41, "Aufnahme", () => beginRecording(guitar));
@@ -329,6 +329,7 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         script.At(94, "Takes", () =>
         {
             main.OpenClipInEditor(clip!);
+            main.ActiveView = WorkspaceView.PianoRoll;
             main.AudioEditor.ZoomToFitCommand.Execute(null);
             main.AudioEditor.Layer = AudioEditorLayer.Takes;
         });
@@ -360,10 +361,12 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         script.At(0, "Editor", () =>
         {
             main.OpenClipInEditor(clip);
+            main.ActiveView = WorkspaceView.PianoRoll;
             editor.ZoomToFitCommand.Execute(null);
             editor.Layer = AudioEditorLayer.Takes;
         });
-        script.At(1, "Spuren", () => (drums, bass, pad) = (trackNamed("Drums"), trackNamed("Bass"), trackNamed("Pad")));
+        script.At(1, "Einpassen", () => editor.ZoomToFitCommand.Execute(null));
+        script.At(1.2, "Spuren", () => (drums, bass, pad) = (trackNamed("Drums"), trackNamed("Bass"), trackNamed("Pad")));
 
         // Drei Takes nacheinander anhören: Zeile anklicken, dann aus Take 3 und Take 1 zusammensetzen.
         script.At(8, "Take 1", () => editor.UseTakeEverywhere(0));
@@ -704,23 +707,23 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
             riff!.Volume = 1.0;
             script.Pending = jam.WhenAudioReady();
         });
-        script.At(27, "Bass", () => add(InstrumentKind.MonoSynth, "mono.octave-duo-bass", "Bass", "mono.bass-house", 0.6, 0.3));
+        script.At(27, "Bass", () => add(InstrumentKind.MonoSynth, "mono.octave-duo-bass", "Bass", "mono.bass-house", 0.75, 0.35));
         script.At(40, "Loop-Editor", () =>
         {
             jam.SelectedBody = riff;
             jam.SelectedTab = PlaygroundTab.Sequence;
             jam.EditSlot(riff!.Slots[0]);
         });
-        script.At(58, "Fläche", () => add(InstrumentKind.Wavetable, "wave.glass-pad", "Pad", "wave.pad-shimmer", -0.05, 0.85));
+        script.At(34, "Fläche", () => add(InstrumentKind.Wavetable, "wave.glass-pad", "Pad", "wave.pad-shimmer", -0.6, 0.85));
         script.Ramp(66, 76, part =>
         {
-            riff!.Pan = mixOf(0.05, 0.75, ease(part));
-            riff.Depth = mixOf(0.2, 0.6, ease(part));
+            riff!.Pan = mixOf(0.05, 0.3, ease(part));
+            riff.Depth = mixOf(0.2, 0.85, ease(part));
         });
         script.Ramp(76, 84, part =>
         {
-            riff!.Pan = mixOf(0.75, 0.1, ease(part));
-            riff.Depth = mixOf(0.6, 0.15, ease(part));
+            riff!.Pan = mixOf(0.3, 0.1, ease(part));
+            riff.Depth = mixOf(0.85, 0.15, ease(part));
         });
         script.At(86, "Aufbau", () => jam.SetBuildingUp(true));
         script.Ramp(86, 100, part => jam.Energy = mixOf(0.6, 1.0, part));
