@@ -991,7 +991,8 @@ public sealed class AudioEditorViewModel : ObservableObject
         }
 
         List<(double Seconds, double Hertz)> points = [.. stroke.Select(point => (FileSecondsAt(Math.Clamp(point.Beat, 0.0, LengthBeats)), point.Hertz))];
-        _clip.AddBrushRepair(points, BrushSeconds, BrushOctaves, _attenuateDecibels);
+        (int takeIndex, double shiftSeconds) = takeAt(stroke[stroke.Count / 2].Beat);
+        _clip.AddBrushRepair([.. points.Select(point => (point.Seconds + shiftSeconds, point.Hertz))], BrushSeconds, BrushOctaves, _attenuateDecibels, takeIndex);
         _main.ShowStatus(_localizationService["AudioEditor_RepairDone_Attenuate"]);
         RaiseRepairsChanged();
         RefreshSpectrum();
@@ -1006,14 +1007,11 @@ public sealed class AudioEditorViewModel : ObservableObject
 
         double fromBeat = HasSelection ? SelectionStartBeat : 0.0;
         double toBeat = HasSelection ? SelectionEndBeat : LengthBeats;
-        double first = FileSecondsAt(fromBeat);
-        double second = FileSecondsAt(toBeat);
         bool hasBand = kind == AudioRepairKind.Attenuate && HasFrequencySelection;
         AudioClipEditorViewModel clip = _clip;
         clip.AddRepair(
             kind,
-            Math.Min(first, second),
-            Math.Max(first, second),
+            takeRanges(fromBeat, toBeat),
             hasBand ? _selectionLowHertz : 0.0,
             hasBand ? _selectionHighHertz : 0.0,
             kind == AudioRepairKind.Attenuate ? _attenuateDecibels : kind == AudioRepairKind.Declip ? 1.0 : _repairStrength);
@@ -1051,7 +1049,8 @@ public sealed class AudioEditorViewModel : ObservableObject
 
         string path = take.PlaybackPath(_main.ResolveAudioPath);
         IReadOnlyList<AudioRepair> repairs = [.. _clip.ActiveRepairs.Select(repair => repair.Clone())];
-        string key = path + ClipAudioRenderer.EditKey(repairs, []);
+        IReadOnlyList<CompPart> parts = compParts(withRepairs: true);
+        string key = parts.Count > 0 ? CompSource.Key(parts) : path + ClipAudioRenderer.EditKey(repairs, []);
         if (key == _spectrumKey && _spectrum is not null)
         {
             return;
@@ -1059,15 +1058,15 @@ public sealed class AudioEditorViewModel : ObservableObject
 
         int request = ++_spectrumRequest;
         IsAnalyzingSpectrum = true;
-        _spectrumTask = AnalyzeSpectrumAsync(path, repairs, key, request);
+        _spectrumTask = AnalyzeSpectrumAsync(path, parts, repairs, key, request);
     }
 
-    private async Task AnalyzeSpectrumAsync(string path, IReadOnlyList<AudioRepair> repairs, string key, int request)
+    private async Task AnalyzeSpectrumAsync(string path, IReadOnlyList<CompPart> parts, IReadOnlyList<AudioRepair> repairs, string key, int request)
     {
         Spectrogram? computed;
         try
         {
-            computed = await Task.Run(() => Spectrogram.Compute(AudioRepairProcessor.Apply(AudioSourceCache.Shared.Load(path), repairs))).ConfigureAwait(true);
+            computed = await Task.Run(() => Spectrogram.Compute(parts.Count > 0 ? CompSource.Compose(path, parts) : AudioRepairProcessor.Apply(AudioSourceCache.Shared.Load(path), repairs))).ConfigureAwait(true);
         }
         catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
@@ -1081,6 +1080,69 @@ public sealed class AudioEditorViewModel : ObservableObject
             IsAnalyzingSpectrum = false;
             OnPropertyChanged(nameof(Spectrum));
         }
+    }
+
+    // Take, der an einer Stelle spielt, und der Versatz von der Zeit des aktiven Takes zu seiner Datei.
+    private (int TakeIndex, double ShiftSeconds) takeAt(double relativeBeat)
+    {
+        if (_clip?.Clip.Definition.Audio is not { ActiveTake: { } active } audio)
+        {
+            return (0, 0.0);
+        }
+
+        int takeIndex = audio.TakeIndexAt(relativeBeat);
+        return takeIndex >= 0 && takeIndex < audio.Takes.Count
+            ? (takeIndex, audio.Takes[takeIndex].FileOffsetSeconds - active.FileOffsetSeconds)
+            : (audio.ActiveTakeIndex, 0.0);
+    }
+
+    // Zerlegt einen Bereich des Clips an den Grenzen des Comps: je Stück der Take und die Stelle in seiner Datei.
+    private List<(int TakeIndex, double StartSeconds, double EndSeconds)> takeRanges(double fromBeat, double toBeat)
+    {
+        List<double> edges = [fromBeat];
+        if (_clip?.Clip.Definition.Audio is { IsComped: true } audio)
+        {
+            edges.AddRange(audio.CompSegments.Select(segment => segment.StartBeat).Where(beat => beat > fromBeat + 1e-6 && beat < toBeat - 1e-6).Order());
+        }
+
+        edges.Add(toBeat);
+        List<(int TakeIndex, double StartSeconds, double EndSeconds)> ranges = [];
+        for (int index = 0; index + 1 < edges.Count; index++)
+        {
+            (int takeIndex, double shiftSeconds) = takeAt((edges[index] + edges[index + 1]) / 2.0);
+            ranges.Add((takeIndex, FileSecondsAt(edges[index]) + shiftSeconds, FileSecondsAt(edges[index + 1]) + shiftSeconds));
+        }
+
+        return ranges;
+    }
+
+    // Bereiche des Comps für die Analyse; leer, wenn nur ein Take spielt.
+    private List<CompPart> compParts(bool withRepairs)
+    {
+        if (_clip?.Clip.Definition.Audio is not { IsComped: true, IsReversed: false, ActiveTake: { } active } audio)
+        {
+            return [];
+        }
+
+        List<CompPart> parts = [];
+        foreach ((int takeIndex, double startSeconds, double endSeconds) in takeRanges(0.0, LengthBeats))
+        {
+            AudioTakeDefinition take = audio.Takes[takeIndex];
+            double shiftSeconds = take.FileOffsetSeconds - active.FileOffsetSeconds;
+            IReadOnlyList<AudioRepair> repairs = withRepairs ? [.. audio.Repairs.Where(repair => repair.TakeIndex == takeIndex).Select(repair => repair.Clone())] : [];
+            if (take.FilePath.Length > 0 && endSeconds > startSeconds)
+            {
+                parts.Add(new CompPart(take.PlaybackPath(_main.ResolveAudioPath), startSeconds - shiftSeconds, endSeconds - shiftSeconds, shiftSeconds, repairs));
+            }
+        }
+
+        return parts;
+    }
+
+    private void setNoteShift(AudioPitchNote note, double shiftSemitones)
+    {
+        (int takeIndex, double shiftSeconds) = takeAt((note.StartBeat + note.EndBeat) / 2.0);
+        _clip!.SetPitchShift(note.StartSeconds + shiftSeconds, note.EndSeconds + shiftSeconds, shiftSemitones, takeIndex);
     }
 
     /// <summary>True, solange die Aufnahme nach Tönen durchsucht wird.</summary>
@@ -1112,7 +1174,10 @@ public sealed class AudioEditorViewModel : ObservableObject
                 double end = _clip.BeatOfSourceSeconds(detected.EndSeconds - offsetSeconds);
                 if (end > 1e-6 && start < length - 1e-6)
                 {
-                    notes.Add(new AudioPitchNote(notes.Count, Math.Max(0.0, start), Math.Min(length, end), detected.Pitch, _clip.PitchShiftOf(detected.StartSeconds), detected.StartSeconds, detected.EndSeconds));
+                    double visibleStart = Math.Max(0.0, start);
+                    double visibleEnd = Math.Min(length, end);
+                    (int takeIndex, double shiftSeconds) = takeAt((visibleStart + visibleEnd) / 2.0);
+                    notes.Add(new AudioPitchNote(notes.Count, visibleStart, visibleEnd, detected.Pitch, _clip.PitchShiftOf(detected.StartSeconds + shiftSeconds, takeIndex), detected.StartSeconds, detected.EndSeconds));
                 }
             }
 
@@ -1242,7 +1307,7 @@ public sealed class AudioEditorViewModel : ObservableObject
             return;
         }
 
-        _clip.SetPitchShift(notes[index].StartSeconds, notes[index].EndSeconds, shiftSemitones);
+        setNoteShift(notes[index], shiftSemitones);
         RaisePitchChanged();
     }
 
@@ -1625,8 +1690,10 @@ public sealed class AudioEditorViewModel : ObservableObject
         }
 
         string path = take.PlaybackPath(_main.ResolveAudioPath);
+        IReadOnlyList<CompPart> parts = compParts(withRepairs: false);
+        string key = parts.Count > 0 ? CompSource.Key(parts) : path;
         int request = ++_pitchRequest;
-        if (_pitchCache.TryGetValue(path, out (IReadOnlyList<DetectedNote> Notes, double[] Track) known))
+        if (_pitchCache.TryGetValue(key, out (IReadOnlyList<DetectedNote> Notes, double[] Track) known))
         {
             _detectedNotes = known.Notes;
             _pitchTrack = known.Track;
@@ -1635,10 +1702,10 @@ public sealed class AudioEditorViewModel : ObservableObject
         }
 
         IsAnalyzingPitch = true;
-        _pitchTask = AnalyzePitchAsync(path, request);
+        _pitchTask = AnalyzePitchAsync(path, parts, key, request);
     }
 
-    private async Task AnalyzePitchAsync(string path, int request)
+    private async Task AnalyzePitchAsync(string path, IReadOnlyList<CompPart> parts, string key, int request)
     {
         IReadOnlyList<DetectedNote> found;
         double[] track;
@@ -1646,7 +1713,7 @@ public sealed class AudioEditorViewModel : ObservableObject
         {
             (found, track) = await Task.Run(() =>
             {
-                double[] pitches = PitchDetector.Track(AudioSourceCache.Shared.Load(path));
+                double[] pitches = PitchDetector.Track(parts.Count > 0 ? CompSource.Compose(path, parts) : AudioSourceCache.Shared.Load(path));
                 return (PitchDetector.Segment(pitches), pitches);
             }).ConfigureAwait(true);
         }
@@ -1656,7 +1723,7 @@ public sealed class AudioEditorViewModel : ObservableObject
             track = [];
         }
 
-        _pitchCache[path] = (found, track);
+        _pitchCache[key] = (found, track);
         if (request == _pitchRequest)
         {
             _detectedNotes = found;
@@ -1685,7 +1752,7 @@ public sealed class AudioEditorViewModel : ObservableObject
         _clip.BeginChangeCommand.Execute(null);
         foreach (AudioPitchNote note in PitchNotes)
         {
-            _clip.SetPitchShift(note.StartSeconds, note.EndSeconds, SnapPitchToKey(note.OriginalPitch, _main.Project.KeyRootPitchClass, _main.Project.KeyIsMinor) - note.OriginalPitch);
+            setNoteShift(note, SnapPitchToKey(note.OriginalPitch, _main.Project.KeyRootPitchClass, _main.Project.KeyIsMinor) - note.OriginalPitch);
         }
 
         _clip.EndChangeCommand.Execute(null);
@@ -1741,7 +1808,8 @@ public sealed class AudioEditorViewModel : ObservableObject
         }
 
         string path = take.PlaybackPath(_main.ResolveAudioPath);
-        (string Path, int Sensitivity) key = (path, (int)Math.Round(_sensitivity * 100.0));
+        IReadOnlyList<CompPart> parts = compParts(withRepairs: false);
+        (string Path, int Sensitivity) key = (parts.Count > 0 ? CompSource.Key(parts) : path, (int)Math.Round(_sensitivity * 100.0));
         int request = ++_transientRequest;
         if (_transientCache.TryGetValue(key, out IReadOnlyList<double>? known))
         {
@@ -1752,15 +1820,15 @@ public sealed class AudioEditorViewModel : ObservableObject
 
         double sensitivity = _sensitivity;
         IsAnalyzing = true;
-        _transientsTask = AnalyzeAsync(key, sensitivity, request);
+        _transientsTask = AnalyzeAsync(path, parts, key, sensitivity, request);
     }
 
-    private async Task AnalyzeAsync((string Path, int Sensitivity) key, double sensitivity, int request)
+    private async Task AnalyzeAsync(string path, IReadOnlyList<CompPart> parts, (string Path, int Sensitivity) key, double sensitivity, int request)
     {
         IReadOnlyList<double> found;
         try
         {
-            found = await Task.Run(() => TransientDetector.Detect(AudioSourceCache.Shared.Load(key.Path), sensitivity)).ConfigureAwait(true);
+            found = await Task.Run(() => TransientDetector.Detect(parts.Count > 0 ? CompSource.Compose(path, parts) : AudioSourceCache.Shared.Load(path), sensitivity)).ConfigureAwait(true);
         }
         catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {

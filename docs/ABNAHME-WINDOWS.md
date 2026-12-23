@@ -2144,3 +2144,8 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 ## 204. Aufnahme direkt nach einem Sprung
 
 - [ ] 204.1 Vorlauf 1 Takt, Wiedergabe mitten im Stück stoppen, an den Anfang springen und sofort „Aufnahme“ drücken: Der Clip beginnt bei Takt 1.
+
+## 205. Audio-Editor: Comp aus mehreren Takes
+
+- [ ] 205.1 Loop-Aufnahme mit zwei Takes, einen Takt aus dem anderen Take übernehmen, dann „Timing“: Die Marken liegen auch in diesem Takt auf den Anschlägen der Wellenform; „Quantisieren“ setzt sie aufs Raster.
+- [ ] 205.2 Ebene „Tonhöhe“: Ein Ton im übernommenen Takt lässt sich verschieben und klingt danach anders.
