@@ -159,7 +159,7 @@ public sealed class SwarmEditorTests
             .. Enum.GetNames<SwarmFlightWay>().Select(name => "Swarm_Way" + name),
             .. Enum.GetNames<SwarmEntry>().Select(name => "Swarm_Entry" + name),
             .. Enum.GetNames<SwarmChordHelper>().Select(name => "Swarm_Chord" + name),
-            "Edit_SwarmSound", "Demo_SwarmJourney", "Demo_SwarmProgression", "Demo_SwarmMelody",
+            "Edit_SwarmSound", "Swarm_FlightBeats", "Demo_SwarmJourney", "Demo_SwarmProgression", "Demo_SwarmMelody",
         ];
         foreach (string file in (string[])["Strings.resx", "Strings.de.resx"])
         {

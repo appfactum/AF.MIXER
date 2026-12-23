@@ -115,8 +115,8 @@ public sealed class SwarmEditorViewModel : ObservableObject, ISoundPresetHost
     /// <summary>Raum und Verlauf: Hall, Echo, Luft, Einschwingen, Ausklang, Lautstärke.</summary>
     public IReadOnlyList<InstrumentMacroViewModel> SpaceMacros { get; private set => SetProperty(ref field, value); } = [];
 
-    /// <summary>Magnet: Kraft, Tonhöhe, Panorama (für Automation).</summary>
-    public IReadOnlyList<InstrumentMacroViewModel> MagnetMacros { get; private set => SetProperty(ref field, value); } = [];
+    /// <summary>Einschlag bei der Ankunft und Magnet (Kraft, Tonhöhe, Panorama; für Automation).</summary>
+    public IReadOnlyList<InstrumentMacroViewModel> ArrivalMacros { get; private set => SetProperty(ref field, value); } = [];
 
     /// <summary>Flugzeit in Schlägen.</summary>
     public InstrumentMacroViewModel? Flight
@@ -140,8 +140,8 @@ public sealed class SwarmEditorViewModel : ObservableObject, ISoundPresetHost
         }
     }
 
-    /// <summary>Einschlag bei der Ankunft.</summary>
-    public InstrumentMacroViewModel? Impact { get; private set => SetProperty(ref field, value); }
+    /// <summary>Flugzeit als Text („2 Schläge“).</summary>
+    public string FlightText => Flight is null ? string.Empty : string.Format(Culture, Text("Swarm_FlightBeats"), Flight.Value.ToString("0.##", Culture));
 
     /// <summary>Die drei Schichten.</summary>
     public IReadOnlyList<SwarmLayerViewModel> Layers { get; }
@@ -393,9 +393,8 @@ public sealed class SwarmEditorViewModel : ObservableObject, ISoundPresetHost
 
         MainMacros = [.. s_mainMacros.Select(identifier => macros[identifier])];
         SpaceMacros = [.. s_spaceMacros.Select(identifier => macros[identifier])];
-        MagnetMacros = [macros["pull"], macros["pullPitch"], macros["pullPan"]];
+        ArrivalMacros = [macros["impact"], macros["pull"], macros["pullPitch"], macros["pullPan"]];
         Flight = macros["flight"];
-        Impact = macros["impact"];
         Layers[0].Level = macros["low"];
         Layers[1].Level = macros["middle"];
         Layers[2].Level = macros["high"];
@@ -468,6 +467,7 @@ public sealed class SwarmEditorViewModel : ObservableObject, ISoundPresetHost
 
     private void refreshFlight()
     {
+        OnPropertyChanged(nameof(FlightText));
         foreach (SwarmOptionViewModel option in FlightOptions)
         {
             option.Refresh();

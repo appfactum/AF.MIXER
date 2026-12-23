@@ -20852,6 +20852,9 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Help_Swarm_Flight" xml:space="preserve">
     <value>Wie lange die Stimmen zum nächsten Akkord brauchen. Ab einem Schlag landen sie beim Abspielen genau auf einem Schlag.</value>
   </data>
+  <data name="Swarm_FlightBeats" xml:space="preserve">
+    <value>{0} Schläge</value>
+  </data>
   <data name="Swarm_FlightNow" xml:space="preserve">
     <value>Sofort</value>
   </data>

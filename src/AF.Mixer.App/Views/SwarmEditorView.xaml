@@ -36,7 +36,7 @@
 
       <!-- Kleiner Regler in den Kästen. -->
       <DataTemplate x:Key="SwarmKnobTemplate" DataType="{x:Type devices:InstrumentMacroViewModel}">
-        <StackPanel Width="78" Margin="0,0,4,8" Background="Transparent" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="{Binding Identifier, StringFormat='Help_SwarmMacro_{0}'}">
+        <StackPanel Margin="0,0,2,8" Background="Transparent" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="{Binding Identifier, StringFormat='Help_SwarmMacro_{0}'}">
           <StackPanel.ContextMenu>
             <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
           </StackPanel.ContextMenu>
@@ -171,7 +171,7 @@
               <StackPanel>
                 <StackPanel loc:ContextHelp.Title="{loc:Loc Swarm_Flight}" loc:ContextHelp.Key="Help_Swarm_Flight">
                   <DockPanel Margin="0,0,0,6">
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding Flight.ValueText}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding FlightText}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc Swarm_Flight}" Style="{StaticResource Text.Heading}" />
                   </DockPanel>
                   <ItemsControl ItemsSource="{Binding FlightOptions}" ItemTemplate="{StaticResource SwarmOptionTemplate}" ItemsPanel="{StaticResource SwarmWrap}" Focusable="False" />
@@ -232,10 +232,13 @@
             <Border Grid.Column="4" Style="{StaticResource Border.RaisedGroup}" Padding="14,12">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Swarm_Space}" Style="{StaticResource Text.Heading}" Margin="0,0,0,8" />
-                <WrapPanel>
-                  <ContentPresenter Content="{Binding Impact}" ContentTemplate="{StaticResource SwarmKnobTemplate}" />
-                  <ItemsControl ItemsSource="{Binding MagnetMacros}" ItemTemplate="{StaticResource SwarmKnobTemplate}" ItemsPanel="{StaticResource SwarmRow}" Focusable="False" />
-                </WrapPanel>
+                <ItemsControl ItemsSource="{Binding ArrivalMacros}" ItemTemplate="{StaticResource SwarmKnobTemplate}" Focusable="False">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
                 <ItemsControl ItemsSource="{Binding SpaceMacros}" ItemTemplate="{StaticResource SwarmSmallKnobTemplate}" Focusable="False">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>

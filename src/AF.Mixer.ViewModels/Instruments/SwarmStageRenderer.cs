@@ -178,14 +178,14 @@ public sealed class SwarmStageRenderer
 
         double horizontal = HorizontalShare(voice.Pan) * Width;
         double vertical = VerticalShare(voice.Pitch) * Height;
-        double radius = Height * (0.007 + (0.019 * Math.Sqrt(voice.Level)));
+        double radius = Math.Max(Height, Width * 0.32) * (0.007 + (0.019 * Math.Sqrt(voice.Level)));
         (double fromHorizontal, double fromVertical) = _previous[voiceIndex];
         _previous[voiceIndex] = (horizontal, vertical);
         (int red, int green, int blue) = s_layerColors[Math.Clamp(voice.Layer, 0, s_layerColors.Length - 1)];
         if (!double.IsNaN(fromHorizontal))
         {
             double distance = Math.Sqrt(((horizontal - fromHorizontal) * (horizontal - fromHorizontal)) + ((vertical - fromVertical) * (vertical - fromVertical)));
-            int steps = (int)Math.Min(24.0, distance / Math.Max(1.0, radius * 0.4));
+            int steps = (int)Math.Min(64.0, distance / Math.Max(1.0, radius * 0.4));
             for (int step = 1; step < steps; step++)
             {
                 double share = (double)step / steps;
