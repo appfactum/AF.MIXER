@@ -2,6 +2,10 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Aufnahme direkt nach einem Sprung beginnt an der richtigen Stelle
+
+- Wer mit eingeschaltetem Vorlauf an eine andere Stelle sprang (z. B. an den Anfang) und sofort aufnahm, bekam den Clip an der alten Stelle, und auch die Wiedergabe startete dort. Jetzt zählt immer das Ziel des Sprungs.
+
 ## Loop-Aufnahme: kein leerer letzter Take mehr
 
 - Wer eine Audio-Aufnahme in der Schleife kurz nach dem Schleifenanfang stoppte, bekam einen fast leeren letzten Take, der auch noch spielte: Der Clip war still. Angefangene Durchgänge unter einer halben Sekunde fallen jetzt weg; es spielt der letzte Take, der mindestens halb so lang ist wie der längste.

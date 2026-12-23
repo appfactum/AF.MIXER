@@ -138,6 +138,44 @@ public sealed class AudioViewModelTests
         }
     }
 
+    /// <summary>Zum Anfang springen und sofort aufnehmen: Die Aufnahme beginnt am Ziel des Sprungs, nicht an der alten Stelle.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Recording_StartedRightAfterASeek_BeginsAtTheSeekTarget(int preRollBars)
+    {
+        FakeAudioOutputService audioOutputService = new();
+        using MainViewModel mainViewModel = CreateMainViewModel(audioOutputService);
+        mainViewModel.AddAudioTrack();
+        TrackViewModel audioTrack = mainViewModel.Tracks[^1];
+        audioTrack.IsRecordArmed = true;
+        PlaybackEngine engine = audioOutputService.Engine!;
+        engine.LiveInput.Configure(2);
+        mainViewModel.SelectTrack(audioTrack);
+        mainViewModel.CountInBars = 0;
+        mainViewModel.PreRollBars = preRollBars;
+        float[] input = new float[256 * 2];
+        Array.Fill(input, 0.25f);
+        float[] output = new float[256 * 2];
+        engine.SeekToBeat(6.0);
+        engine.RenderInterleaved(output);
+
+        engine.SeekToBeat(0.0);
+        mainViewModel.ToggleRecordCommand.Execute(null);
+        for (int block = 0; block < 600; block++)
+        {
+            engine.LiveInput.Write(input, 2);
+            engine.RenderInterleaved(output);
+        }
+
+        mainViewModel.ToggleRecordCommand.Execute(null);
+
+        ClipViewModel clip = Assert.Single(audioTrack.Clips);
+        TestFiles.DeleteFile(clip.Definition.Audio!.ActiveTake!.FilePath);
+        Assert.Equal(0.0, clip.StartBeat, 3);
+        Assert.True(clip.LengthBeats > 3.0, $"length {clip.LengthBeats}");
+    }
+
     [Fact]
     public void SplitClip_SplitsNotesAndAudioOffsets()
     {

@@ -2140,3 +2140,7 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 
 - [ ] 203.1 Schleife über 4 Takte, Audiospur aufnahmebereit, drei Durchgänge aufnehmen und kurz nach dem Schleifenanfang stoppen: Der Clip hat drei Takes, der dritte spielt.
 - [ ] 203.2 Dasselbe, aber etwa einen Takt nach dem Schleifenanfang stoppen: vier Takes, es spielt der dritte; der angefangene vierte steht im Audio-Editor unter „Takes“.
+
+## 204. Aufnahme direkt nach einem Sprung
+
+- [ ] 204.1 Vorlauf 1 Takt, Wiedergabe mitten im Stück stoppen, an den Anfang springen und sofort „Aufnahme“ drücken: Der Clip beginnt bei Takt 1.

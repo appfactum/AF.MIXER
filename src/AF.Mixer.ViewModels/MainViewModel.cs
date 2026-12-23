@@ -1823,7 +1823,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         // Punch, Vorlauf und Vorzähler: Fenster setzen, bevor der Eingang aufgenommen wird.
         bool wasPlaying = _playbackEngine.IsPlaying;
-        (double? windowStart, double? windowEnd, double playFromBeat, int countInBars) = PlanRecording(_playbackEngine.PositionBeats, wasPlaying);
+        // Ein gerade angeforderter Sprung zählt schon: Der Audio-Thread führt ihn erst mit dem nächsten Block aus.
+        double startBeat = _playbackEngine.TargetPositionBeats;
+        (double? windowStart, double? windowEnd, double playFromBeat, int countInBars) = PlanRecording(startBeat, wasPlaying);
         _playbackEngine.SetRecordingWindow(windowStart, windowEnd);
         int audioRecordingCount = StartAudioRecordings();
         bool isRecordingMidi = recordTarget.IsInstrumentTrack;
@@ -1837,10 +1839,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _playbackEngine.StopsAtSongEnd = false;
         if (isRecordingMidi)
         {
-            _noteRecorder.Begin(windowStart ?? _playbackEngine.PositionBeats, windowEnd, ignoresEarlyNotes: windowStart is not null);
+            _noteRecorder.Begin(windowStart ?? startBeat, windowEnd, ignoresEarlyNotes: windowStart is not null);
         }
 
-        if (!wasPlaying && Math.Abs(playFromBeat - _playbackEngine.PositionBeats) > 1e-9)
+        if (!wasPlaying && Math.Abs(playFromBeat - startBeat) > 1e-9)
         {
             _playbackEngine.SeekToBeat(playFromBeat);
         }
