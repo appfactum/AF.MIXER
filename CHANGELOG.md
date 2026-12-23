@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Auswahlfelder und Portamento: Texte statt Platzhalter
+
+- Zugeklappte Auswahlfelder zeigen jetzt den Namen der Auswahl. Im Master-Assistenten (Schritt 4: Ziel und Charakter) stand dort bisher der interne Datensatz („MasterTargetChoice { Key = …“).
+- AF GMSynth: Portamento zeigt in Stellung 0 „Aus“ statt „[Common_Off]“.
+
 ## Ausgelagerter Mixer: Geräte-Kette und Automation im Mixer-Fenster
 
 - Steht der Mixer im eigenen Fenster, liegen unter ihm die Reiter **Geräte-Kette** und **Automation**. Beide folgen dem gewählten Kanal: Spur, Bus oder Master. „Kette speichern“ steht rechts daneben.

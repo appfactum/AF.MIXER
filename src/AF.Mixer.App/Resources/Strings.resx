@@ -20746,4 +20746,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Help_MixerWindowAutomation" xml:space="preserve">
     <value>Automation of the channel selected in the mixer: track, bus or master. The device chain is one tab to the left.</value>
   </data>
+  <data name="Common_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
 </root>
