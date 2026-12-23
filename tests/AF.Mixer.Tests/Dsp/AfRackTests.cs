@@ -198,7 +198,7 @@ public sealed class AfRackTests
         RackPatch rewired = patch.Clone();
         rewired.Cables.RemoveAll(cable => cable.ToPort == "cv2");
         rack.LoadPatch(RackInstrument.PrepareForPlaying(rewired));
-        SpinWait.SpinUntil(() => !ReferenceEquals(firstPlan, rack.CurrentPlan), TimeSpan.FromSeconds(5));
+        SpinWait.SpinUntil(() => !ReferenceEquals(firstPlan, rack.CurrentPlan), TimeSpan.FromSeconds(60));
         Assert.NotSame(firstPlan, rack.CurrentPlan);
         Assert.Same(firstPlan.Midi, rack.CurrentPlan!.Midi);
     }

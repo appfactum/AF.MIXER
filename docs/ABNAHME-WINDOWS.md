@@ -2130,3 +2130,8 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 201.6 Mixer andocken: Reiter Mixer und Geräte-Kette (Experte auch Automation) stehen wieder unter dem Arrangement.
 - [ ] 201.7 Dasselbe in den Stufen Einstieg und Experte; Programm mit ausgelagertem Mixer neu starten.
 
+## 202. Auswahlfelder und Portamento
+
+- [ ] 202.1 Master-Assistent bis Schritt 4: Die beiden Felder unten zeigen Ziel (z. B. „Spotify“) und Charakter (z. B. „Transparent“).
+- [ ] 202.2 Audio-Einstellungen und Spielplatz: Zugeklappte Auswahlfelder zeigen weiter den Namen der Auswahl.
+- [ ] 202.3 AF GMSynth: Portamento auf 0 zeigt „Aus“.

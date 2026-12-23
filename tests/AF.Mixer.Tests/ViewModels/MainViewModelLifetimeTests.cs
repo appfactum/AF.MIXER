@@ -13,9 +13,9 @@ public sealed class MainViewModelLifetimeTests
         Create();
         (WeakReference main, WeakReference instrument) = Create();
         // Hintergrundaufgaben des Modells (z. B. Plugin-Suche, Wellenformen) können es noch einen Moment halten; auf einem
-        // langsamen Build-Rechner länger. Deshalb bis zu fünf Sekunden lang aufräumen lassen. Eine echte Festhaltung (etwa
+        // langsamen Build-Rechner länger. Deshalb bis zu dreißig Sekunden lang aufräumen lassen. Eine echte Festhaltung (etwa
         // durch ein statisches Ereignis) bleibt für immer und fällt trotzdem auf.
-        for (int index = 0; index < 50 && (main.IsAlive || instrument.IsAlive); index++)
+        for (int index = 0; index < 300 && (main.IsAlive || instrument.IsAlive); index++)
         {
             if (index >= 5)
             {
