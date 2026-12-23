@@ -1,2 +1,2 @@
-["overview","editors","instruments","synths","rack","playground","mix","outro"]
-0
+["a_intro","a_record","a_edit","a_loop","a_arr","a_play","a_outro"]
+2.5

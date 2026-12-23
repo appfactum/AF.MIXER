@@ -21,6 +21,9 @@ public sealed class FilmScript
     /// <summary>Welches Fenster gefilmt wird: main, mixer, assistant oder editor:Spurname.</summary>
     public string Target { get; set; } = "main";
 
+    /// <summary>Kleines Fenster über dem Hauptfenster: recording, prompt oder leer.</summary>
+    public string Overlay { get; set; } = string.Empty;
+
     /// <summary>Arbeit im Hintergrund, auf die der Film wartet (Filmzeit steht so lange).</summary>
     public Task Pending { get; set; } = Task.CompletedTask;
 

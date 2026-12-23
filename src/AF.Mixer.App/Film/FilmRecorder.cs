@@ -58,7 +58,9 @@ internal static class FilmRecorder
             MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
             assistantWindow.Show();
         });
-        FilmScript script = scenes.Create(scene);
+        FilmScript script = scene.StartsWith("a_", StringComparison.Ordinal)
+            ? await new AudioFilmScenes(main, audio, new PromptStage(window)).CreateAsync(scene)
+            : scenes.Create(scene);
         await settleAsync(3000);
         int frameCount = (int)Math.Round(script.Seconds * FramesPerSecond);
         s_log!.WriteLine($"{scene}: {frameCount} Bilder");
@@ -84,6 +86,7 @@ internal static class FilmRecorder
             // Zwei halbe Schritte: Die Anzeigen rechnen mit 60 Bildern je Sekunde.
             for (int half = 0; half < 2; half++)
             {
+                FilmInput.Feed(audio.Engine!, SamplesPerFrame / 2);
                 audio.Engine!.RenderInterleaved(block);
                 Buffer.BlockCopy(block, 0, soundBytes, 0, soundBytes.Length);
                 sound.Write(soundBytes);
@@ -127,6 +130,17 @@ internal static class FilmRecorder
             }
 
             draw(shown);
+            Window? overlay = script.Overlay switch
+            {
+                "recording" => Application.Current.Windows.OfType<RecordingWindow>().FirstOrDefault(candidate => candidate.IsVisible),
+                "prompt" => Application.Current.Windows.OfType<PromptWindow>().FirstOrDefault(candidate => candidate.IsVisible),
+                _ => null,
+            };
+            if (overlay is not null)
+            {
+                drawOverlay(overlay, 1.0 / 0.65625);
+            }
+
             if (encoder is null)
             {
                 BitmapSource still = BitmapSource.Create(FrameWidth, FrameHeight, 96, 96, PixelFormats.Bgr32, null, s_frame, FrameWidth * 4);
@@ -188,6 +202,64 @@ internal static class FilmRecorder
                 => windows.OfType<InstrumentEditorWindow>().FirstOrDefault(editor => editor.Editor.Track.Name == target[7..]) ?? mainWindow,
             _ => mainWindow,
         };
+    }
+
+    // Kleines Fenster mittig über dem abgedunkelten Hauptfenster, wie beim Arbeiten.
+    private static void drawOverlay(Window overlay, double scale)
+    {
+        for (int offset = 0; offset < s_frame.Length; offset++)
+        {
+            s_frame[offset] = (byte)(s_frame[offset] * 115 / 255);
+        }
+
+        scale = Math.Min(scale, FrameHeight * 0.94 / overlay.ActualHeight);
+        int pixelWidth = (int)Math.Round(overlay.ActualWidth * scale);
+        int pixelHeight = (int)Math.Round(overlay.ActualHeight * scale);
+        int left = (FrameWidth - pixelWidth) / 2;
+        int top = (FrameHeight - pixelHeight) / 2;
+        copy(overlay, pixelWidth, pixelHeight, scale, left, top, isTransparent: false);
+    }
+
+    /// <summary>Zeigt die Namenseingabe des Programms, ohne auf sie zu warten.</summary>
+    private sealed class PromptStage(Window owner) : IFilmStage
+    {
+        private PromptWindow? _prompt;
+
+        /// <inheritdoc />
+        public void ShowPrompt(string titleKey, string labelKey, string text, IReadOnlyList<global::AF.Mixer.ViewModels.Services.PromptChoice> choices)
+        {
+            global::AF.Mixer.App.Services.LocalizationService texts = global::AF.Mixer.App.Services.LocalizationService.Instance;
+            List<global::AF.Mixer.ViewModels.Services.PromptChoice> translated =
+                [.. choices.Select(choice => choice with { Label = texts[choice.Label], Options = [.. choice.Options.Select((option, index) => index == 0 ? texts[option] : option)] })];
+            _prompt = new PromptWindow(texts[titleKey], texts[labelKey], text, translated) { Owner = owner };
+            _prompt.Show();
+        }
+
+        /// <inheritdoc />
+        public void SetPromptText(string text)
+        {
+            if (_prompt is not null)
+            {
+                _prompt.InputBox.Text = text;
+                _prompt.InputBox.CaretIndex = text.Length;
+            }
+        }
+
+        /// <inheritdoc />
+        public void SelectPromptChoice(int box, int index)
+        {
+            if (_prompt is not null)
+            {
+                _prompt.ChoicesHost.Children.OfType<System.Windows.Controls.ComboBox>().ElementAt(box).SelectedIndex = index;
+            }
+        }
+
+        /// <inheritdoc />
+        public void ClosePrompt()
+        {
+            _prompt?.Close();
+            _prompt = null;
+        }
     }
 
     // Zeichnet das Fenster scharf in Filmgröße; kleinere Fenster stehen mittig auf dunklem Grund.
