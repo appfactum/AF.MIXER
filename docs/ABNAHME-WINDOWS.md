@@ -2149,3 +2149,19 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 
 - [ ] 205.1 Loop-Aufnahme mit zwei Takes, einen Takt aus dem anderen Take übernehmen, dann „Timing“: Die Marken liegen auch in diesem Takt auf den Anschlägen der Wellenform; „Quantisieren“ setzt sie aufs Raster.
 - [ ] 205.2 Ebene „Tonhöhe“: Ein Ton im übernommenen Takt lässt sich verschieben und klingt danach anders.
+
+## 206. AF Schwarm: spielen
+
+- [ ] 206.1 Neue Spur mit AF Schwarm anlegen und das Instrument-Fenster öffnen: Bühne, fünf Hauptregler und drei Kästen sind ohne Rollbalken zu sehen.
+- [ ] 206.2 Akkord „Am“ anklicken, dann „F“: Die Punkte fliegen zu neuen Linien, der Klang gleitet mit und kommt sauber an. „Stopp“ lässt ausklingen.
+- [ ] 206.3 Einzelne Tasten spielen: Die Melodie ist eindeutig zu erkennen.
+- [ ] 206.4 In die Bühne greifen und ziehen: Alle Stimmen folgen; losgelassen kehren sie zum Akkord zurück.
+- [ ] 206.5 Klangbeispiele Reise, Akkorde und Melodie anhören, dazu mehrere Werksklänge aus jeder Gruppe.
+
+## 207. AF Schwarm: Regler und Automation
+
+- [ ] 207.1 Jeden Hauptregler von 0 auf 100 drehen: Der Klang ändert sich deutlich und ohne Knacken.
+- [ ] 207.2 Rechtsklick auf „Spannung“, Automation zeigen, Kurve von 100 auf 0 zeichnen: Beim Abspielen löst sich das Chaos in den Akkord auf, der Punkt auf dem Ring wandert mit.
+- [ ] 207.3 Clip mit Akkorden im Takt, Flug „2 Schläge“: Der Schwarm landet hörbar auf dem Schlag; mit Einschlag über 0 kommt der tiefe Schlag dazu.
+- [ ] 207.4 Puls auf 80: Der Rhythmus läuft im Takt des Liedes; Schritte im Puls-Muster ändern die mittlere Schicht.
+- [ ] 207.5 Klangquelle und Oktave einer Schicht ändern, Rückgängig, Zurücksetzen, eigenen Klang speichern und wieder laden, Projekt speichern und öffnen.

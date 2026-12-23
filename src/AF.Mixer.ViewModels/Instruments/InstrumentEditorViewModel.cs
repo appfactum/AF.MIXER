@@ -46,6 +46,8 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
     private readonly RackEditorServices? _rackServices;
     private RackEditorViewModel? _rackEditor;
     private readonly GmEditorServices? _gmServices;
+    private readonly SwarmEditorServices? _swarmServices;
+    private SwarmEditorViewModel? _swarmEditor;
 
     /// <summary>Erzeugt das Fenster-Modell.</summary>
     /// <param name="track">Spur.</param>
@@ -65,7 +67,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
     /// <param name="samplerServices">Dialoge, Projekt-Dienste und Stem-Trennung für den Editor des AF Sampler (optional).</param>
     /// <param name="sawServices">Preset-Bibliothek und Dialoge für den Editor von AF Saw (optional).</param>
     /// <param name="gmServices">Klangbank des Projekts, Datei-Dialog und Favoriten für den Editor des AF GMSynth (optional).</param>
-    public InstrumentEditorViewModel(TrackViewModel track, InstrumentCardViewModel card, ILocalizationService localizationService, Action<InstrumentEditorViewModel> close, UndoHistory undoHistory, AreaLevel level, FmEditorServices? fmServices = null, MonoEditorServices? monoServices = null, OrganEditorServices? organServices = null, IEditorLayoutStore? layoutStore = null, KeysEditorServices? keysServices = null, WaveEditorServices? waveServices = null, PolyEditorServices? polyServices = null, PadsEditorServices? padsServices = null, SamplerEditorServices? samplerServices = null, SawEditorServices? sawServices = null, GmEditorServices? gmServices = null, RackEditorServices? rackServices = null)
+    public InstrumentEditorViewModel(TrackViewModel track, InstrumentCardViewModel card, ILocalizationService localizationService, Action<InstrumentEditorViewModel> close, UndoHistory undoHistory, AreaLevel level, FmEditorServices? fmServices = null, MonoEditorServices? monoServices = null, OrganEditorServices? organServices = null, IEditorLayoutStore? layoutStore = null, KeysEditorServices? keysServices = null, WaveEditorServices? waveServices = null, PolyEditorServices? polyServices = null, PadsEditorServices? padsServices = null, SamplerEditorServices? samplerServices = null, SawEditorServices? sawServices = null, GmEditorServices? gmServices = null, RackEditorServices? rackServices = null, SwarmEditorServices? swarmServices = null)
     {
         Layout = new EditorLayoutViewModel(layoutStore ?? new MemoryEditorLayoutStore());
         Track = track;
@@ -84,6 +86,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
         _sawServices = sawServices;
         _gmServices = gmServices;
         _rackServices = rackServices;
+        _swarmServices = swarmServices;
         Level = level;
         level.PropertyChanged += (_, _) =>
         {
@@ -99,6 +102,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowsSamplerEditor));
             OnPropertyChanged(nameof(ShowsGmEditor));
             OnPropertyChanged(nameof(ShowsRackEditor));
+            OnPropertyChanged(nameof(ShowsSwarmEditor));
             OnPropertyChanged(nameof(ShowsParameterList));
             OnPropertyChanged(nameof(ShowsGenericContent));
         };
@@ -157,7 +161,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
     public bool IsPlugin => Card.IsPlugin;
 
     /// <summary>True für eingebaute Instrumente ohne eigenen Editor (allgemeine Reglerliste).</summary>
-    public bool IsBuiltIn => !Card.IsPlugin && _fmEditor is null && _monoEditor is null && _organEditor is null && _keysEditor is null && _waveEditor is null && _polyEditor is null && _sawEditor is null && _padsEditor is null && _samplerEditor is null && _gmEditor is null && _rackEditor is null;
+    public bool IsBuiltIn => !Card.IsPlugin && _fmEditor is null && _monoEditor is null && _organEditor is null && _keysEditor is null && _waveEditor is null && _polyEditor is null && _sawEditor is null && _padsEditor is null && _samplerEditor is null && _gmEditor is null && _rackEditor is null && _swarmEditor is null;
 
     /// <summary>Eingebautes Instrument (kein Plugin): Vergleich und Zurücksetzen in der Kopfzeile.</summary>
     public bool IsBuiltInInstrument => !Card.IsPlugin;
@@ -166,10 +170,10 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
     public bool ShowsFmEditor => _fmEditor is not null;
 
     /// <summary>Die allgemeine Reglerliste zeigen.</summary>
-    public bool ShowsParameterList => !Card.IsPlugin && !ShowsFmEditor && !ShowsMonoEditor && !ShowsOrganEditor && !ShowsKeysEditor && !ShowsWaveEditor && !ShowsPolyEditor && !ShowsSawEditor && !ShowsPadsEditor && !ShowsSamplerEditor && !ShowsGmEditor && !ShowsRackEditor;
+    public bool ShowsParameterList => !Card.IsPlugin && !ShowsFmEditor && !ShowsMonoEditor && !ShowsOrganEditor && !ShowsKeysEditor && !ShowsWaveEditor && !ShowsPolyEditor && !ShowsSawEditor && !ShowsPadsEditor && !ShowsSamplerEditor && !ShowsGmEditor && !ShowsRackEditor && !ShowsSwarmEditor;
 
     /// <summary>Weder FM- noch AF-Mono-Editor: allgemeiner Inhalt (Reglerliste bzw. Plugin).</summary>
-    public bool ShowsGenericContent => !ShowsFmEditor && !ShowsMonoEditor && !ShowsOrganEditor && !ShowsKeysEditor && !ShowsWaveEditor && !ShowsPolyEditor && !ShowsSawEditor && !ShowsPadsEditor && !ShowsSamplerEditor && !ShowsGmEditor && !ShowsRackEditor;
+    public bool ShowsGenericContent => !ShowsFmEditor && !ShowsMonoEditor && !ShowsOrganEditor && !ShowsKeysEditor && !ShowsWaveEditor && !ShowsPolyEditor && !ShowsSawEditor && !ShowsPadsEditor && !ShowsSamplerEditor && !ShowsGmEditor && !ShowsRackEditor && !ShowsSwarmEditor;
 
     /// <summary>Den Editor des AF GMSynth zeigen (alle Stufen).</summary>
     public bool ShowsGmEditor => _gmEditor is not null;
@@ -179,6 +183,12 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
 
     /// <summary>Editor von AF.Rack (nur bei Spuren mit AF.Rack).</summary>
     public RackEditorViewModel? RackEditor => _rackEditor;
+
+    /// <summary>AF Schwarm: eigener Editor mit der Bühne.</summary>
+    public bool ShowsSwarmEditor => _swarmEditor is not null;
+
+    /// <summary>Editor von AF Schwarm; null für andere Instrumente.</summary>
+    public SwarmEditorViewModel? SwarmEditor => _swarmEditor;
 
     /// <summary>Editor des AF GMSynth; null für andere Instrumente.</summary>
     public GmEditorViewModel? GmEditor => _gmEditor;
@@ -327,6 +337,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
         _fmEditor?.EndAudition();
         _monoEditor?.EndAudition();
         _organEditor?.EndAudition();
+        _swarmEditor?.EndAudition();
         _keysEditor?.EndAudition();
         _waveEditor?.EndAudition();
         _polyEditor?.EndAudition();
@@ -383,7 +394,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
         _ = Track.ApplySoundAsync(newSound, "Edit_ChangeSound");
     }
 
-    private bool CanResetSound() => Card.ResetCommand.CanExecute(null) || _fmEditor?.IsEdited == true || _monoEditor?.IsEdited == true || _organEditor?.IsEdited == true || _keysEditor?.IsEdited == true || _waveEditor?.IsEdited == true || _polyEditor?.IsEdited == true || _sawEditor?.IsEdited == true || _padsEditor?.IsEdited == true || _samplerEditor?.IsEdited == true;
+    private bool CanResetSound() => Card.ResetCommand.CanExecute(null) || _fmEditor?.IsEdited == true || _monoEditor?.IsEdited == true || _organEditor?.IsEdited == true || _keysEditor?.IsEdited == true || _waveEditor?.IsEdited == true || _polyEditor?.IsEdited == true || _sawEditor?.IsEdited == true || _padsEditor?.IsEdited == true || _samplerEditor?.IsEdited == true || _swarmEditor?.IsEdited == true;
 
     private void ResetSound()
     {
@@ -436,6 +447,11 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
         {
             _samplerEditor.RevertToPresetCommand.Execute(null);
         }
+
+        if (_swarmEditor?.IsEdited == true)
+        {
+            _swarmEditor.RevertToPresetCommand.Execute(null);
+        }
     }
 
     private void OnCardPropertyChanged(string? propertyName)
@@ -472,6 +488,7 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
         UpdateSamplerEditor();
         UpdateGmEditor();
         UpdateRackEditor();
+        UpdateSwarmEditor();
         RaiseLayoutScopeIfChanged();
         bool isFm = Track.InstrumentKind == InstrumentKind.FmSynth && !Card.IsPlugin;
         if (isFm == _fmEditor is not null)
@@ -760,6 +777,36 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
 
         OnPropertyChanged(nameof(RackEditor));
         OnPropertyChanged(nameof(ShowsRackEditor));
+        OnPropertyChanged(nameof(IsBuiltIn));
+        OnPropertyChanged(nameof(ShowsParameterList));
+        OnPropertyChanged(nameof(ShowsGenericContent));
+    }
+
+    private void UpdateSwarmEditor()
+    {
+        bool isSwarm = Track.InstrumentKind == InstrumentKind.Swarm && !Card.IsPlugin;
+        if (isSwarm == _swarmEditor is not null)
+        {
+            return;
+        }
+
+        _swarmEditor?.EndAudition();
+        _swarmEditor = isSwarm ? new SwarmEditorViewModel(Track, Card, _localizationService, _undoHistory, Level, _swarmServices) : null;
+        if (_swarmEditor is not null)
+        {
+            _swarmEditor.PropertyChanged += (_, _) => ResetCommand?.NotifyCanExecuteChanged();
+        }
+
+        bool isNeverOpened = WindowState.Left is null && WindowState.Width <= InstrumentEditorWindowState.DefaultWidth;
+        if (isSwarm && isNeverOpened)
+        {
+            // Noch nie geöffnet: Platz für Bühne, Hauptregler und Schichten.
+            WindowState.Width = InstrumentEditorWindowState.SwarmDefaultWidth;
+            WindowState.Height = InstrumentEditorWindowState.SwarmDefaultHeight;
+        }
+
+        OnPropertyChanged(nameof(SwarmEditor));
+        OnPropertyChanged(nameof(ShowsSwarmEditor));
         OnPropertyChanged(nameof(IsBuiltIn));
         OnPropertyChanged(nameof(ShowsParameterList));
         OnPropertyChanged(nameof(ShowsGenericContent));

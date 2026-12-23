@@ -20750,4 +20750,217 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Common_Off" xml:space="preserve">
     <value>Aus</value>
   </data>
+  <data name="Edit_SwarmSound" xml:space="preserve">
+    <value>Klang von AF Schwarm ändern</value>
+  </data>
+  <data name="Demo_SwarmJourney" xml:space="preserve">
+    <value>Reise</value>
+  </data>
+  <data name="Help_Demo_SwarmJourney" xml:space="preserve">
+    <value>Aus einer dichten Tontraube landet der Schwarm auf a-Moll, fliegt durch die Tonart und kommt auf A-Dur an.</value>
+  </data>
+  <data name="Demo_SwarmProgression" xml:space="preserve">
+    <value>Akkorde</value>
+  </data>
+  <data name="Help_Demo_SwarmProgression" xml:space="preserve">
+    <value>Eine Akkordfolge: Jeder Akkord ist ein Flug.</value>
+  </data>
+  <data name="Demo_SwarmMelody" xml:space="preserve">
+    <value>Melodie</value>
+  </data>
+  <data name="Help_Demo_SwarmMelody" xml:space="preserve">
+    <value>Einzelne Töne bündeln den ganzen Schwarm, Akkorde öffnen ihn wieder.</value>
+  </data>
+  <data name="Swarm_PageSwarm" xml:space="preserve">
+    <value>Schwarm</value>
+  </data>
+  <data name="Help_Swarm_Pages" xml:space="preserve">
+    <value>Schwarm: Bühne und Regler. Klänge: Werksklänge und eigene Klänge.</value>
+  </data>
+  <data name="Swarm_Stage" xml:space="preserve">
+    <value>Bühne</value>
+  </data>
+  <data name="Help_Swarm_Stage" xml:space="preserve">
+    <value>64 Stimmen, jede ein Lichtpunkt: Höhe ist Tonhöhe, links und rechts die Stereoposition, Größe die Lautstärke. Mit gedrückter Maustaste ziehst du den Schwarm; losgelassen fliegt er zurück zum Akkord.</value>
+  </data>
+  <data name="Swarm_StageHint" xml:space="preserve">
+    <value>Spiel einen Akkord oder greif hier hinein und zieh</value>
+  </data>
+  <data name="Swarm_Chords" xml:space="preserve">
+    <value>Akkorde</value>
+  </data>
+  <data name="Help_Swarm_Chords" xml:space="preserve">
+    <value>Akkorde in der Tonart des Projekts zum Ausprobieren. Ein Klick spielt, noch ein Klick lässt den Klang ausklingen.</value>
+  </data>
+  <data name="Swarm_Stop" xml:space="preserve">
+    <value>Stopp</value>
+  </data>
+  <data name="Swarm_Main" xml:space="preserve">
+    <value>Hauptregler</value>
+  </data>
+  <data name="Help_SwarmMacro_tension" xml:space="preserve">
+    <value>Vom reinen Akkord zum Chaos: Die Stimmen schweifen von ihren Tönen ab. Zurückgedreht landen sie wieder.</value>
+  </data>
+  <data name="Help_SwarmMacro_size" xml:space="preserve">
+    <value>Vom engen Kern zum weiten Horizont: Stereobreite, obere Oktaven und Hall.</value>
+  </data>
+  <data name="Help_SwarmMacro_light" xml:space="preserve">
+    <value>Von dunkel zu gleißend: öffnet die Filter aller drei Schichten.</value>
+  </data>
+  <data name="Help_SwarmMacro_pulse" xml:space="preserve">
+    <value>Von der Fläche zum Rhythmus im Takt des Liedes: unten Achtel, in der Mitte das Muster, oben ein Arpeggio.</value>
+  </data>
+  <data name="Help_SwarmMacro_drive" xml:space="preserve">
+    <value>Von sauber zu brachial: Sättigung aller Schichten.</value>
+  </data>
+  <data name="Help_SwarmMacro_reverb" xml:space="preserve">
+    <value>Anteil des Halls. Der Regler Größe verstärkt ihn.</value>
+  </data>
+  <data name="Help_SwarmMacro_echo" xml:space="preserve">
+    <value>Echo der hohen Schicht in punktierten Achteln, abwechselnd links und rechts.</value>
+  </data>
+  <data name="Help_SwarmMacro_air" xml:space="preserve">
+    <value>Rauschen wie Atem und Wind; mit der Spannung wird es stärker.</value>
+  </data>
+  <data name="Help_SwarmMacro_attack" xml:space="preserve">
+    <value>Zeit, bis der Schwarm nach Stille den vollen Pegel erreicht.</value>
+  </data>
+  <data name="Help_SwarmMacro_release" xml:space="preserve">
+    <value>Zeit, bis der Klang nach der letzten losgelassenen Taste verklingt.</value>
+  </data>
+  <data name="Help_SwarmMacro_volume" xml:space="preserve">
+    <value>Lautstärke des Instruments.</value>
+  </data>
+  <data name="Help_SwarmMacro_impact" xml:space="preserve">
+    <value>Ein tiefer Schlag, wenn der Schwarm landet. Braucht einen Flug von mindestens einem Schlag.</value>
+  </data>
+  <data name="Help_SwarmMacro_pull" xml:space="preserve">
+    <value>Zieht den Schwarm zur Tonhöhe und Position rechts daneben, wie das Greifen auf der Bühne. Gedacht für Automation.</value>
+  </data>
+  <data name="Help_SwarmMacro_pullPitch" xml:space="preserve">
+    <value>Tonhöhe, zu der der Magnet zieht (60 = mittleres C).</value>
+  </data>
+  <data name="Help_SwarmMacro_pullPan" xml:space="preserve">
+    <value>Stereoposition, zu der der Magnet zieht.</value>
+  </data>
+  <data name="Help_SwarmMacro_flight" xml:space="preserve">
+    <value>Flugzeit in Schlägen.</value>
+  </data>
+  <data name="Swarm_Flight" xml:space="preserve">
+    <value>Flug</value>
+  </data>
+  <data name="Help_Swarm_Flight" xml:space="preserve">
+    <value>Wie lange die Stimmen zum nächsten Akkord brauchen. Ab einem Schlag landen sie beim Abspielen genau auf einem Schlag.</value>
+  </data>
+  <data name="Swarm_FlightBeats" xml:space="preserve">
+    <value>{0} Schläge</value>
+  </data>
+  <data name="Swarm_FlightNow" xml:space="preserve">
+    <value>Sofort</value>
+  </data>
+  <data name="Swarm_FlightHalf" xml:space="preserve">
+    <value>½ Schlag</value>
+  </data>
+  <data name="Swarm_FlightOne" xml:space="preserve">
+    <value>1 Schlag</value>
+  </data>
+  <data name="Swarm_FlightTwo" xml:space="preserve">
+    <value>2 Schläge</value>
+  </data>
+  <data name="Swarm_FlightBar" xml:space="preserve">
+    <value>1 Takt</value>
+  </data>
+  <data name="Swarm_FlightTwoBars" xml:space="preserve">
+    <value>2 Takte</value>
+  </data>
+  <data name="Swarm_Way" xml:space="preserve">
+    <value>Weg</value>
+  </data>
+  <data name="Help_Swarm_Way" xml:space="preserve">
+    <value>Gleiten: alle gemeinsam. Welle: von unten nach oben. Zerstreuen: Die Stimmen stieben auseinander und sammeln sich am Ziel.</value>
+  </data>
+  <data name="Swarm_WayGlide" xml:space="preserve">
+    <value>Gleiten</value>
+  </data>
+  <data name="Swarm_WayWave" xml:space="preserve">
+    <value>Welle</value>
+  </data>
+  <data name="Swarm_WayScatter" xml:space="preserve">
+    <value>Zerstreuen</value>
+  </data>
+  <data name="Swarm_Entry" xml:space="preserve">
+    <value>Beginn</value>
+  </data>
+  <data name="Help_Swarm_Entry" xml:space="preserve">
+    <value>Nach Stille: sofort auf dem Akkord beginnen oder den ersten Akkord aus einem dichten Schwarm entstehen lassen.</value>
+  </data>
+  <data name="Swarm_EntryChord" xml:space="preserve">
+    <value>Auf dem Akkord</value>
+  </data>
+  <data name="Swarm_EntrySwarm" xml:space="preserve">
+    <value>Aus dem Schwarm</value>
+  </data>
+  <data name="Swarm_ChordHelper" xml:space="preserve">
+    <value>Akkordhilfe</value>
+  </data>
+  <data name="Help_Swarm_ChordHelper" xml:space="preserve">
+    <value>Macht aus jeder Taste einen Akkord auf diesem Grundton.</value>
+  </data>
+  <data name="Swarm_ChordOff" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="Swarm_ChordPower" xml:space="preserve">
+    <value>Grundton und Quinte</value>
+  </data>
+  <data name="Swarm_ChordMajor" xml:space="preserve">
+    <value>Dur</value>
+  </data>
+  <data name="Swarm_ChordMinor" xml:space="preserve">
+    <value>Moll</value>
+  </data>
+  <data name="Swarm_ChordSuspended" xml:space="preserve">
+    <value>Vorhalt (4)</value>
+  </data>
+  <data name="Swarm_ChordMinorSeventh" xml:space="preserve">
+    <value>Moll 7</value>
+  </data>
+  <data name="Swarm_ChordMajorNinth" xml:space="preserve">
+    <value>Dur 7/9</value>
+  </data>
+  <data name="Swarm_Layers" xml:space="preserve">
+    <value>Schichten</value>
+  </data>
+  <data name="Help_Swarm_Layers" xml:space="preserve">
+    <value>Drei Schichten in den Farben der Bühne: 12 tiefe, 30 mittlere und 22 hohe Stimmen. Jede hat ihre Klangquelle, ihren Pegel und ihre Oktave.</value>
+  </data>
+  <data name="Swarm_Low" xml:space="preserve">
+    <value>Tief</value>
+  </data>
+  <data name="Swarm_Middle" xml:space="preserve">
+    <value>Mitte</value>
+  </data>
+  <data name="Swarm_High" xml:space="preserve">
+    <value>Hoch</value>
+  </data>
+  <data name="Swarm_Octave" xml:space="preserve">
+    <value>Oktave</value>
+  </data>
+  <data name="Swarm_OctaveDown" xml:space="preserve">
+    <value>Eine Oktave tiefer</value>
+  </data>
+  <data name="Swarm_OctaveUp" xml:space="preserve">
+    <value>Eine Oktave höher</value>
+  </data>
+  <data name="Swarm_Pattern" xml:space="preserve">
+    <value>Puls-Muster</value>
+  </data>
+  <data name="Help_Swarm_Pattern" xml:space="preserve">
+    <value>Rhythmus der mittleren Schicht, ein Takt in Sechzehnteln. Zu hören, sobald der Regler Puls aufgedreht ist.</value>
+  </data>
+  <data name="Swarm_Space" xml:space="preserve">
+    <value>Raum und Verlauf</value>
+  </data>
+  <data name="Swarm_Magnet" xml:space="preserve">
+    <value>Magnet</value>
+  </data>
 </root>
