@@ -79,6 +79,13 @@ public sealed class SwarmStage : FrameworkElement
             drawingContext.DrawImage(_bitmap, new Rect(LabelWidth, 0.0, StageWidth, ActualHeight));
         }
 
+        if (global::AF.Mixer.ViewModels.Film.FilmPointer.Grab is { } grabbed)
+        {
+            Point center = new(LabelWidth + (SwarmStageRenderer.HorizontalShare(grabbed.Pan) * StageWidth), SwarmStageRenderer.VerticalShare(grabbed.Pitch) * ActualHeight);
+            drawingContext.DrawEllipse(null, new Pen(Brushes.White, 2.0), center, 13.0, 13.0);
+            drawingContext.DrawEllipse(Brushes.White, null, center, 3.0, 3.0);
+        }
+
         for (int octave = 1; octave <= 7; octave++)
         {
             FormattedText label = text("C" + octave.ToString(CultureInfo.InvariantCulture), 11.0, s_labelBrush);
@@ -169,6 +176,11 @@ public sealed class SwarmStage : FrameworkElement
     private void onRendering(object? sender, EventArgs eventArguments)
     {
         TimeSpan now = eventArguments is RenderingEventArgs rendering ? rendering.RenderingTime : TimeSpan.FromMilliseconds(Environment.TickCount64);
+        if (global::AF.Mixer.ViewModels.Film.FilmClock.IsFilming)
+        {
+            now = TimeSpan.FromMilliseconds(global::AF.Mixer.ViewModels.Film.FilmClock.FilmMilliseconds);
+        }
+
         if (now == _lastFrame || _bitmap is null)
         {
             return;
@@ -182,6 +194,10 @@ public sealed class SwarmStage : FrameworkElement
         {
             // Das Bild zeigt sich ohne neues OnRender; nur der Hinweis braucht eines.
             copyPixels();
+            if (global::AF.Mixer.ViewModels.Film.FilmClock.IsFilming)
+            {
+                InvalidateVisual();
+            }
         }
 
         if (isLit != _wasLit)

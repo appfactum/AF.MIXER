@@ -16,7 +16,6 @@ public sealed class SwarmStageRenderer
     /// <summary>Höchste gezeigte Tonhöhe.</summary>
     public const double HighestPitch = 105.0;
 
-    private const double TrailSeconds = 0.13;
     private const double PanShare = 0.94;
     private const uint Opaque = 0xFF00_0000;
 
@@ -33,6 +32,9 @@ public sealed class SwarmStageRenderer
     {
         Array.Fill(_previous, (double.NaN, double.NaN));
     }
+
+    /// <summary>Dauer des Schweifs (Film: bildfüllend länger).</summary>
+    public double TrailSeconds { get; set; } = 0.13;
 
     /// <summary>Breite in Pixeln.</summary>
     public int Width { get; private set; }

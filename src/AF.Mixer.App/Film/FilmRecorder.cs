@@ -17,6 +17,8 @@ internal static class FilmRecorder
 {
     private const int FrameWidth = 2560;
     private const int FrameHeight = 1440;
+    private const int StageWidth = 1920;
+    private const int StageHeight = 1080;
     private const int FramesPerSecond = 30;
     private const int SamplesPerFrame = 48_000 / FramesPerSecond;
 
@@ -58,7 +60,8 @@ internal static class FilmRecorder
             MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
             assistantWindow.Show();
         });
-        FilmScript script = scene.StartsWith("a_", StringComparison.Ordinal)
+        FilmScript script = scene.StartsWith("s_", StringComparison.Ordinal) ? new SwarmFilmScenes(main, audio).Create(scene)
+            : scene.StartsWith("a_", StringComparison.Ordinal)
             ? await new AudioFilmScenes(main, audio, new PromptStage(window)).CreateAsync(scene)
             : scenes.Create(scene);
         await settleAsync(3000);
@@ -67,7 +70,12 @@ internal static class FilmRecorder
         using FileStream sound = File.Create(Path.Combine(folder, scene + ".f32"));
         float[] block = new float[SamplesPerFrame];
         byte[] soundBytes = new byte[SamplesPerFrame * 4];
-        Process? encoder = stillSeconds > 0 ? null : startEncoder(Path.Combine(folder, scene + ".mp4"));
+        Process? encoder = stillSeconds > 0 ? null : startEncoder(Path.Combine(folder, scene + ".mp4"), FrameWidth, FrameHeight);
+        bool hasStage = scene.StartsWith("s_", StringComparison.Ordinal);
+        Process? stageEncoder = stillSeconds > 0 || !hasStage ? null : startEncoder(Path.Combine(folder, scene + "-stage.mp4"), StageWidth, StageHeight);
+        global::AF.Mixer.ViewModels.Instruments.SwarmStageRenderer stage = new() { TrailSeconds = 0.32 };
+        stage.Resize(StageWidth, StageHeight);
+        byte[] stageBytes = new byte[StageWidth * StageHeight * 4];
         double previousBeat = -1.0;
         string previousTarget = string.Empty;
         Stopwatch watch = Stopwatch.StartNew();
@@ -92,6 +100,17 @@ internal static class FilmRecorder
                 sound.Write(soundBytes);
                 FilmClock.FilmMilliseconds = (seconds + (half * 0.5 / FramesPerSecond)) * 1000.0;
                 main.RefreshFromEngine();
+                if (hasStage)
+                {
+                    stage.Draw(main.Tracks.FirstOrDefault(track => track.Name == script.StageTrack)?.Runtime.InstrumentNode.Instrument as global::AF.Mixer.Dsp.Instruments.Swarm.SwarmSynthesizer, 0.5 / FramesPerSecond);
+                }
+            }
+
+            if (stageEncoder is not null)
+            {
+                Buffer.BlockCopy(stage.Pixels, 0, stageBytes, 0, stageBytes.Length);
+                drawRing(stageBytes);
+                stageEncoder.StandardInput.BaseStream.Write(stageBytes);
             }
 
             if (!script.Pending.IsCompleted)
@@ -148,6 +167,15 @@ internal static class FilmRecorder
                 jpeg.Frames.Add(BitmapFrame.Create(new TransformedBitmap(still, new ScaleTransform(0.625, 0.625))));
                 using FileStream file = File.Create(Path.Combine(folder, $"{scene}-{seconds:000.0}.jpg"));
                 jpeg.Save(file);
+                if (hasStage)
+                {
+                    Buffer.BlockCopy(stage.Pixels, 0, stageBytes, 0, stageBytes.Length);
+                    drawRing(stageBytes);
+                    JpegBitmapEncoder stageJpeg = new() { QualityLevel = 88 };
+                    stageJpeg.Frames.Add(BitmapFrame.Create(BitmapSource.Create(StageWidth, StageHeight, 96, 96, PixelFormats.Bgr32, null, stageBytes, StageWidth * 4)));
+                    using FileStream stageFile = File.Create(Path.Combine(folder, $"{scene}-{seconds:000.0}-stage.jpg"));
+                    stageJpeg.Save(stageFile);
+                }
             }
             else
             {
@@ -157,6 +185,12 @@ internal static class FilmRecorder
                     s_log.WriteLine($"{seconds:0.00} Bild {frame}, {watch.Elapsed.TotalSeconds:0} s");
                 }
             }
+        }
+
+        if (stageEncoder is not null)
+        {
+            stageEncoder.StandardInput.Close();
+            stageEncoder.WaitForExit();
         }
 
         if (encoder is not null)
@@ -169,9 +203,34 @@ internal static class FilmRecorder
         s_log.WriteLine($"fertig nach {watch.Elapsed.TotalSeconds:0} s");
     }
 
-    private static Process startEncoder(string path)
+    // Ring um die Stelle, an der der Schwarm gegriffen wird.
+    private static void drawRing(byte[] pixels)
     {
-        ProcessStartInfo info = new("ffmpeg", $"-y -v error -f rawvideo -pix_fmt bgr0 -s {FrameWidth}x{FrameHeight} -r {FramesPerSecond} -i - -c:v libx264 -preset veryfast -crf 15 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709:out_range=tv \"{path}\"")
+        if (FilmPointer.Grab is not { } grabbed)
+        {
+            return;
+        }
+
+        double centerHorizontal = global::AF.Mixer.ViewModels.Instruments.SwarmStageRenderer.HorizontalShare(grabbed.Pan) * StageWidth;
+        double centerVertical = global::AF.Mixer.ViewModels.Instruments.SwarmStageRenderer.VerticalShare(grabbed.Pitch) * StageHeight;
+        for (int row = Math.Max(0, (int)centerVertical - 34); row < Math.Min(StageHeight, (int)centerVertical + 35); row++)
+        {
+            for (int column = Math.Max(0, (int)centerHorizontal - 34); column < Math.Min(StageWidth, (int)centerHorizontal + 35); column++)
+            {
+                double distance = Math.Sqrt(((column - centerHorizontal) * (column - centerHorizontal)) + ((row - centerVertical) * (row - centerVertical)));
+                double strength = Math.Max(Math.Clamp(2.5 - Math.Abs(distance - 28.0), 0.0, 1.0), Math.Clamp(6.0 - distance, 0.0, 1.0));
+                int offset = ((row * StageWidth) + column) * 4;
+                for (int channel = 0; channel < 3; channel++)
+                {
+                    pixels[offset + channel] = (byte)(pixels[offset + channel] + ((255 - pixels[offset + channel]) * strength));
+                }
+            }
+        }
+    }
+
+    private static Process startEncoder(string path, int width, int height)
+    {
+        ProcessStartInfo info = new("ffmpeg", $"-y -v error -f rawvideo -pix_fmt bgr0 -s {width}x{height} -r {FramesPerSecond} -i - -c:v libx264 -preset veryfast -crf 15 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709:out_range=tv \"{path}\"")
         {
             RedirectStandardInput = true,
             UseShellExecute = false,

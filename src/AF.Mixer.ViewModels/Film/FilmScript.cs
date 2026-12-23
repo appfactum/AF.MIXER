@@ -21,6 +21,9 @@ public sealed class FilmScript
     /// <summary>Welches Fenster gefilmt wird: main, mixer, assistant oder editor:Spurname.</summary>
     public string Target { get; set; } = "main";
 
+    /// <summary>Spur mit AF Schwarm, deren Bühne zusätzlich bildfüllend gefilmt wird; leer = keine.</summary>
+    public string StageTrack { get; set; } = string.Empty;
+
     /// <summary>Kleines Fenster über dem Hauptfenster: recording, prompt oder leer.</summary>
     public string Overlay { get; set; } = string.Empty;
 
