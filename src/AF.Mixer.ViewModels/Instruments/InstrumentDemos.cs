@@ -480,12 +480,12 @@ public static class InstrumentDemos
     // sich noch einmal und kommt auf A-Dur an.
     private static InstrumentDemo SwarmJourney()
     {
-        Phrase phrase = new(40);
-        phrase.AddChord(0, 6, [56, 57, 59, 60, 62], 0.55);
+        Phrase phrase = new(24);
+        phrase.AddChord(0, 4, [56, 57, 59, 60, 62], 0.55);
         (double Start, double Length, int[] Notes, double Velocity)[] chords =
         [
-            (6, 6, [57, 60, 64], 0.9), (12, 4, [53, 57, 60], 0.8), (16, 4, [55, 60, 64], 0.8), (20, 4, [55, 59, 62], 0.85),
-            (24, 4, [57, 60, 64, 69], 0.9), (28, 4, [56, 57, 59, 62, 65], 0.75), (32, 7.5, [57, 61, 64, 69], 1.0),
+            (4, 4, [57, 60, 64], 0.9), (8, 4, [53, 57, 60], 0.8), (12, 4, [55, 59, 62], 0.85), (16, 3, [56, 57, 59, 62, 65], 0.75),
+            (19, 5, [57, 61, 64, 69], 1.0),
         ];
         foreach ((double start, double length, int[] notes, double velocity) in chords)
         {
@@ -498,14 +498,14 @@ public static class InstrumentDemos
     // Akkordfolge in d-Moll, 108 BPM: jeder Akkord ein Flug, am Ende zwei Wechsel je Takt.
     private static InstrumentDemo SwarmProgression()
     {
-        Phrase phrase = new(32);
-        int[][] chords = [[57, 62, 65], [58, 62, 65], [53, 57, 60], [55, 60, 64], [57, 62, 65], [58, 62, 65]];
+        Phrase phrase = new(28);
+        int[][] chords = [[57, 62, 65], [58, 62, 65], [53, 57, 60], [55, 60, 64], [57, 62, 65]];
         for (int index = 0; index < chords.Length; index++)
         {
             phrase.AddChord(index * 4.0, 4, chords[index], 0.8);
         }
 
-        phrase.AddChord(24, 2, [55, 58, 62], 0.85).AddChord(26, 2, [57, 61, 64], 0.85).AddChord(28, 4, [57, 62, 65, 69], 0.95);
+        phrase.AddChord(20, 2, [55, 58, 62], 0.85).AddChord(22, 2, [57, 61, 64], 0.85).AddChord(24, 4, [57, 62, 65, 69], 0.95);
         return phrase.Build("Demo_SwarmProgression", 108);
     }
 

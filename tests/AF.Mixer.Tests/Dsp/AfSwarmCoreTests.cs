@@ -272,6 +272,38 @@ public sealed class AfSwarmCoreTests
         Assert.True(brutal.High - brutal.Low > clean.High - clean.Low + 6.0);
     }
 
+    /// <summary>Eine andere Klangquelle im laufenden Klang blendet weich über, ohne Knacken.</summary>
+    [Fact]
+    public void ChangingTheSource_DoesNotClick()
+    {
+        SwarmParameters sound = dry(parameters => parameters.Light = 0.3);
+        SwarmSynthesizer swarm = create(sound);
+        press(swarm, 57, 60, 64);
+        render(swarm, 1.0);
+        double calm = roughness(render(swarm, 0.5).Left);
+        foreach (SwarmSource source in new[] { SwarmSource.Choir, SwarmSource.Bells, SwarmSource.Organ })
+        {
+            SwarmParameters changed = swarm.Parameters.Clone();
+            changed.Layers[1].Source = source;
+            changed.Layers[0].Source = source;
+            swarm.LoadParameters(SwarmSynthesizer.PrepareForPlaying(changed));
+            double rough = roughness(render(swarm, 0.3).Left);
+            Assert.True(rough < calm * 4.0, $"{source}: {rough:F4} statt {calm:F4}");
+        }
+    }
+
+    // Größte dritte Differenz: ein Knacken sticht heraus, ein dunkler Klang nicht.
+    private static double roughness(float[] samples)
+    {
+        double largest = 0.0;
+        for (int index = 3; index < samples.Length; index++)
+        {
+            largest = Math.Max(largest, Math.Abs(samples[index] - (3.0 * samples[index - 1]) + (3.0 * samples[index - 2]) - samples[index - 3]));
+        }
+
+        return largest;
+    }
+
     /// <summary>Der Magnet zieht alle Stimmen an eine Stelle; losgelassen kehren sie zum Akkord zurück.</summary>
     [Fact]
     public void Magnet_PullsTheSwarm_AndLetsGo()

@@ -447,14 +447,15 @@ public sealed partial class SwarmSynthesizer
             float change = (float)(elapsedSeconds / 0.012);
             if (!ReferenceEquals(Table, wanted))
             {
-                SwapGain = Math.Max(0f, SwapGain - change);
+                // Umgeschaltet wird erst, wenn der vorige Abschnitt schon ganz still endete.
                 if (SwapGain == 0f)
                 {
                     Table = wanted;
                     Source = source;
-                    Reset();
-                    SwapGain = 0f;
+                    return;
                 }
+
+                SwapGain = Math.Max(0f, SwapGain - change);
             }
             else if (SwapGain < 1f)
             {
