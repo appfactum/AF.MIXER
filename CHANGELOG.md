@@ -2,6 +2,10 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Audio-Editor: zusammengesetzte Takes werden richtig untersucht
+
+- Bei einem Clip aus mehreren Takes (Ebene „Takes“) untersuchten **Timing**, **Tonhöhe** und **Spektrum** nur den aktiven Take. In den Bereichen der anderen Takes zog „Quantisieren“ deshalb an falschen Stellen, und Töne und Reparaturen landeten im falschen Take. Jetzt zählt die Aufnahme, die wirklich erklingt; jede Korrektur geht an den Take, der dort spielt.
+
 ## Aufnahme direkt nach einem Sprung beginnt an der richtigen Stelle
 
 - Wer mit eingeschaltetem Vorlauf an eine andere Stelle sprang (z. B. an den Anfang) und sofort aufnahm, bekam den Clip an der alten Stelle, und auch die Wiedergabe startete dort. Jetzt zählt immer das Ziel des Sprungs.

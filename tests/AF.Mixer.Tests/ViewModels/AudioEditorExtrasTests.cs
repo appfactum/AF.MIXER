@@ -313,6 +313,74 @@ public sealed class AudioEditorExtrasTests
         }
     }
 
+    /// <summary>Nach dem Zusammensetzen untersuchen Timing, Tonhöhe und Spektrum das, was erklingt – und ändern den richtigen Take.</summary>
+    [Fact]
+    public async Task Comp_IsAnalyzedAsItSounds_AndEditsReachThePlayingTake()
+    {
+        // Gezupfte Töne an den Schlägen first, first + 1, … (120 BPM: ein Schlag = 0,5 s), davor lead Sekunden Vorlauf in der Datei.
+        float[] Plucks(double hertz, double first, double lead) => [.. Enumerable.Range(0, (int)((2.0 + lead) * SampleRate)).Select(index =>
+        {
+            double beat = ((index / (double)SampleRate) - lead) / 0.5;
+            double sinceHit = (beat - first) - Math.Floor(beat - first);
+            return beat < first || sinceHit > 0.7 ? 0f : (float)(0.5 * Math.Exp(-2.0 * sinceHit) * Math.Sin(2.0 * Math.PI * hertz * index / SampleRate));
+        })];
+        (MainViewModel main, string path) = Open(Plucks(220.0, 0.5, 0.0));
+        const double Lead = 0.1;
+        double secondHertz = 330.0 * Math.Pow(2.0, 0.4 / 12.0);
+        string second = Write(Plucks(secondHertz, 0.6, Lead));
+        using MainViewModel disposable = main;
+        try
+        {
+            ClipViewModel clip = main.Arrangement.SelectedClip!;
+            clip.Track.EditClip(clip, definition => definition.Audio!.Takes.Add(new AudioTakeDefinition { Name = "Take 2", FilePath = second, FileOffsetSeconds = Lead }), "Edit_Comp");
+            main.Arrangement.SelectClip(null);
+            main.Arrangement.SelectClip(clip);
+            main.AudioEditor.CompToTake(1.0, 3.0, 1);
+            AudioEditorViewModel editor = main.AudioEditor;
+
+            editor.Layer = AudioEditorLayer.Timing;
+            await editor.TransientsTask;
+            double[] expected = [0.5, 1.6, 2.6, 3.5];
+            foreach (double beat in expected)
+            {
+                Assert.Contains(editor.TransientBeats, found => Math.Abs(found - beat) < 0.04);
+            }
+
+            Assert.DoesNotContain(editor.TransientBeats, found => Math.Abs(found - 1.5) < 0.04 || Math.Abs(found - 2.5) < 0.04);
+
+            editor.Layer = AudioEditorLayer.Pitch;
+            await editor.PitchTask;
+            AudioPitchNote sharp = editor.PitchNotes.First(note => note.StartBeat is > 1.5 and < 1.8);
+            Assert.InRange(sharp.OriginalPitch, 64.2, 64.6);
+            Assert.InRange(editor.PitchNotes[0].OriginalPitch, 56.9, 57.1);
+            editor.ShiftNote(sharp.Index, -0.4);
+            PitchEdit edit = Assert.Single(main.Arrangement.SelectedClip!.Definition.Audio!.PitchEdits);
+            Assert.Equal(1, edit.TakeIndex);
+            Assert.InRange(edit.StartSeconds, 0.85, 0.95);
+            Assert.Equal(-0.4, editor.PitchNotes[sharp.Index].ShiftSemitones, 6);
+
+            // Eine Reparatur über die Naht hinweg trifft beide Takes an der richtigen Stelle, in einem Rückgängig-Schritt.
+            editor.Layer = AudioEditorLayer.Spectrum;
+            await editor.SpectrumTask;
+            Spectrogram picture = editor.Spectrum!;
+            int column = (int)(0.85 / picture.SecondsPerColumn);
+            Assert.True(picture.ValueAt(column, (int)picture.RowOfHertz(secondHertz)) > picture.ValueAt(column, (int)picture.RowOfHertz(220.0)));
+            editor.SetSelection(0.5, 2.0);
+            editor.DeclickCommand.Execute(null);
+            List<AudioRepair> repairs = main.Arrangement.SelectedClip!.Definition.Audio!.Repairs;
+            Assert.Equal(2, repairs.Count);
+            Assert.Equal((0, 0.25, 0.5), (repairs[0].TakeIndex, Math.Round(repairs[0].StartSeconds, 6), Math.Round(repairs[0].EndSeconds, 6)));
+            Assert.Equal((1, 0.6, 1.1), (repairs[1].TakeIndex, Math.Round(repairs[1].StartSeconds, 6), Math.Round(repairs[1].EndSeconds, 6)));
+            main.UndoCommand.Execute(null);
+            Assert.Empty(main.Arrangement.SelectedClip!.Definition.Audio!.Repairs);
+        }
+        finally
+        {
+            TestFiles.DeleteFile(path);
+            TestFiles.DeleteFile(second);
+        }
+    }
+
     private static double Level(float[] data, double hertz, double fromSeconds, double toSeconds)
     {
         int from = (int)(fromSeconds * SampleRate);

@@ -404,22 +404,34 @@ public sealed partial class AudioClipEditorViewModel : ObservableObject
     /// <param name="highHertz">Obere Frequenz (nur Abschwächen; 0 = bis ganz oben).</param>
     /// <param name="amount">Abschwächen: dB (negativ); sonst Stärke 0 … 1.</param>
     public void AddRepair(AudioRepairKind kind, double startSeconds, double endSeconds, double lowHertz, double highHertz, double amount)
+        => AddRepair(kind, [(Audio.ActiveTakeIndex, startSeconds, endSeconds)], lowHertz, highHertz, amount);
+
+    /// <summary>Fügt eine Reparatur hinzu, die über mehrere Takes eines Comps reichen darf (ein Rückgängig-Schritt).</summary>
+    /// <param name="kind">Art.</param>
+    /// <param name="ranges">Je Take der Bereich in Sekunden ab Anfang seiner Datei.</param>
+    /// <param name="lowHertz">Untere Frequenz (nur Abschwächen; 0 = von ganz unten).</param>
+    /// <param name="highHertz">Obere Frequenz (nur Abschwächen; 0 = bis ganz oben).</param>
+    /// <param name="amount">Abschwächen: dB (negativ); sonst Stärke 0 … 1.</param>
+    public void AddRepair(AudioRepairKind kind, IReadOnlyList<(int TakeIndex, double StartSeconds, double EndSeconds)> ranges, double lowHertz, double highHertz, double amount)
     {
-        if (!double.IsFinite(startSeconds) || !double.IsFinite(endSeconds) || !double.IsFinite(amount) || endSeconds - startSeconds < 0.001)
+        ArgumentNullException.ThrowIfNull(ranges);
+        List<(int TakeIndex, double StartSeconds, double EndSeconds)> valid =
+            [.. ranges.Where(range => double.IsFinite(range.StartSeconds) && double.IsFinite(range.EndSeconds) && range.EndSeconds - range.StartSeconds >= 0.001)];
+        if (valid.Count == 0 || !double.IsFinite(amount))
         {
             return;
         }
 
-        EditRepairs(audio => audio.Repairs.Add(new AudioRepair
+        EditRepairs(audio => audio.Repairs.AddRange(valid.Select(range => new AudioRepair
         {
-            TakeIndex = audio.ActiveTakeIndex,
+            TakeIndex = range.TakeIndex,
             Kind = kind,
-            StartSeconds = Math.Max(0.0, startSeconds),
-            EndSeconds = endSeconds,
+            StartSeconds = Math.Max(0.0, range.StartSeconds),
+            EndSeconds = range.EndSeconds,
             LowHertz = Math.Max(0.0, lowHertz),
             HighHertz = Math.Max(0.0, highHertz),
             Amount = kind == AudioRepairKind.Attenuate ? Math.Clamp(amount, -60.0, 0.0) : Math.Clamp(amount, 0.0, 1.0),
-        }));
+        })));
     }
 
     /// <summary>Fügt eine mit dem Pinsel gemalte Abschwächung am aktiven Take hinzu (ein Rückgängig-Schritt).</summary>
@@ -427,7 +439,8 @@ public sealed partial class AudioClipEditorViewModel : ObservableObject
     /// <param name="brushSeconds">Halbe Breite des Pinsels in der Zeit.</param>
     /// <param name="brushOctaves">Halbe Höhe des Pinsels in Oktaven.</param>
     /// <param name="decibels">Abschwächung in dB (negativ).</param>
-    public void AddBrushRepair(IReadOnlyList<(double Seconds, double Hertz)> stroke, double brushSeconds, double brushOctaves, double decibels)
+    /// <param name="takeIndex">Take; null = der aktive.</param>
+    public void AddBrushRepair(IReadOnlyList<(double Seconds, double Hertz)> stroke, double brushSeconds, double brushOctaves, double decibels, int? takeIndex = null)
     {
         ArgumentNullException.ThrowIfNull(stroke);
         List<AudioBrushPoint> points = [.. stroke.Where(point => double.IsFinite(point.Seconds) && double.IsFinite(point.Hertz) && point.Hertz > 0.0)
@@ -439,7 +452,7 @@ public sealed partial class AudioClipEditorViewModel : ObservableObject
 
         EditRepairs(audio => audio.Repairs.Add(new AudioRepair
         {
-            TakeIndex = audio.ActiveTakeIndex,
+            TakeIndex = takeIndex ?? audio.ActiveTakeIndex,
             Kind = AudioRepairKind.Attenuate,
             StartSeconds = points.Min(point => point.Seconds),
             EndSeconds = points.Max(point => point.Seconds),
@@ -475,14 +488,16 @@ public sealed partial class AudioClipEditorViewModel : ObservableObject
 
     /// <summary>Verschiebung des Tons, der an dieser Stelle der Datei des aktiven Takes beginnt (0 ohne Korrektur).</summary>
     /// <param name="startSeconds">Beginn des Tons in Sekunden ab Anfang der Datei.</param>
-    public double PitchShiftOf(double startSeconds)
-        => FindPitchEdit(Audio, startSeconds)?.ShiftSemitones ?? 0.0;
+    /// <param name="takeIndex">Take; null = der aktive.</param>
+    public double PitchShiftOf(double startSeconds, int? takeIndex = null)
+        => FindPitchEdit(Audio, startSeconds, takeIndex)?.ShiftSemitones ?? 0.0;
 
     /// <summary>Verschiebt einen Ton des aktiven Takes in der Tonhöhe (0 nimmt die Korrektur zurück).</summary>
     /// <param name="startSeconds">Beginn des Tons in Sekunden ab Anfang der Datei.</param>
     /// <param name="endSeconds">Ende des Tons.</param>
     /// <param name="semitones">Verschiebung in Halbtönen.</param>
-    public void SetPitchShift(double startSeconds, double endSeconds, double semitones)
+    /// <param name="takeIndex">Take; null = der aktive.</param>
+    public void SetPitchShift(double startSeconds, double endSeconds, double semitones, int? takeIndex = null)
     {
         if (Clip.Definition.Audio is null || !double.IsFinite(startSeconds) || !double.IsFinite(endSeconds) || !double.IsFinite(semitones) || endSeconds <= startSeconds)
         {
@@ -490,14 +505,14 @@ public sealed partial class AudioClipEditorViewModel : ObservableObject
         }
 
         double shift = Math.Clamp(semitones, -MaximumPitchShift, MaximumPitchShift);
-        if (Math.Abs(PitchShiftOf(startSeconds) - shift) < 1e-6)
+        if (Math.Abs(PitchShiftOf(startSeconds, takeIndex) - shift) < 1e-6)
         {
             return;
         }
 
         EditPitch(audio =>
         {
-            PitchEdit? existing = FindPitchEdit(audio, startSeconds);
+            PitchEdit? existing = FindPitchEdit(audio, startSeconds, takeIndex);
             if (Math.Abs(shift) < 1e-4)
             {
                 if (existing is not null)
@@ -510,7 +525,7 @@ public sealed partial class AudioClipEditorViewModel : ObservableObject
 
             if (existing is null)
             {
-                existing = new PitchEdit { TakeIndex = audio.ActiveTakeIndex, StartSeconds = startSeconds, EndSeconds = endSeconds };
+                existing = new PitchEdit { TakeIndex = takeIndex ?? audio.ActiveTakeIndex, StartSeconds = startSeconds, EndSeconds = endSeconds };
                 audio.PitchEdits.Add(existing);
             }
 
@@ -518,8 +533,8 @@ public sealed partial class AudioClipEditorViewModel : ObservableObject
         });
     }
 
-    private static PitchEdit? FindPitchEdit(AudioClipContent audio, double startSeconds)
-        => audio.PitchEdits.FirstOrDefault(edit => edit.TakeIndex == audio.ActiveTakeIndex && Math.Abs(edit.StartSeconds - startSeconds) < 0.005);
+    private static PitchEdit? FindPitchEdit(AudioClipContent audio, double startSeconds, int? takeIndex)
+        => audio.PitchEdits.FirstOrDefault(edit => edit.TakeIndex == (takeIndex ?? audio.ActiveTakeIndex) && Math.Abs(edit.StartSeconds - startSeconds) < 0.005);
 
     // Ändert die Tonhöhenkorrektur: beim Ziehen ohne eigenen Rückgängig-Schritt, sonst mit.
     private void EditPitch(Action<AudioClipContent> change)
