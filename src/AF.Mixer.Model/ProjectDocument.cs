@@ -260,6 +260,11 @@ public enum InstrumentKind
     /// AF.Rack: monophoner modularer Synthesizer im Eurorack-Stil – Module einbauen, mit Kabeln verbinden, Sequenzer.
     /// </summary>
     Rack,
+
+    /// <summary>
+    /// AF Schwarm: 64 Stimmen, die im Takt von Akkord zu Akkord fliegen; fünf Hauptregler von der Fläche bis zum Chaos.
+    /// </summary>
+    Swarm,
 }
 
 /// <summary>Hilfen zu <see cref="InstrumentKind"/>.</summary>

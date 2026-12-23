@@ -20,6 +20,9 @@ public enum DemoFamily
     /// <summary>FM-Synthesizer (Glocken, E-Pianos, Bässe).</summary>
     Fm,
 
+    /// <summary>AF Schwarm (Ankünfte, Flüge, Melodien).</summary>
+    Swarm,
+
     /// <summary>Schlagzeug und Pads.</summary>
     Drums,
 
@@ -63,6 +66,7 @@ public static class InstrumentDemos
         DemoFamily.Mono => [MonoBass(), MonoLead(), MonoSequence()],
         DemoFamily.Poly => [PolyPad(), PolyArpeggio(), PolyStabs()],
         DemoFamily.Fm => [FmChords(), FmBells(), FmBass()],
+        DemoFamily.Swarm => [SwarmJourney(), SwarmProgression(), SwarmMelody()],
         DemoFamily.Drums => [DrumsRock(), DrumsFunk(), DrumsElectro()],
         _ => [GeneralChords(), GeneralMelody(), GeneralRange()],
     };
@@ -468,6 +472,60 @@ public static class InstrumentDemos
 
         phrase.Add(0, 0.5, Crash, 0.75).Add(16, 0.5, Crash, 0.75);
         return phrase.Build("Demo_DrumsElectro", 124);
+    }
+
+    // ----- Schwarm --------------------------------------------------------------------------------------------------
+
+    // Reise in a-Moll, 96 BPM: Aus einer dichten Tontraube (Spannung) landet der Schwarm auf Am, fliegt durch die Tonart, reibt
+    // sich noch einmal und kommt auf A-Dur an.
+    private static InstrumentDemo SwarmJourney()
+    {
+        Phrase phrase = new(40);
+        phrase.AddChord(0, 6, [56, 57, 59, 60, 62], 0.55);
+        (double Start, double Length, int[] Notes, double Velocity)[] chords =
+        [
+            (6, 6, [57, 60, 64], 0.9), (12, 4, [53, 57, 60], 0.8), (16, 4, [55, 60, 64], 0.8), (20, 4, [55, 59, 62], 0.85),
+            (24, 4, [57, 60, 64, 69], 0.9), (28, 4, [56, 57, 59, 62, 65], 0.75), (32, 7.5, [57, 61, 64, 69], 1.0),
+        ];
+        foreach ((double start, double length, int[] notes, double velocity) in chords)
+        {
+            phrase.AddChord(start, length, notes, velocity);
+        }
+
+        return phrase.Build("Demo_SwarmJourney", 96);
+    }
+
+    // Akkordfolge in d-Moll, 108 BPM: jeder Akkord ein Flug, am Ende zwei Wechsel je Takt.
+    private static InstrumentDemo SwarmProgression()
+    {
+        Phrase phrase = new(32);
+        int[][] chords = [[57, 62, 65], [58, 62, 65], [53, 57, 60], [55, 60, 64], [57, 62, 65], [58, 62, 65]];
+        for (int index = 0; index < chords.Length; index++)
+        {
+            phrase.AddChord(index * 4.0, 4, chords[index], 0.8);
+        }
+
+        phrase.AddChord(24, 2, [55, 58, 62], 0.85).AddChord(26, 2, [57, 61, 64], 0.85).AddChord(28, 4, [57, 62, 65, 69], 0.95);
+        return phrase.Build("Demo_SwarmProgression", 108);
+    }
+
+    // Melodie in C-Dur, 92 BPM: einzelne Töne bündeln den ganzen Schwarm, an den Phrasenenden öffnet er sich zum Akkord.
+    private static InstrumentDemo SwarmMelody()
+    {
+        Phrase phrase = new(24);
+        (double Start, double Length, int Note)[] line =
+        [
+            (0, 1, 67), (1, 1, 72), (2, 1.5, 76), (3.5, 0.5, 74), (4, 1, 72), (5, 1, 69),
+            (8, 1, 69), (9, 1, 72), (10, 1.5, 77), (11.5, 0.5, 76), (12, 1, 74), (13, 1, 71),
+            (16, 1, 72), (17, 1, 76), (18, 1.5, 79), (19.5, 0.5, 77),
+        ];
+        foreach ((double start, double length, int note) in line)
+        {
+            phrase.Add(start, length, note, 0.85);
+        }
+
+        phrase.AddChord(6, 2, [60, 65, 69], 0.75).AddChord(14, 2, [59, 62, 67], 0.75).AddChord(20, 4, [60, 64, 67, 76], 0.9);
+        return phrase.Build("Demo_SwarmMelody", 92);
     }
 
     // ----- Allgemein ------------------------------------------------------------------------------------------------
