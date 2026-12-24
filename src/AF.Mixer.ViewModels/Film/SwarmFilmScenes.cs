@@ -117,7 +117,7 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
         return script;
     }
 
-    // ===== 3 Die fünf Hauptregler, einer nach dem anderen =====
+    // ===== 3 Die sechs Hauptregler, einer nach dem anderen =====
 
     private FilmScript controls()
     {
@@ -127,45 +127,47 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
             swarm.InstrumentMacros[identifier] = value;
         }
 
-        MidiClipDefinition clip = clipOf("Swarm", 0, 112);
+        MidiClipDefinition clip = clipOf("Swarm", 0, 128);
         int[][] chords = [s_dMinor, s_bFlat, s_f, s_c];
-        for (int bar = 0; bar < 26; bar++)
+        for (int bar = 0; bar < 30; bar++)
         {
-            chord(clip, bar * 4.0, 4.0, bar is >= 23 and < 25 ? s_a : bar == 25 ? s_d : chords[bar % 4], 0.9);
+            chord(clip, bar * 4.0, 4.0, bar is >= 27 and < 29 ? s_a : bar == 29 ? s_d : chords[bar % 4], 0.9);
         }
 
-        clip.Notes.RemoveAll(note => note.StartBeat >= 100.0);
-        chord(clip, 100, 9, [57, 62, 66, 69], 1.0);
+        clip.Notes.RemoveAll(note => note.StartBeat >= 116.0);
+        chord(clip, 116, 9, [57, 62, 66, 69], 1.0);
         swarm.Clips.Add(clip);
         TrackDefinition percussion = drums("Drums", -11.0);
-        MidiClipDefinition beat = clipOf("Drums", 0, 112);
-        toms(beat, 40, 56, false);
-        toms(beat, 56, 88, true);
-        hit(beat, 40, 74, 0.7);
-        hit(beat, 56, 74, 0.9);
+        MidiClipDefinition beat = clipOf("Drums", 0, 128);
+        toms(beat, 56, 72, false);
+        toms(beat, 72, 104, true);
+        hit(beat, 56, 74, 0.7);
         hit(beat, 72, 74, 0.9);
+        hit(beat, 88, 74, 0.9);
         for (int step = 0; step < 32; step++)
         {
-            hit(beat, 92 + (step * 0.25), step % 2 == 0 ? 85 : 77, 0.3 + (step * 0.02));
+            hit(beat, 108 + (step * 0.25), step % 2 == 0 ? 85 : 77, 0.3 + (step * 0.02));
         }
 
-        hit(beat, 96, 37, 0.9);
-        hit(beat, 100, 36, 1.0);
-        hit(beat, 100, 84, 1.0);
-        hit(beat, 100, 74, 1.0);
+        hit(beat, 112, 37, 0.9);
+        hit(beat, 116, 36, 1.0);
+        hit(beat, 116, 84, 1.0);
+        hit(beat, 116, 74, 1.0);
         percussion.Clips.Add(beat);
-        FilmScript script = start("Five Controls", 100.0, 110.0, 13.0, [swarm, percussion]);
+        FilmScript script = start("Six Controls", 100.0, 126.0, 13.0, [swarm, percussion]);
         openEditor(script, 0.0, "Swarm");
         script.Ramp(10, 21, part => set("Swarm", "size", mixOf(0.05, 1.0, ease(part))));
         script.Ramp(26, 37, part => set("Swarm", "light", mixOf(0.18, 0.92, ease(part))));
         script.Ramp(38, 40, part => set("Swarm", "light", mixOf(0.92, 0.62, ease(part))));
-        script.Ramp(41, 50, part => set("Swarm", "pulse", ease(part)));
-        script.Ramp(57, 68, part => set("Swarm", "drive", ease(part)));
-        script.Ramp(72, 75, part => { set("Swarm", "drive", mixOf(1.0, 0.45, part)); set("Swarm", "pulse", mixOf(1.0, 0.35, part)); });
-        script.Ramp(76, 97, part => set("Swarm", "tension", part));
-        script.Ramp(88, 97, part => set("Swarm", "pulse", 0.35 * (1.0 - part)));
-        script.Ramp(98, 99.9, part => set("Swarm", "tension", 1.0 - ease(part)));
-        script.Ramp(99, 100, part => set("Swarm", "volume", mixOf(0.64, 0.95, part)));
+        script.Ramp(42, 49, part => set("Swarm", "voices", voicePosition(64.0 * Math.Pow(3.0 / 64.0, ease(part)))));
+        script.Ramp(50.5, 55.5, part => set("Swarm", "voices", voicePosition(3.0 * Math.Pow(64.0 / 3.0, ease(part)))));
+        script.Ramp(57, 66, part => set("Swarm", "pulse", ease(part)));
+        script.Ramp(73, 84, part => set("Swarm", "drive", ease(part)));
+        script.Ramp(88, 91, part => { set("Swarm", "drive", mixOf(1.0, 0.45, part)); set("Swarm", "pulse", mixOf(1.0, 0.35, part)); });
+        script.Ramp(92, 113, part => set("Swarm", "tension", part));
+        script.Ramp(104, 113, part => set("Swarm", "pulse", 0.35 * (1.0 - part)));
+        script.Ramp(114, 115.9, part => set("Swarm", "tension", 1.0 - ease(part)));
+        script.Ramp(115, 116, part => set("Swarm", "volume", mixOf(0.64, 0.95, part)));
         return script;
     }
 
@@ -431,6 +433,8 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
             editor("Swarm").ReleaseStage();
         });
     }
+
+    private static double voicePosition(double voices) => (Math.Round(voices) - 3.0) / 61.0;
 
     private void set(string trackName, string identifier, double position)
     {
