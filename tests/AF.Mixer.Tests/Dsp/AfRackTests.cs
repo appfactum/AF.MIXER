@@ -433,7 +433,7 @@ public sealed class AfRackTests
         }
 
         Console.WriteLine($"AF.Rack basic patch: 1 s audio in {fastest.TotalMilliseconds:F0} ms");
-        Assert.True(fastest < TimeSpan.FromSeconds(0.3), $"too slow: {fastest}");
+        Assert.True(fastest < TimeSpan.FromSeconds(0.3 * CpuBudgetGroup.Factor), $"too slow: {fastest}");
     }
 
     // Rendert in Blöcken zu 512 Frames und liefert den linken Kanal.
