@@ -13,7 +13,7 @@ public sealed class ExampleProjectTests
     [Fact]
     public void AllExamples_AreCompleteSongs()
     {
-        Assert.Equal(13, ExampleProjects.All.Count);
+        Assert.Equal(14, ExampleProjects.All.Count);
         foreach (ExampleProjectInfo info in ExampleProjects.All)
         {
             ProjectDocument project = ExampleProjects.Create(info.Kind, key => key);
@@ -150,6 +150,21 @@ public sealed class ExampleProjectTests
         PadsParameters industrialKit = PadsKits.FindByIdentifier(industrialDrums.PresetIdentifier)!.CreateParameters();
         Assert.All(AllNotes(industrialDrums).Select(note => note.NoteNumber).Distinct(), note => Assert.True(industrialKit.Pads[note - PadsParameters.FirstNote].HasSound, $"pad {note}"));
         Assert.True(industrial.Tracks.Count(track => track.InstrumentKind == InstrumentKind.MonoSynth) >= 3);
+
+        // Zugvögel: fünf Schwärme, einer wächst von 3 auf 64 Stimmen, Spannung vor jedem Refrain, Schluss in E-Dur.
+        ProjectDocument migration = ExampleProjects.Create(ExampleProjectKind.Migration, key => key);
+        Assert.Equal(5, migration.Tracks.Count(track => track.InstrumentKind == InstrumentKind.Swarm));
+        TrackDefinition flock = migration.Tracks.Single(track => track.Name == "Example_Track_Swarm");
+        AutomationLaneDefinition voices = flock.AutomationLanes.Single(lane => lane.TargetKey == RoutingKeys.InstrumentMacro("voices"));
+        Assert.Equal((3.0, 64.0), (voices.Points.Min(point => point.Value), voices.Points.Max(point => point.Value)));
+        AutomationLaneDefinition tension = migration.Tracks.Single(track => track.Name == "Example_Track_Choir").AutomationLanes.Single();
+        foreach (SongSection section in migration.Sections.Where(section => section.KindKey == "chorus"))
+        {
+            Assert.Contains(tension.Points, point => point.Value >= 75.0 && point.Beat < section.StartBeat && point.Beat > section.StartBeat - 4.0);
+            Assert.Equal(0.0, tension.Points.Last(point => point.Beat < section.StartBeat).Value);
+        }
+
+        Assert.Contains(NotesIn(flock, migration.Sections[^1]), note => note % 12 == 8);
     }
 
     private static IEnumerable<NoteDefinition> AllNotes(TrackDefinition track) => track.Clips.SelectMany(clip => clip.Notes);

@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Neues Beispielprojekt „Zugvögel“ mit AF Schwarm
+
+- Vierzehntes Beispiel: „Zugvögel – Filmmusik“ (eigene Komposition, e-Moll, 104 BPM, 1:44 min), zu öffnen über Projekt → Beispielprojekte oder die Startseite.
+- Fünf Spuren spielen AF Schwarm (Fläche, Streicher in Sechzehnteln, Chor, Blech, Melodie), dazu Klavier, Bass und große Trommeln.
+- Die Automation des Reglers „Stimmen“ lässt den Schwarm von 3 auf 64 Stimmen wachsen und am Schluss wieder schrumpfen; vor jedem Refrain zieht „Spannung“ den Chor auseinander, auf der Eins landen alle auf dem Akkord.
+
 ## Neues Instrument: AF Schwarm
 
 - **AF Schwarm** ist ein Schwarm aus bis zu 64 Stimmen in drei Schichten (Tief, Mitte, Hoch). Ein Akkord ist kein Anschlag, sondern ein Ziel: Jede Stimme fliegt auf ihrem eigenen Weg zum nächsten Akkordton. Ab einem Schlag Flugzeit landet der Schwarm beim Abspielen genau auf dem Schlag, auf Wunsch mit einem tiefen Einschlag.
