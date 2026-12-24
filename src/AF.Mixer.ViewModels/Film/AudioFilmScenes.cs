@@ -67,9 +67,9 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         script.At(0, "Fenster", () => main.OpenInstrumentEditor(main.Tracks[0]));
         script.At(8, "Ziehen", () => main.InstrumentEditors[0].SwarmEditor!.GrabStage(80.0, 0.6));
         script.At(11, "Loslassen", () => main.InstrumentEditors[0].SwarmEditor!.ReleaseStage());
-        script.At(17, "Drei Stimmen", () => main.InstrumentEditors[0].SwarmEditor!.MainMacros[^1].Value = 3);
-        script.At(20, "Zwanzig Stimmen", () => main.InstrumentEditors[0].SwarmEditor!.MainMacros[^1].Value = 20);
-        script.At(23, "Alle Stimmen", () => main.InstrumentEditors[0].SwarmEditor!.MainMacros[^1].Value = 64);
+        script.At(17, "Drei Stimmen", () => main.InstrumentEditors[0].SwarmEditor!.MainMacros[^1].KnobPosition = (3 - 3) / 61.0);
+        script.At(20, "Zwanzig Stimmen", () => main.InstrumentEditors[0].SwarmEditor!.MainMacros[^1].KnobPosition = (20 - 3) / 61.0);
+        script.At(23, "Alle Stimmen", () => main.InstrumentEditors[0].SwarmEditor!.MainMacros[^1].KnobPosition = (64 - 3) / 61.0);
         script.At(26, "Klänge", () => main.InstrumentEditors[0].SwarmEditor!.IsPresetsPage = true);
         script.At(29, "Einstieg", () =>
         {
