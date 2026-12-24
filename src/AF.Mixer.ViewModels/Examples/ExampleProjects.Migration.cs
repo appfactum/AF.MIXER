@@ -50,7 +50,7 @@ public static partial class ExampleProjects
         }
 
         flock.InstrumentMacros["flight"] = 1.0;
-        Automate(flock, "voices", (0, 3), (8, 3), (prechorus, 40), (chorus, 64), (breakdown - 0.1, 64), (breakdown, 3), (breakdown + 8, 3), (finalChorus, 64), (lastBar - 4, 64), (lastBar + 1, 3));
+        Automate(flock, "voices", (0, 3), (20, 3), (prechorus, 40), (chorus, 64), (breakdown - 0.1, 64), (breakdown, 3), (breakdown + 8, 3), (finalChorus, 64), (lastBar - 4, 64), (lastBar + 1, 3));
         Automate(flock, "light", (0, 52), (chorus, 72), (breakdown, 50), (finalChorus, 76));
 
         // Streicher in Sechzehnteln ab der zweiten Hälfte der Strophe.
