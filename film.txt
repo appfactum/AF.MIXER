@@ -1,2 +1,2 @@
-["overview","editors","instruments","synths","mix","outro"]
-0
+["i_intro","i_pads","i_organ","i_mono","i_keys","i_poly","i_fm","i_wave","i_saw","i_sampler","i_gm","i_rack","i_swarm","i_outro"]
+3

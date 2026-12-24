@@ -137,6 +137,29 @@ public sealed partial class RackCanvas : FrameworkElement
     /// <summary>Reihe unter einer Höhe im Rack.</summary>
     private static int rowAt(double y) => Math.Clamp((int)Math.Floor(y / RowPitch), 0, RackPatch.RowCount - 1);
 
+    /// <summary>Stelle eines Reglers oder einer Buchse auf der Leinwand (Film); Mitte des Moduls, wenn der Name fehlt.</summary>
+    internal Point FilmPoint(int moduleId, string name)
+    {
+        RackModuleState? module = Editor?.Patch.Modules.FirstOrDefault(candidate => candidate.Id == moduleId);
+        if (module is null || RackModuleCatalog.Find(module.Type) is not { } descriptor)
+        {
+            return new Point(ActualWidth / 2.0, ActualHeight / 2.0);
+        }
+
+        Rect panel = moduleRect(module);
+        Point point = new(panel.X + (panel.Width / 2.0), panel.Y + (panel.Height / 2.0));
+        if (descriptor.Parameters.FirstOrDefault(parameter => parameter.Name == name) is { } knob)
+        {
+            point = controlCenter(panel, knob.X, knob.Y);
+        }
+        else if (descriptor.Outputs.Concat(descriptor.Inputs).FirstOrDefault(port => port.Name == name) is { } port)
+        {
+            point = controlCenter(panel, port.X, port.Y);
+        }
+
+        return new Point(point.X * Zoom, point.Y * Zoom);
+    }
+
     /// <summary>Fläche eines Moduls im Rack (ohne Zoom).</summary>
     private static Rect moduleRect(RackModuleState module)
     {

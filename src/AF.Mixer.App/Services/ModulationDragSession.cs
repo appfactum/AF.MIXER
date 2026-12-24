@@ -125,6 +125,29 @@ internal sealed class ModulationDragSession
         }
     }
 
+    /// <summary>Setzt den Zeiger ohne Mausereignis (Film): wie OnRootDragOver.</summary>
+    internal void MoveFilmPointer(Point pointer, FrameworkElement target)
+    {
+        _pointer = pointer;
+        Rect bounds = target.TransformToAncestor(_root).TransformBounds(new Rect(0.0, 0.0, target.ActualWidth, target.ActualHeight));
+        FrameworkElement? hovered = bounds.Contains(pointer) ? target : null;
+        if (!ReferenceEquals(hovered, _hovered))
+        {
+            if (_hovered is not null && _targets.TryGetValue(_hovered, out TargetState? previous))
+            {
+                previous.ApplyBackground(_hovered, this, isHovered: false);
+            }
+
+            _hovered = hovered;
+            if (hovered is not null && _targets.TryGetValue(hovered, out TargetState? current))
+            {
+                current.ApplyBackground(hovered, this, isHovered: true);
+            }
+        }
+
+        _overlay?.InvalidateVisual();
+    }
+
     // ===== Zurücktreten und Landeflächen =====
 
     private void Apply()

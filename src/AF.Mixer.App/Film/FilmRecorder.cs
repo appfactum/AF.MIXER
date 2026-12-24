@@ -60,7 +60,8 @@ internal static class FilmRecorder
             MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
             assistantWindow.Show();
         });
-        FilmScript script = scene.StartsWith("s_", StringComparison.Ordinal) ? new SwarmFilmScenes(main, audio).Create(scene)
+        FilmScript script = scene.StartsWith("i_", StringComparison.Ordinal) ? new InstrumentFilmScenes(main, audio).Create(scene)
+            : scene.StartsWith("s_", StringComparison.Ordinal) ? new SwarmFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("a_", StringComparison.Ordinal)
             ? await new AudioFilmScenes(main, audio, new PromptStage(window)).CreateAsync(scene)
             : scenes.Create(scene);
@@ -71,7 +72,8 @@ internal static class FilmRecorder
         float[] block = new float[SamplesPerFrame];
         byte[] soundBytes = new byte[SamplesPerFrame * 4];
         Process? encoder = stillSeconds > 0 ? null : startEncoder(Path.Combine(folder, scene + ".mp4"), FrameWidth, FrameHeight);
-        bool hasStage = scene.StartsWith("s_", StringComparison.Ordinal);
+        bool hasStage = scene.StartsWith("s_", StringComparison.Ordinal) || scene == "i_swarm";
+        FilmMouse mouse = new(message => s_log!.WriteLine(message));
         Process? stageEncoder = stillSeconds > 0 || !hasStage ? null : startEncoder(Path.Combine(folder, scene + "-stage.mp4"), StageWidth, StageHeight);
         global::AF.Mixer.ViewModels.Instruments.SwarmStageRenderer stage = new() { TrailSeconds = 0.45 };
         stage.Resize(StageWidth, StageHeight);
@@ -132,6 +134,7 @@ internal static class FilmRecorder
 
             previousTarget = script.Target;
             bool isStill = stillSeconds > 0 && frame % (int)(stillSeconds * FramesPerSecond) == FramesPerSecond / 2;
+            DrawingVisual? pointer = mouse.Advance(findWindow(window, script.Target), beat, 1.0 / FramesPerSecond);
             if (encoder is null && !isStill)
             {
                 continue;
@@ -148,7 +151,7 @@ internal static class FilmRecorder
                 s_log.WriteLine($"{seconds:0.00} Fenster {shown.GetType().Name} {shown.ActualWidth:0} x {shown.ActualHeight:0}");
             }
 
-            draw(shown);
+            draw(shown, pointer);
             Window? overlay = script.Overlay switch
             {
                 "recording" => Application.Current.Windows.OfType<RecordingWindow>().FirstOrDefault(candidate => candidate.IsVisible),
@@ -322,7 +325,7 @@ internal static class FilmRecorder
     }
 
     // Zeichnet das Fenster scharf in Filmgröße; kleinere Fenster stehen mittig auf dunklem Grund.
-    private static void draw(Window window)
+    private static void draw(Window window, Visual? pointer)
     {
         bool isTall = window is MixerWindow || (window is InstrumentEditorWindow { Editor: var editor } && (editor.ShowsRackEditor || editor.ShowsGmEditor || editor.ShowsSamplerEditor));
         double wantedWidth = isTall ? 1680 : 1500;
@@ -354,6 +357,11 @@ internal static class FilmRecorder
         }
 
         copy(window, pixelWidth, pixelHeight, scale, left, top, isTransparent: false);
+        if (pointer is not null)
+        {
+            copy(pointer, pixelWidth, pixelHeight, scale, left, top, isTransparent: true);
+        }
+
         Point origin = window.PointToScreen(new Point(0, 0));
         foreach (HwndSource source in PresentationSource.CurrentSources.OfType<HwndSource>().ToList())
         {

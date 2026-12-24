@@ -13,7 +13,28 @@ public static class FilmPointer
 {
     /// <summary>Tonhöhe und Panorama des Griffs; null = losgelassen.</summary>
     public static (double Pitch, double Pan)? Grab { get; set; }
+
+    /// <summary>Was der Mauszeiger im Film berührt; null = kein Zeiger im Bild.</summary>
+    public static FilmFocus? Focus { get; set; }
+
+    /// <summary>Die Maustaste ist gedrückt (der Zeiger wird kleiner und bekommt einen Ring).</summary>
+    public static bool IsPressed { get; set; }
+
+    /// <summary>Laufendes Ziehen einer Modulationsquelle; null = keins.</summary>
+    public static FilmDrag? Drag { get; set; }
+
+    /// <summary>Vergrößerung für den Schnitt: 1 = ganzes Fenster.</summary>
+    public static double Zoom { get; set; } = 1.0;
 }
+
+/// <summary>
+/// Ziel des Mauszeigers: das Element mit diesem DataContext (oder das erste Steuerelement mit diesem Klassennamen) und die
+/// Stelle darin als Anteil. Im AF.Rack stehen Modul und Name des Reglers oder der Buchse.
+/// </summary>
+public sealed record FilmFocus(object? Context, string Control = "", double Horizontal = 0.5, double Vertical = 0.5, int RackModule = 0, string RackName = "");
+
+/// <summary>Ziehen einer Quelle auf ein Ziel mit dem Anteil des Wegs (0 … 1).</summary>
+public sealed record FilmDrag(IModulationDragSource Source, IModulationDropTarget Target, double Share);
 
 /// <summary>Dritter Film: AF Schwarm.</summary>
 public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
