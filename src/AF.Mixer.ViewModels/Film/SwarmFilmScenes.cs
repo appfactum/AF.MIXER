@@ -361,7 +361,12 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
 
     private FilmScript presentation()
     {
-        main.OpenExampleProject(Examples.ExampleProjectKind.Migration);
+        // Der Regler „Stimmen“ dreht sich im Film selbst, statt nur am Ring die Automation zu zeigen (gleicher Verlauf).
+        ProjectDocument project = Examples.ExampleProjects.Create(Examples.ExampleProjectKind.Migration, key => key.StartsWith("Example_Track_", StringComparison.Ordinal) ? key["Example_Track_".Length..] : "Birds of Passage – film score");
+        AutomationLaneDefinition voices = project.Tracks[1].AutomationLanes.First(lane => lane.TargetKey == RoutingKeys.InstrumentMacro("voices"));
+        project.Tracks[1].AutomationLanes.Remove(voices);
+        project.Tracks[1].InstrumentMacros["voices"] = 3.0;
+        main.LoadProject(project, null);
         string flock = main.Tracks[1].Name;
         string choir = main.Tracks[3].Name;
         string brass = main.Tracks[4].Name;
@@ -372,6 +377,14 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
         audio.Engine!.Play();
         openEditor(script, 0.0, flock);
         openEditor(script, 47.9, choir);
+        foreach ((AutomationPoint first, AutomationPoint second) in voices.Points.Zip(voices.Points.Skip(1)))
+        {
+            if (first.Value != second.Value)
+            {
+                script.Ramp(first.Beat, second.Beat, part => set(flock, "voices", voicePosition(mixOf(first.Value, second.Value, part))));
+            }
+        }
+
         script.At(64.0, "Bühne Blech", () => script.StageTrack = brass);
         script.At(79.0, "Hauptfenster", () =>
         {
