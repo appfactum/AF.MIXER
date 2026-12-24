@@ -82,6 +82,23 @@ public sealed class GmEditorTests
         }
     }
 
+    /// <summary>Nach einem Klangwechsel zeigen und stellen die Schieberegler den neuen Klang, nicht mehr den alten.</summary>
+    [Fact]
+    public void ChangingTheSound_ConnectsTheQuickControlsToTheNewSound()
+    {
+        (MainViewModel main, TrackViewModel track, GmEditorViewModel editor, _, _) = Open();
+        using (main)
+        {
+            editor.IsAuditionOnSelect = false;
+            HashSet<string?> changed = [];
+            editor.PropertyChanged += (_, eventArguments) => changed.Add(eventArguments.PropertyName);
+            editor.NextSoundCommand.Execute(null);
+            Assert.Superset(new HashSet<string?> { nameof(editor.Reverb), nameof(editor.Chorus), nameof(editor.Brightness), nameof(editor.Attack), nameof(editor.Release), nameof(editor.Volume) }, changed);
+            editor.Brightness!.KnobPosition = 0.25;
+            Assert.True(track.Runtime.Definition.InstrumentMacros.ContainsKey("brightness"));
+        }
+    }
+
     [Fact]
     public void PreviousAndNext_StepThroughThePrograms()
     {
