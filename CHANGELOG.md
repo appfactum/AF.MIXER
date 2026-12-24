@@ -2,6 +2,10 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF GMSynth: Schieberegler folgen dem Klang
+
+- Nach einem Klangwechsel im geöffneten Fenster zeigten Hall, Chorus, Helligkeit, Einschwingen, Ausklang und Lautstärke noch den vorherigen Klang. Sie zeigen und stellen jetzt immer den aktuellen.
+
 ## Zwei langsame Balladen und eine neue Mischung für die Beispielprojekte
 
 - **Winterlicht** (Klavierballade, D-Dur, 66 BPM) und **Briefe um Mitternacht** (Walzer im 3/4-Takt, a-Moll, 76 BPM), eigene Kompositionen unter Projekt → Beispielprojekte.

@@ -2179,3 +2179,7 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 209.2 AF Poly, Klang „Sync-Lead“ zusammen mit einem Klavier spielen: Beide stimmen überein.
 - [ ] 209.3 In allen Beispielen führt die Musik, der Kick trägt nur; nichts scheppert.
 - [ ] 209.4 „Winterlicht“ und „Briefe um Mitternacht“ öffnen und abspielen: ruhig, sauberer Schluss; der Walzer zeigt 3/4 im Lineal.
+
+## 210. AF GMSynth: Schieberegler nach dem Klangwechsel
+
+- [ ] 210.1 AF GMSynth öffnen, einen anderen Klang wählen und „Helligkeit“ ziehen: Der Regler bewegt sich, sein Wert folgt, der Klang ändert sich.
