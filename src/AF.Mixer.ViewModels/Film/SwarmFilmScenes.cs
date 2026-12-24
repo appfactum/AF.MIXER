@@ -46,6 +46,7 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
             "s_grab" => grab(),
             "s_worlds" => worlds(),
             "s_song" => song(),
+            "s_intro" => presentation(),
             _ => outro(),
         };
     }
@@ -354,6 +355,53 @@ public sealed class SwarmFilmScenes(MainViewModel main, IFilmAudio audio)
 
             owner.Clips.Add(clip);
         }
+    }
+
+    // ===== Kapitel im Vorstellungsfilm: der Beispielsong „Zugvögel“ von Anfang bis Ende =====
+
+    private FilmScript presentation()
+    {
+        main.OpenExampleProject(Examples.ExampleProjectKind.Migration);
+        string flock = main.Tracks[1].Name;
+        string choir = main.Tracks[3].Name;
+        string brass = main.Tracks[4].Name;
+        string lead = main.Tracks[5].Name;
+        FilmScript script = new() { BeatsPerMinute = 104.0, LengthBeats = 184.0 };
+        script.At(0.0, "Start", () => { });
+        audio.Engine!.SeekToBeat(0.0);
+        audio.Engine!.Play();
+        openEditor(script, 0.0, flock);
+        openEditor(script, 47.9, choir);
+        script.At(64.0, "Bühne Blech", () => script.StageTrack = brass);
+        script.At(79.0, "Hauptfenster", () =>
+        {
+            script.Target = "main";
+            main.Arrangement.SelectClip(null);
+            main.Arrangement.ZoomToFitCommand.Execute(null);
+        });
+        script.At(79.5, "Einpassen", () => main.Arrangement.ZoomToFitCommand.Execute(null));
+        openEditor(script, 95.9, flock);
+        script.Ramp(113.0, 126.0, part =>
+        {
+            if (part >= 1.0)
+            {
+                return;
+            }
+
+            double pitch = 66 + (12 * Math.Sin(part * 4 * Math.PI));
+            double pan = 0.75 * Math.Sin(part * 2 * Math.PI);
+            FilmPointer.Grab = (pitch, pan);
+            editor(flock).GrabStage(pitch, pan);
+        });
+        script.At(126.0, "Loslassen", () =>
+        {
+            FilmPointer.Grab = null;
+            editor(flock).ReleaseStage();
+        });
+        script.At(128.0, "Bühne Melodie", () => script.StageTrack = lead);
+        openEditor(script, 143.5, brass);
+        openEditor(script, 159.9, flock);
+        return script;
     }
 
     // ===== 7 Schluss =====
