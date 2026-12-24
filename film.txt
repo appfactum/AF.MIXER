@@ -1,2 +1,2 @@
-["s_intro"]
+["overview","editors","instruments","synths","mix","outro"]
 0

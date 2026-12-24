@@ -93,6 +93,12 @@ public sealed class FilmScenes(MainViewModel main, IFilmAudio audio, Action<Mast
     private FilmScript editors()
     {
         main.OpenExampleProject(ExampleProjectKind.Pop);
+
+        // Die zweite Strophe wird als Tonaufnahme gezeigt: dafür nur die Oberstimme, damit der Tonhöhen-Editor klare Töne findet.
+        ProjectDocument song = main.Project;
+        MidiClipDefinition recordedVerse = song.Tracks[4].Clips.First(clip => Math.Abs(clip.StartBeat - 96.0) < 1e-6);
+        recordedVerse.Notes = [.. recordedVerse.Notes.GroupBy(note => note.StartBeat).Select(chord => chord.MaxBy(note => note.NoteNumber)!)];
+        main.LoadProject(song, null);
         FilmScript script = new() { BeatsPerMinute = 104.0, StartBeat = 0.0, LengthBeats = 240.0 };
 
         // Leere Spuren für die Loops aus dem Browser (gegen Ende eingefügt).
@@ -408,7 +414,7 @@ public sealed class FilmScenes(MainViewModel main, IFilmAudio audio, Action<Mast
         MidiClipDefinition pad = tracks["Glass Pad"].Clips[0];
         MidiClipDefinition saw = tracks["Supersaw Arp"].Clips[0];
         repeat(tracks["Drums"], tracks["Drums"].Clips[0], 0.0, 64.0);
-        repeat(tracks["FM Bass"], tracks["FM Bass"].Clips[0], 0.0, 64.0);
+        repeat(tracks["Bass"], tracks["Bass"].Clips[0], 0.0, 64.0);
         place(tracks["Bells"], arpeggio, 0.0, 16.0, 80.0);
         place(tracks["Glass Pad"], pad, 16.0, 32.0, 80.0);
         place(tracks["Supersaw Arp"], saw, 32.0, 64.0);
