@@ -2,6 +2,17 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Zwei langsame Balladen und eine neue Mischung für die Beispielprojekte
+
+- **Winterlicht** (Klavierballade, D-Dur, 66 BPM) und **Briefe um Mitternacht** (Walzer im 3/4-Takt, a-Moll, 76 BPM), eigene Kompositionen unter Projekt → Beispielprojekte.
+- Neue Mischung in zwölf Beispielen und im Demo-Projekt: Der Kick war oft fast so laut wie die ganze übrige Musik. Kick und Schlagzeug liegen jetzt etwa 6 bis 10 dB darunter, Flächen und Streicher haben mehr Raum.
+- Im Demo-Projekt spielt AF Mono jetzt den Bass, die Melodie kommt in Akkorden aus AF Poly.
+
+## Beispielprojekte: Melodien runder und harmonischer
+
+- Die Leads drängten sich in den Vordergrund und klangen schrill. Sie spielen jetzt in mittlerer Lage (hohe Abschnitte eine Oktave tiefer), in Akkorden statt einzelner Töne, ohne oder mit sehr kurzem Gleiten und mit weicherem Filter. Betroffen: Morgenlicht, Groove-Küche, Neonherz, Kalte Fenster, Neonküste, Drehmoment, Glasfassade, Sperrstunde, Maschinenhalle und das Demo-Projekt; Vibraphon und Schlägel in Spätvorstellung und Regentag sind weicher.
+- **AF Poly:** Die fünf Werksklänge mit Sync lagen 7 Cent zu hoch, weil Oszillator 2 mit Sync die Tonhöhe vorgibt und verstimmt war. Sie stimmen jetzt.
+
 ## Neues Beispielprojekt „Zugvögel“ mit AF Schwarm
 
 - Vierzehntes Beispiel: „Zugvögel – Filmmusik“ (eigene Komposition, e-Moll, 104 BPM, 1:44 min), zu öffnen über Projekt → Beispielprojekte oder die Startseite.

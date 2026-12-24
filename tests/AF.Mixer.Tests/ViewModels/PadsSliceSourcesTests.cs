@@ -10,6 +10,7 @@ using AF.Mixer.ViewModels.Settings;
 namespace AF.Mixer.Tests.ViewModels;
 
 /// <summary>AF Pads, Seite Zerlegen und Laden: Loops in allen Formaten, SF2/SFZ als Samples der Bibliothek, Meldungen.</summary>
+[Collection(PadSampleCacheGroup.Name)]
 public sealed class PadsSliceSourcesTests
 {
     [Fact]

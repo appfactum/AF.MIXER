@@ -3556,7 +3556,7 @@
     <value>Morgenlicht – Pop</value>
   </data>
   <data name="Example_Pop_Description" xml:space="preserve">
-    <value>Klavier, singende Lead-Stimme und Juno-Streicher in C-Dur mit Pre-Chorus, Fills aus dem Pop-Kit von AF Pads, Spieluhr-Gegenstimme und Ausblenden am Master.</value>
+    <value>Klavier, eine Melodie in warmen Akkorden und Juno-Streicher in C-Dur mit Pre-Chorus, Fills aus dem Pop-Kit von AF Pads, Spieluhr-Gegenstimme und Ausblenden am Master.</value>
   </data>
   <data name="Example_Electronic_Title" xml:space="preserve">
     <value>Nachtfahrt – Elektronisch</value>
@@ -17397,7 +17397,7 @@ AF.MIXER läuft weiter. Bitte speichere dein Projekt. Die Einzelheiten stehen in
     <value>Neonküste – TV-Thema der 80er</value>
   </data>
   <data name="Example_TvTheme_Description" xml:space="preserve">
-    <value>Ein Instrumental im Stil der Titelmusiken von Krimiserien der mittleren 80er, in f-Moll mit 122 BPM: ein pausenloser Sechzehntel-Sequenzbass, ein Drumcomputer mit harter Gated Snare und Simmons-Fahrten, OB-X-Brass-Stabs über den Akkord-MIDI-Effekt, ein pulsierendes Arpeggio, ein Sync-Lead mit punktiertem Echo und Röhrenglocken vom DX7. Thema A, Thema B und ein Solo-Teil.</value>
+    <value>Ein Instrumental im Stil der Titelmusiken von Krimiserien der mittleren 80er, in f-Moll mit 122 BPM: ein pausenloser Sechzehntel-Sequenzbass, ein Drumcomputer mit harter Gated Snare und Simmons-Fahrten, OB-X-Brass-Stabs über den Akkord-MIDI-Effekt, ein pulsierendes Arpeggio, ein runder Sync-Lead in Akkorden mit punktiertem Echo und Röhrenglocken vom DX7. Thema A, Thema B und ein Solo-Teil.</value>
   </data>
   <data name="Example_HiNrg_Title" xml:space="preserve">
     <value>Drehmoment – Hi-NRG der 80er</value>
@@ -17412,7 +17412,7 @@ AF.MIXER läuft weiter. Bitte speichere dein Projekt. Die Einzelheiten stehen in
     <value>Glasfassade – Synth-Instrumental der 80er</value>
   </data>
   <data name="Example_SynthInstrumental_Description" xml:space="preserve">
-    <value>Ein schlankes Synth-Instrumental der mittleren 80er in c-Moll mit 112 BPM, bewusst sparsam arrangiert, damit jedes Instrument für sich zu hören ist: trockener Drumcomputer mit Handclaps, synkopierter Juno-Bass, ein staccato gespielter Square-Lead mit Sprüngen und Pausen, eine Marimba, die antwortet und die Bridge allein spielt, und eine leise Fläche nur in Thema B, Bridge und Schluss.</value>
+    <value>Ein schlankes Synth-Instrumental der mittleren 80er in c-Moll mit 112 BPM, bewusst sparsam arrangiert, damit jedes Instrument für sich zu hören ist: trockener Drumcomputer mit Handclaps, synkopierter Juno-Bass, ein staccato gespielter Akkord-Lead mit Sprüngen und Pausen, eine Marimba, die antwortet und die Bridge allein spielt, und eine leise Fläche nur in Thema B, Bridge und Schluss.</value>
   </data>
   <data name="Example_Track_Marimba" xml:space="preserve">
     <value>Marimba</value>
@@ -17421,7 +17421,7 @@ AF.MIXER läuft weiter. Bitte speichere dein Projekt. Die Einzelheiten stehen in
     <value>Sperrstunde – Nacht-Pop der 80er</value>
   </data>
   <data name="Example_NightPop_Description" xml:space="preserve">
-    <value>Dunkler Pop der mittleren 80er in g-Moll mit 106 BPM: pulsierender Achtelbass, ein gedämpftes Clavinet-Riff mit Echo an der Stelle der Gitarre, große Gated Snare, Streicher und Stabs – und ein Chor, der im Refrain in stampfenden Vierteln ruft, während der Vokal-Lead mit langen hohen Tönen auf den Offbeats antwortet. Die Strophe singt lange, vorgezogene Töne mit dorischer Farbe, der Vor-Refrain steigt in Vierteltriolen.</value>
+    <value>Dunkler Pop der mittleren 80er in g-Moll mit 106 BPM: pulsierender Achtelbass, ein gedämpftes Clavinet-Riff mit Echo an der Stelle der Gitarre, große Gated Snare, Streicher und Stabs – und ein Chor, der im Refrain in stampfenden Vierteln ruft, während der Vokal-Lead mit langen Tönen auf den Offbeats antwortet. Die Strophe singt lange, vorgezogene Töne mit dorischer Farbe, der Vor-Refrain steigt in Vierteltriolen.</value>
   </data>
   <data name="Example_Track_Riff" xml:space="preserve">
     <value>Riff</value>
@@ -17430,7 +17430,7 @@ AF.MIXER läuft weiter. Bitte speichere dein Projekt. Die Einzelheiten stehen in
     <value>Maschinenhalle – Industrial-Shuffle</value>
   </data>
   <data name="Example_Industrial_Description" xml:space="preserve">
-    <value>Dunkel und wenig Pop: ein stampfender Shuffle in cis-Moll, der von einstimmigen Synth-Linien lebt – ein bluesiges Riff mit der verminderten Quinte, ein knurrender Bass aus AF Mono, eine pulsierende Sequenz, ein schreiender Sync-Lead und ein Maschinen-Drone, über dem Werks-Kit „Industrial“. Notiert im halben Tempo (64 BPM, gefühlt 128); der Swing der Clips (67 %) macht den Shuffle.</value>
+    <value>Dunkel und wenig Pop: ein stampfender Shuffle in cis-Moll, der von einstimmigen Synth-Linien lebt – ein bluesiges Riff mit der verminderten Quinte, ein knurrender Bass aus AF Mono, eine pulsierende Sequenz, ein Sync-Lead und ein Maschinen-Drone, über dem Werks-Kit „Industrial“. Notiert im halben Tempo (64 BPM, gefühlt 128); der Swing der Clips (67 %) macht den Shuffle.</value>
   </data>
   <data name="Example_Track_Drone" xml:space="preserve">
     <value>Drone</value>
@@ -17443,6 +17443,18 @@ AF.MIXER läuft weiter. Bitte speichere dein Projekt. Die Einzelheiten stehen in
   </data>
   <data name="Example_Track_Swarm" xml:space="preserve">
     <value>Schwarm</value>
+  </data>
+  <data name="Example_PianoBallad_Title" xml:space="preserve">
+    <value>Winterlicht – Klavierballade</value>
+  </data>
+  <data name="Example_PianoBallad_Description" xml:space="preserve">
+    <value>Eine ruhige Klavierballade in D-Dur mit 66 BPM: gebrochene Akkorde am Flügel, im Refrain ein warmes Horn aus AF Poly in Akkorden und Streicher aus AF Schwarm, deren Stimmen von Akkord zu Akkord gleiten. Bass und Schlagzeug bleiben leise.</value>
+  </data>
+  <data name="Example_Waltz_Title" xml:space="preserve">
+    <value>Briefe um Mitternacht – langsamer Walzer</value>
+  </data>
+  <data name="Example_Waltz_Description" xml:space="preserve">
+    <value>Ein stiller Walzer im 3/4-Takt in a-Moll mit 76 BPM: E-Piano auf Zwei und Drei, eine zweistimmige Flöte aus AF Poly, im Refrain eine weiche Orgel und eine Fläche aus AF Schwarm, dazu ein zurückhaltendes Jazz-Schlagzeug.</value>
   </data>
   <data name="Loops_Delete" xml:space="preserve">
     <value>Löschen …</value>

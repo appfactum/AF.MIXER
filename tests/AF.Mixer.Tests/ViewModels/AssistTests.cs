@@ -17,7 +17,7 @@ public sealed class AssistTests
         FakeAudioOutputService audioOutputService = new();
         using MainViewModel mainViewModel = CreateMainViewModel(audioOutputService);
         TrackViewModel drums = mainViewModel.Tracks.First(track => track.Name == "Drums");
-        TrackViewModel bass = mainViewModel.Tracks.First(track => track.Name == "FM Bass");
+        TrackViewModel bass = mainViewModel.Tracks.First(track => track.Name == "Bass");
         for (int pass = 0; pass < 10; pass++)
         {
             mainViewModel.MixAnalyzer.MeasureTap(drums.Runtime.Definition.Identifier, Sine(70, 0.5), SampleRate);

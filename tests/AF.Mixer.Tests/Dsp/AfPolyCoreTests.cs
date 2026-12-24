@@ -403,6 +403,15 @@ public sealed class AfPolyCoreTests
         Assert.Equal(0.4, PolyModels.Apply(prophet, PolyModel.Ju60).BrightnessOffset);
     }
 
+    /// <summary>Mit Sync gibt Oszillator 2 die Tonhöhe vor: Kein Werksklang darf dort verstimmt sein.</summary>
+    [Fact]
+    public void SyncedPresets_AreInTune()
+    {
+        PolyParameters[] synced = [.. PolyPresets.All.Select(preset => preset.CreateParameters()).Where(sound => sound.IsSynced)];
+        Assert.True(synced.Length >= 5);
+        Assert.All(synced, sound => Assert.Equal(0.0, sound.Oscillators[1].FineCents));
+    }
+
     [Fact]
     public void Sync_AddsHarmonicsOfTheSlaveAboveTheMaster()
     {

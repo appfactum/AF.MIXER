@@ -41,7 +41,14 @@ public static partial class ExampleProjects
         builder.Riff(bass, 29, 30, "R---------------", 37);
 
         // Das Riff: bluesige, einstimmige Linie mit der verminderten Quinte (G) – trocken, mit kurzem Echo.
-        TrackDefinition riff = builder.Melody("Example_Track_Riff", InstrumentKind.Poly, "poly.p5-sync-keys", "track-amber", -6.0);
+        TrackDefinition riff = builder.Melody("Example_Track_Riff", InstrumentKind.Poly, "poly.p5-sync-keys", "track-amber", -7.5);
+        ShapePoly(riff, sound =>
+        {
+            sound.Oscillators[1].Level = 0.9;
+            sound.PolyModFilterEnvelope = 0.12;
+            sound.FilterCutoffHz = 1_100.0;
+            sound.FilterResonance = 0.1;
+        });
         riff.Effects = [Effect("delay", ("sync", 3), ("feedback", 15), ("mix", 12))];
         riff.Pan = -0.2;
         const string riffA = "0:0.25:C#4 0.75:0.25:E4 1:0.25:F#4 1.75:0.25:G4 2:0.5:G#4 2.75:0.25:F#4 3:0.25:E4 3.5:0.5:C#4";
@@ -60,13 +67,16 @@ public static partial class ExampleProjects
         builder.Play(riff, 29, "0:4:C#4");
 
         // Sync-Lead: lange, absteigende Linie erst ab dem zweiten Refrain – der erste gehört dem Riff.
-        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.MonoSynth, "mono.screaming-sync", "track-green", -11.0);
+        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.MonoSynth, "mono.screaming-sync", "track-green", -13.0);
+        SoftenMono(lead, 800.0, 20.0);
         lead.SendLevels = [0.2, 0.2];
         const string line = "0:2:B5 2:2:G#5 4:2:A#5 6:2:F#5 8:1.5:G#5 9.5:0.5:E5 10:2:C#5 12:2:D#5 14:2:C5";
         foreach (int chorusBar in (int[])[16, 24])
         {
             builder.Play(lead, chorusBar, line);
         }
+
+        ExampleBuilder.LowerHighSections(lead);
 
         // Maschinen-Drone: liegender Grundton in Intro, Breakdown und Schluss.
         TrackDefinition drone = builder.Melody("Example_Track_Drone", InstrumentKind.MonoSynth, "mono.machine-drone", "track-teal", -14.0);

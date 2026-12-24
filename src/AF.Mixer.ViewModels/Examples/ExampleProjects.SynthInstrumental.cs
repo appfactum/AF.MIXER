@@ -43,7 +43,17 @@ public static partial class ExampleProjects
 
         // Das Riff: kurz und rhythmisch auf einem Clavinet-artigen Synth – eine punktierte Figur, deren Antwort sich
         // jedes Mal etwas ändert. Leises Slapback-Echo.
-        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Poly, "poly.obx-clav-keys", "track-green", -10.0);
+        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Poly, "poly.obx-clav-keys", "track-green", -17.5);
+        ShapePoly(lead, sound =>
+        {
+            sound.Oscillators[0].PulseWidth = 0.32;
+            sound.Oscillators[1].Level = 0.15;
+            sound.FilterMode = 0.0;
+            sound.FilterCutoffHz = 1_700.0;
+            sound.FilterResonance = 0.15;
+            sound.FilterEnvelopeOctaves = 1.8;
+            sound.FilterVelocityOctaves = 0.8;
+        });
         lead.Effects = [Effect("delay", ("sync", 3), ("feedback", 12), ("mix", 12))];
         lead.SendLevels = [0.15, 0.0];
         const string call = "0:0.25:G4 0.75:0.25:G4 1.5:0.25:C5 2.5:0.25:Bb4 3:0.5:C5";
@@ -58,6 +68,8 @@ public static partial class ExampleProjects
         }
 
         builder.Play(lead, 40, call + " 4:4:C5");
+        ExampleBuilder.LowerHighSections(lead, 66.0);
+        builder.Harmonize(lead);
 
         // Marimba: singt Thema B und spielt die Bridge allein; im Intro ein leiser Puls.
         TrackDefinition marimba = builder.Melody("Example_Track_Marimba", InstrumentKind.FmSynth, "fm.marimba", "track-amber", -9.0);

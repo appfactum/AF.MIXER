@@ -12,6 +12,7 @@ using AF.Mixer.ViewModels.Samples;
 namespace AF.Mixer.Tests.Engine;
 
 /// <summary>Sample-Bibliothek VCSL: Dateinamen, Zonen, Kits, Laden mit Prüfung, Klangmenü und Einstellungen.</summary>
+[Collection(PadSampleCacheGroup.Name)]
 public sealed class VcslLibraryTests
 {
     /// <summary>Note (C4 = 60) und Anschlagsstufe aus den verschiedenen Namensschemata der VCSL.</summary>

@@ -88,7 +88,8 @@ public static partial class ExampleProjects
 
         // Melodie wie eine Gesangsstimme: Strophe auf wiederholten Tönen, Vor-Refrain in gleichen Schritten aufwärts,
         // Refrain mit einer fallenden Zeile, die zweimal kommt und dann zur Spitze A5 springt.
-        TrackDefinition melody = builder.Melody("Example_Track_Melody", InstrumentKind.MonoSynth, "mono.singing-lead", "track-green", -11.0);
+        TrackDefinition melody = builder.Melody("Example_Track_Melody", InstrumentKind.Poly, "poly.p5-poly-lead", "track-green", -17.0);
+        ShapeWarmLead(melody);
         melody.Effects = [Effect("chorus", ("mix", 25))];
         melody.SendLevels = [0.3, 0.2];
         const string verse = "0.5:0.5:E4 1:0.5:E4 1.5:0.5:E4 2:1:D4 3:1:C4 4.5:0.5:C4 5:0.5:D4 5.5:2.5:E4"
@@ -110,6 +111,9 @@ public static partial class ExampleProjects
         }
 
         builder.Play(melody, 44, "0:3:A4 3:1:G4 4:4:B4 8:3:G4 11:1:E4 12:4:A4");
+
+        ExampleBuilder.LowerHighSections(melody);
+        builder.Harmonize(melody);
 
         // Ausblenden im Schluss: Master-Automation.
         double outroStart = builder.SectionStart(9);
@@ -277,7 +281,8 @@ public static partial class ExampleProjects
         ExampleBuilder.Swing(bass, LaidBackSwing);
 
         // Das Motiv: eine kurze Mallet-Figur wie ein Sample, alle zwei Takte wiederholt, beim zweiten Mal mit anderem Ende.
-        TrackDefinition melody = builder.Melody("Example_Track_Melody", InstrumentKind.Wavetable, "wave.mallet", "track-amber", -10.0);
+        TrackDefinition melody = builder.Melody("Example_Track_Melody", InstrumentKind.Wavetable, "wave.mallet", "track-amber", -8.0);
+        melody.InstrumentMacros["brightness"] = -45;
         melody.SendLevels = [0.35, 0.3];
         const string motif = "0.5:0.5:A4 1:1:D5 2.5:0.5:C5 3:1.5:A4 6:0.5:F4 6.5:1.5:G4";
         const string motifTurn = "0.5:0.5:A4 1:1:D5 2.5:0.5:C5 3:1.5:A4 6:0.5:E4 6.5:1.5:C#4";
@@ -363,6 +368,7 @@ public static partial class ExampleProjects
 
         // Bläser-Riffs im Refrain (erste Hälfte über Cmaj7 D7 Em7 Em7, zweite über Cmaj7 D7 B7 B7).
         TrackDefinition brass = builder.Melody("Example_Track_Brass", InstrumentKind.Poly, "poly.obx-fat-brass", "track-orange", -10.0);
+        brass.InstrumentMacros["brightness"] = -25;
         brass.Pan = 0.15;
         brass.SendLevels = [0.25, 0.15];
         const string riffHome = "0:0.25:G5 0.5:0.25:G5 0.75:0.5:E5 1.5:0.5:G5 2.5:0.25:A5 2.75:0.75:B5 4:0.25:A5 4.5:0.25:A5 4.75:0.5:F#5 5.5:0.5:A5 6.5:1.5:E5 8:0.25:G5 8.5:0.25:G5 8.75:0.5:E5 9.5:0.5:G5 10.5:0.25:A5 10.75:0.75:B5 12:0.5:E5 12.5:0.5:G5 13:1:B5 14:1:A5 15:1:G5";
@@ -374,6 +380,8 @@ public static partial class ExampleProjects
         }
 
         builder.Play(brass, 48, "0:0.25:E5 0.5:0.25:E5 0.75:0.5:G5 1.5:0.5:B5 2.5:5.5:E6");
+        ExampleBuilder.LowerHighSections(brass);
+        builder.Harmonize(brass);
 
         return builder.Finish();
     }
@@ -409,7 +417,8 @@ public static partial class ExampleProjects
         builder.Play(organ, 44, "0:2:Bb5 2:2:A5 4:2:G5 6:2:E5 8:8:F5");
 
         // Vibraphon (AF Wave) improvisiert über die zweite A-Runde (Solo-Chorus), die Orgel macht Pause.
-        TrackDefinition vibes = builder.Melody("Example_Track_Vibes", InstrumentKind.Wavetable, "wave.mallet", "track-teal", -9.0);
+        TrackDefinition vibes = builder.Melody("Example_Track_Vibes", InstrumentKind.Wavetable, "wave.mallet", "track-teal", -7.5);
+        vibes.InstrumentMacros["brightness"] = -45;
         vibes.Pan = -0.3;
         vibes.SendLevels = [0.35, 0.0];
         builder.Play(vibes, 28, "0:0.67:A4 0.67:0.33:Bb4 1:0.67:D5 1.67:0.33:F5 2:1:E5 3:0.67:D5 3.67:0.33:C5 4:2:E5 6:0.67:G5 6.67:0.33:F5 7:1:E5"
