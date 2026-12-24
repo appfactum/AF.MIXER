@@ -2166,3 +2166,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 207.4 Puls auf 80: Der Rhythmus läuft im Takt des Liedes; Schritte im Puls-Muster ändern die mittlere Schicht.
 - [ ] 207.5 Klangquelle und Oktave einer Schicht ändern, Rückgängig, Zurücksetzen, eigenen Klang speichern und wieder laden, Projekt speichern und öffnen.
 - [ ] 207.6 Akkord halten und „Stimmen“ von 64 auf 3 und zurück drehen: Auf der Bühne verlöschen Punkte und kommen wieder, der Akkord bleibt erkennbar, es knackt nicht und wird nicht deutlich leiser. Der Regler zeigt ganze Zahlen.
+
+## 208. Beispielprojekt „Zugvögel“
+
+- [ ] 208.1 Projekt → Beispielprojekte → „Zugvögel – Filmmusik“ öffnen und ganz abspielen: ohne Aussetzer, der Schluss klingt aus.
+- [ ] 208.2 Editor der Spur „Schwarm“ öffnen und von vorn abspielen: Auf der Bühne sind zuerst drei Punkte, bis zum Refrain werden es 64, der Regler „Stimmen“ zeigt die Automation.
+- [ ] 208.3 Editor der Spur „Chor“ öffnen: Vor jedem Refrain laufen die Punkte auseinander und landen auf der Eins auf dem Akkord.

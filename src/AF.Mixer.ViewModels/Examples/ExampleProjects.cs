@@ -52,6 +52,9 @@ public enum ExampleProjectKind
 
     /// <summary>Industrial: „Maschinenhalle“ (cis-Moll, Shuffle, einstimmige Synth-Linien).</summary>
     Industrial,
+
+    /// <summary>Filmisch: „Zugvögel“ (e-Moll, 104 BPM, fünf Schwärme aus AF Schwarm).</summary>
+    Migration,
 }
 
 /// <summary>Angaben zu einem Beispielprojekt für Menü und Ersteinrichtung.</summary>
@@ -63,8 +66,8 @@ public sealed record ExampleProjectInfo(ExampleProjectKind Kind, string TitleKey
 /// <summary>
 /// Beispielprojekte in verschiedenen Stilen: Pop, Elektronisch, Lo-Fi, Funk und Jazz (ExampleProjects.Classics.cs), drei
 /// im Stil der mittleren 80er (ExampleProjects.Songs80s.cs), ein TV-Thema der 80er (ExampleProjects.TvTheme.cs), Hi-NRG
-/// (ExampleProjects.HiNrg.cs), ein schlankes Synth-Instrumental (ExampleProjects.SynthInstrumental.cs), Nacht-Pop und
-/// Industrial. Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
+/// (ExampleProjects.HiNrg.cs), ein schlankes Synth-Instrumental (ExampleProjects.SynthInstrumental.cs), Nacht-Pop,
+/// Industrial und ein filmisches Stück für AF Schwarm (ExampleProjects.Migration.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
 /// Arpeggiator, Effektketten, Swing, Parameter-Locks und die Kits von AF Pads. Alle Spuren sind ausgeschrieben.
 /// </summary>
 public static partial class ExampleProjects
@@ -85,6 +88,7 @@ public static partial class ExampleProjects
         new(ExampleProjectKind.SynthInstrumental, "Example_SynthInstrumental_Title", "Example_SynthInstrumental_Description"),
         new(ExampleProjectKind.NightPop, "Example_NightPop_Title", "Example_NightPop_Description"),
         new(ExampleProjectKind.Industrial, "Example_Industrial_Title", "Example_Industrial_Description"),
+        new(ExampleProjectKind.Migration, "Example_Migration_Title", "Example_Migration_Description"),
     ];
 
     /// <summary>Erzeugt ein Beispielprojekt; <paramref name="text"/> übersetzt Textschlüssel (Projekt- und Spurnamen).</summary>
@@ -105,6 +109,7 @@ public static partial class ExampleProjects
             ExampleProjectKind.SynthInstrumental => CreateSynthInstrumental(text),
             ExampleProjectKind.NightPop => CreateNightPop(text),
             ExampleProjectKind.Industrial => CreateIndustrial(text),
+            ExampleProjectKind.Migration => CreateMigration(text),
             _ => CreatePop(text),
         };
         project.Name = text(All.First(info => info.Kind == kind).TitleKey);
@@ -127,6 +132,7 @@ public static partial class ExampleProjects
         ExampleProjectKind.SynthInstrumental => 13.5,
         ExampleProjectKind.NightPop => 11.5,
         ExampleProjectKind.Industrial => 12.5,
+        ExampleProjectKind.Migration => 8.5,
         _ => 11.5,
     };
 

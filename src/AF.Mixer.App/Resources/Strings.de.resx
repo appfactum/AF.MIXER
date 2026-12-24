@@ -17435,6 +17435,15 @@ AF.MIXER läuft weiter. Bitte speichere dein Projekt. Die Einzelheiten stehen in
   <data name="Example_Track_Drone" xml:space="preserve">
     <value>Drone</value>
   </data>
+  <data name="Example_Migration_Title" xml:space="preserve">
+    <value>Zugvögel – Filmmusik</value>
+  </data>
+  <data name="Example_Migration_Description" xml:space="preserve">
+    <value>Ein filmisches Stück für AF Schwarm in e-Moll mit 104 BPM. Es beginnt mit einem Klavier und drei Stimmen; über die Automation des Reglers „Stimmen“ wächst der Schwarm auf 64. Fünf Spuren spielen AF Schwarm: Fläche, Streicher in Sechzehnteln, Chor, Blech und Melodie. Vor jedem Refrain zieht die Spannung den Chor auseinander, auf der Eins landen alle Stimmen auf dem Akkord. Tipp: Öffne den Editor der Spur „Schwarm“ und sieh beim Abspielen auf die Bühne.</value>
+  </data>
+  <data name="Example_Track_Swarm" xml:space="preserve">
+    <value>Schwarm</value>
+  </data>
   <data name="Loops_Delete" xml:space="preserve">
     <value>Löschen …</value>
   </data>
