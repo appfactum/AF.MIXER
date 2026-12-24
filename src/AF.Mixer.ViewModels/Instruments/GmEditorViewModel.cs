@@ -194,6 +194,7 @@ public sealed class GmEditorViewModel : ObservableObject, IDisposable
 
     private readonly TrackViewModel _track;
     private readonly InstrumentCardViewModel _card;
+    private InstrumentMacroViewModel[] _followedMacros = [];
     private readonly ILocalizationService _localizationService;
     private readonly UndoHistory _undoHistory;
     private readonly GmEditorServices? _services;
@@ -238,11 +239,7 @@ public sealed class GmEditorViewModel : ObservableObject, IDisposable
         NextSoundCommand = new RelayCommand(() => StepSound(+1));
         AuditionCommand = new RelayCommand(() => Audition(IsDrums ? 38 : 60));
         ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
-        foreach (InstrumentMacroViewModel macro in card.Macros)
-        {
-            macro.PropertyChanged += OnMacroChanged;
-        }
-
+        FollowMacros();
         track.SoundChanged += OnTrackSoundChanged;
         ReloadBank();
     }
@@ -670,7 +667,7 @@ public sealed class GmEditorViewModel : ObservableObject, IDisposable
         _auditionTimer.Dispose();
         Level.PropertyChanged -= OnLevelChanged;
         _track.SoundChanged -= OnTrackSoundChanged;
-        foreach (InstrumentMacroViewModel macro in _card.Macros)
+        foreach (InstrumentMacroViewModel macro in _followedMacros)
         {
             macro.PropertyChanged -= OnMacroChanged;
         }
@@ -694,8 +691,31 @@ public sealed class GmEditorViewModel : ObservableObject, IDisposable
     {
         if (_track.InstrumentKind == InstrumentKind.GmSynth)
         {
+            FollowMacros();
             Reload();
         }
+    }
+
+    // Die Karte baut ihre Regler bei jedem Klangwechsel neu: Ansicht und Ereignisse auf die neuen umhängen.
+    private void FollowMacros()
+    {
+        foreach (InstrumentMacroViewModel macro in _followedMacros)
+        {
+            macro.PropertyChanged -= OnMacroChanged;
+        }
+
+        _followedMacros = [.. _card.Macros];
+        foreach (InstrumentMacroViewModel macro in _followedMacros)
+        {
+            macro.PropertyChanged += OnMacroChanged;
+        }
+
+        OnPropertyChanged(nameof(Reverb));
+        OnPropertyChanged(nameof(Chorus));
+        OnPropertyChanged(nameof(Brightness));
+        OnPropertyChanged(nameof(Attack));
+        OnPropertyChanged(nameof(Release));
+        OnPropertyChanged(nameof(Volume));
     }
 
     private void OnLevelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs eventArgs)

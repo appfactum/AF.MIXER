@@ -307,18 +307,17 @@ public sealed partial class InstrumentFilmScenes(MainViewModel main, IFilmAudio 
         tour.Say(16, "Unison inside every oscillator", "Up to 16 copies, detuned and spread, each at its own table position");
         tour.TurnTo(2.0, 6.0, "oscA", "Wave_Unison", 0.45);
         tour.Swing(8.0, 14.6, "oscA", "Wave_Detune", 0.7);
-        tour.Say(16, "Draw your own", "The wave editor turns drawings, audio files and formulas into tables");
+        tour.Say(16, "Draw your own", "Set the overtones by hand, or turn an audio file into a table");
         tour.Wide();
         tour.Do(0.4, "Tabellen", () => tour.Editor.WaveEditor!.Page = WaveEditorPage.Tables);
         tour.Glide(3.0, 14.0, part =>
         {
+            // Obertöne von links nach rechts: ungerade kräftig, gerade leise, nach oben abnehmend.
             WaveTableEditorViewModel tables = tour.Editor.WaveEditor!.Tables;
-            int index = (int)(part * (tables.CurrentFrame.Length - 1));
-            FilmPointer.IsPressed = part < 1.0;
-            for (int near = Math.Max(0, index - (tables.CurrentFrame.Length / 60)); near <= index; near++)
+            int last = (int)(part * (WaveTableEditorViewModel.HarmonicCount - 1));
+            for (int harmonic = Math.Max(0, last - 2); harmonic <= last; harmonic++)
             {
-                double phase = near / (double)tables.CurrentFrame.Length;
-                tables.SetValue(near, (0.7 * Math.Sin(phase * Math.Tau)) + (0.25 * Math.Sin(phase * 3.0 * Math.Tau)));
+                tables.SetValue(harmonic, Math.Exp(-harmonic / 9.0) * (harmonic % 2 == 0 ? 1.0 : 0.35));
             }
         });
         tour.Do(14.2, "Ende", () => tour.Editor.WaveEditor!.Tables.EndEdit());
@@ -332,7 +331,14 @@ public sealed partial class InstrumentFilmScenes(MainViewModel main, IFilmAudio 
 
         tour.Sound("wave.basic", -9.0);
         tour.Style = TourStyle.Arpeggio;
-        tour.Say(16, "Drag the step sequencer onto Position", "Four LFOs, four envelopes, steps and macros are all ready to grab");
+        tour.Say(12, "Draw a pattern", "The step sequencer is a modulation source, too");
+        tour.Tab(0.8, "steps");
+        tour.Glide(2.0, 10.0, part =>
+        {
+            double[] pattern = [0.9, -0.6, 0.3, -0.9, 0.7, 0.1, -0.4, 0.8, -0.8, 0.5, -0.2, 0.9, -0.7, 0.2, 0.6, -0.5];
+            ((ModulatorViewModel)tour.Source("steps", 0)).BarEditor!.SetValue((int)(part * 15.0), pattern[(int)(part * 15.0)]);
+        });
+        tour.Say(16, "Drag the steps onto Position", "Four LFOs, four envelopes, steps and macros are all ready to grab");
         tour.Drag(0.4, "steps", "oscA", "Wave_Position", 0, 7.6);
         tour.Say(16, "A rhythm inside the sound", "Each step now jumps to another place in the table");
         tour.Point(0.5, () => new FilmFocus(tour.Control("oscA", "Wave_Position")), 1.55);
@@ -409,20 +415,20 @@ public sealed partial class InstrumentFilmScenes(MainViewModel main, IFilmAudio 
         tour.Wide();
         tour.Do(0.4, "Presets", () => tour.Editor.FmEditor!.Page = FmEditorPage.Presets);
         tour.Do(11.6, "Klang", () => tour.Editor.FmEditor!.Page = FmEditorPage.Sound);
-        gallery(tour, 8, ("fm.e-piano-1", TourStyle.Ballad, 0, -7.0, "E.PIANO 1", "You have heard this one before"),
-            ("fm.tub-bells", TourStyle.Half, 0, -8.0, "TUB BELLS", "Inharmonic by design"),
+        gallery(tour, 8, ("dx7rom.e-piano-1", TourStyle.Ballad, 0, -7.0, "E.PIANO 1", "You have heard this one before"),
+            ("dx7rom.tub-bells", TourStyle.Half, 0, -8.0, "TUB BELLS", "Inharmonic by design"),
             ("fm.marimba", TourStyle.Arpeggio, 0, -6.0, "Marimba", "Wood instead of glass"),
             ("fm.punch-bass", TourStyle.Bass, 0, -7.0, "Punch Bass", "Short and dry"),
-            ("fm.strings-1", TourStyle.Hold, 0, -7.0, "STRINGS 1", "Soft ensemble"),
-            ("fm.harp-1", TourStyle.Arpeggio, 0, -6.0, "HARP 1", "Clear plucked strings"));
+            ("dx7rom.strings-1", TourStyle.Hold, 0, -7.0, "STRINGS 1", "Soft ensemble"),
+            ("dx7rom.harp-1", TourStyle.Arpeggio, 0, -6.0, "HARP 1", "Clear plucked strings"));
         gallery(tour, 8, ("fm.crystal-bells", TourStyle.Half, 0, -9.0, "Crystal Bells", "Made with all eight operators in mind"),
-            ("fm.air-choir", TourStyle.Hold, 0, -7.0, "Air Choir", "FM can be soft"));
-        tour.Sound("fm.vintage-tines", -7.0);
+            ("fm8.air-choir", TourStyle.Hold, 0, -7.0, "Air Choir", "FM can be soft"));
+        tour.Sound("fm8.vintage-tines", -7.0);
         tour.Style = TourStyle.Ballad;
         tour.Shift = 0;
         tour.Say(32, "In a track", "Electric piano, bass, flute and bells, all FM");
-        tour.Support("Bass", InstrumentKind.FmSynth, "fm.bass-1", -14.0, tour.Start, tour.End, TourStyle.LongBass);
-        tour.Support("Flute", InstrumentKind.FmSynth, "fm.flute-1", -14.0, tour.Start + 16.0, tour.End, TourStyle.Melody);
+        tour.Support("Bass", InstrumentKind.FmSynth, "dx7rom.bass-1", -14.0, tour.Start, tour.End, TourStyle.LongBass);
+        tour.Support("Flute", InstrumentKind.FmSynth, "dx7rom.flute-1", -14.0, tour.Start + 16.0, tour.End, TourStyle.Melody);
         tour.Support("Pad", InstrumentKind.FmSynth, "fm.glass-pad", -18.0, tour.Start, tour.End, TourStyle.Hold);
         softDrums(tour, "pads.pop-ballad", -14.0);
         return tour.Build();
@@ -433,12 +439,14 @@ public sealed partial class InstrumentFilmScenes(MainViewModel main, IFilmAudio 
     // Klänge nacheinander, jeder mit eigener Spielweise.
     private static void gallery(InstrumentTour tour, double beats, params (string Preset, TourStyle Style, int Shift, double Decibels, string Title, string Line)[] sounds)
     {
+        int turn = 0;
         foreach ((string preset, TourStyle style, int shift, double decibels, string title, string line) in sounds)
         {
             tour.Sound(preset, decibels);
             tour.Style = style;
             tour.Shift = shift;
             tour.Say(beats, title, line);
+            tour.Vary(0.1, turn++);
         }
     }
 

@@ -127,12 +127,14 @@ internal sealed class FilmMouse(Action<string> log)
 
     private Point? locate(Window window, FilmFocus focus)
     {
-        if (_focus is null || !ReferenceEquals(_focus.Context, focus.Context) || _focus.Control != focus.Control || _element is not { IsVisible: true } || !_element.IsLoaded)
+        if (_focus is null || (focus.Control.Length == 0 && !ReferenceEquals(_focus.Context, focus.Context)) || _focus.Control != focus.Control || _element is not { IsVisible: true } || !_element.IsLoaded)
         {
             _element = focus.Control switch
             {
                 "RackCanvas" => find(window, element => element is RackCanvas),
                 "SoundPad" => find(window, element => element is XyPad),
+                "DrawbarPanel" => find(window, element => element is DrawbarPanel && element.ActualHeight > 80.0),
+                "SamplerZoneMapView" => find(window, element => element is SamplerZoneMapView),
                 "Quelle" => find(window, element => ReferenceEquals(element.DataContext, focus.Context) && ModulationDrag.GetIsSource(element)),
                 _ => find(window, element => ReferenceEquals(element.DataContext, focus.Context) && ModulationDrag.GetIsTarget(element))
                     ?? find(window, element => ReferenceEquals(element.DataContext, focus.Context)),

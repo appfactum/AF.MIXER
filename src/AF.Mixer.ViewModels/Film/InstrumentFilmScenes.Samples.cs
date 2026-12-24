@@ -93,7 +93,7 @@ public sealed partial class InstrumentFilmScenes
         kit("pads.breaks-electro-funk", "Electro Funk", "Crisp and syncopated", (36, "X..x..X...x....."), (38, "....X.......X..."), (42, "xoxoxoxoxoxoxoxo"), (56, "..x..x....x..x.."));
         tour.Sound("pads.hiphop-jazz-hop", -9.0);
         beat(24, "In a track", "Drums by AF Pads, with electric piano and bass", s_boomBap);
-        tour.Support("Keys", InstrumentKind.Keys, "keys.mellow-tine", -15.0, 0.0, 88.0, TourStyle.Comp, 0, 0.6);
+        tour.Support("Keys", InstrumentKind.Keys, "epiano.mellow-tine", -15.0, 0.0, 88.0, TourStyle.Comp, 0, 0.6);
         tour.Support("Bass", InstrumentKind.MonoSynth, "mono.round-bass", -15.0, 0.0, 88.0, TourStyle.LongBass, 0, 0.7, "track-green");
         addTo("Keys", TourStyle.Comp, 0.65);
         addTo("Bass", TourStyle.Bass, 0.75);
@@ -151,7 +151,7 @@ public sealed partial class InstrumentFilmScenes
         {
             int bar = index;
             double target = new[] { 8.0, 8, 8, 6, 4, 5, 3, 4, 7 }[index];
-            tour.Point(1.5 + ((index - 3) * 2.8), () => new FilmFocus(tour.Editor.OrganEditor!.UpperManual.Drawbars[bar]), 1.5);
+            tour.Point(1.5 + ((index - 3) * 2.8), () => new FilmFocus(null, "DrawbarPanel", (bar + 0.5) / 9.0, 0.5), 1.5);
             tour.Glide(2.3 + ((index - 3) * 2.8), 4.0 + ((index - 3) * 2.8), part => tour.Editor.OrganEditor!.UpperManual.SetDrawbar(bar, Math.Round(target * part)));
         }
 
@@ -214,7 +214,7 @@ public sealed partial class InstrumentFilmScenes
     private FilmScript keys()
     {
         TourChord[] chords = [new(36, [59, 64, 67, 71]), new(33, [60, 64, 67, 71]), new(41, [57, 60, 64, 69]), new(43, [57, 60, 62, 67])];
-        InstrumentTour tour = new(main, audio, "AF Keys", InstrumentKind.Keys, "keys.concert-grand", 76.0, chords)
+        InstrumentTour tour = new(main, audio, "AF Keys", InstrumentKind.Keys, "piano.concert-grand", 76.0, chords)
         {
             KeyRoot = 0, Style = TourStyle.Ballad, Velocity = 0.7, Gain = 6.0,
             Line = [(0, 1.5, 76), (1.5, 0.5, 74), (2, 2, 71), (4, 1.5, 72), (5.5, 0.5, 71), (6, 2, 67), (8, 1.5, 69), (9.5, 0.5, 72), (10, 2, 76), (12, 3, 74)],
@@ -235,7 +235,7 @@ public sealed partial class InstrumentFilmScenes
         tour.Say(8, "Temperament", "Eight historical tunings, and every single key can be adjusted");
         tour.Tab(1.0, "tuning");
 
-        tour.Sound("keys.classic-tine", -7.0);
+        tour.Sound("epiano.classic-tine", -7.0);
         tour.Style = TourStyle.Comp;
         tour.Say(12, "Electric piano", "Bell and bark decide between glassy and growling");
         tour.Module(0.6, "mechanics");
@@ -253,7 +253,7 @@ public sealed partial class InstrumentFilmScenes
 
         gallery(tour, 8, ("keys.felt-upright", TourStyle.Ballad, 0, -5.0, "Felt Upright", "Quiet and close"),
             ("keys.honky-tonk", TourStyle.Comp, 0, -7.0, "Honky-Tonk", "Slightly out of tune, on purpose"),
-            ("keys.reed", TourStyle.Comp, 0, -7.0, "Reed Piano", "Woody and warm"),
+            ("epiano.reed", TourStyle.Comp, 0, -7.0, "Reed Piano", "Woody and warm"),
             ("keys.funk-clav", TourStyle.FastArpeggio, 0, -8.0, "Funk Clavinet", "Dry, percussive, made to groove"),
             ("keys.baroque-harpsichord", TourStyle.Arpeggio, 0, -8.0, "Baroque Harpsichord", "With stops and its own tuning"),
             ("keys.grand-tine-layer", TourStyle.Ballad, 0, -7.0, "Grand and Tine", "Two instruments, layered or split"));
@@ -286,7 +286,8 @@ public sealed partial class InstrumentFilmScenes
             {
                 int index = (int)(part * editor().Zones.Count);
                 FilmPointer.Zoom = 1.0;
-                FilmPointer.Focus = new FilmFocus(editor().Zones[index]);
+                SamplerZoneCellViewModel zone = editor().Zones[index];
+                FilmPointer.Focus = new FilmFocus(zone, "SamplerZoneMapView", (Math.Max(12, zone.LowKey) + Math.Min(110, zone.HighKey)) / 254.0, 0.75);
                 editor().Zones[index].SelectCommand.Execute(null);
             });
         }
@@ -298,7 +299,8 @@ public sealed partial class InstrumentFilmScenes
         tour.Say(16, "Sound shaping", "Filter, envelopes, LFO, eight modulation slots, all behind the samples");
         tour.Do(0.0, "Klang", () => editor().Page = SamplerEditorPage.Tone);
         tour.Do(1.0, "Filter", () => editor().ToneModules.First(module => module.Id == "filter").SelectCommand.Execute(null));
-        turn(2.4, 7.0, "filter", 0, 0.35);
+        tour.Do(1.4, "Tiefpass", () => editor().ToneModules.First(module => module.Id == "filter").Choices[1].SelectCommand.Execute(null));
+        turn(2.8, 7.0, "filter", 0, 0.35);
         turn(8.4, 14.6, "filter", 0, 0.8);
         tour.Say(12, "Envelope", "Let the strings fade in, however short the recording is");
         tour.Do(0.6, "Hüllkurve", () => editor().ToneModules.First(module => module.Id == "amp").SelectCommand.Execute(null));
@@ -311,6 +313,8 @@ public sealed partial class InstrumentFilmScenes
             FilmPointer.Zoom = 1.0;
             editor().Page = SamplerEditorPage.Effects;
         });
+        tour.Do(1.6, "Chorus", () => editor().EffectSlots[0].SelectedKindIndex = effect("chorus"));
+        tour.Do(5.6, "Hall", () => editor().EffectSlots[1].SelectedKindIndex = effect("reverb"));
         tour.Do(11.6, "Sample", () => editor().Page = SamplerEditorPage.Sample);
 
         tour.Style = TourStyle.Rest;
@@ -350,6 +354,8 @@ public sealed partial class InstrumentFilmScenes
         return tour.Build();
 
         SamplerEditorViewModel editor() => tour.Editor.SamplerEditor!;
+
+        static int effect(string kind) => Dsp.Instruments.Sampler.SamplerToneSettings.EffectKinds.ToList().IndexOf(kind) + 1;
 
         void turn(double from, double to, string module, int knob, double target)
         {
@@ -403,7 +409,7 @@ public sealed partial class InstrumentFilmScenes
             (73, TourStyle.Melody, 0, "Flute", "Woodwinds of every size"),
             (68, TourStyle.Melody, 0, "Oboe", "Every instrument has its own natural range"),
             (89, TourStyle.Hold, 0, "Warm pad", "Synth leads, pads and effects"),
-            (56, TourStyle.Half, -5, "Trumpet", "All sounds come from one built-in bank"),
+            (56, TourStyle.Half, -5, "Trumpet", "Plays the Windows sound set or any bank you load"),
             (71, TourStyle.Melody, 0, "Clarinet", "Compatible with GM, GS and XG files"),
             (104, TourStyle.Arpeggio, 0, "Sitar", "The world group"),
             (108, TourStyle.Arpeggio, 0, "Kalimba", "And instruments from around the world"),
@@ -535,6 +541,7 @@ public sealed partial class InstrumentFilmScenes
             RackEditorViewModel editor = racks();
             FilmPointer.Zoom = 1.0;
             FilmPointer.Focus = null;
+            editor.Zoom = 0.85;
             second = editor.AddModuleAtFreeSpot("vco")!.Value;
             mixer = editor.AddModuleAtFreeSpot("mixer")!.Value;
             editor.SetParameter(second, "fine", 0.08);
@@ -628,14 +635,15 @@ public sealed partial class InstrumentFilmScenes
         macro(1.4, 5.0, "voices", part => 1.0 - InstrumentTour.Ease(part));
         macro(6.6, 14.4, "voices", part => part * part);
         tour.Say(16, "Flight on the beat", "How long the voices take to reach the next chord, in beats");
-        macro(1.4, 3.0, "flight", part => 0.55 - (0.55 * part));
-        macro(7.6, 9.6, "flight", part => 0.85 * part);
+        flight(1.6, 0);
+        flight(8.0, 5);
         tour.Say(12, "Pulse", "Makes the cloud beat in time with the song");
         macro(1.4, 5.0, "pulse", part => InstrumentTour.Ease(part));
         macro(7.0, 11.0, "pulse", part => 1.0 - InstrumentTour.Ease(part));
         tour.Say(12, "Drive", "From silk to brass");
         macro(1.4, 11.0, "drive", part => 0.2 + (0.7 * Math.Sin(part * Math.PI)));
         tour.Say(24, "Grab the swarm", "Hold the stage with the mouse, and all voices follow you");
+        tour.Wide();
         tour.Full(1.0, 23.4);
         tour.Glide(3.0, 18.0, part =>
         {
@@ -666,6 +674,12 @@ public sealed partial class InstrumentFilmScenes
         FilmScript script = tour.Build();
         script.StageTrack = "AF Swarm";
         return script;
+
+        void flight(double beat, int option)
+        {
+            tour.Point(beat - 1.0, () => new FilmFocus(tour.Editor.SwarmEditor!.FlightOptions[option]), 1.0);
+            tour.Do(beat, "Flug " + option, () => tour.Editor.SwarmEditor!.FlightOptions[option].SelectCommand.Execute(null));
+        }
 
         void macro(double from, double to, string identifier, Func<double, double> course)
         {

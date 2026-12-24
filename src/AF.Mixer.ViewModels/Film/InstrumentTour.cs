@@ -121,6 +121,32 @@ internal sealed class InstrumentTour
     private ModulationStripViewModel Strip => Editor.MonoEditor?.ModulationStrip ?? Editor.PolyEditor?.ModulationStrip ?? Editor.SawEditor?.ModulationStrip ?? Editor.WaveEditor?.ModulationStrip
         ?? Editor.FmEditor?.ModulationStrip ?? Editor.OrganEditor?.ModulationStrip ?? Editor.KeysEditor?.ModulationStrip ?? Editor.PadsEditor!.ModulationStrip;
 
+    /// <summary>Zeigt die Reglerseite eines Moduls, auf der ein Bedienelement liegt, und liefert es.</summary>
+    internal MonoControlViewModel Reveal(string module, string label)
+    {
+        MonoControlViewModel control = Control(module, label);
+        SoundModuleViewModel owner = Path.Modules.First(candidate => candidate.Id == module);
+        if (owner.ShowsGroups && owner.Groups.FirstOrDefault(group => group.Controls.Any(candidate => ReferenceEquals(unwrap(candidate), control))) is { } page && !ReferenceEquals(page, owner.SelectedGroup))
+        {
+            owner.SelectGroup(page);
+        }
+
+        return control;
+    }
+
+    /// <summary>Zeigt zum Klangwechsel ein anderes Modul und den ersten Reiter.</summary>
+    internal void Vary(double offset, int turn) => Do(offset, "Ansicht", () =>
+    {
+        if (Editor.GmEditor is not null || Editor.SamplerEditor is not null || Editor.RackEditor is not null || Editor.SwarmEditor is not null)
+        {
+            return;
+        }
+
+        List<SoundModuleViewModel> active = [.. Path.Modules.Where(module => module.IsActive)];
+        Path.Select(active[(turn * 2) % active.Count]);
+        Strip.Select(Strip.Tabs[Math.Min(turn % 2, Strip.Tabs.Count - 1)].Id);
+    });
+
     /// <summary>Beginnt einen Abschnitt mit Text und spielt dazu Musik in der eingestellten Weise.</summary>
     internal void Say(double beats, string title, string line)
     {
@@ -194,7 +220,7 @@ internal sealed class InstrumentTour
         double initial = 0.0;
         Do(Math.Max(0.0, from - 1.0), "Regler " + label, () =>
         {
-            FilmPointer.Focus = new FilmFocus(Control(module, label));
+            FilmPointer.Focus = new FilmFocus(Reveal(module, label));
             FilmPointer.Zoom = zoom;
         });
         Do(from, "Drehen " + label, () =>
@@ -217,14 +243,14 @@ internal sealed class InstrumentTour
     /// <summary>Wählt eine Möglichkeit einer Auswahl.</summary>
     internal void Choose(double offset, string module, string label, int option, double zoom = 1.55)
     {
-        Point(Math.Max(0.0, offset - 0.8), () => new FilmFocus(Control(module, label)), zoom);
+        Point(Math.Max(0.0, offset - 0.8), () => new FilmFocus(Reveal(module, label)), zoom);
         Do(offset, "Wahl " + label, () => ((MonoChoiceViewModel)Control(module, label)).Select(option));
     }
 
     /// <summary>Stellt einen Schalter.</summary>
     internal void Switch(double offset, string module, string label, bool isOn, double zoom = 1.55)
     {
-        Point(Math.Max(0.0, offset - 0.8), () => new FilmFocus(Control(module, label)), zoom);
+        Point(Math.Max(0.0, offset - 0.8), () => new FilmFocus(Reveal(module, label)), zoom);
         Do(offset, "Schalter " + label, () => ((MonoToggleViewModel)Control(module, label)).IsChecked = isOn);
     }
 
@@ -256,6 +282,7 @@ internal sealed class InstrumentTour
         {
             Path.Select(module);
             Strip.Select(tab);
+            Reveal(module, label);
             FilmPointer.Zoom = 1.0;
             FilmPointer.Focus = new FilmFocus(Source(tab, chip), "Quelle");
         });
@@ -276,7 +303,7 @@ internal sealed class InstrumentTour
             ((IModulationDropTarget)Control(module, label)).AcceptModulation(Source(tab, chip));
             FilmPointer.Drag = null;
             FilmPointer.IsPressed = false;
-            FilmPointer.Focus = new FilmFocus(Control(module, label));
+            FilmPointer.Focus = new FilmFocus(Reveal(module, label));
         });
     }
 
@@ -286,6 +313,11 @@ internal sealed class InstrumentTour
         double beat = Math.Max(0.0, _end - 0.12);
         _cues.Add((beat, "Klang " + preset, script =>
         {
+            if (_track.InstrumentKind != InstrumentKind.GmSynth && !InstrumentCatalog.PresetsFor(_track.InstrumentKind).Any(candidate => candidate.Identifier == preset))
+            {
+                throw new InvalidOperationException("Unbekannter Klang " + preset);
+            }
+
             FilmPointer.Focus = null;
             FilmPointer.Zoom = 1.0;
             Track.VolumeDecibels = decibels;
@@ -402,7 +434,8 @@ internal sealed class InstrumentTour
     // Zwei Regler auf einem Platz (frei oder im Takt): der gerade gezeigte.
     private static MonoControlViewModel unwrap(MonoControlViewModel control) => control is MonoSharedSlotViewModel shared ? shared.Current : control;
 
-    private IModulationDragSource Source(string tab, int chip) => Strip.Tabs.First(candidate => candidate.Id == tab).Content switch
+    /// <summary>Quelle eines Reiters der Modulationsleiste.</summary>
+    internal IModulationDragSource Source(string tab, int chip) => Strip.Tabs.First(candidate => candidate.Id == tab).Content switch
     {
         ModulatorViewModel modulator => modulator,
         ModulatorSetViewModel set => set.Selected,
