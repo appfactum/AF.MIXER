@@ -67,6 +67,9 @@ public sealed class AudioFilmScenes(MainViewModel main, IFilmAudio audio, IFilmS
         script.At(0, "Fenster", () => main.OpenInstrumentEditor(main.Tracks[0]));
         script.At(8, "Ziehen", () => main.InstrumentEditors[0].SwarmEditor!.GrabStage(80.0, 0.6));
         script.At(11, "Loslassen", () => main.InstrumentEditors[0].SwarmEditor!.ReleaseStage());
+        script.At(17, "Drei Stimmen", () => voices(3));
+        script.At(20, "Zwanzig Stimmen", () => voices(20));
+        script.At(23, "Alle Stimmen", () => voices(64));
         script.At(26, "Klänge", () => main.InstrumentEditors[0].SwarmEditor!.IsPresetsPage = true);
         script.At(29, "Einstieg", () =>
         {
