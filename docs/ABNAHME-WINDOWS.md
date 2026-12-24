@@ -2177,3 +2177,5 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 
 - [ ] 209.1 Neonküste, Glasfassade, Morgenlicht und Drehmoment abspielen: Die Melodie fügt sich ein, klingt warm und spielt Akkorde; nichts pfeift oder gleitet auffällig.
 - [ ] 209.2 AF Poly, Klang „Sync-Lead“ zusammen mit einem Klavier spielen: Beide stimmen überein.
+- [ ] 209.3 In allen Beispielen führt die Musik, der Kick trägt nur; nichts scheppert.
+- [ ] 209.4 „Winterlicht“ und „Briefe um Mitternacht“ öffnen und abspielen: ruhig, sauberer Schluss; der Walzer zeigt 3/4 im Lineal.

@@ -62,7 +62,7 @@ public static partial class ExampleProjects
             sound.Oscillators[0].Level = 0.45;
             sound.Oscillators[1].Level = 1.0;
             sound.PolyModFilterEnvelope = 0.15;
-            sound.FilterCutoffHz = 1_900.0;
+            sound.FilterCutoffHz = 2_300.0;
             sound.FilterResonance = 0.08;
             sound.FilterEnvelopeOctaves = 0.9;
             sound.AmplitudeEnvelope.AttackMilliseconds = 12.0;

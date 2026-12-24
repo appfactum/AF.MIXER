@@ -3,6 +3,7 @@ using AF.Mixer.Dsp.Instruments.Fm;
 using AF.Mixer.Dsp.Instruments.Keys;
 using AF.Mixer.Dsp.Instruments.MonoSynth;
 using AF.Mixer.Dsp.Instruments.Organ;
+using AF.Mixer.Dsp.Instruments.Pads;
 using AF.Mixer.Dsp.Instruments.Poly;
 using AF.Mixer.Dsp.Instruments.Saw;
 using AF.Mixer.Dsp.Instruments.Wave;
@@ -57,6 +58,12 @@ public enum ExampleProjectKind
 
     /// <summary>Filmisch: „Zugvögel“ (e-Moll, 104 BPM, fünf Schwärme aus AF Schwarm).</summary>
     Migration,
+
+    /// <summary>Klavierballade: „Winterlicht“ (D-Dur, 66 BPM).</summary>
+    PianoBallad,
+
+    /// <summary>Langsamer Walzer: „Briefe um Mitternacht“ (a-Moll, 76 BPM, 3/4).</summary>
+    Waltz,
 }
 
 /// <summary>Angaben zu einem Beispielprojekt für Menü und Ersteinrichtung.</summary>
@@ -69,7 +76,8 @@ public sealed record ExampleProjectInfo(ExampleProjectKind Kind, string TitleKey
 /// Beispielprojekte in verschiedenen Stilen: Pop, Elektronisch, Lo-Fi, Funk und Jazz (ExampleProjects.Classics.cs), drei
 /// im Stil der mittleren 80er (ExampleProjects.Songs80s.cs), ein TV-Thema der 80er (ExampleProjects.TvTheme.cs), Hi-NRG
 /// (ExampleProjects.HiNrg.cs), ein schlankes Synth-Instrumental (ExampleProjects.SynthInstrumental.cs), Nacht-Pop,
-/// Industrial und ein filmisches Stück für AF Schwarm (ExampleProjects.Migration.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
+/// Industrial und ein filmisches Stück für AF Schwarm (ExampleProjects.Migration.cs)
+/// sowie zwei langsame Balladen (ExampleProjects.SlowBallads.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
 /// Arpeggiator, Effektketten, Swing, Parameter-Locks und die Kits von AF Pads. Alle Spuren sind ausgeschrieben.
 /// </summary>
 public static partial class ExampleProjects
@@ -91,6 +99,8 @@ public static partial class ExampleProjects
         new(ExampleProjectKind.NightPop, "Example_NightPop_Title", "Example_NightPop_Description"),
         new(ExampleProjectKind.Industrial, "Example_Industrial_Title", "Example_Industrial_Description"),
         new(ExampleProjectKind.Migration, "Example_Migration_Title", "Example_Migration_Description"),
+        new(ExampleProjectKind.PianoBallad, "Example_PianoBallad_Title", "Example_PianoBallad_Description"),
+        new(ExampleProjectKind.Waltz, "Example_Waltz_Title", "Example_Waltz_Description"),
     ];
 
     /// <summary>Erzeugt ein Beispielprojekt; <paramref name="text"/> übersetzt Textschlüssel (Projekt- und Spurnamen).</summary>
@@ -112,11 +122,65 @@ public static partial class ExampleProjects
             ExampleProjectKind.NightPop => CreateNightPop(text),
             ExampleProjectKind.Industrial => CreateIndustrial(text),
             ExampleProjectKind.Migration => CreateMigration(text),
+            ExampleProjectKind.PianoBallad => CreatePianoBallad(text),
+            ExampleProjectKind.Waltz => CreateWaltz(text),
             _ => CreatePop(text),
         };
+        BalanceMix(project, kind, text);
         project.Name = text(All.First(info => info.Kind == kind).TitleKey);
         project.MasterEffects.First(effect => effect.Kind == "limiter").Parameters["inputGain"] = MasterGainDecibels(kind);
         return project;
+    }
+
+    // Mischung: Das Schlagzeug trägt das Stück, ohne die Musik zu verdecken. Kick und übriges Schlagzeug liegen je etwa
+    // 6 bis 9 dB unter der Musik (gemessen in LUFS); Flächen und Streicher füllen den Raum darüber, der Bass liegt darunter.
+    private static void BalanceMix(ProjectDocument project, ExampleProjectKind kind, Func<string, string> text)
+    {
+        (double kickDecibels, double drumDecibels, double bassDecibels) = kind switch
+        {
+            ExampleProjectKind.Pop => (-4.0, -2.0, -1.0),
+            ExampleProjectKind.Electronic => (-5.5, -4.5, -1.5),
+            ExampleProjectKind.LoFi => (-6.5, -3.0, -4.0),
+            ExampleProjectKind.Funk => (-7.5, -8.0, -2.0),
+            ExampleProjectKind.SynthPop => (-9.5, -9.0, -1.0),
+            ExampleProjectKind.NewWave => (-7.0, -5.0, -2.0),
+            ExampleProjectKind.Ballad => (-5.0, -2.5, 0.0),
+            ExampleProjectKind.TvTheme => (-5.0, -5.0, -2.0),
+            ExampleProjectKind.HiNrg => (-5.0, -7.0, -2.0),
+            ExampleProjectKind.SynthInstrumental => (-7.5, -4.5, -1.5),
+            ExampleProjectKind.NightPop => (-7.0, -6.5, -2.0),
+            ExampleProjectKind.Industrial => (-7.5, -7.5, -1.5),
+            _ => (0.0, 0.0, 0.0),
+        };
+        if (kickDecibels == 0.0)
+        {
+            return;
+        }
+
+        string[] harmonyNames = [text("Example_Track_Pad"), text("Example_Track_Strings"), text("Example_Track_Chords")];
+        string bassName = text("Example_Track_Bass");
+        foreach (TrackDefinition track in project.Tracks)
+        {
+            if (track.InstrumentBusSource.Length > 0)
+            {
+                track.VolumeDecibels += drumDecibels;
+            }
+            else if (track.InstrumentKind == InstrumentKind.Pads)
+            {
+                track.VolumeDecibels += drumDecibels;
+                PadsParameters kit = PadsSerializer.TryDecode(track.InstrumentData) ?? PadsKits.FindByIdentifier(track.PresetIdentifier)!.CreateParameters();
+                kit.Pads[Kick - PadsParameters.FirstNote].LevelDecibels += kickDecibels - drumDecibels;
+                track.InstrumentData = PadsSerializer.Encode(kit);
+            }
+            else if (track.Name == bassName)
+            {
+                track.VolumeDecibels += bassDecibels;
+            }
+            else if (harmonyNames.Contains(track.Name))
+            {
+                track.VolumeDecibels += 3.0;
+            }
+        }
     }
 
     // Mastering: Eingangspegel des Limiters, gemessen auf etwa −14 LUFS (Lo-Fi und Jazz bewusst leiser, mehr Dynamik).
@@ -124,17 +188,19 @@ public static partial class ExampleProjects
     {
         ExampleProjectKind.Pop => 11.0,
         ExampleProjectKind.Electronic => 12.5,
-        ExampleProjectKind.LoFi => 12.5,
-        ExampleProjectKind.Funk => 9.0,
-        ExampleProjectKind.SynthPop => 12.5,
-        ExampleProjectKind.NewWave => 11.0,
+        ExampleProjectKind.LoFi => 14.0,
+        ExampleProjectKind.Funk => 10.5,
+        ExampleProjectKind.SynthPop => 15.5,
+        ExampleProjectKind.NewWave => 13.5,
         ExampleProjectKind.Ballad => 11.0,
-        ExampleProjectKind.TvTheme => 9.5,
-        ExampleProjectKind.HiNrg => 9.0,
-        ExampleProjectKind.SynthInstrumental => 13.5,
-        ExampleProjectKind.NightPop => 11.5,
-        ExampleProjectKind.Industrial => 12.5,
+        ExampleProjectKind.TvTheme => 10.5,
+        ExampleProjectKind.HiNrg => 11.0,
+        ExampleProjectKind.SynthInstrumental => 14.0,
+        ExampleProjectKind.NightPop => 13.0,
+        ExampleProjectKind.Industrial => 14.5,
         ExampleProjectKind.Migration => 8.5,
+        ExampleProjectKind.PianoBallad => 10.5,
+        ExampleProjectKind.Waltz => 11.5,
         _ => 11.5,
     };
 
@@ -151,7 +217,7 @@ public static partial class ExampleProjects
     {
         sound.GlideMilliseconds = 0.0;
         sound.Oscillators[1].FineCents = 6.0;
-        sound.FilterCutoffHz = 1_700.0;
+        sound.FilterCutoffHz = 2_300.0;
         sound.FilterResonance = 0.06;
         sound.FilterEnvelopeOctaves = 1.3;
         sound.AmplitudeEnvelope.AttackMilliseconds = 14.0;

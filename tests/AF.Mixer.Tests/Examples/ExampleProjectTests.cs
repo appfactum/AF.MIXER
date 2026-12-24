@@ -14,7 +14,7 @@ public sealed class ExampleProjectTests
     [Fact]
     public void AllExamples_AreCompleteSongs()
     {
-        Assert.Equal(14, ExampleProjects.All.Count);
+        Assert.Equal(16, ExampleProjects.All.Count);
         foreach (ExampleProjectInfo info in ExampleProjects.All)
         {
             ProjectDocument project = ExampleProjects.Create(info.Kind, key => key);

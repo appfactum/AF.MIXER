@@ -40,18 +40,18 @@ public static class DemoProjectFactory
             ColorToken = "track-red",
             InstrumentKind = InstrumentKind.Pads,
             PresetIdentifier = "pads.pop-dance",
-            VolumeDecibels = -7.0,
+            VolumeDecibels = -11.5,
             Effects = [new EffectDefinition { Kind = "compressor", Parameters = new() { ["threshold"] = -20, ["ratio"] = 4, ["attack"] = 15, ["release"] = 80, ["makeup"] = 4 } }],
             SendLevels = [0.15, 0.0],
             Clips = [CreateDrumClip(16, 64)],
         });
         projectDocument.Tracks.Add(new TrackDefinition
         {
-            Name = "FM Bass",
+            Name = "Bass",
             ColorToken = "track-violet",
-            InstrumentKind = InstrumentKind.FmSynth,
-            PresetIdentifier = "fm.punch-bass",
-            VolumeDecibels = 0.0,
+            InstrumentKind = InstrumentKind.MonoSynth,
+            PresetIdentifier = "mono.round-bass",
+            VolumeDecibels = -3.0,
             Clips = [CreateOffbeatBassClip(16, 64, bassRoots)],
         });
         projectDocument.Tracks.Add(new TrackDefinition
@@ -119,7 +119,7 @@ public static class DemoProjectFactory
             ColorToken = "track-teal",
             InstrumentKind = InstrumentKind.Poly,
             PresetIdentifier = "poly.juno60-strings-1",
-            VolumeDecibels = -13.0,
+            VolumeDecibels = -10.5,
             Pan = -0.25,
             SendLevels = [0.35, 0.0],
             Clips = [CreateSustainedChordClip(48, 32, chordVoicings, octaveShift: 0, "Strings")],
@@ -154,6 +154,7 @@ public static class DemoProjectFactory
         });
 
         projectDocument.EnsureDefaultMixerSetup();
+        projectDocument.MasterEffects.First(effect => effect.Kind == "limiter").Parameters["inputGain"] = 8.0;
         return projectDocument;
     }
 
@@ -347,7 +348,7 @@ public static class DemoProjectFactory
 
         for (int beatIndex = 0; beatIndex < (int)lengthBeats; beatIndex++)
         {
-            clip.Notes.Add(new NoteDefinition { StartBeat = beatIndex, LengthBeats = 0.25, NoteNumber = kickNote, Velocity = 1.0 });
+            clip.Notes.Add(new NoteDefinition { StartBeat = beatIndex, LengthBeats = 0.25, NoteNumber = kickNote, Velocity = 0.8 });
             if (beatIndex % 2 == 1)
             {
                 clip.Notes.Add(new NoteDefinition { StartBeat = beatIndex, LengthBeats = 0.25, NoteNumber = clapNote, Velocity = 0.85 });

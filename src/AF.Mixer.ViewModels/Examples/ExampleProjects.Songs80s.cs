@@ -52,7 +52,7 @@ public static partial class ExampleProjects
         TrackDefinition riff = builder.Melody("Example_Track_Riff", InstrumentKind.Poly, "poly.obx-jump-brass", "track-orange", -17.5);
         ShapePoly(riff, sound =>
         {
-            sound.FilterCutoffHz = 900.0;
+            sound.FilterCutoffHz = 1_200.0;
             sound.FilterResonance = 0.12;
             sound.FilterEnvelopeOctaves = 2.3;
             sound.FilterEnvelope.AttackMilliseconds = 18.0;

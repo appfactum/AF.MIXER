@@ -17443,6 +17443,18 @@ AF.MIXER keeps running. Please save your project. Details are in {1} – please 
   <data name="Example_Track_Swarm" xml:space="preserve">
     <value>Swarm</value>
   </data>
+  <data name="Example_PianoBallad_Title" xml:space="preserve">
+    <value>Winter Light – piano ballad</value>
+  </data>
+  <data name="Example_PianoBallad_Description" xml:space="preserve">
+    <value>A calm piano ballad in D major at 66 BPM: broken chords on the grand piano, a warm AF Poly horn in chords for the chorus, and AF Swarm strings whose voices glide from chord to chord. Bass and drums stay quiet.</value>
+  </data>
+  <data name="Example_Waltz_Title" xml:space="preserve">
+    <value>Letters at Midnight – slow waltz</value>
+  </data>
+  <data name="Example_Waltz_Description" xml:space="preserve">
+    <value>A quiet waltz in 3/4 time in A minor at 76 BPM: electric piano on beats two and three, a two-part AF Poly flute, a soft organ and an AF Swarm pad in the chorus, and restrained jazz drums.</value>
+  </data>
   <data name="Loops_Delete" xml:space="preserve">
     <value>Delete …</value>
   </data>

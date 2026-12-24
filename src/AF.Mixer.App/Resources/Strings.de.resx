@@ -17444,6 +17444,18 @@ AF.MIXER läuft weiter. Bitte speichere dein Projekt. Die Einzelheiten stehen in
   <data name="Example_Track_Swarm" xml:space="preserve">
     <value>Schwarm</value>
   </data>
+  <data name="Example_PianoBallad_Title" xml:space="preserve">
+    <value>Winterlicht – Klavierballade</value>
+  </data>
+  <data name="Example_PianoBallad_Description" xml:space="preserve">
+    <value>Eine ruhige Klavierballade in D-Dur mit 66 BPM: gebrochene Akkorde am Flügel, im Refrain ein warmes Horn aus AF Poly in Akkorden und Streicher aus AF Schwarm, deren Stimmen von Akkord zu Akkord gleiten. Bass und Schlagzeug bleiben leise.</value>
+  </data>
+  <data name="Example_Waltz_Title" xml:space="preserve">
+    <value>Briefe um Mitternacht – langsamer Walzer</value>
+  </data>
+  <data name="Example_Waltz_Description" xml:space="preserve">
+    <value>Ein stiller Walzer im 3/4-Takt in a-Moll mit 76 BPM: E-Piano auf Zwei und Drei, eine zweistimmige Flöte aus AF Poly, im Refrain eine weiche Orgel und eine Fläche aus AF Schwarm, dazu ein zurückhaltendes Jazz-Schlagzeug.</value>
+  </data>
   <data name="Loops_Delete" xml:space="preserve">
     <value>Löschen …</value>
   </data>

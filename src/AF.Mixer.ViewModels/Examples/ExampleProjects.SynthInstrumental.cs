@@ -49,7 +49,7 @@ public static partial class ExampleProjects
             sound.Oscillators[0].PulseWidth = 0.32;
             sound.Oscillators[1].Level = 0.15;
             sound.FilterMode = 0.0;
-            sound.FilterCutoffHz = 1_250.0;
+            sound.FilterCutoffHz = 1_700.0;
             sound.FilterResonance = 0.15;
             sound.FilterEnvelopeOctaves = 1.8;
             sound.FilterVelocityOctaves = 0.8;
