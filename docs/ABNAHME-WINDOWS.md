@@ -2172,3 +2172,8 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 208.1 Projekt → Beispielprojekte → „Zugvögel – Filmmusik“ öffnen und ganz abspielen: ohne Aussetzer, der Schluss klingt aus.
 - [ ] 208.2 Editor der Spur „Schwarm“ öffnen und von vorn abspielen: Auf der Bühne sind zuerst drei Punkte, bis zum Refrain werden es 64, der Regler „Stimmen“ zeigt die Automation.
 - [ ] 208.3 Editor der Spur „Chor“ öffnen: Vor jedem Refrain laufen die Punkte auseinander und landen auf der Eins auf dem Akkord.
+
+## 209. Beispielprojekte: runde Leads
+
+- [ ] 209.1 Neonküste, Glasfassade, Morgenlicht und Drehmoment abspielen: Die Melodie fügt sich ein, klingt warm und spielt Akkorde; nichts pfeift oder gleitet auffällig.
+- [ ] 209.2 AF Poly, Klang „Sync-Lead“ zusammen mit einem Klavier spielen: Beide stimmen überein.

@@ -68,6 +68,12 @@ public static partial class PolyPresets
         {
             PolyParameters parameters = PolyModels.Apply(new PolyParameters(), model);
             configure(parameters);
+            if (parameters.IsSynced)
+            {
+                // Mit Sync gibt Oszillator 2 die Tonhöhe vor: Seine übliche leichte Verstimmung läge sonst auf dem ganzen Klang.
+                parameters.Oscillators[1].FineCents = 0.0;
+            }
+
             AddPerformanceControls(parameters);
             return parameters.Normalize();
         }), category);

@@ -56,7 +56,17 @@ public static partial class ExampleProjects
 
         // Sync-Lead mit punktiertem Echo. Thema A: jede Zeile beginnt mit demselben lang–kurz–kurz-Motiv.
         // Thema B: ein fallender Dreiklang mit langem Ton, eine Stufe höher wiederholt. Mittelteil: kurze Rufe mit Pausen.
-        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Poly, "poly.jp8-sync-lead", "track-green", -12.0);
+        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Poly, "poly.jp8-sync-lead", "track-green", -15.5);
+        ShapePoly(lead, sound =>
+        {
+            sound.Oscillators[0].Level = 0.45;
+            sound.Oscillators[1].Level = 1.0;
+            sound.PolyModFilterEnvelope = 0.15;
+            sound.FilterCutoffHz = 1_900.0;
+            sound.FilterResonance = 0.08;
+            sound.FilterEnvelopeOctaves = 0.9;
+            sound.AmplitudeEnvelope.AttackMilliseconds = 12.0;
+        });
         lead.Effects = [Effect("delay", ("sync", 6), ("feedback", 28), ("mix", 20))];
         lead.SendLevels = [0.25, 0.0];
         const string themeA = "0:2.5:C5 2.5:0.5:Ab4 3:1:C5 4:1.5:Db5 5.5:0.5:C5 6:2:Ab4 8:2.5:Bb4 10.5:0.5:G4 11:1:Bb4 12:1.5:C5 13.5:0.5:Bb4 14:2:F4"
@@ -72,6 +82,8 @@ public static partial class ExampleProjects
         builder.Play(lead, 40, middle);
         builder.Play(lead, 48, themeB);
         builder.Play(lead, 56, "0:2.5:C5 2.5:0.5:Ab4 3:1:C5 4:4:Db5 8:8:F4");
+        ExampleBuilder.LowerHighSections(lead);
+        builder.Harmonize(lead);
 
         // VCA-Gruppe „Synths“: Fläche und Stabs mit einem Fader.
         VcaGroupDefinition synths = new() { Name = text("Example_Vca_Synths"), ColorToken = "track-teal" };

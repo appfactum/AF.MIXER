@@ -1,6 +1,7 @@
 ﻿using AF.Mixer.Dsp.Analysis;
 using AF.Mixer.Dsp.Effects;
 using AF.Mixer.Dsp.Instruments.Pads;
+using AF.Mixer.Dsp.Instruments.Poly;
 using AF.Mixer.Engine.Playback;
 using AF.Mixer.Model;
 using AF.Mixer.ViewModels.Examples;
@@ -117,8 +118,8 @@ public sealed class ExampleProjectTests
         ProjectDocument hiNrg = ExampleProjects.Create(ExampleProjectKind.HiNrg, key => key);
         Assert.Equal(130.0, hiNrg.TempoBeatsPerMinute);
         TrackDefinition hiNrgLead = hiNrg.Tracks.Single(track => track.Name == "Example_Track_Lead");
-        int[] secondChorus = [.. NotesIn(hiNrgLead, hiNrg.Sections[6])];
-        int[] finalChorus = [.. NotesIn(hiNrgLead, hiNrg.Sections[8])];
+        int[] secondChorus = [.. TopNotesIn(hiNrgLead, hiNrg.Sections[6])];
+        int[] finalChorus = [.. TopNotesIn(hiNrgLead, hiNrg.Sections[8])];
         Assert.Equal(secondChorus.Select(note => note + 2), finalChorus);
         TrackDefinition hiNrgDrums = hiNrg.Tracks.Single(track => track.InstrumentKind == InstrumentKind.Pads);
         SongSection verseSection = hiNrg.Sections[1];
@@ -169,6 +170,11 @@ public sealed class ExampleProjectTests
 
     private static IEnumerable<NoteDefinition> AllNotes(TrackDefinition track) => track.Clips.SelectMany(clip => clip.Notes);
 
+    // Melodie eines Abschnitts: der oberste Ton jedes Akkords.
+    private static IEnumerable<int> TopNotesIn(TrackDefinition track, SongSection section)
+        => track.Clips.Where(clip => Math.Abs(clip.StartBeat - section.StartBeat) < 1e-6).SelectMany(clip => clip.Notes)
+            .GroupBy(note => note.StartBeat).OrderBy(chord => chord.Key).Select(chord => chord.Max(note => note.NoteNumber));
+
     private static IEnumerable<int> NotesIn(TrackDefinition track, SongSection section)
         => track.Clips.Where(clip => Math.Abs(clip.StartBeat - section.StartBeat) < 1e-6).SelectMany(clip => clip.Notes).OrderBy(note => note.StartBeat).Select(note => note.NoteNumber);
 
@@ -192,6 +198,27 @@ public sealed class ExampleProjectTests
                     Assert.All(AllNotes(track).Select(note => note.NoteNumber).Distinct(), note => Assert.True(kit.Pads[note - PadsParameters.FirstNote].HasSound, $"{name}: pad {note}"));
                 }
             }
+        }
+    }
+
+    /// <summary>Melodien von AF Poly spielen Akkorde in mittlerer Lage: höchstens bis C5 im Mittel, ohne Gleiten.</summary>
+    [Theory]
+    [InlineData(ExampleProjectKind.Pop, "Example_Track_Melody")]
+    [InlineData(ExampleProjectKind.HiNrg, "Example_Track_Lead")]
+    [InlineData(ExampleProjectKind.TvTheme, "Example_Track_Lead")]
+    [InlineData(ExampleProjectKind.SynthInstrumental, "Example_Track_Lead")]
+    [InlineData(ExampleProjectKind.SynthPop, "Example_Track_Riff")]
+    [InlineData(ExampleProjectKind.Funk, "Example_Track_Brass")]
+    public void PolyLeads_PlayWarmChordsInTheMiddleRegister(ExampleProjectKind kind, string trackName)
+    {
+        TrackDefinition lead = ExampleProjects.Create(kind, key => key).Tracks.Single(track => track.Name == trackName);
+        Assert.Equal(InstrumentKind.Poly, lead.InstrumentKind);
+        Assert.True((PolySerializer.TryDecode(lead.InstrumentData) ?? PolyPresets.FindByIdentifier(lead.PresetIdentifier)!.CreateParameters()).GlideMilliseconds < 1.0);
+        foreach (MidiClipDefinition clip in lead.Clips)
+        {
+            IGrouping<double, NoteDefinition>[] chords = [.. clip.Notes.GroupBy(note => note.StartBeat)];
+            Assert.True(chords.Average(chord => chord.Max(note => note.NoteNumber)) < 72.0);
+            Assert.True(chords.Count(chord => chord.Count() >= 2) > chords.Length * 0.75, $"{clip.StartBeat}");
         }
     }
 

@@ -3,7 +3,9 @@ using AF.Mixer.Dsp.Instruments.Fm;
 using AF.Mixer.Dsp.Instruments.Keys;
 using AF.Mixer.Dsp.Instruments.MonoSynth;
 using AF.Mixer.Dsp.Instruments.Organ;
+using AF.Mixer.Dsp.Instruments.Poly;
 using AF.Mixer.Dsp.Instruments.Saw;
+using AF.Mixer.Dsp.Instruments.Wave;
 using AF.Mixer.Engine.Nodes;
 using AF.Mixer.Model;
 using AF.Mixer.ViewModels.Assist;
@@ -135,6 +137,42 @@ public static partial class ExampleProjects
         ExampleProjectKind.Migration => 8.5,
         _ => 11.5,
     };
+
+    // Ein Klang von AF Poly, für das Stück abgerundet: mehr Grundton, weniger schrille Obertöne.
+    private static void ShapePoly(TrackDefinition track, Action<PolyParameters> shape)
+    {
+        PolyParameters sound = PolyPresets.FindByIdentifier(track.PresetIdentifier)!.CreateParameters();
+        shape(sound);
+        track.InstrumentData = PolySerializer.Encode(sound);
+    }
+
+    // Runder Mehrklang von AF Poly für Melodien in Akkorden: warmes Filter, weicher Einsatz, kein Gleiten.
+    private static void ShapeWarmLead(TrackDefinition track) => ShapePoly(track, sound =>
+    {
+        sound.GlideMilliseconds = 0.0;
+        sound.Oscillators[1].FineCents = 6.0;
+        sound.FilterCutoffHz = 1_700.0;
+        sound.FilterResonance = 0.06;
+        sound.FilterEnvelopeOctaves = 1.3;
+        sound.AmplitudeEnvelope.AttackMilliseconds = 14.0;
+        sound.Effects.Delay.IsEnabled = false;
+    });
+
+    // Kürzeres Gleiten zwischen den Tönen eines Leads von AF Wave.
+    private static void ShortenWaveGlide(TrackDefinition track, double milliseconds)
+    {
+        WaveParameters sound = WavePresets.FindByIdentifier(track.PresetIdentifier)!.CreateParameters();
+        sound.GlideMilliseconds = milliseconds;
+        track.InstrumentData = WaveSerializer.Encode(sound);
+    }
+
+    // Macht eine Melodie von AF Mono weicher: Filter weiter zu, weniger Resonanz, kaum Gleiten.
+    private static void SoftenMono(TrackDefinition track, double cutoffHz, double resonancePercent)
+    {
+        track.InstrumentMacros["cutoff"] = cutoffHz;
+        track.InstrumentMacros["resonance"] = resonancePercent;
+        track.InstrumentMacros["glide"] = 10.0;
+    }
 
     private static EffectDefinition Effect(string kind, params (string Name, double Value)[] parameters)
     {
@@ -502,6 +540,51 @@ internal sealed class ExampleBuilder
         }
 
         AddNotes(track, notes);
+    }
+
+    /// <summary>
+    /// Setzt hoch liegende Abschnitte einer Melodie eine Oktave tiefer: alle Clips, deren mittlere Tonhöhe mindestens
+    /// <paramref name="averageNote"/> beträgt.
+    /// </summary>
+    public static void LowerHighSections(TrackDefinition track, double averageNote = 70.0)
+    {
+        foreach (MidiClipDefinition clip in track.Clips.Where(clip => clip.Notes.Count > 0 && clip.Notes.Average(note => note.NoteNumber) >= averageNote))
+        {
+            foreach (NoteDefinition note in clip.Notes)
+            {
+                note.NoteNumber -= 12;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Macht aus einer einstimmigen Melodie Akkorde: Unter jeden Ton kommen die nächsten <paramref name="addedVoices"/> Töne
+    /// des Akkords im Takt, mindestens eine kleine Terz tiefer und nicht unter D3. Die Melodie bleibt als oberster Ton
+    /// führend.
+    /// </summary>
+    public void Harmonize(TrackDefinition track, int addedVoices = 2)
+    {
+        const int lowestNote = 50;
+        List<(double Beat, double Length, int Note, double Velocity)> harmony = [];
+        foreach (MidiClipDefinition clip in track.Clips)
+        {
+            foreach (NoteDefinition melody in clip.Notes)
+            {
+                double beat = clip.StartBeat + melody.StartBeat;
+                Chord chord = _bars.Last(bar => bar.Start <= beat + 1e-6).Chord;
+                int added = 0;
+                for (int note = melody.NoteNumber - 3; note >= lowestNote && added < addedVoices; note--)
+                {
+                    if (chord.Intervals.Any(interval => (chord.RootPitchClass + interval - note) % 12 == 0))
+                    {
+                        harmony.Add((beat, melody.LengthBeats, note, melody.Velocity * 0.8));
+                        added++;
+                    }
+                }
+            }
+        }
+
+        AddNotes(track, harmony);
     }
 
     /// <summary>Setzt den Swing aller Clips einer Spur (50 = gerade, 66,7 = Triolen-Feeling).</summary>

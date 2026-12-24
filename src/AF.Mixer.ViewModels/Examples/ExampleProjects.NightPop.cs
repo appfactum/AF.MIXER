@@ -12,7 +12,7 @@ namespace AF.Mixer.ViewModels.Examples;
 /// <remarks>
 /// Melodisch eigen: Die Strophe singt lange, vorgezogene Töne über den Taktstrich mit dorischer Farbe (C-Dur über
 /// g-Moll); der Vor-Refrain steigt in Vierteltriolen; im Refrain ruft der Chor in gleichmäßigen Vierteln, die Stimme
-/// antwortet mit hohen, gehaltenen Tönen auf den Offbeats.
+/// antwortet mit gehaltenen Tönen auf den Offbeats.
 /// </remarks>
 public static partial class ExampleProjects
 {
@@ -59,7 +59,11 @@ public static partial class ExampleProjects
         strings.SendLevels = [0.3, 0.0];
 
         // Chor: ruft im Refrain in gleichmäßigen Vierteln.
-        TrackDefinition choir = builder.Melody("Example_Track_Choir", InstrumentKind.Wavetable, "wave.aah-choir", "track-blue", -10.0);
+        TrackDefinition choir = builder.Melody("Example_Track_Choir", InstrumentKind.Swarm, "swarm.angels", "track-blue", -11.0);
+        choir.InstrumentMacros["attack"] = 25;
+        choir.InstrumentMacros["release"] = 350;
+        choir.InstrumentMacros["flight"] = 0.25;
+        choir.InstrumentMacros["reverb"] = 30;
         choir.SendLevels = [0.35, 0.0];
         const string chant = "0:1:D5 1:1:D5 2:1:D5 3:1:Bb4 4:1:F5 5:1:F5 6:1:F5 7:1:D5 8:1:C5 9:1:C5 10:1:C5 11:1:A4 12:1:E5 13:1:E5 14:2:C5"
             + " 16:1:D5 17:1:D5 18:1:D5 19:1:G5 20:1:F5 21:1:F5 22:1:F5 23:1:Bb5 24:1:G5 25:1:G5 26:1:G5 27:1:Eb5 28:4:F#5";
@@ -69,6 +73,8 @@ public static partial class ExampleProjects
         }
 
         builder.Play(choir, 60, "0:1:D5 1:1:D5 2:1:D5 3:1:Bb4 4:1:Eb5 5:1:Eb5 6:1:Eb5 7:1:G4 8:1:C5 9:1:C5 10:1:C5 11:1:A4 12:4:G4");
+        ExampleBuilder.LowerHighSections(choir);
+        builder.Harmonize(choir);
 
         // Stimme (Vokal-Lead aus AF Wave).
         TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Wavetable, "wave.vowel-lead", "track-green", -11.0);
@@ -87,6 +93,8 @@ public static partial class ExampleProjects
 
         builder.Play(lead, 48, "0:3:Eb4 3:1:G4 4:4:D4 8:3:Eb4 11:1:C5 12:4:A4");
         builder.Play(lead, 52, answers);
+        ExampleBuilder.LowerHighSections(lead, 72.0);
+        ShortenWaveGlide(lead, 12.0);
 
         PadsBusChannels.Set(builder.Project, drums, 0, true, string.Format(CultureInfo.CurrentCulture, text("Pads_BusChannelName"), drums.Name, 1));
         PadsBusChannels.FindChannel(builder.Project, drums, 0)!.VolumeDecibels = drums.VolumeDecibels + 3.0;

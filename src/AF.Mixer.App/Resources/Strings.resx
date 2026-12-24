@@ -3556,7 +3556,7 @@
     <value>Morning Light – Pop</value>
   </data>
   <data name="Example_Pop_Description" xml:space="preserve">
-    <value>Piano, singing lead and Juno strings in C major with a pre-chorus, fills from the AF Pads pop kit, music-box counter-melody and a fade-out on the master.</value>
+    <value>Piano, a melody in warm chords and Juno strings in C major with a pre-chorus, fills from the AF Pads pop kit, music-box counter-melody and a fade-out on the master.</value>
   </data>
   <data name="Example_Electronic_Title" xml:space="preserve">
     <value>Night Drive – Electronic</value>
@@ -17396,7 +17396,7 @@ AF.MIXER keeps running. Please save your project. Details are in {1} – please 
     <value>Neon Coast – 80s TV theme</value>
   </data>
   <data name="Example_TvTheme_Description" xml:space="preserve">
-    <value>An instrumental in the style of mid-80s crime series themes, in F minor at 122 BPM: a relentless sixteenth-note sequencer bass, drum machine with a hard gated snare and Simmons tom runs, OB-X brass stabs via the chord MIDI effect, a pulsing arpeggio, a sync lead with dotted echo and DX7 tubular bells. Theme A, theme B and a solo section.</value>
+    <value>An instrumental in the style of mid-80s crime series themes, in F minor at 122 BPM: a relentless sixteenth-note sequencer bass, drum machine with a hard gated snare and Simmons tom runs, OB-X brass stabs via the chord MIDI effect, a pulsing arpeggio, a round sync lead in chords with dotted echo and DX7 tubular bells. Theme A, theme B and a solo section.</value>
   </data>
   <data name="Example_HiNrg_Title" xml:space="preserve">
     <value>Torque – 80s Hi-NRG</value>
@@ -17411,7 +17411,7 @@ AF.MIXER keeps running. Please save your project. Details are in {1} – please 
     <value>Glass Facade – 80s synth instrumental</value>
   </data>
   <data name="Example_SynthInstrumental_Description" xml:space="preserve">
-    <value>A lean mid-80s synth instrumental in C minor at 112 BPM, deliberately sparse so that every instrument stands out: a dry drum machine with handclaps, a syncopated Juno bass, a staccato square lead with leaps and rests, a marimba that answers and plays the bridge alone, and a quiet pad only in theme B, bridge and ending.</value>
+    <value>A lean mid-80s synth instrumental in C minor at 112 BPM, deliberately sparse so that every instrument stands out: a dry drum machine with handclaps, a syncopated Juno bass, a staccato chord lead with leaps and rests, a marimba that answers and plays the bridge alone, and a quiet pad only in theme B, bridge and ending.</value>
   </data>
   <data name="Example_Track_Marimba" xml:space="preserve">
     <value>Marimba</value>
@@ -17420,7 +17420,7 @@ AF.MIXER keeps running. Please save your project. Details are in {1} – please 
     <value>Curfew – 80s night pop</value>
   </data>
   <data name="Example_NightPop_Description" xml:space="preserve">
-    <value>Dark mid-80s pop in G minor at 106 BPM: a pulsing eighth-note bass, a muted clavinet riff with echo in place of the guitar, a big gated snare, strings and stabs – and a choir that calls in stomping quarter notes in the chorus while the vowel lead answers with long high notes on the offbeats. The verse sings long, anticipated notes with a Dorian colour; the pre-chorus climbs in quarter-note triplets.</value>
+    <value>Dark mid-80s pop in G minor at 106 BPM: a pulsing eighth-note bass, a muted clavinet riff with echo in place of the guitar, a big gated snare, strings and stabs – and a choir that calls in stomping quarter notes in the chorus while the vowel lead answers with long notes on the offbeats. The verse sings long, anticipated notes with a Dorian colour; the pre-chorus climbs in quarter-note triplets.</value>
   </data>
   <data name="Example_Track_Riff" xml:space="preserve">
     <value>Riff</value>
@@ -17429,7 +17429,7 @@ AF.MIXER keeps running. Please save your project. Details are in {1} – please 
     <value>Machine Hall – industrial shuffle</value>
   </data>
   <data name="Example_Industrial_Description" xml:space="preserve">
-    <value>Dark and not very pop: a stomping shuffle in C♯ minor that lives on single-voice synth lines – a bluesy riff with the flattened fifth, a growling AF Mono bass, a pulsing sequence, a screaming sync lead and a machine drone, over the factory kit “Industrial”. Notated at half tempo (64 BPM, feels like 128); the swing of the clips (67 %) makes the shuffle.</value>
+    <value>Dark and not very pop: a stomping shuffle in C♯ minor that lives on single-voice synth lines – a bluesy riff with the flattened fifth, a growling AF Mono bass, a pulsing sequence, a sync lead and a machine drone, over the factory kit “Industrial”. Notated at half tempo (64 BPM, feels like 128); the swing of the clips (67 %) makes the shuffle.</value>
   </data>
   <data name="Example_Track_Drone" xml:space="preserve">
     <value>Drone</value>

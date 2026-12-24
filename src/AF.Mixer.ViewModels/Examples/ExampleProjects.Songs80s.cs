@@ -47,17 +47,25 @@ public static partial class ExampleProjects
         builder.Riff(bass, 56, 67, "R.R.O.R.R.R.O.R.", 26);
         builder.Riff(bass, 67, 68, "R---------------", 26);
 
-        // Das Riff: ein Bläser-Synth in Oktaven, synkopiert – zweimal derselbe Rhythmus, die Spitze wandert.
+        // Das Riff: ein Bläser-Synth in Akkorden, synkopiert – zweimal derselbe Rhythmus, die Spitze wandert.
         // Es eröffnet den Song, kommt nach dem ersten Refrain zurück und trägt den letzten Refrain und den Schluss.
-        TrackDefinition riff = builder.Melody("Example_Track_Riff", InstrumentKind.Poly, "poly.obx-jump-brass", "track-orange", -10.0);
+        TrackDefinition riff = builder.Melody("Example_Track_Riff", InstrumentKind.Poly, "poly.obx-jump-brass", "track-orange", -17.5);
+        ShapePoly(riff, sound =>
+        {
+            sound.FilterCutoffHz = 900.0;
+            sound.FilterResonance = 0.12;
+            sound.FilterEnvelopeOctaves = 2.3;
+            sound.FilterEnvelope.AttackMilliseconds = 18.0;
+        });
         riff.SendLevels = [0.15, 0.1];
         const string hook = "0:0.5:A4 0.5:0.25:A4 0.75:1.25:D5 2.5:0.5:C5 3:1:A4 4:0.5:G4 4.5:0.25:G4 4.75:1.25:Bb4 6.5:0.5:A4 7:1:F4"
             + " 8:0.5:A4 8.5:0.25:A4 8.75:1.25:C5 10.5:0.5:Bb4 11:1:A4 12:0.5:G4 12.5:0.25:G4 12.75:1.25:E5 14.5:0.5:D5 15:1:C5";
         foreach (int bar in (int[])[0, 4, 28, 64])
         {
-            builder.Play(riff, bar, hook);
             builder.Play(riff, bar, hook, transpose: -12);
         }
+
+        builder.Harmonize(riff);
 
         // Juno-Fläche nur in Strophen und Bridge, leise unter der Melodie.
         TrackDefinition pad = builder.ChordTrack("Example_Track_Pad", InstrumentKind.Poly, "poly.ju60-eighties-pad", "track-teal", -15.0, 60, ChordPattern.Sustain);
@@ -103,6 +111,8 @@ public static partial class ExampleProjects
         }
 
         builder.Play(melody, 52, "0:4:Bb4 4:4:A4 8:4:D5 12:4:C#5");
+        ExampleBuilder.LowerHighSections(melody, 72.0);
+        ShortenWaveGlide(melody, 12.0);
 
         // VCA-Gruppe „Synths“: Fläche, Riff und Stabs mit einem Fader.
         VcaGroupDefinition synths = new() { Name = text("Example_Vca_Synths"), ColorToken = "track-teal" };
@@ -182,6 +192,7 @@ public static partial class ExampleProjects
 
         // Das Riff: eine Gitarre mit Chorus, Phaser und Echo um einen liegenden Ton (E5 bzw. C5) – der Klang des Songs.
         TrackDefinition guitar = builder.Melody("Example_Track_Guitar", InstrumentKind.Poly, "poly.juno60-guitar", "track-blue", -9.0);
+        guitar.InstrumentMacros["brightness"] = -25;
         guitar.Effects = [Effect("phaser", ("rate", 0.3), ("depth", 50), ("center", 1_200), ("feedback", 30), ("mix", 35)), Effect("delay", ("time", 3), ("feedback", 30), ("mix", 22))];
         guitar.SendLevels = [0.2, 0.0];
         const string riff = "0:0.5:E5 0.5:0.5:B4 1:0.5:G5 1.5:0.5:B4 2:1:F#5 3:0.5:E5 3.5:0.5:B4 4:0.5:D5 4.5:0.5:B4 5:1.5:E5 6.5:1.5:B4"
@@ -224,6 +235,8 @@ public static partial class ExampleProjects
         }
 
         builder.Play(melody, 66 - 2, "0:8:E5");
+        ExampleBuilder.LowerHighSections(melody);
+        ShortenWaveGlide(melody, 12.0);
         return builder.Finish();
     }
 

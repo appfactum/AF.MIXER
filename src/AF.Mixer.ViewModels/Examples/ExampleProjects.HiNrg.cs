@@ -75,8 +75,9 @@ public static partial class ExampleProjects
         KeepSections(builder.Project, strings, "prechorus", "chorus", "breakdown");
         strings.SendLevels = [0.3, 0.0];
 
-        // Stimme (singender Lead aus AF Mono), mit Echo und Hall etwas nach hinten gesetzt.
-        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.MonoSynth, "mono.singing-lead", "track-green", -12.0);
+        // Stimme (warme Akkorde aus AF Poly), mit Echo und Hall etwas nach hinten gesetzt.
+        TrackDefinition lead = builder.Melody("Example_Track_Lead", InstrumentKind.Poly, "poly.p5-poly-lead", "track-green", -17.5);
+        ShapeWarmLead(lead);
         lead.Effects = [Effect("delay", ("sync", 4), ("feedback", 22), ("mix", 16))];
         lead.SendLevels = [0.3, 0.0];
         const string verse = "0.5:0.5:F#4 1:0.5:F#4 1.5:0.5:F#4 2:0.5:E4 2.5:1.5:D4 4.5:0.5:E4 5:0.5:E4 5.5:0.5:E4 6:0.5:D4 6.5:1.5:C4"
@@ -94,6 +95,8 @@ public static partial class ExampleProjects
         builder.Play(lead, 40, chorus);
         builder.Play(lead, 56, chorus, transpose: 2);
         builder.Play(lead, 64, "0:3:G#5 3:1:E5 4:4:C#5 8:8:C#5");
+        ExampleBuilder.LowerHighSections(lead);
+        builder.Harmonize(lead);
 
         PadsBusChannels.Set(builder.Project, drums, 0, true, string.Format(CultureInfo.CurrentCulture, text("Pads_BusChannelName"), drums.Name, 1));
         return builder.Finish();

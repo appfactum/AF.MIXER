@@ -80,13 +80,13 @@ public static class DemoProjectFactory
         {
             Name = "Lead",
             ColorToken = "track-green",
-            InstrumentKind = InstrumentKind.MonoSynth,
-            PresetIdentifier = "mono.classic-lead",
-            VolumeDecibels = -9.5,
+            InstrumentKind = InstrumentKind.Poly,
+            PresetIdentifier = "poly.p5-soft-horn-brass",
+            VolumeDecibels = -12.0,
             Pan = 0.1,
             Effects = [new EffectDefinition { Kind = "chorus", Parameters = new() { ["mix"] = 35 } }],
             SendLevels = [0.35, 0.45],
-            Clips = [CreateLeadClip(startBeat: 48, lengthBeats: 32)],
+            Clips = [CreateChordLeadClip(startBeat: 48, lengthBeats: 32, chordVoicings)],
         });
         projectDocument.Tracks.Add(new TrackDefinition
         {
@@ -108,7 +108,7 @@ public static class DemoProjectFactory
             ColorToken = "track-orange",
             InstrumentKind = InstrumentKind.FmSynth,
             PresetIdentifier = "fm.crystal-bells",
-            VolumeDecibels = -5.5,
+            VolumeDecibels = -7.5,
             Pan = 0.35,
             SendLevels = [0.5, 0.4],
             Clips = [CreateArpeggioClip(0, 16, chordVoicings), CreateArpeggioClip(80, 16, chordVoicings)],
@@ -256,6 +256,36 @@ public static class DemoProjectFactory
                 NoteNumber = rootNotesPerBar[barIndex % rootNotesPerBar.Length],
                 Velocity = 0.9,
             });
+        }
+
+        return clip;
+    }
+
+    // Melodie in mittlerer Lage als oberster Ton von Akkorden (ein Akkord je Takt), vier Takte, wiederholt.
+    private static MidiClipDefinition CreateChordLeadClip(double startBeat, double lengthBeats, int[][] chordVoicings)
+    {
+        (double StartBeat, double LengthBeats, int NoteNumber)[] phrase =
+        [
+            (0.0, 1.5, 64), (1.5, 0.5, 67), (2.0, 2.0, 69),
+            (4.0, 1.0, 69), (5.0, 1.0, 67), (6.0, 2.0, 64),
+            (8.0, 1.5, 67), (9.5, 0.5, 64), (10.0, 1.0, 62), (11.0, 1.0, 64),
+            (12.0, 3.0, 62), (15.0, 1.0, 59),
+        ];
+        const double phraseBeats = 16.0;
+        const int lowestNote = 50;
+        MidiClipDefinition clip = new() { Name = "Lead Chords", StartBeat = startBeat, LengthBeats = lengthBeats };
+        for (double phraseStart = 0.0; phraseStart < lengthBeats; phraseStart += phraseBeats)
+        {
+            foreach ((double noteStart, double noteLength, int melodyNote) in phrase)
+            {
+                int[] chord = chordVoicings[(int)(noteStart / 4.0) % chordVoicings.Length];
+                IEnumerable<int> lowerNotes = Enumerable.Range(lowestNote, Math.Max(0, melodyNote - 2 - lowestNote)).Reverse()
+                    .Where(note => chord.Any(chordNote => (chordNote - note) % 12 == 0)).Take(2);
+                foreach (int note in lowerNotes.Prepend(melodyNote))
+                {
+                    clip.Notes.Add(new NoteDefinition { StartBeat = phraseStart + noteStart, LengthBeats = noteLength - 0.05, NoteNumber = note, Velocity = note == melodyNote ? 0.75 : 0.6 });
+                }
+            }
         }
 
         return clip;
