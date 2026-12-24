@@ -20781,7 +20781,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Bühne</value>
   </data>
   <data name="Help_Swarm_Stage" xml:space="preserve">
-    <value>64 Stimmen, jede ein Lichtpunkt: Höhe ist Tonhöhe, links und rechts die Stereoposition, Größe die Lautstärke. Mit gedrückter Maustaste ziehst du den Schwarm; losgelassen fliegt er zurück zum Akkord.</value>
+    <value>Bis zu 64 Stimmen, jede ein Lichtpunkt: Höhe ist Tonhöhe, links und rechts die Stereoposition, Größe die Lautstärke. Mit gedrückter Maustaste ziehst du den Schwarm; losgelassen fliegt er zurück zum Akkord.</value>
   </data>
   <data name="Swarm_StageHint" xml:space="preserve">
     <value>Spiel einen Akkord oder greif hier hinein und zieh</value>
@@ -20809,6 +20809,9 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Help_SwarmMacro_pulse" xml:space="preserve">
     <value>Von der Fläche zum Rhythmus im Takt des Liedes: unten Achtel, in der Mitte das Muster, oben ein Arpeggio.</value>
+  </data>
+  <data name="Help_SwarmMacro_voices" xml:space="preserve">
+    <value>Wie viele Stimmen klingen: von 3 (je eine tief, mittel und hoch) bis 64. Wenige klingen klar und durchsichtig, viele breit und dicht.</value>
   </data>
   <data name="Help_SwarmMacro_drive" xml:space="preserve">
     <value>Von sauber zu brachial: Sättigung aller Schichten.</value>
@@ -20931,7 +20934,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Schichten</value>
   </data>
   <data name="Help_Swarm_Layers" xml:space="preserve">
-    <value>Drei Schichten in den Farben der Bühne: 12 tiefe, 30 mittlere und 22 hohe Stimmen. Jede hat ihre Klangquelle, ihren Pegel und ihre Oktave.</value>
+    <value>Drei Schichten in den Farben der Bühne: bis zu 12 tiefe, 30 mittlere und 22 hohe Stimmen. Jede hat ihre Klangquelle, ihren Pegel und ihre Oktave.</value>
   </data>
   <data name="Swarm_Low" xml:space="preserve">
     <value>Tief</value>

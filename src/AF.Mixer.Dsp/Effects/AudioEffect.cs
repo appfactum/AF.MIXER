@@ -120,6 +120,7 @@ public sealed record EffectParameterInfo(
             ParameterUnit.Semitones => clampedValue.ToString("+0;−0;0", culture) + " st",
             ParameterUnit.Cents => clampedValue.ToString("0.0", culture) + " ct",
             ParameterUnit.Choice when Choices is not null => Choices[(int)clampedValue].ForCulture(culture),
+            _ when StepCount > 0 && Maximum - Minimum == StepCount => clampedValue.ToString("0", culture),
             _ => clampedValue.ToString("0.00", culture),
         };
     }

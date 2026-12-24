@@ -127,6 +127,115 @@ public sealed class AfSwarmCoreTests
         return inside / total;
     }
 
+    /// <summary>Es klingen genau so viele Stimmen wie eingestellt, und jede Schicht behält mindestens eine.</summary>
+    [Fact]
+    public void Voices_SoundExactlyAsManyAsChosen()
+    {
+        int[] before = [1, 1, 1];
+        for (int wanted = 3; wanted <= SwarmSynthesizer.VoiceCount; wanted++)
+        {
+            SwarmSynthesizer swarm = create(dry(sound => sound.Voices = wanted));
+            press(swarm, 57, 60, 64);
+            render(swarm, 1.0);
+            int[] counts = new int[3];
+            foreach (SwarmVoiceState voice in stage(swarm))
+            {
+                counts[voice.Layer] += voice.Level > 1e-5f ? 1 : 0;
+            }
+
+            Assert.Equal(wanted, counts.Sum());
+            Assert.All(counts.Zip(before), pair => Assert.True(pair.First >= pair.Second));
+            before = counts;
+        }
+
+        Assert.Equal([12, 30, 22], before);
+    }
+
+    /// <summary>Drei Stimmen ergeben einen vollständigen Dreiklang: in jeder Umkehrung und nach jedem Akkordwechsel.</summary>
+    [Theory]
+    [InlineData(57, 60, 64)]
+    [InlineData(60, 64, 69)]
+    [InlineData(64, 69, 72)]
+    public void ThreeVoices_PlayTheWholeTriad(int first, int second, int third)
+    {
+        SwarmSynthesizer swarm = create(dry(sound => sound.Voices = 3));
+        press(swarm, 53, 57, 60, 65);
+        render(swarm, 1.0);
+        release(swarm, 53, 57, 60, 65);
+        press(swarm, first, second, third);
+        render(swarm, 1.5);
+        int[] pitchClasses = [.. stage(swarm).Where(voice => voice.Level > 1e-5f).Select(voice => (int)Math.Round(voice.TargetPitch) % 12).Order()];
+        Assert.Equal([0, 4, 9], pitchClasses);
+    }
+
+    /// <summary>Wenige Stimmen sind etwa so laut wie alle; das gilt auch in beiden Kanälen.</summary>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(6)]
+    [InlineData(12)]
+    [InlineData(30)]
+    public void FewVoices_KeepTheLoudness(int voices)
+    {
+        (double Left, double Right) all = loudness(SwarmSynthesizer.VoiceCount);
+        (double Left, double Right) few = loudness(voices);
+        double change = 10.0 * Math.Log10(((few.Left * few.Left) + (few.Right * few.Right)) / ((all.Left * all.Left) + (all.Right * all.Right)));
+        double balance = 20.0 * Math.Log10(few.Left / few.Right);
+        Assert.True(Math.Abs(change) < 3.0, $"{change:0.0} dB");
+        Assert.True(Math.Abs(balance) < 5.0, $"Links/Rechts {balance:0.0} dB");
+
+        static (double Left, double Right) loudness(int voices)
+        {
+            SwarmSynthesizer swarm = create(dry(sound => sound.Voices = voices));
+            press(swarm, 57, 60, 64);
+            render(swarm, 1.0);
+            (float[] left, float[] right) = render(swarm, 6.0);
+            return (rms(left), rms(right));
+        }
+    }
+
+    /// <summary>Drehen am Regler Stimmen blendet weich über, ohne Knacken und ohne neuen Flug.</summary>
+    [Fact]
+    public void TurningVoices_DoesNotClick_AndStartsNoFlight()
+    {
+        SwarmParameters sound = dry(parameters => parameters.Light = 0.3);
+        SwarmSynthesizer swarm = create(sound);
+        press(swarm, 57, 60, 64);
+        render(swarm, 2.0);
+        double calm = roughness(render(swarm, 1.0).Left);
+        double turning = 0.0;
+        foreach (int voices in (int[])[3, 64, 10, 3, 40, 64])
+        {
+            SwarmParameters changed = sound.Clone();
+            changed.Voices = voices;
+            swarm.LoadParameters(SwarmSynthesizer.PrepareForPlaying(changed));
+            turning = Math.Max(turning, roughness(render(swarm, 0.3).Left));
+            Assert.All(stage(swarm), voice => Assert.InRange(voice.Pitch, voice.TargetPitch - 0.5f, voice.TargetPitch + 0.5f));
+        }
+
+        Assert.True(turning < calm * 2.5, $"{turning} gegen {calm}");
+    }
+
+    /// <summary>Das Arpeggio der hohen Schicht springt nur auf klingende Töne: kein Schritt bleibt stumm.</summary>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(9)]
+    [InlineData(64)]
+    public void Arpeggio_LosesNoStep(int voices)
+    {
+        SwarmParameters sound = dry(parameters =>
+        {
+            parameters.Voices = voices;
+            parameters.Pulse = 1.0;
+            parameters.Layers[0].Level = 0.0;
+            parameters.Layers[1].Level = 0.0;
+        });
+        SwarmSynthesizer swarm = create(sound);
+        press(swarm, 57, 60, 64);
+        render(swarm, 1.0);
+        double[] steps = [.. Enumerable.Range(0, 24).Select(_ => rms(render(swarm, 0.125).Left))];
+        Assert.True(steps.Min() > steps.Max() * 0.15, string.Join(' ', steps.Select(step => step.ToString("0.0000"))));
+    }
+
     /// <summary>Nach der Flugzeit steht jede Stimme auf einem Ton des neuen Akkords, vorher ist sie unterwegs.</summary>
     [Theory]
     [InlineData(SwarmFlightWay.Glide)]

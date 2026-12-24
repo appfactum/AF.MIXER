@@ -21,7 +21,7 @@ public sealed class SwarmEditorTests
         Assert.False(window.ShowsParameterList);
         Assert.False(window.ShowsGenericContent);
         SwarmEditorViewModel editor = window.SwarmEditor!;
-        Assert.Equal(["tension", "size", "light", "pulse", "drive"], editor.MainMacros.Select(macro => macro.Identifier).ToArray());
+        Assert.Equal(["tension", "size", "light", "pulse", "drive", "voices"], editor.MainMacros.Select(macro => macro.Identifier).ToArray());
         Assert.Equal(8, editor.Chords.Count);
         Assert.All(editor.Chords, chord => Assert.Equal(3, chord.Notes.Count));
         Assert.Equal(3, window.Demos.Count);

@@ -3,7 +3,7 @@ using AF.Mixer.Dsp.Effects;
 namespace AF.Mixer.Dsp.Instruments.Swarm;
 
 /// <summary>
-/// Regler von AF Schwarm auf der Geräte-Karte, alle automatisierbar: die fünf Hauptregler, Flugzeit, Magnet, Schichten
+/// Regler von AF Schwarm auf der Geräte-Karte, alle automatisierbar: die sechs Hauptregler, Flugzeit, Magnet, Schichten
 /// und Raum.
 /// </summary>
 public static class SwarmMacros
@@ -16,6 +16,7 @@ public static class SwarmMacros
         new("light", new("Light", "Licht"), 0, 100, 62, ParameterUnit.Percent),
         new("pulse", new("Pulse", "Puls"), 0, 100, 0, ParameterUnit.Percent),
         new("drive", new("Drive", "Druck"), 0, 100, 20, ParameterUnit.Percent),
+        new("voices", new("Voices", "Stimmen"), SwarmParameters.LayerCount, SwarmSynthesizer.VoiceCount, SwarmSynthesizer.VoiceCount, ParameterUnit.None, StepCount: SwarmSynthesizer.VoiceCount - SwarmParameters.LayerCount),
         new("flight", new("Flight (beats)", "Flug (Schläge)"), SwarmParameters.MinimumFlightBeats, SwarmParameters.MaximumFlightBeats, 2, ParameterUnit.None, IsLogarithmic: true),
         new("pull", new("Magnet", "Magnet"), 0, 100, 0, ParameterUnit.Percent),
         new("pullPitch", new("Magnet pitch", "Magnet Tonhöhe"), 24, 96, 60, ParameterUnit.None),
@@ -42,6 +43,7 @@ public static class SwarmMacros
         parameters.Light = value("light", parameters.Light * 100.0) / 100.0;
         parameters.Pulse = value("pulse", parameters.Pulse * 100.0) / 100.0;
         parameters.Drive = value("drive", parameters.Drive * 100.0) / 100.0;
+        parameters.Voices = (int)Math.Round(value("voices", parameters.Voices));
         parameters.FlightBeats = value("flight", parameters.FlightBeats);
         parameters.Pull = value("pull", parameters.Pull * 100.0) / 100.0;
         parameters.PullPitch = value("pullPitch", parameters.PullPitch);
@@ -70,6 +72,7 @@ public static class SwarmMacros
             "light" => parameters.Light * 100.0,
             "pulse" => parameters.Pulse * 100.0,
             "drive" => parameters.Drive * 100.0,
+            "voices" => parameters.Voices,
             "flight" => parameters.FlightBeats,
             "pull" => parameters.Pull * 100.0,
             "pullPitch" => parameters.PullPitch,

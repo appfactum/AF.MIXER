@@ -31,14 +31,14 @@ public sealed record SwarmEditorServices(SwarmPresetLibrary Library, IDialogServ
 
 /// <summary>
 /// Editor von AF Schwarm im Instrumentfenster: oben die Bühne mit allen 64 Stimmen (greifen zieht den Schwarm), darunter
-/// Akkorde zum Ausprobieren, die fünf Hauptregler und die Kästen Flug, Schichten, Puls und Raum. Alle Drehregler sind Regler der
+/// Akkorde zum Ausprobieren, die sechs Hauptregler und die Kästen Flug, Schichten, Puls und Raum. Alle Drehregler sind Regler der
 /// Gerätekarte (automatisierbar, mit LFO belegbar); Klangquellen, Flugweise, Muster und Akkordhilfe gehören zum Klang.
 /// Jede Änderung ist ein Rückgängig-Schritt.
 /// </summary>
 public sealed class SwarmEditorViewModel : ObservableObject, ISoundPresetHost
 {
     private const double PreviewVelocity = 0.85;
-    private static readonly string[] s_mainMacros = ["tension", "size", "light", "pulse", "drive"];
+    private static readonly string[] s_mainMacros = ["tension", "size", "light", "pulse", "drive", "voices"];
     private static readonly string[] s_spaceMacros = ["reverb", "echo", "air", "attack", "release", "volume"];
     private static readonly (double Beats, string Key)[] s_flights =
     [
@@ -109,7 +109,7 @@ public sealed class SwarmEditorViewModel : ObservableObject, ISoundPresetHost
     /// <summary>Werks- und eigene Klänge.</summary>
     public SoundPresetBrowserViewModel Presets { get; }
 
-    /// <summary>Die fünf Hauptregler: Spannung, Größe, Licht, Puls, Druck.</summary>
+    /// <summary>Die sechs Hauptregler: Spannung, Größe, Licht, Puls, Druck, Stimmen.</summary>
     public IReadOnlyList<InstrumentMacroViewModel> MainMacros { get; private set => SetProperty(ref field, value); } = [];
 
     /// <summary>Raum und Verlauf: Hall, Echo, Luft, Einschwingen, Ausklang, Lautstärke.</summary>

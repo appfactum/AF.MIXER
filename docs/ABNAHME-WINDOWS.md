@@ -2152,7 +2152,7 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 
 ## 206. AF Schwarm: spielen
 
-- [ ] 206.1 Neue Spur mit AF Schwarm anlegen und das Instrument-Fenster öffnen: Bühne, fünf Hauptregler und drei Kästen sind ohne Rollbalken zu sehen.
+- [ ] 206.1 Neue Spur mit AF Schwarm anlegen und das Instrument-Fenster öffnen: Bühne, sechs Hauptregler und drei Kästen sind ohne Rollbalken zu sehen.
 - [ ] 206.2 Akkord „Am“ anklicken, dann „F“: Die Punkte fliegen zu neuen Linien, der Klang gleitet mit und kommt sauber an. „Stopp“ lässt ausklingen.
 - [ ] 206.3 Einzelne Tasten spielen: Die Melodie ist eindeutig zu erkennen.
 - [ ] 206.4 In die Bühne greifen und ziehen: Alle Stimmen folgen; losgelassen kehren sie zum Akkord zurück.
@@ -2165,3 +2165,4 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 207.3 Clip mit Akkorden im Takt, Flug „2 Schläge“: Der Schwarm landet hörbar auf dem Schlag; mit Einschlag über 0 kommt der tiefe Schlag dazu.
 - [ ] 207.4 Puls auf 80: Der Rhythmus läuft im Takt des Liedes; Schritte im Puls-Muster ändern die mittlere Schicht.
 - [ ] 207.5 Klangquelle und Oktave einer Schicht ändern, Rückgängig, Zurücksetzen, eigenen Klang speichern und wieder laden, Projekt speichern und öffnen.
+- [ ] 207.6 Akkord halten und „Stimmen“ von 64 auf 3 und zurück drehen: Auf der Bühne verlöschen Punkte und kommen wieder, der Akkord bleibt erkennbar, es knackt nicht und wird nicht deutlich leiser. Der Regler zeigt ganze Zahlen.
