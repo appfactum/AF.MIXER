@@ -7,7 +7,7 @@
              xmlns:devices="clr-namespace:AF.Mixer.ViewModels.Devices;assembly=AF.Mixer.ViewModels"
              xmlns:instruments="clr-namespace:AF.Mixer.ViewModels.Instruments;assembly=AF.Mixer.ViewModels">
   <!-- DataContext: SwarmEditorViewModel. Seite Schwarm: oben die Bühne (füllt den freien Platz), darunter die Akkorde zum
-       Ausprobieren, die fünf Hauptregler und die Kästen Flug, Schichten, Puls-Muster, Raum (Einsteiger: bis zu den Hauptreglern).
+       Ausprobieren, die sechs Hauptregler und die Kästen Flug, Schichten, Puls-Muster, Raum (Einsteiger: bis zu den Hauptreglern).
        Seite Klänge: gemeinsamer Preset-Browser. -->
   <UserControl.Resources>
     <ResourceDictionary>
@@ -256,7 +256,7 @@
           <ItemsControl ItemsSource="{Binding MainMacros}" ItemTemplate="{StaticResource SwarmMainKnobTemplate}" Focusable="False" AutomationProperties.Name="{loc:Loc Swarm_Main}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
-                <UniformGrid Rows="1" MaxWidth="900" />
+                <UniformGrid Rows="1" MaxWidth="1080" />
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
           </ItemsControl>

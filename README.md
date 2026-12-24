@@ -149,7 +149,7 @@ A wide range of built-in instruments and effects – all with plenty of presets 
   <tr>
     <td width="50%" valign="top">
       <a href="docs/screenshots/af_swarm.png"><img src="docs/screenshots/af_swarm.png" alt="AF.Swarm" width="100%"></a>
-      <br><b>AF.Swarm</b><br><sub>64 voices that fly from chord to chord in time with the song, on a stage that shows every voice; five main controls from pure chord to chaos; 37 presets.</sub>
+      <br><b>AF.Swarm</b><br><sub>up to 64 voices that fly from chord to chord in time with the song, on a stage that shows every voice; six main controls from pure chord to chaos and from 3 voices to 64; 37 presets.</sub>
     </td>
   </tr>
 </table>

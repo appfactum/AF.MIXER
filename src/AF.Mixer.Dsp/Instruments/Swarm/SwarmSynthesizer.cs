@@ -17,6 +17,7 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
 
     private const int ControlFrames = 64;
     private const int MaximumNotes = 16;
+    private const int RankStride = 64;
     private const double ChordWindowSeconds = 0.03;
     private const double OverlapSeconds = 0.12;
     private const double LegatoWaitSeconds = 0.09;
@@ -26,7 +27,12 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
 
     private static readonly int[] s_layerSizes = [12, 30, 22];
 
+    // Klingende Stimmen je Schicht für jede Einstellung des Reglers Stimmen.
+    private static readonly int[][] s_audibleVoices = createAudibleVoices();
+
     private readonly Voice[] _voices = createVoices();
+    private readonly int[] _highTargetRanks = new int[MaximumNotes * 2];
+    private readonly double[] _spreads = [1.0, 1.0, 1.0];
     private readonly bool[] _pressedKeys = new bool[128];
     private readonly bool[] _pedalKeys = new bool[128];
     private readonly SwarmVoiceState[] _stage = new SwarmVoiceState[VoiceCount];
@@ -498,10 +504,12 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
         }
 
         Span<int> targets = stackalloc int[MaximumNotes * 2];
+        Span<int> priorities = stackalloc int[MaximumNotes * 2];
         for (int layerIndex = 0; layerIndex < SwarmParameters.LayerCount; layerIndex++)
         {
             int transpose = parameters.Layers[layerIndex].Octave * 12;
             int targetCount;
+            int priorityCount = 0;
             if (layerIndex == 0)
             {
                 targets[0] = bass + transpose;
@@ -509,6 +517,8 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                 targets[2] = bass + 12 + transpose;
                 targets[3] = bass + (hasFifth ? 19 : 12) + transpose;
                 targetCount = 4;
+                priorityCount = 4;
+                (priorities[0], priorities[1], priorities[2], priorities[3]) = (1, 0, 3, 2);
                 _subPitch = bass + (bass < 33 ? 12 : 0);
             }
             else
@@ -522,36 +532,76 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                 }
 
                 targets[..targetCount].Sort();
+                rankTargets(notes, bassPitchClass, layerIndex, lift + transpose, targets[..targetCount], priorities, ref priorityCount);
                 if (layerIndex == 2)
                 {
                     _highTargetCount = targetCount;
+                    for (int rank = 0; rank < targetCount; rank++)
+                    {
+                        _highTargetRanks[priorities[rank]] = rank;
+                    }
                 }
             }
 
-            assignTargets(layerIndex, targets[..targetCount], kind, startsOnChord);
+            assignTargets(layerIndex, targets[..targetCount], priorities[..priorityCount], kind, startsOnChord);
         }
     }
 
     // Sehr hohe Töne klappen eine Oktave nach unten; jeder Ton nur einmal.
     private static void addTarget(Span<int> targets, ref int count, int note)
     {
-        while (note > 103)
-        {
-            note -= 12;
-        }
-
+        note = foldDown(note);
         if (!targets[..count].Contains(note))
         {
             targets[count++] = note;
         }
     }
 
+    private static int foldDown(int note)
+    {
+        while (note > 103)
+        {
+            note -= 12;
+        }
+
+        return note;
+    }
+
+    // Reihenfolge, in der die Zieltöne besetzt werden, wenn nur wenige Stimmen klingen: Den Grundton hat schon der Bass,
+    // also beginnt die Mitte mit dem tiefsten und die Höhe mit dem höchsten der übrigen Akkordtöne. So ergeben schon
+    // drei Stimmen einen Dreiklang.
+    private static void rankTargets(ReadOnlySpan<int> notes, int bassPitchClass, int layerIndex, int lift, ReadOnlySpan<int> targets, Span<int> priorities, ref int count)
+    {
+        for (int octave = 0; octave < 2; octave++)
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int position = 0; position < notes.Length; position++)
+                {
+                    int note = notes[layerIndex == 1 ? position : notes.Length - 1 - position];
+                    if ((note % 12 == bassPitchClass) != (pass == 1))
+                    {
+                        continue;
+                    }
+
+                    int targetIndex = targets.IndexOf(foldDown(note + lift + (octave * 12)));
+                    if (targetIndex >= 0 && !priorities[..count].Contains(targetIndex))
+                    {
+                        priorities[count++] = targetIndex;
+                    }
+                }
+            }
+        }
+    }
+
     // Die Stimmen nach Tonhöhe geordnet gleichmäßig auf die Zieltöne verteilen: Jede nimmt den nächsten freien Ton, die
-    // Wege kreuzen sich nicht.
-    private void assignTargets(int layerIndex, ReadOnlySpan<int> targets, FlightKind kind, bool startsOnChord)
+    // Wege kreuzen sich nicht. Klingen weniger Stimmen, bekommen die klingenden die wichtigsten Töne; die stillen fliegen
+    // unhörbar mit und sind sofort am richtigen Platz, wenn der Regler sie dazuholt.
+    private void assignTargets(int layerIndex, ReadOnlySpan<int> targets, ReadOnlySpan<int> priorities, FlightKind kind, bool startsOnChord)
     {
         int first = firstVoiceOf(layerIndex);
         int size = s_layerSizes[layerIndex];
+        int audible = s_audibleVoices[_parameters.Voices][layerIndex];
         Span<int> order = stackalloc int[size];
         for (int position = 0; position < size; position++)
         {
@@ -561,9 +611,9 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
         for (int position = 1; position < size; position++)
         {
             int voiceIndex = order[position];
-            double pitch = _voices[voiceIndex].BasePitch;
+            double pitch = sortKey(_voices[voiceIndex]);
             int slot = position;
-            while (slot > 0 && _voices[order[slot - 1]].BasePitch > pitch)
+            while (slot > 0 && sortKey(_voices[order[slot - 1]]) > pitch)
             {
                 order[slot] = order[slot - 1];
                 slot--;
@@ -572,12 +622,38 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
             order[slot] = voiceIndex;
         }
 
+        // Plätze nach Rang: reihum die Zieltöne, jeder so oft, wie er bei voller Besetzung Stimmen hat.
+        Span<int> places = stackalloc int[targets.Length];
+        for (int position = 0; position < size; position++)
+        {
+            places[position * targets.Length / size]++;
+        }
+
+        Span<int> slots = stackalloc int[size];
+        int slotCount = 0;
+        while (slotCount < size)
+        {
+            foreach (int targetIndex in priorities)
+            {
+                if (places[targetIndex] > 0)
+                {
+                    places[targetIndex]--;
+                    slots[slotCount] = (targetIndex * RankStride) + slotCount;
+                    slotCount++;
+                }
+            }
+        }
+
+        slots[..audible].Sort();
+        slots[audible..].Sort();
+
         SwarmFlightWay way = _parameters.Way;
         for (int position = 0; position < size; position++)
         {
             Voice voice = _voices[order[position]];
-            double share = (double)position / size;
-            voice.TargetIndex = (int)(share * targets.Length);
+            double share = position < audible ? (double)position / audible : (double)(position - audible) / (size - audible);
+            voice.TargetIndex = slots[position] / RankStride;
+            voice.Rank = slots[position] % RankStride;
             voice.TargetPitch = targets[voice.TargetIndex];
             if (kind != FlightKind.SameChord)
             {
@@ -603,6 +679,9 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                 voice.ScatterSemitones = 0.0;
             }
         }
+
+        // Klingende Stimmen zuerst, innerhalb beider Gruppen nach Tonhöhe.
+        double sortKey(Voice voice) => voice.BasePitch + (voice.Rank < audible ? 0.0 : 1_000.0);
     }
 
     private static int firstVoiceOf(int layerIndex) => layerIndex == 0 ? 0 : layerIndex == 1 ? s_layerSizes[0] : s_layerSizes[0] + s_layerSizes[1];
@@ -664,7 +743,8 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
         long step = (long)Math.Floor(stepPosition + 1e-9);
         double stepShare = stepPosition - step;
         double stepSeconds = 0.25 / _beatsPerSecond;
-        int highStep = arpeggioStep(step, _highTargetCount);
+        int[] audibleVoices = s_audibleVoices[parameters.Voices];
+        int highStep = audibleHighTarget(step, audibleVoices[2]);
 
         for (int layerIndex = 0; layerIndex < SwarmParameters.LayerCount; layerIndex++)
         {
@@ -684,8 +764,20 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
             double holdShare = layerIndex == 2 ? 0.6 : 0.9;
             bool isLayerHit = isLow ? (step & 1) == 0 : layerIndex == 1 && parameters.IsPatternStepOn((int)(step & 15));
             double peak = 1.0 + (pulse * (layerIndex == 0 ? 0.3 : layerIndex == 1 ? 0.6 : 2.6));
+            if (layerIndex == 2 && _highTargetCount > audibleVoices[2])
+            {
+                // Wenige Stimmen wechseln sich seltener ab, jede spielt also öfter: im Mittel gleich laut halten.
+                peak *= 1.0 + (pulse * (Math.Sqrt((double)audibleVoices[2] / _highTargetCount) - 1.0));
+            }
+
             double riseGlide = 1.0 - Math.Exp(-elapsedSeconds / 0.004);
             double fallGlide = 1.0 - Math.Exp(-elapsedSeconds / (stepSeconds * 0.3));
+
+            // Weniger Stimmen klingen einzeln lauter (gleiche Leistung) und stehen näher an der Mitte.
+            int audible = audibleVoices[layerIndex];
+            layerLevel *= Math.Sqrt((double)s_layerSizes[layerIndex] / audible);
+            _spreads[layerIndex] += (0.35 + (0.65 * Math.Min(1.0, (audible - 1) / 4.0)) - _spreads[layerIndex]) * glide;
+            double layerWidth = width * (isLow ? 0.25 : 1.0) * _spreads[layerIndex];
 
             int first = firstVoiceOf(layerIndex);
             for (int voiceIndex = first; voiceIndex < first + s_layerSizes[layerIndex]; voiceIndex++)
@@ -714,7 +806,7 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                 }
 
                 double drift = voice.Wander(driftPhase);
-                double pan = (voice.Side * (isLow ? 0.25 : 1.0) * width) + ((isLow ? 0.08 : 0.34) * drift * size);
+                double pan = (voice.Side * layerWidth) + ((isLow ? 0.08 : 0.34) * drift * size);
 
                 // Magnet: jede Stimme folgt mit ihrer eigenen Trägheit.
                 voice.Magnet += (magnetStrength - voice.Magnet) * Math.Min(1.0, elapsedSeconds * (magnetStrength > voice.Magnet ? 3.2 + (2.0 * Math.Abs(voice.Detune)) : 2.4));
@@ -730,7 +822,7 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                 // Am Rand weich begrenzt: Die äußeren Stimmen bleiben nebeneinander, statt sich zu stapeln.
                 voice.Pan = AudioMath.SoftKnee(pan, 0.75, 1.0);
 
-                double wantedLevel = layerLevel * (0.82 + (0.25 * voice.Wander(breathPhase)));
+                double wantedLevel = voice.Rank >= audible ? 0.0 : layerLevel * (0.82 + (0.25 * voice.Wander(breathPhase)));
                 if (layerIndex == 1 && voice.TargetPitch > _highestPlayedNote)
                 {
                     wantedLevel *= octaveLevel;
@@ -751,6 +843,22 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                 voice.FramePosition = 3.5 + (3.3 * drift);
             }
         }
+    }
+
+    // Arpeggio nur über die Zieltöne, auf denen gerade eine Stimme klingt.
+    private int audibleHighTarget(long step, int audibleVoices)
+    {
+        int audibleTargets = Math.Min(audibleVoices, _highTargetCount);
+        int position = arpeggioStep(step, audibleTargets);
+        for (int targetIndex = 0; targetIndex < _highTargetCount; targetIndex++)
+        {
+            if (_highTargetRanks[targetIndex] < audibleTargets && position-- == 0)
+            {
+                return targetIndex;
+            }
+        }
+
+        return 0;
     }
 
     // Auf und ab über die Zieltöne der hohen Schicht.
@@ -782,6 +890,36 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
         }
     }
 
+    // Jede weitere Stimme geht an die Schicht, der im Verhältnis 12 : 30 : 22 am meisten fehlt.
+    private static int[][] createAudibleVoices()
+    {
+        int[][] table = new int[VoiceCount + 1][];
+        int[] counts = [1, 1, 1];
+        for (int total = 0; total <= VoiceCount; total++)
+        {
+            if (total > SwarmParameters.LayerCount)
+            {
+                int neediest = 0;
+                double largestGap = double.NegativeInfinity;
+                for (int layerIndex = 0; layerIndex < counts.Length; layerIndex++)
+                {
+                    double gap = ((double)s_layerSizes[layerIndex] * total / VoiceCount) - counts[layerIndex];
+                    if (gap > largestGap && counts[layerIndex] < s_layerSizes[layerIndex])
+                    {
+                        neediest = layerIndex;
+                        largestGap = gap;
+                    }
+                }
+
+                counts[neediest]++;
+            }
+
+            table[total] = [.. counts];
+        }
+
+        return table;
+    }
+
     private static Voice[] createVoices()
     {
         // Fester Startwert: Der Schwarm hat bei jedem Start dieselben Eigenheiten.
@@ -795,7 +933,7 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                 // Plätze gemischt (7 ist teilerfremd zu allen Schichtgrößen): Jeder Akkordton liegt überall im Stereobild.
                 int place = ((position * 7) + 3) % s_layerSizes[layerIndex];
                 double side = (place % 2 == 0 ? -1.0 : 1.0) * Math.Pow((place + 0.5) / s_layerSizes[layerIndex], 0.5);
-                voices[voiceIndex++] = new Voice(layerIndex, side, random);
+                voices[voiceIndex++] = new Voice(layerIndex, position, side, random);
             }
         }
 
@@ -825,10 +963,12 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
         private readonly double _seedB;
         private readonly double _seedC;
         private readonly uint _startPhase;
+        private readonly int _startRank;
 
-        public Voice(int layer, double side, Random random)
+        public Voice(int layer, int rank, double side, Random random)
         {
             Layer = layer;
+            _startRank = rank;
             Side = side;
             Detune = (2.0 * random.NextDouble()) - 1.0;
             SeedA = random.NextDouble();
@@ -853,6 +993,9 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
         public double TargetPitch { get; set; }
 
         public int TargetIndex { get; set; }
+
+        // Wichtigkeit in der Schicht: Es klingen die Stimmen mit dem kleinsten Rang.
+        public int Rank { get; set; }
 
         public double Delay { get; set; }
 
@@ -888,6 +1031,7 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
         {
             BasePitch = StartPitch = TargetPitch = Pitch = 60.0;
             TargetIndex = 0;
+            Rank = _startRank;
             Delay = ScatterSemitones = Magnet = Pan = Level = Increment = 0.0;
             PulseGain = 1.0;
             IsFresh = true;

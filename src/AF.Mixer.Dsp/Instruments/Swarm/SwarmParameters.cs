@@ -102,7 +102,7 @@ public sealed class SwarmLayerSettings
 }
 
 /// <summary>
-/// Klang von AF Schwarm: drei Schichten aus zusammen 64 Stimmen, fünf Hauptregler (Spannung, Größe, Licht, Puls, Druck),
+/// Klang von AF Schwarm: drei Schichten aus zusammen 64 Stimmen, sechs Hauptregler (Spannung, Größe, Licht, Puls, Druck, Stimmen),
 /// der Flug von Akkord zu Akkord und der Magnet, der den Schwarm an eine Stelle zieht.
 /// </summary>
 public sealed class SwarmParameters
@@ -144,6 +144,9 @@ public sealed class SwarmParameters
 
     /// <summary>Druck 0 … 1: von sauber zu brachial.</summary>
     public double Drive { get; set; } = 0.2;
+
+    /// <summary>Zahl der klingenden Stimmen: 3 (je Schicht eine) … 64.</summary>
+    public int Voices { get; set; } = SwarmSynthesizer.VoiceCount;
 
     /// <summary>Flugzeit in Schlägen.</summary>
     public double FlightBeats { get; set; } = 2.0;
@@ -234,6 +237,7 @@ public sealed class SwarmParameters
         Light = clamp(Light, 0.0, 1.0, 0.62);
         Pulse = clamp(Pulse, 0.0, 1.0, 0.0);
         Drive = clamp(Drive, 0.0, 1.0, 0.2);
+        Voices = Math.Clamp(Voices, LayerCount, SwarmSynthesizer.VoiceCount);
         FlightBeats = clamp(FlightBeats, MinimumFlightBeats, MaximumFlightBeats, 2.0);
         Way = Enum.IsDefined(Way) ? Way : SwarmFlightWay.Glide;
         Entry = Enum.IsDefined(Entry) ? Entry : SwarmEntry.Chord;
