@@ -33,7 +33,7 @@ public static partial class ExampleProjects
         pad.SendLevels = [0.3, 0.0];
 
         // Schlagzeug zuerst: Darauf hört der Bass.
-        TrackDefinition drums = builder.Melody("Example_Track_Drums", InstrumentKind.DrumMachine, "drums.808", "track-grey", -15.0);
+        TrackDefinition drums = builder.Melody("Example_Track_Drums", InstrumentKind.Pads, "pads.techno-minimal", "track-grey", -11.5);
         RondoPattern groove = RondoPresets.Find("techno")!.Create();
         groove.Swing = 0.18;
         groove.Rules.Add(new RondoRule { Condition = RondoCondition.EveryNthPass, PassInterval = 4, Action = RondoAction.Roll });

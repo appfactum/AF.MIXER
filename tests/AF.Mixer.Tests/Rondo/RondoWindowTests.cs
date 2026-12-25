@@ -220,9 +220,16 @@ public sealed class RondoWindowTests
         PlaybackEngine engine = audio.Engine!;
         engine.Play();
         float[] block = new float[512 * 2];
+        int blockNumber = 0;
         while (engine.PositionBeats < 24.5)
         {
             engine.RenderInterleaved(block);
+            if (++blockNumber % 40 == 0)
+            {
+                // Stockt der Ton, läuft die geschätzte Hörposition kurz voraus und springt danach zurück.
+                Thread.Sleep(25);
+            }
+
             main.Rondo.Tick(512.0 / 48_000.0, reducesMotion: false);
         }
 

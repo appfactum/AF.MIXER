@@ -42,6 +42,7 @@ public sealed partial class RondoViewModel : ObservableObject, IDisposable
     private const double AdoptionLeadSeconds = 0.045;
     private const double CatchBars = 4.0;
     private const double HistoryBeats = 64.0;
+    private const double PositionJitterBeats = 0.5;
     private const int ChordsPerPage = 6;
 
     private static readonly int[] s_newDrumNotes = [36, 38, 42, 46, 39, 37, 45, 50, 56, 70];
@@ -1001,6 +1002,12 @@ public sealed partial class RondoViewModel : ObservableObject, IDisposable
         {
             _lastClipBeat = double.NaN;
             _lastBar = int.MinValue;
+            return;
+        }
+
+        // Die geschätzte Hörposition läuft der Soundkarte manchmal kurz voraus und springt dann etwas zurück: abwarten.
+        if (clipBeat < _lastClipBeat && _lastClipBeat - clipBeat < PositionJitterBeats)
+        {
             return;
         }
 
