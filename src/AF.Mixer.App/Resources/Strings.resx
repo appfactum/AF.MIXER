@@ -20986,4 +20986,595 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Swarm_Magnet" xml:space="preserve">
     <value>Magnet</value>
   </data>
+  <data name="LaneMenu_NewRondo" xml:space="preserve">
+    <value>New Rondo clip (sequencer)</value>
+  </data>
+  <data name="LaneMenu_NewClip" xml:space="preserve">
+    <value>New empty clip</value>
+  </data>
+  <data name="Help_LaneMenuNewRondo" xml:space="preserve">
+    <value>Creates an AF Rondo clip here and opens its window. A matching start pattern plays right away.</value>
+  </data>
+  <data name="Help_LaneMenuNewClip" xml:space="preserve">
+    <value>Creates an empty clip here and opens it in the editor.</value>
+  </data>
+  <data name="Launcher_NewRondo" xml:space="preserve">
+    <value>New Rondo clip (sequencer)</value>
+  </data>
+  <data name="Menu_Rondo" xml:space="preserve">
+    <value>AF Rondo (sequencer)</value>
+  </data>
+  <data name="Help_Rondo" xml:space="preserve">
+    <value>Opens the ring sequencer: the selected Rondo clip, otherwise one on the selected track, otherwise a new one at the playhead.</value>
+  </data>
+  <data name="ClipMenu_OpenRondo" xml:space="preserve">
+    <value>Open in AF Rondo</value>
+  </data>
+  <data name="Help_ClipMenuOpenRondo" xml:space="preserve">
+    <value>Shows the rings, knobs, variations and rules of this clip. Double-clicking the clip does the same.</value>
+  </data>
+  <data name="Status_RondoDetached" xml:space="preserve">
+    <value>Notes edited by hand: the Rondo clip is now a normal note clip. Undo brings the pattern back.</value>
+  </data>
+  <data name="Status_RondoConverted" xml:space="preserve">
+    <value>The Rondo clip is now a normal note clip.</value>
+  </data>
+  <data name="Rondo_WindowTitle" xml:space="preserve">
+    <value>AF Rondo</value>
+  </data>
+  <data name="Rondo_ClipName" xml:space="preserve">
+    <value>Rondo</value>
+  </data>
+  <data name="Rondo_CaughtName" xml:space="preserve">
+    <value>Catch</value>
+  </data>
+  <data name="Rondo_EmptyHint" xml:space="preserve">
+    <value>Right-click an instrument track → “New Rondo clip”</value>
+  </data>
+  <data name="Rondo_Rings" xml:space="preserve">
+    <value>Rings</value>
+  </data>
+  <data name="Rondo_Ring_Rhythm" xml:space="preserve">
+    <value>Rhythm</value>
+  </data>
+  <data name="Rondo_Ring_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Rondo_Ring_Strength" xml:space="preserve">
+    <value>Strength</value>
+  </data>
+  <data name="Rondo_Ring_Length" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="Rondo_Ring_Motion" xml:space="preserve">
+    <value>Motion</value>
+  </data>
+  <data name="Rondo_Hold" xml:space="preserve">
+    <value>Hold</value>
+  </data>
+  <data name="Rondo_FewerSteps" xml:space="preserve">
+    <value>One step fewer</value>
+  </data>
+  <data name="Rondo_MoreSteps" xml:space="preserve">
+    <value>One step more</value>
+  </data>
+  <data name="Rondo_Rotate" xml:space="preserve">
+    <value>Rotate ring</value>
+  </data>
+  <data name="Rondo_RotateBack" xml:space="preserve">
+    <value>Rotate back one step</value>
+  </data>
+  <data name="Rondo_RingMenu" xml:space="preserve">
+    <value>More ring settings</value>
+  </data>
+  <data name="Rondo_ClearRing" xml:space="preserve">
+    <value>Clear ring</value>
+  </data>
+  <data name="Rondo_AddDrum" xml:space="preserve">
+    <value>Add sound</value>
+  </data>
+  <data name="Rondo_DrumSound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="Rondo_MuteRing" xml:space="preserve">
+    <value>Mute</value>
+  </data>
+  <data name="Rondo_RemoveRing" xml:space="preserve">
+    <value>Remove ring</value>
+  </data>
+  <data name="Rondo_Rate" xml:space="preserve">
+    <value>Step length</value>
+  </data>
+  <data name="Rondo_Rate_Quarter" xml:space="preserve">
+    <value>1/4</value>
+  </data>
+  <data name="Rondo_Rate_Eighth" xml:space="preserve">
+    <value>1/8</value>
+  </data>
+  <data name="Rondo_Rate_EighthTriplet" xml:space="preserve">
+    <value>1/8 triplet</value>
+  </data>
+  <data name="Rondo_Rate_Sixteenth" xml:space="preserve">
+    <value>1/16</value>
+  </data>
+  <data name="Rondo_Rate_SixteenthTriplet" xml:space="preserve">
+    <value>1/16 triplet</value>
+  </data>
+  <data name="Rondo_Rate_ThirtySecond" xml:space="preserve">
+    <value>1/32</value>
+  </data>
+  <data name="Rondo_Direction" xml:space="preserve">
+    <value>Direction</value>
+  </data>
+  <data name="Rondo_Direction_Forward" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="Rondo_Direction_Backward" xml:space="preserve">
+    <value>Backward</value>
+  </data>
+  <data name="Rondo_Direction_PingPong" xml:space="preserve">
+    <value>Back and forth</value>
+  </data>
+  <data name="Rondo_Spread" xml:space="preserve">
+    <value>Spread evenly</value>
+  </data>
+  <data name="Rondo_SpreadHits" xml:space="preserve">
+    <value>{0} hits</value>
+  </data>
+  <data name="Rondo_StepChance" xml:space="preserve">
+    <value>Play maybe</value>
+  </data>
+  <data name="Rondo_StepAlways" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="Rondo_StepRoll" xml:space="preserve">
+    <value>Roll</value>
+  </data>
+  <data name="Rondo_StepSingle" xml:space="preserve">
+    <value>Single hit</value>
+  </data>
+  <data name="Rondo_StepRepeats" xml:space="preserve">
+    <value>{0} hits</value>
+  </data>
+  <data name="Rondo_Tied" xml:space="preserve">
+    <value>tied</value>
+  </data>
+  <data name="Rondo_Unroll" xml:space="preserve">
+    <value>Unroll</value>
+  </data>
+  <data name="Rondo_Roll" xml:space="preserve">
+    <value>Roll up</value>
+  </data>
+  <data name="Rondo_Macro_Density" xml:space="preserve">
+    <value>Density</value>
+  </data>
+  <data name="Rondo_Macro_Range" xml:space="preserve">
+    <value>Range</value>
+  </data>
+  <data name="Rondo_Macro_Surprise" xml:space="preserve">
+    <value>Surprise</value>
+  </data>
+  <data name="Rondo_Macro_Swing" xml:space="preserve">
+    <value>Swing</value>
+  </data>
+  <data name="Rondo_Variations" xml:space="preserve">
+    <value>Variations</value>
+  </data>
+  <data name="Rondo_VariationName" xml:space="preserve">
+    <value>Variation {0}</value>
+  </data>
+  <data name="Rondo_Similar" xml:space="preserve">
+    <value>similar</value>
+  </data>
+  <data name="Rondo_Wild" xml:space="preserve">
+    <value>wild</value>
+  </data>
+  <data name="Rondo_Distance" xml:space="preserve">
+    <value>Distance of the suggestions</value>
+  </data>
+  <data name="Rondo_NewVariations" xml:space="preserve">
+    <value>New suggestions</value>
+  </data>
+  <data name="Rondo_Tree" xml:space="preserve">
+    <value>Family tree</value>
+  </data>
+  <data name="Rondo_TreeNode" xml:space="preserve">
+    <value>Back to version {0}</value>
+  </data>
+  <data name="Rondo_Rules" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="Rondo_AddRule" xml:space="preserve">
+    <value>Add rule</value>
+  </data>
+  <data name="Rondo_RemoveRule" xml:space="preserve">
+    <value>Delete rule</value>
+  </data>
+  <data name="Rondo_RuleEnabled" xml:space="preserve">
+    <value>Turn rule on and off</value>
+  </data>
+  <data name="Rondo_PassMenu" xml:space="preserve">
+    <value>Every … pass</value>
+  </data>
+  <data name="Rondo_When_EveryNthPass" xml:space="preserve">
+    <value>Every {0} passes, at the end</value>
+  </data>
+  <data name="Rondo_When_AfterRest" xml:space="preserve">
+    <value>After a rest</value>
+  </data>
+  <data name="Rondo_When_SourcePlays" xml:space="preserve">
+    <value>While this plays:</value>
+  </data>
+  <data name="Rondo_When_SourceSilent" xml:space="preserve">
+    <value>While this is silent:</value>
+  </data>
+  <data name="Rondo_When_NewChord" xml:space="preserve">
+    <value>When the chord changes</value>
+  </data>
+  <data name="Rondo_When_BarStart" xml:space="preserve">
+    <value>At the start of a bar</value>
+  </data>
+  <data name="Rondo_Then_Rest" xml:space="preserve">
+    <value>make room</value>
+  </data>
+  <data name="Rondo_Then_Roll" xml:space="preserve">
+    <value>play a roll</value>
+  </data>
+  <data name="Rondo_Then_OctaveUp" xml:space="preserve">
+    <value>an octave higher</value>
+  </data>
+  <data name="Rondo_Then_OctaveDown" xml:space="preserve">
+    <value>an octave lower</value>
+  </data>
+  <data name="Rondo_Then_Accent" xml:space="preserve">
+    <value>accented</value>
+  </data>
+  <data name="Rondo_Then_RootNote" xml:space="preserve">
+    <value>on the root note</value>
+  </data>
+  <data name="Rondo_Then_LongNote" xml:space="preserve">
+    <value>one long note</value>
+  </data>
+  <data name="Rondo_Then_Fill" xml:space="preserve">
+    <value>play every step</value>
+  </data>
+  <data name="Rondo_ChooseSource" xml:space="preserve">
+    <value>choose a track</value>
+  </data>
+  <data name="Rondo_AnyDrum" xml:space="preserve">
+    <value>All sounds</value>
+  </data>
+  <data name="Rondo_NoOtherTracks" xml:space="preserve">
+    <value>No other track available</value>
+  </data>
+  <data name="Rondo_RuleNotInLauncher" xml:space="preserve">
+    <value>In the clip launcher this rule does not listen to other tracks.</value>
+  </data>
+  <data name="Rondo_RuleCycle" xml:space="preserve">
+    <value>That track already listens to this one. The rule rests, otherwise both would go in circles.</value>
+  </data>
+  <data name="Rondo_RuleCycleShort" xml:space="preserve">
+    <value>already listens to this track</value>
+  </data>
+  <data name="Rondo_Chords" xml:space="preserve">
+    <value>Chords</value>
+  </data>
+  <data name="Rondo_ChordsFromSong" xml:space="preserve">
+    <value>Song</value>
+  </data>
+  <data name="Rondo_ChordsOwn" xml:space="preserve">
+    <value>Own</value>
+  </data>
+  <data name="Rondo_AddChord" xml:space="preserve">
+    <value>Add chord</value>
+  </data>
+  <data name="Rondo_RemoveChord" xml:space="preserve">
+    <value>Remove chord</value>
+  </data>
+  <data name="Rondo_ChangeChord" xml:space="preserve">
+    <value>Change chord</value>
+  </data>
+  <data name="Rondo_Presets" xml:space="preserve">
+    <value>Patterns</value>
+  </data>
+  <data name="Rondo_PresetKind_Melody" xml:space="preserve">
+    <value>Melody</value>
+  </data>
+  <data name="Rondo_PresetKind_Bass" xml:space="preserve">
+    <value>Bass</value>
+  </data>
+  <data name="Rondo_PresetKind_Chords" xml:space="preserve">
+    <value>Chords</value>
+  </data>
+  <data name="Rondo_PresetKind_Drums" xml:space="preserve">
+    <value>Drums</value>
+  </data>
+  <data name="Rondo_Preset_firefly" xml:space="preserve">
+    <value>Fireflies</value>
+  </data>
+  <data name="Rondo_Preset_eleven" xml:space="preserve">
+    <value>Eleven steps</value>
+  </data>
+  <data name="Rondo_Preset_clockwork" xml:space="preserve">
+    <value>Clockwork</value>
+  </data>
+  <data name="Rondo_Preset_rain" xml:space="preserve">
+    <value>Raindrops</value>
+  </data>
+  <data name="Rondo_Preset_lantern" xml:space="preserve">
+    <value>Lantern</value>
+  </data>
+  <data name="Rondo_Preset_canon" xml:space="preserve">
+    <value>Canon</value>
+  </data>
+  <data name="Rondo_Preset_pulse" xml:space="preserve">
+    <value>Pulse</value>
+  </data>
+  <data name="Rondo_Preset_dub" xml:space="preserve">
+    <value>Dub</value>
+  </data>
+  <data name="Rondo_Preset_offbeat" xml:space="preserve">
+    <value>Offbeat</value>
+  </data>
+  <data name="Rondo_Preset_walker" xml:space="preserve">
+    <value>Walking</value>
+  </data>
+  <data name="Rondo_Preset_acid" xml:space="preserve">
+    <value>Acid</value>
+  </data>
+  <data name="Rondo_Preset_swell" xml:space="preserve">
+    <value>Swell</value>
+  </data>
+  <data name="Rondo_Preset_stabs" xml:space="preserve">
+    <value>Stabs</value>
+  </data>
+  <data name="Rondo_Preset_strum" xml:space="preserve">
+    <value>Strummed</value>
+  </data>
+  <data name="Rondo_Preset_gate" xml:space="preserve">
+    <value>Gate</value>
+  </data>
+  <data name="Rondo_Preset_house" xml:space="preserve">
+    <value>House</value>
+  </data>
+  <data name="Rondo_Preset_boombap" xml:space="preserve">
+    <value>Boom bap</value>
+  </data>
+  <data name="Rondo_Preset_breaks" xml:space="preserve">
+    <value>Breakbeat</value>
+  </data>
+  <data name="Rondo_Preset_techno" xml:space="preserve">
+    <value>Techno</value>
+  </data>
+  <data name="Rondo_Preset_polymeter" xml:space="preserve">
+    <value>Polymeter</value>
+  </data>
+  <data name="Rondo_Preset_half" xml:space="preserve">
+    <value>Half time</value>
+  </data>
+  <data name="Rondo_Voices" xml:space="preserve">
+    <value>Voices: {0}</value>
+  </data>
+  <data name="Rondo_Tones_ChordTones" xml:space="preserve">
+    <value>Chord tones</value>
+  </data>
+  <data name="Rondo_Tones_ScaleTones" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="Rondo_Octave" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Rondo_OctaveDown" xml:space="preserve">
+    <value>One octave lower</value>
+  </data>
+  <data name="Rondo_OctaveUp" xml:space="preserve">
+    <value>One octave higher</value>
+  </data>
+  <data name="Rondo_PlayLive" xml:space="preserve">
+    <value>Play with keys</value>
+  </data>
+  <data name="Rondo_MotionTitle" xml:space="preserve">
+    <value>Motion drives</value>
+  </data>
+  <data name="Rondo_MotionDrag" xml:space="preserve">
+    <value>Drag this handle onto a sound knob</value>
+  </data>
+  <data name="Rondo_MotionDepth" xml:space="preserve">
+    <value>Motion depth</value>
+  </data>
+  <data name="Rondo_Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Rondo_PreviewHint" xml:space="preserve">
+    <value>Shows what sounds next. Dashed: left out by chance or by a rule.</value>
+  </data>
+  <data name="Rondo_Catch" xml:space="preserve">
+    <value>Catch the last 4 bars</value>
+  </data>
+  <data name="Rondo_CatchDone" xml:space="preserve">
+    <value>Caught: new note clip from bar {0}</value>
+  </data>
+  <data name="Rondo_CatchEmpty" xml:space="preserve">
+    <value>Nothing sounded in the last four bars.</value>
+  </data>
+  <data name="Rondo_ToNotes" xml:space="preserve">
+    <value>Convert to notes</value>
+  </data>
+  <data name="Rondo_Play" xml:space="preserve">
+    <value>Play / stop</value>
+  </data>
+  <data name="Help_Rondo_ToNotes" xml:space="preserve">
+    <value>Turns the Rondo clip into a normal note clip for the piano roll. Undo brings the pattern back.</value>
+  </data>
+  <data name="Help_Rondo_Ring" xml:space="preserve">
+    <value>Each ring has one job and its own step count. Unequal lengths make long, lively lines. “Hold” protects the ring from variations.</value>
+  </data>
+  <data name="Help_Rondo_RingMenu" xml:space="preserve">
+    <value>Step length, direction, spreading hits evenly, clearing the ring.</value>
+  </data>
+  <data name="Help_Rondo_AddDrum" xml:space="preserve">
+    <value>Adds a ring for another drum sound, eight at most.</value>
+  </data>
+  <data name="Help_Rondo_Stage" xml:space="preserve">
+    <value>Drag to change steps, even while they run. On the outer ring a click switches the hit. Right-click: play maybe, roll.</value>
+  </data>
+  <data name="Help_Rondo_Unroll" xml:space="preserve">
+    <value>Rolls the rings out into lanes for precise work. The pattern stays the same.</value>
+  </data>
+  <data name="Help_Rondo_Macro_Density" xml:space="preserve">
+    <value>Left drops drawn notes, right adds soft ones. Center: exactly as drawn. Right-click: automation and LFO.</value>
+  </data>
+  <data name="Help_Rondo_Macro_Range" xml:space="preserve">
+    <value>How far the pitches spread. Fully left plays only the root note. Right-click: automation and LFO.</value>
+  </data>
+  <data name="Help_Rondo_Macro_Surprise" xml:space="preserve">
+    <value>How often chance steps in: dropping, shifting or rolling notes. The same spot always sounds the same. Right-click: automation and LFO.</value>
+  </data>
+  <data name="Help_Rondo_Macro_Swing" xml:space="preserve">
+    <value>Every second step comes a little later. Right-click: automation and LFO.</value>
+  </data>
+  <data name="Help_Rondo_Variations" xml:space="preserve">
+    <value>Six suggestions made from the current pattern. A click takes over at the next bar, a second click cancels.</value>
+  </data>
+  <data name="Help_Rondo_Distance" xml:space="preserve">
+    <value>Left keeps the suggestions close to the pattern, right makes them wild.</value>
+  </data>
+  <data name="Help_Rondo_NewVariations" xml:space="preserve">
+    <value>Rolls six new suggestions. Your pattern does not change.</value>
+  </data>
+  <data name="Help_Rondo_Tree" xml:space="preserve">
+    <value>Every version you took stays here. A click goes back; a new branch can start from there.</value>
+  </data>
+  <data name="Help_Rondo_Rule" xml:space="preserve">
+    <value>A rule reads like a sentence. The colored parts open a choice. The rule lights up when it acts.</value>
+  </data>
+  <data name="Help_Rondo_AddRule" xml:space="preserve">
+    <value>Adds a rule, eight at most.</value>
+  </data>
+  <data name="Help_Rondo_Chords" xml:space="preserve">
+    <value>“Song”: the notes follow the chords of the other tracks. “Own”: one chord per bar from your progression.</value>
+  </data>
+  <data name="Help_Rondo_Chord" xml:space="preserve">
+    <value>Change or remove a chord of your progression.</value>
+  </data>
+  <data name="Help_Rondo_Presets" xml:space="preserve">
+    <value>Ready-made patterns to start from. The current one stays in the family tree.</value>
+  </data>
+  <data name="Help_Rondo_Voices" xml:space="preserve">
+    <value>How many notes sound together. Two or more make chords.</value>
+  </data>
+  <data name="Help_Rondo_Tones" xml:space="preserve">
+    <value>Chord tones always fit. The scale adds passing notes.</value>
+  </data>
+  <data name="Help_Rondo_Octave" xml:space="preserve">
+    <value>Moves the whole pattern by octaves.</value>
+  </data>
+  <data name="Help_Rondo_PlayLive" xml:space="preserve">
+    <value>Held keys choose the notes, the pattern sets rhythm and strength. A single key becomes a triad.</value>
+  </data>
+  <data name="Help_Rondo_Motion" xml:space="preserve">
+    <value>The “Motion” ring drives a sound knob of the instrument. Drag the handle onto a knob or click the knob; another click releases it.</value>
+  </data>
+  <data name="Help_Rondo_MotionDepth" xml:space="preserve">
+    <value>How far the ring moves the knob around its position.</value>
+  </data>
+  <data name="Help_Rondo_Preview" xml:space="preserve">
+    <value>The next bars exactly as they will sound, including chance and rules.</value>
+  </data>
+  <data name="Help_Rondo_Catch" xml:space="preserve">
+    <value>Puts the last four bars you heard on the track as a normal note clip, in the next free gap after the Rondo clip.</value>
+  </data>
+  <data name="Edit_RondoCreate" xml:space="preserve">
+    <value>Create Rondo clip</value>
+  </data>
+  <data name="Edit_RondoStep" xml:space="preserve">
+    <value>Rondo: change steps</value>
+  </data>
+  <data name="Edit_RondoSteps" xml:space="preserve">
+    <value>Rondo: step count</value>
+  </data>
+  <data name="Edit_RondoRotate" xml:space="preserve">
+    <value>Rondo: rotate ring</value>
+  </data>
+  <data name="Edit_RondoHold" xml:space="preserve">
+    <value>Rondo: hold ring</value>
+  </data>
+  <data name="Edit_RondoRate" xml:space="preserve">
+    <value>Rondo: step length</value>
+  </data>
+  <data name="Edit_RondoDirection" xml:space="preserve">
+    <value>Rondo: direction</value>
+  </data>
+  <data name="Edit_RondoSpread" xml:space="preserve">
+    <value>Rondo: spread hits</value>
+  </data>
+  <data name="Edit_RondoClear" xml:space="preserve">
+    <value>Rondo: clear ring</value>
+  </data>
+  <data name="Edit_RondoRing" xml:space="preserve">
+    <value>Rondo: change rings</value>
+  </data>
+  <data name="Edit_RondoDrumSound" xml:space="preserve">
+    <value>Rondo: choose sound</value>
+  </data>
+  <data name="Edit_RondoMute" xml:space="preserve">
+    <value>Rondo: mute ring</value>
+  </data>
+  <data name="Edit_RondoRule" xml:space="preserve">
+    <value>Rondo: change rule</value>
+  </data>
+  <data name="Edit_RondoChords" xml:space="preserve">
+    <value>Rondo: chords</value>
+  </data>
+  <data name="Edit_RondoVoices" xml:space="preserve">
+    <value>Rondo: voices</value>
+  </data>
+  <data name="Edit_RondoTones" xml:space="preserve">
+    <value>Rondo: tones</value>
+  </data>
+  <data name="Edit_RondoOctave" xml:space="preserve">
+    <value>Rondo: position</value>
+  </data>
+  <data name="Edit_RondoMotion" xml:space="preserve">
+    <value>Rondo: motion</value>
+  </data>
+  <data name="Edit_RondoPreset" xml:space="preserve">
+    <value>Rondo: load pattern</value>
+  </data>
+  <data name="Edit_RondoVariation" xml:space="preserve">
+    <value>Rondo: take variation</value>
+  </data>
+  <data name="Edit_RondoTree" xml:space="preserve">
+    <value>Rondo: earlier version</value>
+  </data>
+  <data name="Edit_RondoCatch" xml:space="preserve">
+    <value>Rondo: catch bars</value>
+  </data>
+  <data name="Edit_RondoConvert" xml:space="preserve">
+    <value>Convert Rondo to notes</value>
+  </data>
+  <data name="Edit_RondoMacro_Density" xml:space="preserve">
+    <value>Rondo: density</value>
+  </data>
+  <data name="Edit_RondoMacro_Range" xml:space="preserve">
+    <value>Rondo: range</value>
+  </data>
+  <data name="Edit_RondoMacro_Surprise" xml:space="preserve">
+    <value>Rondo: surprise</value>
+  </data>
+  <data name="Edit_RondoMacro_Swing" xml:space="preserve">
+    <value>Rondo: swing</value>
+  </data>
+  <data name="Example_Orbit_Title" xml:space="preserve">
+    <value>Orbits – with AF Rondo</value>
+  </data>
+  <data name="Example_Orbit_Description" xml:space="preserve">
+    <value>Plucks, bells, bass and drums from the ring sequencer: eleven steps against seven, the bass makes room for the kick, density is automated. Double-click a clip with the ring sign to open AF Rondo.</value>
+  </data>
+  <data name="Example_Track_Bells" xml:space="preserve">
+    <value>Bells</value>
+  </data>
+  <data name="Example_Track_Pluck" xml:space="preserve">
+    <value>Pluck</value>
+  </data>
 </root>

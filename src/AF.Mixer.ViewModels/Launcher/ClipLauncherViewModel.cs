@@ -316,6 +316,12 @@ public sealed class ClipLauncherViewModel : ObservableObject
     /// <summary>Ein Noten-Clip soll im Editor geöffnet werden (Spur, Szene); das Hauptfenster öffnet die Piano-Roll.</summary>
     public Action<TrackViewModel, int>? EditRequested { get; set; }
 
+    /// <summary>Bereitet die Kopie eines Clips für die Schleife vor, bevor sie in einen Slot kommt (AF Rondo).</summary>
+    public Action<MidiClipDefinition>? ClipPreparer { get; set; }
+
+    /// <summary>In einem leeren Slot soll ein Rondo-Clip entstehen.</summary>
+    public Action<LauncherSlotViewModel>? NewRondoRequested { get; set; }
+
     /// <summary>Slots einer Spur wurden von außen ersetzt (Rückgängig/Wiederholen) – ein offener Editor lädt neu.</summary>
     public event EventHandler<TrackViewModel>? SlotsRestored;
 
@@ -744,6 +750,7 @@ public sealed class ClipLauncherViewModel : ObservableObject
         if (clip is not null)
         {
             MidiClipDefinition copy = clip.Clone();
+            ClipPreparer?.Invoke(copy);
             copy.StartBeat = 0;
             track.LauncherSlots.Add(new LauncherSlotDefinition { SceneIndex = slot.SceneIndex, Clip = copy });
         }
@@ -922,7 +929,12 @@ public sealed class ClipLauncherViewModel : ObservableObject
                     MenuEntryViewModel.Item(FormatLength(2 * MeterMap.FromProject(_project()).StartBeatsPerBar), new RelayCommand(() => CreateEmptyClip(slot, 2))),
                     MenuEntryViewModel.Item(FormatLength(4 * MeterMap.FromProject(_project()).StartBeatsPerBar), new RelayCommand(() => CreateEmptyClip(slot, 4))),
                 ]));
-            entries.Insert(1, MenuEntryViewModel.Separator());
+            if (!slot.HasClip)
+            {
+                entries.Insert(1, MenuEntryViewModel.Item(_localizationService["Launcher_NewRondo"], new RelayCommand(() => NewRondoRequested?.Invoke(slot), () => NewRondoRequested is not null)));
+            }
+
+            entries.Insert(slot.HasClip ? 1 : 2, MenuEntryViewModel.Separator());
         }
 
         if (slot.Definition is LauncherSlotDefinition definition)

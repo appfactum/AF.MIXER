@@ -348,6 +348,12 @@ public sealed class TrackDefinition
     /// <summary>Arpeggiator vor dem Instrument.</summary>
     public ArpeggiatorDefinition Arpeggiator { get; set; } = new();
 
+    /// <summary>
+    /// Muster, das AF Rondo auf dieser Spur mit den gehaltenen Tasten spielt; null = Tasten spielen direkt.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public RondoPattern? LiveRondo { get; set; }
+
     /// <summary>Schnellregler des Instruments (Kennung → Wert), angewendet auf das Preset. Leer = Preset unverändert.</summary>
     public Dictionary<string, double> InstrumentMacros { get; set; } = [];
 
@@ -460,6 +466,17 @@ public sealed class MidiClipDefinition
     public AudioClipContent? Audio { get; set; }
 
     /// <summary>
+    /// Muster des Sequenzers AF Rondo; null bei normalen Noten-Clips. Die <see cref="Notes"/> eines Rondo-Clips rechnet
+    /// AF.MIXER aus dem Muster.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public RondoContent? Rondo { get; set; }
+
+    /// <summary>True für Clips von AF Rondo.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsRondo => Rondo is not null;
+
+    /// <summary>
     /// Swing in Prozent (50 = gerade, 66,7 = Triolen-Gefühl, höchstens 75): verschiebt beim Abspielen die Noten auf den
     /// geraden Sechzehnteln dazwischen nach hinten. Die gespeicherten Noten bleiben unverändert.
     /// </summary>
@@ -481,6 +498,7 @@ public sealed class MidiClipDefinition
         LengthBeats = LengthBeats,
         Notes = [.. Notes.Select(note => note.Clone())],
         Audio = Audio?.Clone(),
+        Rondo = Rondo?.Clone(),
         SwingPercent = SwingPercent,
         SoloNoteNumbers = [.. SoloNoteNumbers],
     };

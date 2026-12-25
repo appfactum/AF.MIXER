@@ -282,6 +282,16 @@ public static class RoutingKeys
         return macroIdentifier.Length > 0;
     }
 
+    /// <summary>Ziel „großer Regler von AF Rondo“ („rondo:Density“); gilt für alle Rondo-Clips der Spur.</summary>
+    public static string RondoMacro(RondoMacro macro) => $"rondo:{macro}";
+
+    /// <summary>Zerlegt ein Rondo-Ziel.</summary>
+    public static bool TryParseRondoMacro(string targetKey, out RondoMacro macro)
+    {
+        macro = default;
+        return targetKey is not null && targetKey.StartsWith("rondo:", StringComparison.Ordinal) && Enum.TryParse(targetKey.AsSpan(6), out macro) && Enum.IsDefined(macro);
+    }
+
     /// <summary>Zerlegt ein Send-Ziel.</summary>
     public static bool TryParseSend(string targetKey, out int busIndex)
     {

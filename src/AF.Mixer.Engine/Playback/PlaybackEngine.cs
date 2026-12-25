@@ -15,6 +15,7 @@ public sealed class TrackRuntime
 {
     private NoteEventSequence _eventSequence;
     private NoteEventSequence? _pendingEventSequence;
+    private NoteEventSequence? _ringingSequence;
 
     internal TrackRuntime(int trackIndex, TrackDefinition definition, InstrumentNode instrumentNode, ChannelStripNode channelStrip, IReadOnlyList<SendNode> sends)
     {
@@ -71,6 +72,12 @@ public sealed class TrackRuntime
     /// <summary>Automation und Modulatoren auf Instrument-Schnellreglern (leer = keine).</summary>
     public IReadOnlyList<MacroAutomation> MacroAutomations { get; internal set; } = [];
 
+    /// <summary>Rondo-Clips, die Schnellregler bewegen (Kopien, als Ganzes ausgetauscht).</summary>
+    internal IReadOnlyList<RondoMotionSpan> RondoMotions { get; set; } = [];
+
+    /// <summary>Schnellregler, die Rondo-Clips dieser Spur bewegen.</summary>
+    internal IReadOnlyList<string> RondoMotionTargets { get; set; } = [];
+
     /// <summary>Zuletzt an das Instrument gegebene Reglerwerte (vermeidet unnötige Updates).</summary>
     internal Dictionary<string, double> LastAppliedMacros { get; } = [];
 
@@ -87,9 +94,13 @@ public sealed class TrackRuntime
     }
 
     /// <summary>Hinterlegt eine neue Sequenz für den nächsten Block (UI-Thread).</summary>
+    /// <param name="newSequence">Neue Sequenz.</param>
     internal void SchedulePendingSequence(NoteEventSequence newSequence) => Interlocked.Exchange(ref _pendingEventSequence, newSequence);
 
-    /// <summary>Übernimmt eine hinterlegte Sequenz (Audio-Thread). True, wenn getauscht wurde.</summary>
+    /// <summary>
+    /// Übernimmt eine hinterlegte Sequenz (Audio-Thread). True, wenn getauscht wurde und klingende Töne enden müssen;
+    /// lässt die neue Sequenz sie ausklingen, spielt die alte nur noch ihre Schlüsse.
+    /// </summary>
     internal bool TryAdoptPendingSequence(double currentBeat)
     {
         NoteEventSequence? pendingSequence = Interlocked.Exchange(ref _pendingEventSequence, null);
@@ -99,8 +110,41 @@ public sealed class TrackRuntime
         }
 
         pendingSequence.SeekToBeat(currentBeat);
+        NoteEventSequence previousSequence = _eventSequence;
         Volatile.Write(ref _eventSequence, pendingSequence);
-        return true;
+        if (!pendingSequence.LetsPreviousNotesRing)
+        {
+            _ringingSequence = null;
+            return true;
+        }
+
+        // Klingt noch eine vorletzte Sequenz aus (schnelles Drehen am Regler), enden deren Töne jetzt.
+        bool hasOlderNotes = _ringingSequence is { HasSoundingNotes: true };
+        _ringingSequence = !hasOlderNotes && previousSequence.HasSoundingNotes ? previousSequence : null;
+        return hasOlderNotes;
+    }
+
+    /// <summary>Reicht die Ereignisse eines Blocks weiter, dazu die Schlüsse der ausklingenden alten Sequenz (Audio-Thread).</summary>
+    internal void QueueSequenceEvents(long blockStartSample, int blockFrameCount, TempoMap tempoMap, double sampleRate)
+    {
+        if (_ringingSequence is { } ringingSequence)
+        {
+            _eventSequence.StopRepeatedNotes(ringingSequence, blockStartSample, blockFrameCount, tempoMap, sampleRate, InstrumentNode);
+            ringingSequence.QueueEndings(blockStartSample, blockFrameCount, tempoMap, sampleRate, InstrumentNode);
+            if (!ringingSequence.HasSoundingNotes)
+            {
+                _ringingSequence = null;
+            }
+        }
+
+        _eventSequence.QueueEventsForBlock(blockStartSample, blockFrameCount, tempoMap, sampleRate, InstrumentNode);
+    }
+
+    /// <summary>Setzt die Sequenz an eine andere Stelle (Audio-Thread; klingende Töne hat der Aufrufer beendet).</summary>
+    internal void SeekSequence(double beat)
+    {
+        _ringingSequence = null;
+        _eventSequence.SeekToBeat(beat);
     }
 }
 
@@ -297,6 +341,11 @@ public sealed partial class PlaybackEngine : IDisposable
         RefreshVcaGroups();
         RefreshSoloState();
         RefreshSongEnd();
+        foreach (TrackRuntime track in _tracks)
+        {
+            RefreshRondoMotion(track);
+            RefreshLiveRondo(track);
+        }
     }
 
     /// <summary>Das abgespielte Projekt.</summary>
@@ -577,9 +626,14 @@ public sealed partial class PlaybackEngine : IDisposable
     /// Übernimmt geänderte Clips einer Spur in die Wiedergabe. Im UI-Thread aufrufen, nachdem das Modell geändert wurde;
     /// wirkt ab dem nächsten Audio-Block, auch während der Wiedergabe.
     /// </summary>
-    public void RebuildTrackSequence(TrackRuntime track)
+    /// <param name="track">Spur.</param>
+    /// <param name="letsNotesRing">
+    /// Gerade klingende Töne spielen zu Ende, statt abzubrechen (AF Rondo: Regler lassen sich ohne Lücken drehen).
+    /// </param>
+    public void RebuildTrackSequence(TrackRuntime track, bool letsNotesRing = false)
     {
-        track.SchedulePendingSequence(new NoteEventSequence(track.Definition.Clips));
+        track.SchedulePendingSequence(new NoteEventSequence(track.Definition.Clips) { LetsPreviousNotesRing = letsNotesRing });
+        RefreshRondoMotion(track);
         RefreshSongEnd();
     }
 
@@ -977,7 +1031,7 @@ public sealed partial class PlaybackEngine : IDisposable
                     }
                     else
                     {
-                        track.EventSequence.QueueEventsForBlock(blockStartSample, blockFrameCount, tempoMap, _sampleRate, track.InstrumentNode);
+                        track.QueueSequenceEvents(blockStartSample, blockFrameCount, tempoMap, _sampleRate);
                     }
                 }
             }
@@ -1126,7 +1180,7 @@ public sealed partial class PlaybackEngine : IDisposable
         {
             if ((uint)liveNote.TrackIndex < (uint)_tracks.Count)
             {
-                _tracks[liveNote.TrackIndex].InstrumentNode.TryQueueEvent(new MidiEvent(0, liveNote.EventType, liveNote.NoteNumber, liveNote.Velocity, liveNote.Channel));
+                _tracks[liveNote.TrackIndex].InstrumentNode.TryQueueLiveEvent(new MidiEvent(0, liveNote.EventType, liveNote.NoteNumber, liveNote.Velocity, liveNote.Channel));
             }
         }
     }
@@ -1157,7 +1211,7 @@ public sealed partial class PlaybackEngine : IDisposable
         double targetBeat = SampleToBeat(targetSample);
         foreach (TrackRuntime track in _tracks)
         {
-            track.EventSequence.SeekToBeat(targetBeat);
+            track.SeekSequence(targetBeat);
         }
     }
 

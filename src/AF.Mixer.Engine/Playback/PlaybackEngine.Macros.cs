@@ -31,6 +31,7 @@ public sealed partial class PlaybackEngine
         List<MacroAutomation> bindings = [];
         IEnumerable<string> keys = definition.AutomationLanes.Where(lane => lane.Points.Count > 0).Select(lane => lane.TargetKey)
             .Concat(definition.Modulators.Where(modulator => modulator.IsEnabled).SelectMany(modulator => modulator.Targets).Select(target => target.TargetKey))
+            .Concat(track.RondoMotionTargets.Select(RoutingKeys.InstrumentMacro))
             .Distinct(StringComparer.Ordinal);
         foreach (string key in keys)
         {
@@ -88,13 +89,20 @@ public sealed partial class PlaybackEngine
         }
     }
 
-    private static void ApplyMacros(TrackRuntime track, IReadOnlyList<MacroAutomation> bindings, double beat, double seconds)
+    private void ApplyMacros(TrackRuntime track, IReadOnlyList<MacroAutomation> bindings, double beat, double seconds)
     {
         bool isChanged = false;
         Dictionary<string, double> values = new(track.Definition.InstrumentMacros);
         foreach (MacroAutomation binding in bindings)
         {
             double value = binding.Automation.Resolve(binding.BaseValue, beat, seconds);
+            double motion = rondoMotionAt(track, binding.MacroIdentifier, beat, out double motionDepth);
+            if (!double.IsNaN(motion))
+            {
+                // Ring „Bewegung“: um den eingestellten Wert herum, Mitte = keine Änderung.
+                value = shiftByMotion(binding.Info, value, (motion - 0.5) * motionDepth);
+            }
+
             values[binding.MacroIdentifier] = value;
             double tolerance = (binding.Info.Maximum - binding.Info.Minimum) * 0.002;
             if (!track.LastAppliedMacros.TryGetValue(binding.MacroIdentifier, out double previous) || Math.Abs(previous - value) > tolerance)

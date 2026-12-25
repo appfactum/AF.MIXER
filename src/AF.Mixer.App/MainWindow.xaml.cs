@@ -65,6 +65,7 @@ public partial class MainWindow : ChromeWindow
         AttachInstrumentEditors(changeArguments.NewValue as MainViewModel);
         AttachRecordingWindows(changeArguments.NewValue as MainViewModel);
         attachMixerWindow(changeArguments.NewValue as MainViewModel);
+        attachRondoWindow(changeArguments.NewValue as MainViewModel);
     }
 
     // Rechte Seite: Browser mit gespeicherter Breite, Coach mit fester Breite, sonst ausgeblendet.

@@ -2,6 +2,22 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Neuer Sequenzer: AF Rondo
+
+- **AF Rondo** ist ein Ring-Sequenzer als eigene Clip-Art. Rechtsklick auf eine Instrumentenspur → „Neuer Rondo-Clip“, oder Strg+Umschalt+O. Ein passendes Startmuster spielt sofort.
+- **Ringe:** Rhythmus, Tonhöhe, Stärke, Länge und Bewegung haben je eine eigene Schrittzahl (1 bis 64), Schrittlänge und Laufrichtung. Auf Schlagzeug-Spuren ist jeder Ring ein Klang, bis zu acht.
+- **Bühne:** Schritte lassen sich beim Spielen direkt ziehen. Eine Leuchtlinie verbindet die Werte, die gerade zusammentreffen. „Abwickeln“ rollt die Ringe zu Zeilen auf.
+- **Vier große Regler:** Dichte, Umfang, Überraschung und Schwung, auch per Automation und LFO.
+- **Akkorde:** Die Töne folgen den Akkorden der anderen Spuren oder einer eigenen Folge. Ändert sich Akkord oder Tonart, bleibt die Form der Melodie.
+- **Regeln als Sätze:** zum Beispiel „Wenn mitspielt: Kick → Platz machen“ oder „Jeden 4. Durchlauf am Ende → ein Wirbel“. Regeln hören auch auf andere Spuren.
+- **Variationen und Stammbaum:** sechs Vorschläge von ähnlich bis wild, übernommen am Taktanfang. Jeder frühere Stand bleibt erreichbar; „Halten“ schützt einen Ring.
+- **Vorschau** der nächsten Takte samt Zufall und Regeln. Derselbe Clip klingt bei jeder Wiedergabe und im Export gleich.
+- **Letzte 4 Takte einfangen** legt das Gehörte als Noten-Clip in die Spur. „In Noten umwandeln“ macht den ganzen Clip zu normalen Noten.
+- **Bewegung:** Ein Ring führt einen Klangregler des Instruments; den Griff einfach auf den Regler ziehen.
+- **Mit Tasten spielen:** Gehaltene Tasten bestimmen die Töne, das Muster den Rhythmus.
+- Rondo-Clips funktionieren im Arrangement, im Clip-Launcher, beim Teilen und Kürzen, beim MIDI- und Audio-Export. 21 Werksmuster, neues Beispielprojekt „Umlaufbahnen“.
+- Rechtsklick auf eine leere Stelle einer Instrumentenspur öffnet jetzt ein Menü (Rondo-Clip, leerer Clip).
+
 ## AF GMSynth: Schieberegler folgen dem Klang
 
 - Nach einem Klangwechsel im geöffneten Fenster zeigten Hall, Chorus, Helligkeit, Einschwingen, Ausklang und Lautstärke noch den vorherigen Klang. Sie zeigen und stellen jetzt immer den aktuellen.

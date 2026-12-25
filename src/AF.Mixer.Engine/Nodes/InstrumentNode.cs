@@ -19,6 +19,9 @@ public sealed class InstrumentNode : AudioNode
     private readonly MidiEvent[] _midiEffectEvents = new MidiEvent[MaximumEventsPerBlock * MidiEffectProcessor.MaximumNotesPerKey];
     private readonly MidiTimingProcessor _midiTiming = new();
     private readonly MidiEvent[] _midiTimingEvents = new MidiEvent[MaximumEventsPerBlock * MidiEffectProcessor.MaximumNotesPerKey];
+    private readonly LiveSequencePlayer _livePlayer = new();
+    private readonly MidiEvent[] _liveSequenceEvents = new MidiEvent[MaximumEventsPerBlock];
+    private LiveSequence? _liveSequence;
     private MidiEffectSettings _midiEffectSettings = MidiEffectSettings.Disabled;
     private MidiTimingSettings _midiTimingSettings = MidiTimingSettings.Neutral;
     private ArpeggiatorSettings _arpeggiatorSettings = ArpeggiatorSettings.Default;
@@ -62,6 +65,16 @@ public sealed class InstrumentNode : AudioNode
     {
         get => Volatile.Read(ref _midiTimingSettings);
         set => Volatile.Write(ref _midiTimingSettings, value);
+    }
+
+    /// <summary>
+    /// Sequenz von AF Rondo, die live gespielte Tasten übernimmt (beliebiger Thread; wirkt ab dem nächsten Block);
+    /// null = Tasten spielen direkt. Noten aus Clips sind davon nicht betroffen.
+    /// </summary>
+    public LiveSequence? LiveSequence
+    {
+        get => Volatile.Read(ref _liveSequence);
+        set => Volatile.Write(ref _liveSequence, value);
     }
 
     /// <summary>MIDI-Effekte dieser Spur – nur zum Ablesen für die Displays.</summary>
@@ -156,6 +169,57 @@ public sealed class InstrumentNode : AudioNode
         return true;
     }
 
+    /// <summary>
+    /// Wie <see cref="TryQueueEvent"/>, für live gespielte Ereignisse: Ist eine <see cref="LiveSequence"/> gesetzt, halten
+    /// Tasten deren Töne, statt selbst zu klingen.
+    /// </summary>
+    public bool TryQueueLiveEvent(in MidiEvent midiEvent)
+    {
+        if (LiveSequence is not null)
+        {
+            if (midiEvent.EventType == MidiEventType.NoteOn && midiEvent.Velocity > 0f)
+            {
+                _livePlayer.Press(midiEvent.NoteNumber);
+                return true;
+            }
+
+            if (midiEvent.EventType is MidiEventType.NoteOff or MidiEventType.NoteOn)
+            {
+                _livePlayer.Release(midiEvent.NoteNumber);
+            }
+        }
+
+        // Loslassen geht auch weiter: Die Taste kann schon vor dem Einschalten der Sequenz geklungen haben.
+        return TryQueueEvent(in midiEvent);
+    }
+
+    // Töne der Live-Sequenz in die Ereignisse des Blocks einsortieren.
+    private void queueLiveSequence(in ProcessContext context)
+    {
+        if (!_livePlayer.IsActive)
+        {
+            return;
+        }
+
+        LiveSequence? sequence = LiveSequence;
+        int count = sequence is null
+            ? _livePlayer.Flush(_liveSequenceEvents)
+            : _livePlayer.Process(sequence, context.FrameCount, context.SamplesPerBeat, context.StartBeat, context.IsPlaying, _liveSequenceEvents);
+        for (int eventIndex = 0; eventIndex < count && _pendingEventCount < MaximumEventsPerBlock; eventIndex++)
+        {
+            MidiEvent liveEvent = _liveSequenceEvents[eventIndex];
+            int position = _pendingEventCount - 1;
+            while (position >= 0 && _pendingEvents[position].SampleOffset > liveEvent.SampleOffset)
+            {
+                _pendingEvents[position + 1] = _pendingEvents[position];
+                position--;
+            }
+
+            _pendingEvents[position + 1] = liveEvent;
+            _pendingEventCount++;
+        }
+    }
+
     /// <inheritdoc />
     public override void Process(in ProcessContext context)
     {
@@ -196,6 +260,7 @@ public sealed class InstrumentNode : AudioNode
         Span<float> leftChannel = OutputBuffer.GetChannel(0, frameCount);
         Span<float> rightChannel = OutputBuffer.GetChannel(1, frameCount);
 
+        queueLiveSequence(in context);
         ReadOnlySpan<MidiEvent> blockEvents = ApplyArpeggiator(context, frameCount);
         CountNoteOns(blockEvents);
         if (_isSuspended)

@@ -64,6 +64,9 @@ public enum ExampleProjectKind
 
     /// <summary>Langsamer Walzer: „Briefe um Mitternacht“ (a-Moll, 76 BPM, 3/4).</summary>
     Waltz,
+
+    /// <summary>Elektronisch mit AF Rondo: „Umlaufbahnen“ (a-Moll, 112 BPM).</summary>
+    Orbit,
 }
 
 /// <summary>Angaben zu einem Beispielprojekt für Menü und Ersteinrichtung.</summary>
@@ -77,7 +80,7 @@ public sealed record ExampleProjectInfo(ExampleProjectKind Kind, string TitleKey
 /// im Stil der mittleren 80er (ExampleProjects.Songs80s.cs), ein TV-Thema der 80er (ExampleProjects.TvTheme.cs), Hi-NRG
 /// (ExampleProjects.HiNrg.cs), ein schlankes Synth-Instrumental (ExampleProjects.SynthInstrumental.cs), Nacht-Pop,
 /// Industrial und ein filmisches Stück für AF Schwarm (ExampleProjects.Migration.cs)
-/// sowie zwei langsame Balladen (ExampleProjects.SlowBallads.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
+/// zwei langsame Balladen (ExampleProjects.SlowBallads.cs) und ein Stück mit AF Rondo (ExampleProjects.Orbit.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
 /// Arpeggiator, Effektketten, Swing, Parameter-Locks und die Kits von AF Pads. Alle Spuren sind ausgeschrieben.
 /// </summary>
 public static partial class ExampleProjects
@@ -101,6 +104,7 @@ public static partial class ExampleProjects
         new(ExampleProjectKind.Migration, "Example_Migration_Title", "Example_Migration_Description"),
         new(ExampleProjectKind.PianoBallad, "Example_PianoBallad_Title", "Example_PianoBallad_Description"),
         new(ExampleProjectKind.Waltz, "Example_Waltz_Title", "Example_Waltz_Description"),
+        new(ExampleProjectKind.Orbit, "Example_Orbit_Title", "Example_Orbit_Description"),
     ];
 
     /// <summary>Erzeugt ein Beispielprojekt; <paramref name="text"/> übersetzt Textschlüssel (Projekt- und Spurnamen).</summary>
@@ -124,6 +128,7 @@ public static partial class ExampleProjects
             ExampleProjectKind.Migration => CreateMigration(text),
             ExampleProjectKind.PianoBallad => CreatePianoBallad(text),
             ExampleProjectKind.Waltz => CreateWaltz(text),
+            ExampleProjectKind.Orbit => CreateOrbit(text),
             _ => CreatePop(text),
         };
         BalanceMix(project, kind, text);
@@ -201,6 +206,7 @@ public static partial class ExampleProjects
         ExampleProjectKind.Migration => 8.5,
         ExampleProjectKind.PianoBallad => 10.5,
         ExampleProjectKind.Waltz => 11.5,
+        ExampleProjectKind.Orbit => 11.0,
         _ => 11.5,
     };
 

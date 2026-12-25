@@ -126,7 +126,11 @@ public sealed partial class MainViewModel
 
         // Das Projekt wird neu aufgebaut; dauert das, nennt „bitte warten“ den Schritt („Spur löschen“).
         using IDisposable busy = BeginBusy(_localizationService[descriptionKey], _localizationService["Busy_RebuildingDetail"]);
+        _rondo?.CommitPendingEdit();
         ProjectStateSnapshot before = CaptureProjectState();
+
+        // Das Einfrieren macht Schritte kurz rückgängig und wieder vorwärts: vorher merken, welcher Clip im Rondo-Fenster steht.
+        _rondoClipToRestore = rememberRondoClip();
         FreezeLiveHistory(before, includeRedo: false);
         change();
         markEdited();

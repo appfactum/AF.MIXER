@@ -319,6 +319,7 @@ public sealed partial class MainViewModel
         ToggleArrangementOverviewCommand = new RelayCommand(() => IsArrangementOverviewVisible = !IsArrangementOverviewVisible);
         ClipLauncher = new ClipLauncherViewModel(() => _playbackEngine, () => _project, () => Arrangement.SelectedClip, InsertLauncherClipIntoArrangement, _localizationService, UndoHistory);
         ConnectLauncherEditing();
+        connectRondo();
         Arrangement.BusLayoutChanged = MarkProjectChanged;
         Arrangement.PropertyChanged += (_, eventArguments) =>
         {
