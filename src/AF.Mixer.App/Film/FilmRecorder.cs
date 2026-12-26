@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -60,12 +60,29 @@ internal static class FilmRecorder
             MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
             assistantWindow.Show();
         });
-        FilmScript script = scene.StartsWith("r_", StringComparison.Ordinal) ? new RondoFilmScenes(main, audio).Create(scene)
+        FilmScript script = scene.StartsWith("e_", StringComparison.Ordinal) ? new EffectFilmScenes(main, audio).Create(scene)
+            : scene.StartsWith("r_", StringComparison.Ordinal) ? new RondoFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("i_", StringComparison.Ordinal) ? new InstrumentFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("s_", StringComparison.Ordinal) ? new SwarmFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("a_", StringComparison.Ordinal)
             ? await new AudioFilmScenes(main, audio, new PromptStage(window)).CreateAsync(scene)
             : scenes.Create(scene);
+        if (scene.StartsWith("e_", StringComparison.Ordinal))
+        {
+            main.DockHeight = FilmPointer.DockHeight;
+        }
+
+        using StreamWriter notes = new(Path.Combine(folder, scene + ".notes"));
+        global::AF.Mixer.Engine.Nodes.InstrumentNode.FilmTap = (beat, played) =>
+        {
+            if (played.EventType is global::AF.Mixer.Dsp.MidiEventType.NoteOn or global::AF.Mixer.Dsp.MidiEventType.NoteOff)
+            {
+                lock (notes)
+                {
+                    notes.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{beat:0.#####} {played.EventType} {played.NoteNumber} {played.Velocity:0.###}"));
+                }
+            }
+        };
         await settleAsync(3000);
         int frameCount = (int)Math.Round(script.Seconds * FramesPerSecond);
         s_log!.WriteLine($"{scene}: {frameCount} Bilder");
@@ -160,7 +177,15 @@ internal static class FilmRecorder
                 s_log.WriteLine($"{seconds:0.00} Fenster {shown.GetType().Name} {shown.ActualWidth:0} x {shown.ActualHeight:0}");
             }
 
-            draw(shown, pointer);
+            if (FilmPointer.Card is { } cardContext)
+            {
+                drawCard(shown, cardContext, pointer);
+            }
+            else
+            {
+                draw(shown, pointer);
+            }
+
             Window? overlay = script.Overlay switch
             {
                 "recording" => Application.Current.Windows.OfType<RecordingWindow>().FirstOrDefault(candidate => candidate.IsVisible),
@@ -363,6 +388,88 @@ internal static class FilmRecorder
             _prompt?.Close();
             _prompt = null;
         }
+    }
+
+    private static double s_cardWidth;
+
+    // Nur die Karte eines Geräts, scharf vergrößert und mittig; der Rest bleibt dunkel (0x0C0E14).
+    private static void drawCard(Window window, object context, Visual? pointer)
+    {
+        global::AF.Mixer.App.Controls.Plate? card = findPlate(window, context);
+        for (int offset = 0; offset < s_frame.Length; offset += 4)
+        {
+            s_frame[offset] = 0x14;
+            s_frame[offset + 1] = 0x0E;
+            s_frame[offset + 2] = 0x0C;
+        }
+
+        if (card is null)
+        {
+            s_log!.WriteLine("KARTE fehlt");
+            return;
+        }
+
+        if (Math.Abs(card.ActualWidth - s_cardWidth) > 0.5)
+        {
+            s_cardWidth = card.ActualWidth;
+            s_log!.WriteLine(string.Create(CultureInfo.InvariantCulture, $"KARTE {card.ActualWidth:0} x {card.ActualHeight:0}"));
+        }
+
+        const double margin = 10.0;
+        double height = card.ActualHeight + (2.0 * margin);
+        double scale = Math.Min(FrameHeight / height, FrameWidth / (430.0 + (2.0 * margin)));
+        double width = card.ActualWidth + (2.0 * margin);
+        Point corner = card.TransformToAncestor(window).Transform(new Point(-margin, -margin));
+        Rect region = new(corner.X, corner.Y, width, height);
+        DrawingVisual visual = new();
+        using (DrawingContext drawing = visual.RenderOpen())
+        {
+            Rect target = new(0.0, 0.0, width, height);
+            drawing.DrawRectangle(new VisualBrush(card) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(-margin, -margin, width, height), Stretch = Stretch.Fill }, null, target);
+        }
+
+        int pixelWidth = (int)(width * scale);
+        int pixelHeight = (int)(height * scale);
+        int left = (FrameWidth - pixelWidth) / 2;
+        int top = (FrameHeight - pixelHeight) / 2;
+        copy(visual, pixelWidth, pixelHeight, scale, left, top, isTransparent: true);
+        if (pointer is not null)
+        {
+            // Der Zeiger darf über den Rand der Karte hinaus.
+            double reachLeft = left / scale;
+            double reachTop = top / scale;
+            DrawingVisual shifted = new();
+            using (DrawingContext drawing = shifted.RenderOpen())
+            {
+                drawing.PushTransform(new TranslateTransform(reachLeft - region.X, reachTop - region.Y));
+                drawing.DrawDrawing(((DrawingVisual)pointer).Drawing);
+            }
+
+            copy(shifted, FrameWidth, FrameHeight, scale, 0, 0, isTransparent: true);
+        }
+    }
+
+    private static global::AF.Mixer.App.Controls.Plate? findPlate(DependencyObject node, object context)
+    {
+        if (node is UIElement { IsVisible: false })
+        {
+            return null;
+        }
+
+        if (node is global::AF.Mixer.App.Controls.Plate plate && ReferenceEquals(plate.DataContext, context))
+        {
+            return plate;
+        }
+
+        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++)
+        {
+            if (findPlate(VisualTreeHelper.GetChild(node, index), context) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     // Zeichnet das Fenster scharf in Filmgröße; kleinere Fenster stehen mittig auf dunklem Grund.

@@ -1,4 +1,4 @@
-using AF.Mixer.Dsp;
+﻿using AF.Mixer.Dsp;
 using AF.Mixer.Dsp.Instruments;
 using AF.Mixer.Engine.Graph;
 
@@ -28,6 +28,9 @@ public sealed class InstrumentNode : AudioNode
     private bool _wasArpeggiatorEnabled;
     private bool _hasMidiEffectState;
     private int _pendingEventCount;
+    /// <summary>Nur für den Film: meldet jedes Ereignis, das beim Instrument ankommt.</summary>
+    public static Action<double, MidiEvent>? FilmTap { get; set; }
+
     private IInstrument _instrument;
     private IInstrument? _replacementInstrument;
     private object? _pendingParameters;
@@ -263,6 +266,14 @@ public sealed class InstrumentNode : AudioNode
         queueLiveSequence(in context);
         ReadOnlySpan<MidiEvent> blockEvents = ApplyArpeggiator(context, frameCount);
         CountNoteOns(blockEvents);
+        if (FilmTap is { } filmTap)
+        {
+            foreach (ref readonly MidiEvent midiEvent in blockEvents)
+            {
+                filmTap(context.StartBeat + (midiEvent.SampleOffset / context.SamplesPerBeat), midiEvent);
+            }
+        }
+
         if (_isSuspended)
         {
             // Vorausberechnet: Ereignisse übernehmen (Zustand bleibt stimmig), aber nicht rechnen.

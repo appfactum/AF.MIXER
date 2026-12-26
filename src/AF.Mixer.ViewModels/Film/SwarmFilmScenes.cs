@@ -1,4 +1,4 @@
-using AF.Mixer.Dsp.Instruments.Swarm;
+﻿using AF.Mixer.Dsp.Instruments.Swarm;
 using AF.Mixer.Engine.Playback;
 using AF.Mixer.Model;
 using AF.Mixer.ViewModels.Devices;
@@ -25,6 +25,12 @@ public static class FilmPointer
 
     /// <summary>Laufendes Ziehen einer Modulationsquelle; null = keins.</summary>
     public static FilmDrag? Drag { get; set; }
+
+    /// <summary>Gerätekarte, die allein und vergrößert gefilmt wird; null = ganzes Fenster.</summary>
+    public static object? Card { get; set; }
+
+    /// <summary>Höhe des unteren Bereichs für die Geräte-Kette.</summary>
+    public static double DockHeight { get; set; } = 330.0;
 
     /// <summary>Vergrößerung für den Schnitt: 1 = ganzes Fenster.</summary>
     public static double Zoom { get; set; } = 1.0;
