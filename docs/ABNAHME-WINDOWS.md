@@ -2179,3 +2179,22 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 209.2 AF Poly, Klang „Sync-Lead“ zusammen mit einem Klavier spielen: Beide stimmen überein.
 - [ ] 209.3 In allen Beispielen führt die Musik, der Kick trägt nur; nichts scheppert.
 - [ ] 209.4 „Winterlicht“ und „Briefe um Mitternacht“ öffnen und abspielen: ruhig, sauberer Schluss; der Walzer zeigt 3/4 im Lineal.
+
+## 210. AF GMSynth: Schieberegler nach dem Klangwechsel
+
+- [ ] 210.1 AF GMSynth öffnen, einen anderen Klang wählen und „Helligkeit“ ziehen: Der Regler bewegt sich, sein Wert folgt, der Klang ändert sich.
+
+## 211. AF Rondo
+
+- [ ] 211.1 Rechtsklick auf eine leere Stelle einer Instrumentenspur → „Neuer Rondo-Clip“: Das Fenster öffnet sich, Leertaste spielt, die Ringe laufen flüssig, Funken und Leuchtlinie passen zum Ton.
+- [ ] 211.2 Schritte auf den Ringen ziehen, während der Song läuft: Der Klang folgt sofort, ohne Lücken oder hängende Töne. Strg+Z nimmt eine ganze Ziehbewegung zurück.
+- [ ] 211.3 „Abwickeln“: Die Ringe rollen sich weich zu Zeilen auf und zurück; Ziehen geht in beiden Ansichten.
+- [ ] 211.4 Beim Spielen eine Variation anklicken: Die Kachel pulsiert und übernimmt genau am Taktanfang. Im Stammbaum zurück zu Stand 1.
+- [ ] 211.5 Regel „Wenn mitspielt: Kick → Platz machen“ einschalten: Auf jedem Kick-Schlag schweigt die Spur, die Regel leuchtet auf, die Vorschau zeigt den Ton gestrichelt.
+- [ ] 211.6 Rondo-Clip auf einer Schlagzeug-Spur anlegen: Jeder Ring ist ein Klang; Klang im Menü „⋯“ wechseln, Ring hinzufügen.
+- [ ] 211.7 Griff „⠿“ bei „Bewegung führt“ auf „Cutoff“ ziehen: Der Klang bewegt sich im Takt des Rings.
+- [ ] 211.8 „Mit Tasten spielen“ einschalten und einen Akkord halten: Das Muster spielt die gehaltenen Töne; eine Taste allein wird zum Dreiklang.
+- [ ] 211.9 „Letzte 4 Takte einfangen“: Hinter dem Rondo-Clip liegt ein Noten-Clip, der genauso klingt.
+- [ ] 211.10 Rondo-Clip in den Clip-Launcher ziehen und starten; Doppelklick auf den Platz öffnet das Rondo-Fenster.
+- [ ] 211.11 Beispielprojekt „Umlaufbahnen“ öffnen und abspielen: Zupfklang, Glocken und Bass klingen harmonisch, das Schlagzeug liegt deutlich unter der Musik.
+- [ ] 211.12 Einstellungen → Bewegung reduzieren: keine Funken und kein Nachleuchten mehr, „Abwickeln“ springt.

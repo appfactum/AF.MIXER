@@ -153,7 +153,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _dialogService = dialogService;
         _midiInputService = midiInputService;
 
-        Arrangement = new ArrangementViewModel(beatPosition => _playbackEngine?.SeekToBeat(beatPosition), OpenClipInEditor, SelectTrack)
+        Arrangement = new ArrangementViewModel(beatPosition => _playbackEngine?.SeekToBeat(beatPosition), openClip, SelectTrack)
         {
             SectionMenuProvider = BuildSectionMenu,
             RenameSectionRequested = RenameSectionAt,
@@ -615,6 +615,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             InstrumentEditors[editorIndex].RefreshDemos();
         }
 
+        RondoConductor.UpdateIfNeeded();
+        Step("RondoConductor.UpdateIfNeeded", ref stepStart);
         double positionBeats = _playbackEngine.PositionBeats;
         PositionText = TempoTrack.MeterMap.FormatPosition(positionBeats);
         RefreshTempoAndMeterTexts(positionBeats);
@@ -712,6 +714,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         // Während des Aufbaus entstehen keine Rückgängig-Schritte; ein Neuaufbau behält den Verlauf, ein anderes Projekt leert ihn.
         bool keepHistory = _keepHistoryOnLoad;
+        _keepsRondoClip = keepHistory;
         _keepHistoryOnLoad = false;
 
         using (UndoHistory.SuspendRecording())
@@ -730,6 +733,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void LoadProjectCore(ProjectDocument projectDocument, string? projectFilePath)
     {
+        (Guid, int, int)? rondoClip = _keepsRondoClip ? _rondoClipToRestore ?? rememberRondoClip() : null;
+        _rondoClipToRestore = null;
+        _rondo?.Close();
         _noteRecorder.Cancel();
         CancelAudioRecordings();
         IsRecording = false;
@@ -846,6 +852,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         ReopenInstrumentEditors();
+        restoreRondoClip(rondoClip);
         ReattachRecordingWindows();
         RefreshMidiMappings();
         MarkSaved();
@@ -996,6 +1003,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (!track.IsAudioTrack)
         {
             entries.Add(MenuEntryViewModel.Item(_localizationService["Menu_InstrumentEditor"], new RelayCommand(() => OpenInstrumentEditor(track))));
+            entries.Add(MenuEntryViewModel.Item(_localizationService["Menu_Rondo"], new RelayCommand(() =>
+            {
+                SelectTrack(track);
+                openRondoForSelection();
+            })));
         }
         else
         {
@@ -1185,6 +1197,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        if (slot.Clip.IsRondo)
+        {
+            OpenLauncherRondo(track, sceneIndex);
+            return;
+        }
+
         Arrangement.SelectClip(null);
         SelectTrack(track);
         PianoRoll.OpenLauncherClip(track, sceneIndex, ClipLauncher.SceneName(sceneIndex), slot.Clip, _project);
@@ -1253,6 +1271,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         };
     }
 
+    // Doppelklick oder Eingabetaste: Rondo-Clips öffnen ihr eigenes Fenster, alle anderen den Editor.
+    private void openClip(ClipViewModel clip)
+    {
+        if (clip.IsRondo)
+        {
+            OpenRondo(clip);
+        }
+        else
+        {
+            OpenClipInEditor(clip);
+        }
+    }
+
     /// <summary>Öffnet einen Clip im Piano-Roll-Editor.</summary>
     public void OpenClipInEditor(ClipViewModel clip)
     {
@@ -1307,6 +1338,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         _openInstrumentEditorCommand?.NotifyCanExecuteChanged();
+        _openRondoCommand?.NotifyCanExecuteChanged();
         _openRecordingWindowCommand?.NotifyCanExecuteChanged();
         _automationView?.SelectChannel(track.ChannelKey);
         RefreshInputRouting();
@@ -1730,6 +1762,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private async Task SaveProjectAsync(bool alwaysAskForPath)
     {
+        _rondo?.CommitPendingEdit();
+        RondoConductor.UpdateIfNeeded();
         // Mit Arbeitsverzeichnis landet die Projektdatei ohne Rückfrage dort (auch nach Umbenennen oder Ordnerwechsel).
         string? targetFilePath = !alwaysAskForPath && Projects.ProjectFolders.HasWorkingDirectory(_project)
             ? Projects.ProjectFolders.ProjectFilePath(_project)
@@ -1887,8 +1921,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         StatusText = string.Format(_localizationService.CurrentCulture, _localizationService["Status_RecordedNotes"], recordedClip.Notes.Count);
     }
 
+    private bool _keepsRondoClip;
+
     private void Undo()
     {
+        _rondo?.CommitPendingEdit();
         // Ein Schritt, der Spuren oder Routing betrifft, baut das Projekt neu auf: „bitte warten“ mit seinem Namen.
         using IDisposable busy = beginHistoryBusy("Busy_Undo", UndoHistory.NextUndoDescriptionKey);
         string? undoneDescriptionKey = UndoHistory.Undo();
@@ -1900,6 +1937,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void Redo()
     {
+        _rondo?.CommitPendingEdit();
         using IDisposable busy = beginHistoryBusy("Busy_Redo", UndoHistory.NextRedoDescriptionKey);
         string? redoneDescriptionKey = UndoHistory.Redo();
         if (redoneDescriptionKey is not null)
@@ -2014,6 +2052,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             MakeLiveNow(track);
             OnAudioTrackClipsEdited(track);
+            RondoConductor.Update();
+            _rondo?.RefreshClip();
         }
     }
 
@@ -2467,6 +2507,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>Exportiert mit fertigen Einstellungen (Dialog, Tests).</summary>
     internal async Task RunExportAsync(AudioExportOptions options, string outputFolder, string fileName, IAudioEncoder? encoder)
     {
+        _rondo?.CommitPendingEdit();
+        RondoConductor.UpdateIfNeeded();
+
         // Momentaufnahme: Während des Exports darf weiter bearbeitet und abgespielt werden.
         ProjectDocument projectSnapshot = ProjectSerializer.FromJson(ProjectSerializer.ToJson(_project));
         using CancellationTokenSource exportCancellation = new();

@@ -1277,6 +1277,9 @@ public sealed partial class PianoRollViewModel : ObservableObject
         return nearestTarget >= nearestOrigin ? scaleStepCount : -scaleStepCount;
     }
 
+    /// <summary>Die Noten des Clips wurden von außen neu gerechnet (AF Rondo): neu anzeigen.</summary>
+    public void RefreshNotes() => ReloadNotes();
+
     private void ReloadNotes()
     {
         Notes.Clear();

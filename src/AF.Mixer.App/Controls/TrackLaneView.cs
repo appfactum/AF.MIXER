@@ -327,25 +327,46 @@ public sealed partial class TrackLaneView : TimelineElementBase
             return;
         }
 
+        // Rechtsklick auf eine leere Stelle einer Instrumentenspur: neuer Rondo-Clip oder leerer Clip.
+        if (FindClipAt(mouseButtonEventArguments.GetPosition(this)) is null && Window.GetWindow(this)?.DataContext is MainViewModel laneMain)
+        {
+            Arrangement?.SelectClip(null);
+            Arrangement?.SelectTrack(Track);
+            openBoundMenu(laneMain.BuildLaneMenu(Track, PixelToBeat(mouseButtonEventArguments.GetPosition(this).X)));
+            mouseButtonEventArguments.Handled = true;
+            return;
+        }
+
         // Rechtsklick auf einen Clip: der Clip wird gewählt und sein Kontextmenü (im Stil der Anwendung) öffnet sich.
         ClipViewModel? clipUnderMouse = FindClipAt(mouseButtonEventArguments.GetPosition(this));
         if (clipUnderMouse is not null && Window.GetWindow(this)?.DataContext is MainViewModel main)
         {
             Arrangement?.SelectClip(clipUnderMouse);
-            System.Windows.Controls.ContextMenu menu = new()
-            {
-                ItemsSource = main.BuildClipMenu(clipUnderMouse),
-                PlacementTarget = this,
-                Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint,
-            };
-            if (TryFindResource("ContextMenu.Bound") is Style menuStyle)
-            {
-                menu.Style = menuStyle;
-            }
-
-            menu.IsOpen = true;
+            openBoundMenu(main.BuildClipMenu(clipUnderMouse));
             mouseButtonEventArguments.Handled = true;
         }
+    }
+
+    // Kontextmenü im Stil der Anwendung an der Mausposition.
+    private void openBoundMenu(IReadOnlyList<AF.Mixer.ViewModels.Menus.MenuEntryViewModel> entries)
+    {
+        if (entries.Count == 0)
+        {
+            return;
+        }
+
+        System.Windows.Controls.ContextMenu menu = new()
+        {
+            ItemsSource = entries,
+            PlacementTarget = this,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint,
+        };
+        if (TryFindResource("ContextMenu.Bound") is Style menuStyle)
+        {
+            menu.Style = menuStyle;
+        }
+
+        menu.IsOpen = true;
     }
 
     /// <inheritdoc />
@@ -989,6 +1010,17 @@ public sealed partial class TrackLaneView : TimelineElementBase
         clipLabel.Trimming = TextTrimming.CharacterEllipsis;
         double labelTop = headerRectangle.Top + Math.Max(0, (headerRectangle.Height - clipLabel.Height) / 2);
         double availableWidth = headerRectangle.Width - 12;
+        double labelLeft = headerRectangle.Left + 6;
+        if (clip.IsRondo && availableWidth > 34)
+        {
+            // Zeichen von AF Rondo: zwei Ringe um einen Punkt.
+            Point signCenter = new(labelLeft + 5.5, headerRectangle.Top + (headerRectangle.Height / 2));
+            Pen signPen = CreateFrozenPen(headerTextBrush, 1.3);
+            drawingContext.DrawEllipse(null, signPen, signCenter, 5.0, 5.0);
+            drawingContext.DrawEllipse(null, signPen, signCenter, 2.4, 2.4);
+            labelLeft += 15;
+            availableWidth -= 15;
+        }
 
         string rangeText = clip.IsAudio
             ? (clip.IsStretched ? clip.StretchText(System.Globalization.CultureInfo.CurrentUICulture) : string.Empty)
@@ -1006,7 +1038,7 @@ public sealed partial class TrackLaneView : TimelineElementBase
         }
 
         clipLabel.MaxTextWidth = Math.Max(1, availableWidth);
-        drawingContext.DrawText(clipLabel, new Point(headerRectangle.Left + 6, labelTop));
+        drawingContext.DrawText(clipLabel, new Point(labelLeft, labelTop));
     }
 
     // Schrift auf der Kopfleiste: dunkel auf hellen Spurfarben, hell auf dunklen (relative Leuchtdichte nach sRGB).

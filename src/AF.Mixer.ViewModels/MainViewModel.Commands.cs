@@ -417,6 +417,7 @@ public sealed partial class MainViewModel
         Define("track.solo", "Menu_Track", "Menu_TrackSolo", "Help_Solo", ToggleSoloSelectedTrackCommand, ShortcutKey.Shift("M"));
         Define("track.devices", "Menu_Track", "Menu_TrackDevices", "Help_TrackEffects", new RelayCommand(() => ShowTrackDevices(_selectedTrack), () => _selectedTrack is not null && AreTrackDetailsAvailable));
         Define("track.instrumentEditor", "Menu_Track", "Menu_InstrumentEditor", "Help_InstrumentEditor", OpenInstrumentEditorCommand, ShortcutKey.ControlShift("E"));
+        Define("track.rondo", "Menu_Track", "Menu_Rondo", "Help_Rondo", OpenRondoCommand, ShortcutKey.ControlShift("O"));
         Define("track.recordingSource", "Menu_Track", "Menu_RecordingSource", "Help_Rec_Open", OpenRecordingWindowCommand, ShortcutKey.ControlShift("R"));
         Define("track.delete", "Menu_Track", "Menu_TrackDelete", "Help_TrackDelete", DeleteSelectedTrackCommand, ShortcutKey.Control("Delete"));
 
@@ -526,7 +527,16 @@ public sealed partial class MainViewModel
         ArgumentNullException.ThrowIfNull(clip);
         double playheadBeat = _playbackEngine?.PositionBeats ?? -1.0;
         bool canSplit = playheadBeat > clip.StartBeat + 1e-6 && playheadBeat < clip.StartBeat + clip.LengthBeats - 1e-6;
-        List<MenuEntryViewModel> entries =
+        List<MenuEntryViewModel> entries = !clip.IsRondo ? [] :
+        [
+            MenuEntryViewModel.Action(_localizationService["ClipMenu_OpenRondo"], new RelayCommand(() => OpenRondo(clip)), string.Empty, "Help_ClipMenuOpenRondo"),
+            MenuEntryViewModel.Action(_localizationService["Rondo_ToNotes"], new RelayCommand(() =>
+            {
+                clip.Track.EditClip(clip, definition => definition.Rondo = null, "Edit_RondoConvert");
+                ShowStatus(_localizationService["Status_RondoConverted"]);
+            }), string.Empty, "Help_Rondo_ToNotes"),
+        ];
+        entries.AddRange(
         [
             MenuEntryViewModel.Action(
                 _localizationService[clip.IsAudio ? "ClipMenu_EditInInspector" : (clip.Track.IsDrumTrack ? "ClipMenu_OpenDrumEditor" : "ClipMenu_OpenPianoRoll")],
@@ -547,7 +557,7 @@ public sealed partial class MainViewModel
             MenuEntryViewModel.Action(_localizationService["ClipMenu_LoopClip"], new RelayCommand(
                 () => SetLoopRange(clip.StartBeat, clip.StartBeat + clip.LengthBeats),
                 () => clip.LengthBeats > 1e-6), string.Empty, "Help_ClipMenuLoopClip"),
-        ];
+        ]);
         if (clip.IsAudio)
         {
             entries.Add(MenuEntryViewModel.Action(_localizationService["ClipMenu_SplitIntoChops"], new RelayCommand(

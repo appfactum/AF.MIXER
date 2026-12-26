@@ -218,6 +218,9 @@ public sealed class AppSettings
     /// <summary>Lage des eigenen Mixer-Fensters; null, wenn es noch nie offen war.</summary>
     public MixerWindowPlacement? MixerWindowPlacement { get; set; }
 
+    /// <summary>Lage des Fensters von AF Rondo; null, wenn es noch nie offen war.</summary>
+    public MixerWindowPlacement? RondoWindowPlacement { get; set; }
+
     /// <summary>Breite der rechten Seite (Browser) in Pixeln; 0 = Standard der Stufe. Mit der Maus ziehbar.</summary>
     public double BrowserWidth { get; set; }
 

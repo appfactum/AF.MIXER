@@ -12,6 +12,7 @@ public sealed class NoteEventSequence
 {
     private readonly TimedNoteEvent[] _events;
     private int _readCursor;
+    private UInt128 _soundingNotes;
 
     /// <summary>Baut die Ereignisliste aus den Clips einer Spur.</summary>
     public NoteEventSequence(IEnumerable<MidiClipDefinition> clips)
@@ -106,6 +107,12 @@ public sealed class NoteEventSequence
         }
     }
 
+    /// <summary>Beim Übernehmen klingen die Töne der vorigen Sequenz aus, statt abzubrechen.</summary>
+    public bool LetsPreviousNotesRing { get; init; }
+
+    /// <summary>Aus dieser Sequenz klingt noch mindestens ein Ton (Audio-Thread).</summary>
+    internal bool HasSoundingNotes => _soundingNotes != UInt128.Zero;
+
     /// <summary>Anzahl der Ereignisse.</summary>
     public int EventCount => _events.Length;
 
@@ -128,6 +135,7 @@ public sealed class NoteEventSequence
         }
 
         _readCursor = lowerBound;
+        _soundingNotes = UInt128.Zero;
     }
 
     /// <summary>
@@ -144,9 +152,56 @@ public sealed class NoteEventSequence
             long eventSample = tempoMap.BeatToSample(timedEvent.Beat, sampleRate);
             int sampleOffset = (int)Math.Clamp(eventSample - startSample, 0, frameCount - 1);
             instrumentNode.TryQueueEvent(new MidiEvent(sampleOffset, timedEvent.EventType, timedEvent.NoteNumber, timedEvent.Velocity, timedEvent.Channel, timedEvent.Pan));
+            if (timedEvent.EventType == MidiEventType.NoteOn)
+            {
+                _soundingNotes |= noteBit(timedEvent.NoteNumber);
+            }
+            else if (timedEvent.EventType == MidiEventType.NoteOff)
+            {
+                _soundingNotes &= ~noteBit(timedEvent.NoteNumber);
+            }
+
             _readCursor++;
         }
     }
+
+    /// <summary>Reicht nur noch die Schlüsse klingender Töne weiter (abgelöste Sequenz).</summary>
+    internal void QueueEndings(long startSample, int frameCount, TempoMap tempoMap, double sampleRate, InstrumentNode instrumentNode)
+    {
+        double blockEndBeat = tempoMap.SampleToBeat(startSample + frameCount, sampleRate);
+        while (HasSoundingNotes && _readCursor < _events.Length && _events[_readCursor].Beat < blockEndBeat)
+        {
+            ref readonly TimedNoteEvent timedEvent = ref _events[_readCursor++];
+            if (timedEvent.EventType == MidiEventType.NoteOff && (_soundingNotes & noteBit(timedEvent.NoteNumber)) != UInt128.Zero)
+            {
+                int sampleOffset = (int)Math.Clamp(tempoMap.BeatToSample(timedEvent.Beat, sampleRate) - startSample, 0, frameCount - 1);
+                instrumentNode.TryQueueEvent(new MidiEvent(sampleOffset, MidiEventType.NoteOff, timedEvent.NoteNumber, 0f));
+                _soundingNotes &= ~noteBit(timedEvent.NoteNumber);
+            }
+        }
+
+        if (_readCursor >= _events.Length)
+        {
+            _soundingNotes = UInt128.Zero;
+        }
+    }
+
+    /// <summary>Schlägt diese Sequenz einen Ton an, der aus der alten noch klingt, endet der alte vorher.</summary>
+    internal void StopRepeatedNotes(NoteEventSequence ringing, long startSample, int frameCount, TempoMap tempoMap, double sampleRate, InstrumentNode instrumentNode)
+    {
+        double blockEndBeat = tempoMap.SampleToBeat(startSample + frameCount, sampleRate);
+        for (int eventIndex = _readCursor; eventIndex < _events.Length && _events[eventIndex].Beat < blockEndBeat; eventIndex++)
+        {
+            ref readonly TimedNoteEvent timedEvent = ref _events[eventIndex];
+            if (timedEvent.EventType == MidiEventType.NoteOn && (ringing._soundingNotes & noteBit(timedEvent.NoteNumber)) != UInt128.Zero)
+            {
+                instrumentNode.TryQueueEvent(new MidiEvent(0, MidiEventType.NoteOff, timedEvent.NoteNumber, 0f));
+                ringing._soundingNotes &= ~noteBit(timedEvent.NoteNumber);
+            }
+        }
+    }
+
+    private static UInt128 noteBit(int noteNumber) => UInt128.One << (noteNumber & 127);
 
     private readonly record struct TimedNoteEvent(double Beat, MidiEventType EventType, int NoteNumber, float Velocity, float Pan, int Channel = 0);
 }

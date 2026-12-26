@@ -128,6 +128,15 @@ public sealed class AutomationChannel
             }
         }
 
+        // Die vier großen Regler von AF Rondo, sobald die Spur einen Rondo-Clip hat.
+        if (Track is { IsInstrumentTrack: true } rondoTrack && rondoTrack.Runtime.Definition.Clips.Find(clip => clip.IsRondo) is MidiClipDefinition { Rondo.Pattern: RondoPattern pattern })
+        {
+            foreach (RondoMacro macro in Enum.GetValues<RondoMacro>())
+            {
+                targets.Add(new(RoutingKeys.RondoMacro(macro), "Rondo: " + text("Rondo_Macro_" + macro), 0.0, 1.0, pattern.MacroValue(macro), value => (value * 100.0).ToString("0", culture) + " %"));
+            }
+        }
+
         foreach (EffectDefinition definition in Effects.Definitions)
         {
             if (Effects.InstanceFor(definition) is not AudioEffect effect || EffectCatalog.Find(definition.Kind) is not EffectKindInfo kindInfo)

@@ -605,6 +605,7 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
             return;
         }
 
+        detachEditedRondoClips();
         List<MidiClipDefinition> clipsAfter = ClipSnapshots.CloneAll(_trackRuntime.Definition.Clips);
         if (ClipSnapshots.AreEquivalent(clipsBefore, clipsAfter))
         {
@@ -625,6 +626,23 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
         _undoHistory.Record(automationEdit is null ? clipsEdit : new CompositeEdit([clipsEdit, automationEdit], descriptionKey));
         ClipsEdited?.Invoke(this, EventArgs.Empty);
     }
+
+    // Noten eines Rondo-Clips von Hand geändert (Piano-Roll, Drum-Editor …): Er wird ein normaler Noten-Clip, sonst
+    // überschriebe die nächste Berechnung die Änderung. „Rückgängig“ holt das Muster zurück.
+    private void detachEditedRondoClips()
+    {
+        foreach (MidiClipDefinition clip in _trackRuntime.Definition.Clips)
+        {
+            if (clip.Rondo is { ComposedFingerprint: not 0 } rondo && rondo.ComposedFingerprint != RondoContent.Fingerprint(clip.Notes))
+            {
+                clip.Rondo = null;
+                ReportStatus?.Invoke(_localizationService["Status_RondoDetached"]);
+            }
+        }
+    }
+
+    /// <summary>Clip-Anzeige zu einem Clip des Projekts oder null.</summary>
+    public ClipViewModel? FindClip(MidiClipDefinition definition) => Clips.FirstOrDefault(clip => ReferenceEquals(clip.Definition, definition));
 
     /// <summary>Bricht eine Bearbeitung ab und stellt den Zustand davor wieder her.</summary>
     public void CancelClipEdit()
@@ -694,6 +712,13 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
             audio.SourceOffsetSeconds = Math.Max(0.0, sourceAudio.SourceOffsetSeconds + (delta * 60.0 / tempo / lengthFactor));
             audio.FadeInBeats = Math.Min(sourceAudio.FadeInBeats, originEnd - start);
             audio.FadeOutBeats = Math.Min(sourceAudio.FadeOutBeats, originEnd - start);
+        }
+
+        if (origin.Rondo is RondoContent sourceRondo && definition.Rondo is RondoContent rondo)
+        {
+            // Das Muster läuft an derselben Songstelle weiter; die Noten rechnet AF Rondo danach neu.
+            rondo.Pattern.PhaseBeats = sourceRondo.Pattern.PhaseBeats + delta;
+            rondo.ComposedFingerprint = 0;
         }
 
         clip.StartBeat = start;
@@ -848,6 +873,13 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
             frontAudio.FadeOutBeats = 0;
             frontAudio.FadeInBeats = Math.Min(frontAudio.FadeInBeats, offset);
             backAudio.FadeOutBeats = Math.Min(backAudio.FadeOutBeats, back.LengthBeats);
+        }
+
+        if (front.Rondo is RondoContent frontRondo && back.Rondo is RondoContent backRondo)
+        {
+            backRondo.Pattern.PhaseBeats += offset;
+            frontRondo.ComposedFingerprint = 0;
+            backRondo.ComposedFingerprint = 0;
         }
 
         int index = _trackRuntime.Definition.Clips.IndexOf(front);
@@ -1465,6 +1497,9 @@ public sealed class ClipViewModel : ObservableObject
 
     /// <summary>Anzahl der Takes.</summary>
     public int TakeCount => Definition.Audio?.Takes.Count ?? 0;
+
+    /// <summary>True für Clips von AF Rondo (Zeichen im Clip-Kopf, Doppelklick öffnet das Rondo-Fenster).</summary>
+    public bool IsRondo => Definition.Rondo is not null;
 
     /// <summary>Dehnung des Audio-Clips (1 = Originallänge; ohne Tempo-Folgen immer 1).</summary>
     public double StretchFactor => Definition.Audio is { IsWarped: true } audio && audio.StretchFactor > 0 ? audio.StretchFactor : 1.0;

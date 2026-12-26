@@ -63,6 +63,9 @@ public static class ClipSnapshots
             ? firstAudio is null && secondAudio is null
             : System.Text.Json.JsonSerializer.Serialize(firstAudio) == System.Text.Json.JsonSerializer.Serialize(secondAudio);
 
+    private static bool AreSameRondo(RondoContent? firstRondo, RondoContent? secondRondo)
+        => firstRondo is null || secondRondo is null ? firstRondo is null && secondRondo is null : firstRondo.IsSameAs(secondRondo);
+
     private static bool AreEquivalent(MidiClipDefinition firstClip, MidiClipDefinition secondClip)
     {
         if (firstClip.Name != secondClip.Name
@@ -70,7 +73,8 @@ public static class ClipSnapshots
             || !AreClose(firstClip.LengthBeats, secondClip.LengthBeats)
             || firstClip.Notes.Count != secondClip.Notes.Count
             || !AreClose(firstClip.SwingPercent, secondClip.SwingPercent)
-            || !AreSameAudio(firstClip.Audio, secondClip.Audio))
+            || !AreSameAudio(firstClip.Audio, secondClip.Audio)
+            || !AreSameRondo(firstClip.Rondo, secondClip.Rondo))
         {
             return false;
         }
