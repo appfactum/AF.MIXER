@@ -398,7 +398,7 @@ public static partial class ExampleProjects
         builder.Section("verse", "Gm7 C7 Fmaj7 Dm7 Bbmaj7 C7 Fmaj7 Fmaj7");
         builder.Section("outro", "Gm7 C7 Fmaj7 Fmaj7");
 
-        // Orgel-Trio: Melodie auf der Tonrad-Orgel, Klavier begleitet im Charleston, Bass läuft, Schlagzeug mit Ride.
+        // Orgel-Trio: Melodie auf der Tonrad-Orgel, Klavier begleitet im Charleston, Bass läuft, Hi-Hat-Pedal auf 2 und 4.
         TrackDefinition organ = builder.Melody("Example_Track_Organ", InstrumentKind.Organ, "organ.jazz-trio", "track-amber", -6.0);
         organ.SendLevels = [0.2, 0.0];
 
@@ -437,22 +437,27 @@ public static partial class ExampleProjects
         builder.Walk(bass, 4, 44, 29);
         builder.Riff(bass, 44, 48, "R-------F-------", 29, 0.72);
 
-        // Schlagzeug: Jazz-Kit mit Ride im Triolen-Swing, Hi-Hat-Pedal auf 2 und 4, leise Bassdrum, Snare-Kommentare.
+        // Schlagzeug: Das Hi-Hat-Pedal trägt den Swing auf 2 und 4, jeden zweiten Takt mit einem leisen Auftakt auf der
+        // dritten Triole; dazu leise Bassdrum und Snare-Kommentare. Kein durchlaufendes Ride.
         TrackDefinition drums = builder.Melody("Example_Track_Drums", InstrumentKind.Pads, "pads.acoustic-jazz", "track-red", -9.0);
         drums.SendLevels = [0.15, 0.0];
         for (int bar = 0; bar < 48; bar++)
         {
             bool isSoft = bar < 4 || bar >= 44;
-            double ride = isSoft ? 0.55 : 0.75;
-            string ridePattern = $"0:{Ride}:{ride} 1:{Ride}:{ride - 0.1} 1.67:{Ride}:{ride - 0.2} 2:{Ride}:{ride} 3:{Ride}:{ride - 0.1} 3.67:{Ride}:{ride - 0.2}";
-            builder.Hits(drums, bar, ridePattern + $" 1:{PedalHat}:0.6 3:{PedalHat}:0.6 0:{Kick}:0.3 2:{Kick}:0.28");
+            double pedal = isSoft ? 0.8 : 1.0;
+            builder.Hits(drums, bar, FormattableString.Invariant($"1:{PedalHat}:{pedal} 3:{PedalHat}:{pedal} 0:{Kick}:0.24 2:{Kick}:0.22"));
+            if (!isSoft && bar % 2 == 0)
+            {
+                builder.Hits(drums, bar, $"3.67:{PedalHat}:0.5");
+            }
+
             if (!isSoft && bar % 4 == 3)
             {
-                builder.Hits(drums, bar, $"2.67:{Snare}:0.45 3.67:{Snare}:0.6");
+                builder.Hits(drums, bar, $"2.67:{Snare}:0.36 3.67:{Snare}:0.48");
             }
             else if (!isSoft && bar % 2 == 1)
             {
-                builder.Hits(drums, bar, $"3.67:{Snare}:0.35");
+                builder.Hits(drums, bar, $"3.67:{Snare}:0.28");
             }
         }
 

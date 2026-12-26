@@ -11850,6 +11850,7 @@ Every button explains itself: hold the mouse over it for a short tooltip, press 
 • Add a track with + or by dragging a sound from the browser onto the empty area.
 • Double-click an empty spot on an instrument track to create a clip; Enter opens it in the piano roll.
 • Move clips by dragging, change their length at the right edge, Ctrl+D duplicates, Ctrl+T splits at the playhead.
+• Right-click a clip: Cut or Copy; right-click an empty spot: Paste – on another track, too.
 • Sections (intro, verse, chorus) live in the ruler: right-click it to add, rename or recolour one.
 • Ctrl+L switches the loop on; drag in the ruler to set the loop range.
 
@@ -17784,6 +17785,9 @@ The Windows default device (WASAPI) could not be started either. AF.MIXER keeps 
   <data name="Loops_CategoryOrgan" xml:space="preserve">
     <value>Organ</value>
   </data>
+  <data name="Loops_CategoryRiffs" xml:space="preserve">
+    <value>Synth riffs</value>
+  </data>
   <data name="Loops_CategorySequences" xml:space="preserve">
     <value>Sequences</value>
   </data>
@@ -20989,6 +20993,30 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="LaneMenu_NewRondo" xml:space="preserve">
     <value>New Rondo clip (sequencer)</value>
   </data>
+  <data name="ClipMenu_Cut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="ClipMenu_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="LaneMenu_Paste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="Help_ClipMenuCut" xml:space="preserve">
+    <value>Takes the clip off the track and puts it on the clipboard. Right-click an empty spot → “Paste” places it there.</value>
+  </data>
+  <data name="Help_ClipMenuCopy" xml:space="preserve">
+    <value>Puts a copy of the clip on the clipboard. Right-click an empty spot → “Paste” places it there, as often as you like.</value>
+  </data>
+  <data name="Help_LaneMenuPaste" xml:space="preserve">
+    <value>Places the clip from the clipboard here (on the grid). Audio clips only fit on audio tracks, note clips only on instrument tracks.</value>
+  </data>
+  <data name="Edit_CutClip" xml:space="preserve">
+    <value>Cut clip</value>
+  </data>
+  <data name="Edit_PasteClip" xml:space="preserve">
+    <value>Paste clip</value>
+  </data>
   <data name="LaneMenu_NewClip" xml:space="preserve">
     <value>New empty clip</value>
   </data>
@@ -21576,5 +21604,80 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Example_Track_Pluck" xml:space="preserve">
     <value>Pluck</value>
+  </data>
+  <data name="Example_Clockwork_Title" xml:space="preserve">
+    <value>Clockwork – classical with breakbeat</value>
+  </data>
+  <data name="Example_Clockwork_Description" xml:space="preserve">
+    <value>Piano, pizzicato and violin run like baroque clockwork; in the middle, a breakbeat, synth bass and an arpeggio with a slowly opening filter take over.</value>
+  </data>
+  <data name="Example_NightGarden_Title" xml:space="preserve">
+    <value>Night Garden – piano, strings and electronics</value>
+  </data>
+  <data name="Example_NightGarden_Description" xml:space="preserve">
+    <value>A romantic piano piece with strings: a tremolo chops the strings in time, then a laid-back beat, deep bass and bells join in.</value>
+  </data>
+  <data name="Example_Track_Pizzicato" xml:space="preserve">
+    <value>Pizzicato</value>
+  </data>
+  <data name="Example_Track_Violin" xml:space="preserve">
+    <value>Violin</value>
+  </data>
+  <data name="Example_Track_Violins" xml:space="preserve">
+    <value>Violins</value>
+  </data>
+  <data name="Example_Track_Cello" xml:space="preserve">
+    <value>Cello</value>
+  </data>
+  <data name="Example_Gravity_Title" xml:space="preserve">
+    <value>Gravity – techno</value>
+  </data>
+  <data name="Example_Gravity_Description" xml:space="preserve">
+    <value>One motif falls like a bouncing ball. Almost a minute of build-up with a chopped pad and a rising roll, then a drop that alternates between call and pure pressure.</value>
+  </data>
+  <data name="Example_Undertow_Title" xml:space="preserve">
+    <value>Undertow – techno with a false drop</value>
+  </data>
+  <data name="Example_Undertow_Description" xml:space="preserve">
+    <value>An arpeggio pulls upwards while the filter opens across the whole build-up. The first drop breaks off after two bars, the second one is real.</value>
+  </data>
+  <data name="Example_RedAlert_Title" xml:space="preserve">
+    <value>Red Alert – hard techno</value>
+  </data>
+  <data name="Example_RedAlert_Description" xml:space="preserve">
+    <value>The kick itself becomes the build-up, from single hits to a roll, while a siren climbs in semitones. One bar of silence, then the drop.</value>
+  </data>
+  <data name="Example_SundayPorch_Title" xml:space="preserve">
+    <value>Sunday on the Porch – country gospel</value>
+  </data>
+  <data name="Example_SundayPorch_Description" xml:space="preserve">
+    <value>Piano and gospel organ with diminished passing chords; at the end of the chorus, major briefly turns to minor.</value>
+  </data>
+  <data name="Example_NightTrain_Title" xml:space="preserve">
+    <value>Night Train – country</value>
+  </data>
+  <data name="Example_NightTrain_Description" xml:space="preserve">
+    <value>A fast train beat with honky-tonk piano, organ, fiddle and a piano solo. The chorus takes an unexpected turn to C major.</value>
+  </data>
+  <data name="Example_LastRound_Title" xml:space="preserve">
+    <value>Last Round – slow country</value>
+  </data>
+  <data name="Example_LastRound_Description" xml:space="preserve">
+    <value>Electric piano, organ and fiddle. The verse is in C major, the chorus jumps to E flat major and finds its way back.</value>
+  </data>
+  <data name="Example_Track_Kick" xml:space="preserve">
+    <value>Kick</value>
+  </data>
+  <data name="Example_Track_Motif" xml:space="preserve">
+    <value>Motif</value>
+  </data>
+  <data name="Example_Track_Pulse" xml:space="preserve">
+    <value>Pulse</value>
+  </data>
+  <data name="Example_Track_Siren" xml:space="preserve">
+    <value>Siren</value>
+  </data>
+  <data name="Example_Track_Fiddle" xml:space="preserve">
+    <value>Fiddle</value>
   </data>
 </root>

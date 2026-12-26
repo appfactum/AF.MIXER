@@ -10,6 +10,7 @@ using AF.Mixer.ViewModels.Settings;
 namespace AF.Mixer.Tests.ViewModels;
 
 /// <summary>Editor des AF GMSynth: Klangwahl, Klangbank des Projekts, Betriebsart, Favoriten, Formung.</summary>
+[Collection(GmBankGroup.Name)]
 public sealed class GmEditorTests
 {
     private static (MainViewModel Main, TrackViewModel Track, GmEditorViewModel Editor, AudioRecoveryTests.FakeFileDialogService Files, InMemorySettingsStore Store) Open()

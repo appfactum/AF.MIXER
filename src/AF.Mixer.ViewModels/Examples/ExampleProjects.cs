@@ -67,6 +67,30 @@ public enum ExampleProjectKind
 
     /// <summary>Elektronisch mit AF Rondo: „Umlaufbahnen“ (a-Moll, 112 BPM).</summary>
     Orbit,
+
+    /// <summary>Klassik mit Breakbeat: „Uhrwerk“ (d-Moll, 120 BPM).</summary>
+    Clockwork,
+
+    /// <summary>Klassik mit Elektronik: „Nachtgarten“ (Es-Dur, 72 BPM).</summary>
+    NightGarden,
+
+    /// <summary>Techno: „Schwerkraft“ (f-Moll, 134 BPM).</summary>
+    Gravity,
+
+    /// <summary>Techno: „Sog“ (h-Moll, 130 BPM, falscher Drop).</summary>
+    Undertow,
+
+    /// <summary>Harter Techno: „Alarmstufe“ (d-Moll, 144 BPM).</summary>
+    RedAlert,
+
+    /// <summary>Country-Gospel: „Sonntag auf der Veranda“ (F-Dur, notiert mit 184 BPM).</summary>
+    SundayPorch,
+
+    /// <summary>Country: „Nachtzug“ (A-Dur, notiert mit 216 BPM).</summary>
+    NightTrain,
+
+    /// <summary>Country: „Letzte Runde“ (C-Dur, Refrain in Es-Dur, notiert mit 140 BPM).</summary>
+    LastRound,
 }
 
 /// <summary>Angaben zu einem Beispielprojekt für Menü und Ersteinrichtung.</summary>
@@ -79,8 +103,10 @@ public sealed record ExampleProjectInfo(ExampleProjectKind Kind, string TitleKey
 /// Beispielprojekte in verschiedenen Stilen: Pop, Elektronisch, Lo-Fi, Funk und Jazz (ExampleProjects.Classics.cs), drei
 /// im Stil der mittleren 80er (ExampleProjects.Songs80s.cs), ein TV-Thema der 80er (ExampleProjects.TvTheme.cs), Hi-NRG
 /// (ExampleProjects.HiNrg.cs), ein schlankes Synth-Instrumental (ExampleProjects.SynthInstrumental.cs), Nacht-Pop,
-/// Industrial und ein filmisches Stück für AF Schwarm (ExampleProjects.Migration.cs)
-/// zwei langsame Balladen (ExampleProjects.SlowBallads.cs) und ein Stück mit AF Rondo (ExampleProjects.Orbit.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
+/// Industrial und ein filmisches Stück für AF Schwarm (ExampleProjects.Migration.cs),
+/// zwei langsame Balladen (ExampleProjects.SlowBallads.cs), ein Stück mit AF Rondo (ExampleProjects.Orbit.cs), zwei
+/// klassische Stücke mit Elektronik (ExampleProjects.ChamberElectronic.cs), drei Techno-Stücke (ExampleProjects.Techno.cs)
+/// und drei Country-Songs (ExampleProjects.Country.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
 /// Arpeggiator, Effektketten, Swing, Parameter-Locks und die Kits von AF Pads. Alle Spuren sind ausgeschrieben.
 /// </summary>
 public static partial class ExampleProjects
@@ -105,6 +131,14 @@ public static partial class ExampleProjects
         new(ExampleProjectKind.PianoBallad, "Example_PianoBallad_Title", "Example_PianoBallad_Description"),
         new(ExampleProjectKind.Waltz, "Example_Waltz_Title", "Example_Waltz_Description"),
         new(ExampleProjectKind.Orbit, "Example_Orbit_Title", "Example_Orbit_Description"),
+        new(ExampleProjectKind.Clockwork, "Example_Clockwork_Title", "Example_Clockwork_Description"),
+        new(ExampleProjectKind.NightGarden, "Example_NightGarden_Title", "Example_NightGarden_Description"),
+        new(ExampleProjectKind.Gravity, "Example_Gravity_Title", "Example_Gravity_Description"),
+        new(ExampleProjectKind.Undertow, "Example_Undertow_Title", "Example_Undertow_Description"),
+        new(ExampleProjectKind.RedAlert, "Example_RedAlert_Title", "Example_RedAlert_Description"),
+        new(ExampleProjectKind.SundayPorch, "Example_SundayPorch_Title", "Example_SundayPorch_Description"),
+        new(ExampleProjectKind.NightTrain, "Example_NightTrain_Title", "Example_NightTrain_Description"),
+        new(ExampleProjectKind.LastRound, "Example_LastRound_Title", "Example_LastRound_Description"),
     ];
 
     /// <summary>Erzeugt ein Beispielprojekt; <paramref name="text"/> übersetzt Textschlüssel (Projekt- und Spurnamen).</summary>
@@ -129,11 +163,19 @@ public static partial class ExampleProjects
             ExampleProjectKind.PianoBallad => CreatePianoBallad(text),
             ExampleProjectKind.Waltz => CreateWaltz(text),
             ExampleProjectKind.Orbit => CreateOrbit(text),
+            ExampleProjectKind.Clockwork => CreateClockwork(text),
+            ExampleProjectKind.NightGarden => CreateNightGarden(text),
+            ExampleProjectKind.Gravity => CreateGravity(text),
+            ExampleProjectKind.Undertow => CreateUndertow(text),
+            ExampleProjectKind.RedAlert => CreateRedAlert(text),
+            ExampleProjectKind.SundayPorch => CreateSundayPorch(text),
+            ExampleProjectKind.NightTrain => CreateNightTrain(text),
+            ExampleProjectKind.LastRound => CreateLastRound(text),
             _ => CreatePop(text),
         };
         BalanceMix(project, kind, text);
         project.Name = text(All.First(info => info.Kind == kind).TitleKey);
-        project.MasterEffects.First(effect => effect.Kind == "limiter").Parameters["inputGain"] = MasterGainDecibels(kind);
+        produce(new SongProducer(project, text), kind);
         return project;
     }
 
@@ -188,28 +230,6 @@ public static partial class ExampleProjects
         }
     }
 
-    // Mastering: Eingangspegel des Limiters, gemessen auf etwa −14 LUFS (Lo-Fi und Jazz bewusst leiser, mehr Dynamik).
-    private static double MasterGainDecibels(ExampleProjectKind kind) => kind switch
-    {
-        ExampleProjectKind.Pop => 11.0,
-        ExampleProjectKind.Electronic => 12.5,
-        ExampleProjectKind.LoFi => 14.0,
-        ExampleProjectKind.Funk => 10.5,
-        ExampleProjectKind.SynthPop => 15.5,
-        ExampleProjectKind.NewWave => 13.5,
-        ExampleProjectKind.Ballad => 11.0,
-        ExampleProjectKind.TvTheme => 10.5,
-        ExampleProjectKind.HiNrg => 11.0,
-        ExampleProjectKind.SynthInstrumental => 14.0,
-        ExampleProjectKind.NightPop => 13.0,
-        ExampleProjectKind.Industrial => 14.5,
-        ExampleProjectKind.Migration => 8.5,
-        ExampleProjectKind.PianoBallad => 10.5,
-        ExampleProjectKind.Waltz => 11.5,
-        ExampleProjectKind.Orbit => 11.0,
-        _ => 11.5,
-    };
-
     // Ein Klang von AF Poly, für das Stück abgerundet: mehr Grundton, weniger schrille Obertöne.
     private static void ShapePoly(TrackDefinition track, Action<PolyParameters> shape)
     {
@@ -246,7 +266,8 @@ public static partial class ExampleProjects
         track.InstrumentMacros["glide"] = 10.0;
     }
 
-    private static EffectDefinition Effect(string kind, params (string Name, double Value)[] parameters)
+    /// <summary>Effekt mit den genannten Reglerwerten; alles andere bleibt auf der Vorgabe.</summary>
+    internal static EffectDefinition Effect(string kind, params (string Name, double Value)[] parameters)
     {
         EffectDefinition effect = new() { Kind = kind };
         foreach ((string name, double value) in parameters)
@@ -296,7 +317,7 @@ internal enum ChordPattern
 }
 
 /// <summary>Baut ein Beispielprojekt: Abschnitte mit Akkorden je Takt, Akkord- und Melodiespuren, Begleitmusiker.</summary>
-internal sealed class ExampleBuilder
+internal sealed partial class ExampleBuilder
 {
     private const int BeatsPerBar = 4;
 

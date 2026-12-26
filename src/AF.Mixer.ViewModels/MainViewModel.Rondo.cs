@@ -118,19 +118,26 @@ public sealed partial class MainViewModel
         return created;
     }
 
-    /// <summary>Rechtsklick auf eine leere Stelle einer Instrumentenspur.</summary>
+    /// <summary>Rechtsklick auf eine leere Stelle einer Spur: Clip einfügen, auf Instrumentenspuren auch neue Clips anlegen.</summary>
     public IReadOnlyList<MenuEntryViewModel> BuildLaneMenu(TrackViewModel track, double beat)
     {
         ArgumentNullException.ThrowIfNull(track);
+        MenuEntryViewModel pasteEntry = MenuEntryViewModel.Action(
+            _localizationService["LaneMenu_Paste"],
+            new RelayCommand(() => Arrangement.PasteClip(track, beat), () => Arrangement.CanPasteClip(track)),
+            string.Empty,
+            "Help_LaneMenuPaste");
         if (track.IsAudioTrack)
         {
-            return [];
+            return [pasteEntry];
         }
 
         MeterMap meterMap = MeterMap.FromProject(_project);
         double barStart = meterMap.BarStartBeat(meterMap.BarAtBeat(Math.Max(0.0, beat)));
         return
         [
+            pasteEntry,
+            MenuEntryViewModel.Separator(),
             MenuEntryViewModel.Action(_localizationService["LaneMenu_NewRondo"], new RelayCommand(() => CreateRondoClip(track, beat)), string.Empty, "Help_LaneMenuNewRondo"),
             MenuEntryViewModel.Action(
                 _localizationService["LaneMenu_NewClip"],

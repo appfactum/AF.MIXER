@@ -86,7 +86,7 @@ public sealed class LoopItemViewModel : ObservableObject
         LoopCategory.Organ => "track-orange",
         LoopCategory.Sequences => "track-pink",
         LoopCategory.Pads => "track-violet",
-        LoopCategory.Leads => "track-amber",
+        LoopCategory.Leads or LoopCategory.Riffs => "track-amber",
         _ => "track-teal",
     };
 

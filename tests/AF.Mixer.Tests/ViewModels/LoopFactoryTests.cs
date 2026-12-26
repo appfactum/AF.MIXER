@@ -104,9 +104,24 @@ public sealed class LoopFactoryTests
             List<NoteDefinition> inD = loop.CreateNotes(2, false);
             int outside = inC.Count(note => !major.Contains(note.NoteNumber % 12));
             // Leittöne (Walking Bass) dürfen heraustreten, mehr nicht.
-            Assert.True(outside <= inC.Count / 5, $"{loop.Identifier}: {outside} von {inC.Count} außerhalb der Tonleiter");
+            Assert.True(outside <= (loop.Category == LoopCategory.Bass ? inC.Count / 5 : 0), $"{loop.Identifier}: {outside} von {inC.Count} außerhalb der Tonleiter");
             Assert.Equal(inC.Count, inD.Count);
             Assert.NotEqual(inC.Select(note => note.NoteNumber % 12), inD.Select(note => note.NoteNumber % 12));
+        }
+    }
+
+    /// <summary>Die Synth-Riffs: genug Auswahl, und jeder Ton liegt in der Tonart des Projekts, in Dur und in Moll.</summary>
+    [Fact]
+    public void RiffsStayInsideTheKey_InMajorAndMinor()
+    {
+        List<GeneratedLoopDefinition> riffs = [.. LoopLibrary.All.Where(loop => loop.Category == LoopCategory.Riffs)];
+        Assert.True(riffs.Count >= 20, riffs.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        int[] major = [0, 2, 4, 5, 7, 9, 11];
+        int[] minor = [0, 2, 3, 5, 7, 8, 10];
+        foreach (GeneratedLoopDefinition riff in riffs)
+        {
+            Assert.All(riff.CreateNotes(4, false), note => Assert.Contains((note.NoteNumber + 8) % 12, major));
+            Assert.All(riff.CreateNotes(4, true), note => Assert.Contains((note.NoteNumber + 8) % 12, minor));
         }
     }
 

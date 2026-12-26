@@ -754,7 +754,14 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
     public bool CanReceiveClip(ClipViewModel clip)
     {
         ArgumentNullException.ThrowIfNull(clip);
-        return clip.IsAudio == IsAudioTrack;
+        return CanReceiveClip(clip.Definition);
+    }
+
+    /// <summary>True, wenn diese Spur den Clip-Inhalt aufnehmen kann (z. B. aus der Zwischenablage).</summary>
+    public bool CanReceiveClip(MidiClipDefinition clipDefinition)
+    {
+        ArgumentNullException.ThrowIfNull(clipDefinition);
+        return clipDefinition.IsAudio == IsAudioTrack;
     }
 
     /// <summary>
@@ -809,13 +816,13 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
         return result;
     }
 
-    /// <summary>Löscht einen Clip (eigener Rückgängig-Schritt).</summary>
-    public void DeleteClip(ClipViewModel clip)
+    /// <summary>Löscht einen Clip (eigener Rückgängig-Schritt mit der angegebenen Beschreibung).</summary>
+    public void DeleteClip(ClipViewModel clip, string descriptionKey = "Edit_DeleteClip")
     {
         BeginClipEdit();
         _trackRuntime.Definition.Clips.Remove(clip.Definition);
         Clips.Remove(clip);
-        CommitClipEdit("Edit_DeleteClip");
+        CommitClipEdit(descriptionKey);
     }
 
     /// <summary>Verdoppelt einen Clip direkt dahinter (eigener Rückgängig-Schritt).</summary>

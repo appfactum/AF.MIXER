@@ -2,6 +2,34 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Sechs neue Demo-Songs: Techno und Country
+
+- **Techno:** „Schwerkraft“, „Sog“ und „Alarmstufe“ mit fast einer Minute Build-up, sparsamen Drops und einem Takt Stille davor. „Sog“ täuscht den Drop einmal an, in „Alarmstufe“ wird die Kick selbst zum Build-up.
+- **Country:** „Sonntag auf der Veranda“, „Nachtzug“ und „Letzte Runde“ mit Klavier, Orgel und Fiddle. Die Akkorde verlassen die Tonart, etwa mit dem Refrain von „Letzte Runde“ eine kleine Terz höher.
+- **„Spätvorstellung“:** Das durchlaufende Ride ist weg. Das Hi-Hat-Pedal trägt den Swing auf 2 und 4 und steht deutlich weiter vorn.
+
+## Zwei neue Demo-Songs: Klassik mit Elektronik
+
+- **„Uhrwerk“** (d-Moll, 120 BPM): Klavier, Pizzicato und Violine laufen wie ein barockes Räderwerk, in der Mitte übernehmen Breakbeat, Synth-Bass und Arpeggio.
+- **„Nachtgarten“** (Es-Dur, 72 BPM): romantisches Klavierstück mit Streichern, die ein Tremolo im Takt zerhackt; danach kommen Beat, tiefer Bass und Glocken dazu.
+
+## Demo-Songs neu produziert
+
+- Alle 17 Demo-Songs nutzen jetzt die eingebauten Effekte: Jede Spur hat eine eigene Kette, Hall und Echo passen zum Stil, und auf der Summe arbeiten Equalizer, Mehrband-Kompressor, Band-Sättigung und Limiter. Die Noten sind unverändert.
+- **Automation zeigt, was damit geht:** Build-up vor dem Refrain, Echo-Würfe am Ende einer Phrase, Filter, die sich zum Refrain öffnen, ein Chopper im Breakdown von „Nachtfahrt“, ein Radio-Intro in „Regentag“.
+- Der Klang ist voller: Die Bässe haben Obertöne und sind auch auf kleinen Boxen zu hören, die Höhen sind offener, die Refrains heben sich deutlicher ab. Die Songs liegen zwischen −15 und −12,6 LUFS (vorher −17 bis −14).
+
+## Synth-Riffs
+
+- Neue Loop-Kategorie **„Synth-Riffs“** mit 20 eigenen Riffs im Stil der Achtziger und Neunziger: Synth-Brass-Fanfaren, Synthpop, New Wave, Italo, House-Klavier, Trance, Funk-Clavinet, Acid, City-Pop und mehr. Jeder Riff bringt einen passenden Klang mit und folgt Tempo und Tonart des Projekts, in Dur und in Moll.
+- Behoben: Zehn mitgelieferte Loops („Disco-Clav“, „Alberti-Figuren“, „Harfen-Glissando“, „Hard-Rock-Riff“ u. a.) spielten eine Quinte neben der Tonart des Projekts. Der Zwischenspeicher rechnet die Loops dafür einmal neu.
+
+## Clips über die Zwischenablage
+
+- Das Kontextmenü der Clips im Arrangement hat jetzt **Ausschneiden** und **Kopieren**, das Menü einer leeren Stelle **Einfügen**. So lassen sich Loops an eine andere Stelle oder auf eine andere Spur bringen, auch mehrmals hintereinander.
+- Eingefügt wird an der angeklickten Stelle am Raster, direkt hinter einem Clip schließt der eingefügte bündig an. Audio-Clips passen nur auf Audiospuren, Noten-Clips nur auf Instrumentenspuren; sonst ist „Einfügen“ grau.
+- Audiospuren zeigen damit auch auf einer leeren Stelle ein Kontextmenü.
+
 ## Menüs mit Acryl
 
 - Unter **Windows 11** zeigen alle Kontextmenüs, das Hauptmenü, ihre Untermenüs und die aufgeklappten Auswahllisten den **Acryl-Effekt** des Systems: Der Hintergrund scheint weichgezeichnet durch, Ecken und Rand zeichnet Windows. Im hellen wie im dunklen Design.

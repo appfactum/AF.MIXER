@@ -11851,6 +11851,7 @@ Jeder Knopf erklärt sich selbst: Maus darüber halten zeigt einen kurzen Toolti
 • Spur hinzufügen mit + oder indem du einen Klang aus dem Browser auf die freie Fläche ziehst.
 • Doppelklick auf eine freie Stelle einer Instrumentenspur legt einen Clip an; Enter öffnet ihn in der Piano-Roll.
 • Clips verschieben durch Ziehen, Länge am rechten Rand ändern, Strg+D verdoppelt, Strg+T teilt an der Abspielposition.
+• Rechtsklick auf einen Clip: Ausschneiden oder Kopieren; Rechtsklick auf eine leere Stelle: Einfügen – auch auf einer anderen Spur.
 • Abschnitte (Intro, Strophe, Refrain) stehen im Lineal: Rechtsklick darauf legt einen an, benennt ihn um oder färbt ihn.
 • Strg+L schaltet den Loop ein; Ziehen im Lineal setzt seinen Bereich.
 
@@ -17785,6 +17786,9 @@ Auch das Standardgerät von Windows (WASAPI) ließ sich nicht starten. AF.MIXER 
   <data name="Loops_CategoryOrgan" xml:space="preserve">
     <value>Orgel</value>
   </data>
+  <data name="Loops_CategoryRiffs" xml:space="preserve">
+    <value>Synth-Riffs</value>
+  </data>
   <data name="Loops_CategorySequences" xml:space="preserve">
     <value>Sequenzen</value>
   </data>
@@ -20990,6 +20994,30 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="LaneMenu_NewRondo" xml:space="preserve">
     <value>Neuer Rondo-Clip (Sequenzer)</value>
   </data>
+  <data name="ClipMenu_Cut" xml:space="preserve">
+    <value>Ausschneiden</value>
+  </data>
+  <data name="ClipMenu_Copy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="LaneMenu_Paste" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="Help_ClipMenuCut" xml:space="preserve">
+    <value>Nimmt den Clip aus der Spur und legt ihn in die Zwischenablage. Rechtsklick auf eine leere Stelle → „Einfügen“ setzt ihn dort wieder ein.</value>
+  </data>
+  <data name="Help_ClipMenuCopy" xml:space="preserve">
+    <value>Legt eine Kopie des Clips in die Zwischenablage. Rechtsklick auf eine leere Stelle → „Einfügen“ setzt sie dort ein, beliebig oft.</value>
+  </data>
+  <data name="Help_LaneMenuPaste" xml:space="preserve">
+    <value>Setzt den Clip aus der Zwischenablage an dieser Stelle ein (am Raster). Audio-Clips passen nur auf Audiospuren, Noten-Clips nur auf Instrumentenspuren.</value>
+  </data>
+  <data name="Edit_CutClip" xml:space="preserve">
+    <value>Clip ausschneiden</value>
+  </data>
+  <data name="Edit_PasteClip" xml:space="preserve">
+    <value>Clip einfügen</value>
+  </data>
   <data name="LaneMenu_NewClip" xml:space="preserve">
     <value>Neuer leerer Clip</value>
   </data>
@@ -21577,5 +21605,80 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="Example_Track_Pluck" xml:space="preserve">
     <value>Zupfklang</value>
+  </data>
+  <data name="Example_Clockwork_Title" xml:space="preserve">
+    <value>Uhrwerk – Klassik mit Breakbeat</value>
+  </data>
+  <data name="Example_Clockwork_Description" xml:space="preserve">
+    <value>Klavier, Pizzicato und Violine laufen wie ein barockes Räderwerk; in der Mitte übernehmen Breakbeat, Synth-Bass und ein Arpeggio, dessen Filter sich langsam öffnet.</value>
+  </data>
+  <data name="Example_NightGarden_Title" xml:space="preserve">
+    <value>Nachtgarten – Klavier, Streicher und Elektronik</value>
+  </data>
+  <data name="Example_NightGarden_Description" xml:space="preserve">
+    <value>Romantisches Klavierstück mit Streichern: Ein Tremolo zerhackt die Streicher im Takt, danach kommen ein verschleppter Beat, tiefer Bass und Glocken dazu.</value>
+  </data>
+  <data name="Example_Track_Pizzicato" xml:space="preserve">
+    <value>Pizzicato</value>
+  </data>
+  <data name="Example_Track_Violin" xml:space="preserve">
+    <value>Violine</value>
+  </data>
+  <data name="Example_Track_Violins" xml:space="preserve">
+    <value>Violinen</value>
+  </data>
+  <data name="Example_Track_Cello" xml:space="preserve">
+    <value>Cello</value>
+  </data>
+  <data name="Example_Gravity_Title" xml:space="preserve">
+    <value>Schwerkraft – Techno</value>
+  </data>
+  <data name="Example_Gravity_Description" xml:space="preserve">
+    <value>Ein Motiv fällt wie ein springender Ball. Fast eine Minute Build-up mit zerhackter Fläche und steigendem Wirbel, dann ein Drop, in dem Ruf und reiner Druck sich abwechseln.</value>
+  </data>
+  <data name="Example_Undertow_Title" xml:space="preserve">
+    <value>Sog – Techno mit falschem Drop</value>
+  </data>
+  <data name="Example_Undertow_Description" xml:space="preserve">
+    <value>Ein Arpeggio zieht nach oben, der Filter öffnet sich über den ganzen Build-up. Der erste Drop reißt nach zwei Takten ab, der zweite ist der echte.</value>
+  </data>
+  <data name="Example_RedAlert_Title" xml:space="preserve">
+    <value>Alarmstufe – harter Techno</value>
+  </data>
+  <data name="Example_RedAlert_Description" xml:space="preserve">
+    <value>Die Kick wird selbst zum Build-up, vom einzelnen Schlag bis zum Wirbel, dazu steigt eine Sirene in Halbtönen. Ein Takt Stille, dann der Drop.</value>
+  </data>
+  <data name="Example_SundayPorch_Title" xml:space="preserve">
+    <value>Sonntag auf der Veranda – Country-Gospel</value>
+  </data>
+  <data name="Example_SundayPorch_Description" xml:space="preserve">
+    <value>Klavier und Gospel-Orgel mit verminderten Durchgangsakkorden; am Ende des Refrains kippt Dur kurz nach Moll.</value>
+  </data>
+  <data name="Example_NightTrain_Title" xml:space="preserve">
+    <value>Nachtzug – Country</value>
+  </data>
+  <data name="Example_NightTrain_Description" xml:space="preserve">
+    <value>Schneller Zug-Beat mit Honky-Tonk-Klavier, Orgel, Fiddle und Klaviersolo. Der Refrain biegt überraschend nach C-Dur ab.</value>
+  </data>
+  <data name="Example_LastRound_Title" xml:space="preserve">
+    <value>Letzte Runde – langsamer Country</value>
+  </data>
+  <data name="Example_LastRound_Description" xml:space="preserve">
+    <value>E-Piano, Orgel und Fiddle. Die Strophe steht in C-Dur, der Refrain springt nach Es-Dur und findet wieder zurück.</value>
+  </data>
+  <data name="Example_Track_Kick" xml:space="preserve">
+    <value>Kick</value>
+  </data>
+  <data name="Example_Track_Motif" xml:space="preserve">
+    <value>Motiv</value>
+  </data>
+  <data name="Example_Track_Pulse" xml:space="preserve">
+    <value>Puls</value>
+  </data>
+  <data name="Example_Track_Siren" xml:space="preserve">
+    <value>Sirene</value>
+  </data>
+  <data name="Example_Track_Fiddle" xml:space="preserve">
+    <value>Fiddle</value>
   </data>
 </root>

@@ -318,6 +318,9 @@ public static partial class LoopLibrary
 
     private static string[] Cells(string cells) => cells.Split('|');
 
+    // Das C unter der gewünschten Lage: Nur von dort aus gezählt stimmt die Tonart, die Lage selbst regelt FoldInto.
+    private static int octaveStart(int baseNote) => baseNote - (baseNote % 12);
+
     private static int FoldInto(int note, int low, int high)
     {
         while (note < low)
@@ -434,7 +437,7 @@ public static partial class LoopLibrary
         int[] tones = new int[count];
         for (int index = 0; index < count; index++)
         {
-            tones[index] = FoldInto(ScaleNote(keyRoot, isMinor, baseNote, degree + (index * 2)), baseNote - 5, baseNote + 6);
+            tones[index] = FoldInto(ScaleNote(keyRoot, isMinor, octaveStart(baseNote), degree + (index * 2)), baseNote - 5, baseNote + 6);
         }
 
         Array.Sort(tones);
@@ -451,7 +454,7 @@ public static partial class LoopLibrary
         {
             int degree = degrees[bar % degrees.Length];
             int[] chord = Voicing(keyRoot, isMinor, degree, baseNote, withSeventh);
-            int bassNote = FoldInto(ScaleNote(keyRoot, isMinor, baseNote - 24, degree), baseNote - 27, baseNote - 16);
+            int bassNote = FoldInto(ScaleNote(keyRoot, isMinor, octaveStart(baseNote) - 24, degree), baseNote - 27, baseNote - 16);
             string cell = patterns[bar % patterns.Length];
             for (int step = 0; step < Math.Min(16, cell.Length); step++)
             {
@@ -523,7 +526,7 @@ public static partial class LoopLibrary
             int degree = degrees[(isHalfBar ? index / 2 : index) % degrees.Length] + (isHalfBar && index % 2 == 1 ? 2 : 0);
             int[] chord = Voicing(keyRoot, isMinor, degree, baseNote, withSeventh);
             double start = index * chordBeats;
-            notes.Add(Note(start, chordBeats - 0.05, FoldInto(ScaleNote(keyRoot, isMinor, baseNote - 24, degree), baseNote - 27, baseNote - 16), 0.62));
+            notes.Add(Note(start, chordBeats - 0.05, FoldInto(ScaleNote(keyRoot, isMinor, octaveStart(baseNote) - 24, degree), baseNote - 27, baseNote - 16), 0.62));
             foreach (int tone in chord)
             {
                 notes.Add(Note(start, chordBeats - 0.05, tone, 0.6));
@@ -543,7 +546,7 @@ public static partial class LoopLibrary
     {
         List<NoteDefinition> notes = [];
         double position = 0.0;
-        int tonic = FoldInto(baseNote + keyRoot, baseNote - 5, baseNote + 6) - keyRoot;
+        int tonic = FoldInto(octaveStart(baseNote) + keyRoot, baseNote - 5, baseNote + 6) - keyRoot;
         foreach (string token in tokens.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             if (token == "|")

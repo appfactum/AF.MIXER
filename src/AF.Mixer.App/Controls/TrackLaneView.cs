@@ -327,7 +327,7 @@ public sealed partial class TrackLaneView : TimelineElementBase
             return;
         }
 
-        // Rechtsklick auf eine leere Stelle einer Instrumentenspur: neuer Rondo-Clip oder leerer Clip.
+        // Rechtsklick auf eine leere Stelle einer Spur: Clip einfügen, auf Instrumentenspuren auch neuer Rondo-Clip oder leerer Clip.
         if (FindClipAt(mouseButtonEventArguments.GetPosition(this)) is null && Window.GetWindow(this)?.DataContext is MainViewModel laneMain)
         {
             Arrangement?.SelectClip(null);

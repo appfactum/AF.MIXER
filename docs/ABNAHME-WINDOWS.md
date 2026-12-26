@@ -2216,3 +2216,37 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 213.5 AF.MIXER auf hohen Kontrast stellen: Menüs sind deckend.
 - [ ] 213.6 Auswahllisten öffnen (Klänge → „Instrument“, Effektkarte → Preset, Einstellungen): gleicher Effekt, die Liste ist mindestens so breit wie das Feld, lange Listen lassen sich blättern.
 - [ ] 213.7 Bei laufender Wiedergabe ein Menü offen lassen: kein Knacken, keine ruckelnde Anzeige.
+
+## 214. Clips über die Zwischenablage
+
+- [ ] 214.1 Rechtsklick auf einen Loop → „Kopieren“, Rechtsklick auf eine leere Stelle derselben Spur → „Einfügen“: Die Kopie liegt am Raster an der angeklickten Stelle und ist ausgewählt. Noch einmal einfügen geht auch.
+- [ ] 214.2 „Ausschneiden“, dann auf einer anderen Spur derselben Art „Einfügen“: Der Clip ist umgezogen und klingt gleich; Strg+Z zweimal stellt alles wieder her.
+- [ ] 214.3 Audio-Clip kopieren, Rechtsklick auf eine leere Stelle einer Instrumentenspur: „Einfügen“ ist grau; auf einer Audiospur geht es. Umgekehrt mit einem Noten-Clip genauso.
+- [ ] 214.4 Direkt nach dem Programmstart ist „Einfügen“ grau.
+
+## 215. Synth-Riffs
+
+- [ ] 215.1 Browser → Loops → Art „Synth-Riffs“: 20 Einträge, jeder lässt sich vorhören.
+- [ ] 215.2 Einen Riff auf eine leere Fläche ziehen: Es entsteht eine Spur mit dem passenden Klang und bearbeitbaren Noten; der Loop läuft ohne Lücke durch.
+- [ ] 215.3 Tonart des Projekts von Moll auf Dur stellen und denselben Riff neu einfügen: Er passt zur neuen Tonart.
+- [ ] 215.4 „Disco-Clav“ zu einer Bassfigur in derselben Tonart: Beide passen jetzt zusammen.
+
+## 216. Demo-Songs mit Effekten
+
+- [ ] 216.1 Startseite → Beispiele: „Nachtfahrt“, „Neonherz“, „Regentag“ und „Winterlicht“ anhören. Der Klang ist voller als vorher, das Schlagzeug bleibt unter der Musik, die Melodien klingen nicht schrill.
+- [ ] 216.2 „Nachtfahrt“: Im Breakdown wird die Fläche zerhackt, vor dem Drop baut sich die ganze Mischung auf, auf der Eins ist alles wieder da.
+- [ ] 216.3 Eine Spur auswählen: Die Effekte stehen in der Gerätekette, die Automation ist im Arrangement zu sehen und lässt sich bearbeiten.
+- [ ] 216.4 „Maschinenhalle“ und „Zugvögel“ laufen ohne Aussetzer (Prozessorlast in der Statuszeile).
+
+## 217. Demo-Songs „Uhrwerk“ und „Nachtgarten“
+
+- [ ] 217.1 Projekt → Beispielprojekte: Beide Songs stehen am Ende der Liste, laden und spielen ohne Aussetzer.
+- [ ] 217.2 „Uhrwerk“: Der Breakbeat setzt nach dem Zwischenspiel ein und verschwindet vor dem letzten Refrain wieder.
+- [ ] 217.3 „Nachtgarten“: Im Zwischenspiel pulsieren die Streicher im Takt, die Automation „Tiefe“ ist auf der Streicherspur zu sehen.
+
+## 218. Demo-Songs Techno und Country
+
+- [ ] 218.1 Projekt → Beispielprojekte: 25 Songs, die Liste passt auf den Bildschirm oder lässt sich blättern.
+- [ ] 218.2 „Schwerkraft“, „Sog“ und „Alarmstufe“: Der Build-up steigert sich bis zum stillen Takt, der Drop drückt, nichts verzerrt oder setzt aus.
+- [ ] 218.3 „Sonntag auf der Veranda“, „Nachtzug“, „Letzte Runde“: Klavier, Orgel und Fiddle sind gut zu unterscheiden.
+- [ ] 218.4 „Spätvorstellung“: kein Ride mehr, das Hi-Hat-Pedal ist auf 2 und 4 klar zu hören.

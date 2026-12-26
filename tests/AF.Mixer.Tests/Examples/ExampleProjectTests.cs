@@ -14,7 +14,7 @@ public sealed class ExampleProjectTests
     [Fact]
     public void AllExamples_AreCompleteSongs()
     {
-        Assert.Equal(17, ExampleProjects.All.Count);
+        Assert.Equal(25, ExampleProjects.All.Count);
         foreach (ExampleProjectInfo info in ExampleProjects.All)
         {
             ProjectDocument project = ExampleProjects.Create(info.Kind, key => key);
@@ -55,6 +55,46 @@ public sealed class ExampleProjectTests
 
         ProjectDocument jazz = ExampleProjects.Create(ExampleProjectKind.Jazz, key => key);
         Assert.Contains(jazz.Tracks, track => track.InstrumentKind == InstrumentKind.Organ);
+
+        // Kein durchlaufendes Ride: Das Hi-Hat-Pedal trägt den Swing auf 2 und 4.
+        TrackDefinition jazzDrums = jazz.Tracks.Single(track => track.InstrumentKind == InstrumentKind.Pads);
+        Assert.DoesNotContain(AllNotes(jazzDrums), note => note.NoteNumber == 51);
+        Assert.True(AllNotes(jazzDrums).Count(note => note.NoteNumber == 44 && note.Velocity > 0.7) >= 2 * 40);
+    }
+
+    /// <summary>
+    /// Produktion: Jede Spur jedes Beispiels hat eine Effektkette, die Summe eine Mastering-Kette mit dem Limiter am Ende,
+    /// alle Reglerwerte liegen in ihrem Bereich, und jede Automation zeigt auf ein Ziel, das es gibt.
+    /// </summary>
+    [Fact]
+    public void AllExamples_AreProducedWithEffects()
+    {
+        foreach (ExampleProjectInfo info in ExampleProjects.All)
+        {
+            ProjectDocument project = ExampleProjects.Create(info.Kind, key => key);
+            Assert.All(project.Tracks, track => Assert.True(track.Effects.Count >= 1, $"{info.Kind}/{track.Name}"));
+            Assert.True(project.Tracks.SelectMany(track => track.Effects).Select(effect => effect.Kind).Distinct().Count() >= 5, $"{info.Kind}: variety");
+            Assert.Equal("limiter", project.MasterEffects[^1].Kind);
+            Assert.Contains(project.MasterEffects, effect => effect.Kind == "multiband");
+
+            List<EffectDefinition> effects = [.. project.MasterEffects, .. project.ReturnBuses.SelectMany(bus => bus.Effects), .. project.Tracks.SelectMany(track => track.Effects)];
+            foreach (EffectDefinition effect in effects)
+            {
+                IReadOnlyList<EffectParameterInfo> known = EffectCatalog.Kinds.Single(kind => kind.Identifier == effect.Kind).ResolveParameters();
+                foreach ((string name, double value) in effect.Parameters)
+                {
+                    EffectParameterInfo parameter = known.Single(candidate => candidate.Identifier == name);
+                    Assert.True(value >= parameter.Minimum && value <= parameter.Maximum, $"{info.Kind}/{effect.Kind}.{name} = {value}");
+                }
+            }
+
+            HashSet<string> targets = [.. effects.SelectMany(effect => EffectCatalog.Kinds.Single(kind => kind.Identifier == effect.Kind).ResolveParameters().Select(parameter => RoutingKeys.EffectParameter(effect.Identifier, parameter.Identifier)))];
+            foreach (AutomationLaneDefinition lane in project.MasterAutomation.Concat(project.Tracks.SelectMany(track => track.AutomationLanes)))
+            {
+                Assert.Equal(lane.Points.Select(point => point.Beat).Order(), lane.Points.Select(point => point.Beat));
+                Assert.True(!lane.TargetKey.StartsWith("fx:", StringComparison.Ordinal) || targets.Contains(lane.TargetKey), $"{info.Kind}: {lane.TargetKey}");
+            }
+        }
     }
 
     [Fact]
@@ -263,7 +303,9 @@ public sealed class ExampleProjectTests
 
             Console.WriteLine($"  {info.Kind,-11} {meter.IntegratedLufs,6:F1} LUFS, peak {20 * Math.Log10(peak),5:F1} dBFS");
             Assert.True(peak < 1.0f, $"{info.Kind}: clipping");
-            Assert.True(meter.IntegratedLufs is > -19 and < -12, $"{info.Kind}: {meter.IntegratedLufs:F1} LUFS");
+            // Techno darf lauter sein als der Rest.
+            double loudest = info.Kind is ExampleProjectKind.Gravity or ExampleProjectKind.Undertow or ExampleProjectKind.RedAlert ? -11.0 : -12.0;
+            Assert.True(meter.IntegratedLufs > -19 && meter.IntegratedLufs < loudest, $"{info.Kind}: {meter.IntegratedLufs:F1} LUFS");
         }
     }
 }
