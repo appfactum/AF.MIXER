@@ -60,7 +60,8 @@ internal static class FilmRecorder
             MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
             assistantWindow.Show();
         });
-        FilmScript script = scene.StartsWith("e_", StringComparison.Ordinal) ? new EffectFilmScenes(main, audio).Create(scene)
+        FilmScript script = scene.StartsWith("d_", StringComparison.Ordinal) ? new SongFilmScenes(main, audio).Create(scene)
+            : scene.StartsWith("e_", StringComparison.Ordinal) ? new EffectFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("r_", StringComparison.Ordinal) ? new RondoFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("i_", StringComparison.Ordinal) ? new InstrumentFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("s_", StringComparison.Ordinal) ? new SwarmFilmScenes(main, audio).Create(scene)
