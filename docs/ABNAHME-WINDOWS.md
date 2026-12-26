@@ -2230,3 +2230,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 215.2 Einen Riff auf eine leere Fläche ziehen: Es entsteht eine Spur mit dem passenden Klang und bearbeitbaren Noten; der Loop läuft ohne Lücke durch.
 - [ ] 215.3 Tonart des Projekts von Moll auf Dur stellen und denselben Riff neu einfügen: Er passt zur neuen Tonart.
 - [ ] 215.4 „Disco-Clav“ zu einer Bassfigur in derselben Tonart: Beide passen jetzt zusammen.
+
+## 216. Demo-Songs mit Effekten
+
+- [ ] 216.1 Startseite → Beispiele: „Nachtfahrt“, „Neonherz“, „Regentag“ und „Winterlicht“ anhören. Der Klang ist voller als vorher, das Schlagzeug bleibt unter der Musik, die Melodien klingen nicht schrill.
+- [ ] 216.2 „Nachtfahrt“: Im Breakdown wird die Fläche zerhackt, vor dem Drop baut sich die ganze Mischung auf, auf der Eins ist alles wieder da.
+- [ ] 216.3 Eine Spur auswählen: Die Effekte stehen in der Gerätekette, die Automation ist im Arrangement zu sehen und lässt sich bearbeiten.
+- [ ] 216.4 „Maschinenhalle“ und „Zugvögel“ laufen ohne Aussetzer (Prozessorlast in der Statuszeile).

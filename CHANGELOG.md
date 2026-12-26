@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Demo-Songs neu produziert
+
+- Alle 17 Demo-Songs nutzen jetzt die eingebauten Effekte: Jede Spur hat eine eigene Kette, Hall und Echo passen zum Stil, und auf der Summe arbeiten Equalizer, Mehrband-Kompressor, Band-Sättigung und Limiter. Die Noten sind unverändert.
+- **Automation zeigt, was damit geht:** Build-up vor dem Refrain, Echo-Würfe am Ende einer Phrase, Filter, die sich zum Refrain öffnen, ein Chopper im Breakdown von „Nachtfahrt“, ein Radio-Intro in „Regentag“.
+- Der Klang ist voller: Die Bässe haben Obertöne und sind auch auf kleinen Boxen zu hören, die Höhen sind offener, die Refrains heben sich deutlicher ab. Die Songs liegen zwischen −15 und −12,6 LUFS (vorher −17 bis −14).
+
 ## Synth-Riffs
 
 - Neue Loop-Kategorie **„Synth-Riffs“** mit 20 eigenen Riffs im Stil der Achtziger und Neunziger: Synth-Brass-Fanfaren, Synthpop, New Wave, Italo, House-Klavier, Trance, Funk-Clavinet, Acid, City-Pop und mehr. Jeder Riff bringt einen passenden Klang mit und folgt Tempo und Tonart des Projekts, in Dur und in Moll.

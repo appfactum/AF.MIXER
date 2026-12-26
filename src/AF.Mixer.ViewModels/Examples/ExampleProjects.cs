@@ -133,7 +133,7 @@ public static partial class ExampleProjects
         };
         BalanceMix(project, kind, text);
         project.Name = text(All.First(info => info.Kind == kind).TitleKey);
-        project.MasterEffects.First(effect => effect.Kind == "limiter").Parameters["inputGain"] = MasterGainDecibels(kind);
+        produce(new SongProducer(project, text), kind);
         return project;
     }
 
@@ -188,28 +188,6 @@ public static partial class ExampleProjects
         }
     }
 
-    // Mastering: Eingangspegel des Limiters, gemessen auf etwa −14 LUFS (Lo-Fi und Jazz bewusst leiser, mehr Dynamik).
-    private static double MasterGainDecibels(ExampleProjectKind kind) => kind switch
-    {
-        ExampleProjectKind.Pop => 11.0,
-        ExampleProjectKind.Electronic => 12.5,
-        ExampleProjectKind.LoFi => 14.0,
-        ExampleProjectKind.Funk => 10.5,
-        ExampleProjectKind.SynthPop => 15.5,
-        ExampleProjectKind.NewWave => 13.5,
-        ExampleProjectKind.Ballad => 11.0,
-        ExampleProjectKind.TvTheme => 10.5,
-        ExampleProjectKind.HiNrg => 11.0,
-        ExampleProjectKind.SynthInstrumental => 14.0,
-        ExampleProjectKind.NightPop => 13.0,
-        ExampleProjectKind.Industrial => 14.5,
-        ExampleProjectKind.Migration => 8.5,
-        ExampleProjectKind.PianoBallad => 10.5,
-        ExampleProjectKind.Waltz => 11.5,
-        ExampleProjectKind.Orbit => 11.0,
-        _ => 11.5,
-    };
-
     // Ein Klang von AF Poly, für das Stück abgerundet: mehr Grundton, weniger schrille Obertöne.
     private static void ShapePoly(TrackDefinition track, Action<PolyParameters> shape)
     {
@@ -246,7 +224,8 @@ public static partial class ExampleProjects
         track.InstrumentMacros["glide"] = 10.0;
     }
 
-    private static EffectDefinition Effect(string kind, params (string Name, double Value)[] parameters)
+    /// <summary>Effekt mit den genannten Reglerwerten; alles andere bleibt auf der Vorgabe.</summary>
+    internal static EffectDefinition Effect(string kind, params (string Name, double Value)[] parameters)
     {
         EffectDefinition effect = new() { Kind = kind };
         foreach ((string name, double value) in parameters)
