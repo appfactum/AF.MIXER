@@ -1,2 +1,2 @@
-["e_open","e_reverb","e_delay","e_outro"]
+["e_open"]
 0

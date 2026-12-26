@@ -52,6 +52,7 @@ jobs:
           $folder = Join-Path $env:APPDATA 'AF.MIXER'
           New-Item -ItemType Directory -Force $folder | Out-Null
           '{"IsFirstRunCompleted":true,"ShowStartPage":false,"ScanPluginsOnStart":false,"DesignGeneration":1,"PerformanceGeneration":1,"Language":"en","Theme":"Dark","IsPrecomputeEnabled":false}' | Set-Content "$folder\settings.json"
+          Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' EnableTransparency 0 -Type DWord -Force
           $env:AFMIXER_FILM = '${{ matrix.szene }}'
           $env:AFMIXER_FILM_OUT = "$pwd\film"
           $env:AFMIXER_FILM_STILLS = '${{ needs.bau.outputs.standbild }}'
