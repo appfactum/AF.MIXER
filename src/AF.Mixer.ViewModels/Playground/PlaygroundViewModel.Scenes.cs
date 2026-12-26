@@ -355,7 +355,7 @@ public sealed partial class PlaygroundViewModel
             InstrumentKind.Swarm => [LoopCategory.Pads, LoopCategory.Keys],
             InstrumentKind.Keys => [LoopCategory.Keys],
             InstrumentKind.Organ => [LoopCategory.Organ, LoopCategory.Keys],
-            InstrumentKind.Poly or InstrumentKind.Wavetable or InstrumentKind.FmSynth or InstrumentKind.Supersaw => [LoopCategory.Pads, LoopCategory.Sequences, LoopCategory.Leads, LoopCategory.Keys, LoopCategory.Bass],
+            InstrumentKind.Poly or InstrumentKind.Wavetable or InstrumentKind.FmSynth or InstrumentKind.Supersaw => [LoopCategory.Pads, LoopCategory.Sequences, LoopCategory.Leads, LoopCategory.Keys, LoopCategory.Bass, LoopCategory.Riffs],
             _ => [LoopCategory.Keys, LoopCategory.Leads],
         };
         return LoopLibrary.All

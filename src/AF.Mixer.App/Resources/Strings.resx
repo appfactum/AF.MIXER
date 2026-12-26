@@ -17785,6 +17785,9 @@ The Windows default device (WASAPI) could not be started either. AF.MIXER keeps 
   <data name="Loops_CategoryOrgan" xml:space="preserve">
     <value>Organ</value>
   </data>
+  <data name="Loops_CategoryRiffs" xml:space="preserve">
+    <value>Synth riffs</value>
+  </data>
   <data name="Loops_CategorySequences" xml:space="preserve">
     <value>Sequences</value>
   </data>

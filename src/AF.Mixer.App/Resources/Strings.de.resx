@@ -17786,6 +17786,9 @@ Auch das Standardgerät von Windows (WASAPI) ließ sich nicht starten. AF.MIXER 
   <data name="Loops_CategoryOrgan" xml:space="preserve">
     <value>Orgel</value>
   </data>
+  <data name="Loops_CategoryRiffs" xml:space="preserve">
+    <value>Synth-Riffs</value>
+  </data>
   <data name="Loops_CategorySequences" xml:space="preserve">
     <value>Sequenzen</value>
   </data>

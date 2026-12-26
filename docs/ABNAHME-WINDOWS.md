@@ -2223,3 +2223,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 214.2 „Ausschneiden“, dann auf einer anderen Spur derselben Art „Einfügen“: Der Clip ist umgezogen und klingt gleich; Strg+Z zweimal stellt alles wieder her.
 - [ ] 214.3 Audio-Clip kopieren, Rechtsklick auf eine leere Stelle einer Instrumentenspur: „Einfügen“ ist grau; auf einer Audiospur geht es. Umgekehrt mit einem Noten-Clip genauso.
 - [ ] 214.4 Direkt nach dem Programmstart ist „Einfügen“ grau.
+
+## 215. Synth-Riffs
+
+- [ ] 215.1 Browser → Loops → Art „Synth-Riffs“: 20 Einträge, jeder lässt sich vorhören.
+- [ ] 215.2 Einen Riff auf eine leere Fläche ziehen: Es entsteht eine Spur mit dem passenden Klang und bearbeitbaren Noten; der Loop läuft ohne Lücke durch.
+- [ ] 215.3 Tonart des Projekts von Moll auf Dur stellen und denselben Riff neu einfügen: Er passt zur neuen Tonart.
+- [ ] 215.4 „Disco-Clav“ zu einer Bassfigur in derselben Tonart: Beide passen jetzt zusammen.

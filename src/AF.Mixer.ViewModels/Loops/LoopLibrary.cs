@@ -41,6 +41,9 @@ public enum LoopCategory
     /// <summary>Sequenzen und Arpeggios.</summary>
     Sequences,
 
+    /// <summary>Synth-Riffs.</summary>
+    Riffs,
+
     /// <summary>Eigene Dateien aus den Loop-Ordnern.</summary>
     User,
 }
@@ -97,6 +100,9 @@ public static partial class LoopLibrary
     private static readonly int[] MinorScale = [0, 2, 3, 5, 7, 8, 10];
     private static readonly string[] AudioExtensions = [".wav", ".mp3", ".flac", ".aif", ".aiff", ".ogg", ".m4a"];
 
+    // Hochzählen, wenn sich die Noten mitgelieferter Loops ändern: Sonst spielte der Zwischenspeicher die alten weiter.
+    private const string CacheRevision = "r2";
+
     /// <summary>Ordner für gerechnete Loops (wird beim Speichern ins Projekt kopiert).</summary>
     public static string CacheFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AF.MIXER", "Loops");
 
@@ -125,6 +131,7 @@ public static partial class LoopLibrary
         new("lead.bells", new("Crystal Bells", "Kristallglocken"), LoopCategory.Sequences, InstrumentKind.FmSynth, FmPresets.CrystalBells.Identifier, 4, (root, minor) => Arpeggio(root, minor, 0.5, 72), LoopGenre.Cinematic),
         new("lead.hook", new("Lead Hook", "Lead-Hook"), LoopCategory.Leads, InstrumentKind.MonoSynth, MonoSynthPresets.ClassicLead.Identifier, 2, (root, minor) => LeadHook(root, minor), LoopGenre.Pop),
         .. CreateFactoryLoops(),
+        .. createRiffs(),
     ];
 
     /// <summary>Sucht ein Muster.</summary>
@@ -135,7 +142,7 @@ public static partial class LoopLibrary
     {
         ArgumentNullException.ThrowIfNull(loop);
         string keyPart = loop.IsKeyless ? "nokey" : keyRoot.ToString(CultureInfo.InvariantCulture) + (isMinor ? "m" : "M");
-        return Path.Combine(CacheFolder, $"{loop.Identifier}_{tempo.ToString("0.##", CultureInfo.InvariantCulture)}_{keyPart}.wav");
+        return Path.Combine(CacheFolder, $"{loop.Identifier}_{tempo.ToString("0.##", CultureInfo.InvariantCulture)}_{keyPart}_{CacheRevision}.wav");
     }
 
     /// <summary>

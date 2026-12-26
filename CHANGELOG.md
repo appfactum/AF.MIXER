@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Synth-Riffs
+
+- Neue Loop-Kategorie **„Synth-Riffs“** mit 20 eigenen Riffs im Stil der Achtziger und Neunziger: Synth-Brass-Fanfaren, Synthpop, New Wave, Italo, House-Klavier, Trance, Funk-Clavinet, Acid, City-Pop und mehr. Jeder Riff bringt einen passenden Klang mit und folgt Tempo und Tonart des Projekts, in Dur und in Moll.
+- Behoben: Zehn mitgelieferte Loops („Disco-Clav“, „Alberti-Figuren“, „Harfen-Glissando“, „Hard-Rock-Riff“ u. a.) spielten eine Quinte neben der Tonart des Projekts. Der Zwischenspeicher rechnet die Loops dafür einmal neu.
+
 ## Clips über die Zwischenablage
 
 - Das Kontextmenü der Clips im Arrangement hat jetzt **Ausschneiden** und **Kopieren**, das Menü einer leeren Stelle **Einfügen**. So lassen sich Loops an eine andere Stelle oder auf eine andere Spur bringen, auch mehrmals hintereinander.
