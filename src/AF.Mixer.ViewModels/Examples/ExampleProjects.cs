@@ -67,6 +67,12 @@ public enum ExampleProjectKind
 
     /// <summary>Elektronisch mit AF Rondo: „Umlaufbahnen“ (a-Moll, 112 BPM).</summary>
     Orbit,
+
+    /// <summary>Klassik mit Breakbeat: „Uhrwerk“ (d-Moll, 120 BPM).</summary>
+    Clockwork,
+
+    /// <summary>Klassik mit Elektronik: „Nachtgarten“ (Es-Dur, 72 BPM).</summary>
+    NightGarden,
 }
 
 /// <summary>Angaben zu einem Beispielprojekt für Menü und Ersteinrichtung.</summary>
@@ -79,8 +85,9 @@ public sealed record ExampleProjectInfo(ExampleProjectKind Kind, string TitleKey
 /// Beispielprojekte in verschiedenen Stilen: Pop, Elektronisch, Lo-Fi, Funk und Jazz (ExampleProjects.Classics.cs), drei
 /// im Stil der mittleren 80er (ExampleProjects.Songs80s.cs), ein TV-Thema der 80er (ExampleProjects.TvTheme.cs), Hi-NRG
 /// (ExampleProjects.HiNrg.cs), ein schlankes Synth-Instrumental (ExampleProjects.SynthInstrumental.cs), Nacht-Pop,
-/// Industrial und ein filmisches Stück für AF Schwarm (ExampleProjects.Migration.cs)
-/// zwei langsame Balladen (ExampleProjects.SlowBallads.cs) und ein Stück mit AF Rondo (ExampleProjects.Orbit.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
+/// Industrial und ein filmisches Stück für AF Schwarm (ExampleProjects.Migration.cs),
+/// zwei langsame Balladen (ExampleProjects.SlowBallads.cs), ein Stück mit AF Rondo (ExampleProjects.Orbit.cs) und zwei
+/// klassische Stücke mit Elektronik (ExampleProjects.ChamberElectronic.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
 /// Arpeggiator, Effektketten, Swing, Parameter-Locks und die Kits von AF Pads. Alle Spuren sind ausgeschrieben.
 /// </summary>
 public static partial class ExampleProjects
@@ -105,6 +112,8 @@ public static partial class ExampleProjects
         new(ExampleProjectKind.PianoBallad, "Example_PianoBallad_Title", "Example_PianoBallad_Description"),
         new(ExampleProjectKind.Waltz, "Example_Waltz_Title", "Example_Waltz_Description"),
         new(ExampleProjectKind.Orbit, "Example_Orbit_Title", "Example_Orbit_Description"),
+        new(ExampleProjectKind.Clockwork, "Example_Clockwork_Title", "Example_Clockwork_Description"),
+        new(ExampleProjectKind.NightGarden, "Example_NightGarden_Title", "Example_NightGarden_Description"),
     ];
 
     /// <summary>Erzeugt ein Beispielprojekt; <paramref name="text"/> übersetzt Textschlüssel (Projekt- und Spurnamen).</summary>
@@ -129,6 +138,8 @@ public static partial class ExampleProjects
             ExampleProjectKind.PianoBallad => CreatePianoBallad(text),
             ExampleProjectKind.Waltz => CreateWaltz(text),
             ExampleProjectKind.Orbit => CreateOrbit(text),
+            ExampleProjectKind.Clockwork => CreateClockwork(text),
+            ExampleProjectKind.NightGarden => CreateNightGarden(text),
             _ => CreatePop(text),
         };
         BalanceMix(project, kind, text);

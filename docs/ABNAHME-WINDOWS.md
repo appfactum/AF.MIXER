@@ -2237,3 +2237,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 216.2 „Nachtfahrt“: Im Breakdown wird die Fläche zerhackt, vor dem Drop baut sich die ganze Mischung auf, auf der Eins ist alles wieder da.
 - [ ] 216.3 Eine Spur auswählen: Die Effekte stehen in der Gerätekette, die Automation ist im Arrangement zu sehen und lässt sich bearbeiten.
 - [ ] 216.4 „Maschinenhalle“ und „Zugvögel“ laufen ohne Aussetzer (Prozessorlast in der Statuszeile).
+
+## 217. Demo-Songs „Uhrwerk“ und „Nachtgarten“
+
+- [ ] 217.1 Projekt → Beispielprojekte: Beide Songs stehen am Ende der Liste, laden und spielen ohne Aussetzer.
+- [ ] 217.2 „Uhrwerk“: Der Breakbeat setzt nach dem Zwischenspiel ein und verschwindet vor dem letzten Refrain wieder.
+- [ ] 217.3 „Nachtgarten“: Im Zwischenspiel pulsieren die Streicher im Takt, die Automation „Tiefe“ ist auf der Streicherspur zu sehen.

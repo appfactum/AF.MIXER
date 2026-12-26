@@ -21605,4 +21605,28 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   <data name="Example_Track_Pluck" xml:space="preserve">
     <value>Pluck</value>
   </data>
+  <data name="Example_Clockwork_Title" xml:space="preserve">
+    <value>Clockwork – classical with breakbeat</value>
+  </data>
+  <data name="Example_Clockwork_Description" xml:space="preserve">
+    <value>Piano, pizzicato and violin run like baroque clockwork; in the middle, a breakbeat, synth bass and an arpeggio with a slowly opening filter take over.</value>
+  </data>
+  <data name="Example_NightGarden_Title" xml:space="preserve">
+    <value>Night Garden – piano, strings and electronics</value>
+  </data>
+  <data name="Example_NightGarden_Description" xml:space="preserve">
+    <value>A romantic piano piece with strings: a tremolo chops the strings in time, then a laid-back beat, deep bass and bells join in.</value>
+  </data>
+  <data name="Example_Track_Pizzicato" xml:space="preserve">
+    <value>Pizzicato</value>
+  </data>
+  <data name="Example_Track_Violin" xml:space="preserve">
+    <value>Violin</value>
+  </data>
+  <data name="Example_Track_Violins" xml:space="preserve">
+    <value>Violins</value>
+  </data>
+  <data name="Example_Track_Cello" xml:space="preserve">
+    <value>Cello</value>
+  </data>
 </root>

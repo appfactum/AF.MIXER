@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Zwei neue Demo-Songs: Klassik mit Elektronik
+
+- **„Uhrwerk“** (d-Moll, 120 BPM): Klavier, Pizzicato und Violine laufen wie ein barockes Räderwerk, in der Mitte übernehmen Breakbeat, Synth-Bass und Arpeggio.
+- **„Nachtgarten“** (Es-Dur, 72 BPM): romantisches Klavierstück mit Streichern, die ein Tremolo im Takt zerhackt; danach kommen Beat, tiefer Bass und Glocken dazu.
+
 ## Demo-Songs neu produziert
 
 - Alle 17 Demo-Songs nutzen jetzt die eingebauten Effekte: Jede Spur hat eine eigene Kette, Hall und Echo passen zum Stil, und auf der Summe arbeiten Equalizer, Mehrband-Kompressor, Band-Sättigung und Limiter. Die Noten sind unverändert.

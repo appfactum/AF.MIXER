@@ -21606,4 +21606,28 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   <data name="Example_Track_Pluck" xml:space="preserve">
     <value>Zupfklang</value>
   </data>
+  <data name="Example_Clockwork_Title" xml:space="preserve">
+    <value>Uhrwerk – Klassik mit Breakbeat</value>
+  </data>
+  <data name="Example_Clockwork_Description" xml:space="preserve">
+    <value>Klavier, Pizzicato und Violine laufen wie ein barockes Räderwerk; in der Mitte übernehmen Breakbeat, Synth-Bass und ein Arpeggio, dessen Filter sich langsam öffnet.</value>
+  </data>
+  <data name="Example_NightGarden_Title" xml:space="preserve">
+    <value>Nachtgarten – Klavier, Streicher und Elektronik</value>
+  </data>
+  <data name="Example_NightGarden_Description" xml:space="preserve">
+    <value>Romantisches Klavierstück mit Streichern: Ein Tremolo zerhackt die Streicher im Takt, danach kommen ein verschleppter Beat, tiefer Bass und Glocken dazu.</value>
+  </data>
+  <data name="Example_Track_Pizzicato" xml:space="preserve">
+    <value>Pizzicato</value>
+  </data>
+  <data name="Example_Track_Violin" xml:space="preserve">
+    <value>Violine</value>
+  </data>
+  <data name="Example_Track_Violins" xml:space="preserve">
+    <value>Violinen</value>
+  </data>
+  <data name="Example_Track_Cello" xml:space="preserve">
+    <value>Cello</value>
+  </data>
 </root>
