@@ -257,6 +257,12 @@ public sealed partial class MainViewModel
     /// <summary>Baut das Hauptmenü neu (nach Ansichts- oder Sprachwechsel).</summary>
     public void RebuildMainMenu()
     {
+        // Eine sofort fertige Plugin-Suche meldet sich schon, bevor die Befehle angelegt sind; das Menü entsteht danach ohnehin.
+        if (_commandsByIdentifier.Count == 0)
+        {
+            return;
+        }
+
         List<MenuEntryViewModel> topLevelMenus =
         [
             TopLevel("Menu_Project", BuildProjectMenu),

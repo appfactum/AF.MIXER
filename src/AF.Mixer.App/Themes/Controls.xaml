@@ -1081,6 +1081,27 @@
     </Setter>
   </Style>
 
+  <!-- Menüs erscheinen ohne Einblenden: Das Acryl zeichnet Windows sofort, der Text käme sonst sichtbar später. -->
+  <PopupAnimation x:Key="{x:Static SystemParameters.MenuPopupAnimationKey}">None</PopupAnimation>
+
+  <!--
+    Fläche aller Menüs und aufgeklappten Auswahllisten: unter Windows 11 mit Acryl (Hintergrund scheint weichgezeichnet durch). Dann füllt das Menü sein
+    Fenster ganz aus – Schatten, Rand und runde Ecken kommen von Windows. Ohne Acryl: deckend wie Border.MenuPopup.
+  -->
+  <Style x:Key="Border.Menu" TargetType="Border" BasedOn="{StaticResource Border.MenuPopup}">
+    <Setter Property="Margin" Value="0,0,14,14" />
+    <Setter Property="services:AcrylicMenu.IsEnabled" Value="True" />
+    <Style.Triggers>
+      <Trigger Property="services:AcrylicMenu.IsActive" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Brush.Menu.Acrylic}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Effect" Value="{x:Null}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
   <ControlTemplate x:Key="MenuItem.SeparatorTemplate" TargetType="MenuItem">
     <Border Height="1" Margin="8,4" Background="{DynamicResource Brush.Border}" />
   </ControlTemplate>
@@ -1090,10 +1111,14 @@
       <Border x:Name="ItemBorder" Background="Transparent" CornerRadius="{StaticResource Radius.Md}" Padding="8,6" MinWidth="220">
         <Grid>
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="22" />
+            <ColumnDefinition Width="Auto" MinWidth="22" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
+          <!-- Symbol vor dem Namen (Effektmenü). Der negative Rand hält die Zeilen so hoch wie ohne Symbol. -->
+          <controls:EffectGlyph x:Name="Glyph" Grid.Column="0" Width="20" Height="20" Margin="0,-4,10,-4" VerticalAlignment="Center"
+                                Kind="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}"
+                                Stroke="{DynamicResource Brush.Text.Secondary}" Accent="{DynamicResource Brush.Accent.Text}" />
           <TextBlock x:Name="CheckMark" Grid.Column="0" Text="✓" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}"
                      VerticalAlignment="Center" Visibility="Collapsed" />
           <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
@@ -1105,8 +1130,8 @@
         </Grid>
       </Border>
       <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="2" IsOpen="{TemplateBinding IsSubmenuOpen}"
-             AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-        <Border Style="{StaticResource Border.MenuPopup}" Margin="0,0,14,14">
+             AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+        <Border Style="{StaticResource Border.Menu}">
           <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="600">
             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
           </ScrollViewer>
@@ -1114,6 +1139,9 @@
       </Popup>
     </Grid>
     <ControlTemplate.Triggers>
+      <Trigger Property="Icon" Value="{x:Null}">
+        <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" />
+      </Trigger>
       <Trigger Property="IsHighlighted" Value="True">
         <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
       </Trigger>
@@ -1136,6 +1164,7 @@
     <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
     <Setter Property="Header" Value="{Binding Title}" />
     <Setter Property="Command" Value="{Binding Command}" />
+    <Setter Property="Icon" Value="{Binding GlyphKind}" />
     <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=OneWay}" />
     <Setter Property="ItemsSource" Value="{Binding Children}" />
     <Setter Property="InputGestureText" Value="{Binding ShortcutText}" />
@@ -1158,7 +1187,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <Border Style="{StaticResource Border.MenuPopup}" Margin="0,0,14,14">
+          <Border Style="{StaticResource Border.Menu}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="640">
               <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
             </ScrollViewer>
@@ -1199,7 +1228,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <Border Style="{StaticResource Border.MenuPopup}" Margin="0,0,14,14">
+          <Border Style="{StaticResource Border.Menu}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="640">
               <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
             </ScrollViewer>
@@ -1528,8 +1557,8 @@
             <ToggleButton Style="{StaticResource ToggleButton.ComboBox}" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
             <ContentPresenter Margin="10,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False"
                               Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
-            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-              <Border Style="{StaticResource Border.MenuPopup}" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320">
+            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+              <Border Style="{StaticResource Border.Menu}" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                   <ItemsPresenter />
                 </ScrollViewer>
@@ -1586,8 +1615,8 @@
             <ToggleButton Style="{StaticResource ToggleButton.ComboBoxCompact}" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
             <ContentPresenter Margin="8,0,22,0" VerticalAlignment="Center" IsHitTestVisible="False"
                               Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
-            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-              <Border Style="{StaticResource Border.MenuPopup}" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320">
+            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+              <Border Style="{StaticResource Border.Menu}" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                   <ItemsPresenter />
                 </ScrollViewer>

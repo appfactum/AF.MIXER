@@ -1,4 +1,4 @@
-﻿# Abnahme unter Windows
+# Abnahme unter Windows
 
 Diese Liste prüft die Teile von AF.MIXER, die sich unter Linux nicht testen lassen: Installer, Oberfläche (WPF), Audio- und MIDI-Geräte, Plugin-Fenster und VST3. Jeder Punkt nennt, was zu tun ist und was passieren soll. Abweichungen bitte mit Punktnummer, Windows-Version, Audio-Gerät und der Datei `%LOCALAPPDATA%\AF.MIXER\diagnose.txt` melden.
 
@@ -2198,3 +2198,21 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 211.10 Rondo-Clip in den Clip-Launcher ziehen und starten; Doppelklick auf den Platz öffnet das Rondo-Fenster.
 - [ ] 211.11 Beispielprojekt „Umlaufbahnen“ öffnen und abspielen: Zupfklang, Glocken und Bass klingen harmonisch, das Schlagzeug liegt deutlich unter der Musik.
 - [ ] 211.12 Einstellungen → Bewegung reduzieren: keine Funken und kein Nachleuchten mehr, „Abwickeln“ springt.
+
+## 212. Symbole im Effektmenü
+
+- [ ] 212.1 Spur wählen → Geräte → „Effekt hinzufügen“: Vor jedem der 21 Effekte steht ein Symbol, alle Namen beginnen auf derselben Höhe.
+- [ ] 212.2 Die Symbole sind im hellen und im dunklen Design gut zu erkennen, auch auf der markierten Zeile.
+- [ ] 212.3 Dasselbe Menü über den Inspektor und über das Hauptmenü öffnen: gleiche Symbole.
+- [ ] 212.4 Einen Effekt einfügen und seine Karte zuklappen: Sie zeigt dasselbe Symbol wie das Menü.
+- [ ] 212.5 Andere Menüs (Klang, Spur, Datei) sehen aus wie vorher; Häkchen stehen weiter vor dem Namen.
+
+## 213. Menüs mit Acryl
+
+- [ ] 213.1 Windows 11: Rechtsklick auf einen Clip. Der Hintergrund scheint weichgezeichnet durch, die Ecken sind rund – schon beim ersten Öffnen und ohne Aufblitzen.
+- [ ] 213.2 Hauptmenü „Projekt“ mit Untermenü „Beispielprojekte“: gleicher Effekt, das Untermenü schließt sauber an.
+- [ ] 213.3 Menü über hellen Klaviertasten und über bunten Clips öffnen: Alle Einträge sind gut lesbar, im hellen und im dunklen Design.
+- [ ] 213.4 Windows-Einstellungen → Personalisierung → Farben → Transparenzeffekte aus: Menüs sind wieder deckend, ohne Neustart.
+- [ ] 213.5 AF.MIXER auf hohen Kontrast stellen: Menüs sind deckend.
+- [ ] 213.6 Auswahllisten öffnen (Klänge → „Instrument“, Effektkarte → Preset, Einstellungen): gleicher Effekt, die Liste ist mindestens so breit wie das Feld, lange Listen lassen sich blättern.
+- [ ] 213.7 Bei laufender Wiedergabe ein Menü offen lassen: kein Knacken, keine ruckelnde Anzeige.

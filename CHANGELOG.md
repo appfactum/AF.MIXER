@@ -2,6 +2,17 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Menüs mit Acryl
+
+- Unter **Windows 11** zeigen alle Kontextmenüs, das Hauptmenü, ihre Untermenüs und die aufgeklappten Auswahllisten den **Acryl-Effekt** des Systems: Der Hintergrund scheint weichgezeichnet durch, Ecken und Rand zeichnet Windows. Im hellen wie im dunklen Design.
+- Menüs und Listen bleiben deckend unter Windows 10, bei hohem Kontrast und wenn „Transparenzeffekte“ in den Windows-Einstellungen ausgeschaltet sind.
+- Behoben: War die Plugin-Suche beim Start sofort fertig, brach das Auffrischen der Menüs mit einem Fehler im Diagnoseprotokoll ab.
+
+## Symbole im Effektmenü
+
+- „Effekt hinzufügen“ zeigt vor jedem Effekt ein **Symbol**, das sagt, was er tut: Pfeile, die zusammendrücken (Kompressor), ein Pfeil unter einer Decke (Limiter), ein Blitz (Distortion), eine Stimmgabel (Stimmgerät). Der Eintrag „Plugins“ trägt einen Stecker.
+- 13 der vorhandenen Symbole sind neu gezeichnet, weil sie sich klein kaum unterschieden. Zugeklappte Effektkarten zeigen dieselben Symbole.
+
 ## Neuer Sequenzer: AF Rondo
 
 - **AF Rondo** ist ein Ring-Sequenzer als eigene Clip-Art. Rechtsklick auf eine Instrumentenspur → „Neuer Rondo-Clip“, oder Strg+Umschalt+O. Ein passendes Startmuster spielt sofort.
@@ -17,6 +28,7 @@ Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abs
 - **Mit Tasten spielen:** Gehaltene Tasten bestimmen die Töne, das Muster den Rhythmus.
 - Rondo-Clips funktionieren im Arrangement, im Clip-Launcher, beim Teilen und Kürzen, beim MIDI- und Audio-Export. 21 Werksmuster, neues Beispielprojekt „Umlaufbahnen“.
 - Rechtsklick auf eine leere Stelle einer Instrumentenspur öffnet jetzt ein Menü (Rondo-Clip, leerer Clip).
+- Das Beispielprojekt „Umlaufbahnen“ zeigt die Namen der Rondo-Clips jetzt in der eingestellten Sprache.
 
 ## AF GMSynth: Schieberegler folgen dem Klang
 

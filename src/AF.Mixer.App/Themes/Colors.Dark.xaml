@@ -55,6 +55,8 @@
   <Color x:Key="Color.On.Scrim">#FFFFFFFF</Color>
   <SolidColorBrush x:Key="Brush.Surface.Base" Color="{StaticResource Color.Surface.Base}" />
   <SolidColorBrush x:Key="Brush.Surface.Panel" Color="{StaticResource Color.Surface.Panel}" />
+  <!-- Tönung der Menüs über dem Acryl von Windows 11 -->
+  <SolidColorBrush x:Key="Brush.Menu.Acrylic" Color="{StaticResource Color.Surface.Panel}" Opacity="0.15" />
   <SolidColorBrush x:Key="Brush.Surface.Raised" Color="{StaticResource Color.Surface.Raised}" />
   <SolidColorBrush x:Key="Brush.Surface.Lane" Color="{StaticResource Color.Surface.Lane}" />
   <SolidColorBrush x:Key="Brush.Lane.Line" Color="{StaticResource Color.Lane.Line}" />

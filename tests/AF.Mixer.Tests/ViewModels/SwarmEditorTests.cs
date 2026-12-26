@@ -149,7 +149,7 @@ public sealed class SwarmEditorTests
     [Fact]
     public void Texts_ExistInBothLanguages()
     {
-        string folder = repositoryFolder();
+        string folder = RepositoryFolder();
         string view = File.ReadAllText(Path.Combine(folder, "src", "AF.Mixer.App", "Views", "SwarmEditorView.xaml"));
         List<string> needed =
         [
@@ -176,7 +176,7 @@ public sealed class SwarmEditorTests
         return main.InstrumentEditors[^1];
     }
 
-    private static string repositoryFolder()
+    internal static string RepositoryFolder()
     {
         string? folder = AppContext.BaseDirectory;
         while (folder is not null && !File.Exists(Path.Combine(folder, "src", "AF.Mixer.App", "Resources", "Strings.resx")))

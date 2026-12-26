@@ -461,9 +461,10 @@ public sealed partial class DevicesViewModel : ObservableObject
 
     private List<MenuEntryViewModel> BuildAddEffectMenu(DeviceTargetViewModel target)
     {
-        List<MenuEntryViewModel> entries = [.. EffectCatalog.Kinds.Select(kindInfo => MenuEntryViewModel.Item(
+        List<MenuEntryViewModel> entries = [.. EffectCatalog.Kinds.Select(kindInfo => MenuEntryViewModel.GlyphItem(
             kindInfo.Name.ForCulture(Culture),
-            new RelayCommand(() => AddEffect(target, kindInfo.Identifier))))];
+            new RelayCommand(() => AddEffect(target, kindInfo.Identifier)),
+            kindInfo.Identifier))];
         List<MenuEntryViewModel> plugins = [.. AF.Mixer.Plugins.PluginRuntime.Registry.Plugins
             .Where(plugin => plugin.Kind == AF.Mixer.PluginInterop.PluginKind.Effect)
             .GroupBy(plugin => plugin.Vendor.Length > 0 ? plugin.Vendor : "—")
@@ -474,7 +475,7 @@ public sealed partial class DevicesViewModel : ObservableObject
         if (plugins.Count > 0)
         {
             entries.Add(MenuEntryViewModel.Separator());
-            entries.Add(MenuEntryViewModel.Submenu(_localizationService["Plugins_Menu"], plugins));
+            entries.Add(MenuEntryViewModel.Submenu(_localizationService["Plugins_Menu"], plugins, "plugin"));
         }
 
         return entries;

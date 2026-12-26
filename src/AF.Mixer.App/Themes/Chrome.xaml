@@ -277,8 +277,8 @@
         <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
       </Border>
       <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" IsOpen="{TemplateBinding IsSubmenuOpen}"
-             AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-        <Border Style="{StaticResource Border.MenuPopup}" Margin="0,0,14,14">
+             AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+        <Border Style="{StaticResource Border.Menu}">
           <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="720">
             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
           </ScrollViewer>
