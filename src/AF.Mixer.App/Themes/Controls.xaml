@@ -1085,7 +1085,7 @@
   <PopupAnimation x:Key="{x:Static SystemParameters.MenuPopupAnimationKey}">None</PopupAnimation>
 
   <!--
-    Fläche aller Menüs: unter Windows 11 mit Acryl (Hintergrund scheint weichgezeichnet durch). Dann füllt das Menü sein
+    Fläche aller Menüs und aufgeklappten Auswahllisten: unter Windows 11 mit Acryl (Hintergrund scheint weichgezeichnet durch). Dann füllt das Menü sein
     Fenster ganz aus – Schatten, Rand und runde Ecken kommen von Windows. Ohne Acryl: deckend wie Border.MenuPopup.
   -->
   <Style x:Key="Border.Menu" TargetType="Border" BasedOn="{StaticResource Border.MenuPopup}">
@@ -1557,8 +1557,8 @@
             <ToggleButton Style="{StaticResource ToggleButton.ComboBox}" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
             <ContentPresenter Margin="10,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False"
                               Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
-            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-              <Border Style="{StaticResource Border.MenuPopup}" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320">
+            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+              <Border Style="{StaticResource Border.Menu}" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                   <ItemsPresenter />
                 </ScrollViewer>
@@ -1615,8 +1615,8 @@
             <ToggleButton Style="{StaticResource ToggleButton.ComboBoxCompact}" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
             <ContentPresenter Margin="8,0,22,0" VerticalAlignment="Center" IsHitTestVisible="False"
                               Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
-            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-              <Border Style="{StaticResource Border.MenuPopup}" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320">
+            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+              <Border Style="{StaticResource Border.Menu}" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                   <ItemsPresenter />
                 </ScrollViewer>

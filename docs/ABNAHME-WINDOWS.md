@@ -1,4 +1,4 @@
-﻿# Abnahme unter Windows
+# Abnahme unter Windows
 
 Diese Liste prüft die Teile von AF.MIXER, die sich unter Linux nicht testen lassen: Installer, Oberfläche (WPF), Audio- und MIDI-Geräte, Plugin-Fenster und VST3. Jeder Punkt nennt, was zu tun ist und was passieren soll. Abweichungen bitte mit Punktnummer, Windows-Version, Audio-Gerät und der Datei `%LOCALAPPDATA%\AF.MIXER\diagnose.txt` melden.
 
@@ -2214,4 +2214,5 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 213.3 Menü über hellen Klaviertasten und über bunten Clips öffnen: Alle Einträge sind gut lesbar, im hellen und im dunklen Design.
 - [ ] 213.4 Windows-Einstellungen → Personalisierung → Farben → Transparenzeffekte aus: Menüs sind wieder deckend, ohne Neustart.
 - [ ] 213.5 AF.MIXER auf hohen Kontrast stellen: Menüs sind deckend.
-- [ ] 213.6 Bei laufender Wiedergabe ein Menü offen lassen: kein Knacken, keine ruckelnde Anzeige.
+- [ ] 213.6 Auswahllisten öffnen (Klänge → „Instrument“, Effektkarte → Preset, Einstellungen): gleicher Effekt, die Liste ist mindestens so breit wie das Feld, lange Listen lassen sich blättern.
+- [ ] 213.7 Bei laufender Wiedergabe ein Menü offen lassen: kein Knacken, keine ruckelnde Anzeige.
