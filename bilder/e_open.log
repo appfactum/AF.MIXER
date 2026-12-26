@@ -1,0 +1,14 @@
+e_open: 524 Bilder
+0.00 CUE 0 Start
+0.00 Fenster MainWindow 1680 x 945
+0.00 Bild 0, 1 s
+0.83 CUE 1.5 Zeiger
+2.13 CUE 3.9 Drücken
+2.20 CUE 4 Menü auf
+MENÜ 21 Einträge, offen True
+2.40 CUE 4.4 Loslassen
+6.57 CUE 12 Menü zu
+8.73 CUE 16 Alle Effekte an
+10.00 Bild 300, 107 s
+ffmpeg 0
+fertig nach 176 s
