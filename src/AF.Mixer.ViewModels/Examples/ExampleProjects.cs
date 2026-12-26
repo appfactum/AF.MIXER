@@ -275,7 +275,7 @@ internal enum ChordPattern
 }
 
 /// <summary>Baut ein Beispielprojekt: Abschnitte mit Akkorden je Takt, Akkord- und Melodiespuren, Begleitmusiker.</summary>
-internal sealed class ExampleBuilder
+internal sealed partial class ExampleBuilder
 {
     private const int BeatsPerBar = 4;
 
