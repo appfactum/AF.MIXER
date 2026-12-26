@@ -43,6 +43,7 @@ public sealed class ThemeService : IThemeService
     {
         _accent = accent;
         _isHighContrast = isHighContrast;
+        AcrylicMenu.IsSuppressed = isHighContrast;
         ApplyColors(IsDarkTheme);
     }
 

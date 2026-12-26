@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Menüs mit Acryl
+
+- Unter **Windows 11** zeigen alle Kontextmenüs, das Hauptmenü und ihre Untermenüs den **Acryl-Effekt** des Systems: Der Hintergrund scheint weichgezeichnet durch, Ecken und Rand zeichnet Windows. Im hellen wie im dunklen Design.
+- Die Menüs bleiben deckend unter Windows 10, bei hohem Kontrast und wenn „Transparenzeffekte“ in den Windows-Einstellungen ausgeschaltet sind.
+- Behoben: War die Plugin-Suche beim Start sofort fertig, brach das Auffrischen der Menüs mit einem Fehler im Diagnoseprotokoll ab.
+
 ## Symbole im Effektmenü
 
 - „Effekt hinzufügen“ zeigt vor jedem Effekt ein **Symbol**, das sagt, was er tut: Pfeile, die zusammendrücken (Kompressor), ein Pfeil unter einer Decke (Limiter), ein Blitz (Distortion), eine Stimmgabel (Stimmgerät). Der Eintrag „Plugins“ trägt einen Stecker.

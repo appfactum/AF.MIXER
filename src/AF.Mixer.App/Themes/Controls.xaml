@@ -1081,6 +1081,27 @@
     </Setter>
   </Style>
 
+  <!-- Menüs erscheinen ohne Einblenden: Das Acryl zeichnet Windows sofort, der Text käme sonst sichtbar später. -->
+  <PopupAnimation x:Key="{x:Static SystemParameters.MenuPopupAnimationKey}">None</PopupAnimation>
+
+  <!--
+    Fläche aller Menüs: unter Windows 11 mit Acryl (Hintergrund scheint weichgezeichnet durch). Dann füllt das Menü sein
+    Fenster ganz aus – Schatten, Rand und runde Ecken kommen von Windows. Ohne Acryl: deckend wie Border.MenuPopup.
+  -->
+  <Style x:Key="Border.Menu" TargetType="Border" BasedOn="{StaticResource Border.MenuPopup}">
+    <Setter Property="Margin" Value="0,0,14,14" />
+    <Setter Property="services:AcrylicMenu.IsEnabled" Value="True" />
+    <Style.Triggers>
+      <Trigger Property="services:AcrylicMenu.IsActive" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Brush.Menu.Acrylic}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Effect" Value="{x:Null}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
   <ControlTemplate x:Key="MenuItem.SeparatorTemplate" TargetType="MenuItem">
     <Border Height="1" Margin="8,4" Background="{DynamicResource Brush.Border}" />
   </ControlTemplate>
@@ -1109,8 +1130,8 @@
         </Grid>
       </Border>
       <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="2" IsOpen="{TemplateBinding IsSubmenuOpen}"
-             AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-        <Border Style="{StaticResource Border.MenuPopup}" Margin="0,0,14,14">
+             AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+        <Border Style="{StaticResource Border.Menu}">
           <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="600">
             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
           </ScrollViewer>
@@ -1166,7 +1187,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <Border Style="{StaticResource Border.MenuPopup}" Margin="0,0,14,14">
+          <Border Style="{StaticResource Border.Menu}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="640">
               <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
             </ScrollViewer>
@@ -1207,7 +1228,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <Border Style="{StaticResource Border.MenuPopup}" Margin="0,0,14,14">
+          <Border Style="{StaticResource Border.Menu}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="640">
               <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
             </ScrollViewer>
