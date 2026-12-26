@@ -134,7 +134,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
                 tour.Turn(16.0, 19.0, kind, "depth", 55, 100);
                 break;
             case "reverb":
-                EffectTour.Effect(plucks(tour, "saw.pluck.crystal", -7.0).Effects, kind, false, ("size", 70), ("decay", 2.2), ("damping", 40), ("preDelay", 20), ("mix", 34));
+                EffectTour.Effect(plucks(tour, "fm.marimba", -5.0).Effects, kind, false, ("size", 70), ("decay", 2.2), ("damping", 40), ("preDelay", 20), ("mix", 34));
                 say(tour, "Short, dry notes", "Now they ring out in a hall", "Decay: from a hall to endless space");
                 tour.Turn(14.5, 18.0, kind, "decay", 2.2, 12);
                 break;
@@ -148,7 +148,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
                 });
                 break;
             case "delay":
-                TrackDefinition single = tour.Notes(tour.Track("Take", "saw.pluck.soft", -5.0), (0, 0.4, 69, 0.85), (0.5, 0.4, 72, 0.8), (4, 0.4, 67, 0.85), (4.5, 0.4, 64, 0.8));
+                TrackDefinition single = tour.Notes(tour.Track("Take", "fm.marimba", -4.0), (0, 0.4, 69, 0.85), (0.5, 0.4, 72, 0.8), (4, 0.4, 67, 0.85), (4.5, 0.4, 64, 0.8));
                 EffectTour.Effect(single.Effects, kind, false, ("sync", 5), ("feedback", 45), ("pingPong", 1), ("mix", 38));
                 say(tour, "Two notes, then silence", "Echoes bounce from left to right", "More feedback, more echoes");
                 tour.Turn(15.0, 18.5, kind, "feedback", 45, 82);
@@ -236,17 +236,17 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
         bool isOn = switchBeat <= 0.0;
         TrackDefinition kit = tour.Drums("pads.house-deep", -15.0, (36, "X...X...X...X..."), (39, "....x.......x..."), (42, "..x...x...x...xo"), (46, "......x........."));
         EffectTour.Effect(kit.Effects, "compressor", isOn, ("threshold", -22), ("ratio", 4), ("attack", 15), ("release", 80), ("makeup", 4));
-        TrackDefinition low = bass(tour, "mono.round-bass", -8.0);
+        TrackDefinition low = bass(tour, "mono.round-bass", -12.0);
         low.Name = "Bass";
         EffectTour.Effect(low.Effects, "saturation", isOn, ("drive", 14), ("character", 0), ("output", -5));
         TrackDefinition pad = tour.Chords(tour.Track("Pad", "saw.pad.warm", -12.0, "track-blue"), 0.7, (0, 4, s_am), (4, 4, s_f));
         EffectTour.Effect(pad.Effects, "phaser", isOn, ("rate", 0.3), ("depth", 80), ("feedback", 45));
         EffectTour.Effect(pad.Effects, "pump", isOn, ("rate", 8), ("depth", 95), ("release", 70));
-        TrackDefinition keys = riff(tour, "fm.tine-epiano", -13.0);
+        TrackDefinition keys = riff(tour, "fm.tine-epiano", -10.0);
         keys.Name = "Keys";
         EffectTour.Effect(keys.Effects, "chorus", isOn, ("rate", 0.5), ("depth", 5), ("delay", 16), ("mix", 55));
         EffectTour.Effect(keys.Effects, "convolution", isOn, ("type", 2), ("decay", 1.8), ("mix", 28));
-        TrackDefinition pluck = tour.Notes(tour.Track("Pluck", "saw.pluck.soft", -9.0, "track-amber"), (0, 0.3, 69, 0.85), (0.75, 0.3, 72, 0.75), (1.5, 0.3, 76, 0.8), (3, 0.3, 74, 0.7), (4, 0.3, 72, 0.85), (4.75, 0.3, 69, 0.75), (5.5, 0.3, 77, 0.8), (7, 0.3, 76, 0.7));
+        TrackDefinition pluck = tour.Notes(tour.Track("Marimba", "fm.marimba", -4.0, "track-amber"), (0, 0.3, 69, 0.85), (0.75, 0.3, 72, 0.75), (1.5, 0.3, 76, 0.8), (3, 0.3, 74, 0.7), (4, 0.3, 72, 0.85), (4.75, 0.3, 69, 0.75), (5.5, 0.3, 77, 0.8), (7, 0.3, 76, 0.7));
         EffectTour.Effect(pluck.Effects, "eq", isOn, ("lowCut", 180), ("highGain", 3));
         EffectTour.Effect(pluck.Effects, "filter", isOn, ("cutoff", 5_000), ("resonance", 35), ("lfoDepth", 25), ("lfoRate", 11));
         EffectTour.Effect(pluck.Effects, "delay", isOn, ("sync", 6), ("feedback", 45), ("pingPong", 1), ("mix", 45));
@@ -277,7 +277,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
             });
         }
 
-        return tour.Build("Pluck", null, 380.0);
+        return tour.Build("Marimba", null, 380.0);
     }
 
     private static void say(EffectTour tour, string dry, string wet, string moved)

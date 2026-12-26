@@ -1,2 +1,2 @@
-["e_open","e_eq","e_filter","e_wah","e_compressor","e_multiband","e_limiter","e_gate","e_deesser","e_pump","e_saturation","e_overdrive","e_distortion","e_amp","e_chorus","e_phaser","e_tremolo","e_reverb","e_convolution","e_delay","e_buildup","e_midifx","e_keylock","e_arp","e_humanizer","e_groove","e_tuner","e_outro"]
+["e_open","e_reverb","e_delay","e_outro"]
 0
