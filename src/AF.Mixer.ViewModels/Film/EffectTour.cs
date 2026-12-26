@@ -100,6 +100,19 @@ internal sealed class EffectTour(MainViewModel main, IFilmAudio audio, double le
         turn(from, to, () => new FilmFocus(knob(), "Knob"), place => knob().KnobPosition = place, [.. values.Select((_, index) => (Func<double>)(() => knob().Info.ToNormalized(values[index])))]);
     }
 
+    /// <summary>Zieht das mittlere Band an der Kurve des Equalizers.</summary>
+    internal void DragBand(double from, double to, params double[] frequencies)
+    {
+        double current = frequencies[0];
+        FilmFocus handle() => new(null, "EqCurve", Math.Log(current / 20.0) / Math.Log(1_000.0), 0.32);
+        turn(from, to, handle, value =>
+        {
+            current = Math.Exp(value);
+            main.Devices!.ChangeParameter(Card("eq").Definition, "midFrequency", current);
+            FilmPointer.Focus = handle();
+        }, [.. frequencies.Select(value => (Func<double>)(() => Math.Log(value)))]);
+    }
+
     /// <summary>Dreht einen benannten Regler einer MIDI-Karte.</summary>
     internal void Turn(double from, double to, string name, Func<object> card, Action<double> set, params double[] values)
         => turn(from, to, () => new FilmFocus(card(), "Named", 0.5, 0.5, RackName: name), set, [.. values.Select(value => (Func<double>)(() => value))]);
@@ -117,6 +130,8 @@ internal sealed class EffectTour(MainViewModel main, IFilmAudio audio, double le
         }
 
         main.LoadProject(Project, null);
+        main.IsBrowserVisible = false;
+        main.VirtualKeyboard.IsShown = false;
         FilmPointer.DockHeight = dockHeight;
         FilmPointer.Focus = null;
         FilmScript script = new() { BeatsPerMinute = Tempo, LengthBeats = lengthBeats };

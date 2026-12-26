@@ -31,7 +31,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
     {
         EffectTour tour = new(main, audio, TakeBeats);
         string shown = "Take";
-        double dock = 330.0;
+        double dock = 620.0;
         tour.Switch(8.0, kind);
         switch (kind)
         {
@@ -40,7 +40,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
                 tour.Master("eq", ("lowCut", 400), ("highCut", 3_200), ("midFrequency", 1_500), ("midGain", 6), ("midQuality", 1.4));
                 shown = string.Empty;
                 say(tour, "The full band", "Only the middle is left, like on a telephone", "The mid band travels up and down");
-                tour.Turn(16.0, 22.5, kind, "midFrequency", 1_500, 350, 6_000, 700);
+                tour.DragBand(16.0, 22.5, 1_500, 350, 6_000, 700);
                 break;
             case "filter":
                 EffectTour.Effect(saw(tour, "saw.chords.soft", -9.0, s_am, s_f).Effects, kind, false, ("type", 0), ("cutoff", 260), ("resonance", 55), ("lfoRate", 5));
@@ -175,7 +175,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
     {
         EffectTour tour = new(main, audio, TakeBeats);
         Func<EffectTour, object> card;
-        double dock = 330.0;
+        double dock = 620.0;
         switch (kind)
         {
             case "midifx":
@@ -185,7 +185,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
                 tour.Switch(7.75, "MIDI effects", () => tour.Shown.MidiEffects!, () => tour.Shown.MidiEffects!.IsEnabled = true);
                 say(tour, "One finger, one note", "Each note becomes a chord in the key of the song", "Strum: the notes arrive one after another");
                 tour.Turn(15.6, 17.6, "Strum", () => tour.Shown.MidiEffects!, value => tour.Shown.MidiEffects!.StrumMilliseconds = value, 0, 110);
-                dock = 470.0;
+                dock = 620.0;
                 break;
             case "keylock":
                 TrackDefinition wrong = tour.Notes(tour.Track("Take", "keys.studio-upright", -4.0),
@@ -195,7 +195,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
                 tour.Switch(7.75, "MIDI effects", () => tour.Shown.MidiEffects!, () => tour.Shown.MidiEffects!.IsEnabled = true);
                 say(tour, "A melody full of wrong notes", "Lock to key moves each one into A minor", "Random velocity makes every note different");
                 tour.Turn(16.0, 18.0, "Random", () => tour.Shown.MidiEffects!, value => tour.Shown.MidiEffects!.VelocityRandomPercent = value, 0, 80);
-                dock = 470.0;
+                dock = 620.0;
                 break;
             case "arp":
                 TrackDefinition held = tour.Chords(tour.Track("Take", "saw.pluck.soft", -7.0), 0.8, (0, 3.95, s_am), (4, 3.95, s_f));

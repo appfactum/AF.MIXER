@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using AF.Mixer.App.Controls;
@@ -63,7 +63,7 @@ internal sealed class FilmMouse(Action<string> log)
         if (wanted is { } goal)
         {
             // Beim Ziehen folgt der Zeiger genau, sonst gleitet er in gut einer halben Sekunde hin.
-            double share = _drag is not null || _position is null || (FilmPointer.IsPressed && focus?.Control is "RondoStage" or "MotionDrag") ? 1.0 : 1.0 - Math.Exp(-step * 6.5);
+            double share = _drag is not null || _position is null || (FilmPointer.IsPressed && focus?.Control is "RondoStage" or "MotionDrag" or "EqCurve") ? 1.0 : 1.0 - Math.Exp(-step * 6.5);
             Point from = _position ?? goal;
             _position = new Point(from.X + ((goal.X - from.X) * share), from.Y + ((goal.Y - from.Y) * share));
         }
@@ -135,6 +135,7 @@ internal sealed class FilmMouse(Action<string> log)
                 "SoundPad" => find(window, element => element is XyPad),
                 "DrawbarPanel" => find(window, element => element is DrawbarPanel && element.ActualHeight > 80.0),
                 "SamplerZoneMapView" => find(window, element => element is SamplerZoneMapView),
+                "EqCurve" => find(window, element => element is EqCurveView),
                 "RondoStage" => find(window, element => element is RondoStageView),
                 "MotionHandle" => find(window, element => element.Name == "MotionHandle"),
                 "MenuItem" => findMenuItem(focus.RackName),

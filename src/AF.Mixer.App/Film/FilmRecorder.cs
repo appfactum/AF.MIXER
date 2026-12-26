@@ -412,7 +412,27 @@ internal static class FilmRecorder
         if (Math.Abs(card.ActualWidth - s_cardWidth) > 0.5)
         {
             s_cardWidth = card.ActualWidth;
-            s_log!.WriteLine(string.Create(CultureInfo.InvariantCulture, $"KARTE {card.ActualWidth:0} x {card.ActualHeight:0}"));
+            double missing = 0.0;
+            void measure(DependencyObject node)
+            {
+                if (node is System.Windows.Controls.ScrollViewer { IsVisible: true } viewer)
+                {
+                    missing = Math.Max(missing, viewer.ExtentHeight - viewer.ViewportHeight);
+                }
+
+                if (node is System.Windows.Controls.ScrollViewer { IsVisible: true, Content: FrameworkElement body } holder)
+                {
+                    s_log!.WriteLine(string.Create(CultureInfo.InvariantCulture, $"INHALT {body.DesiredSize.Height:0} in {holder.ViewportHeight:0}"));
+                }
+
+                for (int index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++)
+                {
+                    measure(VisualTreeHelper.GetChild(node, index));
+                }
+            }
+
+            measure(card);
+            s_log!.WriteLine(string.Create(CultureInfo.InvariantCulture, $"KARTE {card.ActualWidth:0} x {card.ActualHeight:0}, es fehlen {missing:0}"));
         }
 
         const double margin = 10.0;
@@ -421,11 +441,12 @@ internal static class FilmRecorder
         double width = card.ActualWidth + (2.0 * margin);
         Point corner = card.TransformToAncestor(window).Transform(new Point(-margin, -margin));
         Rect region = new(corner.X, corner.Y, width, height);
+        Vector place = VisualTreeHelper.GetOffset(card);
         DrawingVisual visual = new();
         using (DrawingContext drawing = visual.RenderOpen())
         {
             Rect target = new(0.0, 0.0, width, height);
-            drawing.DrawRectangle(new VisualBrush(card) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(-margin, -margin, width, height), Stretch = Stretch.Fill }, null, target);
+            drawing.DrawRectangle(new VisualBrush(card) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(place.X - margin, place.Y - margin, width, height), Stretch = Stretch.Fill }, null, target);
         }
 
         int pixelWidth = (int)(width * scale);
@@ -456,7 +477,7 @@ internal static class FilmRecorder
             return null;
         }
 
-        if (node is global::AF.Mixer.App.Controls.Plate plate && ReferenceEquals(plate.DataContext, context))
+        if (node is global::AF.Mixer.App.Controls.Plate plate && ReferenceEquals(plate.DataContext, context) && plate.ActualHeight > 100.0)
         {
             return plate;
         }
