@@ -202,7 +202,7 @@
                 </TextBlock.LayoutTransform>
               </TextBlock>
             </DockPanel>
-            <ScrollViewer Style="{StaticResource ScrollViewer.Card}" Width="206" Visibility="{Binding IsEnabled, Converter={StaticResource BooleanToVisibility}}">
+            <ScrollViewer Style="{StaticResource ScrollViewer.Card}" Width="234" Visibility="{Binding IsEnabled, Converter={StaticResource BooleanToVisibility}}">
               <StackPanel>
                 <DockPanel>
                   <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
@@ -212,7 +212,7 @@
                   <TextBlock Text="{loc:Loc MidiFx_Title}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
                 </DockPanel>
                 <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
-                <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
+                <Border controls:DisplayScope.IsScreen="True" Width="222" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
                         loc:ContextHelp.Title="{loc:Loc MidiFx_Title}" loc:ContextHelp.Key="Help_MidiFxDisplay">
                   <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
                 </Border>
