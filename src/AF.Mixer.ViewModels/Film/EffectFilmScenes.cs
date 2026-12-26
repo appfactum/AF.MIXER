@@ -14,6 +14,9 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
     private static readonly int[] s_dm = [57, 62, 65];
     private static readonly int[] s_em = [55, 59, 64];
 
+    // Höhe des Bereichs, bei der die Karte ohne Rollbalken und ohne Leerraum passt.
+    private static readonly Dictionary<string, double> s_docks = new() { ["amp"] = 644, ["arp"] = 403, ["buildup"] = 508, ["chorus"] = 508, ["compressor"] = 540, ["convolution"] = 540, ["deesser"] = 448, ["delay"] = 572, ["distortion"] = 540, ["eq"] = 364, ["filter"] = 500, ["gate"] = 524, ["groove"] = 371, ["humanizer"] = 339, ["keylock"] = 487, ["limiter"] = 436, ["midifx"] = 487, ["multiband"] = 580, ["overdrive"] = 468, ["phaser"] = 508, ["pump"] = 468, ["reverb"] = 508, ["saturation"] = 468, ["tremolo"] = 532, ["tuner"] = 448, ["wah"] = 532 };
+
     /// <summary>Richtet die Szene ein.</summary>
     public FilmScript Create(string scene)
     {
@@ -31,7 +34,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
     {
         EffectTour tour = new(main, audio, TakeBeats);
         string shown = "Take";
-        double dock = 620.0;
+        double dock = s_docks[kind];
         tour.Switch(8.0, kind);
         switch (kind)
         {
@@ -175,7 +178,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
     {
         EffectTour tour = new(main, audio, TakeBeats);
         Func<EffectTour, object> card;
-        double dock = 620.0;
+        double dock = s_docks[kind];
         switch (kind)
         {
             case "midifx":
@@ -185,7 +188,6 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
                 tour.Switch(7.75, "MIDI effects", () => tour.Shown.MidiEffects!, () => tour.Shown.MidiEffects!.IsEnabled = true);
                 say(tour, "One finger, one note", "Each note becomes a chord in the key of the song", "Strum: the notes arrive one after another");
                 tour.Turn(15.6, 17.6, "Strum", () => tour.Shown.MidiEffects!, value => tour.Shown.MidiEffects!.StrumMilliseconds = value, 0, 110);
-                dock = 620.0;
                 break;
             case "keylock":
                 TrackDefinition wrong = tour.Notes(tour.Track("Take", "keys.studio-upright", -4.0),
@@ -195,7 +197,6 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
                 tour.Switch(7.75, "MIDI effects", () => tour.Shown.MidiEffects!, () => tour.Shown.MidiEffects!.IsEnabled = true);
                 say(tour, "A melody full of wrong notes", "Lock to key moves each one into A minor", "Random velocity makes every note different");
                 tour.Turn(16.0, 18.0, "Random", () => tour.Shown.MidiEffects!, value => tour.Shown.MidiEffects!.VelocityRandomPercent = value, 0, 80);
-                dock = 620.0;
                 break;
             case "arp":
                 TrackDefinition held = tour.Chords(tour.Track("Take", "saw.pluck.soft", -7.0), 0.8, (0, 3.95, s_am), (4, 3.95, s_f));
@@ -238,7 +239,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
         TrackDefinition low = bass(tour, "mono.round-bass", -8.0);
         low.Name = "Bass";
         EffectTour.Effect(low.Effects, "saturation", isOn, ("drive", 14), ("character", 0), ("output", -5));
-        TrackDefinition pad = tour.Chords(tour.Track("Pad", "saw.pad.warm", -12.0, "track-purple"), 0.7, (0, 4, s_am), (4, 4, s_f));
+        TrackDefinition pad = tour.Chords(tour.Track("Pad", "saw.pad.warm", -12.0, "track-blue"), 0.7, (0, 4, s_am), (4, 4, s_f));
         EffectTour.Effect(pad.Effects, "phaser", isOn, ("rate", 0.3), ("depth", 80), ("feedback", 45));
         EffectTour.Effect(pad.Effects, "pump", isOn, ("rate", 8), ("depth", 95), ("release", 70));
         TrackDefinition keys = riff(tour, "fm.tine-epiano", -13.0);
@@ -250,8 +251,20 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
         EffectTour.Effect(pluck.Effects, "filter", isOn, ("cutoff", 5_000), ("resonance", 35), ("lfoDepth", 25), ("lfoRate", 11));
         EffectTour.Effect(pluck.Effects, "delay", isOn, ("sync", 6), ("feedback", 45), ("pingPong", 1), ("mix", 45));
         EffectTour.Effect(pluck.Effects, "reverb", isOn, ("size", 85), ("decay", 5.5), ("mix", 40));
+        low.Clips[0].Name = "Bass";
+        keys.Clips[0].Name = "Keys";
         if (!isOn)
         {
+            FilmFocus button() => new(tour.Shown, "Named", RackName: "+ Effect");
+            tour.Do(1.5, "Zeiger", () => FilmPointer.Focus = button());
+            tour.Do(3.9, "Drücken", () => FilmPointer.IsPressed = true);
+            tour.Do(4.0, "Menü auf", () => FilmPointer.Menu = button());
+            tour.Do(4.4, "Loslassen", () => FilmPointer.IsPressed = false);
+            tour.Do(12.0, "Menü zu", () =>
+            {
+                FilmPointer.Menu = null;
+                FilmPointer.Focus = null;
+            });
             tour.Do(switchBeat, "Alle Effekte an", () =>
             {
                 foreach (DeviceTargetViewModel target in main.Devices!.Targets)
