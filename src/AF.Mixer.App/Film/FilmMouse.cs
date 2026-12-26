@@ -127,7 +127,7 @@ internal sealed class FilmMouse(Action<string> log)
 
     private Point? locate(Window window, FilmFocus focus)
     {
-        if (_focus is null || (focus.Control.Length == 0 && !ReferenceEquals(_focus.Context, focus.Context)) || _focus.Control != focus.Control || (_focus.RackName != focus.RackName && focus.Control != "RackCanvas") || (focus.Control == "Named" && !ReferenceEquals(_focus.Context, focus.Context)) || _element is not { IsVisible: true } || !_element.IsLoaded)
+        if (_focus is null || ((focus.Control.Length == 0 || focus.Control == "Knob") && !ReferenceEquals(_focus.Context, focus.Context)) || _focus.Control != focus.Control || (_focus.RackName != focus.RackName && focus.Control != "RackCanvas") || (focus.Control == "Named" && !ReferenceEquals(_focus.Context, focus.Context)) || _element is not { IsVisible: true } || !_element.IsLoaded)
         {
             _element = focus.Control switch
             {

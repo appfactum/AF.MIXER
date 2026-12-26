@@ -301,6 +301,7 @@ public sealed class RondoFilmScenes(MainViewModel main, IFilmAudio audio)
         tour.Press(5.0, () => RondoTour.Named(tour.Text("Rondo_Catch")), () => Rondo.CatchCommand.Execute(null));
         tour.Point(7.5, () => null);
         tour.Target(12.0, "main");
+        tour.Camera(14.5, "clip", 1.7);
         return tour.Build("Pluck");
     }
 

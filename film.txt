@@ -1,2 +1,2 @@
-["r_open","r_rings","r_chords","r_knobs","r_drums","r_rules","r_vary","r_motion","r_song","r_outro"]
+["r_knobs","r_motion"]
 0

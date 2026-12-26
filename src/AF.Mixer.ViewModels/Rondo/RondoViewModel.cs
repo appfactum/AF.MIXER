@@ -320,6 +320,7 @@ public sealed partial class RondoViewModel : ObservableObject, IDisposable
             {
                 changeLive(pattern => pattern.MotionDepth = Math.Clamp(value, 0.0, 1.0), "Edit_RondoMotion");
                 OnPropertyChanged(nameof(MotionDepthText));
+                OnPropertyChanged();
             }
         }
     }
