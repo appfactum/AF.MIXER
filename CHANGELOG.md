@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Symbole im Effektmenü
+
+- „Effekt hinzufügen“ zeigt vor jedem Effekt ein **Symbol**, das sagt, was er tut: Pfeile, die zusammendrücken (Kompressor), ein Pfeil unter einer Decke (Limiter), ein Blitz (Distortion), eine Stimmgabel (Stimmgerät). Der Eintrag „Plugins“ trägt einen Stecker.
+- 13 der vorhandenen Symbole sind neu gezeichnet, weil sie sich klein kaum unterschieden. Zugeklappte Effektkarten zeigen dieselben Symbole.
+
 ## Neuer Sequenzer: AF Rondo
 
 - **AF Rondo** ist ein Ring-Sequenzer als eigene Clip-Art. Rechtsklick auf eine Instrumentenspur → „Neuer Rondo-Clip“, oder Strg+Umschalt+O. Ein passendes Startmuster spielt sofort.

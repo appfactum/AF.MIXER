@@ -1090,10 +1090,14 @@
       <Border x:Name="ItemBorder" Background="Transparent" CornerRadius="{StaticResource Radius.Md}" Padding="8,6" MinWidth="220">
         <Grid>
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="22" />
+            <ColumnDefinition Width="Auto" MinWidth="22" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
+          <!-- Symbol vor dem Namen (Effektmenü). Der negative Rand hält die Zeilen so hoch wie ohne Symbol. -->
+          <controls:EffectGlyph x:Name="Glyph" Grid.Column="0" Width="20" Height="20" Margin="0,-4,10,-4" VerticalAlignment="Center"
+                                Kind="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}"
+                                Stroke="{DynamicResource Brush.Text.Secondary}" Accent="{DynamicResource Brush.Accent.Text}" />
           <TextBlock x:Name="CheckMark" Grid.Column="0" Text="✓" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}"
                      VerticalAlignment="Center" Visibility="Collapsed" />
           <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
@@ -1114,6 +1118,9 @@
       </Popup>
     </Grid>
     <ControlTemplate.Triggers>
+      <Trigger Property="Icon" Value="{x:Null}">
+        <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" />
+      </Trigger>
       <Trigger Property="IsHighlighted" Value="True">
         <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
       </Trigger>
@@ -1136,6 +1143,7 @@
     <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
     <Setter Property="Header" Value="{Binding Title}" />
     <Setter Property="Command" Value="{Binding Command}" />
+    <Setter Property="Icon" Value="{Binding GlyphKind}" />
     <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=OneWay}" />
     <Setter Property="ItemsSource" Value="{Binding Children}" />
     <Setter Property="InputGestureText" Value="{Binding ShortcutText}" />

@@ -2198,3 +2198,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 211.10 Rondo-Clip in den Clip-Launcher ziehen und starten; Doppelklick auf den Platz öffnet das Rondo-Fenster.
 - [ ] 211.11 Beispielprojekt „Umlaufbahnen“ öffnen und abspielen: Zupfklang, Glocken und Bass klingen harmonisch, das Schlagzeug liegt deutlich unter der Musik.
 - [ ] 211.12 Einstellungen → Bewegung reduzieren: keine Funken und kein Nachleuchten mehr, „Abwickeln“ springt.
+
+## 212. Symbole im Effektmenü
+
+- [ ] 212.1 Spur wählen → Geräte → „Effekt hinzufügen“: Vor jedem der 21 Effekte steht ein Symbol, alle Namen beginnen auf derselben Höhe.
+- [ ] 212.2 Die Symbole sind im hellen und im dunklen Design gut zu erkennen, auch auf der markierten Zeile.
+- [ ] 212.3 Dasselbe Menü über den Inspektor und über das Hauptmenü öffnen: gleiche Symbole.
+- [ ] 212.4 Einen Effekt einfügen und seine Karte zuklappen: Sie zeigt dasselbe Symbol wie das Menü.
+- [ ] 212.5 Andere Menüs (Klang, Spur, Datei) sehen aus wie vorher; Häkchen stehen weiter vor dem Namen.

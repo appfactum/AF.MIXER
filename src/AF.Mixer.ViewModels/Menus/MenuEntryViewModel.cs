@@ -62,6 +62,9 @@ public sealed class MenuEntryViewModel : ObservableObject
     /// <summary>Ressourcenschlüssel des Hilfetexts für den Tooltip; leer ohne Hilfe.</summary>
     public string HelpKey { get; }
 
+    /// <summary>Kennung des Symbols vor dem Namen (Effektart, „plugin“); null ohne Symbol.</summary>
+    public string? GlyphKind { get; init; }
+
     /// <summary>Untermenü.</summary>
     public ObservableCollection<MenuEntryViewModel> Children { get; }
 
@@ -71,12 +74,16 @@ public sealed class MenuEntryViewModel : ObservableObject
     /// <summary>Normaler Eintrag.</summary>
     public static MenuEntryViewModel Item(string title, ICommand command, bool isChecked = false) => new(title, command, isChecked, false, []);
 
+    /// <summary>Eintrag mit Symbol vor dem Namen.</summary>
+    public static MenuEntryViewModel GlyphItem(string title, ICommand command, string glyphKind) => new(title, command, false, false, []) { GlyphKind = glyphKind };
+
     /// <summary>Eintrag eines Befehls mit Tastenkürzel, Hilfe und optionalem Ein/Aus-Zustand.</summary>
     public static MenuEntryViewModel Action(string title, ICommand command, string shortcutText, string helpKey, Func<bool>? isCheckedProvider = null, Func<string>? titleProvider = null)
         => new(title, command, false, false, [], shortcutText, helpKey, isCheckedProvider, titleProvider: titleProvider);
 
     /// <summary>Untermenü.</summary>
-    public static MenuEntryViewModel Submenu(string title, IReadOnlyList<MenuEntryViewModel> children) => new(title, null, false, false, children);
+    public static MenuEntryViewModel Submenu(string title, IReadOnlyList<MenuEntryViewModel> children, string? glyphKind = null)
+        => new(title, null, false, false, children) { GlyphKind = glyphKind };
 
     /// <summary>Untermenü, dessen Inhalt bei jedem Öffnen neu erzeugt wird.</summary>
     public static MenuEntryViewModel DynamicSubmenu(string title, Func<IEnumerable<MenuEntryViewModel>> childrenProvider, string helpKey = "")
