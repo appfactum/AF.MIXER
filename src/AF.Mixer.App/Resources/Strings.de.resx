@@ -11851,6 +11851,7 @@ Jeder Knopf erklärt sich selbst: Maus darüber halten zeigt einen kurzen Toolti
 • Spur hinzufügen mit + oder indem du einen Klang aus dem Browser auf die freie Fläche ziehst.
 • Doppelklick auf eine freie Stelle einer Instrumentenspur legt einen Clip an; Enter öffnet ihn in der Piano-Roll.
 • Clips verschieben durch Ziehen, Länge am rechten Rand ändern, Strg+D verdoppelt, Strg+T teilt an der Abspielposition.
+• Rechtsklick auf einen Clip: Ausschneiden oder Kopieren; Rechtsklick auf eine leere Stelle: Einfügen – auch auf einer anderen Spur.
 • Abschnitte (Intro, Strophe, Refrain) stehen im Lineal: Rechtsklick darauf legt einen an, benennt ihn um oder färbt ihn.
 • Strg+L schaltet den Loop ein; Ziehen im Lineal setzt seinen Bereich.
 
@@ -20989,6 +20990,30 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
   </data>
   <data name="LaneMenu_NewRondo" xml:space="preserve">
     <value>Neuer Rondo-Clip (Sequenzer)</value>
+  </data>
+  <data name="ClipMenu_Cut" xml:space="preserve">
+    <value>Ausschneiden</value>
+  </data>
+  <data name="ClipMenu_Copy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="LaneMenu_Paste" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="Help_ClipMenuCut" xml:space="preserve">
+    <value>Nimmt den Clip aus der Spur und legt ihn in die Zwischenablage. Rechtsklick auf eine leere Stelle → „Einfügen“ setzt ihn dort wieder ein.</value>
+  </data>
+  <data name="Help_ClipMenuCopy" xml:space="preserve">
+    <value>Legt eine Kopie des Clips in die Zwischenablage. Rechtsklick auf eine leere Stelle → „Einfügen“ setzt sie dort ein, beliebig oft.</value>
+  </data>
+  <data name="Help_LaneMenuPaste" xml:space="preserve">
+    <value>Setzt den Clip aus der Zwischenablage an dieser Stelle ein (am Raster). Audio-Clips passen nur auf Audiospuren, Noten-Clips nur auf Instrumentenspuren.</value>
+  </data>
+  <data name="Edit_CutClip" xml:space="preserve">
+    <value>Clip ausschneiden</value>
+  </data>
+  <data name="Edit_PasteClip" xml:space="preserve">
+    <value>Clip einfügen</value>
   </data>
   <data name="LaneMenu_NewClip" xml:space="preserve">
     <value>Neuer leerer Clip</value>

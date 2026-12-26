@@ -525,7 +525,8 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// Rechtsklick auf einen Clip im Arrangement: öffnen, duplizieren, teilen, in den Clip-Launcher kopieren, löschen.
+    /// Rechtsklick auf einen Clip im Arrangement: öffnen, ausschneiden, kopieren, duplizieren, teilen, in den Clip-Launcher
+    /// kopieren, löschen.
     /// Der Clip wird dafür gewählt; die Befehle wirken immer auf ihn (nicht auf eine Auswahl in der Piano-Roll).
     /// </summary>
     public IReadOnlyList<MenuEntryViewModel> BuildClipMenu(ClipViewModel clip)
@@ -548,6 +549,8 @@ public sealed partial class MainViewModel
                 _localizationService[clip.IsAudio ? "ClipMenu_EditInInspector" : (clip.Track.IsDrumTrack ? "ClipMenu_OpenDrumEditor" : "ClipMenu_OpenPianoRoll")],
                 new RelayCommand(() => OpenClipInEditor(clip)), string.Empty, "Help_ClipMenuOpen"),
             MenuEntryViewModel.Separator(),
+            MenuEntryViewModel.Action(_localizationService["ClipMenu_Cut"], new RelayCommand(() => Arrangement.CutClip(clip)), string.Empty, "Help_ClipMenuCut"),
+            MenuEntryViewModel.Action(_localizationService["ClipMenu_Copy"], new RelayCommand(() => Arrangement.CopyClip(clip)), string.Empty, "Help_ClipMenuCopy"),
             MenuEntryViewModel.Action(_localizationService["Menu_Duplicate"], new RelayCommand(() =>
             {
                 Arrangement.SelectClip(clip);

@@ -753,6 +753,64 @@ public sealed class ArrangementViewModel : ObservableObject
         return dropped;
     }
 
+    // Inhalt der Zwischenablage: ein eigener Abzug, den spätere Änderungen am Song nicht mehr berühren.
+    private MidiClipDefinition? _clipClipboard;
+
+    /// <summary>Legt eine Kopie des Clips in die Zwischenablage; der Song ändert sich nicht.</summary>
+    public void CopyClip(ClipViewModel clip)
+    {
+        ArgumentNullException.ThrowIfNull(clip);
+        _clipClipboard = clip.Definition.Clone();
+    }
+
+    /// <summary>Legt den Clip in die Zwischenablage und entfernt ihn aus der Spur (eigener Rückgängig-Schritt).</summary>
+    public void CutClip(ClipViewModel clip)
+    {
+        CopyClip(clip);
+        if (ReferenceEquals(_selectedClip, clip))
+        {
+            SelectClip(null);
+        }
+
+        clip.Track.DeleteClip(clip, "Edit_CutClip");
+    }
+
+    /// <summary>True, wenn ein Clip in der Zwischenablage liegt, der auf diese Spur passt (Audio zu Audio, Noten zu Noten).</summary>
+    public bool CanPasteClip(TrackViewModel track)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        return _clipClipboard is { } clipDefinition && track.CanReceiveClip(clipDefinition);
+    }
+
+    /// <summary>
+    /// Fügt den Clip der Zwischenablage in die Spur ein und wählt ihn aus (eigener Rückgängig-Schritt). Er beginnt auf der
+    /// Rasterlinie links von <paramref name="beat"/>, aber nicht vor dem Ende eines Clips, der dazwischen aufhört.
+    /// Die Zwischenablage bleibt gefüllt.
+    /// </summary>
+    /// <returns>Der eingefügte Clip oder null, wenn nichts Passendes in der Zwischenablage liegt.</returns>
+    public ClipViewModel? PasteClip(TrackViewModel track, double beat)
+    {
+        if (!CanPasteClip(track))
+        {
+            return null;
+        }
+
+        double startBeat = Math.Max(0.0, EditGrid.SnapDown(beat, ClipSnapBeats));
+        foreach (ClipViewModel neighbor in track.Clips)
+        {
+            if (neighbor.EndBeat <= beat && neighbor.EndBeat > startBeat)
+            {
+                startBeat = neighbor.EndBeat;
+            }
+        }
+
+        MidiClipDefinition pasted = _clipClipboard!.Clone();
+        pasted.StartBeat = startBeat;
+        ClipViewModel clip = track.AddClip(pasted, "Edit_PasteClip");
+        SelectClip(clip);
+        return clip;
+    }
+
     /// <summary>Wählt eine Spur aus (über den Rückruf des Hauptfensters).</summary>
     public void SelectTrack(TrackViewModel track) => _selectTrack(track);
 

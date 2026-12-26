@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Clips über die Zwischenablage
+
+- Das Kontextmenü der Clips im Arrangement hat jetzt **Ausschneiden** und **Kopieren**, das Menü einer leeren Stelle **Einfügen**. So lassen sich Loops an eine andere Stelle oder auf eine andere Spur bringen, auch mehrmals hintereinander.
+- Eingefügt wird an der angeklickten Stelle am Raster, direkt hinter einem Clip schließt der eingefügte bündig an. Audio-Clips passen nur auf Audiospuren, Noten-Clips nur auf Instrumentenspuren; sonst ist „Einfügen“ grau.
+- Audiospuren zeigen damit auch auf einer leeren Stelle ein Kontextmenü.
+
 ## Menüs mit Acryl
 
 - Unter **Windows 11** zeigen alle Kontextmenüs, das Hauptmenü, ihre Untermenüs und die aufgeklappten Auswahllisten den **Acryl-Effekt** des Systems: Der Hintergrund scheint weichgezeichnet durch, Ecken und Rand zeichnet Windows. Im hellen wie im dunklen Design.

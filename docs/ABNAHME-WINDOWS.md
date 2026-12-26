@@ -2216,3 +2216,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 213.5 AF.MIXER auf hohen Kontrast stellen: Menüs sind deckend.
 - [ ] 213.6 Auswahllisten öffnen (Klänge → „Instrument“, Effektkarte → Preset, Einstellungen): gleicher Effekt, die Liste ist mindestens so breit wie das Feld, lange Listen lassen sich blättern.
 - [ ] 213.7 Bei laufender Wiedergabe ein Menü offen lassen: kein Knacken, keine ruckelnde Anzeige.
+
+## 214. Clips über die Zwischenablage
+
+- [ ] 214.1 Rechtsklick auf einen Loop → „Kopieren“, Rechtsklick auf eine leere Stelle derselben Spur → „Einfügen“: Die Kopie liegt am Raster an der angeklickten Stelle und ist ausgewählt. Noch einmal einfügen geht auch.
+- [ ] 214.2 „Ausschneiden“, dann auf einer anderen Spur derselben Art „Einfügen“: Der Clip ist umgezogen und klingt gleich; Strg+Z zweimal stellt alles wieder her.
+- [ ] 214.3 Audio-Clip kopieren, Rechtsklick auf eine leere Stelle einer Instrumentenspur: „Einfügen“ ist grau; auf einer Audiospur geht es. Umgekehrt mit einem Noten-Clip genauso.
+- [ ] 214.4 Direkt nach dem Programmstart ist „Einfügen“ grau.

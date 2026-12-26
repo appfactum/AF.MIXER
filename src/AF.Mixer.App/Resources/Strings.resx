@@ -11850,6 +11850,7 @@ Every button explains itself: hold the mouse over it for a short tooltip, press 
 • Add a track with + or by dragging a sound from the browser onto the empty area.
 • Double-click an empty spot on an instrument track to create a clip; Enter opens it in the piano roll.
 • Move clips by dragging, change their length at the right edge, Ctrl+D duplicates, Ctrl+T splits at the playhead.
+• Right-click a clip: Cut or Copy; right-click an empty spot: Paste – on another track, too.
 • Sections (intro, verse, chorus) live in the ruler: right-click it to add, rename or recolour one.
 • Ctrl+L switches the loop on; drag in the ruler to set the loop range.
 
@@ -20988,6 +20989,30 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="LaneMenu_NewRondo" xml:space="preserve">
     <value>New Rondo clip (sequencer)</value>
+  </data>
+  <data name="ClipMenu_Cut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="ClipMenu_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="LaneMenu_Paste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="Help_ClipMenuCut" xml:space="preserve">
+    <value>Takes the clip off the track and puts it on the clipboard. Right-click an empty spot → “Paste” places it there.</value>
+  </data>
+  <data name="Help_ClipMenuCopy" xml:space="preserve">
+    <value>Puts a copy of the clip on the clipboard. Right-click an empty spot → “Paste” places it there, as often as you like.</value>
+  </data>
+  <data name="Help_LaneMenuPaste" xml:space="preserve">
+    <value>Places the clip from the clipboard here (on the grid). Audio clips only fit on audio tracks, note clips only on instrument tracks.</value>
+  </data>
+  <data name="Edit_CutClip" xml:space="preserve">
+    <value>Cut clip</value>
+  </data>
+  <data name="Edit_PasteClip" xml:space="preserve">
+    <value>Paste clip</value>
   </data>
   <data name="LaneMenu_NewClip" xml:space="preserve">
     <value>New empty clip</value>
