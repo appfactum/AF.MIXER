@@ -251,6 +251,11 @@ public sealed class RondoStageView : FrameworkElement
     private void onRendering(object? sender, EventArgs eventArguments)
     {
         TimeSpan now = eventArguments is RenderingEventArgs rendering ? rendering.RenderingTime : TimeSpan.FromMilliseconds(Environment.TickCount64);
+        if (global::AF.Mixer.ViewModels.Film.FilmClock.IsFilming)
+        {
+            now = TimeSpan.FromMilliseconds(1.0 + global::AF.Mixer.ViewModels.Film.FilmClock.FilmMilliseconds);
+        }
+
         if (now == _lastFrame || Rondo is not RondoViewModel rondo)
         {
             return;

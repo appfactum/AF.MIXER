@@ -20,6 +20,9 @@ public static class FilmPointer
     /// <summary>Die Maustaste ist gedrückt (der Zeiger wird kleiner und bekommt einen Ring).</summary>
     public static bool IsPressed { get; set; }
 
+    /// <summary>Knopf, dessen Menü offen ist; null = kein Menü.</summary>
+    public static FilmFocus? Menu { get; set; }
+
     /// <summary>Laufendes Ziehen einer Modulationsquelle; null = keins.</summary>
     public static FilmDrag? Drag { get; set; }
 

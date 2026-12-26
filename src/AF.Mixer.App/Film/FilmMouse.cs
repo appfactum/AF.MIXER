@@ -63,7 +63,7 @@ internal sealed class FilmMouse(Action<string> log)
         if (wanted is { } goal)
         {
             // Beim Ziehen folgt der Zeiger genau, sonst gleitet er in gut einer halben Sekunde hin.
-            double share = _drag is not null || _position is null ? 1.0 : 1.0 - Math.Exp(-step * 6.5);
+            double share = _drag is not null || _position is null || (FilmPointer.IsPressed && focus?.Control is "RondoStage" or "MotionDrag") ? 1.0 : 1.0 - Math.Exp(-step * 6.5);
             Point from = _position ?? goal;
             _position = new Point(from.X + ((goal.X - from.X) * share), from.Y + ((goal.Y - from.Y) * share));
         }
@@ -127,7 +127,7 @@ internal sealed class FilmMouse(Action<string> log)
 
     private Point? locate(Window window, FilmFocus focus)
     {
-        if (_focus is null || (focus.Control.Length == 0 && !ReferenceEquals(_focus.Context, focus.Context)) || _focus.Control != focus.Control || _element is not { IsVisible: true } || !_element.IsLoaded)
+        if (_focus is null || (focus.Control.Length == 0 && !ReferenceEquals(_focus.Context, focus.Context)) || _focus.Control != focus.Control || (_focus.RackName != focus.RackName && focus.Control != "RackCanvas") || (focus.Control == "Named" && !ReferenceEquals(_focus.Context, focus.Context)) || _element is not { IsVisible: true } || !_element.IsLoaded)
         {
             _element = focus.Control switch
             {
@@ -135,6 +135,11 @@ internal sealed class FilmMouse(Action<string> log)
                 "SoundPad" => find(window, element => element is XyPad),
                 "DrawbarPanel" => find(window, element => element is DrawbarPanel && element.ActualHeight > 80.0),
                 "SamplerZoneMapView" => find(window, element => element is SamplerZoneMapView),
+                "RondoStage" => find(window, element => element is RondoStageView),
+                "MotionHandle" => find(window, element => element.Name == "MotionHandle"),
+                "MenuItem" => findMenuItem(focus.RackName),
+                "Named" => find(window, element => element is System.Windows.Controls.Control control && (focus.Context is null || ReferenceEquals(element.DataContext, focus.Context))
+                    && (((control as System.Windows.Controls.ContentControl)?.Content as string) == focus.RackName || System.Windows.Automation.AutomationProperties.GetName(element) == focus.RackName)),
                 "Quelle" => find(window, element => ReferenceEquals(element.DataContext, focus.Context) && ModulationDrag.GetIsSource(element)),
                 _ => find(window, element => ReferenceEquals(element.DataContext, focus.Context) && ModulationDrag.GetIsTarget(element))
                     ?? find(window, element => ReferenceEquals(element.DataContext, focus.Context)),
@@ -149,6 +154,24 @@ internal sealed class FilmMouse(Action<string> log)
         if (_element is null)
         {
             return null;
+        }
+
+        if (focus.Control == "MotionDrag" && find(window, element => element.Name == "MotionHandle") is { } handle)
+        {
+            Point from = centerOf(window, handle, 0.5, 0.5);
+            Point to = centerOf(window, _element, 0.5, 0.5);
+            return new Point(from.X + ((to.X - from.X) * focus.Horizontal), from.Y + ((to.Y - from.Y) * focus.Horizontal) - (Math.Sin(focus.Horizontal * Math.PI) * 18.0));
+        }
+
+        if (focus.Control == "Knob")
+        {
+            return centerOf(window, _element, 0.5, 0.34);
+        }
+
+        if (focus.Control == "MenuItem")
+        {
+            Point corner = _element.PointToScreen(new Point(Math.Min(90.0, _element.ActualWidth * 0.5), _element.ActualHeight * 0.55));
+            return window.PointFromScreen(corner);
         }
 
         if (_element is RackCanvas canvas)
@@ -182,6 +205,62 @@ internal sealed class FilmMouse(Action<string> log)
 
     private static Point centerOf(Window window, FrameworkElement element, double horizontal, double vertical)
         => element.TransformToAncestor(window).Transform(new Point(element.ActualWidth * horizontal, element.ActualHeight * vertical));
+
+    /// <summary>Öffnet oder schließt das Menü des gezeigten Knopfs.</summary>
+    internal void UpdateMenu(Window window)
+    {
+        if (ReferenceEquals(FilmPointer.Menu, _menu))
+        {
+            return;
+        }
+
+        if (_openMenu is not null)
+        {
+            _openMenu.IsOpen = false;
+            _openMenu = null;
+        }
+
+        _menu = FilmPointer.Menu;
+        if (_menu is { } wanted)
+        {
+            FrameworkElement? button = find(window, element => element is System.Windows.Controls.Primitives.ButtonBase
+                && (wanted.Context is null || ReferenceEquals(element.DataContext, wanted.Context))
+                && (wanted.RackName.Length == 0 || ((element as System.Windows.Controls.ContentControl)?.Content as string) == wanted.RackName));
+            if (button?.ContextMenu is { } menu)
+            {
+                menu.StaysOpen = true;
+                button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                _openMenu = menu;
+                log($"MENÜ {menu.Items.Count} Einträge, offen {menu.IsOpen}");
+            }
+            else
+            {
+                log("MENÜ nicht gefunden " + wanted.RackName);
+            }
+        }
+    }
+
+    private FilmFocus? _menu;
+    private System.Windows.Controls.ContextMenu? _openMenu;
+
+    private FrameworkElement? findMenuItem(string title)
+    {
+        if (_openMenu is null)
+        {
+            return null;
+        }
+
+        foreach (object entry in _openMenu.Items)
+        {
+            if (entry is global::AF.Mixer.ViewModels.Menus.MenuEntryViewModel { Title: var name } && name == title && _openMenu.ItemContainerGenerator.ContainerFromItem(entry) is System.Windows.Controls.MenuItem item)
+            {
+                item.Focus();
+                return item;
+            }
+        }
+
+        return null;
+    }
 
     // Das größte sichtbare Element, das passt.
     private static FrameworkElement? find(DependencyObject root, Func<FrameworkElement, bool> isWanted)

@@ -1,4 +1,4 @@
-<controls:ChromeWindow x:Class="AF.Mixer.App.Views.RondoWindow"
+﻿<controls:ChromeWindow x:Class="AF.Mixer.App.Views.RondoWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:AF.Mixer.App.Services"
@@ -99,7 +99,7 @@
                 <DataTrigger.EnterActions>
                   <BeginStoryboard x:Name="PendingPulse">
                     <Storyboard>
-                      <DoubleAnimation Storyboard.TargetName="Frame" Storyboard.TargetProperty="Opacity" From="0.35" To="1" Duration="0:0:0.35" AutoReverse="True" RepeatBehavior="Forever" />
+                      <DoubleAnimation Storyboard.TargetName="Frame" Storyboard.TargetProperty="Opacity" From="1" To="1" Duration="0:0:0.35" AutoReverse="True" RepeatBehavior="Forever" />
                     </Storyboard>
                   </BeginStoryboard>
                 </DataTrigger.EnterActions>

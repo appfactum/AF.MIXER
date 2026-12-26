@@ -408,7 +408,7 @@ public sealed partial class RondoViewModel : ObservableObject, IDisposable
     /// <param name="reducesMotion">Weniger Bewegung (Einstellung des Programms).</param>
     public bool Tick(double elapsedSeconds, bool reducesMotion)
     {
-        if (_pendingEditKey.Length > 0 && !_isGestureHeld && Environment.TickCount64 >= _settleTime)
+        if (_pendingEditKey.Length > 0 && !_isGestureHeld && global::AF.Mixer.ViewModels.Film.FilmClock.Now >= _settleTime)
         {
             CommitPendingEdit();
         }
@@ -695,7 +695,7 @@ public sealed partial class RondoViewModel : ObservableObject, IDisposable
         }
 
         change(Pattern);
-        _settleTime = Environment.TickCount64 + SettleMilliseconds;
+        _settleTime = global::AF.Mixer.ViewModels.Film.FilmClock.Now + SettleMilliseconds;
         recompose();
     }
 
@@ -985,7 +985,7 @@ public sealed partial class RondoViewModel : ObservableObject, IDisposable
             return double.NaN;
         }
 
-        absoluteBeat = engine.EstimateAudiblePositionBeats();
+        absoluteBeat = global::AF.Mixer.ViewModels.Film.FilmClock.IsFilming ? engine.PositionBeats : engine.EstimateAudiblePositionBeats();
         LauncherState launcher = _track.Runtime.Launcher;
         if (IsLauncherClip)
         {

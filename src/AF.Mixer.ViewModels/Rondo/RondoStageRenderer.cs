@@ -252,7 +252,7 @@ public sealed class RondoStageRenderer
     private double laneInset() => (Height - 56.0) / Math.Max(1, RingCount) * 0.32;
 
     // Lage eines (auch gebrochenen) Schritts; „value“ = Höhe im Ringband.
-    private (double Left, double Top) positionOf(int ringIndex, double stepIndex, double value)
+    internal (double Left, double Top) positionOf(int ringIndex, double stepIndex, double value)
     {
         RondoRing ring = _pattern.Rings[ringIndex];
         double ringStep = RingAreaShare / Math.Max(4, RingCount);

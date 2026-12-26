@@ -1,7 +1,7 @@
 name: Film
 on:
   push:
-    branches: [pruefung-neumorphism]
+    branches: [film-rondo]
 permissions:
   contents: write
 jobs:

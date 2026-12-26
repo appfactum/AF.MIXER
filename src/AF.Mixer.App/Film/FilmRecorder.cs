@@ -60,7 +60,8 @@ internal static class FilmRecorder
             MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
             assistantWindow.Show();
         });
-        FilmScript script = scene.StartsWith("i_", StringComparison.Ordinal) ? new InstrumentFilmScenes(main, audio).Create(scene)
+        FilmScript script = scene.StartsWith("r_", StringComparison.Ordinal) ? new RondoFilmScenes(main, audio).Create(scene)
+            : scene.StartsWith("i_", StringComparison.Ordinal) ? new InstrumentFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("s_", StringComparison.Ordinal) ? new SwarmFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("a_", StringComparison.Ordinal)
             ? await new AudioFilmScenes(main, audio, new PromptStage(window)).CreateAsync(scene)
@@ -72,7 +73,8 @@ internal static class FilmRecorder
         float[] block = new float[SamplesPerFrame];
         byte[] soundBytes = new byte[SamplesPerFrame * 4];
         Process? encoder = stillSeconds > 0 ? null : startEncoder(Path.Combine(folder, scene + ".mp4"), FrameWidth, FrameHeight);
-        bool hasStage = scene.StartsWith("s_", StringComparison.Ordinal) || scene == "i_swarm";
+        bool hasStage = scene.StartsWith("s_", StringComparison.Ordinal) || scene is "i_swarm" or "r_open" or "r_outro" or "r_vary";
+        bool isRondoStage = hasStage && scene.StartsWith("r_", StringComparison.Ordinal);
         FilmMouse mouse = new(message => s_log!.WriteLine(message));
         Process? stageEncoder = stillSeconds > 0 || !hasStage ? null : startEncoder(Path.Combine(folder, scene + "-stage.mp4"), StageWidth, StageHeight);
         global::AF.Mixer.ViewModels.Instruments.SwarmStageRenderer stage = new() { TrailSeconds = 0.45 };
@@ -102,13 +104,19 @@ internal static class FilmRecorder
                 sound.Write(soundBytes);
                 FilmClock.FilmMilliseconds = (seconds + (half * 0.5 / FramesPerSecond)) * 1000.0;
                 main.RefreshFromEngine();
-                if (hasStage)
+                if (hasStage && !isRondoStage)
                 {
                     stage.Draw(main.Tracks.FirstOrDefault(track => track.Name == script.StageTrack)?.Runtime.InstrumentNode.Instrument as global::AF.Mixer.Dsp.Instruments.Swarm.SwarmSynthesizer, 0.5 / FramesPerSecond);
                 }
             }
 
-            if (stageEncoder is not null)
+            if (stageEncoder is not null && isRondoStage)
+            {
+                await nextRenderingAsync();
+                drawRondoStage(main.Rondo, stageBytes);
+                stageEncoder.StandardInput.BaseStream.Write(stageBytes);
+            }
+            else if (stageEncoder is not null)
             {
                 Buffer.BlockCopy(stage.Pixels, 0, stageBytes, 0, stageBytes.Length);
                 drawRing(stageBytes);
@@ -134,6 +142,7 @@ internal static class FilmRecorder
 
             previousTarget = script.Target;
             bool isStill = stillSeconds > 0 && frame % (int)(stillSeconds * FramesPerSecond) == FramesPerSecond / 2;
+            mouse.UpdateMenu(findWindow(window, script.Target));
             DrawingVisual? pointer = mouse.Advance(findWindow(window, script.Target), beat, 1.0 / FramesPerSecond);
             if (encoder is null && !isStill)
             {
@@ -172,8 +181,16 @@ internal static class FilmRecorder
                 jpeg.Save(file);
                 if (hasStage)
                 {
-                    Buffer.BlockCopy(stage.Pixels, 0, stageBytes, 0, stageBytes.Length);
-                    drawRing(stageBytes);
+                    if (isRondoStage)
+                    {
+                        drawRondoStage(main.Rondo, stageBytes);
+                    }
+                    else
+                    {
+                        Buffer.BlockCopy(stage.Pixels, 0, stageBytes, 0, stageBytes.Length);
+                        drawRing(stageBytes);
+                    }
+
                     JpegBitmapEncoder stageJpeg = new() { QualityLevel = 88 };
                     stageJpeg.Frames.Add(BitmapFrame.Create(BitmapSource.Create(StageWidth, StageHeight, 96, 96, PixelFormats.Bgr32, null, stageBytes, StageWidth * 4)));
                     using FileStream stageFile = File.Create(Path.Combine(folder, $"{scene}-{seconds:000.0}-stage.jpg"));
@@ -231,6 +248,29 @@ internal static class FilmRecorder
         }
     }
 
+    private static readonly DrawingVisual s_rondoVisual = new();
+    private static readonly global::AF.Mixer.App.Controls.RondoDrawingCanvas s_rondoCanvas = new(s_rondoVisual);
+    private static readonly RenderTargetBitmap s_rondoBitmap = new(StageWidth, StageHeight, 96.0, 96.0, PixelFormats.Pbgra32);
+
+    // Ringe bildfüllend: rechts im Bild, links bleibt Platz für Schrift.
+    private static void drawRondoStage(global::AF.Mixer.ViewModels.Rondo.RondoViewModel rondo, byte[] pixels)
+    {
+        double scale = 1040.0 / Math.Max(100.0, Math.Min(rondo.Stage.Width, rondo.Stage.Height));
+        using (DrawingContext context = s_rondoVisual.RenderOpen())
+        {
+            context.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x10, 0x13, 0x18)), null, new Rect(0, 0, StageWidth, StageHeight));
+            context.PushTransform(new TranslateTransform(1330.0 - (rondo.Stage.Width * scale / 2.0), 540.0 - (rondo.Stage.Height * scale / 2.0)));
+            context.PushTransform(new ScaleTransform(scale, scale));
+            s_rondoCanvas.Begin(context);
+            rondo.Stage.Draw(s_rondoCanvas);
+            s_rondoCanvas.End();
+        }
+
+        s_rondoBitmap.Clear();
+        s_rondoBitmap.Render(s_rondoVisual);
+        s_rondoBitmap.CopyPixels(pixels, StageWidth * 4, 0);
+    }
+
     private static Process startEncoder(string path, int width, int height)
     {
         ProcessStartInfo info = new("ffmpeg", $"-y -v error -f rawvideo -pix_fmt bgr0 -s {width}x{height} -r {FramesPerSecond} -i - -c:v libx264 -preset veryfast -crf 15 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709:out_range=tv \"{path}\"")
@@ -258,6 +298,7 @@ internal static class FilmRecorder
         IEnumerable<Window> windows = Application.Current.Windows.OfType<Window>().Where(candidate => candidate.IsVisible);
         return target switch
         {
+            "rondo" => windows.OfType<RondoWindow>().FirstOrDefault() ?? mainWindow,
             "mixer" => windows.OfType<MixerWindow>().FirstOrDefault() ?? mainWindow,
             "assistant" => windows.OfType<MasterAssistantWindow>().FirstOrDefault() ?? mainWindow,
             _ when target.StartsWith("editor:", StringComparison.Ordinal)
@@ -330,8 +371,15 @@ internal static class FilmRecorder
         bool isTall = window is MixerWindow || (window is InstrumentEditorWindow { Editor: var editor } && (editor.ShowsRackEditor || editor.ShowsGmEditor || editor.ShowsSamplerEditor));
         double wantedWidth = isTall ? 1680 : 1500;
         double wantedHeight = isTall ? 945 : 844;
-        if (window is InstrumentEditorWindow or MixerWindow && (window.Width != wantedWidth || window.Height != wantedHeight))
+        if (window is RondoWindow)
         {
+            wantedWidth = 1600;
+            wantedHeight = 900;
+        }
+
+        if (window is InstrumentEditorWindow or MixerWindow or RondoWindow && (window.Width != wantedWidth || window.Height != wantedHeight))
+        {
+            window.WindowState = WindowState.Normal;
             place(window, wantedWidth, wantedHeight);
             window.UpdateLayout();
         }
@@ -357,10 +405,6 @@ internal static class FilmRecorder
         }
 
         copy(window, pixelWidth, pixelHeight, scale, left, top, isTransparent: false);
-        if (pointer is not null)
-        {
-            copy(pointer, pixelWidth, pixelHeight, scale, left, top, isTransparent: true);
-        }
 
         Point origin = window.PointToScreen(new Point(0, 0));
         foreach (HwndSource source in PresentationSource.CurrentSources.OfType<HwndSource>().ToList())
@@ -371,6 +415,11 @@ internal static class FilmRecorder
                 copy(root, (int)(root.ActualWidth * scale), (int)(root.ActualHeight * scale), scale,
                     left + (int)((corner.X - origin.X) * scale), top + (int)((corner.Y - origin.Y) * scale), isTransparent: true);
             }
+        }
+
+        if (pointer is not null)
+        {
+            copy(pointer, pixelWidth, pixelHeight, scale, left, top, isTransparent: true);
         }
     }
 
