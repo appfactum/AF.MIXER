@@ -144,6 +144,12 @@ internal sealed class FilmMouse(Action<string> log)
                 _ => find(window, element => ReferenceEquals(element.DataContext, focus.Context) && ModulationDrag.GetIsTarget(element))
                     ?? find(window, element => ReferenceEquals(element.DataContext, focus.Context)),
             };
+            if (focus.Control == "Named" && focus.RackName.Length > 0)
+            {
+                _element?.BringIntoView();
+                window.UpdateLayout();
+            }
+
             if (_element is null && _misses++ < 40)
             {
                 log($"NICHT GEFUNDEN {focus.Context?.GetType().Name} {focus.Control}");

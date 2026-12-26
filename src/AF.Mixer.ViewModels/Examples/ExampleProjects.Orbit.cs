@@ -37,15 +37,15 @@ public static partial class ExampleProjects
         RondoPattern groove = RondoPresets.Find("techno")!.Create();
         groove.Swing = 0.18;
         groove.Rules.Add(new RondoRule { Condition = RondoCondition.EveryNthPass, PassInterval = 4, Action = RondoAction.Roll });
-        addRondo(drums, "Groove", groove, verse + 16, breakdown);
-        addRondo(drums, "Groove", groove, finalChorus, outro + 8);
+        addRondo(drums, text("Rondo_Preset_techno"), groove, verse + 16, breakdown);
+        addRondo(drums, text("Rondo_Preset_techno"), groove, finalChorus, outro + 8);
 
         TrackDefinition bass = builder.Melody("Example_Track_Bass", InstrumentKind.Wavetable, "wave.sub-foundation", "track-green", -5.5);
         RondoPattern bassLine = RondoPresets.Find("pulse")!.Create();
         bassLine.Range = 0.25;
         bassLine.Rules.Add(new RondoRule { Condition = RondoCondition.SourcePlays, SourceTrackIdentifier = drums.Identifier, SourceNoteNumber = 36, Action = RondoAction.Rest });
-        addRondo(bass, "Puls", bassLine, prechorus, breakdown);
-        addRondo(bass, "Puls", bassLine, finalChorus, outro + 8);
+        addRondo(bass, text("Rondo_Preset_pulse"), bassLine, prechorus, breakdown);
+        addRondo(bass, text("Rondo_Preset_pulse"), bassLine, finalChorus, outro + 8);
 
         // Zupfklang: elf Schritte gegen sieben Tonhöhen; „Dichte“ und „Umfang“ wachsen bis zum Refrain.
         TrackDefinition pluck = builder.Melody("Example_Track_Pluck", InstrumentKind.Supersaw, "saw.pluck.soft", "track-amber", -9.5);
@@ -56,7 +56,7 @@ public static partial class ExampleProjects
         orbit.MotionTarget = "cutoff";
         orbit.MotionDepth = 0.25;
         orbit.Rules.Add(new RondoRule { Condition = RondoCondition.NewChord, Action = RondoAction.RootNote });
-        addRondo(pluck, "Elf", orbit, 0, end - 4);
+        addRondo(pluck, text("Rondo_Preset_eleven"), orbit, 0, end - 4);
         automateRondo(pluck, RondoMacro.Density, (0, 0.2), (verse, 0.5), (chorus - 0.1, 0.62), (chorus, 0.75), (breakdown - 0.1, 0.75), (breakdown, 0.3), (finalChorus - 0.1, 0.62), (finalChorus, 0.78), (outro, 0.5), (end, 0.1));
         automateRondo(pluck, RondoMacro.Range, (0, 0.3), (prechorus, 0.35), (chorus, 0.45), (breakdown, 0.3), (finalChorus, 0.45), (end, 0.25));
 
@@ -68,17 +68,17 @@ public static partial class ExampleProjects
         lantern.Range = 0.42;
         lantern.Surprise = 0.25;
         lantern.Seed = 23;
-        addRondo(bells, "Laterne", lantern, 16, chorus);
+        addRondo(bells, text("Rondo_Preset_lantern"), lantern, 16, chorus);
         RondoPattern accented = lantern.Clone();
         accented.Rules.Add(new RondoRule { Condition = RondoCondition.EveryNthPass, PassInterval = 2, Action = RondoAction.Accent });
-        addRondo(bells, "Laterne", accented, chorus, end - 4);
+        addRondo(bells, text("Rondo_Preset_lantern"), accented, chorus, end - 4);
 
         // Zweite Stimme aus gehaltenen Akkorden im Refrain.
         TrackDefinition strings = builder.Melody("Example_Track_Strings", InstrumentKind.Swarm, "swarm.great-strings", "track-blue", -12.0);
         RondoPattern swell = RondoPresets.Find("swell")!.Create();
         swell.CenterNote = 57;
-        addRondo(strings, "Fläche", swell, chorus, breakdown);
-        addRondo(strings, "Fläche", swell, finalChorus, end);
+        addRondo(strings, text("Rondo_Preset_swell"), swell, chorus, breakdown);
+        addRondo(strings, text("Rondo_Preset_swell"), swell, finalChorus, end);
 
         ProjectDocument project = builder.Finish();
         new RondoConductor(() => project, () => null, () => []).Update();

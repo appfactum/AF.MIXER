@@ -50,7 +50,8 @@ public sealed class RondoFilmScenes(MainViewModel main, IFilmAudio audio)
         RondoPattern first = full.Clone();
         first.Rings.RemoveRange(1, first.Rings.Count - 1);
         RondoTour.Rings(tour.Track("Pluck", InstrumentKind.Supersaw, "saw.pluck.soft", -6.0, "track-amber", 0.3), first, 0, 48);
-        tour.Pad("poly.ju60-air-pad", InstrumentKind.Poly, -9.0, 0, 48).AutomationLanes.Add(volume((0, 0.35), (16, 0.45), (24, 0.75)));
+        tour.Pad("poly.ju60-air-pad", InstrumentKind.Poly, -15.0, 0, 48);
+        tour.Pad("poly.obx-warm-strings", InstrumentKind.Poly, -12.0, 24, 48);
         tour.Bass("wave.sub-foundation", InstrumentKind.Wavetable, -7.0, 24, 48, 0, 1.5, 3);
         beat(tour, "techno", "pads.techno-minimal", -12.0, 24, 48);
         tour.Say(40, string.Empty, string.Empty);
@@ -114,10 +115,10 @@ public sealed class RondoFilmScenes(MainViewModel main, IFilmAudio audio)
         pattern.CenterNote = 60;
         pattern.Range = 0.4;
         pattern.Progression = [6, 7, 5, 1];
-        RondoTour.Rings(tour.Track("Electric Piano", InstrumentKind.Keys, "keys.chorus-tine", -4.0, "track-amber", 0.25), pattern, 0, 64);
+        RondoTour.Rings(tour.Track("Electric Piano", InstrumentKind.Keys, "keys.suitcase-tine", -4.0, "track-amber", 0.25), pattern, 0, 64);
         tour.Pad("poly.obx-warm-strings", InstrumentKind.Poly, -15.0, 0, 16);
         tour.Bass("mono.round-bass", InstrumentKind.MonoSynth, -10.0, 0, 16, 0, 1.5, 2.5);
-        beat(tour, "boombap", "pads.hiphop-lofi-study", -13.0, 0, 64);
+        beat(tour, "boombap", "pads.hiphop-lofi-study", -16.0, 0, 64);
 
         tour.Say(12, "Always in key", "Rondo reads the chords of your song and picks its notes from them");
         tour.Camera(1.0, "chords", 1.7);
@@ -162,9 +163,9 @@ public sealed class RondoFilmScenes(MainViewModel main, IFilmAudio audio)
     private FilmScript drums()
     {
         RondoTour tour = new(main, audio, "Drum Rings", Tempo, "Am F C G");
-        RondoTour.Rings(tour.Track("Drums", InstrumentKind.Pads, "pads.house-deep", -8.0, "track-red", 0.08), RondoPresets.Find("house")!.Create(), 0, 60);
-        tour.Pad("saw.pump.chords", InstrumentKind.Supersaw, -15.0, 16, 60);
-        tour.Bass("mono.rubber-bass", InstrumentKind.MonoSynth, -10.0, 16, 60, 0, 0.75, 1.5, 2.5, 3.25);
+        RondoTour.Rings(tour.Track("Drums", InstrumentKind.Pads, "pads.house-deep", -9.5, "track-red", 0.08), RondoPresets.Find("house")!.Create(), 0, 60);
+        tour.Pad("saw.pump.chords", InstrumentKind.Supersaw, -12.0, 16, 60);
+        tour.Bass("mono.rubber-bass", InstrumentKind.MonoSynth, -8.5, 16, 60, 0, 0.75, 1.5, 2.5, 3.25);
         tour.Say(16, "Drums, too", "One ring for every sound, tall bars hit harder");
         tour.Camera(1.0, "stage", 1.35);
         tour.Say(16, "Add a sound", "Up to eight rings in one pattern");
@@ -192,15 +193,15 @@ public sealed class RondoFilmScenes(MainViewModel main, IFilmAudio audio)
     private FilmScript rules()
     {
         RondoTour tour = new(main, audio, "House Rules", Tempo, "Dm Am F G");
-        TrackDefinition kit = tour.Track("Drums", InstrumentKind.Pads, "pads.house-deep", -11.0, "track-red", 0.08);
+        TrackDefinition kit = tour.Track("Drums", InstrumentKind.Pads, "pads.house-deep", -15.0, "track-red", 0.08);
         RondoPattern groove = RondoPresets.Find("house")!.Create();
         groove.Rules.Add(new RondoRule { Condition = RondoCondition.EveryNthPass, PassInterval = 2, Action = RondoAction.Roll });
         RondoTour.Rings(kit, groove, 0, 64);
         RondoPattern line = RondoPresets.Find("pulse")!.Create();
         line.Range = 0.3;
         line.Rules.Add(new RondoRule { IsEnabled = false, Condition = RondoCondition.SourcePlays, SourceTrackIdentifier = kit.Identifier, SourceNoteNumber = 36, Action = RondoAction.Rest });
-        RondoTour.Rings(tour.Track("Bass", InstrumentKind.MonoSynth, "mono.round-bass", -5.0, "track-green", 0.0), line, 0, 64);
-        tour.Pad("poly.ju60-strings", InstrumentKind.Poly, -14.0, 0, 64);
+        RondoTour.Rings(tour.Track("Bass", InstrumentKind.MonoSynth, "mono.round-bass", -3.0, "track-green", 0.0), line, 0, 64);
+        tour.Pad("poly.ju60-strings", InstrumentKind.Poly, -12.0, 0, 64);
         tour.Say(22, "Rules in plain words", "While the kick plays, the bass makes room");
         tour.Camera(1.0, "rules", 1.6);
         tour.Press(8.0, () => RondoTour.Named(tour.Text("Rondo_RuleEnabled"), Rondo.Rules[0]), () => Rondo.Rules[0].IsEnabled = true);
@@ -250,8 +251,8 @@ public sealed class RondoFilmScenes(MainViewModel main, IFilmAudio audio)
         tour.Press(3.0, () => RondoTour.Named(tour.Text("Rondo_Hold"), Rondo.Rings[0]), () => Rondo.Rings[0].IsHeld = true);
         tour.Say(16, "The family tree", "Earlier versions stay within reach, one click brings them back");
         tour.Camera(0.2, "tree", 1.7);
-        tour.Press(4.0, () => new FilmFocus(Rondo.TreeNodes[0]), () => Rondo.TreeNodes[0].ReturnCommand.Execute(null));
-        tour.Press(10.0, () => new FilmFocus(Rondo.TreeNodes[2]), () => Rondo.TreeNodes[2].ReturnCommand.Execute(null));
+        tour.Press(4.0, () => RondoTour.Named(Rondo.TreeNodes[0].Title), () => Rondo.TreeNodes[0].ReturnCommand.Execute(null));
+        tour.Press(10.0, () => RondoTour.Named(Rondo.TreeNodes[2].Title), () => Rondo.TreeNodes[2].ReturnCommand.Execute(null));
         return tour.Build("Harp");
 
         static double share(double distance) => 0.04 + ((distance - 0.05) / 0.95 * 0.92);
@@ -361,7 +362,4 @@ public sealed class RondoFilmScenes(MainViewModel main, IFilmAudio audio)
 
     private static void beat(RondoTour tour, string preset, string kit, double decibels, double from, double to)
         => RondoTour.Rings(tour.Track("Drums", InstrumentKind.Pads, kit, decibels, "track-red", 0.08), RondoPresets.Find(preset)!.Create(), from, to, "Groove");
-
-    private static AutomationLaneDefinition volume(params (double Beat, double Value)[] points)
-        => new() { TargetKey = RoutingKeys.Volume, Points = [.. points.Select(point => new AutomationPoint { Beat = point.Beat, Value = point.Value })] };
 }

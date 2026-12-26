@@ -77,6 +77,7 @@ internal sealed class RondoTour(MainViewModel main, IFilmAudio audio, string tit
             FilmPointer.IsPressed = false;
             Rondo.EndStageDrag();
         });
+        Do(offset + 1.0, "Weg", () => Rondo.LeaveStage());
     }
 
     /// <summary>Zieht mit gedrückter Taste an einem Ring entlang.</summary>
