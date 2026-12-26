@@ -256,6 +256,8 @@ public static partial class ExampleProjects
     private static void acoustic(TrackDefinition track, double lowCut, double air, double reverb, double echo = 0.0)
     {
         SongProducer.Chain(track, 0.0, clean(lowCut, -3, air, 5_000), Effect("compressor", ("threshold", -24), ("ratio", 2.5), ("attack", 15), ("release", 120), ("makeup", 3)));
+        // Fiddle: Der De-Esser nimmt dem Bogenstrich die Schärfe.
+        SongProducer.Chain(track, 0.0, Effect("deesser"));
         SongProducer.Sends(track, reverb, echo);
         humanize(track, 6, 0.14);
     }
