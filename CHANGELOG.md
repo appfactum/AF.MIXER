@@ -17,6 +17,7 @@ Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abs
 - **Mit Tasten spielen:** Gehaltene Tasten bestimmen die Töne, das Muster den Rhythmus.
 - Rondo-Clips funktionieren im Arrangement, im Clip-Launcher, beim Teilen und Kürzen, beim MIDI- und Audio-Export. 21 Werksmuster, neues Beispielprojekt „Umlaufbahnen“.
 - Rechtsklick auf eine leere Stelle einer Instrumentenspur öffnet jetzt ein Menü (Rondo-Clip, leerer Clip).
+- Das Beispielprojekt „Umlaufbahnen“ zeigt die Namen der Rondo-Clips jetzt in der eingestellten Sprache.
 
 ## AF GMSynth: Schieberegler folgen dem Klang
 
