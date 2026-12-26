@@ -146,7 +146,7 @@ public sealed class RondoFilmScenes(MainViewModel main, IFilmAudio audio)
         tour.Pad("poly.p5-soft-pad", InstrumentKind.Poly, -13.0, 0, 60);
         tour.Bass("mono.round-bass", InstrumentKind.MonoSynth, -10.0, 0, 60, 0, 1.5, 3);
         beat(tour, "house", "pads.house-deep", -15.0, 0, 60);
-        tour.Say(14, "Density", "From a few notes to every single step");
+        tour.Say(14, "Density", "From a few notes to a busy stream");
         tour.Camera(0.5, "knobs", 1.45);
         tour.Turn(2.5, 12.5, RondoMacro.Density, 0.5, 0.12, 1.0, 0.55);
         tour.Say(12, "Range", "From one repeated note to wide leaps");
