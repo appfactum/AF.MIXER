@@ -87,7 +87,7 @@ internal static class CardProbe
             await clickAsync(center(edit));
             s_log.WriteLine($"Untermenue offen, Karte offen {card() is not null}");
             shot("noten-untermenue");
-            MenuItem? split = allRoots().SelectMany(find<MenuItem>).Where(item => item.IsVisible && item.IsEnabled).ElementAtOrDefault(3);
+            MenuItem? split = allRoots().SelectMany(find<MenuItem>).FirstOrDefault(item => item.IsVisible && (item.DataContext as ViewModels.Menus.MenuEntryViewModel)?.Title == "Split in 2");
             s_log.WriteLine("Eintrag " + (split?.DataContext as ViewModels.Menus.MenuEntryViewModel)?.Title);
             if (split is not null)
             {
