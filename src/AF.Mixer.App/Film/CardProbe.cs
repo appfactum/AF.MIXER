@@ -125,12 +125,16 @@ internal static class CardProbe
             s_log.WriteLine($"  Knopf {button.ActualWidth:0}x{button.ActualHeight:0} {System.Windows.Automation.AutomationProperties.GetName(button)}");
         }
 
+        main.ClipAudition.Stop();
+        pump.Stop();
+        await Task.Delay(500);
         ButtonBase split = find<Button>(view).First(button => System.Windows.Automation.AutomationProperties.GetName(button).StartsWith("Split", StringComparison.Ordinal));
         Point over = center(split);
         SetCursorPos((int)over.X, (int)over.Y);
+        await Task.Delay(300);
+        SetCursorPos((int)over.X + 3, (int)over.Y + 2);
         await Task.Delay(1800);
         shot("audio-tooltip");
-        pump.Stop();
         s_log.WriteLine("fertig");
     }
 
