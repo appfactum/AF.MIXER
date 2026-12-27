@@ -18773,7 +18773,7 @@ The Windows default device (WASAPI) could not be started either. AF.MIXER keeps 
     <value>Scissors</value>
   </data>
   <data name="AudioEditor_Split" xml:space="preserve">
-    <value>Split at playhead (Ctrl+T)</value>
+    <value>Split at playhead</value>
   </data>
   <data name="AudioEditor_Cut" xml:space="preserve">
     <value>Cut out marked range</value>

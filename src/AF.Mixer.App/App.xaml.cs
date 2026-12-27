@@ -36,7 +36,7 @@ public partial class App : Application
             AF.Mixer.Model.DiagnosticsLog.WriteError("unobserved task: " + unobserved.Exception);
             unobserved.SetObserved();
         };
-        if (Environment.GetEnvironmentVariable("AFMIXER_FILM") is null)
+        if (Environment.GetEnvironmentVariable("AFMIXER_FILM") is null or "cards")
         {
             Services.ContextHelp.Initialize();
         }
