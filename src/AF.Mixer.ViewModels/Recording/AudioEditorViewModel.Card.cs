@@ -15,6 +15,9 @@ public sealed partial class AudioEditorViewModel
 {
     private const double FadeStepBeats = 1.0 / 16.0;
 
+    /// <summary>Clip abspielen und wiederholen.</summary>
+    public ClipAuditionViewModel Audition => _main.ClipAudition;
+
     /// <summary>Kopiert den markierten Bereich, ohne Markierung den ganzen Clip.</summary>
     public IRelayCommand CopyRangeCommand => field ??= new RelayCommand(copyRange, () => IsActive);
 
@@ -78,6 +81,23 @@ public sealed partial class AudioEditorViewModel
         };
         PropertyChanged += onEditorChanged;
         return card;
+    }
+
+    /// <summary>Übernimmt die Stelle der Clip-Wiedergabe (einmal je Bild) und blättert mit, wenn sie aus dem Bild läuft.</summary>
+    internal void RefreshAuditionPlayhead()
+    {
+        double beat = _main.ClipAudition.BeatOf(_clip?.Clip);
+        if (beat == _auditionBeat)
+        {
+            return;
+        }
+
+        _auditionBeat = beat;
+        OnPropertyChanged(nameof(PlayheadBeat));
+        if (beat >= 0.0 && (beat < _horizontalOffsetBeats || beat > _horizontalOffsetBeats + VisibleBeats))
+        {
+            HorizontalOffsetBeats = beat;
+        }
     }
 
     private string rangeCardTitle(AudioRangeEdit? rangeEdit)

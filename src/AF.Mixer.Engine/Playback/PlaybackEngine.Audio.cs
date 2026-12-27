@@ -312,10 +312,13 @@ public sealed partial class PlaybackEngine
         }
 
         List<AudioClipPlayback> playbacks = [];
-        foreach (MidiClipDefinition clip in track.Definition.Clips.ToList())
+        List<MidiClipDefinition> clips = [.. track.Definition.Clips];
+        foreach (MidiClipDefinition clip in clips)
         {
             playbacks.AddRange(CreatePlaybacks(clip));
         }
+
+        refreshAudioAudition(track, clips, playbacks);
 
         audioNode.Clips = ApplyOverlapCrossfades(playbacks);
     }

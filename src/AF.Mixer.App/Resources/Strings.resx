@@ -229,7 +229,7 @@
     <value>Move the mouse over a control to see what it does.</value>
   </data>
   <data name="Help_DeleteNotes" xml:space="preserve">
-    <value>Deletes the selected notes (Del). Right-click deletes a single note.</value>
+    <value>Deletes the selected notes (Del). Dragging across notes with the right mouse button deletes them too.</value>
   </data>
   <data name="Help_Demo" xml:space="preserve">
     <value>Loads the demo project again.</value>
@@ -18773,10 +18773,10 @@ The Windows default device (WASAPI) could not be started either. AF.MIXER keeps 
     <value>Scissors</value>
   </data>
   <data name="AudioEditor_Split" xml:space="preserve">
-    <value>Split at playhead</value>
+    <value>Split at playhead (Ctrl+T)</value>
   </data>
   <data name="AudioEditor_Cut" xml:space="preserve">
-    <value>Cut out range</value>
+    <value>Cut out marked range (Del)</value>
   </data>
   <data name="AudioEditor_Crop" xml:space="preserve">
     <value>Trim to range</value>
@@ -18785,7 +18785,7 @@ The Windows default device (WASAPI) could not be started either. AF.MIXER keeps 
     <value>Loop range</value>
   </data>
   <data name="AudioEditor_Alone" xml:space="preserve">
-    <value>Solo</value>
+    <value>Hear only this track (solo)</value>
   </data>
   <data name="Help_AudioEditorTools" xml:space="preserve">
     <value>Pointer: drag the fade handles in the top corners and the dashed level line; a click sets the play position, dragging marks a range. Range: dragging always marks a range. Scissors: a click splits the clip there. Positions snap to the grid; hold Alt to place them freely.</value>
@@ -18971,7 +18971,7 @@ The Windows default device (WASAPI) could not be started either. AF.MIXER keeps 
     <value>Noise reduced.</value>
   </data>
   <data name="AudioEditor_Write" xml:space="preserve">
-    <value>Write</value>
+    <value>Write edits to a new file</value>
   </data>
   <data name="AudioEditor_WriteTitle" xml:space="preserve">
     <value>Write audio</value>
@@ -19089,7 +19089,7 @@ This cannot be undone, and the undo history is cleared. The original file stays 
     <value>Like tape</value>
   </data>
   <data name="AudioEditor_InTime" xml:space="preserve">
-    <value>In time</value>
+    <value>Pull onsets onto the grid (in time)</value>
   </data>
   <data name="AudioEditor_InTimeNothing" xml:space="preserve">
     <value>No hits found in this recording – nothing to put in time.</value>
@@ -22390,5 +22390,23 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   </data>
   <data name="Help_SettingsDeletesOnRightClick" xml:space="preserve">
     <value>For the piano roll and the drum editor. Off: a short right-click opens the card with sliders and commands, dragging with the right button deletes. On: every right-click deletes, as in earlier versions; the card still opens with a left click on something selected.</value>
+  </data>
+  <data name="Editor_PlayClip" xml:space="preserve">
+    <value>Play clip</value>
+  </data>
+  <data name="Editor_StopClip" xml:space="preserve">
+    <value>Stop clip</value>
+  </data>
+  <data name="Editor_LoopClip" xml:space="preserve">
+    <value>Repeat clip</value>
+  </data>
+  <data name="Help_ClipPlay" xml:space="preserve">
+    <value>Plays only the clip you are editing, from its beginning, with the sound and effects of its track. The song stays where it is. Changes are heard right away. As soon as the song starts, the clip stops.</value>
+  </data>
+  <data name="Help_ClipLoop" xml:space="preserve">
+    <value>On: the clip repeats until you stop it. Off: it plays once to its end. The loop of the song stays unchanged.</value>
+  </data>
+  <data name="Status_ClipPlaysMuted" xml:space="preserve">
+    <value>This track is muted: the clip is playing but cannot be heard.</value>
   </data>
 </root>

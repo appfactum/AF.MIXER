@@ -734,9 +734,13 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Übernimmt die Abspielposition (absolut in Schlägen).</summary>
     public void UpdatePlayhead(double absolutePlayheadBeat, bool isPlaying)
     {
+        // Läuft der Clip für sich, zeigt die Linie seine Stelle statt der des Songs.
+        double auditionBeat = Audition?.BeatOf(_clip) ?? -1.0;
+        isPlaying |= auditionBeat >= 0.0;
         _isPlaying = isPlaying;
         // Launcher-Clip: Position im laufenden Clip (läuft er nicht, keine Abspielmarke).
         double relativeBeat = _clip is null ? -1.0
+            : auditionBeat >= 0.0 ? auditionBeat
             : _external is not null ? _external.PlayheadBeat()
             : IsLauncherClip ? (_track is null ? -1.0 : LauncherPlayheadProvider?.Invoke(_track, _launcherSceneIndex) ?? -1.0)
             : absolutePlayheadBeat - _clip.StartBeat;

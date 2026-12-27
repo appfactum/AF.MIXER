@@ -636,6 +636,7 @@ public sealed partial class PlaybackEngine : IDisposable
         track.SchedulePendingSequence(new NoteEventSequence(track.Definition.Clips) { LetsPreviousNotesRing = letsNotesRing });
         RefreshRondoMotion(track);
         RefreshSongEnd();
+        refreshNoteAudition(track);
     }
 
     /// <summary>
@@ -1018,6 +1019,7 @@ public sealed partial class PlaybackEngine : IDisposable
                 ActivateDueLaunches(blockStartSample);
             }
 
+            blockFrameCount = processClipAudition(blockFrameCount, tempoMap);
             ProcessDemos(blockFrameCount);
             Playground.Process(blockStartSample, blockFrameCount, isPlaying, tempoMap);
             LiveInput.BeginBlock(blockFrameCount);

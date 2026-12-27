@@ -2269,3 +2269,27 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 220.1 Noten-Clip öffnen, Strg+A, dann einen Audio-Clip öffnen, in der Wellenform einen Bereich markieren und Entf drücken: Der Bereich ist weg, die Noten des anderen Clips sind alle noch da.
 - [ ] 220.2 Dasselbe in der großen Ansicht (Strg+3).
 - [ ] 220.3 Rückgängig bringt den Bereich zurück.
+
+## 221. Bedienkarten, Kopieren und Einfügen, Platz in der Piano-Roll
+
+- [ ] 221.1 Piano-Roll: Eine Note anklicken, dann noch einmal: Die Karte erscheint. „Anschlag“ ziehen: Die Karte bleibt offen, beim Loslassen ist die Note kurz zu hören, ein Strg+Z nimmt die ganze Bewegung zurück.
+- [ ] 221.2 Mehrere Noten auswählen, eine davon anklicken: Überschrift „… Noten gewählt“, der Regler bewegt alle, die Unterschiede bleiben.
+- [ ] 221.3 Kurzer Rechtsklick auf eine Note öffnet die Karte, mit gedrückter rechter Taste über Noten ziehen löscht sie, Rechtsklick auf eine leere Stelle zeigt das Menü mit „Hier einfügen“.
+- [ ] 221.4 „Noten bearbeiten“ → Legato, In 2 teilen, Zusammenfügen, Akkorde anschlagen: Ergebnis stimmt, die Noten bleiben ausgewählt.
+- [ ] 221.5 Noten mit Strg+C kopieren, einen anderen Noten-Clip öffnen, zweimal Strg+V: Sie stehen an der Abspielposition, die zweite Kopie direkt dahinter.
+- [ ] 221.6 Drum-Editor: Kurzer Rechtsklick auf einen Schlag öffnet die Karte, Lautstärke, Verschiebung und Panorama sind zu hören (Panorama mit der Drum Machine). Ein Klick neben die Karte schließt sie nur und setzt keinen Schlag.
+- [ ] 221.7 Audio-Editor: Bereich markieren, hineinklicken. „Pegel“, „Einblenden“ und „Ausblenden“ ändern nur diese Stelle, die Wellenform folgt sofort. „Tonhöhe“ verschiebt nur den Bereich.
+- [ ] 221.8 Audio-Editor: „Rückwärts“, „Normalisieren“, „Auf neue Spur kopieren“, „Entfernen und aufrücken“ je einmal ausführen und mit einem Strg+Z zurücknehmen.
+- [ ] 221.9 Einen rückwärts laufenden Clip und einen mit Warp-Markern teilen: Beide Teile klingen zusammen wie vorher.
+- [ ] 221.10 Piano-Roll im Dock, Experten-Ansicht: Noten sind zu sehen, die Werkzeugleiste ist einzeilig. „Ansicht“ → „Anschlag-Spur“ blendet den Streifen aus, die Wahl gilt auch nach einem Neustart.
+- [ ] 221.11 Einstellungen → „Rechtsklick löscht sofort“ einschalten: Rechtsklick löscht in Piano-Roll und Drum-Editor wie früher.
+
+## 222. Clip im Editor abspielen, Werkzeugleiste im Audio-Editor
+
+- [ ] 222.1 Noten-Clip öffnen, Song steht: „Clip abspielen“ spielt nur diesen Clip, die Linie läuft in der Piano-Roll mit, die Position des Songs oben ändert sich nicht. Noch ein Klick hält an.
+- [ ] 222.2 „Clip wiederholen“ aus: Der Clip spielt einmal bis zum Ende. Ein: Er wiederholt sich ohne Lücke.
+- [ ] 222.3 Während er läuft, Noten setzen, verschieben, löschen und den Anschlag ändern: Es ist gleich zu hören, nichts bleibt hängen.
+- [ ] 222.4 Dasselbe im Drum-Editor, auch mit Swing.
+- [ ] 222.5 Audio-Clip: Pegel, Blenden und Tonhöhe ändern, während er läuft. Er klingt wie im Song.
+- [ ] 222.6 Bei laufendem Clip den Song starten (Knopf und Leertaste): Der Clip hört auf. Bei laufendem Song „Clip abspielen“: Der Song hält an.
+- [ ] 222.7 Audio-Editor: Alle Symbolknöpfe sind gleich groß und nennen im Tooltip ihren Zweck. Ohne Markierung sind Herausschneiden und Kürzen ausgegraut.

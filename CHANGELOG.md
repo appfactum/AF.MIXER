@@ -2,6 +2,27 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Clip im Editor abspielen, neue Werkzeugleiste im Audio-Editor
+
+- **Clip abspielen:** Piano-Roll, Drum-Editor und Audio-Editor haben links in der Werkzeugleiste „Clip abspielen / anhalten“ und „Clip wiederholen“. Der Clip spielt von vorn mit Klang und Effekten seiner Spur, während der Song steht. Position und Schleife des Songs bleiben unverändert.
+- Änderungen an Noten und Audio sind sofort zu hören, ohne dass der Clip neu beginnt. Die Abspiellinie läuft im Editor mit.
+- Startet der Song, hört der Clip auf. Umgekehrt hält „Clip abspielen“ den Song an.
+- **Audio-Editor:** Statt breiter Textknöpfe gibt es gleich große Symbolknöpfe mit Tooltip. „Bereich als Schleife“ steht jetzt in der Bedienkarte.
+- In Piano-Roll und Drum-Editor ersetzt „Clip wiederholen“ den Knopf für die Schleife des Songs. Die Song-Schleife bleibt im Transport und im Lineal.
+
+## Bedienkarten in Piano-Roll, Drum-Editor und Audio-Editor
+
+- **Bedienkarte statt Textmenü:** Ein Klick auf etwas Ausgewähltes oder ein kurzer Rechtsklick öffnet eine Karte mit Knöpfen, Schiebereglern und Befehlen. Sie bleibt beim Einstellen offen, Esc oder ein Klick daneben schließt sie. Jede Bewegung eines Reglers ist ein Rückgängig-Schritt.
+  - **Noten:** Anschlag, Wahrscheinlichkeit, Tonhöhe, Länge, Wirbel; dazu Legato, Längen ans Raster, Überlappungen entfernen, Teilen, Zusammenfügen (Strg+J), Akkorde anschlagen, auf die Tonart ziehen, rückwärts. Sind mehrere Noten gewählt, bewegen sich alle zusammen und behalten ihre Unterschiede.
+  - **Schläge:** Lautstärke, Wahrscheinlichkeit, Verschiebung, Panorama, Wirbel; dazu ein leiser Schlag davor.
+  - **Audio-Bereich:** Pegel, Tonhöhe, Ein- und Ausblenden nur für die markierte Stelle; dazu rückwärts, normalisieren, an den Grenzen teilen, auf neue Spur kopieren, entfernen und aufrücken. Ohne Markierung gilt die Karte dem ganzen Clip.
+- **Rechtsklick:** Ziehen mit der rechten Taste löscht Noten und Schläge, ein ganzer Zug ist ein Rückgängig-Schritt. Wer das alte Verhalten möchte, schaltet in den Einstellungen „Rechtsklick löscht sofort“ ein.
+- **Kopieren, Ausschneiden, Einfügen** mit Strg+C, Strg+X und Strg+V: jetzt auch für Noten (auch in andere Clips und Spuren), für Audio-Bereiche und für den gewählten Clip im Arrangement.
+- **Mehr Platz für Noten:** Die Werkzeugleiste der Piano-Roll ist einzeilig, Selteneres steht in den Menüs „Bearbeiten“ und „Ansicht“. Im niedrigen Dock blenden sich Song-Übersicht und Akkordspur aus; vorher waren dort in der Experten-Ansicht gar keine Noten zu sehen.
+- Stumme Noten sind in der Piano-Roll blasser.
+- „Bereich herausschneiden“ ist ein einziger Rückgängig-Schritt (vorher bis zu drei).
+- Behoben: Nach dem Teilen eines Audio-Clips spielte der hintere Teil falsch, wenn der Clip Warp-Marker hatte, aus mehreren Takes zusammengesetzt war oder rückwärts lief.
+
 ## Audio-Editor und Piano-Roll: zwei Fehler behoben
 
 - **Entf im Audio-Editor** wirkt auf das, was zu sehen ist: Es entfernt den markierten Bereich der Aufnahme. Vorher konnte es ausgewählte Noten des zuletzt geöffneten Noten-Clips löschen, obwohl dieser gar nicht zu sehen war. Auch Strg+A, Strg+D, Quantisieren und Transponieren lassen diesen Clip jetzt in Ruhe.
