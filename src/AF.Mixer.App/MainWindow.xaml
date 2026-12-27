@@ -94,7 +94,7 @@
               <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                 <TextBlock Text="{Binding NotesText}" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Body}" Foreground="{DynamicResource Brush.Text.Primary}" />
               </ScrollViewer>
-              <CheckBox Style="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Update_CheckOnStart}" IsChecked="{Binding ChecksOnStart}" Foreground="{DynamicResource Brush.Text.Primary}"
+              <CheckBox Style="{StaticResource CheckBox.Switch}" Content="{loc:Loc Update_CheckOnStart}" IsChecked="{Binding ChecksOnStart}" Foreground="{DynamicResource Brush.Text.Primary}"
                         Margin="0,14,0,12" loc:ContextHelp.Key="Help_CheckForUpdates" />
               <DockPanel>
                 <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="{loc:Loc Update_Download}" Command="{Binding DownloadCommand}" MinWidth="104" loc:ContextHelp.Key="Help_UpdateDownload" />
