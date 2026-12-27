@@ -72,7 +72,7 @@ public sealed record AudioPitchNote(int Index, double StartBeat, double EndBeat,
 /// Die Werte selbst gehören <see cref="AudioClipEditorViewModel"/> (derselbe wie im Inspektor); hier liegen Ausschnitt,
 /// Auswahl und Werkzeug.
 /// </summary>
-public sealed class AudioEditorViewModel : ObservableObject
+public sealed partial class AudioEditorViewModel : ObservableObject
 {
     /// <summary>Kleinster Maßstab (Pixel je Schlag).</summary>
     public const double MinimumPixelsPerBeat = 2.0;
@@ -1925,26 +1925,17 @@ public sealed class AudioEditorViewModel : ObservableObject
         TrackViewModel track = clip.Track;
         double start = clip.StartBeat + _selectionStartBeat;
         double end = clip.StartBeat + _selectionEndBeat;
-        bool reachesEnd = _selectionEndBeat >= clip.LengthBeats - ClipViewModel.MinimumLengthBeats;
-        bool reachesStart = _selectionStartBeat <= ClipViewModel.MinimumLengthBeats;
+        bool reachesEnd = _selectionEndBeat >= clip.LengthBeats - 1e-6;
+        bool reachesStart = _selectionStartBeat <= 1e-6;
         if (reachesStart && reachesEnd)
         {
             _main.ShowStatus(_localizationService["AudioEditor_CutWholeHint"]);
             return;
         }
 
-        // Erst hinten teilen, dann vorn: so bleibt „clip“ der vordere Teil.
-        ClipViewModel? back = reachesEnd ? null : track.SplitClip(clip, end);
-        ClipViewModel? middle = reachesStart ? clip : track.SplitClip(clip, start);
-        if (middle is null)
-        {
-            _main.ShowStatus(_localizationService["Status_SplitHint"]);
-            return;
-        }
-
-        track.DeleteClip(middle);
+        (_, ClipViewModel? remainder) = track.ReplaceRange(start, end, null, "Edit_CutRange", clip);
         ClearSelection();
-        _main.Arrangement.SelectClip(reachesStart ? back! : clip);
+        _main.Arrangement.SelectClip(track.Clips.Contains(clip) ? clip : remainder);
         _main.ShowStatus(_localizationService["AudioEditor_CutDone"]);
     }
 

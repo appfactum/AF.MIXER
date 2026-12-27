@@ -849,46 +849,7 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
 
         BeginClipEdit();
         MidiClipDefinition front = clip.Definition;
-        MidiClipDefinition back = front.Clone();
-        back.StartBeat = front.StartBeat + offset;
-        back.LengthBeats = front.LengthBeats - offset;
-        front.LengthBeats = offset;
-        back.Notes = [.. front.Notes.Where(note => note.StartBeat + 1e-9 >= offset).Select(note =>
-        {
-            NoteDefinition moved = note.Clone();
-            moved.StartBeat -= offset;
-            return moved;
-        })];
-        front.Notes.RemoveAll(note => note.StartBeat + 1e-9 >= offset);
-        foreach (NoteDefinition note in front.Notes)
-        {
-            note.LengthBeats = Math.Min(note.LengthBeats, offset - note.StartBeat);
-        }
-
-        if (front.Audio is AudioClipContent frontAudio && back.Audio is AudioClipContent backAudio)
-        {
-            double tempo = _playbackEngine.Project.TempoBeatsPerMinute;
-            double lengthFactor = frontAudio.WarpLengthFactor(tempo);
-            backAudio.SourceOffsetSeconds = frontAudio.SourceOffsetSeconds + (offset * 60.0 / tempo / lengthFactor);
-            backAudio.FadeInBeats = 0;
-            // Die Einstellungen der Überblendung gehören zum Anfang des Clips – der hintere Teil beginnt neu.
-            backAudio.CrossfadeCurve = FadeCurve.EqualPower;
-            backAudio.CrossfadeInsetStartBeats = 0;
-            backAudio.CrossfadeInsetEndBeats = 0;
-            // Pegelkurve: beide Teile klingen wie vorher; die Stellen des hinteren zählen ab seinem Anfang.
-            (frontAudio.GainPoints, backAudio.GainPoints) = GainEnvelope.Split(frontAudio.GainPoints, offset);
-            frontAudio.FadeOutBeats = 0;
-            frontAudio.FadeInBeats = Math.Min(frontAudio.FadeInBeats, offset);
-            backAudio.FadeOutBeats = Math.Min(backAudio.FadeOutBeats, back.LengthBeats);
-        }
-
-        if (front.Rondo is RondoContent frontRondo && back.Rondo is RondoContent backRondo)
-        {
-            backRondo.Pattern.PhaseBeats += offset;
-            frontRondo.ComposedFingerprint = 0;
-            backRondo.ComposedFingerprint = 0;
-        }
-
+        MidiClipDefinition back = Editing.ClipSplitting.SplitOff(front, offset, _playbackEngine.Project.TempoBeatsPerMinute);
         int index = _trackRuntime.Definition.Clips.IndexOf(front);
         _trackRuntime.Definition.Clips.Insert(index + 1, back);
         ClipViewModel backViewModel = new(back, this);

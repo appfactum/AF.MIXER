@@ -2263,3 +2263,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 219.8 Effekt „Vocoder“ auf eine Flächenspur legen, als Stimme die Schlagzeugspur: Die Fläche spielt den Rhythmus. Im Routing führt eine Linie von der Schlagzeugspur dorthin.
 - [ ] 219.9 Einsteiger-Ansicht von AF Mono und AF Poly: Unter den großen Reglern steht der Vocoder mit Stimme und fünf Bedienelementen, nichts ist abgeschnitten.
 - [ ] 219.10 Projekt → Beispielprojekte → „Stromkreis“: 26 Songs in der Liste. Robotersatz in der Strophe, Chor im Refrain, stotternder Build-up; alles läuft ohne Aussetzer.
+
+## 220. Entf im Audio-Editor, Schere in der Piano-Roll
+
+- [ ] 220.1 Noten-Clip öffnen, Strg+A, dann einen Audio-Clip öffnen, in der Wellenform einen Bereich markieren und Entf drücken: Der Bereich ist weg, die Noten des anderen Clips sind alle noch da.
+- [ ] 220.2 Dasselbe in der großen Ansicht (Strg+3).
+- [ ] 220.3 Rückgängig bringt den Bereich zurück.

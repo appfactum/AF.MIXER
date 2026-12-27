@@ -140,4 +140,56 @@ public static class GainEnvelope
 
         Normalize(points, lengthBeats);
     }
+
+    /// <summary>
+    /// Blendet einen Bereich an seinem Anfang ein und an seinem Ende aus. Die Kurve davor, dahinter und in der Mitte
+    /// bleibt; ganz außen liegt der Bereich bei <see cref="MinimumDecibels"/>.
+    /// </summary>
+    /// <param name="points">Punkte (werden verändert, bleiben sortiert).</param>
+    /// <param name="startBeat">Beginn des Bereichs.</param>
+    /// <param name="endBeat">Ende des Bereichs.</param>
+    /// <param name="fadeInBeats">Länge der Einblendung; 0 = keine.</param>
+    /// <param name="fadeOutBeats">Länge der Ausblendung; 0 = keine.</param>
+    /// <param name="lengthBeats">Länge des Clips.</param>
+    /// <param name="rampBeats">Länge der Rampe zwischen Bereich und Umgebung.</param>
+    public static void FadeRange(List<GainPoint> points, double startBeat, double endBeat, double fadeInBeats, double fadeOutBeats, double lengthBeats, double rampBeats = 0.05)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        if (fadeInBeats > 1e-9)
+        {
+            fadeEdge(points, startBeat, Math.Min(endBeat, startBeat + fadeInBeats), Math.Max(0.0, startBeat - rampBeats));
+        }
+
+        if (fadeOutBeats > 1e-9)
+        {
+            fadeEdge(points, endBeat, Math.Max(startBeat, endBeat - fadeOutBeats), Math.Min(lengthBeats, endBeat + rampBeats));
+        }
+
+        Normalize(points, lengthBeats);
+    }
+
+    // Blende von der stillen Kante bis zur vollen Lautstärke; der Verlauf entspricht gleicher Leistung (Viertel-Sinus).
+    private static void fadeEdge(List<GainPoint> points, double silentBeat, double fullBeat, double outsideBeat)
+    {
+        ReadOnlySpan<double> fractions = [0.0, 0.0625, 0.125, 0.25, 0.5, 0.75, 1.0];
+        List<GainPoint> fadePoints = [];
+        foreach (double fraction in fractions)
+        {
+            double beat = silentBeat + ((fullBeat - silentBeat) * fraction);
+            double gain = Math.Sin(fraction * Math.PI / 2.0);
+            double decibels = gain <= 0.0 ? MinimumDecibels : DecibelsAt(points, beat) + (20.0 * Math.Log10(gain));
+            fadePoints.Add(new GainPoint { Beat = beat, Decibels = Math.Clamp(decibels, MinimumDecibels, MaximumDecibels) });
+        }
+
+        if (Math.Abs(outsideBeat - silentBeat) > 1e-9)
+        {
+            fadePoints.Add(new GainPoint { Beat = outsideBeat, Decibels = DecibelsAt(points, outsideBeat) });
+        }
+
+        double first = Math.Min(outsideBeat, fullBeat);
+        double last = Math.Max(outsideBeat, fullBeat);
+        points.RemoveAll(point => point.Beat >= first - 1e-9 && point.Beat <= last + 1e-9);
+        points.AddRange(fadePoints);
+        points.Sort((left, right) => left.Beat.CompareTo(right.Beat));
+    }
 }

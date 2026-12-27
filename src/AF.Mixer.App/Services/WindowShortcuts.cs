@@ -32,7 +32,8 @@ internal sealed class WindowShortcuts(Window window)
             }
 
             // Kürzel ohne Strg/Alt (Leertaste, R, Entf …) dürfen beim Tippen in Textfeldern nicht auslösen.
-            ICommand command = shortcutBinding.Shortcut.IsPlainKey
+            // Strg+C/X/V gehören im Textfeld immer dem Text, auch wenn dort nichts markiert ist.
+            ICommand command = shortcutBinding.Shortcut.IsPlainKey || isClipboardShortcut(shortcutBinding.Shortcut)
                 ? new SuppressedWhileTypingCommand(shortcutBinding.Command)
                 : shortcutBinding.Command;
 
@@ -42,6 +43,35 @@ internal sealed class WindowShortcuts(Window window)
             _keyBindings.Add(keyBinding);
         }
     }
+
+    /// <summary>Führt das Kürzel eines Fensters aus, wenn der Fokus in einem Popup liegt (Bedienkarte).</summary>
+    /// <param name="shortcutWindow">Fenster mit der Belegung.</param>
+    /// <param name="keyEventArguments">Tastendruck.</param>
+    /// <param name="isSliderFocused">True: Tasten ohne Zusatz (Pfeile) gehören dem Schieberegler, außer Entf und Rücktaste.</param>
+    /// <returns>True, wenn ein Befehl lief.</returns>
+    internal static bool TryExecute(Window shortcutWindow, KeyEventArgs keyEventArguments, bool isSliderFocused)
+    {
+        Key pressedKey = keyEventArguments.Key == Key.System ? keyEventArguments.SystemKey : keyEventArguments.Key;
+        ModifierKeys modifiers = Keyboard.Modifiers;
+        if (isSliderFocused && modifiers is (ModifierKeys.None or ModifierKeys.Shift) && pressedKey is not (Key.Delete or Key.Back))
+        {
+            return false;
+        }
+
+        foreach (KeyBinding keyBinding in shortcutWindow.InputBindings.OfType<KeyBinding>())
+        {
+            if (keyBinding.Key == pressedKey && keyBinding.Modifiers == modifiers && keyBinding.Command?.CanExecute(keyBinding.CommandParameter) == true)
+            {
+                keyBinding.Command.Execute(keyBinding.CommandParameter);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool isClipboardShortcut(ShortcutKey shortcut)
+        => shortcut.Modifiers == ShortcutModifiers.Control && shortcut.KeyName is ("C" or "X" or "V");
 
     private static ModifierKeys toModifierKeys(ShortcutModifiers shortcutModifiers)
     {

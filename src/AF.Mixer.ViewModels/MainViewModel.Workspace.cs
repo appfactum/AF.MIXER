@@ -349,8 +349,13 @@ public sealed partial class MainViewModel
 
     /// <summary>True, wenn Notenbefehle auf die Piano-Roll wirken (Vollbild oder Dock-Reiter mit Fokus).</summary>
     public bool IsPianoRollEditTarget => PianoRoll.HasClip
+        // Steht dort gerade der Audio-Editor, hält die Piano-Roll noch einen früheren, unsichtbaren Clip: Er bleibt unberührt.
+        && !IsAudioEditorShown
         && (_activeView == WorkspaceView.PianoRoll
             || (_activeView == WorkspaceView.Arrangement && IsDockVisible && _activeDockTab == DockTab.PianoRoll && _editFocus == EditFocus.PianoRoll));
+
+    /// <summary>True, wenn an der Stelle der Piano-Roll der Audio-Editor zu sehen ist (Vollbild oder Dock-Reiter).</summary>
+    public bool IsAudioEditorShown => AudioEditor is { IsActive: true } && IsPianoRollShown;
 
     /// <summary>True, wenn Clip-Befehle auf das Arrangement wirken.</summary>
     public bool IsArrangementEditTarget => _activeView == WorkspaceView.Arrangement && !IsPianoRollEditTarget;

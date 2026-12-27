@@ -177,6 +177,15 @@ public sealed class AppSettings
     /// <summary>Übersteuerung im Master ansagen (Screenreader-Meldung).</summary>
     public bool AnnounceClipping { get; set; } = true;
 
+    /// <summary>Piano-Roll und Drum-Editor: Ein Rechtsklick löscht sofort, statt die Bedienkarte zu öffnen.</summary>
+    public bool DeletesOnRightClick { get; set; }
+
+    /// <summary>Piano-Roll: Streifen mit der Anschlagstärke zeigen.</summary>
+    public bool IsVelocityLaneVisible { get; set; } = true;
+
+    /// <summary>Piano-Roll: Song-Übersicht und Akkordspur zeigen (bei genug Platz).</summary>
+    public bool AreOverviewLanesVisible { get; set; } = true;
+
     /// <summary>Automatisch speichern.</summary>
     public bool IsAutosaveEnabled { get; set; } = true;
 

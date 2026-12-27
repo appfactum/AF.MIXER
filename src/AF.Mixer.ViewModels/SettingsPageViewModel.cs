@@ -596,6 +596,13 @@ public sealed class SettingsPageViewModel : ObservableObject
         set => SetSetting(Settings.OpenLastProjectOnStart, value, newValue => Settings.OpenLastProjectOnStart = newValue, nameof(OpenLastProjectOnStart));
     }
 
+    /// <summary>Ein Rechtsklick in Piano-Roll und Drum-Editor löscht sofort, statt die Bedienkarte zu öffnen.</summary>
+    public bool DeletesOnRightClick
+    {
+        get => Settings.DeletesOnRightClick;
+        set => SetSetting(Settings.DeletesOnRightClick, value, newValue => Settings.DeletesOnRightClick = newValue, nameof(DeletesOnRightClick));
+    }
+
     /// <summary>Automatisch speichern.</summary>
     public bool IsAutosaveEnabled
     {

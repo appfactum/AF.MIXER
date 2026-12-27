@@ -525,7 +525,10 @@ public sealed partial class PianoRollViewModel
         BeginEditSession();
         double originalEnd = note.EndBeat;
         note.LengthBeats = splitBeat - note.StartBeat;
-        NoteDefinition secondPart = new() { StartBeat = splitBeat, LengthBeats = originalEnd - splitBeat, NoteNumber = note.NoteNumber, Velocity = note.Velocity };
+        // Kopie der Note: Wahrscheinlichkeit, Panorama, Wirbel, Stummschaltung und Klangwerte bleiben erhalten.
+        NoteDefinition secondPart = note.Definition.Clone();
+        secondPart.StartBeat = splitBeat;
+        secondPart.LengthBeats = originalEnd - splitBeat;
         _clip.Definition.Notes.Add(secondPart);
         Notes.Add(new PianoNoteViewModel(secondPart));
         CompleteEdit("Edit_SplitNote");

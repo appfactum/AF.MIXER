@@ -176,6 +176,15 @@ public sealed partial class MainViewModel
     /// <summary>Löscht die Auswahl der aktiven Ansicht (Noten oder Clip).</summary>
     public IRelayCommand DeleteSelectionCommand { get; private set; } = null!;
 
+    /// <summary>Ausschneiden im sichtbaren Editor (Noten, Schläge, Audio-Bereich) oder den gewählten Clip.</summary>
+    public IRelayCommand CutSelectionCommand { get; private set; } = null!;
+
+    /// <summary>Kopieren im sichtbaren Editor oder den gewählten Clip.</summary>
+    public IRelayCommand CopySelectionCommand { get; private set; } = null!;
+
+    /// <summary>Einfügen im sichtbaren Editor oder auf der gewählten Spur, an der Abspielposition.</summary>
+    public IRelayCommand PasteCommand { get; private set; } = null!;
+
     /// <summary>Dupliziert die Auswahl der aktiven Ansicht.</summary>
     public IRelayCommand DuplicateSelectionCommand { get; private set; } = null!;
 
@@ -292,7 +301,14 @@ public sealed partial class MainViewModel
     {
         SaveProjectAsCommand = new AsyncRelayCommand(() => SaveProjectAsync(alwaysAskForPath: true));
         ExitCommand = new RelayCommand(() => _dialogService.RequestExit());
-        DeleteSelectionCommand = RoutedByView(() => ByEditTarget(PianoRoll.DeleteSelectedCommand, Arrangement.DeleteSelectedClipCommand));
+        // Im Audio-Editor entfernt Löschen den markierten Bereich; ohne Markierung gilt es wie bisher dem Clip.
+        DeleteSelectionCommand = RoutedByView(() => IsAudioEditorShown && AudioEditor.HasSelection
+            ? AudioEditor.CutSelectionCommand
+            : ByEditTarget(PianoRoll.DeleteSelectedCommand, Arrangement.DeleteSelectedClipCommand));
+        // Kopieren, Ausschneiden, Einfügen: wie „Löschen“ in dem Editor, den man sieht; im Arrangement für den gewählten Clip.
+        CutSelectionCommand = RoutedByView(() => clipboardCommand(AudioEditor.CutRangeCommand, DrumEditor.CutSelectionCommand, PianoRoll.CutSelectedCommand, CutArrangementClipCommand));
+        CopySelectionCommand = RoutedByView(() => clipboardCommand(AudioEditor.CopyRangeCommand, DrumEditor.CopySelectionCommand, PianoRoll.CopySelectedCommand, CopyArrangementClipCommand));
+        PasteCommand = RoutedByView(() => clipboardCommand(AudioEditor.PasteRangeCommand, DrumEditor.PasteCommand, PianoRoll.PasteCommand, PasteArrangementClipCommand));
         DuplicateSelectionCommand = RoutedByView(() => ByEditTarget(PianoRoll.DuplicateSelectedCommand, Arrangement.DuplicateSelectedClipCommand));
         SelectAllCommand = RoutedByView(() => EditorOnly(PianoRoll.SelectAllCommand));
         OpenSelectedClipCommand = RoutedByView(() => IsArrangementEditTarget ? Arrangement.OpenSelectedClipCommand : null);
@@ -364,6 +380,9 @@ public sealed partial class MainViewModel
         Define("edit.redo", "Menu_Edit", "Menu_Redo", "Help_Redo", RedoCommand, ShortcutKey.Control("Y"), ShortcutKey.ControlShift("Z"));
         Define("edit.history", "Menu_Edit", "Menu_History", "Help_ViewHistory", ToggleHistoryCommand, ShortcutKey.Control("H"));
         Define("edit.selectAll", "Menu_Edit", "Menu_SelectAll", "Help_SelectAll", SelectAllCommand, ShortcutKey.Control("A"));
+        Define("edit.cut", "Menu_Edit", "Menu_Cut", "Help_Cut", CutSelectionCommand, ShortcutKey.Control("X"));
+        Define("edit.copy", "Menu_Edit", "Menu_Copy", "Help_Copy", CopySelectionCommand, ShortcutKey.Control("C"));
+        Define("edit.paste", "Menu_Edit", "Menu_Paste", "Help_Paste", PasteCommand, ShortcutKey.Control("V"));
         Define("edit.duplicate", "Menu_Edit", "Menu_Duplicate", "Help_Duplicate", DuplicateSelectionCommand, ShortcutKey.Control("D"));
         Define("edit.delete", "Menu_Edit", "Menu_Delete", "Help_Delete", DeleteSelectionCommand, new ShortcutKey("Delete"), new ShortcutKey("Back"));
         Define("edit.openClip", "Menu_Edit", "Menu_OpenClip", "Help_OpenClip", OpenSelectedClipCommand, new ShortcutKey("Enter"));
@@ -402,10 +421,14 @@ public sealed partial class MainViewModel
         Alias("edit.delete", Arrangement.DeleteSelectedClipCommand, PianoRoll.DeleteSelectedCommand);
         Alias("edit.duplicate", Arrangement.DuplicateSelectedClipCommand, PianoRoll.DuplicateSelectedCommand);
         Alias("edit.selectAll", PianoRoll.SelectAllCommand);
+        Alias("edit.cut", PianoRoll.CutSelectedCommand, AudioEditor.CutRangeCommand);
+        Alias("edit.copy", PianoRoll.CopySelectedCommand, AudioEditor.CopyRangeCommand);
+        Alias("edit.paste", PianoRoll.PasteCommand, AudioEditor.PasteRangeCommand);
         Alias("edit.openClip", Arrangement.OpenSelectedClipCommand);
 
         // Noten (nur im Editor)
         Define("notes.quantize", "Menu_Notes", "Menu_Quantize", "Help_Quantize", RoutedByView(() => EditorOnly(PianoRoll.QuantizeCommand)), new ShortcutKey("Q"));
+        Define("notes.join", "Menu_Notes", "Menu_JoinNotes", "Help_JoinNotes", RoutedByView(() => EditorOnly(PianoRoll.JoinSelectedCommand)), ShortcutKey.Control("J"));
         Define("notes.up", "Menu_Notes", "Menu_TransposeUp", "Help_Transpose", RoutedByView(() => EditorOnly(PianoRoll.TransposeUpCommand)), new ShortcutKey("Up"));
         Define("notes.down", "Menu_Notes", "Menu_TransposeDown", "Help_Transpose", RoutedByView(() => EditorOnly(PianoRoll.TransposeDownCommand)), new ShortcutKey("Down"));
         Define("notes.octaveUp", "Menu_Notes", "Menu_OctaveUp", "Help_Transpose", RoutedByView(() => EditorOnly(PianoRoll.OctaveUpCommand)), ShortcutKey.Shift("Up"));
@@ -455,6 +478,20 @@ public sealed partial class MainViewModel
 
     private static RelayCommand RoutedByView(Func<ICommand?> resolveCommand)
         => new(() => resolveCommand()?.Execute(null), () => resolveCommand()?.CanExecute(null) == true);
+
+    private ICommand? clipboardCommand(ICommand audioCommand, ICommand drumCommand, ICommand noteCommand, ICommand arrangementCommand)
+        => IsAudioEditorShown && !(_activeView == WorkspaceView.Arrangement && _editFocus == EditFocus.Arrangement) ? audioCommand
+            : IsPianoRollEditTarget ? (PianoRoll.IsDrumTrack ? drumCommand : noteCommand)
+            : IsArrangementEditTarget ? arrangementCommand
+            : null;
+
+    private RelayCommand CutArrangementClipCommand => field ??= new RelayCommand(() => Arrangement.CutClip(Arrangement.SelectedClip!), () => Arrangement.SelectedClip is not null);
+
+    private RelayCommand CopyArrangementClipCommand => field ??= new RelayCommand(() => Arrangement.CopyClip(Arrangement.SelectedClip!), () => Arrangement.SelectedClip is not null);
+
+    private RelayCommand PasteArrangementClipCommand => field ??= new RelayCommand(
+        () => Arrangement.PasteClip(_selectedTrack!, Math.Max(0.0, Arrangement.PlayheadBeat)),
+        () => _selectedTrack is not null && Arrangement.CanPasteClip(_selectedTrack));
 
     private ICommand? EditorOnly(ICommand editorCommand) => IsPianoRollEditTarget ? editorCommand : null;
 
@@ -732,8 +769,11 @@ public sealed partial class MainViewModel
             yield return Entry("edit.split");
         }
 
-        if (IsPianoRollEditTarget || IsArrangementEditTarget)
+        if (IsPianoRollEditTarget || IsArrangementEditTarget || IsAudioEditorShown)
         {
+            yield return Entry("edit.cut");
+            yield return Entry("edit.copy");
+            yield return Entry("edit.paste");
             yield return Entry("edit.duplicate");
             yield return Entry("edit.delete");
         }
@@ -814,6 +854,7 @@ public sealed partial class MainViewModel
     private IEnumerable<MenuEntryViewModel> BuildNotesMenu()
     {
         yield return Entry("notes.quantize");
+        yield return Entry("notes.join");
         yield return MenuEntryViewModel.Separator();
         yield return Entry("notes.up");
         yield return Entry("notes.down");

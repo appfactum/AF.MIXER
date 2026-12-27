@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using AF.Mixer.App.Views;
 using AF.Mixer.ViewModels;
 
 namespace AF.Mixer.App.Controls;
@@ -8,8 +9,9 @@ namespace AF.Mixer.App.Controls;
 /// <summary>
 /// Notenfläche des Piano-Roll: Zeilen (Töne der Tonart hervorgehoben), Raster, Noten mit Anschlagstärke als Deckkraft.
 /// Bedienung: Klick auf leere Fläche setzt eine Note (Ziehen bestimmt die Länge), Ziehen einer Note verschiebt,
-/// Ziehen am rechten Rand ändert die Länge, Rechtsklick löscht, Umschalt+Ziehen wählt mit einem Rahmen aus,
-/// Strg+Klick erweitert die Auswahl, Alt schaltet das Raster ab, Esc bricht ab.
+/// Ziehen am rechten Rand ändert die Länge, Umschalt+Ziehen wählt mit einem Rahmen aus, Strg+Klick erweitert die
+/// Auswahl, Alt schaltet das Raster ab, Esc bricht ab. Klick auf eine ausgewählte Note oder kurzer Rechtsklick öffnet die
+/// Bedienkarte, Ziehen mit der rechten Taste löscht.
 /// </summary>
 public sealed class PianoRollGrid : TimelineElementBase
 {
@@ -67,6 +69,12 @@ public sealed class PianoRollGrid : TimelineElementBase
     public static readonly DependencyProperty ResizeHandleWidthProperty = DependencyProperty.Register(
         nameof(ResizeHandleWidth), typeof(double), typeof(PianoRollGrid), new PropertyMetadata(6.0));
 
+    private const double DragThresholdPixels = 3.0;
+    private const double EraseProbePixels = 4.0;
+    private const double MutedNoteOpacity = 0.25;
+    private bool _isRightPressed;
+    private bool _opensCardOnClick;
+    private Point _lastErasePoint;
     private const double MinimumVelocityOpacity = 0.45;
     private const double OutsideClipOpacity = 0.25;
     private const double MinimumSubdivisionSpacingPixels = 6.0;
@@ -224,6 +232,7 @@ public sealed class PianoRollGrid : TimelineElementBase
         _gestureStartBeat = mouseBeat;
         _gestureStartNoteNumber = mouseNoteNumber;
         _hasGestureMoved = false;
+        _opensCardOnClick = false;
 
         if (noteUnderMouse is not null && (modifierKeys & ModifierKeys.Control) != 0)
         {
@@ -242,12 +251,9 @@ public sealed class PianoRollGrid : TimelineElementBase
         switch (editor.ActiveTool)
         {
             case PianoRollTool.Eraser:
-                if (noteUnderMouse is not null)
-                {
-                    editor.EraseNote(noteUnderMouse);
-                }
-
                 _gestureMode = GestureMode.Erase;
+                _lastErasePoint = mousePosition;
+                eraseAlong(editor, mousePosition);
                 CaptureMouse();
                 return;
             case PianoRollTool.Scissors:
@@ -272,6 +278,7 @@ public sealed class PianoRollGrid : TimelineElementBase
         }
         else
         {
+            _opensCardOnClick = noteUnderMouse.IsSelected;
             if (!noteUnderMouse.IsSelected)
             {
                 editor.SelectOnly(noteUnderMouse);
@@ -300,6 +307,20 @@ public sealed class PianoRollGrid : TimelineElementBase
             return;
         }
 
+        if (_isRightPressed)
+        {
+            // Rechts gedrückt und gezogen: löschen, was unter der Maus liegt.
+            if ((mousePosition - _gestureStartPoint).Length >= DragThresholdPixels)
+            {
+                _isRightPressed = false;
+                _gestureMode = GestureMode.Erase;
+                _lastErasePoint = _gestureStartPoint;
+                eraseAlong(editor, mousePosition);
+            }
+
+            return;
+        }
+
         if (_gestureMode == GestureMode.None)
         {
             UpdateHoverCursor(editor, mousePosition);
@@ -309,15 +330,11 @@ public sealed class PianoRollGrid : TimelineElementBase
 
         if (_gestureMode == GestureMode.Erase)
         {
-            if (editor.FindNoteAt(PixelToBeat(mousePosition.X), editor.PixelToNoteNumber(mousePosition.Y)) is PianoNoteViewModel noteToErase)
-            {
-                editor.EraseNote(noteToErase);
-            }
-
+            eraseAlong(editor, mousePosition);
             return;
         }
 
-        if (!_hasGestureMoved && (mousePosition - _gestureStartPoint).Length < 3.0)
+        if (!_hasGestureMoved && (mousePosition - _gestureStartPoint).Length < DragThresholdPixels)
         {
             return;
         }
@@ -364,8 +381,14 @@ public sealed class PianoRollGrid : TimelineElementBase
         base.OnMouseLeftButtonUp(mouseButtonEventArguments);
         if (_gestureMode != GestureMode.None)
         {
+            PianoNoteViewModel? clickedNote = _opensCardOnClick && !_hasGestureMoved ? _primaryNote : null;
+            _opensCardOnClick = false;
             ReleaseMouseCapture();
             mouseButtonEventArguments.Handled = true;
+            if (clickedNote is not null)
+            {
+                EditorCardView.ShowAtMouse(this, Editor?.CreateNoteCard(clickedNote));
+            }
         }
     }
 
@@ -373,6 +396,7 @@ public sealed class PianoRollGrid : TimelineElementBase
     protected override void OnLostMouseCapture(MouseEventArgs mouseEventArguments)
     {
         base.OnLostMouseCapture(mouseEventArguments);
+        _isRightPressed = false;
         CompleteGesture();
     }
 
@@ -380,8 +404,19 @@ public sealed class PianoRollGrid : TimelineElementBase
     protected override void OnMouseRightButtonDown(MouseButtonEventArgs mouseButtonEventArguments)
     {
         base.OnMouseRightButtonDown(mouseButtonEventArguments);
-        if (_gestureMode != GestureMode.None || Editor is not { } editor)
+        if (_gestureMode != GestureMode.None || Editor is not { HasClip: true } editor)
         {
+            return;
+        }
+
+        Focus();
+        if (!editor.DeletesOnRightClick())
+        {
+            // Erst beim Loslassen oder Ziehen steht fest, was gemeint ist: Karte oder Löschen.
+            _isRightPressed = true;
+            _gestureStartPoint = mouseButtonEventArguments.GetPosition(this);
+            CaptureMouse();
+            mouseButtonEventArguments.Handled = true;
             return;
         }
 
@@ -392,6 +427,52 @@ public sealed class PianoRollGrid : TimelineElementBase
             editor.DeleteNote(noteUnderMouse);
             mouseButtonEventArguments.Handled = true;
         }
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseRightButtonUp(MouseButtonEventArgs mouseButtonEventArguments)
+    {
+        base.OnMouseRightButtonUp(mouseButtonEventArguments);
+        bool isClick = _isRightPressed;
+        if (!isClick && _gestureMode != GestureMode.Erase)
+        {
+            return;
+        }
+
+        _isRightPressed = false;
+        ReleaseMouseCapture();
+        mouseButtonEventArguments.Handled = true;
+        if (!isClick || Editor is not { } editor)
+        {
+            return;
+        }
+
+        double mouseBeat = PixelToBeat(_gestureStartPoint.X);
+        if (editor.FindNoteAt(mouseBeat, editor.PixelToNoteNumber(_gestureStartPoint.Y)) is { } clickedNote)
+        {
+            EditorCardView.ShowAtMouse(this, editor.CreateNoteCard(clickedNote));
+        }
+        else
+        {
+            EditorCardView.ShowMenuAtMouse(this, editor.BuildEmptyAreaMenu(mouseBeat));
+        }
+    }
+
+    // Löscht alle Noten zwischen der letzten Stelle und der Maus (auch bei schnellem Ziehen); ein Rückgängig-Schritt.
+    private void eraseAlong(PianoRollViewModel editor, Point mousePosition)
+    {
+        Vector path = mousePosition - _lastErasePoint;
+        int probeCount = Math.Max(1, (int)Math.Ceiling(path.Length / EraseProbePixels));
+        for (int probeIndex = 0; probeIndex <= probeCount; probeIndex++)
+        {
+            Point probe = _lastErasePoint + (path * probeIndex / probeCount);
+            if (editor.FindNoteAt(PixelToBeat(probe.X), editor.PixelToNoteNumber(probe.Y)) is { } noteToErase)
+            {
+                editor.RemoveNoteDuringGesture(noteToErase);
+            }
+        }
+
+        _lastErasePoint = mousePosition;
     }
 
     /// <inheritdoc />
@@ -441,6 +522,7 @@ public sealed class PianoRollGrid : TimelineElementBase
         {
             GestureMode.DrawNewNote => "Edit_AddNote",
             GestureMode.ResizeNotes => "Edit_ResizeNotes",
+            GestureMode.Erase => "Edit_DeleteNotes",
             _ => "Edit_MoveNotes",
         };
         if (completedMode != GestureMode.SelectionFrame)
@@ -545,8 +627,9 @@ public sealed class PianoRollGrid : TimelineElementBase
             double noteWidth = Math.Max(3.0, (note.LengthBeats * PixelsPerBeat) - 1.0);
             Rect noteRectangle = new(noteLeft + 0.5, noteTop + 1.5, noteWidth, Math.Max(2.0, rowHeight - 3.0));
             double velocityOpacity = MinimumVelocityOpacity + ((1.0 - MinimumVelocityOpacity) * note.Velocity);
+            // Stumme Noten bleiben sichtbar, aber deutlich blasser.
             drawingContext.DrawRoundedRectangle(
-                WithOpacity(NoteBrush, velocityOpacity),
+                WithOpacity(NoteBrush, note.IsMuted ? velocityOpacity * MutedNoteOpacity : velocityOpacity),
                 note.IsSelected ? selectedNoteBorderPen : noteBorderPen,
                 noteRectangle,
                 cornerRadius,

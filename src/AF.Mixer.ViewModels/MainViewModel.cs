@@ -177,12 +177,22 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         PianoRoll.OpenAccompanist = () => Accompanist.Open();
         PianoRoll.CultureProvider = () => _localizationService.CurrentCulture;
         PianoRoll.TextProvider = key => _localizationService[key];
+        PianoRoll.DeletesOnRightClick = () => _settings.DeletesOnRightClick;
+        PianoRoll.ShortcutTextProvider = ShortcutTextOf;
+        PianoRoll.IsVelocityLaneVisible = _settings.IsVelocityLaneVisible;
+        PianoRoll.AreOverviewLanesVisible = _settings.AreOverviewLanesVisible;
         DrumEditor = new DrumEditorViewModel(PianoRoll, _localizationService, () => _project?.TempoBeatsPerMinute ?? 120.0);
         PianoRoll.PropertyChanged += (_, changeArguments) =>
         {
             if (changeArguments.PropertyName is nameof(PianoRollViewModel.Clip) or nameof(PianoRollViewModel.IsDrumTrack))
             {
                 OnPropertyChanged(nameof(EditorViewTitle));
+            }
+            else if (changeArguments.PropertyName is nameof(PianoRollViewModel.IsVelocityLaneVisible) or nameof(PianoRollViewModel.AreOverviewLanesVisible))
+            {
+                _settings.IsVelocityLaneVisible = PianoRoll.IsVelocityLaneVisible;
+                _settings.AreOverviewLanesVisible = PianoRoll.AreOverviewLanesVisible;
+                SaveSettings();
             }
         };
         ShowEditorCommand = new RelayCommand(ShowEditor);

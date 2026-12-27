@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Audio-Editor und Piano-Roll: zwei Fehler behoben
+
+- **Entf im Audio-Editor** wirkt auf das, was zu sehen ist: Es entfernt den markierten Bereich der Aufnahme. Vorher konnte es ausgewählte Noten des zuletzt geöffneten Noten-Clips löschen, obwohl dieser gar nicht zu sehen war. Auch Strg+A, Strg+D, Quantisieren und Transponieren lassen diesen Clip jetzt in Ruhe.
+- **Schere:** Beide Hälften einer geteilten Note behalten Wahrscheinlichkeit, Panorama, Wirbel, Stummschaltung und Klangwerte.
+
 ## Vocoder
 
 - **Synthesizer sprechen:** AF Poly und AF Mono haben ein Modul „Vocoder“ zwischen Klang und Ausgang, AF.Rack die Module „Stimme“ und „Vocoder“. 8 bis 40 Bänder, Formant, S-Laute, Klarheit, Breite, Einfrieren, drei Filterarten, drei Bandfolgen.

@@ -539,6 +539,21 @@ public sealed partial class MainViewModel
         return AddLoopClip(target, name, filePath, sourceTempo, lengthBeats, generatedIdentifier, startBeat);
     }
 
+    /// <summary>Legt eine neue Audiospur mit einem fertigen Clip an (ein Rückgängig-Schritt).</summary>
+    /// <param name="clip">Clip; gehört danach der neuen Spur.</param>
+    /// <param name="name">Name der Spur.</param>
+    /// <returns>True, wenn die Spur angelegt wurde.</returns>
+    internal bool AddAudioTrackWithClip(MidiClipDefinition clip, string name)
+        => AddNewTrackDefinition(new TrackDefinition
+        {
+            Name = name,
+            InstrumentKind = InstrumentKind.Audio,
+            ColorToken = InstrumentCatalog.AudioTrackInfo.DefaultColorToken,
+            VolumeDecibels = -6.0,
+            AudioInputChannel = -1,
+            Clips = [clip],
+        }) is not null;
+
     /// <summary>
     /// Legt einen Loop als Audio-Clip genau an eine Stelle einer Audiospur (Ablegen aus dem Browser). Liegt dort schon ein
     /// Clip, überlappen sich beide und werden überblendet.
