@@ -98,6 +98,7 @@ public sealed partial class AudioEditorViewModel : ObservableObject
     private readonly Dictionary<string, (IReadOnlyList<DetectedNote> Notes, double[] Track)> _pitchCache = [];
     private IReadOnlyList<DetectedNote> _detectedNotes = [];
     private double[] _pitchTrack = [];
+    private double _auditionBeat = -1.0;
     private Task _inTimeTask = Task.CompletedTask;
     private Task _pitchTask = Task.CompletedTask;
     private int _pitchRequest;
@@ -386,7 +387,7 @@ public sealed partial class AudioEditorViewModel : ObservableObject
     public double VisibleBeats => _viewportWidthPixels / _pixelsPerBeat;
 
     /// <summary>Abspielposition in Schlägen ab Clip-Anfang (kann außerhalb des Clips liegen).</summary>
-    public double PlayheadBeat => _main.Arrangement.PlayheadBeat - ClipStartBeat;
+    public double PlayheadBeat => _auditionBeat >= 0.0 ? _auditionBeat : _main.Arrangement.PlayheadBeat - ClipStartBeat;
 
     /// <summary>Beginn der Auswahl in Schlägen ab Clip-Anfang.</summary>
     public double SelectionStartBeat => _selectionStartBeat;

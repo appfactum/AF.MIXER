@@ -20,6 +20,12 @@ public sealed partial class PianoRollViewModel
     /// <summary>Ein Rechtsklick löscht sofort, statt die Bedienkarte zu öffnen (Einstellung; vom Hauptfenster gesetzt).</summary>
     public Func<bool> DeletesOnRightClick { get; set; } = () => false;
 
+    /// <summary>Clip abspielen und wiederholen; null im Spielplatz (dort läuft der Platz über seine eigene Taste).</summary>
+    public ClipAuditionViewModel? Audition { get; set; }
+
+    /// <summary>True, wenn sich der Clip im Editor abspielen lässt.</summary>
+    public bool HasAudition => Audition is not null;
+
     /// <summary>Text des Kürzels eines Befehls (vom Hauptfenster gesetzt).</summary>
     public Func<string, string> ShortcutTextProvider { get; set; } = _ => string.Empty;
 

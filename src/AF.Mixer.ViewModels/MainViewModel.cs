@@ -177,6 +177,25 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         PianoRoll.OpenAccompanist = () => Accompanist.Open();
         PianoRoll.CultureProvider = () => _localizationService.CurrentCulture;
         PianoRoll.TextProvider = key => _localizationService[key];
+        ClipAudition = new ClipAuditionViewModel(
+            () => _playbackEngine,
+            () => IsAudioEditorShown ? AudioEditor.Clip?.Clip : PianoRoll is { HasClip: true, IsExternalClip: false } ? PianoRoll.Clip : null,
+            Stop,
+            _settings.IsClipAuditionLooping,
+            isLooping =>
+            {
+                _settings.IsClipAuditionLooping = isLooping;
+                SaveSettings();
+            },
+            track =>
+            {
+                if (track.IsMuted)
+                {
+                    ShowStatus(_localizationService["Status_ClipPlaysMuted"]);
+                }
+            });
+        PianoRoll.Audition = ClipAudition;
+        PianoRoll.NotesChanged += (_, _) => ClipAudition.NotifyNotesEdited(PianoRoll.Clip);
         PianoRoll.DeletesOnRightClick = () => _settings.DeletesOnRightClick;
         PianoRoll.ShortcutTextProvider = ShortcutTextOf;
         PianoRoll.IsVelocityLaneVisible = _settings.IsVelocityLaneVisible;
@@ -434,6 +453,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>Wiedergabe starten.</summary>
     public IRelayCommand PlayCommand { get; }
 
+    /// <summary>Abspielen und Schleife des Clips im Editor, während der Song steht.</summary>
+    public ClipAuditionViewModel ClipAudition { get; }
+
     /// <summary>Anhalten; ein zweites Stopp springt zum Anfang.</summary>
     public IRelayCommand StopCommand { get; }
 
@@ -635,10 +657,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         RefreshTempoAndMeterTexts(positionBeats);
         RefreshTimeAndPerformance(positionBeats);
         Step("RefreshTimeAndPerformance", ref stepStart);
+        ClipAudition.Refresh();
         Arrangement.UpdatePlayhead(positionBeats, IsPlaying);
         Step("Arrangement.UpdatePlayhead", ref stepStart);
         RefreshPlayground();
         PianoRoll.UpdatePlayhead(positionBeats, IsPlaying);
+        AudioEditor.RefreshAuditionPlayhead();
         Step("PianoRoll.UpdatePlayhead", ref stepStart);
         MasterChannel?.RefreshMeter();
         _outputAnalyzer?.Refresh(_playbackEngine.Master, _playbackEngine.SampleRate, Environment.TickCount64, MasterChannel?.LoudnessTargetLufs ?? -14.0);
@@ -1651,6 +1675,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (_isRecording)
         {
             FinishRecording();
+        }
+
+        if (ClipAudition.IsPlaying)
+        {
+            // Stopp gilt zuerst dem, was zu hören ist; die Songposition bleibt stehen.
+            ClipAudition.Stop();
+            return;
         }
 
         if (_playbackEngine.IsPlaying)

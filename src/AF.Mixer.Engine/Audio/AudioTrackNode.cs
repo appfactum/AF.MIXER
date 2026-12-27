@@ -138,6 +138,8 @@ public sealed class AudioTrackNode : AudioNode
     private AudioClipPlayback[] _clips = [];
     private AudioClipPlayback? _launcherClip;
     private long _launcherStartSample;
+    private volatile AudioClipPlayback[]? _auditionClips;
+    private long _auditionStartSample;
     private RecordingTap? _recordingTap;
     private InstrumentBusTap? _busSource;
     private int _inputChannel;
@@ -254,6 +256,15 @@ public sealed class AudioTrackNode : AudioNode
         Volatile.Write(ref _launcherClip, clip);
     }
 
+    /// <summary>Clip-Wiedergabe der Editoren: was der nächste Block spielt (null = nichts). Vor dem Rechnen des Blocks im Audio-Thread gesetzt.</summary>
+    /// <param name="clips">Audio-Fassungen des Clips.</param>
+    /// <param name="timelineStartSample">Stelle der Zeitleiste, an der der Block beginnt.</param>
+    internal void SetAudition(AudioClipPlayback[]? clips, long timelineStartSample)
+    {
+        _auditionStartSample = timelineStartSample;
+        _auditionClips = clips;
+    }
+
     /// <summary>Verschiebt den Beginn des Launcher-Clips (Phase bleibt bei Sprüngen erhalten).</summary>
     internal void SetLauncherStart(long startSample) => Volatile.Write(ref _launcherStartSample, startSample);
 
@@ -290,6 +301,22 @@ public sealed class AudioTrackNode : AudioNode
             }
         }
 
+        else if (_auditionClips is { } auditionClips)
+        {
+            // Clip-Wiedergabe der Editoren: Der Song steht, dieser Block spielt ihre Stelle der Zeitleiste.
+            ProcessContext auditionContext = context with
+            {
+                TimelineStartSample = _auditionStartSample,
+                TempoBeatsPerMinute = context.Tempo?.TempoAt(context.SampleToBeat(_auditionStartSample)) ?? context.TempoBeatsPerMinute,
+            };
+            for (int clipIndex = 0; clipIndex < auditionClips.Length; clipIndex++)
+            {
+                MixClip(auditionClips[clipIndex], in auditionContext, outputLeft, outputRight);
+            }
+        }
+
+        // Gilt nur für diesen Block; die Engine setzt sie für den nächsten neu.
+        _auditionClips = null;
         Volatile.Read(ref _busSource)?.AddTo(outputLeft, outputRight);
         ProcessInput(in context, outputLeft, outputRight);
     }

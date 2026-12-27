@@ -2283,3 +2283,13 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 221.9 Einen rückwärts laufenden Clip und einen mit Warp-Markern teilen: Beide Teile klingen zusammen wie vorher.
 - [ ] 221.10 Piano-Roll im Dock, Experten-Ansicht: Noten sind zu sehen, die Werkzeugleiste ist einzeilig. „Ansicht“ → „Anschlag-Spur“ blendet den Streifen aus, die Wahl gilt auch nach einem Neustart.
 - [ ] 221.11 Einstellungen → „Rechtsklick löscht sofort“ einschalten: Rechtsklick löscht in Piano-Roll und Drum-Editor wie früher.
+
+## 222. Clip im Editor abspielen, Werkzeugleiste im Audio-Editor
+
+- [ ] 222.1 Noten-Clip öffnen, Song steht: „Clip abspielen“ spielt nur diesen Clip, die Linie läuft in der Piano-Roll mit, die Position des Songs oben ändert sich nicht. Noch ein Klick hält an.
+- [ ] 222.2 „Clip wiederholen“ aus: Der Clip spielt einmal bis zum Ende. Ein: Er wiederholt sich ohne Lücke.
+- [ ] 222.3 Während er läuft, Noten setzen, verschieben, löschen und den Anschlag ändern: Es ist gleich zu hören, nichts bleibt hängen.
+- [ ] 222.4 Dasselbe im Drum-Editor, auch mit Swing.
+- [ ] 222.5 Audio-Clip: Pegel, Blenden und Tonhöhe ändern, während er läuft. Er klingt wie im Song.
+- [ ] 222.6 Bei laufendem Clip den Song starten (Knopf und Leertaste): Der Clip hört auf. Bei laufendem Song „Clip abspielen“: Der Song hält an.
+- [ ] 222.7 Audio-Editor: Alle Symbolknöpfe sind gleich groß und nennen im Tooltip ihren Zweck. Ohne Markierung sind Herausschneiden und Kürzen ausgegraut.

@@ -2,6 +2,14 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Clip im Editor abspielen, neue Werkzeugleiste im Audio-Editor
+
+- **Clip abspielen:** Piano-Roll, Drum-Editor und Audio-Editor haben links in der Werkzeugleiste „Clip abspielen / anhalten“ und „Clip wiederholen“. Der Clip spielt von vorn mit Klang und Effekten seiner Spur, während der Song steht. Position und Schleife des Songs bleiben unverändert.
+- Änderungen an Noten und Audio sind sofort zu hören, ohne dass der Clip neu beginnt. Die Abspiellinie läuft im Editor mit.
+- Startet der Song, hört der Clip auf. Umgekehrt hält „Clip abspielen“ den Song an.
+- **Audio-Editor:** Statt breiter Textknöpfe gibt es gleich große Symbolknöpfe mit Tooltip. „Bereich als Schleife“ steht jetzt in der Bedienkarte.
+- In Piano-Roll und Drum-Editor ersetzt „Clip wiederholen“ den Knopf für die Schleife des Songs. Die Song-Schleife bleibt im Transport und im Lineal.
+
 ## Bedienkarten in Piano-Roll, Drum-Editor und Audio-Editor
 
 - **Bedienkarte statt Textmenü:** Ein Klick auf etwas Ausgewähltes oder ein kurzer Rechtsklick öffnet eine Karte mit Knöpfen, Schiebereglern und Befehlen. Sie bleibt beim Einstellen offen, Esc oder ein Klick daneben schließt sie. Jede Bewegung eines Reglers ist ein Rückgängig-Schritt.

@@ -18774,10 +18774,10 @@ Auch das Standardgerät von Windows (WASAPI) ließ sich nicht starten. AF.MIXER 
     <value>Schere</value>
   </data>
   <data name="AudioEditor_Split" xml:space="preserve">
-    <value>An Position teilen</value>
+    <value>An der Abspielposition teilen (Strg+T)</value>
   </data>
   <data name="AudioEditor_Cut" xml:space="preserve">
-    <value>Bereich herausschneiden</value>
+    <value>Markierten Bereich herausschneiden (Entf)</value>
   </data>
   <data name="AudioEditor_Crop" xml:space="preserve">
     <value>Auf Bereich kürzen</value>
@@ -18786,7 +18786,7 @@ Auch das Standardgerät von Windows (WASAPI) ließ sich nicht starten. AF.MIXER 
     <value>Loop auf Bereich</value>
   </data>
   <data name="AudioEditor_Alone" xml:space="preserve">
-    <value>Allein hören</value>
+    <value>Nur diese Spur hören (Solo)</value>
   </data>
   <data name="Help_AudioEditorTools" xml:space="preserve">
     <value>Zeiger: die Dreiecke der Blenden oben in den Ecken und die gestrichelte Pegel-Linie ziehen; ein Klick setzt die Abspielposition, Ziehen markiert einen Bereich. Bereich: Ziehen markiert immer einen Bereich. Schere: Ein Klick teilt den Clip an dieser Stelle. Stellen rasten am Raster ein; mit Alt frei.</value>
@@ -18972,7 +18972,7 @@ Auch das Standardgerät von Windows (WASAPI) ließ sich nicht starten. AF.MIXER 
     <value>Rauschen gemindert.</value>
   </data>
   <data name="AudioEditor_Write" xml:space="preserve">
-    <value>Schreibe</value>
+    <value>Bearbeitungen in eine neue Datei schreiben</value>
   </data>
   <data name="AudioEditor_WriteTitle" xml:space="preserve">
     <value>Audio schreiben</value>
@@ -19090,7 +19090,7 @@ Das lässt sich nicht rückgängig machen, und der Verlauf wird geleert. Die urs
     <value>Wie Tonband</value>
   </data>
   <data name="AudioEditor_InTime" xml:space="preserve">
-    <value>Im Takt</value>
+    <value>Anschläge auf das Raster ziehen (Im Takt)</value>
   </data>
   <data name="AudioEditor_InTimeNothing" xml:space="preserve">
     <value>In dieser Aufnahme wurden keine Anschläge gefunden – nichts in den Takt zu rücken.</value>
@@ -22391,5 +22391,23 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   </data>
   <data name="Help_SettingsDeletesOnRightClick" xml:space="preserve">
     <value>Für Piano-Roll und Drum-Editor. Aus: Ein kurzer Rechtsklick öffnet die Karte mit Reglern und Befehlen, Ziehen mit der rechten Taste löscht. Ein: Jeder Rechtsklick löscht, wie in früheren Versionen; die Karte öffnet weiter ein Linksklick auf etwas Ausgewähltes.</value>
+  </data>
+  <data name="Editor_PlayClip" xml:space="preserve">
+    <value>Clip abspielen</value>
+  </data>
+  <data name="Editor_StopClip" xml:space="preserve">
+    <value>Clip anhalten</value>
+  </data>
+  <data name="Editor_LoopClip" xml:space="preserve">
+    <value>Clip wiederholen</value>
+  </data>
+  <data name="Help_ClipPlay" xml:space="preserve">
+    <value>Spielt nur den Clip, den du gerade bearbeitest, von vorn und mit Klang und Effekten seiner Spur. Der Song bleibt, wo er ist. Änderungen sind sofort zu hören. Startet der Song, hört der Clip auf.</value>
+  </data>
+  <data name="Help_ClipLoop" xml:space="preserve">
+    <value>Ein: Der Clip wiederholt sich, bis du ihn anhältst. Aus: Er spielt einmal bis zum Ende. Die Schleife des Songs bleibt unverändert.</value>
+  </data>
+  <data name="Status_ClipPlaysMuted" xml:space="preserve">
+    <value>Diese Spur ist stummgeschaltet: Der Clip spielt, ist aber nicht zu hören.</value>
   </data>
 </root>

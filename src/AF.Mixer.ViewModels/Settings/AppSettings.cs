@@ -180,6 +180,9 @@ public sealed class AppSettings
     /// <summary>Piano-Roll und Drum-Editor: Ein Rechtsklick löscht sofort, statt die Bedienkarte zu öffnen.</summary>
     public bool DeletesOnRightClick { get; set; }
 
+    /// <summary>Editoren: Der abgespielte Clip wiederholt sich.</summary>
+    public bool IsClipAuditionLooping { get; set; } = true;
+
     /// <summary>Piano-Roll: Streifen mit der Anschlagstärke zeigen.</summary>
     public bool IsVelocityLaneVisible { get; set; } = true;
 
