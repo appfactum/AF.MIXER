@@ -57,8 +57,7 @@ jobs:
           $env:AFMIXER_FILM_OUT = "$pwd\film"
           $env:AFMIXER_FILM_STILLS = '${{ needs.bau.outputs.standbild }}'
           $p = Start-Process "$pwd\programm\AF.Mixer.exe" -PassThru
-          dotnet tool install -g dotnet-stack | Out-Null
-          if (-not $p.WaitForExit(150000)) { "CPU $($p.TotalProcessorTime)"; & "$env:USERPROFILE\.dotnet\tools\dotnet-stack.exe" report -p $p.Id | Out-File -Encoding utf8 "film\stapel-${{ matrix.szene }}.txt"; Start-Sleep 5; $p.Refresh(); "CPU $($p.TotalProcessorTime)"; & "$env:USERPROFILE\.dotnet\tools\dotnet-stack.exe" report -p $p.Id | Out-File -Encoding utf8 "film\stapel2-${{ matrix.szene }}.txt"; Stop-Process -Id $p.Id -Force; "ZEIT UM" }
+          if (-not $p.WaitForExit(8400000)) { Stop-Process -Id $p.Id -Force; "ZEIT UM" }
           Get-Content "film\*.log" -Encoding utf8
           $diagnose = "$env:LOCALAPPDATA\AF.MIXER\diagnose.txt"
           if (Test-Path $diagnose) { Copy-Item $diagnose "film\${{ matrix.szene }}-diagnose.txt" }
