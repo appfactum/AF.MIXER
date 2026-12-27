@@ -79,6 +79,25 @@ public sealed class GmBundledBankTests
         Assert.True(bank.Presets.Count(preset => preset.IsDrums) >= 5);
     }
 
+    /// <summary>
+    /// Jeder Klang der Bank lässt sich auspacken, ohne dass der Dekoder hängen bleibt (vorher Endlosschleife bei zwei
+    /// Cello-Samples: Projekte mit Streichern froren beim Öffnen ein).
+    /// </summary>
+    [Fact]
+    public async Task BundledBank_DecodesEverySoundWithoutHanging()
+    {
+        if (BankPath() is not { } path)
+        {
+            return;
+        }
+
+        GmBankLocator.EnsureDecoder();
+        GmSoundBank bank = GmBankHost.Load(path);
+        Task<int> decoding = Task.Run(() => bank.Presets.Count(preset => bank.Zones(preset).Count == 0));
+        Assert.Same(decoding, await Task.WhenAny(decoding, Task.Delay(TimeSpan.FromMinutes(3))));
+        Assert.Equal(0, await decoding);
+    }
+
     [Fact]
     public void BundledBank_PlaysPianoStringsAndDrums()
     {

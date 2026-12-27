@@ -209,24 +209,36 @@ public static class GmBankLocator
         using MemoryStream stream = new(bytes, offset, count, writable: false);
         using NVorbis.VorbisReader reader = new(stream, closeOnDispose: false);
         int channels = Math.Max(1, reader.Channels);
-        long total = reader.TotalSamples;
-        List<float> samples = new((int)Math.Clamp(total, 0, 50_000_000));
+        int total = (int)Math.Clamp(reader.TotalSamples, 0, 50_000_000);
+        float[] samples = new float[total];
         float[] buffer = new float[4_096 * channels];
-        int read;
-        while ((read = reader.ReadSamples(buffer, 0, buffer.Length)) > 0)
+        int written = 0;
+
+        // Nie mehr anfordern, als der Strom hat: NVorbis läuft sonst hinter dem Ende mancher Ströme in eine Endlosschleife
+        // (in der mitgelieferten Bank etwa bei zwei Cello-Samples) – das Programm bliebe beim Öffnen stehen.
+        while (written < total)
         {
-            for (int index = 0; index + channels <= read; index += channels)
+            int read = reader.ReadSamples(buffer, 0, Math.Min(4_096, total - written) * channels);
+            int frames = read / channels;
+            if (frames <= 0)
+            {
+                break;
+            }
+
+            for (int frame = 0; frame < frames; frame++)
             {
                 float sum = 0f;
                 for (int channel = 0; channel < channels; channel++)
                 {
-                    sum += buffer[index + channel];
+                    sum += buffer[(frame * channels) + channel];
                 }
 
-                samples.Add(sum / channels);
+                samples[written + frame] = sum / channels;
             }
+
+            written += frames;
         }
 
-        return samples.Count > 0 ? ([.. samples], reader.SampleRate) : null;
+        return written == 0 ? null : (written == total ? samples : samples[..written], reader.SampleRate);
     }
 }
