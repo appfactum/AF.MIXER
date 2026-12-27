@@ -107,11 +107,11 @@
           </Border>
           <!-- Schneiden -->
           <Button Style="{StaticResource Button.EditorTool}" Margin="0" Command="{Binding SplitAtPlayheadCommand}"
-                  loc:ContextHelp.Title="{loc:Loc AudioEditor_Split}" AutomationProperties.Name="{loc:Loc AudioEditor_Split}" loc:ContextHelp.Key="Help_AudioEditorSplit">
+                  loc:ContextHelp.Title="{loc:Loc AudioEditor_Split}" AutomationProperties.Name="{loc:Loc AudioEditor_Split}" loc:ContextHelp.Key="Help_AudioEditorSplit" loc:ContextHelp.CommandId="edit.split">
             <Path Style="{StaticResource Path.EditorTool}" Data="M1,4 H5.5 V12 H1 Z M10.5,4 H15 V12 H10.5 Z M8,1 V4 M8,6.5 V9.5 M8,12 V15" />
           </Button>
           <Button Style="{StaticResource Button.EditorTool}" Margin="4,0,0,0" Command="{Binding CutSelectionCommand}"
-                  loc:ContextHelp.Title="{loc:Loc AudioEditor_Cut}" AutomationProperties.Name="{loc:Loc AudioEditor_Cut}" loc:ContextHelp.Key="Help_AudioEditorCut">
+                  loc:ContextHelp.Title="{loc:Loc AudioEditor_Cut}" AutomationProperties.Name="{loc:Loc AudioEditor_Cut}" loc:ContextHelp.Key="Help_AudioEditorCut" loc:ContextHelp.CommandId="edit.delete">
             <Path Style="{StaticResource Path.EditorTool}" Data="M1,4 H4 V12 H1 Z M12,4 H15 V12 H12 Z M6,6 L10,10 M10,6 L6,10" />
           </Button>
           <Button Style="{StaticResource Button.EditorTool}" Margin="4,0,0,0" Command="{Binding CropToSelectionCommand}"
@@ -141,7 +141,7 @@
             <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE710;" />
           </Button>
           <Button Style="{StaticResource Button.EditorTool}" Margin="4,0,0,0" Command="{Binding ZoomToFitCommand}"
-                  loc:ContextHelp.Title="{loc:Loc Arrangement_ZoomToFit}" AutomationProperties.Name="{loc:Loc Arrangement_ZoomToFit}" loc:ContextHelp.Key="Help_AudioEditorZoom">
+                  loc:ContextHelp.Title="{loc:Loc Editor_ZoomToFit}" AutomationProperties.Name="{loc:Loc Editor_ZoomToFit}" loc:ContextHelp.Key="Help_AudioEditorZoom">
             <Path Style="{StaticResource Path.EditorTool}" Data="M1.5,3 V13 M14.5,3 V13 M4,8 H12 M6,6 L4,8 L6,10 M10,6 L12,8 L10,10" />
           </Button>
         </WrapPanel>

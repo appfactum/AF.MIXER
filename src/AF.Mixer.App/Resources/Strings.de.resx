@@ -18774,10 +18774,10 @@ Auch das Standardgerät von Windows (WASAPI) ließ sich nicht starten. AF.MIXER 
     <value>Schere</value>
   </data>
   <data name="AudioEditor_Split" xml:space="preserve">
-    <value>An der Abspielposition teilen (Strg+T)</value>
+    <value>An der Abspielposition teilen</value>
   </data>
   <data name="AudioEditor_Cut" xml:space="preserve">
-    <value>Markierten Bereich herausschneiden (Entf)</value>
+    <value>Markierten Bereich herausschneiden</value>
   </data>
   <data name="AudioEditor_Crop" xml:space="preserve">
     <value>Auf Bereich kürzen</value>

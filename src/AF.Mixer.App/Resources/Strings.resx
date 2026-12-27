@@ -18776,7 +18776,7 @@ The Windows default device (WASAPI) could not be started either. AF.MIXER keeps 
     <value>Split at playhead (Ctrl+T)</value>
   </data>
   <data name="AudioEditor_Cut" xml:space="preserve">
-    <value>Cut out marked range (Del)</value>
+    <value>Cut out marked range</value>
   </data>
   <data name="AudioEditor_Crop" xml:space="preserve">
     <value>Trim to range</value>
