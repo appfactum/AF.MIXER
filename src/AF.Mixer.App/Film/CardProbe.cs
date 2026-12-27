@@ -54,117 +54,83 @@ internal static class CardProbe
         main.OpenExampleProject(ExampleProjectKind.Pop);
         main.ActiveView = WorkspaceView.Arrangement;
         await Task.Delay(2500);
-        TrackViewModel piano = main.Tracks[2];
-        ClipViewModel verse = piano.Clips.First(clip => clip.StartBeat >= 16.0 - 1e-6);
-        main.OpenClipInEditor(verse);
-        await Task.Delay(1500);
-        shot("dock");
-        PianoRollGrid grid = find<PianoRollGrid>(window).First(candidate => candidate.IsVisible);
-        s_log.WriteLine($"Notenflaeche im Dock {grid.ActualWidth:0} x {grid.ActualHeight:0}, Dock {main.DockHeight:0}");
-        main.IsVelocityLaneToggleProbe();
-        PianoRollViewModel roll = main.PianoRoll;
-        await Task.Delay(500);
-
-        main.ActiveView = WorkspaceView.PianoRoll;
-        await Task.Delay(1500);
-        grid = find<PianoRollGrid>(window).First(candidate => candidate.IsVisible);
-        shot("voll");
-        PianoNoteViewModel noteOf(int index) => roll.Notes.Where(note => noteAt(grid, roll, note) is { X: > 20, Y: > 20 } place && place.X < grid.ActualWidth - 380 && place.Y < grid.ActualHeight - 20).OrderBy(note => note.StartBeat).ThenBy(note => note.NoteNumber).ElementAt(index);
-        PianoNoteViewModel first = noteOf(2);
-        int count = roll.Notes.Count;
-        await clickAsync(grid.PointToScreen(noteAt(grid, roll, first)));
-        state(roll, "nach 1. Klick");
-        await clickAsync(grid.PointToScreen(noteAt(grid, roll, first)));
-        state(roll, "nach 2. Klick (Karte erwartet)");
-        shot("noten-karte");
-        double before = first.Velocity;
-        await dragSliderAsync(0, 0.3);
-        s_log.WriteLine($"Anschlag {before:0.00} -> {first.Velocity:0.00}, Karte offen {card() is not null}");
-        shot("noten-regler");
-        if (card() is { } openCard)
+        AF.Mixer.Engine.Playback.PlaybackEngine engine = main.PlaybackEngineForPreview!;
+        float[] block = new float[960];
+        float peak = 0f;
+        System.Windows.Threading.DispatcherTimer pump = new(System.Windows.Threading.DispatcherPriority.Send) { Interval = TimeSpan.FromMilliseconds(10) };
+        pump.Tick += (_, _) =>
         {
-            Button edit = find<Button>(openCard).First(button => button.DataContext is ViewModels.Menus.MenuEntryViewModel { HasChildren: true });
-            await clickAsync(center(edit));
-            s_log.WriteLine($"Untermenue offen, Karte offen {card() is not null}");
-            shot("noten-untermenue");
-            MenuItem? split = allRoots().SelectMany(find<MenuItem>).FirstOrDefault(item => item.IsVisible && (item.DataContext as ViewModels.Menus.MenuEntryViewModel)?.Title == "Split in 2");
-            s_log.WriteLine("Eintrag " + (split?.DataContext as ViewModels.Menus.MenuEntryViewModel)?.Title);
-            if (split is not null)
+            for (int part = 0; part < 3; part++)
             {
-                await clickAsync(center(split));
+                engine.RenderInterleaved(block);
+                peak = Math.Max(peak, block.Max(Math.Abs));
             }
 
-            s_log.WriteLine($"Noten {count} -> {roll.Notes.Count}, Karte offen {card() is not null}");
-            await keyAsync(0x11, 0x5A);
-            s_log.WriteLine($"nach Strg+Z {roll.Notes.Count}");
+            main.RefreshFromEngine();
+        };
+        pump.Start();
+        async Task playAsync(string name)
+        {
+            ClipAuditionBar bar = find<ClipAuditionBar>(window).First(candidate => candidate.IsVisible);
+            Button play = find<Button>(bar).First();
+            peak = 0f;
+            await clickAsync(center(play));
+            await Task.Delay(900);
+            s_log.WriteLine($"{name}: spielt {main.ClipAudition.IsPlaying}, Schlag {engine.ClipAuditionBeat:0.00}, Pegel {peak:0.000}, Song laeuft {engine.IsPlaying} bei {engine.PositionBeats:0.00}");
+            shot(name);
         }
 
-        await keyAsync(0x11, 0x41);
-        await clickAsync(grid.PointToScreen(noteAt(grid, roll, noteOf(4))), isRight: true);
-        state(roll, "alles gewaehlt, Rechtsklick");
-        shot("noten-alle");
-        await keyAsync(0, 0x1B);
-        s_log.WriteLine($"nach Esc Karte offen {card() is not null}, Fokus {System.Windows.Input.Keyboard.FocusedElement?.GetType().Name}");
-        await keyAsync(0x11, 0x43);
-        await keyAsync(0x11, 0x56);
-        s_log.WriteLine($"Strg+C, Strg+V: {count} -> {roll.Notes.Count}");
-        await keyAsync(0x11, 0x5A);
-        s_log.WriteLine($"nach Strg+Z {roll.Notes.Count}");
-        Point from = grid.PointToScreen(noteAt(grid, roll, noteOf(0)));
-        Point to = grid.PointToScreen(noteAt(grid, roll, noteOf(9)));
-        await dragAsync(from, to, isRight: true);
-        s_log.WriteLine($"rechts gezogen: {roll.Notes.Count}, Karte offen {card() is not null}");
-        await keyAsync(0x11, 0x5A);
-        s_log.WriteLine($"nach Strg+Z {roll.Notes.Count}");
-        await clickAsync(grid.PointToScreen(new Point(grid.ActualWidth / 2, grid.ActualHeight - 14)), isRight: true);
-        shot("noten-leer");
-        await keyAsync(0, 0x1B);
+        async Task stopAsync()
+        {
+            ClipAuditionBar bar = find<ClipAuditionBar>(window).First(candidate => candidate.IsVisible);
+            await clickAsync(center(find<Button>(bar).First()));
+            s_log.WriteLine($"  angehalten: {!main.ClipAudition.IsPlaying}, Schlag {engine.ClipAuditionBeat:0.00}");
+        }
 
-        // Drum-Editor
-        ClipViewModel drums = main.Tracks[0].Clips.First(clip => clip.StartBeat >= 64.0 - 1e-6);
-        main.OpenClipInEditor(drums);
+        ClipViewModel verse = main.Tracks[2].Clips.First(clip => clip.StartBeat >= 16.0 - 1e-6);
+        main.OpenClipInEditor(verse);
         await Task.Delay(1500);
-        DrumStepGrid steps = find<DrumStepGrid>(window).First(candidate => candidate.IsVisible);
-        ViewModels.Drums.DrumEditorViewModel drumEditor = main.DrumEditor;
-        (int Row, int Step) hit = Enumerable.Range(0, drumEditor.Rows.Count).SelectMany(row => Enumerable.Range(4, 20).Select(step => (row, step))).First(cell => drumEditor.HitAt(cell.row, cell.step) is not null);
-        Point cellPoint((int Row, int Step) cell) => steps.PointToScreen(new Point(((cell.Step + 0.5) * drumEditor.StepBeats - drumEditor.Editor.HorizontalOffsetBeats) * drumEditor.Editor.PixelsPerBeat, (cell.Row + 0.5) * ViewModels.Drums.DrumEditorViewModel.RowHeight));
-        int hits = drumEditor.Editor.Notes.Count;
-        await clickAsync(cellPoint(hit), isRight: true);
-        s_log.WriteLine($"Drum Rechtsklick: Karte offen {card() is not null}, Schlaege {hits} -> {drumEditor.Editor.Notes.Count}");
-        shot("drum-karte");
-        await dragSliderAsync(3, 0.2);
-        s_log.WriteLine($"Panorama {drumEditor.HitAt(hit.Row, hit.Step)?.Pan:0.00}");
-        await clickAsync(steps.PointToScreen(new Point(steps.ActualWidth - 30, 12)));
-        s_log.WriteLine($"Klick daneben: Karte offen {card() is not null}, Schlaege {drumEditor.Editor.Notes.Count}");
-        await dragAsync(cellPoint((hit.Row, 0)), cellPoint((hit.Row, 15)), isRight: true);
-        s_log.WriteLine($"rechts gezogen: Schlaege {drumEditor.Editor.Notes.Count}");
-        await keyAsync(0x11, 0x5A);
-        s_log.WriteLine($"nach Strg+Z {drumEditor.Editor.Notes.Count}");
-
-        // Audio-Editor: erst eine Aufnahme anlegen.
+        await playAsync("piano-dock");
+        await keyAsync(0, 0x20);
+        s_log.WriteLine($"  Leertaste: Clip {main.ClipAudition.IsPlaying}, Song {engine.IsPlaying}");
+        main.StopCommand.Execute(null);
+        main.ClipAudition.Stop();
+        await Task.Delay(300);
+        main.ActiveView = WorkspaceView.PianoRoll;
+        await Task.Delay(1200);
+        await playAsync("piano-gross");
+        main.PlayCommand.Execute(null);
+        await Task.Delay(300);
+        s_log.WriteLine($"  Song gestartet: Clip {main.ClipAudition.IsPlaying}, Song {engine.IsPlaying}");
+        main.StopCommand.Execute(null);
+        main.OpenClipInEditor(main.Tracks[0].Clips.First(clip => clip.StartBeat >= 64.0 - 1e-6));
+        await Task.Delay(1500);
+        await playAsync("drum");
+        await stopAsync();
         string recordingPath = Path.Combine(Path.GetTempPath(), "probe.wav");
         writeTone(recordingPath);
         ClipViewModel audioClip = main.InsertAudioLoop("Aufnahme", recordingPath, 104.0, 16.0, string.Empty, newTrack: true)!;
+        engine = main.PlaybackEngineForPreview!;
         main.OpenClipInEditor(audioClip);
         await Task.Delay(2500);
-        AudioEditorCanvas canvas = find<AudioEditorCanvas>(window).First(candidate => candidate.IsVisible);
-        double middle = canvas.ActualHeight * 0.72;
-        await dragAsync(canvas.PointToScreen(new Point(canvas.ActualWidth * 0.25, middle)), canvas.PointToScreen(new Point(canvas.ActualWidth * 0.55, middle)), isRight: false);
-        s_log.WriteLine($"Markierung {main.AudioEditor.SelectionStartBeat:0.00} - {main.AudioEditor.SelectionEndBeat:0.00}");
-        await clickAsync(canvas.PointToScreen(new Point(canvas.ActualWidth * 0.35, middle)));
-        s_log.WriteLine($"Klick in Markierung: Karte offen {card() is not null}, Markierung {main.AudioEditor.SelectionStartBeat:0.00} - {main.AudioEditor.SelectionEndBeat:0.00}");
-        await dragSliderAsync(0, 0.35);
-        await dragSliderAsync(2, 0.8);
-        s_log.WriteLine($"Punkte der Pegelkurve {audioClip.Definition.Audio!.GainPoints.Count}, Karte offen {card() is not null}");
-        await Task.Delay(800);
-        shot("audio-karte");
-        await keyAsync(0x11, 0x58);
-        s_log.WriteLine($"Strg+X: Clips {audioClip.Track.Clips.Count}, Karte offen {card() is not null}");
-        await Task.Delay(500);
-        shot("audio-ausgeschnitten");
-        await clickAsync(find<AudioEditorCanvas>(window).First(candidate => candidate.IsVisible).PointToScreen(new Point(300, middle)), isRight: true);
-        shot("audio-ganzer-clip");
-        await keyAsync(0, 0x1B);
+        await playAsync("audio-dock");
+        await stopAsync();
+        main.ActiveView = WorkspaceView.PianoRoll;
+        await Task.Delay(1500);
+        main.AudioEditor.SetSelection(4.0, 8.0);
+        await playAsync("audio-gross");
+        AudioEditorView view = find<AudioEditorView>(window).First(candidate => candidate.IsVisible);
+        foreach (ButtonBase button in find<ButtonBase>(view).Where(button => button.IsVisible && button is not RadioButton && button.TransformToAncestor(view).Transform(default).Y < 60))
+        {
+            s_log.WriteLine($"  Knopf {button.ActualWidth:0}x{button.ActualHeight:0} {System.Windows.Automation.AutomationProperties.GetName(button)}");
+        }
+
+        ButtonBase split = find<Button>(view).First(button => System.Windows.Automation.AutomationProperties.GetName(button).StartsWith("Split", StringComparison.Ordinal));
+        Point over = center(split);
+        SetCursorPos((int)over.X, (int)over.Y);
+        await Task.Delay(1800);
+        shot("audio-tooltip");
+        pump.Stop();
         s_log.WriteLine("fertig");
     }
 
