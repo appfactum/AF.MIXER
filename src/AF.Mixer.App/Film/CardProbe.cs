@@ -54,87 +54,23 @@ internal static class CardProbe
         main.OpenExampleProject(ExampleProjectKind.Pop);
         main.ActiveView = WorkspaceView.Arrangement;
         await Task.Delay(2500);
-        AF.Mixer.Engine.Playback.PlaybackEngine engine = main.PlaybackEngineForPreview!;
-        float[] block = new float[960];
-        float peak = 0f;
-        System.Windows.Threading.DispatcherTimer pump = new(System.Windows.Threading.DispatcherPriority.Send) { Interval = TimeSpan.FromMilliseconds(10) };
-        pump.Tick += (_, _) =>
-        {
-            for (int part = 0; part < 3; part++)
-            {
-                engine.RenderInterleaved(block);
-                peak = Math.Max(peak, block.Max(Math.Abs));
-            }
-
-            main.RefreshFromEngine();
-        };
-        pump.Start();
-        async Task playAsync(string name)
-        {
-            ClipAuditionBar bar = find<ClipAuditionBar>(window).First(candidate => candidate.IsVisible);
-            Button play = find<Button>(bar).First();
-            peak = 0f;
-            await clickAsync(center(play));
-            await Task.Delay(900);
-            s_log.WriteLine($"{name}: spielt {main.ClipAudition.IsPlaying}, Schlag {engine.ClipAuditionBeat:0.00}, Pegel {peak:0.000}, Song laeuft {engine.IsPlaying} bei {engine.PositionBeats:0.00}");
-            shot(name);
-        }
-
-        async Task stopAsync()
-        {
-            ClipAuditionBar bar = find<ClipAuditionBar>(window).First(candidate => candidate.IsVisible);
-            await clickAsync(center(find<Button>(bar).First()));
-            s_log.WriteLine($"  angehalten: {!main.ClipAudition.IsPlaying}, Schlag {engine.ClipAuditionBeat:0.00}");
-        }
-
-        ClipViewModel verse = main.Tracks[2].Clips.First(clip => clip.StartBeat >= 16.0 - 1e-6);
-        main.OpenClipInEditor(verse);
+        main.Updates.CurrentVersion = "1.6.0";
+        await main.Updates.CheckOnStartAsync();
         await Task.Delay(1500);
-        await playAsync("piano-dock");
-        await keyAsync(0, 0x20);
-        s_log.WriteLine($"  Leertaste: Clip {main.ClipAudition.IsPlaying}, Song {engine.IsPlaying}");
-        main.StopCommand.Execute(null);
-        main.ClipAudition.Stop();
-        await Task.Delay(300);
-        main.ActiveView = WorkspaceView.PianoRoll;
-        await Task.Delay(1200);
-        await playAsync("piano-gross");
-        main.PlayCommand.Execute(null);
-        await Task.Delay(300);
-        s_log.WriteLine($"  Song gestartet: Clip {main.ClipAudition.IsPlaying}, Song {engine.IsPlaying}");
-        main.StopCommand.Execute(null);
-        main.OpenClipInEditor(main.Tracks[0].Clips.First(clip => clip.StartBeat >= 64.0 - 1e-6));
-        await Task.Delay(1500);
-        await playAsync("drum");
-        await stopAsync();
-        string recordingPath = Path.Combine(Path.GetTempPath(), "probe.wav");
-        writeTone(recordingPath);
-        ClipViewModel audioClip = main.InsertAudioLoop("Aufnahme", recordingPath, 104.0, 16.0, string.Empty, newTrack: true)!;
-        engine = main.PlaybackEngineForPreview!;
-        main.OpenClipInEditor(audioClip);
-        await Task.Delay(2500);
-        await playAsync("audio-dock");
-        await stopAsync();
-        main.ActiveView = WorkspaceView.PianoRoll;
-        await Task.Delay(1500);
-        main.AudioEditor.SetSelection(4.0, 8.0);
-        await playAsync("audio-gross");
-        AudioEditorView view = find<AudioEditorView>(window).First(candidate => candidate.IsVisible);
-        foreach (ButtonBase button in find<ButtonBase>(view).Where(button => button.IsVisible && button is not RadioButton && button.TransformToAncestor(view).Transform(default).Y < 60))
-        {
-            s_log.WriteLine($"  Knopf {button.ActualWidth:0}x{button.ActualHeight:0} {System.Windows.Automation.AutomationProperties.GetName(button)}");
-        }
-
-        main.ClipAudition.Stop();
-        pump.Stop();
-        await Task.Delay(500);
-        ButtonBase split = find<Button>(view).First(button => System.Windows.Automation.AutomationProperties.GetName(button).StartsWith("Split", StringComparison.Ordinal));
-        Point over = center(split);
-        SetCursorPos((int)over.X, (int)over.Y);
-        await Task.Delay(300);
-        SetCursorPos((int)over.X + 3, (int)over.Y + 2);
-        await Task.Delay(1800);
-        shot("audio-tooltip");
+        s_log.WriteLine($"gefunden {main.Updates.IsUpdateAvailable}, Karte {main.Updates.IsCardOpen}, {main.Updates.TitleText}, {main.Updates.DetailText}");
+        shot("update-karte");
+        await keyAsync(0, 0x1B);
+        await clickAsync(new Point(700, 500));
+        s_log.WriteLine($"Klick daneben: Karte {main.Updates.IsCardOpen}");
+        ToggleButton button = find<ToggleButton>(window).First(candidate => candidate.Name == "UpdateButton");
+        await clickAsync(center(button));
+        s_log.WriteLine($"Klick auf Knopf: Karte {main.Updates.IsCardOpen}");
+        await clickAsync(center(button));
+        s_log.WriteLine($"zweiter Klick: Karte {main.Updates.IsCardOpen}");
+        main.ToggleLanguageCommand.Execute(null);
+        main.Updates.IsCardOpen = true;
+        await Task.Delay(1000);
+        shot("update-deutsch");
         s_log.WriteLine("fertig");
     }
 
