@@ -20,6 +20,9 @@ public sealed class CardButtonViewModel(string title, string glyph, ICommand com
     /// <summary>Symbol.</summary>
     public string Glyph { get; } = glyph;
 
+    /// <summary>True, wenn statt eines Symbols Text steht („2×“).</summary>
+    public bool IsTextGlyph => Glyph.Length > 1;
+
     /// <summary>Befehl.</summary>
     public ICommand Command { get; } = command;
 

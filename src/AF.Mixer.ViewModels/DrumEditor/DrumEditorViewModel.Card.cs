@@ -60,7 +60,7 @@ public sealed partial class DrumEditorViewModel
                 new CardButtonViewModel(_localizationService["Card_Cut"], "\uE8C6", CutSelectionCommand, shortcut("edit.cut")),
                 new CardButtonViewModel(_localizationService["Card_Copy"], "\uE8C8", CopySelectionCommand, shortcut("edit.copy")),
                 new CardButtonViewModel(_localizationService["Card_Paste"], "\uE77F", PasteCommand, shortcut("edit.paste")),
-                new CardButtonViewModel(_localizationService["Menu_Duplicate"], "\uE8EE", DuplicateSelectionCommand, shortcut("edit.duplicate")),
+                new CardButtonViewModel(_localizationService["Menu_Duplicate"], "2×", DuplicateSelectionCommand, shortcut("edit.duplicate")),
                 new CardButtonViewModel(_localizationService["Card_Mute"], "\uE74F", new RelayCommand(() => Editor.ToggleMute("Edit_MuteHits")), keepsCardOpen: true, isActiveProvider: () => hit.IsMuted),
                 new CardButtonViewModel(_localizationService["Card_Delete"], "\uE74D", DeleteSelectionCommand, shortcut("edit.delete")),
             ],

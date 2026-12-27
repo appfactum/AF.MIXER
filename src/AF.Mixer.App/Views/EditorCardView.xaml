@@ -25,7 +25,18 @@
             </Style.Triggers>
           </Style>
         </Button.Style>
-        <TextBlock Style="{StaticResource Text.Icon}" Text="{Binding Glyph}" />
+        <TextBlock Text="{Binding Glyph}">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTextGlyph}" Value="True">
+                  <Setter Property="FontFamily" Value="{StaticResource FontFamily.Sans}" />
+                  <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
       </Button>
     </DataTemplate>
 

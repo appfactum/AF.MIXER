@@ -223,6 +223,12 @@ public sealed class DrumStepGrid : TimelineElementBase
     {
         base.OnMouseLeftButtonDown(mouseButtonEventArguments);
         Focus();
+        if (EditorCardView.DismissesWithThisClick())
+        {
+            mouseButtonEventArguments.Handled = true;
+            return;
+        }
+
         if (Editor is not { IsActive: true } editor || CellAt(mouseButtonEventArguments.GetPosition(this)) is not (int row, int step) cell)
         {
             return;

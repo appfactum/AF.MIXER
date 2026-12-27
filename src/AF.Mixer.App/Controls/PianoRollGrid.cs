@@ -215,6 +215,12 @@ public sealed class PianoRollGrid : TimelineElementBase
     {
         base.OnMouseLeftButtonDown(mouseButtonEventArguments);
         Focus();
+        if (EditorCardView.DismissesWithThisClick())
+        {
+            mouseButtonEventArguments.Handled = true;
+            return;
+        }
+
         if (Editor is not { HasClip: true } editor)
         {
             return;

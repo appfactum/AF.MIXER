@@ -15,6 +15,10 @@ namespace AF.Mixer.App.Views;
 /// </summary>
 public partial class EditorCardView : UserControl
 {
+    private const long DismissalMilliseconds = 60;
+
+    private static EditorCardViewModel? s_openCard;
+    private static long s_closedTick = long.MinValue / 2;
     private readonly FrameworkElement _owner;
 
     private EditorCardView(FrameworkElement owner, EditorCardViewModel card)
@@ -25,6 +29,20 @@ public partial class EditorCardView : UserControl
     }
 
     private EditorCardViewModel Card => (EditorCardViewModel)DataContext;
+
+    /// <summary>
+    /// True, wenn dieser Klick nur die offene Karte schließt: Er soll daneben nicht zugleich etwas setzen oder verschieben.
+    /// </summary>
+    public static bool DismissesWithThisClick()
+    {
+        if (s_openCard is { } openCard)
+        {
+            openCard.Close();
+            return true;
+        }
+
+        return Environment.TickCount64 - s_closedTick < DismissalMilliseconds;
+    }
 
     /// <summary>Zeigt eine Karte an der Mausposition.</summary>
     /// <param name="owner">Arbeitsfläche; bekommt nach dem Schließen den Fokus zurück.</param>
@@ -67,12 +85,19 @@ public partial class EditorCardView : UserControl
         popup.Closed += (_, _) =>
         {
             card.Close();
+            if (ReferenceEquals(s_openCard, card))
+            {
+                s_openCard = null;
+                s_closedTick = Environment.TickCount64;
+            }
+
             // Kein Fokusraub, wenn der Klick daneben etwas anderes getroffen hat.
             if (view.IsKeyboardFocusWithin || Keyboard.FocusedElement is null)
             {
                 owner.Focus();
             }
         };
+        s_openCard = card;
         popup.IsOpen = true;
         view.Focus();
     }

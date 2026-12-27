@@ -479,8 +479,9 @@ public sealed partial class MainViewModel
     private static RelayCommand RoutedByView(Func<ICommand?> resolveCommand)
         => new(() => resolveCommand()?.Execute(null), () => resolveCommand()?.CanExecute(null) == true);
 
+    // Im Dock liegt der Audio-Clip zugleich im Arrangement: Mit Markierung gilt der Befehl dem Bereich, sonst dem Clip.
     private ICommand? clipboardCommand(ICommand audioCommand, ICommand drumCommand, ICommand noteCommand, ICommand arrangementCommand)
-        => IsAudioEditorShown && !(_activeView == WorkspaceView.Arrangement && _editFocus == EditFocus.Arrangement) ? audioCommand
+        => IsAudioEditorShown && (AudioEditor.HasSelection || _activeView == WorkspaceView.PianoRoll || _editFocus == EditFocus.PianoRoll) ? audioCommand
             : IsPianoRollEditTarget ? (PianoRoll.IsDrumTrack ? drumCommand : noteCommand)
             : IsArrangementEditTarget ? arrangementCommand
             : null;

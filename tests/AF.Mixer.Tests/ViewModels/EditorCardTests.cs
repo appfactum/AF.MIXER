@@ -334,6 +334,22 @@ public sealed class EditorCardTests
         Assert.Equal(sourceSeconds(isReversed ? 4.0 : 2.0), clips[0].Definition.Audio!.SourceOffsetSeconds, 6);
     }
 
+    [Theory]
+    [InlineData(true, 2)]
+    [InlineData(false, 0)]
+    public void CutShortcut_InTheDock_TakesTheRange_OrWithoutOneTheClip(bool hasSelection, int remainingClips)
+    {
+        (MainViewModel main, ClipViewModel clip, _) = openAudio();
+        using MainViewModel disposable = main;
+        if (hasSelection)
+        {
+            main.AudioEditor.SetSelection(2.0, 4.0);
+        }
+
+        main.CutSelectionCommand.Execute(null);
+        Assert.Equal(remainingClips, clip.Track.Clips.Count);
+    }
+
     [Fact]
     public void RangeCommands_Reverse_CloseGap_AndNewTrack()
     {

@@ -273,6 +273,12 @@ public sealed class AudioEditorCanvas : FrameworkElement
             return;
         }
 
+        if (EditorCardView.DismissesWithThisClick())
+        {
+            e.Handled = true;
+            return;
+        }
+
         Focus();
         Point position = e.GetPosition(this);
         bool isFree = (Keyboard.Modifiers & ModifierKeys.Alt) != 0;

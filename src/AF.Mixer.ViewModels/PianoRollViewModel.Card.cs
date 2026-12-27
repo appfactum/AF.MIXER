@@ -119,7 +119,7 @@ public sealed partial class PianoRollViewModel
                 new CardButtonViewModel(TextProvider("Card_Cut"), "\uE8C6", CutSelectedCommand, ShortcutTextProvider("edit.cut")),
                 new CardButtonViewModel(TextProvider("Card_Copy"), "\uE8C8", CopySelectedCommand, ShortcutTextProvider("edit.copy")),
                 new CardButtonViewModel(TextProvider("Card_Paste"), "\uE77F", PasteCommand, ShortcutTextProvider("edit.paste")),
-                new CardButtonViewModel(TextProvider("Menu_Duplicate"), "\uE8EE", DuplicateSelectedCommand, ShortcutTextProvider("edit.duplicate")),
+                new CardButtonViewModel(TextProvider("Menu_Duplicate"), "2×", DuplicateSelectedCommand, ShortcutTextProvider("edit.duplicate")),
                 new CardButtonViewModel(TextProvider("Card_Mute"), "\uE74F", ToggleMuteSelectedCommand, keepsCardOpen: true, isActiveProvider: () => note.IsMuted),
                 new CardButtonViewModel(TextProvider("Card_Delete"), "\uE74D", DeleteSelectedCommand, ShortcutTextProvider("edit.delete")),
             ],
