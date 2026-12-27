@@ -52,8 +52,9 @@ public sealed class SongFilmScenes(MainViewModel main, IFilmAudio audio)
             double end = index + 1 < cuts.Count ? cuts[index + 1] : songBeats;
             string shot = index == 0 || index == cuts.Count - 1 ? "arrange" : cycle[(index - 1) % cycle.Length];
             TrackViewModel featured = feature(beat, end, shown, shot);
+            bool isLast = index == cuts.Count - 1;
             string label = shot switch { "arrange" => "Arrangement", "mixer" => "Mixer", "devices" => "Devices|" + featured.Name, "notes" => "Piano roll|" + featured.Name, _ => "Instrument|" + featured.Name };
-            script.At(beat, "SHOT|" + label, () => show(script, shot, featured, beat));
+            script.At(beat, "SHOT|" + label, () => show(script, shot, featured, beat, isLast));
         }
 
         script.At(songBeats, "Ende", () => { });
@@ -94,9 +95,10 @@ public sealed class SongFilmScenes(MainViewModel main, IFilmAudio audio)
         return best;
     }
 
-    private void show(FilmScript script, string shot, TrackViewModel featured, double beat)
+    private void show(FilmScript script, string shot, TrackViewModel featured, double beat, bool isLast)
     {
         script.Target = "main";
+        main.IsDockVisible = shot != "arrange" || isLast;
         main.ActiveView = WorkspaceView.Arrangement;
         main.Arrangement.SelectClip(null);
         switch (shot)
