@@ -25,7 +25,8 @@ public enum RackEditorPage
 /// <param name="Library">Eigene Patches (Presets\Rack).</param>
 /// <param name="Dialogs">Dialoge (Namen eingeben, Fragen).</param>
 /// <param name="ReportStatus">Meldung in der Statuszeile.</param>
-public sealed record RackEditorServices(RackPresetLibrary Library, IDialogService Dialogs, Action<string> ReportStatus);
+/// <param name="Voice">Auswahl der Stimme für das Modul „Stimme“.</param>
+public sealed record RackEditorServices(RackPresetLibrary Library, IDialogService Dialogs, Action<string> ReportStatus, Voices.VoiceSourceViewModel? Voice = null);
 
 /// <summary>Ein Modultyp im Browser (ziehen oder doppelklicken setzt ihn ein).</summary>
 public sealed class RackBrowserItemViewModel
@@ -134,6 +135,12 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
 
     /// <summary>Das Instrument in der Engine (für LCDs, LEDs und das Oszilloskop; nur lesen) oder null.</summary>
     public RackInstrument? Live => _track.Runtime.InstrumentNode.Instrument as RackInstrument;
+
+    /// <summary>Auswahl der Stimme; null ohne Hauptfenster.</summary>
+    public Voices.VoiceSourceViewModel? VoiceSource => _services?.Voice;
+
+    /// <summary>Der Patch enthält das Modul „Stimme“: die Auswahl in der Kopfleiste zeigen.</summary>
+    public bool ShowsVoiceSource => VoiceSource is not null && _patch.Modules.Any(module => module.Type == RackInstrument.VoiceModuleType);
 
     /// <summary>Werks- und eigene Patches.</summary>
     public SoundPresetBrowserViewModel Presets { get; }
@@ -664,6 +671,7 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
     /// </summary>
     public void RefreshLive()
     {
+        VoiceSource?.RefreshLive();
         if (Live?.CurrentPlan is not { } plan)
         {
             CpuText = string.Empty;
@@ -858,6 +866,7 @@ public sealed partial class RackEditorViewModel : ObservableObject, ISoundPreset
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(Notes));
         OnPropertyChanged(nameof(HasNotes));
+        OnPropertyChanged(nameof(ShowsVoiceSource));
         OnPropertyChanged(nameof(SoundName));
         OnPropertyChanged(nameof(RowWidthHp));
     }

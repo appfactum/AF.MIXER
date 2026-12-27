@@ -335,6 +335,7 @@ public sealed partial class PlaybackEngine : IDisposable
         }
 
         BuildSidechainDependencies();
+        buildVoiceDependencies();
         BuildInstrumentBusSources();
         Master.VolumeDecibels = projectDocument.MasterVolumeDecibels;
         RefreshEffectBindings();
@@ -815,6 +816,7 @@ public sealed partial class PlaybackEngine : IDisposable
         _compiledGraph = _graph.Compile(Master);
         _scheduler.PrepareFor(_compiledGraph);
         MonitorProtection.Prepare(sampleRate);
+        RefreshVoices();
         RefreshLatencyCompensation();
         Interlocked.Exchange(ref _renderCallStartTimestamp, 0);
 
@@ -1021,6 +1023,7 @@ public sealed partial class PlaybackEngine : IDisposable
             LiveInput.BeginBlock(blockFrameCount);
             BeginExtraInputBlocks(blockFrameCount);
             Playground.CaptureInput(LiveInput, blockFrameCount);
+            beginLiveVoices(blockStartSample, blockFrameCount);
             if (isPlaying)
             {
                 foreach (TrackRuntime track in _tracks)

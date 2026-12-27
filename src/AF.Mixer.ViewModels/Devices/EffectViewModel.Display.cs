@@ -164,6 +164,17 @@ public sealed partial class EffectViewModel
             case WahEffect wah:
                 _liveState.CurrentCutoffHertz = wah.CurrentFrequencyHertz;
                 break;
+            case VocoderEffect { VoiceMeter: { } voice }:
+                double[] bands = new double[voice.BandCount];
+                for (int band = 0; band < bands.Length; band++)
+                {
+                    bands[band] = voice.Band(band);
+                }
+
+                _liveState.VoiceBands = bands;
+                _liveState.IsVoiceUnvoiced = voice.Unvoiced > 0.5f;
+                VoiceSource?.RefreshLive();
+                break;
             case ChorusEffect chorus:
                 _liveState.LfoPhase = chorus.LfoPhase;
                 break;

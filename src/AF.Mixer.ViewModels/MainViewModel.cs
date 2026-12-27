@@ -125,8 +125,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ISettingsStore? settingsStore = null,
         IAudioEncoder? systemAudioEncoder = null,
         IMidiOutputService? midiOutputService = null,
-        IRecordingSourceService? recordingSourceService = null)
+        IRecordingSourceService? recordingSourceService = null,
+        ISpeechService? speechService = null)
     {
+        _speechService = speechService ?? new NullSpeechService();
         _systemAudioEncoder = systemAudioEncoder;
         _recordingSourceService = recordingSourceService ?? new NullRecordingSourceService();
         _recordingSourceService.SourcesChanged += OnRecordingSourcesChanged;
@@ -225,6 +227,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         InitializeAppCommands();
         ApplyStoredAppearance();
         _localizationService.CultureChanged += (_, _) => RaiseLocalizedPropertiesChanged();
+        _localizationService.CultureChanged += (_, _) => refreshVoiceViews();
         _localizationService.CultureChanged += (_, _) => _playground?.RefreshTexts();
         _midiInputService.MessageReceived += (_, midiMessage) => HandleMidiInput(midiMessage);
         FmPresetLibrary.FolderPath = FmPresetFolderFor(ProjectsFolder);
@@ -815,6 +818,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             StatusReporter = text => StatusText = text,
             ProjectChanged = MarkProjectChanged,
+            VoiceSourceFactory = createVoiceSource,
         };
         Devices.ChainChanged += OnDeviceChainChanged;
         ReturnBuses.Clear();

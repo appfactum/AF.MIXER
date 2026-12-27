@@ -99,6 +99,16 @@ public sealed class ProjectDocument
     /// <summary>Effekte der Master-Summe (Standard: Limiter als Schutz vor Übersteuerung).</summary>
     public List<EffectDefinition> MasterEffects { get; set; } = [];
 
+    /// <summary>Alle eingestellten Stimmen: an Instrumenten und an Vocoder-Effekten jedes Kanals.</summary>
+    public IEnumerable<VoiceSourceDefinition> AllVoices()
+        => Tracks.Select(track => track.VoiceSource)
+            .Concat(Tracks.SelectMany(track => track.Effects)
+                .Concat(GroupBuses.SelectMany(bus => bus.Effects))
+                .Concat(ReturnBuses.SelectMany(bus => bus.Effects))
+                .Concat(MasterEffects)
+                .Select(effect => effect.VoiceSource))
+            .OfType<VoiceSourceDefinition>();
+
     /// <summary>Letzte Wahl im Master-Assistenten (Etappe 17); null, solange er nie übernommen wurde.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public MasterAssistantSettings? MasterAssistant { get; set; }
@@ -353,6 +363,10 @@ public sealed class TrackDefinition
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public RondoPattern? LiveRondo { get; set; }
+
+    /// <summary>Stimme für Vocoder und Mitsingen (AF Mono, AF Poly, AF Rack); null = der mitgelieferte Satz.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public VoiceSourceDefinition? VoiceSource { get; set; }
 
     /// <summary>Schnellregler des Instruments (Kennung → Wert), angewendet auf das Preset. Leer = Preset unverändert.</summary>
     public Dictionary<string, double> InstrumentMacros { get; set; } = [];
@@ -620,6 +634,10 @@ public sealed class EffectDefinition
     /// <summary>Filter des Sidechain-Signals.</summary>
     public SidechainFilter SidechainFilter { get; set; }
 
+    /// <summary>Stimme eines Vocoder-Effekts; null = der mitgelieferte Satz.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public VoiceSourceDefinition? VoiceSource { get; set; }
+
     /// <summary>Effektart (z. B. „reverb“, „eq“).</summary>
     public string Kind { get; set; } = string.Empty;
 
@@ -647,6 +665,7 @@ public sealed class EffectDefinition
         SidechainSourceIdentifier = SidechainSourceIdentifier,
         IsSidechainPreFader = IsSidechainPreFader,
         SidechainFilter = SidechainFilter,
+        VoiceSource = VoiceSource?.Clone(),
     };
 }
 

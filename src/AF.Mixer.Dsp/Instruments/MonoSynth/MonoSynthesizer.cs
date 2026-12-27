@@ -1,3 +1,5 @@
+using AF.Mixer.Dsp.Vocoder;
+
 namespace AF.Mixer.Dsp.Instruments.MonoSynth;
 
 /// <summary>
@@ -8,11 +10,11 @@ namespace AF.Mixer.Dsp.Instruments.MonoSynth;
 /// Model D, zehn Modulationsplätze, das X/Y-Pad, Notenpriorität, drei Glide-Arten, Duo-Modus, Stereobreite und eine
 /// färbende Ausgangsstufe. Alle Zufallsquellen haben feste Startwerte: Zweimal rendern ergibt dasselbe.
 /// </summary>
-public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
+public sealed partial class MonoSynthesizer : IInstrument, ITempoAwareInstrument
 {
     private const int OscillatorCount = 3;
-    private const int DestinationCount = (int)MonoModulationDestination.Lfo2Rate + 1;
-    private const int SourceCount = (int)MonoModulationSource.Breath + 1;
+    private const int DestinationCount = (int)MonoModulationDestination.VocoderOriginal + 1;
+    private const int SourceCount = (int)MonoModulationSource.VoicePitch + 1;
     private const double MaximumDriftCents = 6.0;
     private const double MaximumNoteVarianceCents = 2.5;
     private const double OscillatorMixHeadroom = 0.55;
@@ -107,7 +109,11 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
     public int OversamplingFactor => _oversamplingFactor;
 
     /// <inheritdoc />
-    public void SetTempo(double beatsPerMinute) => _tempo = Math.Clamp(beatsPerMinute, 20.0, 400.0);
+    public void SetTempo(double beatsPerMinute)
+    {
+        _tempo = Math.Clamp(beatsPerMinute, 20.0, 400.0);
+        _vocoder.SetTempo(_tempo);
+    }
 
     /// <inheritdoc />
     public void Prepare(double sampleRate, int maximumBlockSize)
@@ -130,6 +136,8 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
         _oversamplingFactor = 0;
         ApplyParameters();
         _outputGain.SnapToTarget();
+        _vocoder.Prepare(sampleRate, maximumBlockSize);
+        _vocoder.SetTempo(_tempo);
         Reset();
     }
 
@@ -143,6 +151,7 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
     /// <summary>Übernimmt abgeleitete Werte (Hüllkurven, Gleitzeit, Ausgangspegel, Überabtastung).</summary>
     public void ApplyParameters()
     {
+        loadVocoder();
         ConfigureEnvelopes();
         _glideCoefficient = AudioMath.OnePoleCoefficient(_parameters.GlideMilliseconds / 3.0, _sampleRate);
         _glideSamples = Math.Max(1.0, _parameters.GlideMilliseconds * 0.001 * _sampleRate);
@@ -167,6 +176,7 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
     /// <inheritdoc />
     public void HandleEvent(in MidiEvent midiEvent)
     {
+        _vocoder.HandleEvent(in midiEvent);
         switch (midiEvent.EventType)
         {
             case MidiEventType.NoteOn when midiEvent.Velocity > 0f:
@@ -178,6 +188,7 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
                 break;
             case MidiEventType.AllNotesOff:
                 _heldNotes.Clear();
+                _isVoiceKeyDown = false;
                 _filterEnvelope.ReleaseNote();
                 _amplitudeEnvelope.ReleaseNote();
                 break;
@@ -201,6 +212,18 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
 
     /// <inheritdoc />
     public void Render(Span<float> leftChannel, Span<float> rightChannel)
+    {
+        int frameCount = Math.Min(leftChannel.Length, rightChannel.Length);
+        if (!_usesVoice)
+        {
+            renderSynth(leftChannel, rightChannel);
+            return;
+        }
+
+        renderWithVoice(leftChannel[..frameCount], rightChannel[..frameCount]);
+    }
+
+    private void renderSynth(Span<float> leftChannel, Span<float> rightChannel)
     {
         int frameCount = Math.Min(leftChannel.Length, rightChannel.Length);
         if (!_amplitudeEnvelope.IsActive)
@@ -252,6 +275,7 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
             _modulationNoiseValue += (_modulationNoise.Next() - _modulationNoiseValue) * 0.02;
             double modMix = (_oscillator3Value * (1.0 - parameters.ModMixNoise)) + (_modulationNoiseValue * 3.0 * parameters.ModMixNoise);
             FillSources(lfo1, lfo2, filterEnvelopeLevel, amplitudeEnvelopeLevel, modMix, parameters);
+            _sources[(int)MonoModulationSource.VoiceLevel] = _usesVoice ? _vocoder.LevelAt(frameIndex / VocoderUnit.ModulationChunk) : 0.0;
 
             // ---- Ziele ----
             Array.Clear(_destinations);
@@ -284,7 +308,8 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
             AdvanceGlide(parameters.GlideCurve);
             double commonPitch = (_pitchBend * parameters.PitchBendRangeSemitones)
                 + (_modWheel * modMix * parameters.ModWheelPitchSemitones)
-                + (Destination(MonoModulationDestination.Pitch) * 24.0);
+                + (Destination(MonoModulationDestination.Pitch) * 24.0)
+                + nextVoicePitch();
             for (int oscillatorIndex = 0; oscillatorIndex < OscillatorCount; oscillatorIndex++)
             {
                 OscillatorSettings settings = oscillatorSettings[oscillatorIndex];
@@ -317,7 +342,7 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
             MixerStage mixer = MixerStage.Create(parameters.MixerDrive + Destination(MonoModulationDestination.MixerDrive));
 
             // ---- Filter ----
-            double keyTrackingOctaves = parameters.FilterKeyTracking * (_keyNote - 60.0) / 12.0;
+            double keyTrackingOctaves = parameters.FilterKeyTracking * (_keyNote + _voicePitchOffset - 60.0) / 12.0;
             double cutoffOctaveOffset = (parameters.FilterEnvelopeAmountOctaves * filterEnvelopeLevel)
                 + keyTrackingOctaves
                 + velocityFilterOctaves
@@ -438,6 +463,7 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
         _sideSecondLowPassState = 0.0;
         _oscillator3Value = 0.0;
         Array.Clear(_destinations);
+        resetVoice();
         // Frei laufende Oszillatoren starten wie bei echter Hardware nicht exakt gleichphasig, aber nah beieinander:
         // Gleich gestimmte Oszillatoren verstärken sich zu Beginn, statt starr wie einer zu klingen.
         for (int oscillatorIndex = 0; oscillatorIndex < _oscillators.Length; oscillatorIndex++)
@@ -469,6 +495,8 @@ public sealed class MonoSynthesizer : IInstrument, ITempoAwareInstrument
         _sources[(int)MonoModulationSource.PadZ] = parameters.PadZ;
         _sources[(int)MonoModulationSource.RandomPerNote] = _randomPerNote;
         _sources[(int)MonoModulationSource.Breath] = _breath;
+        _sources[(int)MonoModulationSource.VoiceUnvoiced] = _usesVoice ? _vocoder.Unvoiced : 0.0;
+        _sources[(int)MonoModulationSource.VoicePitch] = _voicePitchSource;
     }
 
     private static void ConfigureOscillator(AnalogOscillator oscillator, OscillatorSettings settings, double shapeOffset, double pulseWidthOffset)

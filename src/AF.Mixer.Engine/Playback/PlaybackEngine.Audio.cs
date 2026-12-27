@@ -106,7 +106,15 @@ public sealed partial class PlaybackEngine
     public void StopLatencyMeasurement() => Volatile.Write(ref _latencyProbe, null);
 
     /// <summary>Wandelt gespeicherte Pfade in vollständige (relativ zum Projektordner); Standard: unverändert.</summary>
-    public Func<string, string> AudioFileResolver { get; set; } = path => path;
+    public Func<string, string> AudioFileResolver
+    {
+        get;
+        set
+        {
+            field = value;
+            RefreshVoices();
+        }
+    } = path => path;
 
     /// <summary>Eingangslatenz des Geräts in Sekunden (vom Audio-Dienst gemeldet).</summary>
     public double InputLatencySeconds { get; set; }
@@ -222,6 +230,8 @@ public sealed partial class PlaybackEngine
         {
             RefreshTrackInput(track);
         }
+
+        RefreshVoices();
     }
 
     /// <summary>Beginnt eine Probeaufnahme des Eingangs einer Audiospur (unabhängig vom Transport); null ohne Quelle.</summary>

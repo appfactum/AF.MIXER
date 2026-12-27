@@ -12,11 +12,11 @@ namespace AF.Mixer.Tests.ViewModels;
 /// <summary>Kompakte Oberfläche von AF Poly: Signalweg, Detailfeld, Bilder und Modulationsleiste.</summary>
 public sealed class PolyModulesTests
 {
-    private static readonly string[] ModuleIds = ["osc1", "osc2", "between", "mixer", "filter", "filterEnvelope", "ampEnvelope", "voices", "output"];
-    private static readonly string[] TabIds = ["lfo1", "lfo2", "macros", "performance", "matrix", "pad", "padmode", "morph", "layers"];
+    private static readonly string[] ModuleIds = ["osc1", "osc2", "between", "mixer", "filter", "filterEnvelope", "ampEnvelope", "voices", "vocoder", "output"];
+    private static readonly string[] TabIds = ["lfo1", "lfo2", "macros", "performance", "matrix", "voice", "pad", "padmode", "morph", "layers"];
 
     [Fact]
-    public void SignalPath_HasNineModules_WithTwoPrimaryControlsAndAPicture()
+    public void SignalPath_HasTenModules_WithTwoPrimaryControlsAndAPicture()
     {
         using MainViewModel main = CreateMainViewModel();
         main.Complexity.SetAll(ComplexityLevel.Standard);

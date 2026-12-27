@@ -202,6 +202,12 @@ public sealed class EffectLiveState
     /// <summary>Wirkende Menge des Build-ups 0…1 (NaN: keine).</summary>
     public double CurrentAmount { get; set; } = double.NaN;
 
+    /// <summary>Pegel der Stimme je Band 0…1 (Vocoder; leer: keine).</summary>
+    public IReadOnlyList<double> VoiceBands { get; set; } = [];
+
+    /// <summary>Die Stimme zischt gerade (Vocoder).</summary>
+    public bool IsVoiceUnvoiced { get; set; }
+
     /// <summary>True während der Wiedergabe.</summary>
     public bool IsPlaying { get; set; }
 

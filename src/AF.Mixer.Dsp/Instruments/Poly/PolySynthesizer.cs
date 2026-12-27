@@ -170,10 +170,15 @@ public sealed partial class PolySynthesizer : PolyphonicInstrument<PolyVoice>, I
         _parameterVersion++;
         _outputGain = AudioMath.DecibelsToGain(parameters.OutputGainDecibels) * OutputHeadroom;
         LoadMore(parameters);
+        LoadVocoder(parameters);
     }
 
     /// <inheritdoc />
-    public void SetTempo(double beatsPerMinute) => _tempo = Math.Clamp(double.IsFinite(beatsPerMinute) ? beatsPerMinute : 120.0, 20.0, 400.0);
+    public void SetTempo(double beatsPerMinute)
+    {
+        _tempo = Math.Clamp(double.IsFinite(beatsPerMinute) ? beatsPerMinute : 120.0, 20.0, 400.0);
+        _vocoder.SetTempo(_tempo);
+    }
 
     /// <inheritdoc />
     public override void Prepare(double sampleRate, int maximumBlockSize)
@@ -193,6 +198,7 @@ public sealed partial class PolySynthesizer : PolyphonicInstrument<PolyVoice>, I
         _dcRight.Prepare(sampleRate, 6.0);
         base.Prepare(sampleRate, maximumBlockSize);
         PrepareOutput(sampleRate, maximumBlockSize);
+        PrepareVocoder(sampleRate, maximumBlockSize);
         Reset();
     }
 
@@ -207,6 +213,7 @@ public sealed partial class PolySynthesizer : PolyphonicInstrument<PolyVoice>, I
         _dcLeft.Reset();
         _dcRight.Reset();
         ResetMore();
+        _vocoder.Reset();
     }
 
     internal double PitchBendSemitones(PolyVoice voice) => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange);
@@ -217,6 +224,7 @@ public sealed partial class PolySynthesizer : PolyphonicInstrument<PolyVoice>, I
         int length = Math.Min(frameCount, _capacityFrames) * _factor;
         Array.Clear(_mixLeft, 0, length);
         Array.Clear(_mixRight, 0, length);
+        AnalyzeVoice(frameCount);
         PrepareBlock(frameCount);
     }
 
@@ -253,6 +261,7 @@ public sealed partial class PolySynthesizer : PolyphonicInstrument<PolyVoice>, I
             rightChannel[frame] = (float)_dcRight.Process(rightSample * gain);
         }
 
+        ProcessVocoder(leftChannel[..frameCount], rightChannel[..frameCount]);
         ProcessEffects(leftChannel[..frameCount], rightChannel[..frameCount]);
     }
 

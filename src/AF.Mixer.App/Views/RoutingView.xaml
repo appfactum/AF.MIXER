@@ -90,7 +90,7 @@
             </DockPanel>
             <DockPanel Margin="0,0,0,6">
               <Line DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Track.Orange}" StrokeThickness="2" StrokeDashArray="1 1.5" />
-              <TextBlock Text="{loc:Loc Routing_KindSidechain}" Margin="8,0,0,0" />
+              <TextBlock Margin="8,0,0,0"><Run Text="{loc:Loc Routing_KindSidechain}" /><Run Text=" · " /><Run Text="{loc:Loc Routing_KindVoice}" /></TextBlock>
             </DockPanel>
             <DockPanel>
               <Line DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Border}" StrokeThickness="2" />

@@ -1,5 +1,6 @@
 ﻿using AF.Mixer.Dsp;
 using AF.Mixer.Dsp.Instruments;
+using AF.Mixer.Dsp.Vocoder;
 using AF.Mixer.Engine.Graph;
 
 namespace AF.Mixer.Engine.Nodes;
@@ -22,6 +23,7 @@ public sealed class InstrumentNode : AudioNode
     private readonly LiveSequencePlayer _livePlayer = new();
     private readonly MidiEvent[] _liveSequenceEvents = new MidiEvent[MaximumEventsPerBlock];
     private LiveSequence? _liveSequence;
+    private VoiceInput? _voiceInput;
     private MidiEffectSettings _midiEffectSettings = MidiEffectSettings.Disabled;
     private MidiTimingSettings _midiTimingSettings = MidiTimingSettings.Neutral;
     private ArpeggiatorSettings _arpeggiatorSettings = ArpeggiatorSettings.Default;
@@ -50,7 +52,26 @@ public sealed class InstrumentNode : AudioNode
     public IInstrument Instrument => Volatile.Read(ref _instrument);
 
     /// <summary>Verzögerung des Instruments (Plugins in der Sandbox), für den Latenzausgleich.</summary>
-    public int LatencySamples => Instrument is ILatencyReporting reporting ? reporting.LatencySamples : 0;
+    public int LatencySamples => Instrument switch
+    {
+        ILatencyReporting reporting => reporting.LatencySamples,
+        IVoiceInputInstrument voiceInstrument => voiceInstrument.VoiceLatencySamples,
+        _ => 0,
+    };
+
+    /// <summary>Stimme für Vocoder und Mitsingen; null = der mitgelieferte Satz (beliebiger Thread).</summary>
+    public VoiceInput? VoiceInput
+    {
+        get => Volatile.Read(ref _voiceInput);
+        set
+        {
+            Volatile.Write(ref _voiceInput, value);
+            if (Instrument is IVoiceInputInstrument voiceInstrument)
+            {
+                voiceInstrument.VoiceInput = value;
+            }
+        }
+    }
 
     /// <summary>
     /// Tauscht das Instrument während der Wiedergabe: Das neue Instrument muss bereits vorbereitet sein
@@ -109,6 +130,11 @@ public sealed class InstrumentNode : AudioNode
     /// <summary>Tauscht das Instrument (vorbereitet) zum nächsten Block, mit dem Pegel-Abgleich des neuen Klangs.</summary>
     public void ScheduleInstrumentReplacement(IInstrument preparedInstrument, float levelTrim = 1f)
     {
+        if (preparedInstrument is IVoiceInputInstrument voiceInstrument)
+        {
+            voiceInstrument.VoiceInput = VoiceInput;
+        }
+
         Volatile.Write(ref _replacementLevelTrim, levelTrim);
         Interlocked.Exchange(ref _replacementInstrument, preparedInstrument);
     }
@@ -257,6 +283,11 @@ public sealed class InstrumentNode : AudioNode
         if (instrument is ITransportAwareInstrument transportAware)
         {
             transportAware.SetTransport(context.StartBeat, context.IsPlaying);
+        }
+
+        if (instrument is IVoiceInputInstrument voiceInstrument)
+        {
+            voiceInstrument.BeginVoiceBlock(context.TimelineStartSample);
         }
 
         int frameCount = context.FrameCount;

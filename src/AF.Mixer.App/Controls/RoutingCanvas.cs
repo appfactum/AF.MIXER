@@ -403,7 +403,7 @@ public sealed class RoutingCanvas : FrameworkElement
         Pen pen = connection.Kind switch
         {
             RoutingConnectionKind.Send => new Pen(AccentBrush, thickness) { DashStyle = new DashStyle([5, 4], 0) },
-            RoutingConnectionKind.Sidechain => new Pen(SidechainBrush, thickness) { DashStyle = new DashStyle([2, 3], 0) },
+            RoutingConnectionKind.Sidechain or RoutingConnectionKind.Voice => new Pen(SidechainBrush, thickness) { DashStyle = new DashStyle([2, 3], 0) },
             RoutingConnectionKind.Input => new Pen(NodeBorder, thickness + 0.4),
             _ => new Pen(SecondaryTextBrush, thickness),
         };
@@ -426,7 +426,7 @@ public sealed class RoutingCanvas : FrameworkElement
         if (connection.Label.Length > 0)
         {
             Point middle = BezierPoint(start, end, 0.5);
-            Brush labelBrush = connection.Kind == RoutingConnectionKind.Sidechain ? SidechainBrush : AccentBrush;
+            Brush labelBrush = connection.Kind is RoutingConnectionKind.Sidechain or RoutingConnectionKind.Voice ? SidechainBrush : AccentBrush;
             FormattedText label = CreateText(connection.Label, labelBrush, LabelFontSize - 1, FontWeights.SemiBold);
             Rect labelRect = new(middle.X - (label.Width / 2) - 4, middle.Y - (label.Height / 2) - 1, label.Width + 8, label.Height + 2);
             drawingContext.DrawRoundedRectangle(LabelFill, null, labelRect, 3, 3);

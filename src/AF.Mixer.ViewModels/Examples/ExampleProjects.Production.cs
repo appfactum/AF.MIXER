@@ -36,6 +36,7 @@ public static partial class ExampleProjects
             case ExampleProjectKind.RedAlert: produceRedAlert(song); break;
             case ExampleProjectKind.SundayPorch: produceSundayPorch(song); break;
             case ExampleProjectKind.NightTrain: produceNightTrain(song); break;
+            case ExampleProjectKind.Circuit: produceCircuit(song); break;
             case ExampleProjectKind.LastRound: produceLastRound(song); break;
             default: producePop(song); break;
         }

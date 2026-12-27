@@ -326,12 +326,13 @@ public sealed class AfRackTests
     }
 
     [Fact]
-    public void Library_Has37Patches_MostlySequences_AllTrimmed()
+    public void Library_Has45Patches_MostlySequences_AllTrimmed()
     {
-        Assert.Equal(37, RackPresets.All.Count);
+        Assert.Equal(45, RackPresets.All.Count);
         Assert.Equal(RackPresets.All.Count, RackPresets.All.Select(preset => preset.Identifier).Distinct().Count());
         Assert.Equal(14, RackPresets.Factory.Count(entry => entry.Category == RackPresetCategories.Sequences));
         Assert.Equal(5, RackPresets.Factory.Count(entry => entry.Category == RackPresetCategories.Techno));
+        Assert.Equal(8, RackPresets.Factory.Count(entry => entry.Category == RackPresetCategories.Vocoder));
         foreach (RackFactoryPatch factory in RackPresets.Factory)
         {
             Assert.True(RackLevelTrims.TrimDecibels.ContainsKey(factory.Preset.Identifier), factory.Preset.Identifier + ": no level trim");

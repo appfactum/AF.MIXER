@@ -35,11 +35,19 @@ public sealed partial class MonoEditorViewModel
     internal MonoSynthesizer? Synthesizer => _track.Runtime.InstrumentNode.Instrument as MonoSynthesizer;
 
     // Alle Regler der Module und der Leiste (auch die beiden Hälften gemeinsamer Plätze).
-    private List<MonoKnobViewModel> LiveKnobs => _liveKnobs ??= [.. SynthSections.Concat(Modulation.Sections)
+    private List<MonoKnobViewModel> LiveKnobs => _liveKnobs ??= [.. SynthSections.Concat(Modulation.Sections).Concat(_vocoder.StripSections)
         .SelectMany(section => section.AllControls).SelectMany(Flatten).OfType<MonoKnobViewModel>().Distinct()];
 
     /// <summary>Aus der Ansicht, etwa 30-mal je Sekunde: zeigt, was gerade klingt.</summary>
-    public void RefreshLive() => RefreshLiveControls(Environment.TickCount64);
+    public void RefreshLive()
+    {
+        RefreshLiveControls(Environment.TickCount64);
+        VoiceSource?.RefreshLive();
+        if (_sound.Vocoder.IsEnabled)
+        {
+            _vocoderVisual?.Refresh();
+        }
+    }
 
     /// <summary>Liest, was gerade klingt, und gibt es an alle Regler (Zeit in Millisekunden, für Tests vorgebbar).</summary>
     internal void RefreshLiveControls(long nowMilliseconds)

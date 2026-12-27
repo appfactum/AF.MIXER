@@ -6,6 +6,7 @@ using AF.Mixer.ViewModels.Devices;
 using AF.Mixer.ViewModels.Editing;
 using AF.Mixer.ViewModels.Services;
 using AF.Mixer.ViewModels.Settings;
+using AF.Mixer.ViewModels.Voices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -28,7 +29,8 @@ public enum PolyEditorPage
 /// <param name="Library">Eigene Klänge (Presets\Poly).</param>
 /// <param name="Dialogs">Dialoge (Namen eingeben, Fragen).</param>
 /// <param name="ReportStatus">Meldung in der Statuszeile.</param>
-public sealed record PolyEditorServices(PolyPresetLibrary Library, IDialogService Dialogs, Action<string> ReportStatus);
+/// <param name="Voice">Auswahl der Stimme für den Vocoder.</param>
+public sealed record PolyEditorServices(PolyPresetLibrary Library, IDialogService Dialogs, Action<string> ReportStatus, VoiceSourceViewModel? Voice = null);
 
 /// <summary>
 /// Editor von AF Poly im Instrument-Fenster. Einsteiger sehen die sechs großen Regler und das Pad; ab Standard gibt es
@@ -48,6 +50,7 @@ public sealed partial class PolyEditorViewModel : ObservableObject, ISoundPreset
     private readonly UndoHistory _undoHistory;
     private readonly PolyEditorServices? _services;
     private readonly WholeSoundEditor _whole;
+    private readonly VocoderControls _vocoder;
     private PolyParameters _sound;
     private string _soundData;
     private PolyParameters _referenceSound;
@@ -74,6 +77,8 @@ public sealed partial class PolyEditorViewModel : ObservableObject, ISoundPreset
         RemoveLayerBCommand = new RelayCommand(RemoveLayerB, () => _sound.LayerB is not null);
         Models = [.. PolyModels.All.Select(model => new PolyModelChipViewModel(this, model))];
         Voices = [.. Enumerable.Range(0, PolySynthesizer.MaximumVoices).Select(index => new PolyVoiceFieldViewModel(index))];
+        _vocoder = new VocoderControls(_whole, sound => ((PolyParameters)sound).Vocoder, () => Culture,
+            new VocoderDestinations((int)PolyModDestination.VocoderFormant, (int)PolyModDestination.VocoderClarity, (int)PolyModDestination.VocoderUnvoiced, (int)PolyModDestination.VocoderOriginal), false);
         SynthSections = BuildSynthSections();
         ModulationSections = BuildModulationSections();
         Slots = [.. Enumerable.Range(0, PolyParameters.MatrixSlotCount).Select(index => new PolySlotViewModel(this, index))];
@@ -169,6 +174,12 @@ public sealed partial class PolyEditorViewModel : ObservableObject, ISoundPreset
 
     /// <summary>Kästen der Klänge-Seite (Ebenen, Stimmen).</summary>
     public IReadOnlyList<MonoSectionViewModel> SoundSections { get; }
+
+    /// <summary>Auswahl der Stimme für den Vocoder; null ohne Hauptfenster.</summary>
+    public VoiceSourceViewModel? VoiceSource => _services?.Voice;
+
+    /// <summary>Regler des Vocoders in der Einsteiger-Ansicht.</summary>
+    public IReadOnlyList<MonoControlViewModel> VocoderBeginnerControls => _vocoder.BeginnerControls;
 
     /// <summary>Das X/Y-Pad.</summary>
     public SoundPadViewModel Pad { get; }
@@ -354,6 +365,11 @@ public sealed partial class PolyEditorViewModel : ObservableObject, ISoundPreset
         }
 
         RefreshLiveControls(Environment.TickCount64);
+        VoiceSource?.RefreshLive();
+        if (_sound.Vocoder.IsEnabled)
+        {
+            _vocoderVisual?.Refresh();
+        }
     }
 
     /// <summary>
@@ -634,6 +650,8 @@ public sealed partial class PolyEditorViewModel : ObservableObject, ISoundPreset
         public void ChangeSound(string mergeKey, Action<object> apply) => owner.ChangeWhole(mergeKey, sound => apply(sound));
 
         public bool KeepsInactiveControls => true;
+
+        public ISoundModulationHost? ModulationHost => owner;
 
         public IReadOnlyList<string> PadTargetNames(PadAxis axis)
         {

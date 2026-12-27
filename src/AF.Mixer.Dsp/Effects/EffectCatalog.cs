@@ -196,6 +196,20 @@ public static class EffectCatalog
                 Preset("Amp without cabinet", "Verstärker ohne Box", ("cabinet", 3), ("room", 0)),
             ]),
         new(
+            VocoderEffect.Kind,
+            new("Vocoder", "Vocoder"),
+            new("Lets the sound of this track speak and sing: the voice comes from another track, the microphone or a recording.", "Lässt den Klang dieser Spur sprechen und singen: Die Stimme kommt von einer anderen Spur, vom Mikrofon oder aus einer Aufnahme."),
+            () => new VocoderEffect(),
+            [
+                Preset("Clear voice", "Klare Stimme"),
+                Preset("Vintage 12 bands", "Alte Schule, 12 Bänder", ("bands", 1), ("character", 1), ("clarity", 40), ("width", 0)),
+                Preset("Giant", "Riese", ("formant", -7), ("clarity", 80), ("release", 40)),
+                Preset("Small robot", "Kleiner Roboter", ("formant", 7), ("bands", 2), ("release", 12), ("unvoiced", 85)),
+                Preset("Speaking drums", "Sprechende Drums", ("bands", 2), ("clarity", 100), ("release", 60), ("unvoiced", 30), ("mix", 80)),
+                Preset("Soft choir", "Weicher Chor", ("character", 2), ("attack", 25), ("release", 250), ("width", 80), ("unvoiced", 30)),
+                Preset("Upside down", "Kopfüber", ("mapping", 1), ("bands", 4), ("clarity", 90)),
+            ]),
+        new(
             WahEffect.Kind,
             new("Wah", "Wah"),
             new("Sweeping resonant filter – played by the pedal knob, by your picking or in time.", "Wanderndes Resonanzfilter – gespielt mit dem Pedal-Regler, vom Anschlag oder im Takt."),

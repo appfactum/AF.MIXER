@@ -11,6 +11,13 @@ public sealed partial class EffectViewModel
     /// <summary>True für den Kompressor (Sidechain-Einstellungen sichtbar).</summary>
     public bool HasSidechain => KindInfo.Identifier == CompressorEffect.Kind;
 
+    /// <summary>True für den Vocoder (Auswahl der Stimme sichtbar).</summary>
+    public bool HasVoiceSource => KindInfo.Identifier == VocoderEffect.Kind;
+
+    /// <summary>Auswahl der Stimme; null bei anderen Effekten.</summary>
+    public Voices.VoiceSourceViewModel? VoiceSource
+        => HasVoiceSource ? field ??= Owner.VoiceSourceFactory?.Invoke(this) : null;
+
     /// <summary>Quelle als Text („Kick“ oder „Aus“).</summary>
     public string SidechainSourceText => Owner.SidechainSourceName(Definition.SidechainSourceIdentifier);
 

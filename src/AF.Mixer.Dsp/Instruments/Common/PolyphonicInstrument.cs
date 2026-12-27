@@ -194,6 +194,7 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
     /// <inheritdoc />
     public void HandleEvent(in MidiEvent midiEvent)
     {
+        OnEventReceived(in midiEvent);
         switch (midiEvent.EventType)
         {
             case MidiEventType.NoteOn when midiEvent.Velocity > 0f:
@@ -308,6 +309,11 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
 
     /// <summary>Wird zu Beginn jedes Blocks aufgerufen, bevor die Stimmen rendern (z. B. für gemeinsame LFOs). Standard: nichts.</summary>
     protected virtual void OnRenderStarting(int frameCount)
+    {
+    }
+
+    /// <summary>Wird bei jedem Ereignis zuerst aufgerufen (z. B. damit die Aufnahme des Vocoders mit der Taste beginnt). Standard: nichts.</summary>
+    protected virtual void OnEventReceived(in MidiEvent midiEvent)
     {
     }
 

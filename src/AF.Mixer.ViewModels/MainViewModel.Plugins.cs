@@ -316,6 +316,12 @@ public sealed partial class MainViewModel
     public HashSet<string> MissingPluginKeys()
     {
         HashSet<string> keys = new(StringComparer.OrdinalIgnoreCase);
+        if (_project is null)
+        {
+            // Beim Start kann die Suche fertig sein, bevor das erste Projekt geladen ist.
+            return keys;
+        }
+
         foreach (EffectDefinition effect in AllEffectDefinitions())
         {
             if (PluginRuntime.KeyFromKind(effect.Kind) is string key && PluginRuntime.Registry.Find(key) is null)

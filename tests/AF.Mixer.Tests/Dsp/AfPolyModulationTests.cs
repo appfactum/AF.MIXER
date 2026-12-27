@@ -172,16 +172,18 @@ public sealed class AfPolyModulationTests
         // Jedes Ziel ist erreichbar.
         PolyParameters every = AfPolyCoreTests.Clean();
         PolyModDestination[] destinations = [.. Enum.GetValues<PolyModDestination>().Where(destination => destination != PolyModDestination.None)];
-        Assert.True(destinations.Length <= PolyParameters.MatrixSlotCount + 4);
-        for (int index = 0; index < Math.Min(destinations.Length, PolyParameters.MatrixSlotCount); index++)
+        foreach (PolyModDestination[] group in destinations.Chunk(PolyParameters.MatrixSlotCount))
         {
-            Slot(every, index, PolyModSource.RandomPerNote, destinations[index], 0.3);
-        }
+            for (int index = 0; index < PolyParameters.MatrixSlotCount; index++)
+            {
+                Slot(every, index, index < group.Length ? PolyModSource.RandomPerNote : PolyModSource.None, index < group.Length ? group[index] : PolyModDestination.None, 0.3);
+            }
 
-        PolySynthesizer all = AfPolyCoreTests.Create(every.Normalize());
-        AfPolyCoreTests.NoteOn(all, 60);
-        (float[] left, _) = AfPolyCoreTests.Render(all, 24_000);
-        Assert.All(left, value => Assert.True(float.IsFinite(value)));
+            PolySynthesizer all = AfPolyCoreTests.Create(every.Normalize());
+            AfPolyCoreTests.NoteOn(all, 60);
+            (float[] left, _) = AfPolyCoreTests.Render(all, 24_000);
+            Assert.All(left, value => Assert.True(float.IsFinite(value)));
+        }
     }
 
     [Fact]

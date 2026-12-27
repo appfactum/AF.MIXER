@@ -1,12 +1,13 @@
 using AF.Mixer.Dsp.Instruments.MonoSynth;
+using AF.Mixer.Dsp.Vocoder;
 using AF.Mixer.ViewModels.Menus;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AF.Mixer.ViewModels.Instruments;
 
 /// <summary>
-/// Signalweg, Detailfeld und Modulationsleiste von AF Mono: neun Module nach dem Model D (Osz 1–3, Mixer, Filter,
-/// Filter-Hüllkurve, Verstärker, Spielweise, Ausgang), sieben Reiter (LFO 1, LFO 2, Mod-Mix · Rad, Spielhilfen,
+/// Signalweg, Detailfeld und Modulationsleiste von AF Mono: zehn Module nach dem Model D (Osz 1–3, Mixer, Filter,
+/// Filter-Hüllkurve, Verstärker, Spielweise, Vocoder, Ausgang), acht Reiter (LFO 1, LFO 2, Mod-Mix · Rad, Spielhilfen,
 /// Busse bzw. Matrix, Pad-Ziele, Morph-Ecken) und die Modulation der Regler über die zehn Plätze (zwei Busse und acht
 /// weitere) sowie die Pad-Ziele. Jede Quellengruppe hat ihre Farbe: Hüllkurven bernstein, LFOs violett, Osz 3 ·
 /// Rauschen · Mod-Mix petrol, Pad blau, Spielhilfen orange.
@@ -24,10 +25,13 @@ public sealed partial class MonoEditorViewModel : ISoundModulationHost
         MonoModulationSource.KeyTrack, MonoModulationSource.RandomPerNote, MonoModulationSource.Breath,
     ];
 
+    private static readonly MonoModulationSource[] VoiceSources = [MonoModulationSource.VoiceLevel, MonoModulationSource.VoiceUnvoiced, MonoModulationSource.VoicePitch];
+
     private static readonly MonoModulationSource[] PadSources = [MonoModulationSource.PadX, MonoModulationSource.PadY, MonoModulationSource.PadZ];
 
     private readonly List<ModulationSourceChipViewModel> _sourceChips = [];
     private int _highlightedSlot = -1;
+    private ModuleVisualViewModel? _vocoderVisual;
 
     /// <summary>Die Module in der Reihenfolge des Signals; das gewählte zeigt das Detailfeld.</summary>
     public SignalPathViewModel SignalPath { get; private set; } = null!;
@@ -245,6 +249,14 @@ public sealed partial class MonoEditorViewModel : ISoundModulationHost
             Module("amp", "Mono_ModuleAmp", "Mono_AmplitudeEnvelope", ["Mono_Attack", "Mono_Release"], () => PolyModuleVisuals.Envelope(_sound.AmplitudeEnvelope),
                 () => Text("Mono_DescAmp"), [], MonoModulationSource.AmplitudeEnvelope),
             Module("play", "Mono_ModulePlay", "Mono_Play", ["Mono_GlideTime", "Mono_VelocityToAmplitude"], () => MonoModuleVisuals.Glide(_sound), DescribePlay, []),
+            new SoundModuleViewModel(this, "vocoder", "Mono_ModuleVocoder", _vocoder.Main, [Control(_vocoder.Main, "Vocoder_Formant"), Control(_vocoder.Main, "Vocoder_Unvoiced")],
+                _vocoderVisual = new ModuleVisualViewModel(() => VocoderControls.Visual(Synthesizer?.VoiceMeter, _sound.Vocoder)), () => Text("Mono_DescVocoder"),
+                [(int)MonoModulationDestination.VocoderFormant, (int)MonoModulationDestination.VocoderClarity, (int)MonoModulationDestination.VocoderUnvoiced, (int)MonoModulationDestination.VocoderOriginal],
+                null, module => SignalPath.Select(module))
+            {
+                Display = VoiceSource,
+                StatusOf = () => _sound.Vocoder.IsEnabled ? string.Empty : Text("Vocoder_Off"),
+            },
             Module("output", "Mono_ModuleOutput", "Mono_Output", ["Mono_Volume", "Mono_Width"], () => MonoModuleVisuals.Output(_sound),
                 () => string.Format(Culture, Text("Mono_DescOutput"), EnumName(_sound.OutputColor)), [MonoModulationDestination.Amplitude]),
         ]);
@@ -269,6 +281,7 @@ public sealed partial class MonoEditorViewModel : ISoundModulationHost
             ExtraSources = [SourceChip(MonoModulationSource.Oscillator3), SourceChip(MonoModulationSource.Noise)],
         };
         ModulationGroupViewModel performance = new([], [.. PerformanceSources.Select(SourceChip)], "Mono_PerformanceHint", Text);
+        ModulationGroupViewModel voice = new(_vocoder.StripSections, [.. VoiceSources.Select(SourceChip)], "Mono_PerformanceHint", Text);
         ModulationMatrixViewModel matrix = new([.. Modulation.AllSlots], () => Modulation.VisibleSlots.Count(slot => MonoModulationEditorViewModel.IsUsed(slot.Slot)), Text,
             () => Modulation.VisibleSlots);
         PadModulationTabViewModel pad = new([.. Modulation.PadAxisGroups.Select(group => group with { Source = PadAxisChip(Enum.Parse<PadAxis>(group.AxisName)) })],
@@ -289,6 +302,8 @@ public sealed partial class MonoEditorViewModel : ISoundModulationHost
             {
                 TitleKeyOf = () => IsExpert ? "Mono_TabMatrix" : "Mono_TabBuses",
             },
+            Tab("voice", "Vocoder_TabVoice", voice, () => VoiceSources.Any(IsUsed) || (_sound.Vocoder.IsEnabled && _sound.Vocoder.PitchMode != VocoderPitchMode.Keys), voice.Refresh,
+                SourceColorKey(MonoModulationSource.VoiceLevel)),
             Tab("pad", "Mono_TabPad", pad, () => _sound.PadAssignments.Any(IsActive) || PadSources.Any(IsUsed), colorKey: SourceColorKey(MonoModulationSource.PadX)),
             Tab("padmode", "PadMode_Tab", padMode, () => padMode.Pad.IsPhysics, colorKey: SourceColorKey(MonoModulationSource.PadX)),
             Tab("morph", "Mono_TabMorph", morph, () => _sound.MorphCorners.Any(corner => corner is not null), morph.Refresh),
@@ -385,6 +400,7 @@ public sealed partial class MonoEditorViewModel : ISoundModulationHost
         "lfo2" => [MonoModulationSource.Lfo2],
         "modmix" => ModMixSources,
         "performance" => PerformanceSources,
+        "voice" => VoiceSources,
         _ => [],
     };
 
@@ -414,7 +430,7 @@ public sealed partial class MonoEditorViewModel : ISoundModulationHost
     {
         RefreshModuleSummaries();
         Modulation.RefreshSlots();
-        foreach (MonoKnobViewModel knob in SynthSections.Concat(Modulation.Sections)
+        foreach (MonoKnobViewModel knob in SynthSections.Concat(Modulation.Sections).Concat(_vocoder.StripSections)
             .SelectMany(section => section.AllControls).SelectMany(Flatten).OfType<MonoKnobViewModel>().Where(knob => knob.IsModulatable))
         {
             knob.Refresh();

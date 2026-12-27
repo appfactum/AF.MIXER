@@ -45,5 +45,5 @@
     <Content Include="Sounds\GM\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\installer\AF.Mixer.Installer.targets" />
-  <ItemGroup><None Include="Film\performance.wav" CopyToOutputDirectory="PreserveNewest" Link="performance.wav" /></ItemGroup>
+  <ItemGroup><None Include="Film\performance.wav" CopyToOutputDirectory="PreserveNewest" Link="performance.wav" /><None Include="Film\voice.wav" CopyToOutputDirectory="PreserveNewest" Link="voice.wav" /></ItemGroup>
 </Project>

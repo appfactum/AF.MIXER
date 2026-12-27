@@ -19,7 +19,8 @@ public sealed record FmEditorServices(FmPresetLibrary Library, IFileDialogServic
 /// <param name="Library">Eigene Klänge.</param>
 /// <param name="Dialogs">Rückfragen (Überschreiben, Löschen).</param>
 /// <param name="ReportStatus">Text für die Statuszeile des Hauptfensters.</param>
-public sealed record MonoEditorServices(MonoPresetLibrary Library, IDialogService Dialogs, Action<string> ReportStatus);
+/// <param name="Voice">Auswahl der Stimme für den Vocoder.</param>
+public sealed record MonoEditorServices(MonoPresetLibrary Library, IDialogService Dialogs, Action<string> ReportStatus, Voices.VoiceSourceViewModel? Voice = null);
 
 /// <summary>Dienste, die der Editor der AF Organ für Presets braucht.</summary>
 /// <param name="Library">Eigene Klänge.</param>

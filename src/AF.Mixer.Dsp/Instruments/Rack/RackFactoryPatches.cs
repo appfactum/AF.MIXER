@@ -22,6 +22,7 @@ public static partial class RackFactoryPatches
                 BasicPatch),
         ];
         AddFactoryPatches(patches);
+        patches.AddRange(vocoderPatches());
         return patches;
     }
 

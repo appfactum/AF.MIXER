@@ -38,6 +38,7 @@ public static class HelpArticles
         new("recording", "view.arrangement", "vocals", ["Record", "Rec", "Punch", "Capture", "Metronome", "CountIn", "Input", "Take", "Comp", "Audio", "Cue", "Waveform", "Warp"]),
         new("instruments", "view.browser", string.Empty, ["Instrument", "Fm", "Mono", "Poly", "Wave", "Pads", "Keys", "Organ", "Sampler", "Stems", "Sound", "Browser", "Plugin", "Knob", "Macro"]),
         new("effects", "view.deviceChain", string.Empty, ["Effect", "Device", "Eq", "Compressor", "Reverb", "Delay", "Modulator", "Sidechain", "Gate", "Saturation", "Filter", "BuildUp", "Smart"]),
+        new("vocoder", string.Empty, string.Empty, ["Vocoder", "Voice", "EffectDisplay_vocoder"]),
         new("mixer", "view.mixer", "mix", ["Mixer", "Mix", "Fader", "Pan", "Mute", "Solo", "Send", "MasterEffects", "MasterMeter", "Loudness", "Volume", "Gain", "Dock", "ViewMixer"]),
         new("buses", "view.routing", string.Empty, ["Bus", "Group", "Return", "Vca", "Routing", "Output"]),
         new("automation", "view.automation", string.Empty, ["Automation", "Envelope", "ViewAutomation"]),

@@ -20,6 +20,9 @@ public static class RackPresetCategories
 
     /// <summary>Techno und Hardtrance der 90er (Matrix-Sequenzer).</summary>
     public const string Techno = "AF.Rack · Techno";
+
+    /// <summary>Sprechende Patches (Stimme und Vocoder).</summary>
+    public const string Vocoder = "AF.Rack · Vocoder";
 }
 
 /// <summary>Ein Werks-Patch mit Kategorie und zweisprachigen Notizen.</summary>

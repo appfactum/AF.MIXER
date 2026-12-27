@@ -11,10 +11,10 @@ public sealed class AfMonoPresetTests
     private const double SampleRate = 48_000.0;
 
     [Fact]
-    public void Library_Has66SoundsInSixCategories()
+    public void Library_Has76SoundsInSevenCategories()
     {
         IReadOnlyList<MonoSynthPreset> all = MonoSynthPresets.All;
-        Assert.Equal(66, all.Count);
+        Assert.Equal(76, all.Count);
         Assert.Equal(all.Count, all.Select(preset => preset.Identifier).Distinct().Count());
         Assert.Equal(all.Count, all.Select(preset => preset.Name.English).Distinct().Count());
         Assert.Equal(all.Count, all.Select(preset => preset.Name.German).Distinct().Count());
@@ -25,6 +25,7 @@ public sealed class AfMonoPresetTests
         Assert.Equal(8, counts[MonoPresetCategories.PadDrone]);
         Assert.Equal(6, counts[MonoPresetCategories.Percussion]);
         Assert.Equal(10, counts[MonoPresetCategories.Effects]);
+        Assert.Equal(10, counts[MonoPresetCategories.Vocoder]);
         Assert.All(all, preset => Assert.True(preset.Identifier.StartsWith("mono.", StringComparison.Ordinal)));
     }
 
@@ -45,7 +46,7 @@ public sealed class AfMonoPresetTests
     public void Catalog_ShowsCategories()
     {
         IReadOnlyList<InstrumentPresetInfo> presets = InstrumentCatalog.PresetsFor(InstrumentKind.MonoSynth);
-        Assert.Equal(66, presets.Count);
+        Assert.Equal(76, presets.Count);
         Assert.All(presets, preset => Assert.False(string.IsNullOrEmpty(preset.Category)));
     }
 

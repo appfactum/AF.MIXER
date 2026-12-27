@@ -131,6 +131,7 @@ public sealed partial class MainViewModel
 
         // Das Einfrieren macht Schritte kurz rückgängig und wieder vorwärts: vorher merken, welcher Clip im Rondo-Fenster steht.
         _rondoClipToRestore = rememberRondoClip();
+        _modulesToRestore = rememberSelectedModules();
         FreezeLiveHistory(before, includeRedo: false);
         change();
         markEdited();

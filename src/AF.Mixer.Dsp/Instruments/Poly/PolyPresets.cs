@@ -29,6 +29,9 @@ public static class PolyPresetCategories
     /// <summary>Effekte.</summary>
     public const string Effects = "AF Poly · FX";
 
+    /// <summary>Sprechende Klänge.</summary>
+    public const string Vocoder = "AF Poly · Vocoder";
+
     /// <summary>Die Werksklänge des Roland Juno-60 (Bank A nach der Klangtabelle, Bank B nach Aufnahmen).</summary>
     public const string Juno60 = "AF Poly · Juno-60";
 }

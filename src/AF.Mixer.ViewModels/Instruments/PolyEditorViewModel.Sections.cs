@@ -126,6 +126,7 @@ public sealed partial class PolyEditorViewModel
             Choice("Poly_OscillatorModel", sound => (int)sound.OscillatorModel, (sound, value) => sound.OscillatorModel = (PolyOscillatorModel)value,
                 EnumCount<PolyOscillatorModel>(), EnumNames<PolyOscillatorModel>(), MonoControlLevel.Expert),
         ]),
+        _vocoder.Main,
         Section("Mono_Output",
         [
             Knob("Mono_Volume", sound => sound.OutputGainDecibels, (sound, value) => sound.OutputGainDecibels = value, new MonoKnobScale(-36.0, 12.0, Step: 0.1), Decibels).ModulatedAs((int)PolyModDestination.Amplitude),
@@ -180,6 +181,7 @@ public sealed partial class PolyEditorViewModel
     [
         BuildLfo(0),
         BuildLfo(1),
+        .. _vocoder.StripSections,
         Section("Poly_VibratoSection",
         [
             Knob("Poly_Vibrato", sound => sound.ModWheelVibrato, (sound, value) => sound.ModWheelVibrato = value, new MonoKnobScale(0.0, 1.0), Percent),

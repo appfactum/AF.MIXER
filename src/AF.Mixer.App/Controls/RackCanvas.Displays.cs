@@ -125,6 +125,12 @@ public sealed partial class RackCanvas
             case RackDisplayKind.Matrix:
                 label = drawMatrix(drawingContext, graph, editor, module, descriptor, processor as RackMatrixSequencerProcessor, value);
                 break;
+            case RackDisplayKind.Voice:
+                label = drawVoice(drawingContext, graph, editor, processor as RackVoiceProcessor);
+                break;
+            case RackDisplayKind.Vocoder:
+                label = drawVocoder(drawingContext, graph, processor as RackVocoderProcessor, value("formant"), culture);
+                break;
             case RackDisplayKind.Delay:
                 double time = (processor as RackDelayProcessor)?.CurrentTimeMilliseconds ?? value("time");
                 bool isDelaySynced = value("sync") >= 0.5;
@@ -208,6 +214,43 @@ public sealed partial class RackCanvas
         drawingContext.DrawRectangle(null, gridPen, meter);
         drawingContext.DrawRectangle(DisplayFill, null, new Rect(meter.X, meter.Y, meter.Width, Math.Min(1.0, reduction / 24.0) * meter.Height));
         return "GR " + (-reduction).ToString("0.0;−0.0;0.0", culture) + " dB";
+    }
+
+    // Stimme: gewählte Quelle als Beschriftung, darunter der Pegel als Balken und der gesungene Ton.
+    private string drawVoice(DrawingContext drawingContext, Rect graph, RackEditorViewModel editor, RackVoiceProcessor? voice)
+    {
+        double level = Math.Clamp(voice?.MeterLevel ?? 0.0, 0.0, 1.0);
+        Rect bar = new(graph.X, graph.Bottom - 6.0, graph.Width, 5.0);
+        drawingContext.DrawRectangle(DisplayGrid, null, bar);
+        drawingContext.DrawRectangle(DisplayFill, null, new Rect(bar.X, bar.Y, bar.Width * level, bar.Height));
+        float note = voice?.MeterNote ?? float.NaN;
+        if (!float.IsNaN(note) && note > 0f && graph.Height > 20.0)
+        {
+            drawCentered(drawingContext, noteName((int)Math.Round(note)), 11.5, MonoFace, DisplayText, new Point(graph.X + (graph.Width / 2.0), graph.Y + ((graph.Height - 8.0) / 2.0)));
+        }
+
+        return editor.VoiceSource?.SourceText ?? string.Empty;
+    }
+
+    // Vocoder: ein Balken je Band mit dem Pegel der Stimme.
+    private string drawVocoder(DrawingContext drawingContext, Rect graph, RackVocoderProcessor? vocoder, double formant, CultureInfo culture)
+    {
+        ReadOnlySpan<float> bands = vocoder is null ? [] : vocoder.Core.MeterBands;
+        int count = bands.Length;
+        if (count == 0)
+        {
+            drawingContext.DrawRectangle(DisplayGrid, null, new Rect(graph.X, graph.Bottom - 2.0, graph.Width, 2.0));
+            return "Formant " + formant.ToString("+0.0;−0.0;0", culture);
+        }
+
+        double width = graph.Width / count;
+        for (int band = 0; band < count; band++)
+        {
+            double height = Math.Max(1.5, Math.Clamp(bands[band], 0f, 1f) * graph.Height);
+            drawingContext.DrawRectangle(DisplayFill, null, new Rect(graph.X + (band * width) + 0.5, graph.Bottom - height, Math.Max(1.0, width - 1.0), height));
+        }
+
+        return count.ToString(culture) + " · Formant " + formant.ToString("+0.0;−0.0;0", culture);
     }
 
     // Matrix-Sequenzer: vier Reihen zu 16 Zellen (Gate an = Balken in Höhe der Tonhöhe), spielende Reihe hell, bearbeitete

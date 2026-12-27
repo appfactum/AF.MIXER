@@ -58,6 +58,7 @@ public sealed partial class MonoEditorViewModel
         sections.Add(BuildEnvelope("Mono_FilterEnvelope", sound => sound.FilterEnvelope, isFilter: true));
         sections.Add(BuildEnvelope("Mono_AmplitudeEnvelope", sound => sound.AmplitudeEnvelope, isFilter: false));
         sections.Add(BuildPlay());
+        sections.Add(_vocoder.Main);
         sections.Add(BuildOutput());
         return sections;
     }

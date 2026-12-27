@@ -11,11 +11,11 @@ namespace AF.Mixer.Tests.ViewModels;
 /// <summary>Kompakte Oberfläche von AF Mono (Variante B): Signalweg, Gruppen in Mixer und Filter, Sperren und Modulationsleiste.</summary>
 public sealed class MonoModulesTests
 {
-    private static readonly string[] ModuleIds = ["osc1", "osc2", "osc3", "mixer", "filter", "filterEnv", "amp", "play", "output"];
-    private static readonly string[] TabIds = ["lfo1", "lfo2", "modmix", "performance", "matrix", "pad", "padmode", "morph"];
+    private static readonly string[] ModuleIds = ["osc1", "osc2", "osc3", "mixer", "filter", "filterEnv", "amp", "play", "vocoder", "output"];
+    private static readonly string[] TabIds = ["lfo1", "lfo2", "modmix", "performance", "matrix", "voice", "pad", "padmode", "morph"];
 
     [Fact]
-    public void SignalPath_HasNineModules_WithTwoPrimaryControlsAndAPicture()
+    public void SignalPath_HasTenModules_WithTwoPrimaryControlsAndAPicture()
     {
         using MainViewModel main = CreateMainViewModel();
         main.Complexity.SetAll(ComplexityLevel.Standard);
@@ -201,7 +201,7 @@ public sealed class MonoModulesTests
     }
 
     [Fact]
-    public void ModulationStrip_HasSevenTabs_BusesInStandardAndTheMatrixInExpert()
+    public void ModulationStrip_HasItsTabs_BusesInStandardAndTheMatrixInExpert()
     {
         using MainViewModel main = CreateMainViewModel();
         main.Complexity.SetAll(ComplexityLevel.Standard);

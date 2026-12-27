@@ -1,3 +1,5 @@
+using AF.Mixer.Dsp.Vocoder;
+
 namespace AF.Mixer.Dsp.Instruments.Rack;
 
 /// <summary>
@@ -180,6 +182,28 @@ public static class RackModuleCatalog
         {
             OutputZoneTop = 120.0,
             Description = new("White, pink and red noise – for percussion, wind and random modulation.", "Weißes, rosa und rotes Rauschen – für Perkussion, Wind und zufällige Modulation."),
+        });
+
+        all.Add(new RackModuleDescriptor(
+            RackInstrument.VoiceModuleType, new("Voice", "Stimme"), RackModuleGroup.Sources, 13,
+            [
+                knob("level", "Level", "Pegel", -24.0, 24.0, 0.0, RackValueFormat.Decibels, 0.3, KnobRowLarge, isLarge: true),
+                knob("leveling", "Leveling", "Angleichen", 0.0, 1.0, 0.7, RackValueFormat.Percent, 0.7, KnobRowLarge, isLarge: true),
+            ],
+            [
+                port("start", "Start", "Start", RackSignalType.Gate, 0.3, InputRow),
+                port("speed", "Speed", "Tempo", RackSignalType.Control, 0.7, InputRow),
+            ],
+            [
+                port("audio", "Audio", "Audio", RackSignalType.Audio, 0.13, OutputRow),
+                port("level", "Level", "Pegel", RackSignalType.Control, 0.38, OutputRow),
+                port("gate", "Gate", "Gate", RackSignalType.Gate, 0.63, OutputRow),
+                port("pitch", "Pitch", "Ton", RackSignalType.Pitch, 0.87, OutputRow),
+            ],
+            descriptor => new RackVoiceProcessor(descriptor))
+        {
+            Display = RackDisplayKind.Voice,
+            Description = new("The voice of this track: another track, the microphone, a recording or a spoken sentence – with level, gate and pitch as control voltages. A recording starts with each key or at Start; 1 V at Speed doubles its tempo.", "Die Stimme dieser Spur: eine andere Spur, das Mikrofon, eine Aufnahme oder ein gesprochener Satz – mit Pegel, Gate und Tonhöhe als Steuerspannung. Eine Aufnahme beginnt mit jeder Taste oder an „Start“; 1 V an „Tempo“ verdoppelt ihre Geschwindigkeit."),
         });
 
         all.Add(new RackModuleDescriptor(
@@ -514,6 +538,42 @@ public static class RackModuleCatalog
             Description = new(
                 "Stereo compressor with side-chain filter: ratio from off through limiting into over-compression, Warm saturation, bypass, gain-reduction output. With Gain off, the Gain CV turns it into a stereo VCA.",
                 "Stereo-Kompressor mit Seitenketten-Filter: Ratio von Aus über Limit bis in die Überkompression, Warm-Sättigung, Bypass, Ausgang der Pegelreduktion. Mit Gain auf Aus macht die Gain-CV ihn zum Stereo-VCA."),
+        });
+
+        all.Add(new RackModuleDescriptor(
+            "vocoder", new("Vocoder", "Vocoder"), RackModuleGroup.Effects, 28,
+            [
+                knob("formant", "Formant", "Formant", -12.0, 12.0, 0.0, RackValueFormat.Semitones, 0.08, KnobRowLarge, isLarge: true),
+                knob("unvoiced", "S sounds", "S-Laute", 0.0, 1.0, 0.7, RackValueFormat.Percent, 0.25, KnobRowLarge, isLarge: true),
+                knob("clarity", "Clarity", "Klarheit", 0.0, 1.0, 0.7, RackValueFormat.Percent, 0.42, KnobRowLarge, isLarge: true),
+                logKnob("attack", "Attack", "Attack", 0.5, 200.0, 3.0, RackValueFormat.Milliseconds, 0.58, KnobRowLarge, isLarge: true),
+                logKnob("release", "Release", "Release", 5.0, 2_000.0, 22.0, RackValueFormat.Milliseconds, 0.75, KnobRowLarge, isLarge: true),
+                knob("width", "Width", "Breite", 0.0, 1.0, 0.3, RackValueFormat.Percent, 0.92, KnobRowLarge, isLarge: true),
+                choice("bands", "Bands", "Bänder", 3, 0.14, KnobRowSmall, same([.. VocoderSettings.BandCounts.Select(count => count.ToString(CultureInfo.InvariantCulture))])) with { ButtonWidth = 40.0 },
+                choice("character", "Filter", "Filter", 0, 0.38, KnobRowSmall, new("Clear", "Klar"), new("Classic", "Klassisch"), new("Soft", "Weich")) with { ButtonWidth = 60.0 },
+                choice("mapping", "Bands order", "Bandfolge", 0, 0.62, KnobRowSmall, new("Straight", "Gerade"), new("Reversed", "Gedreht"), new("Shuffled", "Gemischt")) with { ButtonWidth = 60.0 },
+                toggle("hold", "Hold", "Halten", false, 0.86, KnobRowSmall) with { ButtonWidth = 44.0 },
+            ],
+            [
+                port("left", "Carrier L", "Träger L", RackSignalType.Audio, 0.1, InputRow),
+                port("right", "R", "R", RackSignalType.Audio, 0.26, InputRow, new RackNormal(null, null, 0.0, new("← L", "← L"))),
+                port("voice", "Voice", "Stimme", RackSignalType.Audio, 0.42, InputRow),
+                port("formant", "Formant", "Formant", RackSignalType.Control, 0.58, InputRow),
+                port("clarity", "Clarity", "Klarheit", RackSignalType.Control, 0.74, InputRow),
+                port("hold", "Hold", "Halten", RackSignalType.Gate, 0.9, InputRow),
+            ],
+            [
+                port("left", "L", "L", RackSignalType.Audio, 0.1, OutputRow),
+                port("right", "R", "R", RackSignalType.Audio, 0.26, OutputRow),
+                port("unvoiced", "S gate", "S-Gate", RackSignalType.Gate, 0.42, OutputRow),
+                port("low", "Lows", "Tiefen", RackSignalType.Control, 0.58, OutputRow),
+                port("middle", "Mids", "Mitten", RackSignalType.Control, 0.74, OutputRow),
+                port("high", "Highs", "Höhen", RackSignalType.Control, 0.9, OutputRow),
+            ],
+            descriptor => new RackVocoderProcessor(descriptor))
+        {
+            Display = RackDisplayKind.Vocoder,
+            Description = new("Vocoder: the voice shapes the carrier in 8 to 40 bands. Any signal can be carrier or voice. S sounds, lows, mids and highs of the voice come out as control voltages. Formant: 1 V = 12 semitones.", "Vocoder: Die Stimme formt den Träger in 8 bis 40 Bändern. Jedes Signal kann Träger oder Stimme sein. S-Laute, Tiefen, Mitten und Höhen der Stimme gibt es als Steuerspannung. Formant: 1 V = 12 Halbtöne."),
         });
 
         all.Add(new RackModuleDescriptor(

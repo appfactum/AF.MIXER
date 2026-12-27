@@ -131,6 +131,12 @@ public enum RackDisplayKind
 
     /// <summary>Oszilloskop (großer Bildschirm).</summary>
     Scope,
+
+    /// <summary>Stimme: Pegel und Tonhöhe.</summary>
+    Voice,
+
+    /// <summary>Vocoder: Pegel der Stimme je Band.</summary>
+    Vocoder,
 }
 
 /// <summary>Gruppe im Modul-Browser.</summary>

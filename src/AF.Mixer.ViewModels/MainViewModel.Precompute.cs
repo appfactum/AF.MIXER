@@ -249,7 +249,8 @@ public sealed partial class MainViewModel
                && !_isRecording
                && definition.Clips.Count > 0
                && !definition.Modulators.Any(modulator => modulator.IsEnabled)
-               && definition.Effects.All(effect => effect.SidechainSourceIdentifier == Guid.Empty)
+               && definition.Effects.All(effect => effect.SidechainSourceIdentifier == Guid.Empty && effect.VoiceSource is null or { Kind: VoiceSourceKind.BuiltIn })
+               && definition.VoiceSource is null or { Kind: VoiceSourceKind.BuiltIn }
                && definition.InstrumentKind != InstrumentKind.Plugin
                && !definition.Effects.Any(effect => effect.Kind.StartsWith(Engine.Effects.EffectChainRuntime.PluginKindPrefix, StringComparison.Ordinal))
                && track.Runtime.Launcher.ActiveClip is null && track.Runtime.Launcher.PendingClip is null
@@ -279,6 +280,7 @@ public sealed partial class MainViewModel
             definition.InstrumentData,
             definition.Clips,
             definition.Effects,
+            definition.VoiceSource,
             definition.InstrumentMacros,
             definition.Arpeggiator,
             definition.MidiEffects,

@@ -7,6 +7,7 @@
   <ItemGroup>
     <PackageReference Include="NAudio" />
     <PackageReference Include="NAudio.Asio" />
+    <PackageReference Include="System.Speech" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AF.Mixer.ViewModels\AF.Mixer.ViewModels.csproj" />

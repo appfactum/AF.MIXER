@@ -52,6 +52,7 @@ public sealed partial class PlaybackEngine
     public void RefreshEffectBindings()
     {
         RefreshSidechains();
+        RefreshVoices();
         RefreshAutomation();
         RefreshLatencyCompensation();
     }
@@ -473,6 +474,7 @@ public sealed partial class PlaybackEngine
             }
         }
 
+        addPreFaderVoices(preFaderSources);
         foreach ((ChannelStripNode strip, _) in AllStrips())
         {
             strip.IsPreFaderTapNeeded = preFaderSources.Contains(strip);

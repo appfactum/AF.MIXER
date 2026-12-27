@@ -7,6 +7,7 @@ Jede Abhängigkeit muss eine GPLv3-kompatible Lizenz haben.
 | --- | --- | --- | --- | --- |
 | .NET runtime and libraries | 10.0 | MIT | all | Runtime |
 | NAudio | 3.3.0 | MIT | AF.Mixer.Audio | WASAPI audio output |
+| System.Speech | 10.0.16 | MIT | AF.Mixer.Audio | Speaks typed phrases with the voices installed in Windows (vocoder) |
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | AF.Mixer.ViewModels | MVVM base classes and commands |
 | Microsoft.ML.OnnxRuntime.DirectML | 1.24.4 | MIT | AF.Mixer.StemsHost | Stem separation of AF Sampler (DirectML GPU or CPU) |
 | xunit | 2.9.3 | Apache-2.0 | tests only | Unit tests |
@@ -20,6 +21,9 @@ Inter and JetBrains Mono, both SIL Open Font License 1.1.
 
 The plug-in host (AF.Mixer.PluginHost) implements the VST3 and CLAP interfaces in C# and does not link any SDK code;
 the headers are only used to verify the binary layout and to build the test plug-ins.
+
+The built-in phrases for the vocoders (`src/AF.Mixer.Dsp/Vocoder/Voices`) are our own sentences, spoken with eSpeak NG
+(GPL-3.0) by `tools/voices/erzeuge-stimmen.py`; eSpeak NG itself is not distributed.
 
 Optional external programs (not distributed, started as separate processes if the user has them):
 ffmpeg (LGPL/GPL) for Ogg Vorbis, Opus and – without the Windows encoder – MP3 export.

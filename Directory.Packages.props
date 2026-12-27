@@ -8,6 +8,8 @@
     <PackageVersion Include="NAudio" Version="3.3.0" />
     <!-- MIT; ASIO ist nicht im NAudio-Metapaket enthalten -->
     <PackageVersion Include="NAudio.Asio" Version="3.3.0" />
+    <!-- MIT; Sprachausgabe von Windows (getippter Satz als Stimme für Vocoder) -->
+    <PackageVersion Include="System.Speech" Version="10.0.16" />
     <!-- MIT -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <!-- MIT; Ogg-Vorbis-Dekoder für komprimierte Klangbänke (.sf3) des AF GMSynth -->

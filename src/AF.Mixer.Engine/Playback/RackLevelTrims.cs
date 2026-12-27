@@ -46,5 +46,13 @@ internal static class RackLevelTrims
         ["rack.rave-hoover"] = -6.7, // gemessen -13.3 LUFS
         ["rack.rolling-bass"] = -2.2, // gemessen -17.8 LUFS
         ["rack.dub-chords"] = 6.3, // gemessen -26.3 LUFS
+        ["rack.vocoder-talking-circuit"] = -15.6, // gemessen -4.4 LUFS
+        ["rack.vocoder-whispering-wind"] = -10.5, // gemessen -9.5 LUFS
+        ["rack.vocoder-sing-along"] = -16.1, // gemessen -3.9 LUFS
+        ["rack.vocoder-syllable-steps"] = -15.2, // gemessen -4.8 LUFS
+        ["rack.vocoder-chord-choir"] = -14.6, // gemessen -5.4 LUFS
+        ["rack.vocoder-stutter"] = -12.4, // gemessen -7.6 LUFS
+        ["rack.vocoder-talking-filter"] = -10.2, // gemessen -9.8 LUFS
+        ["rack.vocoder-metal-mouth"] = -15.5, // gemessen -4.5 LUFS
     };
 }

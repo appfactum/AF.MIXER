@@ -239,6 +239,9 @@ public sealed partial class DevicesViewModel
     /// <summary>Texte (für Meldungen der Karten).</summary>
     public AF.Mixer.ViewModels.Services.ILocalizationService Localization => _localizationService;
 
+    /// <summary>Erzeugt die Auswahl der Stimme für einen Vocoder-Effekt (vom Hauptfenster gesetzt).</summary>
+    public Func<EffectViewModel, Voices.VoiceSourceViewModel>? VoiceSourceFactory { get; set; }
+
     /// <summary>Meldung für die Statuszeile (vom Hauptfenster gesetzt).</summary>
     public Action<string>? StatusReporter { get; set; }
 

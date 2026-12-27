@@ -8,7 +8,7 @@ namespace AF.Mixer.Dsp.Instruments.Rack;
 /// −4,4 dBFS unverändert und begrenzt darüber weich bis 0 dBFS. Neue Patches werden außerhalb des Audio-Threads übersetzt
 /// und als Ganzes ausgetauscht; reine Reglerwerte wirken sofort und geglättet.
 /// </summary>
-public sealed class RackInstrument : IInstrument, ITempoAwareInstrument, ITransportAwareInstrument, IThreadPoolWorkItem
+public sealed partial class RackInstrument : IInstrument, ITempoAwareInstrument, ITransportAwareInstrument, IThreadPoolWorkItem
 {
     private const double OutputKnee = 0.6;
     private const double OutputCeiling = 1.0;
@@ -70,6 +70,7 @@ public sealed class RackInstrument : IInstrument, ITempoAwareInstrument, ITransp
         _context.SampleRate = sampleRate * _context.OversamplingFactor;
         _dcCoefficient = Math.Exp(-2.0 * Math.PI * DcBlockerHz / sampleRate);
         _gainCoefficient = 1.0 - Math.Exp(-1.0 / (0.02 * sampleRate));
+        prepareVoice(maximumBlockSize);
         _targetGain = volumeGain(Patch);
         _gain = _targetGain;
         lock (_compileLock)
@@ -87,7 +88,11 @@ public sealed class RackInstrument : IInstrument, ITempoAwareInstrument, ITransp
     }
 
     /// <inheritdoc />
-    public void HandleEvent(in MidiEvent midiEvent) => Volatile.Read(ref _plan)?.Midi?.HandleEvent(in midiEvent);
+    public void HandleEvent(in MidiEvent midiEvent)
+    {
+        countNoteOn(in midiEvent);
+        Volatile.Read(ref _plan)?.Midi?.HandleEvent(in midiEvent);
+    }
 
     /// <inheritdoc />
     public void SetTempo(double beatsPerMinute)
@@ -125,12 +130,14 @@ public sealed class RackInstrument : IInstrument, ITempoAwareInstrument, ITransp
         int framesPerBlock = RackModuleProcessor.BlockSize / factor;
         int frameCount = Math.Min(leftChannel.Length, rightChannel.Length);
         double beat = _context.IsPlaying ? _transportBeat : _freeRunningBeat;
+        fetchVoice(frameCount);
         int frameOffset = 0;
         while (frameOffset < frameCount)
         {
             int frames = Math.Min(framesPerBlock, frameCount - frameOffset);
             int internalCount = frames * factor;
             _context.BlockStartBeat = beat;
+            _context.VoiceFrameOffset = frameOffset;
             plan.Process(internalCount);
             _context.IsRestart = false;
             beat += internalCount * _context.BeatsPerSample;

@@ -91,6 +91,9 @@ public enum ExampleProjectKind
 
     /// <summary>Country: „Letzte Runde“ (C-Dur, Refrain in Es-Dur, notiert mit 140 BPM).</summary>
     LastRound,
+
+    /// <summary>Elektropop mit Vocoder: „Stromkreis“ (d-Moll, 112 BPM).</summary>
+    Circuit,
 }
 
 /// <summary>Angaben zu einem Beispielprojekt für Menü und Ersteinrichtung.</summary>
@@ -139,6 +142,7 @@ public static partial class ExampleProjects
         new(ExampleProjectKind.SundayPorch, "Example_SundayPorch_Title", "Example_SundayPorch_Description"),
         new(ExampleProjectKind.NightTrain, "Example_NightTrain_Title", "Example_NightTrain_Description"),
         new(ExampleProjectKind.LastRound, "Example_LastRound_Title", "Example_LastRound_Description"),
+        new(ExampleProjectKind.Circuit, "Example_Circuit_Title", "Example_Circuit_Description"),
     ];
 
     /// <summary>Erzeugt ein Beispielprojekt; <paramref name="text"/> übersetzt Textschlüssel (Projekt- und Spurnamen).</summary>
@@ -171,6 +175,7 @@ public static partial class ExampleProjects
             ExampleProjectKind.SundayPorch => CreateSundayPorch(text),
             ExampleProjectKind.NightTrain => CreateNightTrain(text),
             ExampleProjectKind.LastRound => CreateLastRound(text),
+            ExampleProjectKind.Circuit => CreateCircuit(text),
             _ => CreatePop(text),
         };
         BalanceMix(project, kind, text);

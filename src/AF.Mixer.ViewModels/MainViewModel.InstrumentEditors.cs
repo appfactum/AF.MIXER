@@ -87,9 +87,18 @@ public sealed partial class MainViewModel
         }
     }
 
+    // Im Signalweg gewählte Module, die ein Neuaufbau wieder zeigen soll (vor dem Einfrieren des Verlaufs gemerkt).
+    private Dictionary<Guid, string>? _modulesToRestore;
+
+    private Dictionary<Guid, string> rememberSelectedModules()
+        => InstrumentEditors.Where(editor => editor.SelectedModuleId.Length > 0).DistinctBy(editor => editor.TrackIdentifier)
+            .ToDictionary(editor => editor.TrackIdentifier, editor => editor.SelectedModuleId);
+
     // Nach dem Laden bzw. Neuaufbau: die Fenster der Spuren wieder öffnen, die im Projekt offen waren.
     private void ReopenInstrumentEditors()
     {
+        Dictionary<Guid, string> selectedModules = _modulesToRestore ?? rememberSelectedModules();
+        _modulesToRestore = null;
         foreach (InstrumentEditorViewModel previousEditor in InstrumentEditors)
         {
             previousEditor.OnWindowClosed();
@@ -105,6 +114,11 @@ public sealed partial class MainViewModel
 
             if (track.Runtime.Definition.InstrumentEditor.IsOpen && !track.IsAudioTrack && CreateInstrumentEditor(track) is InstrumentEditorViewModel editor)
             {
+                if (selectedModules.TryGetValue(editor.TrackIdentifier, out string? moduleId))
+                {
+                    editor.SelectedModuleId = moduleId;
+                }
+
                 InstrumentEditors.Add(editor);
             }
         }
@@ -144,22 +158,25 @@ public sealed partial class MainViewModel
     public SamplerPresetLibrary SamplerPresetLibrary { get; } = new();
 
     private InstrumentEditorViewModel? CreateInstrumentEditor(TrackViewModel track)
-        => Devices?.TargetFor(track)?.InstrumentCard is InstrumentCardViewModel card
+    {
+        Voices.VoiceSourceViewModel voice = CreateVoiceSource(track);
+        return Devices?.TargetFor(track)?.InstrumentCard is InstrumentCardViewModel card
             ? new InstrumentEditorViewModel(track, card, _localizationService, CloseInstrumentEditor, UndoHistory, Complexity.Editor,
                 new FmEditorServices(FmPresetLibrary, _fileDialogService, _dialogService, text => StatusText = text),
-                new MonoEditorServices(MonoPresetLibrary, _dialogService, text => StatusText = text),
+                new MonoEditorServices(MonoPresetLibrary, _dialogService, text => StatusText = text, voice),
                 new OrganEditorServices(OrganPresetLibrary, _dialogService, text => StatusText = text),
                 _editorLayoutStore ??= new SettingsEditorLayoutStore(this),
                 new KeysEditorServices(KeysPresetLibrary, _dialogService, text => StatusText = text),
                 new WaveEditorServices(WavePresetLibrary, _fileDialogService, _dialogService, text => StatusText = text),
-                new PolyEditorServices(PolyPresetLibrary, _dialogService, text => StatusText = text),
+                new PolyEditorServices(PolyPresetLibrary, _dialogService, text => StatusText = text, voice),
                 CreatePadsServices(),
                 CreateSamplerServices(),
                 new SawEditorServices(SawPresetLibrary, _dialogService, text => StatusText = text),
                 CreateGmServices(),
-                new RackEditorServices(RackPresetLibrary, _dialogService, text => StatusText = text),
+                new RackEditorServices(RackPresetLibrary, _dialogService, text => StatusText = text, voice),
                 new SwarmEditorServices(SwarmPresetLibrary, _dialogService, text => StatusText = text, () => (_project.KeyRootPitchClass, _project.KeyIsMinor)))
             : null;
+    }
 
     // Dienste des Editors des AF Sampler: Dialoge, Projekttonart, Projektordner (für die Stems), Stem-Trennung.
     private SamplerEditorServices CreateSamplerServices() => new(

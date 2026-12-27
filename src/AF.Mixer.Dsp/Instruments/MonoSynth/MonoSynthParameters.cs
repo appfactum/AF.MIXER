@@ -1,3 +1,5 @@
+using AF.Mixer.Dsp.Vocoder;
+
 namespace AF.Mixer.Dsp.Instruments.MonoSynth;
 
 /// <summary>Wann das Portamento (Gleiten zwischen Tönen) aktiv ist.</summary>
@@ -326,6 +328,9 @@ public sealed class MonoSynthParameters : IPadSoundSettings
     /// <summary>Morph-Modus: die vier Klänge in den Ecken (links unten, rechts unten, links oben, rechts oben).</summary>
     public MonoSynthParameters?[] MorphCorners { get; set; } = new MonoSynthParameters?[4];
 
+    /// <summary>Vocoder hinter der Ausgangsstufe.</summary>
+    public VocoderSettings Vocoder { get; set; } = new();
+
     /// <summary>Anzahl Modulationsplätze (2 Busse + 8 Matrix).</summary>
     public const int ModulationSlotCount = 10;
 
@@ -439,6 +444,7 @@ public sealed class MonoSynthParameters : IPadSoundSettings
             slot.Amount = Clamp(slot.Amount, -1.0, 1.0, 0.0);
         }
 
+        Vocoder = (Vocoder ?? new VocoderSettings()).Normalize();
         AnalogBleed = Clamp(AnalogBleed, 0.0, 1.0, 0.0);
         AnalogNoiseFloor = Clamp(AnalogNoiseFloor, 0.0, 1.0, 0.0);
         StereoWidth = Clamp(StereoWidth, 0.0, 1.0, 0.0);
@@ -486,6 +492,7 @@ public sealed class MonoSynthParameters : IPadSoundSettings
         copy.ModulationSlots = [.. ModulationSlots.Select(slot => slot.Clone())];
         copy.PadAssignments = [.. PadAssignments.Select(assignment => assignment.Clone())];
         copy.MorphCorners = [.. MorphCorners.Select(corner => corner?.Clone())];
+        copy.Vocoder = Vocoder.Clone();
         copy.PadPhysics = (PadPhysics ?? new PadPhysicsSettings()).Clone();
         return copy;
     }

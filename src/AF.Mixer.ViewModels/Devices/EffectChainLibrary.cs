@@ -128,6 +128,11 @@ public sealed class EffectChainLibrary
         EffectDefinition copy = effect.Clone();
         copy.Identifier = Guid.NewGuid();
         copy.SidechainSourceIdentifier = Guid.Empty;
+        if (copy.VoiceSource is { Kind: VoiceSourceKind.Track })
+        {
+            copy.VoiceSource = null;
+        }
+
         return copy;
     }
 

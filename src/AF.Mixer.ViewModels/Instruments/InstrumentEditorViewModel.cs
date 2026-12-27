@@ -184,6 +184,20 @@ public sealed partial class InstrumentEditorViewModel : ObservableObject
     /// <summary>Editor von AF.Rack (nur bei Spuren mit AF.Rack).</summary>
     public RackEditorViewModel? RackEditor => _rackEditor;
 
+    /// <summary>Auswahl der Stimme (AF Mono, AF Poly, AF Rack); null ohne Hauptfenster.</summary>
+    public Voices.VoiceSourceViewModel? VoiceSource => _polyServices?.Voice;
+
+    /// <summary>Im Signalweg gewähltes Modul (AF Mono, AF Poly), damit es einen Neuaufbau übersteht; leer bei anderen.</summary>
+    public string SelectedModuleId
+    {
+        get => _monoEditor?.SignalPath.SelectedModule?.Id ?? _polyEditor?.SignalPath.SelectedModule?.Id ?? string.Empty;
+        set
+        {
+            _monoEditor?.SignalPath.Select(value);
+            _polyEditor?.SignalPath.Select(value);
+        }
+    }
+
     /// <summary>AF Schwarm: eigener Editor mit der Bühne.</summary>
     public bool ShowsSwarmEditor => _swarmEditor is not null;
 

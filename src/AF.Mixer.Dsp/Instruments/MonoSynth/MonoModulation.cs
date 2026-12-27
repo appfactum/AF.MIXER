@@ -156,6 +156,15 @@ public enum MonoModulationSource
 
     /// <summary>Blaswandler (0 … 1).</summary>
     Breath,
+
+    /// <summary>Pegel der Stimme (Vocoder) (0 … 1).</summary>
+    VoiceLevel,
+
+    /// <summary>Zischlaut der Stimme (0 … 1).</summary>
+    VoiceUnvoiced,
+
+    /// <summary>Tonhöhe der Stimme (−1 … +1, C4 = 0).</summary>
+    VoicePitch,
 }
 
 /// <summary>Ziel der Modulation; die Menge ±1 entspricht dem angegebenen Bereich.</summary>
@@ -238,6 +247,18 @@ public enum MonoModulationDestination
 
     /// <summary>Tempo LFO 2 (±4 Oktaven).</summary>
     Lfo2Rate,
+
+    /// <summary>Formant des Vocoders (±12 Halbtöne).</summary>
+    VocoderFormant,
+
+    /// <summary>Klarheit des Vocoders (±1).</summary>
+    VocoderClarity,
+
+    /// <summary>Zischlaute des Vocoders (±1).</summary>
+    VocoderUnvoiced,
+
+    /// <summary>Original-Anteil des Vocoders (±1).</summary>
+    VocoderOriginal,
 }
 
 /// <summary>Einstellungen eines LFOs.</summary>

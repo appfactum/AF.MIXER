@@ -59,6 +59,8 @@ public sealed class EffectGlyph : FrameworkElement
         ["distortion"] = ("M2.5 12H5 M19 12H21.5", "M13.5 3L6.5 13.3H11.3L10.3 21L17.5 10.5H12.6Z"),
         // Verstärker: Gehäuse mit Bedienleiste, die beiden Lautsprecher hervorgehoben.
         ["amp"] = ("M2.5 5H21.5V19.5H2.5Z M2.5 9H21.5", Dot(7.6, 14.2, 2.7) + Dot(16.4, 14.2, 2.7)),
+        // Vocoder: ein Mikrofon spricht durch die Bänder.
+        ["vocoder"] = ("M3 10.5V13.5 M6 7.5V16.5 M18 7.5V16.5 M21 10.5V13.5", "M9.8 6.2A2.2 2.2 0 0 1 14.2 6.2V11.8A2.2 2.2 0 0 1 9.8 11.8Z M12 14V20 M9 20H15"),
         // Wah: das Pedal, die Trittfläche hervorgehoben.
         ["wah"] = ("M4.5 20H19.5 M12 20V14.5", "M3.2 14.8L19.6 6.8L20.8 9.6L4.4 17.6Z"),
         // Pump: Auf jedem Schlag fällt die Lautstärke und kommt zurück.

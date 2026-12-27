@@ -82,6 +82,11 @@ public static class WorkFolderMover
             }
         }
 
+        foreach (VoiceSourceDefinition voice in project.AllVoices())
+        {
+            voice.FilePath = Update(voice.FilePath);
+        }
+
         return isChanged;
     }
 

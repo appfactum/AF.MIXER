@@ -9,8 +9,8 @@ namespace AF.Mixer.Dsp.Instruments.Poly;
 /// </summary>
 public sealed partial class PolyVoice
 {
-    private const int SourceCount = (int)PolyModSource.RandomPerNote + 1;
-    private const int DestinationCount = (int)PolyModDestination.PolyModAmount + 1;
+    private const int SourceCount = (int)PolyModSource.VoicePitch + 1;
+    private const int DestinationCount = (int)PolyModDestination.VocoderOriginal + 1;
 
     private readonly WaveLfoRuntime[] _lfos = new WaveLfoRuntime[PolyParameters.LfoCount];
     private readonly double[] _lfoValues = new double[PolyParameters.LfoCount];
@@ -172,6 +172,9 @@ public sealed partial class PolyVoice
         }
 
         _sources[(int)PolyModSource.RandomPerNote] = _randomPerNote;
+        _sources[(int)PolyModSource.VoiceLevel] = _owner.VoiceLevel(chunkIndex);
+        _sources[(int)PolyModSource.VoiceUnvoiced] = _owner.VoiceUnvoiced;
+        _sources[(int)PolyModSource.VoicePitch] = _owner.VoicePitch;
         Array.Clear(_destinations);
         foreach (PolyModulationSlot slot in parameters.Matrix)
         {

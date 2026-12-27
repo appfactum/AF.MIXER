@@ -1,3 +1,5 @@
+using AF.Mixer.Dsp.Vocoder;
+
 namespace AF.Mixer.Dsp.Instruments.Rack;
 
 /// <summary>Spannungsnormen von AF.Rack.</summary>
@@ -98,6 +100,21 @@ public sealed class RackContext
 
     /// <summary>In diesem Block hat die Wiedergabe begonnen oder die Stelle ist gesprungen (Clocks, LFOs zurücksetzen).</summary>
     public bool IsRestart { get; internal set; }
+
+    /// <summary>Stimme der Spur für das Modul „Stimme“; null = der mitgelieferte Satz.</summary>
+    public VoiceInput? Voice { get; internal set; }
+
+    /// <summary>Zahl der Anschläge (läuft über): eine Aufnahme beginnt mit jeder neuen Taste.</summary>
+    public int NoteOnCount { get; internal set; }
+
+    /// <summary>Laufendes Signal der Stimme im aktuellen Render-Abschnitt (einfache Abtastrate).</summary>
+    internal float[] VoiceSignal { get; set; } = [];
+
+    /// <summary>Erster Frame des aktuellen Blocks in <see cref="VoiceSignal"/>.</summary>
+    internal int VoiceFrameOffset { get; set; }
+
+    /// <summary>Sample der Stimme an einem Frame des aktuellen Blocks.</summary>
+    internal float VoiceSampleAt(int frame) => (uint)(VoiceFrameOffset + frame) < (uint)VoiceSignal.Length ? VoiceSignal[VoiceFrameOffset + frame] : 0f;
 
     /// <summary>Schlag am internen Sample des aktuellen Blocks.</summary>
     public double BeatAt(int sampleIndex) => BlockStartBeat + (sampleIndex * BeatsPerSample);

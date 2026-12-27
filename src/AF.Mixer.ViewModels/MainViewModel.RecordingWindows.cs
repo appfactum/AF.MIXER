@@ -152,7 +152,8 @@ public sealed partial class MainViewModel
         IEnumerable<RecordingSourceDefinition> wanted = Tracks
             .Where(track => track.IsAudioTrack && (track.IsRecordArmed || track.RecordingSource.MonitorsAlways))
             .Select(track => track.RecordingSource)
-            .Concat(RecordingWindows.SelectMany(window => window.WantedSources));
+            .Concat(RecordingWindows.SelectMany(window => window.WantedSources))
+            .Concat(wantedVoiceInputs());
         if (RecordingSources.Sync([.. wanted], retryFailed))
         {
             // „Quelle fehlt: …“ im Inspector und im Eingangsmenü.

@@ -42,6 +42,9 @@ public enum RoutingConnectionKind
     /// <summary>Sidechain (gepunktet, orange).</summary>
     Sidechain,
 
+    /// <summary>Stimme eines Vocoders (gepunktet, orange).</summary>
+    Voice,
+
     /// <summary>Eingang (Rahmenfarbe).</summary>
     Input,
 }
@@ -151,6 +154,9 @@ public sealed class RoutingConnectionViewModel : ObservableObject
 
     /// <summary>Beschriftung an der Linie („35 %“, „Kompressor“).</summary>
     public string Label { get; }
+
+    /// <summary>Stimme einer Vocoder-Verbindung.</summary>
+    public VoiceSourceDefinition? Voice { get; init; }
 
     /// <summary>Kompressor einer Sidechain-Verbindung.</summary>
     public EffectDefinition? Compressor { get; init; }
@@ -273,6 +279,7 @@ public sealed class RoutingViewModel : ObservableObject
             {
                 RoutingConnectionKind.Sidechain when _selectedConnection.Compressor is EffectDefinition compressor =>
                     _localizationService["Sidechain_Filter" + compressor.SidechainFilter] + " (" + _localizationService[compressor.IsSidechainPreFader ? "Sidechain_PreFader" : "Sidechain_PostFader"] + ")",
+                RoutingConnectionKind.Voice => _localizationService[_selectedConnection.Voice?.IsPreFader == true ? "Sidechain_PreFader" : "Sidechain_PostFader"],
                 RoutingConnectionKind.Send => _selectedConnection.Label + " · " + _localizationService["Sidechain_PostFader"],
                 RoutingConnectionKind.Input when _selectedConnection.Destination.Key == "output:cue" => _localizationService["Cue_ModeOwn"] + " · " + _selectedConnection.Label,
                 RoutingConnectionKind.Input => _localizationService[_selectedConnection.Source.AudioInputChannel >= 0 ? "Routing_InputAudio" : "Routing_InputMidi"],
@@ -632,6 +639,19 @@ public sealed class RoutingViewModel : ObservableObject
             }
         }
 
+        // Stimmen: Spur → Vocoder (im Instrument oder als Effekt).
+        foreach (RoutingNodeViewModel node in Nodes.ToList())
+        {
+            foreach (VoiceSourceDefinition voice in EffectsOf(node).Select(effect => effect.VoiceSource).Append(node.Track?.Runtime.Definition.VoiceSource).OfType<VoiceSourceDefinition>()
+                .Where(voice => voice.Kind == VoiceSourceKind.Track))
+            {
+                if (trackNodes.Values.FirstOrDefault(trackNode => trackNode.Track!.Runtime.Definition.Identifier == voice.TrackIdentifier) is RoutingNodeViewModel sourceNode && sourceNode != node)
+                {
+                    Connections.Add(new RoutingConnectionViewModel(RoutingConnectionKind.Voice, sourceNode, node, _localizationService["Voice_Title"]) { Voice = voice });
+                }
+            }
+        }
+
         if (selectedNodeKey is not null)
         {
             SelectedNode = Nodes.FirstOrDefault(node => node.Key == selectedNodeKey);
@@ -830,6 +850,10 @@ public sealed class RoutingViewModel : ObservableObject
 
             case RoutingConnectionKind.Sidechain when connection.Compressor is EffectDefinition compressor:
                 _main.ClearSidechain(compressor);
+                break;
+
+            case RoutingConnectionKind.Voice when connection.Voice is VoiceSourceDefinition voice:
+                _main.ClearVoiceTrack(voice);
                 break;
 
             case RoutingConnectionKind.Main when connection.Source.Kind == RoutingNodeKind.Track && connection.Destination.Kind == RoutingNodeKind.GroupBus:

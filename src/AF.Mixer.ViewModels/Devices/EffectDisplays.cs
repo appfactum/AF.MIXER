@@ -16,6 +16,7 @@ public static class EffectDisplays
         [OverdriveEffect.Kind] = () => new OverdriveDisplay(),
         [DistortionEffect.Kind] = () => new DistortionDisplay(),
         [AmpEffect.Kind] = () => new AmpDisplay(),
+        [VocoderEffect.Kind] = () => new VocoderDisplay(),
         [WahEffect.Kind] = () => new WahDisplay(),
         [FilterEffect.Kind] = () => new FilterDisplay(),
         [ReverbEffect.Kind] = () => new ReverbDisplay(),

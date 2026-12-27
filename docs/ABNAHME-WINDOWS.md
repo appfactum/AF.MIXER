@@ -2250,3 +2250,16 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 218.2 „Schwerkraft“, „Sog“ und „Alarmstufe“: Der Build-up steigert sich bis zum stillen Takt, der Drop drückt, nichts verzerrt oder setzt aus.
 - [ ] 218.3 „Sonntag auf der Veranda“, „Nachtzug“, „Letzte Runde“: Klavier, Orgel und Fiddle sind gut zu unterscheiden.
 - [ ] 218.4 „Spätvorstellung“: kein Ride mehr, das Hi-Hat-Pedal ist auf 2 und 4 klar zu hören.
+
+## 219. Vocoder
+
+- [ ] 219.1 AF Poly, Klänge → „AF Poly · Vocoder“ → „Chor der Maschinen“: Akkord halten. Ein Satz ist zu verstehen, die Tonhöhe folgt den Tasten.
+- [ ] 219.2 Seite „Klang“, Modul „Vocoder“: Links lässt sich zwischen Satz, Spur, Mikro und Datei wechseln. Bänder und Pegel bewegen sich zur Stimme, „S“ leuchtet bei Zischlauten.
+- [ ] 219.3 Mikro wählen, mit Kopfhörern sprechen und dabei spielen: in AF Poly, AF Mono, AF.Rack („Sprechender Schaltkreis“, Auswahl in der Kopfleiste) und mit dem Effekt „Vocoder“ auf einer anderen Spur. Die Verzögerung stört nicht.
+- [ ] 219.4 „Auf eine Spur aufnehmen“: Eine Spur „Stimme“ entsteht, scharf und stumm. Nach der Aufnahme spricht der Vocoder die Aufnahme, auch im Export.
+- [ ] 219.5 Satz → „Eigener Satz …“: Satz tippen, Stimme wählen. Der Synthesizer spricht ihn. Projekt speichern und neu öffnen: Der Satz ist noch da.
+- [ ] 219.6 AF Mono „Gesungener Lead“, Mikro, eine Taste halten und singen: Der Synthesizer singt mit und trifft die Töne der Tonart.
+- [ ] 219.7 AF Poly „Sprechende Fläche“: Die Stimme öffnet das Filter, obwohl der Vocoder aus ist. Im Reiter „Stimme“ eine Quelle auf einen Regler ziehen.
+- [ ] 219.8 Effekt „Vocoder“ auf eine Flächenspur legen, als Stimme die Schlagzeugspur: Die Fläche spielt den Rhythmus. Im Routing führt eine Linie von der Schlagzeugspur dorthin.
+- [ ] 219.9 Einsteiger-Ansicht von AF Mono und AF Poly: Unter den großen Reglern steht der Vocoder mit Stimme und fünf Bedienelementen, nichts ist abgeschnitten.
+- [ ] 219.10 Projekt → Beispielprojekte → „Stromkreis“: 26 Songs in der Liste. Robotersatz in der Strophe, Chor im Refrain, stotternder Build-up; alles läuft ohne Aussetzer.

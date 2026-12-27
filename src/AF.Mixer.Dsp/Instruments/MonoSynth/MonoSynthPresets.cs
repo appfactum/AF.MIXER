@@ -20,6 +20,9 @@ public static class MonoPresetCategories
 
     /// <summary>Effekte.</summary>
     public const string Effects = "AF Mono · Effects";
+
+    /// <summary>Sprechende Klänge.</summary>
+    public const string Vocoder = "AF Mono · Vocoder";
 }
 
 /// <summary>Ein Werks-Preset des AF Mono.</summary>
@@ -423,7 +426,7 @@ public static partial class MonoSynthPresets
     // statische Initialisierer in keiner festen Reihenfolge zu diesen laufen.
     public static IReadOnlyList<MonoSynthPreset> All => s_all ??=
         [WarmBass, FatBass, DrivenBass, AcidBass, SineSub, LadderBass, FeedbackGrowl, .. MoreBasses, ClassicLead, SyncLead, MsScreamer, .. MoreLeads,
-         CurtisSequence, BandpassPluck, .. MoreSequences, StereoDrone, .. MorePadsAndDrones, .. PercussionPresets, .. EffectPresets];
+         CurtisSequence, BandpassPluck, .. MoreSequences, StereoDrone, .. MorePadsAndDrones, .. PercussionPresets, .. EffectPresets, .. VocoderPresets];
 
     /// <summary>Sucht ein Preset über seinen Bezeichner.</summary>
     public static MonoSynthPreset? FindByIdentifier(string identifier)

@@ -10,9 +10,9 @@ namespace AF.Mixer.Tests.Dsp;
 public sealed class AfPolyPresetTests
 {
     [Fact]
-    public void Library_Has66SoundsInEightCategories_EveryModelInEveryCategory()
+    public void Library_Has78SoundsInNineCategories_EveryModelInEveryCategory()
     {
-        Assert.Equal(66 + 66, PolyPresets.All.Count);
+        Assert.Equal(78 + 66, PolyPresets.All.Count);
         Assert.Equal(66, PolyPresets.All.Count(preset => PolyPresets.CategoryOf(preset.Identifier) == PolyPresetCategories.Juno60));
         Assert.Equal(PolyPresets.All.Count, PolyPresets.All.Select(preset => preset.Identifier).Distinct().Count());
         Dictionary<string, int> expected = new()
@@ -25,6 +25,7 @@ public sealed class AfPolyPresetTests
             [PolyPresetCategories.Sequence] = 8,
             [PolyPresetCategories.Layers] = 4,
             [PolyPresetCategories.Effects] = 4,
+            [PolyPresetCategories.Vocoder] = 12,
         };
         foreach ((string category, int count) in expected)
         {

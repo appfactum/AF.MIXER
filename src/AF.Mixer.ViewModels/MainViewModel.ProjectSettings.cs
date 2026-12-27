@@ -436,6 +436,9 @@ public sealed partial class MainViewModel
         RefreshSamplerProjectKeys();
         Browser.Loops.RefreshProject();
         _playbackEngine?.RefreshMidiEffects();
+
+        // Mitsingende Vocoder rasten auf der neuen Tonart ein.
+        _playbackEngine?.RefreshVoices();
         foreach (DeviceTargetViewModel target in _devices?.Targets ?? [])
         {
             target.MidiEffects?.Refresh();

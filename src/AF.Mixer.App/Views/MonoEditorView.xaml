@@ -88,7 +88,7 @@
 
       <!-- Hauptregler im Feld: klein, mit Ring in der Farbe der Quelle; gesperrt gedimmt mit Erklärung. -->
       <DataTemplate x:Key="TileKnobTemplate" DataType="{x:Type instruments:MonoKnobViewModel}">
-        <Grid Width="50">
+        <Grid Width="48">
           <StackPanel x:Name="Body" Background="Transparent" loc:ModulationDrag.IsTarget="{Binding IsModulatable, Mode=OneTime}" loc:ContextHelp.Title="{Binding Label}" loc:ContextHelp.Key="{Binding HelpKey}" loc:ContextHelp.Note="{Binding ModulationNote}">
             <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
             <Grid Width="28" Height="28" HorizontalAlignment="Center" Margin="0,1">
@@ -296,12 +296,17 @@
               <ColumnDefinition Width="*" MinWidth="406" />
               <ColumnDefinition Width="190" />
             </Grid.ColumnDefinitions>
+            <!-- Links das Bild des Moduls; beim Vocoder die Auswahl der Stimme. -->
+            <Grid VerticalAlignment="Top">
             <Border controls:DisplayScope.IsScreen="True" Height="178" VerticalAlignment="Top" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
-                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                    Visibility="{Binding HasDisplay, Converter={StaticResource InverseBooleanToVisibility}}">
               <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" ShowsGrid="True" StrokeThickness="2" Margin="4"
                                          Stroke="{DynamicResource Brush.Accent.Text}" Fill="{DynamicResource Brush.Accent}" MarkerBrush="{DynamicResource Brush.Accent}" RingBrush="{DynamicResource Brush.Surface.Panel}"
                                          GridBrush="{DynamicResource Brush.Lane.Line}" AutomationProperties.Name="{Binding Title}" />
             </Border>
+              <views:VoiceSourcePanel DataContext="{Binding Display}" HorizontalAlignment="Left" Visibility="{Binding DataContext.HasDisplay, RelativeSource={RelativeSource AncestorType=Grid}, Converter={StaticResource BooleanToVisibility}}" />
+            </Grid>
             <StackPanel Grid.Column="1" Margin="16,0,8,0" VerticalAlignment="Top">
               <!-- Feste Gruppen (Experte): Mixer Quellen · Färbung, Filter Tiefpass · Charakter -->
               <Border Style="{StaticResource Border.RaisedGroup}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left"
@@ -482,8 +487,17 @@
       <!-- Reiter Spielhilfen: Hinweis und die Quellen beim Spielen zum Ziehen. -->
       <DataTemplate DataType="{x:Type instruments:ModulationGroupViewModel}">
         <StackPanel>
+          <!-- Kästen mit Reglern (Reiter „Stimme“); dann rückt der Hinweis in den Tooltip der Quellen. -->
+          <ItemsControl ItemsSource="{Binding Sections}" ItemTemplate="{StaticResource InlineSectionTemplate}" Focusable="False" Margin="0,0,0,10"
+                        Visibility="{Binding HasSections, Converter={StaticResource BooleanToVisibility}}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
           <TextBlock Text="{Binding Hint}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,0,0,8" TextWrapping="Wrap" MaxWidth="720"
-                     HorizontalAlignment="Left" />
+                     HorizontalAlignment="Left" Visibility="{Binding HasSections, Converter={StaticResource InverseBooleanToVisibility}}" />
           <ItemsControl ItemsSource="{Binding Sources}" ItemTemplate="{StaticResource DragSourceTemplate}" Focusable="False">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -687,6 +701,10 @@
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <controls:Plate Style="{StaticResource Border.FmSection}" Margin="0,0,12,0" VerticalAlignment="Top" loc:ContextHelp.Key="Help_Mono_BeginnerMacros">
           <ItemsControl ItemsSource="{Binding BeginnerMacros}" ItemTemplate="{StaticResource BigMacroTemplate}" Focusable="False">
             <ItemsControl.ItemsPanel>
@@ -697,6 +715,21 @@
           </ItemsControl>
         </controls:Plate>
         <ContentControl Grid.Column="1" Content="{Binding Pad}" ContentTemplate="{StaticResource PadTemplate}" VerticalAlignment="Top" Focusable="False" />
+        <controls:Plate Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" Margin="0,8,12,0" HorizontalAlignment="Left" loc:ContextHelp.Title="{loc:Loc Vocoder_Module}" loc:ContextHelp.Key="Help_Vocoder_Section">
+          <StackPanel>
+            <TextBlock Text="{loc:Loc Vocoder_Module}" Style="{StaticResource Text.Overline}" Margin="0,0,0,6" />
+            <StackPanel Orientation="Horizontal">
+              <views:VoiceSourcePanel DataContext="{Binding VoiceSource}" Margin="0,0,16,0" />
+              <ItemsControl ItemsSource="{Binding VocoderBeginnerControls}" Focusable="False" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </controls:Plate>
       </Grid>
 
       <!-- Klang: Signalweg oben, Detailfeld und Pad, Modulationsleiste unten. Vier feste Kästen für den Layout-Modus. -->

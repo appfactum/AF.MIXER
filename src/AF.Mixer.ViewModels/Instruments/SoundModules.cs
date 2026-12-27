@@ -884,6 +884,9 @@ public sealed class ModulationGroupViewModel : ObservableObject
     /// <summary>Quellen zum Ziehen.</summary>
     public IReadOnlyList<ModulationSourceChipViewModel> Sources { get; }
 
+    /// <summary>Es gibt Kästen mit Reglern.</summary>
+    public bool HasSections => Sections.Count > 0;
+
     /// <summary>Es gibt Quellen zum Ziehen.</summary>
     public bool HasSources => Sources.Count > 0;
 

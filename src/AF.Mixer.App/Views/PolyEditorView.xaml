@@ -6,7 +6,7 @@
              xmlns:views="clr-namespace:AF.Mixer.App.Views"
              xmlns:instruments="clr-namespace:AF.Mixer.ViewModels.Instruments;assembly=AF.Mixer.ViewModels">
   <!-- DataContext: PolyEditorViewModel. Einsteiger: sechs große Regler, Stimmenanzeige und Pad. Ab Standard (Vorschlag B der
-       kompakten Oberfläche): oben Seiten, Modell, Ebene und Stimmen; auf der Seite Klang die Signalweg-Leiste mit neun Modulen,
+       kompakten Oberfläche): oben Seiten, Modell, Ebene und Stimmen; auf der Seite Klang die Signalweg-Leiste mit zehn Modulen,
        darunter das Detailfeld des gewählten Moduls und rechts das Pad, unten die Modulationsleiste mit Reitern. Vier feste
        Kästen für den Layout-Modus: Poly_SignalPath, Poly_Detail, Pad, Poly_ModulationStrip. Was gerade nicht wirkt, bleibt
        gesperrt an seinem Platz (Grund und Lösung per Klick), die Zahl der Bedienelemente hängt nur von der Stufe ab. -->
@@ -98,7 +98,7 @@
 
       <!-- Hauptregler im Feld: klein, mit Modulationsring; gesperrt gedimmt mit Erklärung. -->
       <DataTemplate x:Key="TileKnobTemplate" DataType="{x:Type instruments:MonoKnobViewModel}">
-        <Grid Width="50">
+        <Grid Width="48">
           <StackPanel x:Name="Body" Background="Transparent" loc:ModulationDrag.IsTarget="{Binding IsModulatable, Mode=OneTime}" loc:ContextHelp.Title="{Binding Label}" loc:ContextHelp.Key="{Binding HelpKey}" loc:ContextHelp.Note="{Binding ModulationNote}">
             <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
             <Grid Width="28" Height="28" HorizontalAlignment="Center" Margin="0,1">
@@ -226,12 +226,17 @@
               <ColumnDefinition Width="*" MinWidth="406" />
               <ColumnDefinition Width="190" />
             </Grid.ColumnDefinitions>
+            <!-- Links das Bild des Moduls; beim Vocoder die Auswahl der Stimme. -->
+            <Grid VerticalAlignment="Top">
             <Border controls:DisplayScope.IsScreen="True" Height="178" VerticalAlignment="Top" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
-                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                    Visibility="{Binding HasDisplay, Converter={StaticResource InverseBooleanToVisibility}}">
               <controls:ModuleVisualView Visual="{Binding Visual}" Version="{Binding Visual.Version}" ShowsGrid="True" StrokeThickness="2" Margin="4"
                                          Stroke="{DynamicResource Brush.Accent.Text}" Fill="{DynamicResource Brush.Accent}" MarkerBrush="{DynamicResource Brush.Accent}" RingBrush="{DynamicResource Brush.Surface.Panel}"
                                          GridBrush="{DynamicResource Brush.Lane.Line}" AutomationProperties.Name="{Binding Title}" />
             </Border>
+              <views:VoiceSourcePanel DataContext="{Binding Display}" Visibility="{Binding DataContext.HasDisplay, RelativeSource={RelativeSource AncestorType=Grid}, Converter={StaticResource BooleanToVisibility}}" />
+            </Grid>
             <!-- Bedienelemente: alle gleich breit (fünf Spalten, höchstens zwei Reihen), Regler mit Modulationsring und Ablegen. -->
             <ItemsControl Grid.Column="1" ItemsSource="{Binding Section.VisibleControls}" Focusable="False" Margin="16,0,8,0" VerticalAlignment="Top">
               <ItemsControl.Resources>
@@ -663,6 +668,10 @@
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <StackPanel Margin="0,0,12,0" VerticalAlignment="Top">
           <controls:Plate Style="{StaticResource Border.FmSection}" loc:ContextHelp.Key="Help_Poly_BeginnerMacros">
             <ItemsControl ItemsSource="{Binding BeginnerMacros}" ItemTemplate="{StaticResource BigMacroTemplate}" Focusable="False">
@@ -676,6 +685,21 @@
           <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PolyVoiceDisplayTemplate}" Margin="0,8,0,0" HorizontalAlignment="Left" Focusable="False" />
         </StackPanel>
         <ContentControl Grid.Column="1" Content="{Binding Pad}" ContentTemplate="{StaticResource PadTemplate}" VerticalAlignment="Top" Focusable="False" />
+        <controls:Plate Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" Margin="0,8,12,0" HorizontalAlignment="Left" loc:ContextHelp.Title="{loc:Loc Vocoder_Module}" loc:ContextHelp.Key="Help_Vocoder_Section">
+          <StackPanel>
+            <TextBlock Text="{loc:Loc Vocoder_Module}" Style="{StaticResource Text.Overline}" Margin="0,0,0,6" />
+            <StackPanel Orientation="Horizontal">
+              <views:VoiceSourcePanel DataContext="{Binding VoiceSource}" Margin="0,0,16,0" />
+              <ItemsControl ItemsSource="{Binding VocoderBeginnerControls}" Focusable="False" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </controls:Plate>
       </Grid>
 
       <!-- Klang: Signalweg oben, Detailfeld und Pad, Modulationsleiste unten. Vier feste Kästen für den Layout-Modus. -->

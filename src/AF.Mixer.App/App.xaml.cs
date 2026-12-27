@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using AF.Mixer.App.Services;
 using AF.Mixer.Audio;
 using AF.Mixer.ViewModels;
@@ -78,7 +78,8 @@ public partial class App : Application
             settingsStore,
             new WindowsAudioEncoder(),
             new MidiOutputService(),
-            filmScene is null ? new RecordingSourceService(() => audioOutputService.InputCaptureDeviceIdentifier) : new global::AF.Mixer.ViewModels.Film.FilmRecordingSources());
+            filmScene is null ? new RecordingSourceService(() => audioOutputService.InputCaptureDeviceIdentifier) : new global::AF.Mixer.ViewModels.Film.FilmRecordingSources(),
+            new WindowsSpeechService());
         global::AF.Mixer.App.MainWindow mainWindow = new() { DataContext = _mainViewModel };
         MainWindow = mainWindow;
         AppearanceService.Apply(_mainViewModel.AppSettings, themeService, mainWindow.ScaledRoot);

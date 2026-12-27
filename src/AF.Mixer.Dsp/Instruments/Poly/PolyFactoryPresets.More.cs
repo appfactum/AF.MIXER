@@ -14,6 +14,7 @@ public static partial class PolyPresets
         AddBasses(presets);
         AddSequences(presets);
         AddLayersAndEffects(presets);
+        AddVocoderPresets(presets);
     }
 
     private static void AddPads(List<(InstrumentPreset<PolyParameters> Preset, string Category)> presets)

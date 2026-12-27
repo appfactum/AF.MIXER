@@ -5,6 +5,10 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Mitgelieferte Sätze des Vocoders (siehe tools/voices). -->
+    <EmbeddedResource Include="Vocoder\Voices\*.voice" LogicalName="AF.Mixer.Dsp.Voices.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="AF.Mixer.Tests" />
   </ItemGroup>
 </Project>

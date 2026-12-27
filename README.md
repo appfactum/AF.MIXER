@@ -105,17 +105,17 @@ A wide range of built-in instruments and effects – all with plenty of presets 
   <tr>
     <td width="50%" valign="top">
       <a href="docs/screenshots/af_rack.png"><img src="docs/screenshots/af_rack.png" alt="AF.Rack" width="100%"></a>
-      <br><b>AF.Rack</b><br><sub>Modular synthesizer: patch modules with cables, sequencers incl. a matrix sequencer; 37 patches.</sub>
+      <br><b>AF.Rack</b><br><sub>Modular synthesizer: patch modules with cables, sequencers incl. a matrix sequencer, voice and vocoder; 45 patches.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="docs/screenshots/af_mono.png"><img src="docs/screenshots/af_mono.png" alt="AF.Mono" width="100%"></a>
-      <br><b>AF.Mono</b><br><sub>Monophonic analog synthesizer with four filter types, pad and morph; 64 presets.</sub>
+      <br><b>AF.Mono</b><br><sub>Monophonic analog synthesizer with four filter types, pad, morph and a vocoder that can follow the sung pitch; 76 presets.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="docs/screenshots/af_poly.png"><img src="docs/screenshots/af_poly.png" alt="AF.Poly" width="100%"></a>
-      <br><b>AF.Poly</b><br><sub>Polyphonic analog synthesizer with the models P-5, JP-8, OB-X, JU-60; 130 presets, including 66 factory presets of the Juno-60.</sub>
+      <br><b>AF.Poly</b><br><sub>Polyphonic analog synthesizer with the models P-5, JP-8, OB-X, JU-60 and a vocoder; 144 presets, including 66 factory presets of the Juno-60.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="docs/screenshots/af_wave.png"><img src="docs/screenshots/af_wave.png" alt="AF.Wave" width="100%"></a>
@@ -157,6 +157,10 @@ A wide range of built-in instruments and effects – all with plenty of presets 
       <a href="docs/screenshots/af_swarm.png"><img src="docs/screenshots/af_swarm.png" alt="AF.Swarm" width="100%"></a>
       <br><b>AF.Swarm</b><br><sub>up to 64 voices that fly from chord to chord in time with the song, on a stage that shows every voice; six main controls from pure chord to chaos and from 3 voices to 64; 37 presets.</sub>
     </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/vocoder.png"><img src="docs/screenshots/vocoder.png" alt="Vocoder" width="100%"></a>
+      <br><b>Vocoder</b><br><sub>In AF.Poly, AF.Mono and AF.Rack and as an effect on every track: 8 to 40 bands, driven by a typed phrase, another track, the microphone or an audio file.</sub>
+    </td>
   </tr>
 </table>
 
@@ -164,7 +168,7 @@ A wide range of built-in instruments and effects – all with plenty of presets 
 
 | Project part | Description and state |
 | --- | --- | 
-| `src/AF.Mixer.Dsp` | **AF Keys** (grand piano, upright piano, electric pianos, Clavinet, harpsichord; two layers, 31 sounds), **AF Organ** (tonal wheel with Leslie, Vox, Farfisa; 48 sounds), **AF Mono** (analog mono synth with four filter characters, pad, and morph; 66 sounds), **FM Synth** (8 operators, free matrix, pad with morph, DX7 import, 193 ROM voices), **AF Wave** (wavetable synth with warps, two filters, matrix, and wave editor; 120 wavetables, 64 sounds), **AF Poly** (polyphonic analog synth featuring the P-5, JP-8, OB-X, and JU-60 models; 132 sounds, including 66 factory sounds from the Juno-60), **AF Pads** (drum sampler with 64 pads, modulation per pad, splitting, recording to pads, buses, and sound card; 400 one-shots, 48 kits, 24 loops), **Drum Machine**, **AF Sampler** (zones from WAV, AIFF, FLAC, MP3, SF2, and SFZ; chops from songs with stems; pitch with time stretching; side sound with filter, morph pad, and modulation; 16 sampled factory sounds and 2 factory songs), **Supersaw**, **Arpeggiator**; 16 effects, each with a thumbnail in the signal chain (EQ, compressor with sidechain, gate, de-esser, multiband, limiter, reverb, convolution reverb, delay, chorus, phaser, filter, saturation, overdrive, distortion, guitar/bass amp with cabinet, wah, build-up, sidechain pump, tuner); Analysis: Loudness according to EBU R128/ITU-R BS.1770 with True Peak, correlation, stereo width, FFT spectrum |
+| `src/AF.Mixer.Dsp` | **AF Keys** (grand piano, upright piano, electric pianos, Clavinet, harpsichord; two layers, 31 sounds), **AF Organ** (tonal wheel with Leslie, Vox, Farfisa; 48 sounds), **AF Mono** (analog mono synth with four filter characters, pad, morph and vocoder; 76 sounds), **FM Synth** (8 operators, free matrix, pad with morph, DX7 import, 193 ROM voices), **AF Wave** (wavetable synth with warps, two filters, matrix, and wave editor; 120 wavetables, 64 sounds), **AF Poly** (polyphonic analog synth featuring the P-5, JP-8, OB-X, and JU-60 models and a vocoder; 144 sounds, including 66 factory sounds from the Juno-60), **AF Pads** (drum sampler with 64 pads, modulation per pad, splitting, recording to pads, buses, and sound card; 400 one-shots, 48 kits, 24 loops), **Drum Machine**, **AF Sampler** (zones from WAV, AIFF, FLAC, MP3, SF2, and SFZ; chops from songs with stems; pitch with time stretching; side sound with filter, morph pad, and modulation; 16 sampled factory sounds and 2 factory songs), **Supersaw**, **Arpeggiator**; 17 effects, each with a thumbnail in the signal chain (EQ, compressor with sidechain, gate, de-esser, multiband, limiter, reverb, convolution reverb, delay, chorus, phaser, filter, saturation, overdrive, distortion, guitar/bass amp with cabinet, wah, vocoder, build-up, sidechain pump, tuner); Analysis: Loudness according to EBU R128/ITU-R BS.1770 with True Peak, correlation, stereo width, FFT spectrum |
 | `src/AF.Mixer.Engine` | Tempo map (jumps and ramps) and time signature map for playback, metronome, automation, and plugin transport; Multi-core scheduler with load per audio thread, insert chains, sends, nested group buses, sidechain, latency compensation; automation (five modes), LFO also on instrument controls; pre-computation, freeze, headphone mix; WAV export faster than real time; conversion of old projects; recording with pre-count, pre-roll, and punch; Comping, crossfades, warp with tempo map and markers, stretching and squeezing audio clips in the arranger (four stretch modes); export to WAV, AIFF, FLAC (proprietary encoder), MP3/Ogg/Opus (Windows or ffmpeg), regions, stems, loudness targets per platform |
 | `src/AF.Mixer.Model` | `.afmix` project format (JSON): tracks, clips with takes, automation, routing, scenes and launcher slots, song sections, tempo and time signature changes, mix snapshots; reads and writes standard MIDI files |
 | `src/AF.Mixer.ViewModels` | Settings, Control Levels by Area, Dock, Inspector, Browser, Command Search, Mix Check, Coach, Smart Doctor, Accompaniment, Editors for All Custom Instruments, Piano Roll, Drum Editor, Ring Sequencer AF Rondo, Clip Launcher, Tempo Track, Export Dialog, MIDI Import/Export, Initial Setup; History and Project Timeline, Master Assistant, Help Center, Home Page | Built (based on a Toolkit clone), logic tested |

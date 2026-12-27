@@ -38,6 +38,7 @@ public sealed partial class MonoEditorViewModel : ObservableObject, ISoundPreset
     private readonly ILocalizationService _localizationService;
     private readonly UndoHistory _undoHistory;
     private readonly MonoEditorServices? _services;
+    private readonly VocoderControls _vocoder;
     private MonoSynthParameters _sound;
     private List<InstrumentMacroViewModel>? _beginnerMacros;
     private MonoSynthParameters _referenceSound;
@@ -55,6 +56,9 @@ public sealed partial class MonoEditorViewModel : ObservableObject, ISoundPreset
         _sound = LoadStoredSound();
         _referenceSound = LoadReferenceSound();
         RevertToPresetCommand = new RelayCommand(RevertToPreset, () => IsEdited);
+        _vocoder = new VocoderControls(this, sound => ((MonoSynthParameters)sound).Vocoder, () => Culture,
+            new VocoderDestinations((int)MonoModulationDestination.VocoderFormant, (int)MonoModulationDestination.VocoderClarity, (int)MonoModulationDestination.VocoderUnvoiced,
+                (int)MonoModulationDestination.VocoderOriginal), true);
         SynthSections = BuildSynthSections();
         Modulation = new MonoModulationEditorViewModel(this);
         Pad = new SoundPadViewModel(this, track, card, Modulation.PadAssignments[0], Modulation.PadAssignments[3]);
@@ -103,6 +107,12 @@ public sealed partial class MonoEditorViewModel : ObservableObject, ISoundPreset
 
     /// <summary>Bearbeiteter Klang (ohne Schnellregler). Nur lesen; ändern über die Bedienelemente.</summary>
     public MonoSynthParameters Sound => _sound;
+
+    /// <summary>Auswahl der Stimme für den Vocoder; null ohne Hauptfenster.</summary>
+    public Voices.VoiceSourceViewModel? VoiceSource => _services?.Voice;
+
+    /// <summary>Regler des Vocoders in der Einsteiger-Ansicht.</summary>
+    public IReadOnlyList<MonoControlViewModel> VocoderBeginnerControls => _vocoder.BeginnerControls;
 
     /// <summary>Grundklang (Werks-Preset bzw. eigenes Preset) für „Doppelklick setzt zurück“.</summary>
     public MonoSynthParameters ReferenceSound => _referenceSound;
@@ -332,7 +342,7 @@ public sealed partial class MonoEditorViewModel : ObservableObject, ISoundPreset
 
     private void RefreshAll()
     {
-        foreach (MonoSectionViewModel section in SynthSections)
+        foreach (MonoSectionViewModel section in SynthSections.Concat(_vocoder.StripSections))
         {
             section.Refresh();
         }

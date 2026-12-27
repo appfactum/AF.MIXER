@@ -785,6 +785,21 @@
                             <controls:EqCurveView Effect="{Binding}" Response="{Binding ResponseCurve}" Spectrum="{Binding Spectrum}" />
                           </Border>
 
+                          <!-- Vocoder: wer spricht (Spur, Mikrofon, Datei oder Satz) -->
+                          <StackPanel Margin="0,0,0,8" Visibility="{Binding HasVoiceSource, Converter={StaticResource BooleanToVisibility}}" loc:ContextHelp.Title="{loc:Loc Voice_Title}" loc:ContextHelp.Key="Help_Voice_Source">
+                            <DockPanel DataContext="{Binding VoiceSource}">
+                              <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Voice_Title}" Style="{StaticResource Text.Caption}" Width="52" VerticalAlignment="Center" />
+                              <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Voice_Title}">
+                                <Button.ContextMenu>
+                                  <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding FullMenu}" />
+                                </Button.ContextMenu>
+                                <TextBlock TextTrimming="CharacterEllipsis" MaxWidth="180" HorizontalAlignment="Left"><Run Text="{Binding SummaryText, Mode=OneWay}" /></TextBlock>
+                              </Button>
+                            </DockPanel>
+                            <ProgressBar Style="{StaticResource ProgressBar.Meter}" Margin="52,6,0,0" Value="{Binding VoiceSource.Level, Mode=OneWay}" AutomationProperties.Name="{loc:Loc Voice_Level}" />
+                            <TextBlock Text="{Binding VoiceSource.Hint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="52,4,0,0" MaxWidth="200" HorizontalAlignment="Left"
+                                       Visibility="{Binding VoiceSource.HasHint, Converter={StaticResource BooleanToVisibility}}" />
+                          </StackPanel>
                           <!-- Bild des Effekts: was die Einstellungen bewirken, beim Abspielen was gerade passiert; Griffe zum Ziehen -->
                           <Border controls:DisplayScope.IsScreen="True" Width="272" Height="160" Margin="0,6,0,4" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True"
                                   Visibility="{Binding HasDisplay, Converter={StaticResource BooleanToVisibility}}"

@@ -254,6 +254,12 @@ public sealed partial class MainViewModel
             slot.AudioFilePath = Collect(slot.AudioFilePath);
         }
 
+        // Aufnahmen und getippte Sätze als Stimme von Vocodern.
+        foreach (VoiceSourceDefinition voice in project.AllVoices())
+        {
+            voice.FilePath = Collect(voice.FilePath);
+        }
+
         string Collect(string storedPath)
         {
             if (string.IsNullOrEmpty(storedPath))

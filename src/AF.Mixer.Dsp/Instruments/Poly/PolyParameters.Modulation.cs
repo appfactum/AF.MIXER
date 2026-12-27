@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using AF.Mixer.Dsp.Instruments.MonoSynth;
 using AF.Mixer.Dsp.Instruments.Wave;
+using AF.Mixer.Dsp.Vocoder;
 
 namespace AF.Mixer.Dsp.Instruments.Poly;
 
@@ -72,6 +73,15 @@ public enum PolyModSource
 
     /// <summary>Zufall je Anschlag −1 … +1.</summary>
     RandomPerNote,
+
+    /// <summary>Pegel der Stimme (Vocoder) 0 … 1.</summary>
+    VoiceLevel,
+
+    /// <summary>Zischlaut der Stimme 0 … 1.</summary>
+    VoiceUnvoiced,
+
+    /// <summary>Tonhöhe der Stimme −1 (zwei Oktaven unter C4) … +1.</summary>
+    VoicePitch,
 }
 
 /// <summary>Ziel der Modulationsmatrix von AF Poly.</summary>
@@ -136,6 +146,18 @@ public enum PolyModDestination
 
     /// <summary>Menge der Poly-Mod (Hüllkurve und Oszillator 2).</summary>
     PolyModAmount,
+
+    /// <summary>Formant des Vocoders (±12 Halbtöne).</summary>
+    VocoderFormant,
+
+    /// <summary>Klarheit des Vocoders.</summary>
+    VocoderClarity,
+
+    /// <summary>Zischlaute des Vocoders.</summary>
+    VocoderUnvoiced,
+
+    /// <summary>Original-Anteil des Vocoders.</summary>
+    VocoderOriginal,
 }
 
 /// <summary>Ein Platz der Modulationsmatrix: Quelle × (optional) Via × Menge → Ziel.</summary>
@@ -300,6 +322,9 @@ public sealed partial class PolyParameters : IPadSoundSettings
     /// <summary>Eingebaute Effekte.</summary>
     public PolyEffectSettings Effects { get; set; } = new();
 
+    /// <summary>Vocoder zwischen den Stimmen und den Effekten.</summary>
+    public VocoderSettings Vocoder { get; set; } = new();
+
     private void CloneModulation(PolyParameters copy)
     {
         copy.Lfos = [.. Lfos.Select(lfo => lfo.Clone())];
@@ -308,6 +333,7 @@ public sealed partial class PolyParameters : IPadSoundSettings
         copy.PadPhysics = PadPhysics.Clone();
         copy.MorphCorners = [.. MorphCorners.Select(corner => corner?.Clone())];
         copy.Effects = Effects.Clone();
+        copy.Vocoder = Vocoder.Clone();
     }
 
     private void NormalizeModulation()
@@ -366,6 +392,7 @@ public sealed partial class PolyParameters : IPadSoundSettings
         effects.Delay = NormalizedDelay(effects.Delay);
         effects.Reverb = NormalizedReverb(effects.Reverb);
         Effects = effects;
+        Vocoder = (Vocoder ?? new VocoderSettings()).Normalize();
     }
 
     private static WaveDelaySettings NormalizedDelay(WaveDelaySettings? delay)

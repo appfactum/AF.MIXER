@@ -10236,7 +10236,7 @@ Projects, recordings, backups and your presets move along; paths in the projects
     <value>Value of the macro – a source in the modulation matrix.</value>
   </data>
   <data name="Help_Poly_Pages" xml:space="preserve">
-    <value>Sound: the signal path with nine modules, the detail of the selected module, the pad and the modulation strip. Effects: chorus, delay, reverb. Sounds: browser, layers and voices.</value>
+    <value>Sound: the signal path with ten modules, the detail of the selected module, the pad and the modulation strip. Effects: chorus, delay, reverb. Sounds: browser, layers and voices.</value>
   </data>
   <data name="Help_Poly_Models" xml:space="preserve">
     <value>A click sets oscillators, filter, high-pass and envelope curve to one of the four schools – P-5 (Prophet-5), JP-8 (Jupiter-8), OB-X (Oberheim), JU-60 (Juno-60). All other knobs stay.</value>
@@ -21679,5 +21679,443 @@ This cannot be undone, and the undo history is cleared. The original file stays 
   </data>
   <data name="Example_Track_Fiddle" xml:space="preserve">
     <value>Fiddle</value>
+  </data>
+  <data name="Edit_VoiceSource" xml:space="preserve">
+    <value>Change voice</value>
+  </data>
+  <data name="Voice_Title" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="Voice_Phrase" xml:space="preserve">
+    <value>Phrase</value>
+  </data>
+  <data name="Voice_Track" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="Voice_Microphone" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="Voice_MicrophoneShort" xml:space="preserve">
+    <value>Mic</value>
+  </data>
+  <data name="Voice_File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Voice_ChooseTrack" xml:space="preserve">
+    <value>Choose a track</value>
+  </data>
+  <data name="Voice_ChooseInput" xml:space="preserve">
+    <value>Choose an input</value>
+  </data>
+  <data name="Voice_ChooseFile" xml:space="preserve">
+    <value>Choose a file</value>
+  </data>
+  <data name="Voice_OpenFile" xml:space="preserve">
+    <value>Choose audio file …</value>
+  </data>
+  <data name="Voice_TypePhrase" xml:space="preserve">
+    <value>Your own phrase …</value>
+  </data>
+  <data name="Voice_PhraseLabel" xml:space="preserve">
+    <value>What should be spoken?</value>
+  </data>
+  <data name="Voice_PhraseVoice" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="Voice_NoSpeech" xml:space="preserve">
+    <value>No speech voices are installed in Windows. Add voices in the Windows settings under “Time &amp; language › Speech”.</value>
+  </data>
+  <data name="Voice_SpeechFailed" xml:space="preserve">
+    <value>The phrase could not be spoken: {0}</value>
+  </data>
+  <data name="Voice_NoTrack" xml:space="preserve">
+    <value>No other track</value>
+  </data>
+  <data name="Voice_AudioSettings" xml:space="preserve">
+    <value>Audio settings …</value>
+  </data>
+  <data name="Voice_PreFader" xml:space="preserve">
+    <value>Pre fader</value>
+  </data>
+  <data name="Voice_TrackMuted" xml:space="preserve">
+    <value>Mute track</value>
+  </data>
+  <data name="Voice_RecordOnTrack" xml:space="preserve">
+    <value>Record on a track</value>
+  </data>
+  <data name="Voice_TrackName" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="Voice_TrackReady" xml:space="preserve">
+    <value>The track “Voice” is armed: start recording and speak. The vocoder listens to this track.</value>
+  </data>
+  <data name="Voice_Retrigger" xml:space="preserve">
+    <value>Restart with every key</value>
+  </data>
+  <data name="Voice_RetriggerShort" xml:space="preserve">
+    <value>Per key</value>
+  </data>
+  <data name="Voice_Loop" xml:space="preserve">
+    <value>Repeat</value>
+  </data>
+  <data name="Voice_LoopShort" xml:space="preserve">
+    <value>Loop</value>
+  </data>
+  <data name="Voice_Fit" xml:space="preserve">
+    <value>Fit to the song tempo</value>
+  </data>
+  <data name="Voice_FitShort" xml:space="preserve">
+    <value>In time</value>
+  </data>
+  <data name="Voice_Level" xml:space="preserve">
+    <value>Voice level</value>
+  </data>
+  <data name="Voice_HintNoTrack" xml:space="preserve">
+    <value>The voice track no longer exists. Choose another one.</value>
+  </data>
+  <data name="Voice_HintNoFile" xml:space="preserve">
+    <value>The audio file was not found.</value>
+  </data>
+  <data name="Voice_HintNoInput" xml:space="preserve">
+    <value>No input active. Turn on an input in the audio settings.</value>
+  </data>
+  <data name="Voice_HintHeadphones" xml:space="preserve">
+    <value>Headphones prevent feedback. Export does not hear the microphone – record it on a track for that.</value>
+  </data>
+  <data name="Help_Voice_Source" xml:space="preserve">
+    <value>Who speaks: a built-in or typed phrase, another track, the microphone or an audio file. Without a voice the vocoder is silent.</value>
+  </data>
+  <data name="Help_Voice_Retrigger" xml:space="preserve">
+    <value>On: every key starts the recording from the beginning. Off: it runs along with the song.</value>
+  </data>
+  <data name="Help_Voice_Loop" xml:space="preserve">
+    <value>The recording starts over when it has ended.</value>
+  </data>
+  <data name="Help_Voice_Fit" xml:space="preserve">
+    <value>Slightly stretches or tightens the recording so that it fits whole beats.</value>
+  </data>
+  <data name="Help_Voice_PreFader" xml:space="preserve">
+    <value>The fader of the voice track does not change the vocoder.</value>
+  </data>
+  <data name="Help_Voice_TrackMuted" xml:space="preserve">
+    <value>The voice track itself is muted, you only hear the vocoder. Tap it pre fader so that the voice still arrives.</value>
+  </data>
+  <data name="Help_Voice_RecordOnTrack" xml:space="preserve">
+    <value>Creates an audio track with this input, armed and muted, and lets the vocoder listen to it. That way the voice stays in the project and in the export.</value>
+  </data>
+  <data name="Help_Voice_Level" xml:space="preserve">
+    <value>One bar per band of the voice, low on the left, high on the right. “S” lights up for sibilants, the sung note is on the left.</value>
+  </data>
+  <data name="Vocoder_Module" xml:space="preserve">
+    <value>Vocoder</value>
+  </data>
+  <data name="Vocoder_Section" xml:space="preserve">
+    <value>Vocoder</value>
+  </data>
+  <data name="Vocoder_Off" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="Vocoder_TabVoice" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="Vocoder_On" xml:space="preserve">
+    <value>Vocoder</value>
+  </data>
+  <data name="Vocoder_Formant" xml:space="preserve">
+    <value>Formant</value>
+  </data>
+  <data name="Vocoder_Unvoiced" xml:space="preserve">
+    <value>Sibilants</value>
+  </data>
+  <data name="Vocoder_Clarity" xml:space="preserve">
+    <value>Clarity</value>
+  </data>
+  <data name="Vocoder_Original" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="Vocoder_Bands" xml:space="preserve">
+    <value>Bands</value>
+  </data>
+  <data name="Vocoder_Attack" xml:space="preserve">
+    <value>Attack</value>
+  </data>
+  <data name="Vocoder_Release" xml:space="preserve">
+    <value>Release</value>
+  </data>
+  <data name="Vocoder_Width" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="Vocoder_Freeze" xml:space="preserve">
+    <value>Freeze</value>
+  </data>
+  <data name="Vocoder_PitchSection" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Vocoder_PitchMode" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Vocoder_PitchMode_Keys" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="Vocoder_PitchMode_Voice" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="Vocoder_PitchMode_KeysWithExpression" xml:space="preserve">
+    <value>Keys+</value>
+  </data>
+  <data name="Vocoder_PitchSnap" xml:space="preserve">
+    <value>Snap</value>
+  </data>
+  <data name="Vocoder_PitchOctave" xml:space="preserve">
+    <value>Octave</value>
+  </data>
+  <data name="Vocoder_VoiceSection" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="Vocoder_VoiceGain" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Vocoder_Leveling" xml:space="preserve">
+    <value>Levelling</value>
+  </data>
+  <data name="Vocoder_Sensitivity" xml:space="preserve">
+    <value>S threshold</value>
+  </data>
+  <data name="Vocoder_FilterSection" xml:space="preserve">
+    <value>Filter bank</value>
+  </data>
+  <data name="Vocoder_Character" xml:space="preserve">
+    <value>Filter type</value>
+  </data>
+  <data name="Vocoder_Character_Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Vocoder_Character_Classic" xml:space="preserve">
+    <value>Classic</value>
+  </data>
+  <data name="Vocoder_Character_Soft" xml:space="preserve">
+    <value>Soft</value>
+  </data>
+  <data name="Vocoder_Mapping" xml:space="preserve">
+    <value>Band order</value>
+  </data>
+  <data name="Vocoder_Mapping_Straight" xml:space="preserve">
+    <value>Straight</value>
+  </data>
+  <data name="Vocoder_Mapping_Reversed" xml:space="preserve">
+    <value>Reversed</value>
+  </data>
+  <data name="Vocoder_Mapping_Shuffled" xml:space="preserve">
+    <value>Shuffled</value>
+  </data>
+  <data name="Vocoder_ModulationSection" xml:space="preserve">
+    <value>Voice as modulation</value>
+  </data>
+  <data name="Vocoder_ModulationAttack" xml:space="preserve">
+    <value>Rise</value>
+  </data>
+  <data name="Vocoder_ModulationRelease" xml:space="preserve">
+    <value>Fall</value>
+  </data>
+  <data name="Vocoder_ReasonOff" xml:space="preserve">
+    <value>The vocoder is switched off.</value>
+  </data>
+  <data name="Vocoder_FixOn" xml:space="preserve">
+    <value>Switch the vocoder on</value>
+  </data>
+  <data name="Vocoder_ReasonKeys" xml:space="preserve">
+    <value>The pitch comes from the keys.</value>
+  </data>
+  <data name="Vocoder_FixVoicePitch" xml:space="preserve">
+    <value>Follow the voice</value>
+  </data>
+  <data name="Help_Vocoder_Section" xml:space="preserve">
+    <value>The synthesizer speaks: the voice shapes its sound band by band. Choose who speaks on the left. Bright, dense sounds with saw or noise speak most clearly.</value>
+  </data>
+  <data name="Help_Vocoder_On" xml:space="preserve">
+    <value>Switches the vocoder in between the sound and the output.</value>
+  </data>
+  <data name="Help_Vocoder_Formant" xml:space="preserve">
+    <value>Shifts the timbre of the voice: down for a giant, up for something small and squeaky. The notes stay.</value>
+  </data>
+  <data name="Help_Vocoder_Unvoiced" xml:space="preserve">
+    <value>How loud sibilants (s, sh, f, t) come through. They make words intelligible.</value>
+  </data>
+  <data name="Help_Vocoder_Clarity" xml:space="preserve">
+    <value>Emphasises the differences between the bands. More clarity is more distinct, less is softer.</value>
+  </data>
+  <data name="Help_Vocoder_Original" xml:space="preserve">
+    <value>Blends in the sound without the vocoder.</value>
+  </data>
+  <data name="Help_Vocoder_Bands" xml:space="preserve">
+    <value>How many bands the voice is split into. 8 to 12 sounds like vintage units, 20 to 40 is more distinct.</value>
+  </data>
+  <data name="Help_Vocoder_Attack" xml:space="preserve">
+    <value>How fast the bands follow the voice as it gets louder.</value>
+  </data>
+  <data name="Help_Vocoder_Release" xml:space="preserve">
+    <value>How long the bands ring on. Long times blur the syllables into a pad.</value>
+  </data>
+  <data name="Help_Vocoder_Width" xml:space="preserve">
+    <value>Spreads neighbouring bands to the left and right.</value>
+  </data>
+  <data name="Help_Vocoder_Freeze" xml:space="preserve">
+    <value>Holds the sound that is speaking right now, for example an “aah” as a pad.</value>
+  </data>
+  <data name="Help_Vocoder_PitchSection" xml:space="preserve">
+    <value>Where the pitch comes from: the keys or the sung voice.</value>
+  </data>
+  <data name="Help_Vocoder_PitchMode" xml:space="preserve">
+    <value>Keys: the played note. Voice: the synthesizer sings along with the melody of the voice while a key is held. Keys+: the played note with the vibrato and slides of the voice.</value>
+  </data>
+  <data name="Help_Vocoder_PitchSnap" xml:space="preserve">
+    <value>Pulls the sung pitch to the notes of the project key.</value>
+  </data>
+  <data name="Help_Vocoder_PitchOctave" xml:space="preserve">
+    <value>Shifts the sung pitch by octaves.</value>
+  </data>
+  <data name="Help_Vocoder_VoiceSection" xml:space="preserve">
+    <value>How the voice enters the vocoder.</value>
+  </data>
+  <data name="Help_Vocoder_VoiceGain" xml:space="preserve">
+    <value>Level of the voice before the vocoder.</value>
+  </data>
+  <data name="Help_Vocoder_Leveling" xml:space="preserve">
+    <value>Evens out loud and quiet syllables.</value>
+  </data>
+  <data name="Help_Vocoder_Sensitivity" xml:space="preserve">
+    <value>When a sound counts as a sibilant. Higher detects more.</value>
+  </data>
+  <data name="Help_Vocoder_FilterSection" xml:space="preserve">
+    <value>Design and order of the bands.</value>
+  </data>
+  <data name="Help_Vocoder_Character" xml:space="preserve">
+    <value>Clear: narrow bands, most distinct. Classic: the colour of vintage units. Soft: wide bands that blend into each other.</value>
+  </data>
+  <data name="Help_Vocoder_Mapping" xml:space="preserve">
+    <value>Which band of the voice controls which band of the sound. Reversed and shuffled create alien languages.</value>
+  </data>
+  <data name="Help_Vocoder_ModulationSection" xml:space="preserve">
+    <value>Level, sibilants and pitch of the voice move any knob – even with the vocoder switched off. Drag a source onto a knob.</value>
+  </data>
+  <data name="Help_Vocoder_ModulationAttack" xml:space="preserve">
+    <value>How fast the modulation follows the voice.</value>
+  </data>
+  <data name="Help_Vocoder_ModulationRelease" xml:space="preserve">
+    <value>How slowly the modulation falls back.</value>
+  </data>
+  <data name="Help_Vocoder_TabVoice" xml:space="preserve">
+    <value>The voice as a source: its level, sibilants and pitch, plus the fine settings of the vocoder.</value>
+  </data>
+  <data name="Help_EffectDisplay_vocoder" xml:space="preserve">
+    <value>One bar per band with the level of the voice. Drag the handle to shift the formant. “S” lights up for sibilants.</value>
+  </data>
+  <data name="Poly_DescVocoder" xml:space="preserve">
+    <value>The voice shapes the whole sound – choose who speaks on the left</value>
+  </data>
+  <data name="Mono_DescVocoder" xml:space="preserve">
+    <value>The voice shapes the sound – choose who speaks on the left</value>
+  </data>
+  <data name="Poly_PolyModSource_VoiceLevel" xml:space="preserve">
+    <value>Voice level</value>
+  </data>
+  <data name="Poly_PolyModSource_VoiceUnvoiced" xml:space="preserve">
+    <value>Voice sibilant</value>
+  </data>
+  <data name="Poly_PolyModSource_VoicePitch" xml:space="preserve">
+    <value>Voice pitch</value>
+  </data>
+  <data name="Poly_PolyModDestination_VocoderFormant" xml:space="preserve">
+    <value>Formant</value>
+  </data>
+  <data name="Poly_PolyModDestination_VocoderClarity" xml:space="preserve">
+    <value>Clarity</value>
+  </data>
+  <data name="Poly_PolyModDestination_VocoderUnvoiced" xml:space="preserve">
+    <value>Sibilants</value>
+  </data>
+  <data name="Poly_PolyModDestination_VocoderOriginal" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="Mono_MonoModulationSource_VoiceLevel" xml:space="preserve">
+    <value>Voice level</value>
+  </data>
+  <data name="Mono_MonoModulationSource_VoiceUnvoiced" xml:space="preserve">
+    <value>Voice sibilant</value>
+  </data>
+  <data name="Mono_MonoModulationSource_VoicePitch" xml:space="preserve">
+    <value>Voice pitch</value>
+  </data>
+  <data name="Mono_MonoModulationDestination_VocoderFormant" xml:space="preserve">
+    <value>Formant</value>
+  </data>
+  <data name="Mono_MonoModulationDestination_VocoderClarity" xml:space="preserve">
+    <value>Clarity</value>
+  </data>
+  <data name="Mono_MonoModulationDestination_VocoderUnvoiced" xml:space="preserve">
+    <value>Sibilants</value>
+  </data>
+  <data name="Mono_MonoModulationDestination_VocoderOriginal" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="Routing_KindVoice" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="Routing_ExplainVoice" xml:space="preserve">
+    <value>{0} speaks through the vocoder of {1}.</value>
+  </data>
+  <data name="Example_Circuit_Title" xml:space="preserve">
+    <value>Circuit</value>
+  </data>
+  <data name="Example_Circuit_Description" xml:space="preserve">
+    <value>Electropop with speaking synthesizers: the vocoder in AF Mono, AF Poly and AF.Rack, and as an effect on the pad</value>
+  </data>
+  <data name="Example_Track_Robot" xml:space="preserve">
+    <value>Robot</value>
+  </data>
+  <data name="Example_Track_Robot2" xml:space="preserve">
+    <value>Giant</value>
+  </data>
+  <data name="Example_Track_Signal" xml:space="preserve">
+    <value>Signal</value>
+  </data>
+  <data name="Example_Track_Answer" xml:space="preserve">
+    <value>Answer</value>
+  </data>
+  <data name="Example_Track_Vowels" xml:space="preserve">
+    <value>Vowels</value>
+  </data>
+  <data name="Example_Track_Stutter" xml:space="preserve">
+    <value>Stutter</value>
+  </data>
+  <data name="HelpArticle_vocoder_Title" xml:space="preserve">
+    <value>Vocoder</value>
+  </data>
+  <data name="HelpArticle_vocoder_Summary" xml:space="preserve">
+    <value>Make synthesizers and tracks speak</value>
+  </data>
+  <data name="HelpArticle_vocoder_Body" xml:space="preserve">
+    <value>A vocoder transfers the sounds of a voice to an instrument: you play the notes, the voice speaks the words.
+
+Where to find it:
+• AF Poly and AF Mono: module “Vocoder” on the “Sound” page. “Sounds” has a group of its own, “Vocoder”.
+• AF.Rack: modules “Voice” and “Vocoder”. Choose who speaks in the header.
+• On every track, every bus and the master: effect “Vocoder”. The sound of the track is the carrier.
+
+Who speaks:
+• Phrase: built in, or typed with “Your own phrase …” and spoken by a Windows voice.
+• Track: for example a vocal recording or the drums. “Mute track” leaves only the vocoder audible.
+• Mic: live. Use headphones to avoid feedback. Turn the input on in the audio settings. Export does not hear the microphone; “Record on a track” keeps the voice in the project.
+• File: an audio file of your own.
+
+How to make it intelligible:
+• Choose bright, dense sounds, such as two saws with an open filter.
+• Raise sibilants and clarity, keep the release short.
+• Use 20 to 40 bands. Fewer bands sound like vintage units.
+
+AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a key.</value>
+  </data>
+  <data name="Mono_ModuleVocoder" xml:space="preserve">
+    <value>VOCODER</value>
   </data>
 </root>

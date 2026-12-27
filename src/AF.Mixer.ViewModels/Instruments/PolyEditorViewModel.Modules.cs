@@ -7,8 +7,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace AF.Mixer.ViewModels.Instruments;
 
 /// <summary>
-/// Signalweg, Detailfeld und Modulationsleiste von AF Poly: neun Module von Oszillator 1 bis Ausgang, sieben Reiter
-/// (LFO 1, LFO 2, Makros, Spielhilfen, Matrix, Pad, Morph-Ecken) und die Modulation der Regler über die Matrix der
+/// Signalweg, Detailfeld und Modulationsleiste von AF Poly: zehn Module von Oszillator 1 bis Ausgang, acht Reiter
+/// (LFO 1, LFO 2, Makros, Spielhilfen, Matrix, Stimme, Pad, Morph-Ecken) und die Modulation der Regler über die Matrix der
 /// gezeigten Ebene.
 /// </summary>
 public sealed partial class PolyEditorViewModel : ISoundModulationHost
@@ -18,12 +18,15 @@ public sealed partial class PolyEditorViewModel : ISoundModulationHost
     private static readonly PolyModSource[] PerformanceSources =
         [PolyModSource.Velocity, PolyModSource.KeyTrack, PolyModSource.Aftertouch, PolyModSource.ModWheel, PolyModSource.PitchBend, PolyModSource.Breath, PolyModSource.Slide, PolyModSource.RandomPerNote];
 
+    private static readonly PolyModSource[] VoiceSources = [PolyModSource.VoiceLevel, PolyModSource.VoiceUnvoiced, PolyModSource.VoicePitch];
+
     private static readonly PolyModSource[] PadSources = [PolyModSource.PadX, PolyModSource.PadY, PolyModSource.PadZ];
 
     private int _highlightedSlot = -1;
     private List<ModulatorViewModel> _modulators = [];
     private readonly List<ModulationSourceChipViewModel> _sourceChips = [];
     private ModulationMatrixViewModel? _matrix;
+    private ModuleVisualViewModel? _vocoderVisual;
     private MorphCornersTabViewModel? _morphTab;
 
     /// <summary>Die Module in der Reihenfolge des Signals; das gewählte zeigt das Detailfeld.</summary>
@@ -190,6 +193,14 @@ public sealed partial class PolyEditorViewModel : ISoundModulationHost
                 () => Text("Poly_DescAmpEnvelope"), [], PolyModSource.AmplitudeEnvelope),
             Module("voices", "Poly_ModuleVoices", "Poly_Voices", ["Wave_Unison", "Poly_Vintage"], () => PolyModuleVisuals.Voices(Layer), DescribeVoices,
                 [PolyModDestination.UnisonDetune, PolyModDestination.Pan]),
+            new SoundModuleViewModel(this, "vocoder", "Vocoder_Module", _vocoder.Main, [Control(_vocoder.Main, "Vocoder_Formant"), Control(_vocoder.Main, "Vocoder_Unvoiced")],
+                _vocoderVisual = new ModuleVisualViewModel(() => VocoderControls.Visual(Synthesizer?.VoiceMeter, _sound.Vocoder)), () => Text("Poly_DescVocoder"),
+                [(int)PolyModDestination.VocoderFormant, (int)PolyModDestination.VocoderClarity, (int)PolyModDestination.VocoderUnvoiced, (int)PolyModDestination.VocoderOriginal],
+                null, module => SignalPath.Select(module))
+            {
+                Display = VoiceSource,
+                StatusOf = () => _sound.Vocoder.IsEnabled ? string.Empty : Text("Vocoder_Off"),
+            },
             Module("output", "Poly_ModuleOutput", "Mono_Output", ["Mono_Volume", "Mono_VelocityToAmplitude"], () => PolyModuleVisuals.Output(Layer), () => Text("Poly_DescOutput"),
                 [PolyModDestination.Amplitude]),
         ]);
@@ -202,6 +213,7 @@ public sealed partial class PolyEditorViewModel : ISoundModulationHost
         ];
         ModulationGroupViewModel macros = new([Modulation("Poly_Macros")], [.. MacroSources.Select(SourceChip)], "Poly_DragSourceHint", Text);
         ModulationGroupViewModel performance = new([Modulation("Poly_VibratoSection"), Modulation("Wave_Mpe")], [.. PerformanceSources.Select(SourceChip)], "Poly_DragSourceHint", Text);
+        ModulationGroupViewModel voice = new(_vocoder.StripSections, [.. VoiceSources.Select(SourceChip)], "Poly_DragSourceHint", Text);
         _matrix = new ModulationMatrixViewModel([.. Slots], () => Layer.Matrix.Count(slot => slot.IsActive), Text);
         PadModulationTabViewModel pad = new([.. PadAxisGroups.Select(group => group with { Source = PadAxisChip(Enum.Parse<PadAxis>(group.AxisName)) })],
             Modulation("Mono_PadSettings"), Pad);
@@ -217,6 +229,7 @@ public sealed partial class PolyEditorViewModel : ISoundModulationHost
             Tab("macros", "Poly_TabMacros", macros, () => MacroSources.Any(IsUsed), macros.Refresh),
             Tab("performance", "Poly_TabPerformance", performance, () => PerformanceSources.Any(IsUsed) || Layer.ModWheelVibrato > 0.0 || _sound.IsMpeEnabled, performance.Refresh),
             Tab("matrix", "Poly_TabMatrix", _matrix, () => Layer.Matrix.Any(slot => slot.IsActive), _matrix.Refresh),
+            Tab("voice", "Vocoder_TabVoice", voice, () => VoiceSources.Any(IsUsed), voice.Refresh),
             Tab("pad", "Poly_TabPad", pad, () => PadSources.Any(source => _sound.Matrix.Any(slot => slot.IsActive && slot.Source == source))),
             Tab("padmode", "PadMode_Tab", padMode, () => padMode.Pad.IsPhysics),
             Tab("morph", "Poly_TabMorph", _morphTab, () => _sound.MorphCorners.Any(corner => corner is not null), _morphTab.Refresh),
@@ -286,6 +299,7 @@ public sealed partial class PolyEditorViewModel : ISoundModulationHost
         "lfo2" => [PolyModSource.Lfo2],
         "macros" => MacroSources,
         "performance" => PerformanceSources,
+        "voice" => VoiceSources,
         "pad" => PadSources,
         _ => [],
     };
