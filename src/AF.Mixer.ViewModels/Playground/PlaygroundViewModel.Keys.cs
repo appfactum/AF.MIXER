@@ -188,6 +188,14 @@ public sealed partial class PlaygroundViewModel
             case "A" when SelectedTab == PlaygroundTab.Sequence && Sequence.PianoRoll.HasClip:
                 Sequence.PianoRoll.SelectAllCommand.Execute(null);
                 return true;
+            case "C" or "X" or "V" when SelectedTab == PlaygroundTab.Sequence && Sequence.PianoRoll.HasClip && !Sequence.IsDrumBody:
+                (key switch
+                {
+                    "C" => Sequence.PianoRoll.CopySelectedCommand,
+                    "X" => Sequence.PianoRoll.CutSelectedCommand,
+                    _ => Sequence.PianoRoll.PasteCommand,
+                }).Execute(null);
+                return true;
             case "D" when SelectedTab == PlaygroundTab.Sequence && Sequence.PianoRoll.HasClip:
                 Sequence.PianoRoll.DuplicateSelectedCommand.Execute(null);
                 return true;

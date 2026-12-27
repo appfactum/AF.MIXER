@@ -5,6 +5,8 @@ using System.Windows.Media;
 using AF.Mixer.ViewModels;
 using AF.Mixer.ViewModels.Drums;
 
+using AF.Mixer.App.Views;
+
 namespace AF.Mixer.App.Controls;
 
 /// <summary>
@@ -54,6 +56,8 @@ public sealed class DrumStepGrid : TimelineElementBase
 
     private (int Row, int Step)? _hoverCell;
     private bool _isPainting;
+    private bool _opensCardOnClick;
+    private (int Row, int Step)? _rightPressCell;
     private DragKind _dragKind;
     private (int Row, int Step) _pressCell;
     private (int Row, int Step) _dragCell;
@@ -219,6 +223,12 @@ public sealed class DrumStepGrid : TimelineElementBase
     {
         base.OnMouseLeftButtonDown(mouseButtonEventArguments);
         Focus();
+        if (EditorCardView.DismissesWithThisClick())
+        {
+            mouseButtonEventArguments.Handled = true;
+            return;
+        }
+
         if (Editor is not { IsActive: true } editor || CellAt(mouseButtonEventArguments.GetPosition(this)) is not (int row, int step) cell)
         {
             return;
@@ -233,6 +243,7 @@ public sealed class DrumStepGrid : TimelineElementBase
         else if (editor.IsHitSelected(row, step))
         {
             beginDrag(DragKind.Move, cell, addToSelection: false);
+            _opensCardOnClick = true;
         }
         else if (editor.IsSelectMode)
         {
@@ -259,7 +270,20 @@ public sealed class DrumStepGrid : TimelineElementBase
     protected override void OnMouseRightButtonDown(MouseButtonEventArgs mouseButtonEventArguments)
     {
         base.OnMouseRightButtonDown(mouseButtonEventArguments);
-        BeginPaintAt(mouseButtonEventArguments, erase: true);
+        if (Editor is not { IsActive: true } editor || editor.DeletesOnRightClick || _dragKind != DragKind.None || _isPainting)
+        {
+            BeginPaintAt(mouseButtonEventArguments, erase: true);
+            return;
+        }
+
+        Focus();
+        if (CellAt(mouseButtonEventArguments.GetPosition(this)) is (int, int) cell)
+        {
+            // Erst beim Loslassen oder Ziehen steht fest, was gemeint ist: Karte oder Löschen.
+            _rightPressCell = cell;
+            CaptureMouse();
+            mouseButtonEventArguments.Handled = true;
+        }
     }
 
     /// <inheritdoc />
@@ -278,6 +302,13 @@ public sealed class DrumStepGrid : TimelineElementBase
         }
 
         (int Row, int Step)? cell = CellAt(mouseEventArguments.GetPosition(this));
+        if (_rightPressCell is (int pressRow, int pressStep) && cell is not null && cell != _rightPressCell && Editor is { } erasingEditor)
+        {
+            _rightPressCell = null;
+            _isPainting = true;
+            erasingEditor.BeginPaint(pressRow, pressStep, erase: true);
+        }
+
         if (_isPainting && cell is (int row, int step))
         {
             Editor?.PaintAt(row, step);
@@ -302,7 +333,22 @@ public sealed class DrumStepGrid : TimelineElementBase
     protected override void OnMouseRightButtonUp(MouseButtonEventArgs mouseButtonEventArguments)
     {
         base.OnMouseRightButtonUp(mouseButtonEventArguments);
+        (int Row, int Step)? clickedCell = _rightPressCell;
+        _rightPressCell = null;
         EndPaint();
+        if (clickedCell is (int clickedRow, int clickedStep) && Editor is { } editor)
+        {
+            ReleaseMouseCapture();
+            if (editor.CreateHitCard(clickedRow, clickedStep) is { } card)
+            {
+                EditorCardView.ShowAtMouse(this, card);
+            }
+            else
+            {
+                EditorCardView.ShowMenuAtMouse(this, editor.BuildEmptyCellMenu(clickedRow, clickedStep));
+            }
+        }
+
         mouseButtonEventArguments.Handled = true;
     }
 
@@ -318,6 +364,7 @@ public sealed class DrumStepGrid : TimelineElementBase
     protected override void OnLostMouseCapture(MouseEventArgs mouseEventArguments)
     {
         base.OnLostMouseCapture(mouseEventArguments);
+        _rightPressCell = null;
         cancelDrag();
         EndPaint();
     }
@@ -534,6 +581,7 @@ public sealed class DrumStepGrid : TimelineElementBase
     private void beginDrag(DragKind dragKind, (int Row, int Step) cell, bool addToSelection)
     {
         _dragKind = dragKind;
+        _opensCardOnClick = false;
         _pressCell = cell;
         _dragCell = cell;
         _hasDragged = false;
@@ -580,8 +628,15 @@ public sealed class DrumStepGrid : TimelineElementBase
         }
         else
         {
-            // Klick ohne Ziehen auf einen ausgewählten Schlag: nur noch diesen wählen.
-            editor.SelectOnly(pressRow, pressStep);
+            // Klick ohne Ziehen: War der Schlag schon ausgewählt, öffnet sich die Karte für die ganze Auswahl.
+            if (_opensCardOnClick)
+            {
+                EditorCardView.ShowAtMouse(this, editor.CreateHitCard(pressRow, pressStep));
+            }
+            else
+            {
+                editor.SelectOnly(pressRow, pressStep);
+            }
         }
 
         InvalidateVisual();

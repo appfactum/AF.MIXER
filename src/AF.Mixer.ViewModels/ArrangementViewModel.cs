@@ -763,6 +763,12 @@ public sealed class ArrangementViewModel : ObservableObject
         _clipClipboard = clip.Definition.Clone();
     }
 
+    /// <summary>Clip in der Zwischenablage (Kopie) oder null.</summary>
+    internal MidiClipDefinition? ClipboardClip => _clipClipboard?.Clone();
+
+    /// <summary>Legt einen Ausschnitt eines Clips (Audio-Editor) in dieselbe Zwischenablage wie ganze Clips.</summary>
+    internal void SetClipboard(MidiClipDefinition definition) => _clipClipboard = definition.Clone();
+
     /// <summary>Legt den Clip in die Zwischenablage und entfernt ihn aus der Spur (eigener Rückgängig-Schritt).</summary>
     public void CutClip(ClipViewModel clip)
     {

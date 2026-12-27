@@ -277,7 +277,7 @@
     <value>Click the keys to hear the notes. Marked keys belong to the song's key.</value>
   </data>
   <data name="Help_PianoRoll" xml:space="preserve">
-    <value>Click to draw a note, drag to set its length. Drag notes to move them, drag the right edge to lengthen. Shift+drag selects, right-click deletes.</value>
+    <value>Click adds a note, drag sets its length. Drag notes to move them, drag the right edge to lengthen. Shift+drag selects. Click a selected note, or right-click briefly, to open the card with sliders and commands. Drag across notes with the right button to delete them.</value>
   </data>
   <data name="Help_Play" xml:space="preserve">
     <value>Play: starts playback from the current position. Shortcut: space bar.</value>
@@ -3934,7 +3934,7 @@
     <value>Only used sounds</value>
   </data>
   <data name="DrumEditor_MouseHint" xml:space="preserve">
-    <value>Click sets · drag paints · right-click deletes · Shift+drag selects</value>
+    <value>Click sets · drag paints · Shift+drag selects · right-click opens the card · right-drag deletes</value>
   </data>
   <data name="DrumEditor_Sound" xml:space="preserve">
     <value>Sound</value>
@@ -4171,7 +4171,7 @@
     <value>Shows only sounds that have hits (and the ones you added). Off shows the whole kit.</value>
   </data>
   <data name="Help_DrumGrid" xml:space="preserve">
-    <value>The whole clip in steps. Click sets a hit, dragging paints more, clicking a set step or right-clicking deletes. Shift+drag selects, drag selected hits to move them (Alt: copy). Brightness = volume, dashed = probability, lines = roll.</value>
+    <value>The whole clip in steps. Click sets a hit, dragging keeps painting, clicking a set step deletes it. Shift+drag selects, dragging selected hits moves them (Alt: copy). Click a selected hit, or right-click briefly, to open the card with sliders and commands; drag with the right button to delete. Brightness = volume, dashed = probability, bars = roll.</value>
   </data>
   <data name="Help_DrumAddSound" xml:space="preserve">
     <value>Adds a row for another sound of the kit.</value>
@@ -18809,7 +18809,7 @@ The Windows default device (WASAPI) could not be started either. AF.MIXER keeps 
     <value>Plays only this track (solo), so you hear the clip without the rest of the song. Switch it off to hear it in context.</value>
   </data>
   <data name="Help_AudioEditorCanvas" xml:space="preserve">
-    <value>The clip as a large waveform under the bars of the song. The curve and triangle in each top corner are the fades: drag a triangle inwards to lengthen the fade. The dashed line is the clip level: drag it up or down. The waveform shows the effect immediately. Nothing is written to the audio file.</value>
+    <value>The clip as a large waveform under the bars of the song. The curve and triangle in each top corner are the fades: drag a triangle inwards to lengthen the fade. The dashed line is the clip level: drag it up or down. The waveform shows the effect immediately. Nothing is written to the audio file. Click inside the marked range, or right-click, to open the card with level, pitch, fades and commands; without a marked range it applies to the whole clip.</value>
   </data>
   <data name="Edit_GainEnvelope" xml:space="preserve">
     <value>Edit level curve</value>
@@ -22117,5 +22117,278 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   </data>
   <data name="Mono_ModuleVocoder" xml:space="preserve">
     <value>VOCODER</value>
+  </data>
+  <data name="Menu_Cut" xml:space="preserve">
+    <value>_Cut</value>
+  </data>
+  <data name="Menu_Copy" xml:space="preserve">
+    <value>_Copy</value>
+  </data>
+  <data name="Menu_Paste" xml:space="preserve">
+    <value>_Paste</value>
+  </data>
+  <data name="Menu_JoinNotes" xml:space="preserve">
+    <value>_Join notes</value>
+  </data>
+  <data name="Help_Cut" xml:space="preserve">
+    <value>Copies the selection and removes it: notes, drum hits or the marked audio range in the editor you are looking at, otherwise the selected clip.</value>
+  </data>
+  <data name="Help_Copy" xml:space="preserve">
+    <value>Copies the selection: notes, drum hits or the marked audio range in the editor you are looking at, otherwise the selected clip.</value>
+  </data>
+  <data name="Help_Paste" xml:space="preserve">
+    <value>Pastes at the playhead, also into another clip or track. If the playhead is outside the note clip, notes land where they were copied from. Pasting several times places them one after another.</value>
+  </data>
+  <data name="Help_JoinNotes" xml:space="preserve">
+    <value>Turns the selected notes of each pitch into one long note.</value>
+  </data>
+  <data name="Card_Cut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="Card_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Card_Paste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="Card_PasteHere" xml:space="preserve">
+    <value>Paste here</value>
+  </data>
+  <data name="Card_PasteAtPlayhead" xml:space="preserve">
+    <value>Paste at playhead</value>
+  </data>
+  <data name="Card_Mute" xml:space="preserve">
+    <value>Mute</value>
+  </data>
+  <data name="Card_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Card_DeleteClip" xml:space="preserve">
+    <value>Delete clip</value>
+  </data>
+  <data name="Card_RemoveRange" xml:space="preserve">
+    <value>Remove range</value>
+  </data>
+  <data name="Card_RemoveAndClose" xml:space="preserve">
+    <value>Remove and close gap</value>
+  </data>
+  <data name="Card_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Card_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Card_Length" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="Card_Level" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Card_FadeIn" xml:space="preserve">
+    <value>Fade in</value>
+  </data>
+  <data name="Card_FadeOut" xml:space="preserve">
+    <value>Fade out</value>
+  </data>
+  <data name="Card_PanCenter" xml:space="preserve">
+    <value>Center</value>
+  </data>
+  <data name="Card_PanLeft" xml:space="preserve">
+    <value>{0} % left</value>
+  </data>
+  <data name="Card_PanRight" xml:space="preserve">
+    <value>{0} % right</value>
+  </data>
+  <data name="Card_NotesSelected" xml:space="preserve">
+    <value>{0} notes selected</value>
+  </data>
+  <data name="Card_HitsSelected" xml:space="preserve">
+    <value>{0} hits selected</value>
+  </data>
+  <data name="Card_Range" xml:space="preserve">
+    <value>Range · {0}</value>
+  </data>
+  <data name="Card_WholeClip" xml:space="preserve">
+    <value>Whole clip · {0}</value>
+  </data>
+  <data name="Card_PlayFromHere" xml:space="preserve">
+    <value>Play from here</value>
+  </data>
+  <data name="Card_LoopRange" xml:space="preserve">
+    <value>Loop</value>
+  </data>
+  <data name="Card_EditNotes" xml:space="preserve">
+    <value>Edit notes</value>
+  </data>
+  <data name="Card_Select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="Card_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Card_SelectSamePitch" xml:space="preserve">
+    <value>Same pitch</value>
+  </data>
+  <data name="Card_SelectFromHere" xml:space="preserve">
+    <value>From here to the end</value>
+  </data>
+  <data name="Card_SelectInvert" xml:space="preserve">
+    <value>Invert selection</value>
+  </data>
+  <data name="Card_SelectWeaker" xml:space="preserve">
+    <value>Hits of this sound up to this volume</value>
+  </data>
+  <data name="Card_SelectWholeClip" xml:space="preserve">
+    <value>Mark whole clip</value>
+  </data>
+  <data name="Card_QuantizeAll" xml:space="preserve">
+    <value>Quantize all</value>
+  </data>
+  <data name="Card_LoopSelection" xml:space="preserve">
+    <value>Loop the selection</value>
+  </data>
+  <data name="Card_Legato" xml:space="preserve">
+    <value>Legato</value>
+  </data>
+  <data name="Card_SnapLengths" xml:space="preserve">
+    <value>Snap lengths to grid</value>
+  </data>
+  <data name="Card_RemoveOverlaps" xml:space="preserve">
+    <value>Remove overlaps</value>
+  </data>
+  <data name="Card_SplitInTwo" xml:space="preserve">
+    <value>Split in 2</value>
+  </data>
+  <data name="Card_SplitInThree" xml:space="preserve">
+    <value>Split in 3</value>
+  </data>
+  <data name="Card_SplitInFour" xml:space="preserve">
+    <value>Split in 4</value>
+  </data>
+  <data name="Card_Join" xml:space="preserve">
+    <value>Join</value>
+  </data>
+  <data name="Card_StrumUp" xml:space="preserve">
+    <value>Strum upward</value>
+  </data>
+  <data name="Card_StrumDown" xml:space="preserve">
+    <value>Strum downward</value>
+  </data>
+  <data name="Card_SnapToKey" xml:space="preserve">
+    <value>Snap to key</value>
+  </data>
+  <data name="Card_Reverse" xml:space="preserve">
+    <value>Reverse</value>
+  </data>
+  <data name="Card_GhostHit" xml:space="preserve">
+    <value>Quiet hit before</value>
+  </data>
+  <data name="Card_Normalize" xml:space="preserve">
+    <value>Normalize</value>
+  </data>
+  <data name="Card_NothingToNormalize" xml:space="preserve">
+    <value>There is nothing to hear in this range.</value>
+  </data>
+  <data name="Card_SplitAtEdges" xml:space="preserve">
+    <value>Split at the edges</value>
+  </data>
+  <data name="Card_CopyToNewTrack" xml:space="preserve">
+    <value>Copy to new track</value>
+  </data>
+  <data name="Card_CopiedToNewTrack" xml:space="preserve">
+    <value>Copied to a new track.</value>
+  </data>
+  <data name="Editor_EditMenu" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Editor_ViewMenu" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Editor_ShowVelocityLane" xml:space="preserve">
+    <value>Velocity lane</value>
+  </data>
+  <data name="Editor_ShowOverviewLanes" xml:space="preserve">
+    <value>Song overview and chords</value>
+  </data>
+  <data name="Help_EditorEditMenu" xml:space="preserve">
+    <value>Commands for the selected notes. Without a selection, transpose and humanize apply to all notes.</value>
+  </data>
+  <data name="Help_EditorViewMenu" xml:space="preserve">
+    <value>Choose what the piano roll shows besides the notes, and the zoom. If the editor is low, the song overview and the chord track hide by themselves.</value>
+  </data>
+  <data name="Help_CardVelocity" xml:space="preserve">
+    <value>How hard the notes are played. With several selected, all move together and keep their differences.</value>
+  </data>
+  <data name="Help_CardProbability" xml:space="preserve">
+    <value>How often the note plays: at 50 % about every second time.</value>
+  </data>
+  <data name="Help_CardNudge" xml:space="preserve">
+    <value>Moves hits slightly before or after the beat, in percent of a step.</value>
+  </data>
+  <data name="Help_CardPan" xml:space="preserve">
+    <value>Position between left and right. Works with the drum machine; other instruments ignore it.</value>
+  </data>
+  <data name="Help_CardRepeats" xml:space="preserve">
+    <value>Plays the note two, three or four times in quick succession within its length.</value>
+  </data>
+  <data name="Help_CardLength" xml:space="preserve">
+    <value>Makes the notes one grid step shorter or longer.</value>
+  </data>
+  <data name="Help_CardRangeLevel" xml:space="preserve">
+    <value>Raises or lowers only the marked range. The change is part of the level curve; the file stays unchanged.</value>
+  </data>
+  <data name="Help_CardRangePitch" xml:space="preserve">
+    <value>Shifts the marked range in semitones; its length stays the same.</value>
+  </data>
+  <data name="Help_CardFade" xml:space="preserve">
+    <value>Fades in at the start or out at the end.</value>
+  </data>
+  <data name="Help_CardClipLevel" xml:space="preserve">
+    <value>Volume of the whole clip.</value>
+  </data>
+  <data name="Help_CardClipPitch" xml:space="preserve">
+    <value>Shifts the whole clip in semitones.</value>
+  </data>
+  <data name="Edit_PasteNotes" xml:space="preserve">
+    <value>Paste notes</value>
+  </data>
+  <data name="Edit_CutNotes" xml:space="preserve">
+    <value>Cut notes</value>
+  </data>
+  <data name="Edit_JoinNotes" xml:space="preserve">
+    <value>Join notes</value>
+  </data>
+  <data name="Edit_StrumNotes" xml:space="preserve">
+    <value>Strum chords</value>
+  </data>
+  <data name="Edit_ReverseNotes" xml:space="preserve">
+    <value>Reverse notes</value>
+  </data>
+  <data name="Edit_MuteNotes" xml:space="preserve">
+    <value>Mute notes</value>
+  </data>
+  <data name="Edit_MuteHits" xml:space="preserve">
+    <value>Mute hits</value>
+  </data>
+  <data name="Edit_NoteProbability" xml:space="preserve">
+    <value>Change probability</value>
+  </data>
+  <data name="Edit_NoteRepeats" xml:space="preserve">
+    <value>Change roll</value>
+  </data>
+  <data name="Edit_CutRange" xml:space="preserve">
+    <value>Remove range</value>
+  </data>
+  <data name="Edit_CutRangeAndClose" xml:space="preserve">
+    <value>Remove range and close gap</value>
+  </data>
+  <data name="Settings_Editors" xml:space="preserve">
+    <value>Editors</value>
+  </data>
+  <data name="Settings_DeletesOnRightClick" xml:space="preserve">
+    <value>Right-click deletes immediately</value>
+  </data>
+  <data name="Help_SettingsDeletesOnRightClick" xml:space="preserve">
+    <value>For the piano roll and the drum editor. Off: a short right-click opens the card with sliders and commands, dragging with the right button deletes. On: every right-click deletes, as in earlier versions; the card still opens with a left click on something selected.</value>
   </data>
 </root>

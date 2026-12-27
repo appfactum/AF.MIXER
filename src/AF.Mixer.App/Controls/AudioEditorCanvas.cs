@@ -8,6 +8,8 @@ using AF.Mixer.Engine.Audio;
 using AF.Mixer.ViewModels;
 using AF.Mixer.ViewModels.Recording;
 
+using AF.Mixer.App.Views;
+
 namespace AF.Mixer.App.Controls;
 
 /// <summary>
@@ -67,6 +69,10 @@ public sealed class AudioEditorCanvas : FrameworkElement
         SnapsToDevicePixels = true;
         SizeChanged += (_, _) => UpdateViewport();
     }
+
+    private const double DragThresholdPixels = 3.0;
+    private bool _isCardClick;
+    private Point _pressPosition;
 
     private enum DragMode
     {
@@ -267,6 +273,12 @@ public sealed class AudioEditorCanvas : FrameworkElement
             return;
         }
 
+        if (EditorCardView.DismissesWithThisClick())
+        {
+            e.Handled = true;
+            return;
+        }
+
         Focus();
         Point position = e.GetPosition(this);
         bool isFree = (Keyboard.Modifiers & ModifierKeys.Alt) != 0;
@@ -373,6 +385,14 @@ public sealed class AudioEditorCanvas : FrameworkElement
 
                 _dragAnchorBeat = editor.Snap(beat, isFree);
                 _dragAnchorHertz = HertzAt(position.Y, editor);
+                if (editor.IsInSelection(beat))
+                {
+                    // In der Markierung: Ein Klick öffnet die Karte, erst Ziehen markiert neu.
+                    _isCardClick = true;
+                    _pressPosition = position;
+                    break;
+                }
+
                 editor.ClearSelection();
                 if (editor.Tool == AudioEditorTool.Arrow)
                 {
@@ -412,6 +432,17 @@ public sealed class AudioEditorCanvas : FrameworkElement
             };
             SetHoverPoint(NewPointAt(position, editor, clip));
             return;
+        }
+
+        if (_isCardClick)
+        {
+            if ((position - _pressPosition).Length < DragThresholdPixels)
+            {
+                return;
+            }
+
+            _isCardClick = false;
+            editor.ClearSelection();
         }
 
         bool isFree = (Keyboard.Modifiers & ModifierKeys.Alt) != 0;
@@ -472,8 +503,36 @@ public sealed class AudioEditorCanvas : FrameworkElement
     /// <inheritdoc />
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
+        bool opensCard = _isCardClick;
+        _isCardClick = false;
         EndDrag();
+        if (opensCard)
+        {
+            EditorCardView.ShowAtMouse(this, Editor?.CreateRangeCard());
+        }
+
         base.OnMouseLeftButtonUp(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnMouseRightButtonUp(e);
+        Point position = e.GetPosition(this);
+        if (_dragMode != DragMode.None || position.Y < RulerHeight || Editor is not { IsActive: true } editor)
+        {
+            return;
+        }
+
+        // Neben der Markierung gilt der Rechtsklick dem ganzen Clip.
+        if (!editor.IsInSelection(BeatAt(position.X)))
+        {
+            editor.ClearSelection();
+        }
+
+        EditorCardView.ShowAtMouse(this, editor.CreateRangeCard());
+        e.Handled = true;
     }
 
     /// <inheritdoc />
@@ -518,6 +577,7 @@ public sealed class AudioEditorCanvas : FrameworkElement
     /// <inheritdoc />
     protected override void OnLostMouseCapture(MouseEventArgs e)
     {
+        _isCardClick = false;
         EndDrag();
         base.OnLostMouseCapture(e);
     }

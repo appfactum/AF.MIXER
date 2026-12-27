@@ -188,6 +188,12 @@
           <controls:MasonryPanel>
             <controls:Plate Style="{StaticResource Border.SettingsCard}">
               <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_Editors}" Style="{StaticResource Text.CardTitle}" />
+                <CheckBox Style="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_DeletesOnRightClick}" IsChecked="{Binding DeletesOnRightClick}" loc:ContextHelp.Key="Help_SettingsDeletesOnRightClick" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Style="{StaticResource Border.SettingsCard}">
+              <StackPanel>
                 <TextBlock Text="{loc:Loc Settings_Saving}" Style="{StaticResource Text.CardTitle}" />
                 <CheckBox Style="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_Autosave}" IsChecked="{Binding IsAutosaveEnabled}" loc:ContextHelp.Key="Help_SettingsAutosave" />
                 <DockPanel Margin="0,8,0,0" IsEnabled="{Binding IsAutosaveEnabled}">
