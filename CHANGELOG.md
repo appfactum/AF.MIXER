@@ -7,6 +7,7 @@ Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abs
 - **Techno:** „Schwerkraft“, „Sog“ und „Alarmstufe“ mit fast einer Minute Build-up, sparsamen Drops und einem Takt Stille davor. „Sog“ täuscht den Drop einmal an, in „Alarmstufe“ wird die Kick selbst zum Build-up.
 - **Country:** „Sonntag auf der Veranda“, „Nachtzug“ und „Letzte Runde“ mit Klavier, Orgel und Fiddle. Die Akkorde verlassen die Tonart, etwa mit dem Refrain von „Letzte Runde“ eine kleine Terz höher.
 - **„Spätvorstellung“:** Das durchlaufende Ride ist weg. Das Hi-Hat-Pedal trägt den Swing auf 2 und 4 und steht deutlich weiter vorn.
+- Alle Demo-Songs nutzen im AF GMSynth die mitgelieferte Klangbank. Vorher spielten Streicher, Fiddle und Kontrabass unter Windows mit dem einfacheren Klangsatz des Systems.
 
 ## Zwei neue Demo-Songs: Klassik mit Elektronik
 

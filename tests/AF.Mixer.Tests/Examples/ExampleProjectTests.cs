@@ -33,6 +33,9 @@ public sealed class ExampleProjectTests
                 Assert.All(track.Clips.SelectMany(clip => clip.Notes.Select(note => (clip, note))), pair => Assert.True(pair.note.StartBeat >= 0 && pair.note.StartBeat < pair.clip.LengthBeats));
             }
 
+            // AF GMSynth klingt überall gleich: mitgelieferte Klangbank statt Windows-Klangsatz.
+            Assert.Equal([GeneralMidiSettings.BuiltInBank], project.GeneralMidi.BankPaths);
+
             string json = ProjectSerializer.ToJson(project);
             Assert.Equal(project.Tracks.Count, ProjectSerializer.FromJson(json).Tracks.Count);
         }

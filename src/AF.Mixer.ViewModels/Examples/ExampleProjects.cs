@@ -344,6 +344,9 @@ internal sealed partial class ExampleBuilder
     {
         _text = text;
         Project = new ProjectDocument { TempoBeatsPerMinute = tempo, KeyRootPitchClass = keyRoot, KeyIsMinor = isMinor };
+
+        // Fiddle, Streicher und Kontrabass spielen auf jedem Rechner die mitgelieferte Klangbank statt des Windows-Klangsatzes.
+        Project.GeneralMidi.BankPaths = [GeneralMidiSettings.BuiltInBank];
         Project.EnsureDefaultMixerSetup();
     }
 
