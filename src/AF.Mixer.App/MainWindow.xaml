@@ -79,7 +79,7 @@
       <!-- Neue Fassung: bleibt sichtbar, bis sie installiert ist; die Karte öffnet sich von selbst nur einmal -->
       <Grid DataContext="{Binding Updates}" Margin="0,0,10,0" Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BooleanToVisibility}}">
         <ToggleButton x:Name="UpdateButton" Style="{StaticResource Button.TitleBarIcon}" Background="{DynamicResource Brush.Accent.Soft}" Foreground="{DynamicResource Brush.Accent.Text}"
-                      IsChecked="{Binding IsCardOpen, Mode=TwoWay}" AutomationProperties.Name="{Binding ButtonText}"
+                      IsChecked="{Binding IsButtonPressed, Mode=TwoWay}" AutomationProperties.Name="{Binding ButtonText}"
                       loc:ContextHelp.Title="{Binding ButtonText}" loc:ContextHelp.Key="Help_UpdateButton">
           <StackPanel Orientation="Horizontal">
             <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE896;" />

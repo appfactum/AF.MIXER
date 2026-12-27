@@ -13,12 +13,15 @@ namespace AF.Mixer.ViewModels.Updates;
 /// </summary>
 public sealed class UpdateNoticeViewModel : ObservableObject
 {
+    private const long SameClickMilliseconds = 250;
+
     private readonly ILocalizationService _localizationService;
     private readonly IDialogService _dialogService;
     private readonly Func<AppSettings> _settingsProvider;
     private readonly Action _saveSettings;
     private readonly Action<string> _showStatus;
     private UpdateRelease? _release;
+    private long _closedTick = long.MinValue / 2;
 
     /// <summary>Erzeugt den Hinweis.</summary>
     /// <param name="localizationService">Texte.</param>
@@ -71,7 +74,27 @@ public sealed class UpdateNoticeViewModel : ObservableObject
             {
                 // Der Schalter steht auch in den Einstellungen: beim Öffnen den aktuellen Stand zeigen.
                 OnPropertyChanged(nameof(ChecksOnStart));
+                OnPropertyChanged(nameof(IsButtonPressed));
+                _closedTick = field ? _closedTick : Environment.TickCount64;
             }
+        }
+    }
+
+    /// <summary>
+    /// Knopf in der Titelzeile: öffnet und schließt die Karte. Ein Klick auf den Knopf schließt die offene Karte schon,
+    /// weil er neben ihr liegt; derselbe Klick darf sie nicht gleich wieder öffnen.
+    /// </summary>
+    public bool IsButtonPressed
+    {
+        get => IsCardOpen;
+        set
+        {
+            if (!value || Environment.TickCount64 - _closedTick > SameClickMilliseconds)
+            {
+                IsCardOpen = value;
+            }
+
+            OnPropertyChanged();
         }
     }
 
