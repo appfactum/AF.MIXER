@@ -95,6 +95,10 @@ public partial class App : Application
         }
 
 
+        // Neue Fassung? Läuft im Hintergrund, hält den Start nicht auf und bleibt ohne Internet still.
+        _mainViewModel.Updates.CurrentVersion = AF.Mixer.ViewModels.Help.AboutInfo.DisplayVersion(Views.AboutWindow.RawVersion());
+        _ = _mainViewModel.Updates.CheckOnStartAsync();
+
         // Mit Projektdatei gestartet (Doppelklick auf eine .afmix-Datei): diese öffnen; die Ersteinrichtung kommt dann
         // beim nächsten Start ohne Datei, damit ihre Vorlage das geöffnete Projekt nicht ersetzt.
         string? startupProjectFile = eventArguments.Args.FirstOrDefault(argument

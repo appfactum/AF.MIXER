@@ -471,6 +471,7 @@ public sealed partial class MainViewModel
         Define("options.theme", "Menu_Options", "Menu_ToggleTheme", "Help_Theme", ToggleThemeCommand, ShortcutKey.ControlShift("T"));
         Define("help.center", "Menu_Help", "Menu_HelpCenter", "Help_HelpCenter", OpenHelpCommand, new ShortcutKey("F1"));
         Define("help.shortcuts", "Menu_Help", "Menu_KeyboardShortcuts", "Help_KeyboardShortcuts", ShowKeyboardShortcutsCommand, ShortcutKey.Shift("F1"));
+        Define("help.updates", "Menu_Help", "Menu_CheckForUpdates", "Help_CheckForUpdates", Updates.CheckNowCommand);
         Define("help.about", "Menu_Help", "Menu_About", "Help_About", ShowAboutCommand);
 
         RebuildMainMenu();
@@ -974,6 +975,7 @@ public sealed partial class MainViewModel
         yield return Entry("help.center");
         yield return Entry("help.shortcuts");
         yield return MenuEntryViewModel.Separator();
+        yield return Entry("help.updates");
         yield return Entry("help.about");
     }
 

@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Hinweis auf neue Versionen
+
+- **Update-Hinweis:** AF.MIXER sieht beim Start auf GitHub nach, ob es eine neuere Version gibt. Dann erscheint in der Titelzeile „Update …“, und eine Karte zeigt die Änderungen und lädt das Setup im Browser. Sie öffnet sich nur einmal je Version von selbst.
+- „Hilfe → Nach Updates suchen …“ sucht jederzeit. Ohne Internet bleibt der Start still.
+- Abschalten lässt es sich in der Karte und in den Einstellungen. Es werden keine Daten über den Anwender mitgeschickt.
+
 ## Clip im Editor abspielen, neue Werkzeugleiste im Audio-Editor
 
 - **Clip abspielen:** Piano-Roll, Drum-Editor und Audio-Editor haben links in der Werkzeugleiste „Clip abspielen / anhalten“ und „Clip wiederholen“. Der Clip spielt von vorn mit Klang und Effekten seiner Spur, während der Song steht. Position und Schleife des Songs bleiben unverändert.

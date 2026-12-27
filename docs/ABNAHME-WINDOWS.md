@@ -2293,3 +2293,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 222.5 Audio-Clip: Pegel, Blenden und Tonhöhe ändern, während er läuft. Er klingt wie im Song.
 - [ ] 222.6 Bei laufendem Clip den Song starten (Knopf und Leertaste): Der Clip hört auf. Bei laufendem Song „Clip abspielen“: Der Song hält an.
 - [ ] 222.7 Audio-Editor: Alle Symbolknöpfe sind gleich groß und nennen im Tooltip ihren Zweck. Ohne Markierung sind Herausschneiden und Kürzen ausgegraut.
+
+## 223. Update-Hinweis
+
+- [ ] 223.1 Mit einer älteren Version als der auf GitHub starten: In der Titelzeile steht „Update …“, die Karte öffnet sich. Beim nächsten Start bleibt nur der Knopf.
+- [ ] 223.2 „Laden“ öffnet das Setup im Browser, „Auf GitHub ansehen“ die Seite der Version.
+- [ ] 223.3 „Hilfe → Nach Updates suchen …“ mit der neuesten Version meldet „Du hast die neueste Version“, ohne Internet „nicht erreichbar“.
+- [ ] 223.4 Schalter aus (Karte oder Einstellungen): Beim nächsten Start wird nicht gesucht.

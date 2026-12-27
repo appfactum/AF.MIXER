@@ -589,6 +589,13 @@ public sealed class SettingsPageViewModel : ObservableObject
         set => SetSetting(Settings.ShowStartPage, value, newValue => Settings.ShowStartPage = newValue, nameof(ShowStartPage));
     }
 
+    /// <summary>Beim Programmstart nach einer neuen Fassung suchen.</summary>
+    public bool ChecksForUpdatesOnStart
+    {
+        get => Settings.ChecksForUpdatesOnStart;
+        set => SetSetting(Settings.ChecksForUpdatesOnStart, value, newValue => Settings.ChecksForUpdatesOnStart = newValue, nameof(ChecksForUpdatesOnStart));
+    }
+
     /// <summary>Beim Programmstart direkt das zuletzt geöffnete Projekt laden.</summary>
     public bool OpenLastProjectOnStart
     {

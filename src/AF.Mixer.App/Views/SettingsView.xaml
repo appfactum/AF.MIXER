@@ -170,6 +170,13 @@
                 <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Settings_RunFirstRun}" HorizontalAlignment="Left" Command="{Binding RunFirstRunWizardCommand}" loc:ContextHelp.Key="Help_SettingsRunFirstRun" />
               </StackPanel>
             </controls:Plate>
+            <controls:Plate Style="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_Updates}" Style="{StaticResource Text.CardTitle}" />
+                <CheckBox Style="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Update_CheckOnStart}" IsChecked="{Binding ChecksForUpdatesOnStart}" loc:ContextHelp.Key="Help_CheckForUpdates" />
+                <TextBlock Text="{loc:Loc Update_Privacy}" Style="{StaticResource Text.SettingHint}" Margin="0,6,0,0" />
+              </StackPanel>
+            </controls:Plate>
             <controls:Plate Style="{StaticResource Border.SettingsCard}" loc:ContextHelp.Key="Help_StartPageShowOnStartup">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Settings_StartPage}" Style="{StaticResource Text.CardTitle}" />

@@ -22410,4 +22410,58 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   <data name="Status_ClipPlaysMuted" xml:space="preserve">
     <value>Diese Spur ist stummgeschaltet: Der Clip spielt, ist aber nicht zu hören.</value>
   </data>
+  <data name="Menu_CheckForUpdates" xml:space="preserve">
+    <value>Nach _Updates suchen …</value>
+  </data>
+  <data name="Help_CheckForUpdates" xml:space="preserve">
+    <value>Fragt GitHub nach der neuesten veröffentlichten Version von AF.MIXER. Es wird nichts von allein installiert.</value>
+  </data>
+  <data name="Settings_Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Update {0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>AF.MIXER {0} ist da</value>
+  </data>
+  <data name="Update_Detail" xml:space="preserve">
+    <value>Du hast {0} · erschienen am {1}</value>
+  </data>
+  <data name="Update_CheckOnStart" xml:space="preserve">
+    <value>Beim Start nach Updates suchen</value>
+  </data>
+  <data name="Update_Download" xml:space="preserve">
+    <value>Laden</value>
+  </data>
+  <data name="Update_ShowChanges" xml:space="preserve">
+    <value>Auf GitHub ansehen</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Später</value>
+  </data>
+  <data name="Update_Privacy" xml:space="preserve">
+    <value>Fragt nur GitHub nach der neuesten Version. Es werden keine Daten über dich mitgeschickt.</value>
+  </data>
+  <data name="Update_CheckTitle" xml:space="preserve">
+    <value>Nach Updates suchen</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>Du hast die neueste Version ({0}).</value>
+  </data>
+  <data name="Update_Unreachable" xml:space="preserve">
+    <value>GitHub ist gerade nicht erreichbar. Prüfe die Internetverbindung und versuche es noch einmal.</value>
+  </data>
+  <data name="Help_UpdateButton" xml:space="preserve">
+    <value>Es gibt eine neuere Version von AF.MIXER. Ein Klick zeigt, was sich geändert hat, und bietet sie zum Laden an.</value>
+  </data>
+  <data name="Help_UpdateDownload" xml:space="preserve">
+    <value>Lädt das Setup im Browser. Danach Projekt speichern, AF.MIXER schließen und das Setup ausführen.</value>
+  </data>
+  <data name="Help_UpdateShowChanges" xml:space="preserve">
+    <value>Öffnet die Seite dieser Version auf GitHub.</value>
+  </data>
+  <data name="Help_UpdateLater" xml:space="preserve">
+    <value>Schließt den Hinweis. Der Knopf in der Titelzeile bleibt.</value>
+  </data>
 </root>

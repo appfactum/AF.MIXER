@@ -76,6 +76,36 @@
   <!-- ===== Titelzeile rechts: Farbschema, Sprache, Einstellungen, Hilfe ===== -->
   <controls:ChromeWindow.TitleBarTrailingContent>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <!-- Neue Fassung: bleibt sichtbar, bis sie installiert ist; die Karte öffnet sich von selbst nur einmal -->
+      <Grid DataContext="{Binding Updates}" Margin="0,0,10,0" Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BooleanToVisibility}}">
+        <ToggleButton x:Name="UpdateButton" Style="{StaticResource Button.TitleBarIcon}" Background="{DynamicResource Brush.Accent.Soft}" Foreground="{DynamicResource Brush.Accent.Text}"
+                      IsChecked="{Binding IsCardOpen, Mode=TwoWay}" AutomationProperties.Name="{Binding ButtonText}"
+                      loc:ContextHelp.Title="{Binding ButtonText}" loc:ContextHelp.Key="Help_UpdateButton">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE896;" />
+            <TextBlock Text="{Binding ButtonText}" Margin="6,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+        </ToggleButton>
+        <Popup IsOpen="{Binding IsCardOpen, Mode=TwoWay}" StaysOpen="False" AllowsTransparency="True" PlacementTarget="{Binding ElementName=UpdateButton}" Placement="Bottom" VerticalOffset="4">
+          <Border Style="{StaticResource Border.MenuPopup}" Width="420" Padding="18,16" Margin="10">
+            <StackPanel>
+              <TextBlock Text="{Binding TitleText}" Style="{StaticResource Text.Heading}" Foreground="{DynamicResource Brush.Text.Primary}" />
+              <TextBlock Text="{Binding DetailText}" Style="{StaticResource Text.Caption}" Margin="0,4,0,12" />
+              <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <TextBlock Text="{Binding NotesText}" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Body}" Foreground="{DynamicResource Brush.Text.Primary}" />
+              </ScrollViewer>
+              <CheckBox Style="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Update_CheckOnStart}" IsChecked="{Binding ChecksOnStart}" Foreground="{DynamicResource Brush.Text.Primary}"
+                        Margin="0,14,0,12" loc:ContextHelp.Key="Help_CheckForUpdates" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="{loc:Loc Update_Download}" Command="{Binding DownloadCommand}" MinWidth="104" loc:ContextHelp.Key="Help_UpdateDownload" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{loc:Loc Update_ShowChanges}" Command="{Binding ShowChangesCommand}" Margin="0,0,8,0" loc:ContextHelp.Key="Help_UpdateShowChanges" />
+                <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Update_Later}" Command="{Binding LaterCommand}" HorizontalAlignment="Left" MinWidth="84" loc:ContextHelp.Key="Help_UpdateLater" />
+              </DockPanel>
+              <TextBlock Text="{loc:Loc Update_Privacy}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,12,0,0" />
+            </StackPanel>
+          </Border>
+        </Popup>
+      </Grid>
       <controls:TriStateSwitch SelectedIndex="{Binding ThemeModeIndex}" FirstGlyph="&#xE706;" SecondGlyph="&#xE7F4;" ThirdGlyph="&#xE708;"
                                AutomationProperties.Name="{loc:Loc Theme_SwitchTitle}" AutomationProperties.ItemStatus="{Binding ThemeModeText}"
                                loc:ContextHelp.Title="{loc:Loc Theme_SwitchTitle}" loc:ContextHelp.Key="Help_ThemeSwitch" loc:ContextHelp.CommandId="options.theme" />

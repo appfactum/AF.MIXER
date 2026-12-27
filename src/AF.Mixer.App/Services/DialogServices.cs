@@ -327,6 +327,25 @@ public sealed class DialogService : IDialogService
     public void ShowAbout() => new AboutWindow { Owner = FileDialogService.DialogOwner() }.ShowDialog();
 
     /// <inheritdoc />
+    public void OpenLink(string url)
+    {
+        // Nur Internetadressen: Alles andere könnte Windows als Programm starten.
+        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? address) || address.Scheme != Uri.UriSchemeHttps)
+        {
+            return;
+        }
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            AF.Mixer.Model.DiagnosticsLog.Write("open link: " + exception.Message);
+        }
+    }
+
+    /// <inheritdoc />
     public void RequestExit() => Application.Current.MainWindow?.Close();
 
     /// <inheritdoc />

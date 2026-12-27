@@ -177,6 +177,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         PianoRoll.OpenAccompanist = () => Accompanist.Open();
         PianoRoll.CultureProvider = () => _localizationService.CurrentCulture;
         PianoRoll.TextProvider = key => _localizationService[key];
+        Updates = new Updates.UpdateNoticeViewModel(_localizationService, _dialogService, () => _settings, SaveSettings, ShowStatus);
         ClipAudition = new ClipAuditionViewModel(
             () => _playbackEngine,
             () => IsAudioEditorShown ? AudioEditor.Clip?.Clip : PianoRoll is { HasClip: true, IsExternalClip: false } ? PianoRoll.Clip : null,
@@ -452,6 +453,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>Wiedergabe starten.</summary>
     public IRelayCommand PlayCommand { get; }
+
+    /// <summary>Hinweis auf eine neue Fassung.</summary>
+    public Updates.UpdateNoticeViewModel Updates { get; }
 
     /// <summary>Abspielen und Schleife des Clips im Editor, während der Song steht.</summary>
     public ClipAuditionViewModel ClipAudition { get; }

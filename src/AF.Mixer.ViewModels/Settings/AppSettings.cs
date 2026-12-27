@@ -358,6 +358,12 @@ public sealed class AppSettings
     /// <summary>Startseite „Was möchtest du machen?“ beim Programmstart zeigen (Etappe 17).</summary>
     public bool ShowStartPage { get; set; } = true;
 
+    /// <summary>Beim Start auf GitHub nachsehen, ob es eine neue Fassung gibt.</summary>
+    public bool ChecksForUpdatesOnStart { get; set; } = true;
+
+    /// <summary>Fassung, auf die schon mit der geöffneten Karte hingewiesen wurde.</summary>
+    public string LastAnnouncedUpdate { get; set; } = string.Empty;
+
     /// <summary>Beim Start direkt das zuletzt geöffnete Projekt laden (Experte; ersetzt die Startseite).</summary>
     public bool OpenLastProjectOnStart { get; set; }
 

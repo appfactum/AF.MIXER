@@ -311,6 +311,12 @@ public interface IDialogService
     {
     }
 
+    /// <summary>Öffnet eine Internetadresse im Browser.</summary>
+    /// <param name="url">Adresse.</param>
+    void OpenLink(string url)
+    {
+    }
+
     /// <summary>Fragt nach einem kurzen Text (z. B. einem Namen); null bei Abbruch.</summary>
     string? PromptText(string title, string label, string initialText);
 

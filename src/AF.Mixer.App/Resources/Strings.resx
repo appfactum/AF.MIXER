@@ -22409,4 +22409,58 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="Status_ClipPlaysMuted" xml:space="preserve">
     <value>This track is muted: the clip is playing but cannot be heard.</value>
   </data>
+  <data name="Menu_CheckForUpdates" xml:space="preserve">
+    <value>Check for _updates …</value>
+  </data>
+  <data name="Help_CheckForUpdates" xml:space="preserve">
+    <value>Asks GitHub for the newest released version of AF.MIXER. Nothing is installed by itself.</value>
+  </data>
+  <data name="Settings_Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Update {0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>AF.MIXER {0} is available</value>
+  </data>
+  <data name="Update_Detail" xml:space="preserve">
+    <value>You have {0} · released {1}</value>
+  </data>
+  <data name="Update_CheckOnStart" xml:space="preserve">
+    <value>Check for updates at startup</value>
+  </data>
+  <data name="Update_Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Update_ShowChanges" xml:space="preserve">
+    <value>Open on GitHub</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Update_Privacy" xml:space="preserve">
+    <value>Only asks GitHub for the newest version. No data about you is sent along.</value>
+  </data>
+  <data name="Update_CheckTitle" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>You have the newest version ({0}).</value>
+  </data>
+  <data name="Update_Unreachable" xml:space="preserve">
+    <value>GitHub could not be reached. Check your internet connection and try again.</value>
+  </data>
+  <data name="Help_UpdateButton" xml:space="preserve">
+    <value>A newer version of AF.MIXER is available. Click to see what has changed and to download it.</value>
+  </data>
+  <data name="Help_UpdateDownload" xml:space="preserve">
+    <value>Downloads the setup in your browser. Save your project, close AF.MIXER and run it.</value>
+  </data>
+  <data name="Help_UpdateShowChanges" xml:space="preserve">
+    <value>Opens the page of this version on GitHub.</value>
+  </data>
+  <data name="Help_UpdateLater" xml:space="preserve">
+    <value>Closes this notice. The button in the title bar stays.</value>
+  </data>
 </root>
