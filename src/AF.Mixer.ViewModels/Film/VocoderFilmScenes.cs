@@ -113,6 +113,16 @@ public sealed class VocoderFilmScenes(MainViewModel main, IFilmAudio audio, IFil
             poly.Presets.SelectedCategory = poly.Presets.Categories.First(category => category.Key.Contains("Vocoder", StringComparison.Ordinal));
         });
         editor(208.0, "mono.vocoder-expressive");
+        at(208.0, "Mitsingen", () =>
+        {
+            // Nur zu sehen: Die Spur ist leise, damit der Song bleibt, wie er ist.
+            track("mono.vocoder-expressive").VolumeDecibels = -100.0;
+            voice().IsMicrophone = true;
+            FilmInput.Start(0.0, 0);
+        });
+        at(219.6, "Einspielung", () => FilmInput.Start(0.0, 0));
+        at(231.2, "Einspielung", () => FilmInput.Start(0.0, 0));
+        at(240.0, "Einspielung aus", () => FilmInput.Stop());
         point(210.0, () => new FilmFocus(stripControl("Vocoder_PitchMode")));
         at(212.0, "Stimme folgen", () =>
         {
@@ -121,7 +131,11 @@ public sealed class VocoderFilmScenes(MainViewModel main, IFilmAudio audio, IFil
         });
         at(212.4, "Loslassen", () => FilmPointer.IsPressed = false);
         turn(215.0, 218.0, () => stripControl("Vocoder_PitchSnap"), 0.8, 1.0);
-        at(224.0, "Modul Filter", () => shown().SelectedModuleId = "filter");
+        at(224.0, "Modul Filter", () =>
+        {
+            shown().SelectedModuleId = "filter";
+            ((MonoKnobViewModel)filterKnob()).Position = 0.42;
+        });
         point(224.6, () => new FilmFocus(source(), "Quelle"));
         at(226.4, "Greifen", () =>
         {
@@ -186,7 +200,11 @@ public sealed class VocoderFilmScenes(MainViewModel main, IFilmAudio audio, IFil
         => (shown().MonoEditor?.SignalPath ?? shown().PolyEditor!.SignalPath).Modules.First(candidate => candidate.Id == module).Section.AllControls.First(candidate => candidate.LabelKey == label);
 
     private MonoControlViewModel filterKnob()
-        => shown().MonoEditor!.SignalPath.Modules.First(candidate => candidate.Id == "filter").HeadControls.OfType<MonoKnobViewModel>().First();
+    {
+        SoundModuleViewModel filter = shown().MonoEditor!.SignalPath.Modules.First(candidate => candidate.Id == "filter");
+        return filter.Section.AllControls.Concat(filter.HeadControls).Select(candidate => candidate is MonoSharedSlotViewModel shared ? shared.Current : candidate)
+            .OfType<MonoKnobViewModel>().First(candidate => candidate.LabelKey.Contains("Cutoff", StringComparison.Ordinal));
+    }
 
     private ModulationGroupViewModel strip() => (ModulationGroupViewModel)shown().MonoEditor!.ModulationStrip.Tabs.First(tab => tab.Id == "voice").Content;
 

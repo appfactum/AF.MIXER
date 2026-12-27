@@ -360,7 +360,7 @@ internal static class FilmRecorder
         {
             global::AF.Mixer.App.Services.LocalizationService texts = global::AF.Mixer.App.Services.LocalizationService.Instance;
             List<global::AF.Mixer.ViewModels.Services.PromptChoice> translated =
-                [.. choices.Select(choice => choice with { Label = texts[choice.Label], Options = [.. choice.Options.Select((option, index) => index == 0 ? texts[option] : option)] })];
+                [.. choices.Select(choice => choice with { Label = texts[choice.Label], Options = [.. choice.Options.Select((option, index) => index == 0 && !option.Contains('(') ? texts[option] : option)] })];
             _prompt = new PromptWindow(texts[titleKey], texts[labelKey], text, translated) { Owner = owner };
             _prompt.Show();
         }
