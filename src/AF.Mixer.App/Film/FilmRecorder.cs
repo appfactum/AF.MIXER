@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -30,6 +30,12 @@ internal static class FilmRecorder
     public static async Task RunAsync(MainViewModel main, Window window, FilmAudioOutput audio, string scene)
     {
         string folder = Environment.GetEnvironmentVariable("AFMIXER_FILM_OUT") ?? ".";
+        if (scene == "cards")
+        {
+            await CardProbe.RunAsync(main, window, folder);
+            return;
+        }
+
         double stillSeconds = double.Parse(Environment.GetEnvironmentVariable("AFMIXER_FILM_STILLS") ?? "0", CultureInfo.InvariantCulture);
         Directory.CreateDirectory(folder);
         s_log = new StreamWriter(Path.Combine(folder, scene + ".log")) { AutoFlush = true };
