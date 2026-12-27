@@ -16,6 +16,11 @@ public partial class PianoRollView : UserControl
     private const double ZoomFactorPerWheelNotch = 1.15;
     private const double ScrollFractionPerWheelNotch = 0.1;
 
+    private const double LowViewHeight = 430.0;
+    private const double ChordLaneHeight = 36.0;
+    private const double VelocityLaneHeight = 84.0;
+    private const double LowVelocityLaneHeight = 46.0;
+
     private PianoRollViewModel? _observedEditor;
 
     /// <summary>Erzeugt die Ansicht.</summary>
@@ -39,10 +44,17 @@ public partial class PianoRollView : UserControl
         {
             _observedEditor.PropertyChanged += OnEditorPropertyChanged;
         }
+
+        arrangeLanes();
     }
 
     private void OnEditorPropertyChanged(object? sender, PropertyChangedEventArgs changeArguments)
     {
+        if (changeArguments.PropertyName is nameof(PianoRollViewModel.IsVelocityLaneVisible) or nameof(PianoRollViewModel.AreOverviewLanesVisible))
+        {
+            arrangeLanes();
+        }
+
         // Ein anderer Clip kann eine andere Tonart haben: Klaviatur und Zeilen neu zeichnen.
         if (changeArguments.PropertyName is nameof(PianoRollViewModel.Clip) or nameof(PianoRollViewModel.HasClip))
         {
@@ -53,6 +65,31 @@ public partial class PianoRollView : UserControl
                 Dispatcher.InvokeAsync(() => NoteGrid.Focus());
             }
         }
+    }
+
+    private void View_SizeChanged(object sender, SizeChangedEventArgs sizeChangedEventArguments)
+    {
+        if (sizeChangedEventArguments.HeightChanged)
+        {
+            arrangeLanes();
+        }
+    }
+
+    // Im niedrigen Dock gehört der Platz den Noten: Song-Übersicht und Akkordspur entfallen, der Anschlag-Streifen wird flacher.
+    private void arrangeLanes()
+    {
+        if (Editor is not { } editor)
+        {
+            return;
+        }
+
+        bool isLow = ActualHeight < LowViewHeight;
+        bool areOverviewLanesShown = editor.AreOverviewLanesVisible && !isLow;
+        Visibility overviewVisibility = areOverviewLanesShown ? Visibility.Visible : Visibility.Collapsed;
+        OverviewHeader.Visibility = overviewVisibility;
+        OverviewLane.Visibility = overviewVisibility;
+        ChordRow.Height = new GridLength(areOverviewLanesShown ? ChordLaneHeight : 0.0);
+        VelocityRow.Height = new GridLength(!editor.IsVelocityLaneVisible ? 0.0 : isLow ? LowVelocityLaneHeight : VelocityLaneHeight);
     }
 
     // Piano-Rolle und Drum-Editor gibt es im Dock und in der Vollansicht mit demselben Editor: nur die sichtbare

@@ -194,6 +194,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     private double _lastNoteLengthBeats = 0.5;
     private int? _auditionedNoteNumber;
     private bool _isGestureInProgress;
+    private bool _isPlaying;
 
     /// <summary>Erzeugt den Editor (zunächst ohne Clip).</summary>
     public PianoRollViewModel()
@@ -733,6 +734,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Übernimmt die Abspielposition (absolut in Schlägen).</summary>
     public void UpdatePlayhead(double absolutePlayheadBeat, bool isPlaying)
     {
+        _isPlaying = isPlaying;
         // Launcher-Clip: Position im laufenden Clip (läuft er nicht, keine Abspielmarke).
         double relativeBeat = _clip is null ? -1.0
             : _external is not null ? _external.PlayheadBeat()

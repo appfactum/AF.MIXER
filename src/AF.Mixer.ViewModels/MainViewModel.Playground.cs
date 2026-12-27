@@ -44,6 +44,8 @@ public sealed partial class MainViewModel
         pianoRoll.OpenAccompanist = () => Accompanist.Open();
         pianoRoll.CultureProvider = () => _localizationService.CurrentCulture;
         pianoRoll.TextProvider = key => _localizationService[key];
+        pianoRoll.DeletesOnRightClick = () => _settings.DeletesOnRightClick;
+        pianoRoll.ShortcutTextProvider = ShortcutTextOf;
         pianoRoll.Level = Complexity.Editor.Level;
         playground.Sequence.DrumEditor.Level = Complexity.Editor.Level;
         return playground;

@@ -819,6 +819,20 @@ public sealed partial class AudioClipEditorViewModel : ObservableObject
         EditEnvelope(audio => GainEnvelope.OffsetRange(audio.GainPoints, start, end, deltaDecibels, Clip.LengthBeats));
     }
 
+    /// <summary>Ersetzt die Pegelkurve (Bedienkarte: Pegel und Blenden eines Bereichs).</summary>
+    /// <param name="points">Neue Punkte (werden kopiert).</param>
+    internal void ReplaceGainPoints(IReadOnlyList<GainPoint> points)
+        => EditEnvelope(audio => audio.GainPoints = [.. points.Select(point => point.Clone())]);
+
+    /// <summary>Ersetzt alle Tonhöhenkorrekturen (Bedienkarte: Tonhöhe eines Bereichs).</summary>
+    /// <param name="pitchEdits">Neue Korrekturen (werden kopiert).</param>
+    internal void ReplacePitchEdits(IReadOnlyList<PitchEdit> pitchEdits)
+        => EditPitch(audio => audio.PitchEdits = [.. pitchEdits.Select(edit => edit.Clone())]);
+
+    /// <summary>Höchster Pegel eines Ausschnitts in dBFS, vor Clip-Lautstärke und Pegelkurve; null ohne Audio.</summary>
+    /// <param name="definition">Ausschnitt.</param>
+    internal double? MeasurePeakDecibels(MidiClipDefinition definition) => _peakProvider(definition);
+
     private int IndexOfPoint(double beat, double decibels)
     {
         List<GainPoint> points = Audio.GainPoints;
