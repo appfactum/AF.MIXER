@@ -98,7 +98,7 @@ public sealed class SongFilmScenes(MainViewModel main, IFilmAudio audio)
     private void show(FilmScript script, string shot, TrackViewModel featured, double beat, bool isLast)
     {
         script.Target = "main";
-        main.IsDockVisible = shot != "arrange" || isLast;
+        main.IsDockHidden = shot == "arrange" && !isLast;
         main.ActiveView = WorkspaceView.Arrangement;
         main.Arrangement.SelectClip(null);
         switch (shot)

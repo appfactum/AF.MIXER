@@ -265,7 +265,18 @@ public sealed partial class MainViewModel
     public bool IsDockPianoRollActive => _activeDockTab == DockTab.PianoRoll;
 
     /// <summary>Dock mit Reitern (Standard, Experte); bei ausgelagertem Mixer nur, solange ein Clip gewählt ist (sein Editor).</summary>
-    public bool IsDockVisible => IsMixerDetached ? IsEditorTabVisible : Complexity.Arrangement.IsAtLeastStandard;
+    public bool IsDockVisible => !IsDockHidden && (IsMixerDetached ? IsEditorTabVisible : Complexity.Arrangement.IsAtLeastStandard);
+
+    /// <summary>Film: Dock ausgeblendet.</summary>
+    public bool IsDockHidden
+    {
+        get;
+        set
+        {
+            field = value;
+            OnPropertyChanged(nameof(IsDockVisible));
+        }
+    }
 
     /// <summary>Einfacher Mix mit waagerechten Reglern und „Song exportieren“ (Einstieg).</summary>
     public bool IsSimpleMixVisible => Complexity.Arrangement.IsBeginner && !IsMixerDetached;
