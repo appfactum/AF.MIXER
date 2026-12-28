@@ -1,6 +1,6 @@
 namespace AF.Mixer.ViewModels.Settings;
 
-/// <summary>Lage des ausgelagerten Mixer-Fensters auf dem Bildschirm (geräteunabhängige Pixel).</summary>
+/// <summary>Lage eines ausgelagerten Fensters (Mixer, Visualizer, AF Rondo) auf dem Bildschirm (geräteunabhängige Pixel).</summary>
 /// <param name="Left">Linker Rand.</param>
 /// <param name="Top">Oberer Rand.</param>
 /// <param name="Width">Breite im nicht maximierten Zustand.</param>

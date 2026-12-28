@@ -165,7 +165,7 @@ public sealed class FileDialogService : IFileDialogService
 
     /// <summary>Besitzer eines Dialogs: das ausgelagerte Mixer-Fenster, wenn es gerade aktiv ist, sonst das Hauptfenster.</summary>
     internal static Window DialogOwner()
-        => ActiveWindow() is MixerWindow mixerWindow ? mixerWindow : Application.Current.MainWindow;
+        => ActiveWindow() is DetachedWindow detachedWindow ? detachedWindow : Application.Current.MainWindow;
 
     /// <inheritdoc />
     public void ShowInFileExplorer(string filePath)

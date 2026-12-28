@@ -22466,4 +22466,79 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="Help_UpdateLater" xml:space="preserve">
     <value>Closes this notice. The button in the title bar stays.</value>
   </data>
+  <data name="View_Visualizer" xml:space="preserve">
+    <value>Visualizer</value>
+  </data>
+  <data name="View_VisualizerWindow" xml:space="preserve">
+    <value>Visualizer in its own window</value>
+  </data>
+  <data name="Help_ViewVisualizer" xml:space="preserve">
+    <value>Shows the music that is playing as a moving picture. Choose a style and colours; both are saved with the song.</value>
+  </data>
+  <data name="Visualizer_Detach" xml:space="preserve">
+    <value>Move visualizer to its own window</value>
+  </data>
+  <data name="Visualizer_Attach" xml:space="preserve">
+    <value>Dock visualizer again</value>
+  </data>
+  <data name="Help_VisualizerDetach" xml:space="preserve">
+    <value>Shows the visualizer in its own window, for example on a second screen. Position and size are remembered.</value>
+  </data>
+  <data name="Help_VisualizerAttach" xml:space="preserve">
+    <value>Closes the window and shows the visualizer in the main window again.</value>
+  </data>
+  <data name="Help_VisualizerWindowShow" xml:space="preserve">
+    <value>The visualizer is in its own window. A click brings it to the front.</value>
+  </data>
+  <data name="Visualizer_Colors" xml:space="preserve">
+    <value>Colours</value>
+  </data>
+  <data name="Visualizer_Strength" xml:space="preserve">
+    <value>Strength of reaction</value>
+  </data>
+  <data name="Help_VisualizerStrength" xml:space="preserve">
+    <value>How strongly the picture reacts to the sound.</value>
+  </data>
+  <data name="Visualizer_FullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="Help_VisualizerFullScreen" xml:space="preserve">
+    <value>Fills the whole screen. Esc or a double-click ends it, the space bar starts and stops the song. A double-click on the picture also opens it.</value>
+  </data>
+  <data name="Visualizer_Style_keys" xml:space="preserve">
+    <value>Neon keys</value>
+  </data>
+  <data name="Visualizer_StyleInfo_keys" xml:space="preserve">
+    <value>Notes fly in from the distance as neon dots and light up exactly their key. The colour shows the track.</value>
+  </data>
+  <data name="Visualizer_Style_city" xml:space="preserve">
+    <value>Neon city</value>
+  </data>
+  <data name="Visualizer_StyleInfo_city" xml:space="preserve">
+    <value>The buildings are frequencies, the sun pumps with the bass, the road moves in time.</value>
+  </data>
+  <data name="Visualizer_Style_poster" xml:space="preserve">
+    <value>Type poster</value>
+  </data>
+  <data name="Visualizer_StyleInfo_poster" xml:space="preserve">
+    <value>The song title is the picture: huge letters stretch with the frequencies, the colours change every two bars.</value>
+  </data>
+  <data name="Visualizer_Palette_own" xml:space="preserve">
+    <value>As in the style</value>
+  </data>
+  <data name="Visualizer_Palette_sunset" xml:space="preserve">
+    <value>Sunset</value>
+  </data>
+  <data name="Visualizer_Palette_ocean" xml:space="preserve">
+    <value>Ocean</value>
+  </data>
+  <data name="Visualizer_Palette_candy" xml:space="preserve">
+    <value>Candy</value>
+  </data>
+  <data name="Visualizer_Palette_forest" xml:space="preserve">
+    <value>Forest</value>
+  </data>
+  <data name="Visualizer_Palette_gold" xml:space="preserve">
+    <value>Black and gold</value>
+  </data>
 </root>

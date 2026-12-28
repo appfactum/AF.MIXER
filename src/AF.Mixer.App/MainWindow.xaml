@@ -396,6 +396,27 @@
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Automation}}" />
         <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Routing}" loc:ContextHelp.Key="Help_ViewRouting" loc:ContextHelp.CommandId="view.routing" Margin="4,0,0,0"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Routing}}" />
+        <!-- Visualizer, wie der Mixer mit Symbol zum Auslagern -->
+        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" AutomationProperties.Name="{loc:Loc View_Visualizer}"
+                     loc:ContextHelp.Title="{loc:Loc View_Visualizer}" loc:ContextHelp.Key="Help_ViewVisualizer" loc:ContextHelp.CommandId="view.visualizer" Margin="4,0,0,0"
+                     Visibility="{Binding IsVisualizerDetached, Converter={StaticResource InverseBooleanToVisibility}}"
+                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Visualizer}}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{loc:Loc View_Visualizer}" VerticalAlignment="Center" />
+            <Button Style="{StaticResource Button.TitleBarIcon}" MinWidth="24" Height="24" Padding="4,0" Margin="6,0,-6,0" Command="{Binding ToggleVisualizerWindowCommand}"
+                    AutomationProperties.Name="{loc:Loc Visualizer_Detach}" loc:ContextHelp.Title="{loc:Loc Visualizer_Detach}" loc:ContextHelp.Key="Help_VisualizerDetach" loc:ContextHelp.CommandId="view.visualizerWindow">
+              <TextBlock Style="{StaticResource Text.Icon}" FontSize="12" Text="&#xE8A7;" />
+            </Button>
+          </StackPanel>
+        </RadioButton>
+        <StackPanel Orientation="Horizontal" Margin="4,0,0,0" Visibility="{Binding IsVisualizerDetached, Converter={StaticResource BooleanToVisibility}}">
+          <Button Style="{StaticResource Button.MenuText}" Content="{loc:Loc View_Visualizer}" Command="{Binding ShowVisualizerCommand}" VerticalAlignment="Center"
+                  loc:ContextHelp.Title="{loc:Loc View_VisualizerWindow}" loc:ContextHelp.Key="Help_VisualizerWindowShow" loc:ContextHelp.CommandId="view.visualizer" />
+          <Button Style="{StaticResource Button.TitleBarIcon}" MinWidth="24" Height="24" Padding="4,0" Command="{Binding ToggleVisualizerWindowCommand}"
+                  AutomationProperties.Name="{loc:Loc Visualizer_Attach}" loc:ContextHelp.Title="{loc:Loc Visualizer_Attach}" loc:ContextHelp.Key="Help_VisualizerAttach" loc:ContextHelp.CommandId="view.visualizerWindow">
+            <TextBlock Style="{StaticResource Text.Icon}" FontSize="12" Text="&#xE73F;" />
+          </Button>
+        </StackPanel>
       </StackPanel>
     </Border>
 
@@ -602,6 +623,9 @@
       </controls:Plate>
       <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" Visibility="{Binding IsPlaygroundActive, Converter={StaticResource BooleanToVisibility}}">
         <views:PlaygroundView DataContext="{Binding Playground}" controls:Island.Radius="5" />
+      </controls:Plate>
+      <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" Visibility="{Binding IsVisualizerActive, Converter={StaticResource BooleanToVisibility}}">
+        <views:VisualizerView DataContext="{Binding Visualizer}" controls:Island.Radius="5" />
       </controls:Plate>
       <controls:Plate Style="{StaticResource Plate.Island}" Margin="6,6,6,0" Visibility="{Binding IsSettingsActive, Converter={StaticResource BooleanToVisibility}}">
         <views:SettingsView controls:Island.Radius="5" />

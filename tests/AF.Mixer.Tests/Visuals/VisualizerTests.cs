@@ -1,0 +1,284 @@
+using AF.Mixer.Model;
+using AF.Mixer.Tests.ViewModels;
+using AF.Mixer.ViewModels;
+using AF.Mixer.ViewModels.Settings;
+using AF.Mixer.Visuals;
+using AF.Mixer.Visuals.Styles;
+
+namespace AF.Mixer.Tests.Visuals;
+
+/// <summary>Visualizer: Zeitleiste, Klangmessung, Bilder, Zeichen-Thread und Bedienung.</summary>
+public sealed class VisualizerTests
+{
+    private const int PictureWidth = 320;
+    private const int PictureHeight = 180;
+
+    /// <summary>Gezeigt wird, was klingt: Swing, Wirbel, Clipgrenzen, Stumm und Solo wie bei der Wiedergabe.</summary>
+    [Fact]
+    public void Song_ContainsWhatIsAudible()
+    {
+        ProjectDocument project = new() { TempoBeatsPerMinute = 120.0 };
+        TrackDefinition lead = track(InstrumentKind.MonoSynth, new NoteDefinition { StartBeat = 1, LengthBeats = 2, NoteNumber = 60, Velocity = 0.5 },
+            new NoteDefinition { StartBeat = 3, LengthBeats = 4, NoteNumber = 64, Velocity = 1 }, new NoteDefinition { StartBeat = 5, LengthBeats = 1, NoteNumber = 65, Velocity = 1 },
+            new NoteDefinition { StartBeat = 0, LengthBeats = 1, NoteNumber = 67, Velocity = 1, IsMuted = true });
+        TrackDefinition drums = track(InstrumentKind.Pads, new NoteDefinition { StartBeat = 0, LengthBeats = 1, NoteNumber = 36, Velocity = 1, Repeats = 2 },
+            new NoteDefinition { StartBeat = 1, LengthBeats = 0.25, NoteNumber = 38, Velocity = 1 }, new NoteDefinition { StartBeat = 1, LengthBeats = 0.25, NoteNumber = 42, Velocity = 1 });
+        TrackDefinition muted = track(InstrumentKind.Poly, new NoteDefinition { StartBeat = 0, LengthBeats = 1, NoteNumber = 80, Velocity = 1 });
+        muted.IsMuted = true;
+        project.Tracks.AddRange([muted, lead, drums]);
+
+        VisualSong song = VisualSong.FromProject(project);
+        VisualNote[] notes = song.Notes.ToArray();
+        Assert.Equal([60, 64], notes.Select(note => note.Pitch));
+        Assert.Equal(0.5, notes[0].Time, 6);
+        Assert.Equal(1.0, notes[0].Length, 6);
+        Assert.Equal(2.0, notes[1].End, 6);
+        Assert.All(notes, note => Assert.Equal(0, note.Part));
+        Assert.Equal([0.0, 0.25], song.Kicks.ToArray().Select(hit => hit.Time));
+        Assert.Equal(1, song.Snares.Length);
+        Assert.Equal(1, song.Hats.Length);
+
+        lead.IsSoloed = true;
+        Assert.Equal(0, VisualSong.FromProject(project).Kicks.Length);
+    }
+
+    /// <summary>Lange Noten bleiben sichtbar, auch wenn sie weit vor dem Ausschnitt begonnen haben.</summary>
+    [Fact]
+    public void NotesAround_IncludesLongSustainedNotes()
+    {
+        VisualSong song = new(TempoMap.Constant(120.0), [new VisualNote(0.0, 20.0, 60, 1f, 0), new VisualNote(30.0, 1.0, 62, 1f, 0)], [new VisualHit(1.0, 0.5f)], [], []);
+        Assert.Equal(60, Assert.Single(song.NotesAround(19.0, 1.0, 3.0).ToArray()).Pitch);
+        Assert.Equal(0f, VisualSong.Pulse(song.Kicks, 0.9, 0.2));
+        Assert.Equal(0.5f, VisualSong.Pulse(song.Kicks, 1.0, 0.2), 3);
+        Assert.True(VisualSong.Pulse(song.Kicks, 1.4, 0.2) < 0.1f);
+    }
+
+    /// <summary>Ein Ton schlägt in seinem Band aus, leise Musik ebenso stark wie laute; Stille gilt als Stille.</summary>
+    [Theory]
+    [InlineData(0.8f)]
+    [InlineData(0.03f)]
+    public void Analyzer_FindsTheTone(float amplitude)
+    {
+        const double SampleRate = 48_000.0;
+        const double Frequency = 1_000.0;
+        SoundAnalyzer analyzer = new();
+        float[] samples = new float[SoundAnalyzer.SampleCount];
+        analyzer.Measure(samples, SampleRate, 0.016);
+        Assert.True(analyzer.Frame.IsSilent);
+
+        for (int index = 0; index < samples.Length; index++)
+        {
+            samples[index] = amplitude * (float)Math.Sin(2.0 * Math.PI * Frequency * index / SampleRate);
+        }
+
+        analyzer.Measure(samples, SampleRate, 0.016);
+        int expected = (int)(Math.Log(Frequency / 35.0) / Math.Log(15_000.0 / 35.0) * SoundFrame.BandCount);
+        int loudest = Array.IndexOf(analyzer.Frame.Bands, analyzer.Frame.Bands.Max());
+        Assert.InRange(loudest, expected - 1, expected + 1);
+        Assert.True(analyzer.Frame.Bands[loudest] > 0.6f);
+        Assert.True(analyzer.Frame.Bands[5] < 0.2f);
+        Assert.True(analyzer.Frame.Level > 0.9f);
+        Assert.False(analyzer.Frame.IsSilent);
+    }
+
+    /// <summary>Jeder Stil zeichnet, in jeder Farbwelt; dieselbe Szene ergibt dasselbe Bild, eine andere Zeit ein anderes.</summary>
+    [Fact]
+    public void Styles_DrawTheSamePictureForTheSameTime()
+    {
+        foreach (VisualStyle style in VisualStyle.All)
+        {
+            foreach (VisualPalette palette in VisualPalette.All)
+            {
+                byte[] picture = draw(style, palette, 9.3, processorCount: 1);
+                Assert.True(distinctColors(picture) > 8, style.Identifier + "/" + palette.Identifier);
+                Assert.Equal(picture, draw(style, palette, 9.3, processorCount: 1));
+                Assert.NotEqual(picture, draw(style, palette, 12.05, processorCount: 1));
+            }
+        }
+    }
+
+    /// <summary>Mehrere Kerne zeichnen in Streifen: Das Bild ist (bis auf Rundung) dasselbe wie mit einem.</summary>
+    [Fact]
+    public void Strips_LeaveNoSeams()
+    {
+        foreach (VisualStyle style in VisualStyle.All)
+        {
+            byte[] single = draw(style, VisualPalette.All[0], 9.3, processorCount: 1);
+            byte[] several = draw(style, VisualPalette.All[0], 9.3, processorCount: 3);
+            int different = single.Zip(several).Count(pair => Math.Abs(pair.First - pair.Second) > 6);
+            Assert.True(different < single.Length / 200, $"{style.Identifier}: {different}");
+        }
+    }
+
+    /// <summary>Leerer Song, sehr hohe und tiefe Noten, leerer und langer Titel, andere Schriften: nichts stürzt ab.</summary>
+    [Fact]
+    public void Styles_SurviveUnusualSongs()
+    {
+        VisualSong extreme = new(TempoMap.Constant(20.0), [new VisualNote(0.0, 90.0, 0, 1f, 0), new VisualNote(0.1, 0.001, 127, 1f, 40)], [], [], []);
+        foreach (VisualStyle style in VisualStyle.All)
+        {
+            foreach (VisualSong song in new[] { VisualSong.Empty, extreme })
+            {
+                foreach (string title in new[] { string.Empty, "Ein sehr langer Titel mit überraschend vielen Wörtern darin", "夜の街 – ноч", "…" })
+                {
+                    VisualScene scene = new() { Song = song, Time = 0.2, Title = title, Colors = VisualPalette.All[0].ColorsFor(style) };
+                    scene.Prepare(1f);
+                    byte[] pixels = new byte[PictureWidth * PictureHeight * 4];
+                    using VisualSurface surface = new(usesGraphicsCard: false, processorCount: 1);
+                    Assert.True(surface.Render(style, scene, PictureWidth, PictureHeight, pixels));
+                }
+            }
+        }
+    }
+
+    /// <summary>Der Titel steht auf höchstens drei Zeilen, kein Wort geht verloren.</summary>
+    [Theory]
+    [InlineData("Neon Coast", "NEON|COAST")]
+    [InlineData("Letters at Midnight", "LETTERS|AT|MIDNIGHT")]
+    [InlineData("One Night in the City", "ONE NIGHT|IN THE|CITY")]
+    [InlineData("  ", "AF.MIXER")]
+    public void Poster_WrapsTheTitle(string title, string expected) => Assert.Equal(expected.Split('|'), TypePosterStyle.Lines(title));
+
+    /// <summary>Der Zeichen-Thread liefert Bilder und ruht, solange sich nichts ändert.</summary>
+    [Fact]
+    public void Worker_DrawsOnlyWhenSomethingChanges()
+    {
+        using VisualRenderWorker worker = new(usesGraphicsCard: false);
+        worker.Request.Song = VisualSamples.Song;
+        worker.Request.Time = 9.3;
+        worker.Request.PixelWidth = PictureWidth;
+        worker.Request.PixelHeight = PictureHeight;
+        Assert.True(drawNext());
+        Assert.Equal(PictureWidth, worker.FrameWidth);
+        Assert.False(drawNext());
+        worker.Request.Time = 9.4;
+        Assert.True(drawNext());
+
+        bool drawNext()
+        {
+            Assert.True(SpinWait.SpinUntil(() => worker.IsIdle, 10_000));
+            worker.Submit();
+            Assert.True(SpinWait.SpinUntil(() => worker.IsFrameReady || worker.IsIdle, 10_000));
+            return worker.TakeFrame(pixels => Assert.True(pixels.Length >= PictureWidth * PictureHeight * 4));
+        }
+    }
+
+    /// <summary>Stil, Farben und Stärke gehören zum Song: ein anderes Projekt zeigt seine eigenen.</summary>
+    [Fact]
+    public void Settings_BelongToTheProject()
+    {
+        using MainViewModel main = createMainViewModel();
+        VisualStyle city = VisualStyle.Find("city");
+        main.Visualizer.Styles.Single(style => ReferenceEquals(style.Style, city)).IsSelected = true;
+        main.Visualizer.Palettes[2].IsSelected = true;
+        main.Visualizer.Strength = 9.0;
+        Assert.True(main.HasUnsavedChanges);
+        Assert.Equal("city", main.Project.Visualizer.StyleIdentifier);
+        Assert.Equal("ocean", main.Project.Visualizer.PaletteIdentifier);
+        Assert.Equal(1.6, main.Visualizer.Strength);
+        Assert.Same(city, main.Visualizer.Style);
+
+        main.LoadProject(new ProjectDocument { Name = "Anderer Song", Visualizer = new VisualizerDefinition { StyleIdentifier = "gibt-es-nicht" } }, null);
+        List<string?> changed = [];
+        main.Visualizer.PropertyChanged += (_, changeArguments) => changed.Add(changeArguments.PropertyName);
+        main.RefreshFromEngine();
+        Assert.Contains(string.Empty, changed);
+        Assert.Same(VisualStyle.All[0], main.Visualizer.Style);
+        Assert.Equal(1.0, main.Visualizer.Strength);
+    }
+
+    /// <summary>Der Auftrag trägt Song und Titel; Stummschalten ändert sofort, was zu sehen ist.</summary>
+    [Fact]
+    public void Fill_FollowsEditsAndMute()
+    {
+        using MainViewModel main = createMainViewModel();
+        ProjectDocument project = new() { Name = "Probe" };
+        project.Tracks.Add(track(InstrumentKind.MonoSynth, new NoteDefinition { StartBeat = 1, LengthBeats = 2, NoteNumber = 60, Velocity = 0.5 }));
+        main.LoadProject(project, null);
+        VisualFrameRequest request = new();
+        main.Visualizer.Fill(request);
+        Assert.Equal("Probe", request.Title);
+        Assert.Equal(1, request.Song.Notes.Length);
+        VisualSong before = request.Song;
+        main.Visualizer.Fill(request);
+        Assert.Same(before, request.Song);
+
+        main.Project.Tracks[0].IsMuted = true;
+        main.Visualizer.Fill(request);
+        Assert.Equal(0, request.Song.Notes.Length);
+    }
+
+    /// <summary>Abdocken wie beim Mixer; Mixer und Visualizer können gleichzeitig ausgelagert sein.</summary>
+    [Fact]
+    public void Window_DetachesIndependentlyOfTheMixer()
+    {
+        using MainViewModel main = createMainViewModel();
+        main.ShowVisualizerCommand.Execute(null);
+        Assert.True(main.IsVisualizerActive);
+
+        main.ToggleVisualizerWindowCommand.Execute(null);
+        main.DetachMixer();
+        Assert.True(main.IsVisualizerDetached);
+        Assert.True(main.IsMixerDetached);
+        Assert.Equal(WorkspaceView.Arrangement, main.ActiveView);
+
+        int requestCount = 0;
+        main.VisualizerWindowActivationRequested += (_, _) => requestCount++;
+        main.ShowVisualizerCommand.Execute(null);
+        Assert.Equal(1, requestCount);
+        Assert.Equal(WorkspaceView.Arrangement, main.ActiveView);
+
+        MixerWindowPlacement placement = new(10, 20, 800, 600, false);
+        main.RememberVisualizerWindowPlacement(placement);
+        Assert.Equal(placement, main.VisualizerWindowPlacement);
+        main.DockVisualizer(showsVisualizer: false);
+        Assert.False(main.IsVisualizerDetached);
+        Assert.True(main.IsMixerDetached);
+    }
+
+    /// <summary>Alle Stile und Farbwelten haben Namen in beiden Sprachen.</summary>
+    [Theory]
+    [InlineData("Strings.resx")]
+    [InlineData("Strings.de.resx")]
+    public void Texts_AreComplete(string fileName)
+    {
+        string? folder = AppContext.BaseDirectory;
+        while (folder is not null && !Directory.Exists(Path.Combine(folder, "src", "AF.Mixer.App")))
+        {
+            folder = Path.GetDirectoryName(folder);
+        }
+
+        Assert.NotNull(folder);
+        string resources = File.ReadAllText(Path.Combine(folder, "src", "AF.Mixer.App", "Resources", fileName));
+        Assert.All(VisualStyle.All, style =>
+        {
+            Assert.Contains($"\"Visualizer_Style_{style.Identifier}\"", resources, StringComparison.Ordinal);
+            Assert.Contains($"\"Visualizer_StyleInfo_{style.Identifier}\"", resources, StringComparison.Ordinal);
+        });
+        Assert.All(VisualPalette.All, palette => Assert.Contains($"\"Visualizer_Palette_{(palette.Identifier.Length == 0 ? "own" : palette.Identifier)}\"", resources, StringComparison.Ordinal));
+    }
+
+    private static TrackDefinition track(InstrumentKind kind, params NoteDefinition[] notes)
+    {
+        TrackDefinition definition = new() { Name = kind.ToString(), InstrumentKind = kind };
+        definition.Clips.Add(new MidiClipDefinition { LengthBeats = 4, Notes = [.. notes] });
+        return definition;
+    }
+
+    private static byte[] draw(VisualStyle style, VisualPalette palette, double time, int processorCount)
+    {
+        byte[] pixels = new byte[PictureWidth * PictureHeight * 4];
+        using VisualSurface surface = new(usesGraphicsCard: false, processorCount);
+        Assert.True(surface.Render(style, VisualSamples.CreateScene(style, palette, time), PictureWidth, PictureHeight, pixels));
+        return pixels;
+    }
+
+    private static int distinctColors(byte[] pixels) => MemoryMarshal.Cast<byte, uint>(pixels).ToArray().Distinct().Count();
+
+    private static MainViewModel createMainViewModel()
+    {
+        MainViewModel main = AudioRecoveryTests.CreateMainViewModel(new AudioRecoveryTests.FakeAudioOutputService());
+        main.Complexity.SetAll(ComplexityLevel.Standard);
+        return main;
+    }
+}

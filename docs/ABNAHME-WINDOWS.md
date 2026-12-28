@@ -2310,3 +2310,14 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 224.5 Ein Waves-Plugin auf eine Spur legen: „lädt …“, dann läuft es, die eigene Oberfläche öffnet sich.
 - [ ] 224.6 Plugin entfernen, während es noch lädt: AF.MIXER bleibt nicht stehen.
 - [ ] 224.7 Projekt mit mehreren Waves-Plugins speichern, schließen, öffnen: Alle laden mit ihren Einstellungen.
+
+## 225. Visualizer, erste Etappe
+
+- [ ] 225.1 Der Reiter „Visualizer“ steht ganz rechts, Strg+8 öffnet ihn. Ein Song läuft: Das Bild bewegt sich flüssig, der Ton bleibt ohne Aussetzer.
+- [ ] 225.2 „Neon-Klaviatur“: Die Punkte treffen ihre Taste genau, wenn der Ton zu hören ist – auch mit großer Puffergröße oder Bluetooth-Kopfhörer.
+- [ ] 225.3 Alle drei Stile und Farbwelten durchklicken, „Stärke der Reaktion“ ziehen. Speichern, Projekt neu öffnen: Die Wahl ist noch da.
+- [ ] 225.4 Während der Song läuft, eine Spur stummschalten und Noten in der Piano-Roll ändern: Das Bild zeigt es gleich.
+- [ ] 225.5 Symbol am Reiter: Der Visualizer steht im eigenen Fenster, auf einem zweiten Bildschirm, zugleich mit dem Mixer-Fenster. Programm beenden und starten: Beide stehen wieder dort.
+- [ ] 225.6 Doppelklick auf das Bild: Vollbild auf demselben Bildschirm. Leertaste startet und stoppt, der Mauszeiger verschwindet, Esc schließt.
+- [ ] 225.7 Einstellungen → Diagnose-Protokoll einschalten, Visualizer öffnen: Im Protokoll steht „visualizer: OpenGL, …“ mit dem Namen der Grafikkarte.
+- [ ] 225.8 Mixer-Fenster abdocken, verschieben, schließen: verhält sich wie vorher.

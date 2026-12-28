@@ -1,4 +1,4 @@
-<controls:ChromeWindow x:Class="AF.Mixer.App.Views.MixerWindow"
+<views:DetachedWindow x:Class="AF.Mixer.App.Views.MixerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:AF.Mixer.App.Services"
@@ -22,4 +22,4 @@
       <views:MixerFullView controls:Island.Radius="5" />
     </controls:Plate>
   </Grid>
-</controls:ChromeWindow>
+</views:DetachedWindow>

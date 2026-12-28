@@ -61,4 +61,10 @@ Copyright (c) 2002; Drumline Percussion by Michael Schorsch, Copyright (c) 2016.
 is not distributed: AF.MIXER only reads it from the Windows folder of the user's own installation.
 SoundFont is a registered trademark of Creative Technology Ltd.
 
+Visualizer:
+SkiaSharp (.NET Foundation and contributors, https://github.com/mono/SkiaSharp, MIT) draws the pictures; it contains Skia
+(Google LLC, https://skia.org, BSD-3-Clause). The style "Type poster" uses the typeface Anton (Copyright 2020 The Anton
+Project Authors, https://github.com/googlefonts/AntonFont, SIL Open Font License 1.1; full text in
+src/AF.Mixer.Visuals/Fonts/Anton-OFL.txt).
+
 Planned (later stages): Signalsmith Stretch (MIT).

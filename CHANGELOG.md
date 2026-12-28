@@ -2,6 +2,15 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Visualizer, erste Etappe
+
+- **Neuer Reiter „Visualizer“** ganz rechts (Strg+8): zeigt die gerade gespielte Musik als bewegtes Bild im Format 16:9.
+- **Drei Stile:** „Neon-Klaviatur“ (Noten fliegen als Neonpunkte heran und bringen ihre Taste zum Leuchten), „Neonstadt“ und „Schriftplakat“ mit dem Songtitel. Dazu sechs Farbwelten und die Stärke der Reaktion. Die Wahl wird mit dem Song gespeichert.
+- Die Bilder folgen den echten Noten der Spuren: Swing, Wirbel, Stumm und Solo wie bei der Wiedergabe. Songs nur aus Aufnahmen bewegen Spektrum und Schläge; die Tasten der Klaviatur bleiben dort dunkel.
+- **Eigenes Fenster** wie beim Mixer (Strg+Umschalt+8), auch beide zugleich, und **Vollbild** (Doppelklick auf das Bild).
+- Gezeichnet wird in einem eigenen Thread mit niedrigem Vorrang über die Grafikkarte. Ohne brauchbaren Treiber zeichnet der Prozessor kleiner und mit Pausen, damit die Musik Vorrang hat. Unsichtbar rechnet der Visualizer nicht.
+- Neue Bibliothek: SkiaSharp (MIT). Neue Schrift: Anton (SIL OFL).
+
 ## Anspielen im Browser, große VST3-Dateien (WaveShell)
 
 - **Anspielen im Browser:** Die Stop-Taste bleibt, solange das Instrument oder der Loop spielt. Vorher sprang sie oft sofort auf Play zurück. Nach drei Durchläufen endet das Anspielen von selbst; ein Instrument wiederholt dafür sein Motiv im Takt.
