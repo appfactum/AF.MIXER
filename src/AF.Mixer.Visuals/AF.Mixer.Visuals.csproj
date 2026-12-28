@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Visualizer: Musik als Bild, für die Vorschau und den Videoexport. Ohne Abhängigkeit von WPF. -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.Visuals</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AF.Mixer.Model\AF.Mixer.Model.csproj" />
+    <ProjectReference Include="..\AF.Mixer.Dsp\AF.Mixer.Dsp.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts\Anton-Regular.ttf" LogicalName="AF.Mixer.Visuals.Fonts.Anton.ttf" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AF.Mixer.Tests" />
+  </ItemGroup>
+</Project>

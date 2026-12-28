@@ -28,7 +28,20 @@ static const char *synth_features[] = {CLAP_PLUGIN_FEATURE_INSTRUMENT, CLAP_PLUG
 static const clap_plugin_descriptor_t gain_desc = {CLAP_VERSION_INIT, "af.test.gain", "AF Test Gain", "AF.MIXER", "", "", "", "1.0.0", "Test gain", gain_features};
 static const clap_plugin_descriptor_t synth_desc = {CLAP_VERSION_INIT, "af.test.synth", "AF Test Synth", "AF.MIXER", "", "", "", "1.0.0", "Test synth", synth_features};
 
+#ifdef AF_TEST_SHELL
+/* Sammeldatei wie eine WaveShell: 40 Plugins, Nr. 7 stürzt beim Laden ab, Nr. 11 antwortet nie. */
+#include <unistd.h>
+#define SHELL_COUNT 40
+static clap_plugin_descriptor_t shell_desc[SHELL_COUNT];
+static char shell_id[SHELL_COUNT][32];
+static bool tp_init(const clap_plugin_t *p) {
+   if (p->desc == &shell_desc[7]) { volatile int *bad = NULL; *bad = 42; }
+   if (p->desc == &shell_desc[11]) for (;;) sleep(1);
+   return true;
+}
+#else
 static bool tp_init(const clap_plugin_t *p) { (void)p; return true; }
+#endif
 static void tp_destroy(const clap_plugin_t *p) { free(p->plugin_data); }
 static bool tp_activate(const clap_plugin_t *p, double sr, uint32_t minf, uint32_t maxf) { (void)minf; (void)maxf; ((test_plugin_t *)p->plugin_data)->sample_rate = sr; return true; }
 static void tp_deactivate(const clap_plugin_t *p) { (void)p; }
@@ -136,6 +149,25 @@ static const clap_plugin_t *create(const clap_host_t *host, int synth) {
    return &tp->plugin;
 }
 
+#ifdef AF_TEST_SHELL
+static uint32_t f_count(const clap_plugin_factory_t *f) { (void)f; return SHELL_COUNT; }
+static const clap_plugin_descriptor_t *f_desc(const clap_plugin_factory_t *f, uint32_t i) {
+   (void)f; if (i >= SHELL_COUNT) return NULL;
+   snprintf(shell_id[i], sizeof shell_id[i], "af.test.shell.%u", i);
+   clap_plugin_descriptor_t desc = {CLAP_VERSION_INIT, shell_id[i], shell_id[i], "AF.MIXER", "", "", "", "1.0.0", "Shell", gain_features};
+   memcpy(&shell_desc[i], &desc, sizeof desc);
+   return &shell_desc[i];
+}
+static const clap_plugin_t *f_create(const clap_plugin_factory_t *f, const clap_host_t *host, const char *id) {
+   (void)f;
+   for (uint32_t i = 0; i < SHELL_COUNT; ++i) if (!strcmp(id, shell_id[i])) {
+      const clap_plugin_t *p = create(host, 0);
+      ((test_plugin_t *)p->plugin_data)->plugin.desc = &shell_desc[i];
+      return p;
+   }
+   return NULL;
+}
+#else
 static uint32_t f_count(const clap_plugin_factory_t *f) { (void)f; return 2; }
 static const clap_plugin_descriptor_t *f_desc(const clap_plugin_factory_t *f, uint32_t i) { (void)f; return i == 0 ? &gain_desc : i == 1 ? &synth_desc : NULL; }
 static const clap_plugin_t *f_create(const clap_plugin_factory_t *f, const clap_host_t *host, const char *id) {
@@ -144,6 +176,7 @@ static const clap_plugin_t *f_create(const clap_plugin_factory_t *f, const clap_
    if (!strcmp(id, synth_desc.id)) return create(host, 1);
    return NULL;
 }
+#endif
 static const clap_plugin_factory_t factory = {f_count, f_desc, f_create};
 
 static bool e_init(const char *path) { (void)path; return true; }

@@ -32,6 +32,7 @@ public sealed class PreviewNode : AudioNode
     private AF.Mixer.Engine.Audio.AudioSource? _audioSource;
     private long _audioPosition;
     private bool _isAudioLooping;
+    private int _remainingLoops;
     private int _isAudioActive;
 
     private IPreviewSource? _externalSource;
@@ -54,18 +55,33 @@ public sealed class PreviewNode : AudioNode
     /// <summary>Pegel des Vorhörens (für die Anzeige beim Testton).</summary>
     public PeakMeter Meter { get; } = new();
 
-    /// <summary>True, solange etwas erklingt.</summary>
-    public bool IsActive => Volatile.Read(ref _isActive) == 1 || Volatile.Read(ref _isAudioActive) == 1;
+    /// <summary>
+    /// True, solange etwas erklingt oder gerade beginnt. Ein Auftrag zählt ab dem Aufruf, nicht erst, wenn der
+    /// Audio-Thread ihn übernimmt. Die Reihenfolge ist wichtig: Der Audio-Thread meldet „aktiv“, bevor er den Auftrag
+    /// herausnimmt – wer zuerst den Auftrag und dann „aktiv“ liest, sieht deshalb nie eine Lücke.
+    /// </summary>
+    public bool IsActive
+        => Volatile.Read(ref _pendingRequest) is not null
+            || Volatile.Read(ref _pendingAudio) is { Source: not null }
+            || Volatile.Read(ref _isActive) == 1
+            || Volatile.Read(ref _isAudioActive) == 1;
 
     /// <summary>Spielt Audio vor (Loop im Browser), ab <paramref name="startFrame"/>, wahlweise in Schleife.</summary>
-    public void StartAudio(AF.Mixer.Engine.Audio.AudioSource source, long startFrame, bool isLooping)
+    /// <param name="source">Das Audio.</param>
+    /// <param name="startFrame">Startstelle.</param>
+    /// <param name="isLooping">True: in Schleife.</param>
+    /// <param name="loopCount">
+    /// Anzahl ganzer Durchläufe, danach endet die Schleife (0 = endlos). Beginnt sie mitten im Loop, zählt der
+    /// angefangene Durchlauf nicht mit.
+    /// </param>
+    public void StartAudio(AF.Mixer.Engine.Audio.AudioSource source, long startFrame, bool isLooping, int loopCount = 0)
     {
         ArgumentNullException.ThrowIfNull(source);
-        Interlocked.Exchange(ref _pendingAudio, new AudioPreviewRequest(source, Math.Max(0, startFrame), isLooping));
+        Interlocked.Exchange(ref _pendingAudio, new AudioPreviewRequest(source, Math.Max(0, startFrame), isLooping, Math.Max(0, loopCount)));
     }
 
     /// <summary>Beendet nur das Audio-Vorhören.</summary>
-    public void StopAudio() => Interlocked.Exchange(ref _pendingAudio, new AudioPreviewRequest(null, 0, false));
+    public void StopAudio() => Interlocked.Exchange(ref _pendingAudio, new AudioPreviewRequest(null, 0, false, 0));
 
     /// <summary>Startet eine Phrase mit einem vorbereiteten Instrument (UI-Thread).</summary>
     /// <param name="preparedInstrument">Instrument, bereits mit <see cref="IInstrument.Prepare"/> vorbereitet.</param>
@@ -89,6 +105,8 @@ public sealed class PreviewNode : AudioNode
     /// <summary>Beendet das Vorhören (Töne klingen kurz aus).</summary>
     public void Stop()
     {
+        // Ein noch nicht übernommener Start entfällt; sonst begänne er nach dem Stopp.
+        Interlocked.Exchange(ref _pendingRequest, null);
         Interlocked.Exchange(ref _stopRequested, 1);
         StopAudio();
     }
@@ -111,6 +129,12 @@ public sealed class PreviewNode : AudioNode
         leftChannel.Clear();
         rightChannel.Clear();
 
+        int wasActive = Volatile.Read(ref _isActive);
+        if (Volatile.Read(ref _pendingRequest) is not null)
+        {
+            Volatile.Write(ref _isActive, 1);
+        }
+
         if (Interlocked.Exchange(ref _pendingRequest, null) is PreviewRequest request)
         {
             _instrument?.HandleEvent(new MidiEvent(0, MidiEventType.AllNotesOff, 0, 0f));
@@ -131,12 +155,23 @@ public sealed class PreviewNode : AudioNode
             Volatile.Write(ref _isActive, 1);
             Interlocked.Exchange(ref _stopRequested, 0);
         }
+        else
+        {
+            // Der Auftrag wurde im selben Moment gestoppt.
+            Volatile.Write(ref _isActive, wasActive);
+        }
+
+        if (Volatile.Read(ref _pendingAudio) is { Source: not null })
+        {
+            Volatile.Write(ref _isAudioActive, 1);
+        }
 
         if (Interlocked.Exchange(ref _pendingAudio, null) is AudioPreviewRequest audioRequest)
         {
             _audioSource = audioRequest.Source;
             _audioPosition = audioRequest.StartFrame;
             _isAudioLooping = audioRequest.IsLooping;
+            _remainingLoops = audioRequest.LoopCount == 0 ? 0 : audioRequest.LoopCount + (audioRequest.StartFrame > 0 ? 1 : 0);
             Volatile.Write(ref _isAudioActive, _audioSource is null ? 0 : 1);
         }
 
@@ -150,8 +185,7 @@ public sealed class PreviewNode : AudioNode
 
         if (Interlocked.Exchange(ref _stopRequested, 0) == 1)
         {
-            _audioSource = null;
-            Volatile.Write(ref _isAudioActive, 0);
+            // Nur das Instrument: Das Audio beendet Stop() über StopAudio(); ein seither gestarteter Loop läuft weiter.
             _instrument?.HandleEvent(new MidiEvent(0, MidiEventType.AllNotesOff, 0, 0f));
             _nextEventIndex = _events.Length;
             _testToneFrequency = 0.0;
@@ -195,7 +229,7 @@ public sealed class PreviewNode : AudioNode
             int sourceIndex = (int)(_audioPosition * rate);
             if (sourceIndex >= source.FrameCount)
             {
-                if (!_isAudioLooping)
+                if (!_isAudioLooping || (_remainingLoops > 0 && --_remainingLoops == 0))
                 {
                     _audioSource = null;
                     Volatile.Write(ref _isAudioActive, 0);
@@ -263,7 +297,7 @@ public sealed class PreviewNode : AudioNode
         }
     }
 
-    private sealed record AudioPreviewRequest(AF.Mixer.Engine.Audio.AudioSource? Source, long StartFrame, bool IsLooping);
+    private sealed record AudioPreviewRequest(AF.Mixer.Engine.Audio.AudioSource? Source, long StartFrame, bool IsLooping, int LoopCount);
 
     private sealed record PreviewRequest(IInstrument? Instrument, MidiEvent[] Events, long[] EventSamples, long LastEventSample, double TestToneFrequency);
 }

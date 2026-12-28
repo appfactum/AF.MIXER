@@ -677,7 +677,10 @@ public sealed partial class PlaybackEngine
     }
 
     /// <summary>Spielt Audio vor (Browser): in Schleife und – läuft der Song – im Takt zur Abspielposition.</summary>
-    public void StartAudioPreview(AudioSource source, double loopLengthBeats)
+    /// <param name="source">Das Audio.</param>
+    /// <param name="loopLengthBeats">Länge in Schlägen.</param>
+    /// <param name="loopCount">Ganze Durchläufe, danach endet das Vorhören (0 = endlos).</param>
+    public void StartAudioPreview(AudioSource source, double loopLengthBeats, int loopCount = 0)
     {
         ArgumentNullException.ThrowIfNull(source);
         long startFrame = 0;
@@ -687,7 +690,7 @@ public sealed partial class PlaybackEngine
             startFrame = (long)(PositionSamples % loopSamples * (source.SampleRate / _sampleRate));
         }
 
-        Preview.StartAudio(source, startFrame, isLooping: true);
+        Preview.StartAudio(source, startFrame, isLooping: true, loopCount);
     }
 
     private long NextLaunchSample()

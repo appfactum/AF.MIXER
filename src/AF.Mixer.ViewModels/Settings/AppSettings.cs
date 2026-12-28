@@ -230,6 +230,12 @@ public sealed class AppSettings
     /// <summary>Lage des eigenen Mixer-Fensters; null, wenn es noch nie offen war.</summary>
     public MixerWindowPlacement? MixerWindowPlacement { get; set; }
 
+    /// <summary>Der Visualizer steht in einem eigenen Fenster.</summary>
+    public bool IsVisualizerDetached { get; set; }
+
+    /// <summary>Lage des eigenen Visualizer-Fensters; null, wenn es noch nie offen war.</summary>
+    public MixerWindowPlacement? VisualizerWindowPlacement { get; set; }
+
     /// <summary>Lage des Fensters von AF Rondo; null, wenn es noch nie offen war.</summary>
     public MixerWindowPlacement? RondoWindowPlacement { get; set; }
 

@@ -117,12 +117,25 @@ public sealed class PluginDescription
         => (format == PluginFormat.Vst3 ? "vst3:" : "clap:") + classId.ToLowerInvariant();
 }
 
-/// <summary>Ergebnis der Prüfung einer Datei im Sandbox-Prozess.</summary>
-public sealed class PluginScanResult
+/// <summary>
+/// Zeilen des Prüfberichts, den der Sandbox-Prozess Schritt für Schritt schreibt. AF.MIXER liest mit: Solange Zeilen
+/// dazukommen, arbeitet die Prüfung, und nach einem Absturz bleibt alles bis dahin Gefundene erhalten. Wichtig für
+/// Dateien mit Hunderten Plugins (z. B. WaveShell). Das erste Zeichen einer Zeile nennt ihre Art.
+/// </summary>
+public static class PluginScanReport
 {
-    /// <summary>Gefundene Klassen.</summary>
-    public List<PluginDescription> Plugins { get; set; } = [];
+    /// <summary>Datei geöffnet; dahinter die Anzahl der Plugins.</summary>
+    public const char Opened = 'C';
 
-    /// <summary>Fehlermeldung (Datei lädt nicht, keine Plugins …).</summary>
-    public string Problem { get; set; } = string.Empty;
+    /// <summary>Ein Plugin beginnt; dahinter seine Nummer ab 0.</summary>
+    public const char Begin = 'B';
+
+    /// <summary>Plugin geprüft; dahinter die Beschreibung als JSON.</summary>
+    public const char Found = 'D';
+
+    /// <summary>Plugin oder Datei lädt nicht; dahinter der Grund.</summary>
+    public const char Failed = 'F';
+
+    /// <summary>Alles geprüft.</summary>
+    public const char End = 'E';
 }

@@ -61,6 +61,15 @@ public sealed unsafe class PluginLayoutTests
     }
 }
 
+/// <summary>
+/// Läuft nicht neben anderen Tests: Plugin-Liste und laufende Sandboxen gelten für das ganze Programm, und andere
+/// Tests ersetzen bzw. beenden sie.
+/// </summary>
+[CollectionDefinition(nameof(PluginSandboxCollection), DisableParallelization = true)]
+public sealed class PluginSandboxCollection;
+
+/// <summary>Plugins in ihrem eigenen Prozess: Prüfen, Laden, Rechnen, Absturz.</summary>
+[Collection(nameof(PluginSandboxCollection))]
 public sealed class PluginSandboxTests
 {
     private const int Frames = 256;
@@ -92,6 +101,62 @@ public sealed class PluginSandboxTests
         PluginFileRecord broken = PluginScanner.ScanFileAsync(PluginFormat.Clap, Path.Combine(PluginTestEnvironment.Folder!, "missing.clap"), CancellationToken.None).GetAwaiter().GetResult();
         Assert.Empty(broken.Plugins);
         Assert.NotEmpty(broken.ProblemKind);
+    }
+
+    /// <summary>Sammeldatei (WaveShell): Ein Absturz und ein Hänger kosten nur die beiden Plugins, nicht die Datei.</summary>
+    [Fact]
+    public async Task Scan_KeepsAllOtherPluginsOfAShell()
+    {
+        if (!PluginTestEnvironment.IsAvailable)
+        {
+            return;
+        }
+
+        PluginTestEnvironment.Prepare();
+        int previousLimit = PluginScanner.ClassLimitMilliseconds;
+        PluginScanner.ClassLimitMilliseconds = 6_000;
+        try
+        {
+            List<(int Number, int Count)> steps = [];
+            PluginFileRecord shell = await PluginScanner.ScanFileAsync(PluginFormat.Clap, PluginTestEnvironment.ShellPath, CancellationToken.None, (number, count) => steps.Add((number, count)));
+
+            Assert.Equal(38, shell.Plugins.Count);
+            Assert.Equal(38, shell.Plugins.Select(plugin => plugin.ClassId).Distinct().Count());
+            Assert.DoesNotContain(shell.Plugins, plugin => plugin.ClassId is "af.test.shell.7" or "af.test.shell.11");
+            Assert.All(shell.Plugins, plugin => Assert.Equal(2, plugin.Parameters.Count));
+            Assert.Equal("partial", shell.ProblemKind);
+            Assert.Contains("#8 crashed", shell.Problem, StringComparison.Ordinal);
+            Assert.Contains("#12 no answer", shell.Problem, StringComparison.Ordinal);
+            Assert.Equal(Enumerable.Range(1, 40).Select(number => (number, 40)), steps);
+        }
+        finally
+        {
+            PluginScanner.ClassLimitMilliseconds = previousLimit;
+        }
+    }
+
+    /// <summary>Ein Plugin, das noch lädt, lässt sich sofort entfernen: Die Oberfläche wartet nicht auf das Laden.</summary>
+    [Fact]
+    public async Task Dispose_DoesNotWaitForALoadingPlugin()
+    {
+        if (!PluginTestEnvironment.IsAvailable)
+        {
+            return;
+        }
+
+        PluginTestEnvironment.Prepare();
+        PluginDescription hanging = new() { Format = PluginFormat.Clap, Path = PluginTestEnvironment.ShellPath, ClassId = "af.test.shell.11", Name = "Hang" };
+        PluginSandbox sandbox = new(hanging, isOffline: false);
+        Task loading = sandbox.StartInBackground(48_000, Frames);
+        await Task.Delay(3_000);
+        Assert.False(loading.IsCompleted);
+        Assert.Empty(sandbox.LastError);
+
+        long start = Stopwatch.GetTimestamp();
+        sandbox.Dispose();
+        Assert.True(Stopwatch.GetElapsedTime(start).TotalSeconds < 3.0);
+        await loading.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(sandbox.IsRunning);
     }
 
     [Fact]

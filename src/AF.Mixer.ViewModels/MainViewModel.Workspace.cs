@@ -168,6 +168,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsBrowserVisible));
         RaiseAppearanceSettingsChanged();
         raiseMixerDetachedChanged();
+        raiseVisualizerDetachedChanged();
     }
 
     /// <summary>Entfernt das Kürzel eines Befehls.</summary>

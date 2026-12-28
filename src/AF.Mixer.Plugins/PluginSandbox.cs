@@ -15,9 +15,16 @@ namespace AF.Mixer.Plugins;
 /// </summary>
 public sealed class PluginSandbox : IDisposable
 {
-    private const int StartTimeoutMilliseconds = 20_000;
+    // Obergrenze für das Laden. Ein abgestürzter Prozess fällt sofort auf (die Leitung bricht ab); wer noch lebt,
+    // darf arbeiten: Große Plugins (WaveShell) brauchen beim ersten Mal Minuten.
+    private const int StartTimeoutMilliseconds = 600_000;
     private const int RequestTimeoutMilliseconds = 5_000;
-    private const int HangTimeoutMilliseconds = 3_000;
+    private const int EditorTimeoutMilliseconds = 120_000;
+    private const int HangTimeoutMilliseconds = 5_000;
+
+    // Direkt nach dem Laden richten sich manche Plugins im ersten Block noch ein.
+    private const int WarmUpMilliseconds = 60_000;
+    private const int WarmUpHangTimeoutMilliseconds = 30_000;
     private const int MaximumRestartsPerMinute = 3;
 
     private readonly ConcurrentQueue<PluginParameterChange> _queuedChanges = new();
@@ -38,6 +45,9 @@ public sealed class PluginSandbox : IDisposable
     private long _lastHeartbeatChange;
     private volatile bool _isCrashed;
     private volatile bool _isDisposed;
+    private int _disposeStarted;
+    private Process? _startingProcess;
+    private long _startedTicks;
     private double _sampleRate = 48_000;
     private int _maximumFrames = 512;
     private int _lastFrames = 1;
@@ -375,9 +385,9 @@ public sealed class PluginSandbox : IDisposable
             }
         }
 
-        // Großzügig warten: Manche Oberflächen bauen beim ersten Öffnen einige Sekunden lang auf.
-        ControlMessage? reply = Request(new ControlMessage { Command = ControlCommands.OpenEditor, Text = title }, 20_000);
-        LastEditorError = reply is null ? "no answer within 20 s" : reply.Ok ? string.Empty : reply.Error;
+        // Großzügig warten: Manche Oberflächen bauen beim ersten Öffnen lange auf (läuft im Hintergrund).
+        ControlMessage? reply = Request(new ControlMessage { Command = ControlCommands.OpenEditor, Text = title }, EditorTimeoutMilliseconds);
+        LastEditorError = reply is null ? "no answer within " + (EditorTimeoutMilliseconds / 1_000).ToString(CultureInfo.InvariantCulture) + " s" : reply.Ok ? string.Empty : reply.Error;
         EditorWindowHandle = reply is { Ok: true } ? new IntPtr((long)reply.Number) : IntPtr.Zero;
         DiagnosticsLog.Write("editor " + Plugin.Name + ": " + (reply is { Ok: true } ? string.Create(CultureInfo.InvariantCulture, $"open {reply.Width}x{reply.Height}") : "failed – " + LastEditorError));
         return reply is { Ok: true };
@@ -420,14 +430,16 @@ public sealed class PluginSandbox : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
+        {
+            return;
+        }
+
+        // Lädt das Plugin gerade, hält der Lader die Sperre: seinen Prozess beenden, statt auf ihn zu warten.
+        _isDisposed = true;
+        killStartingProcess();
         lock (_lifecycleLock)
         {
-            if (_isDisposed)
-            {
-                return;
-            }
-
-            _isDisposed = true;
             _watchdog?.Dispose();
             Connection? connection = Interlocked.Exchange(ref _connection, null);
             if (connection is not null)
@@ -442,6 +454,17 @@ public sealed class PluginSandbox : IDisposable
 
                 CloseConnection(connection, waitForExit: true);
             }
+        }
+    }
+
+    private void killStartingProcess()
+    {
+        try
+        {
+            Volatile.Read(ref _startingProcess)?.Kill(entireProcessTree: true);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
         }
     }
 
@@ -476,6 +499,12 @@ public sealed class PluginSandbox : IDisposable
 
             // Einen schon gestarteten Sandbox-Prozess nehmen (spart den Prozessstart), im Hintergrund kommt der nächste.
             (process, pipe) = PluginHostWarmPool.Take();
+            Volatile.Write(ref _startingProcess, process);
+            if (_isDisposed)
+            {
+                throw new InvalidOperationException("Plugin was removed while loading.");
+            }
+
             double connectedMilliseconds = Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds;
 
             Connection connection = new(process, pipe, new ControlChannel(pipe), block, signal);
@@ -515,6 +544,7 @@ public sealed class PluginSandbox : IDisposable
 
             _lastHeartbeat = block.Heartbeat;
             _lastHeartbeatChange = Environment.TickCount64;
+            _startedTicks = _lastHeartbeatChange;
             _isCrashed = false;
             _hasFailedToStart = false;
             LastError = string.Empty;
@@ -540,6 +570,10 @@ public sealed class PluginSandbox : IDisposable
             block?.Dispose();
             signal?.Dispose();
             throw new PluginLoadException(Plugin.Name + ": " + exception.Message, exception);
+        }
+        finally
+        {
+            Volatile.Write(ref _startingProcess, null);
         }
     }
 
@@ -567,7 +601,9 @@ public sealed class PluginSandbox : IDisposable
             _lastHeartbeatChange = Environment.TickCount64;
         }
 
-        bool isHanging = Environment.TickCount64 - _lastHeartbeatChange > HangTimeoutMilliseconds;
+        long now = Environment.TickCount64;
+        int hangLimit = now - _startedTicks < WarmUpMilliseconds ? WarmUpHangTimeoutMilliseconds : HangTimeoutMilliseconds;
+        bool isHanging = now - _lastHeartbeatChange > hangLimit;
         if (hasExited || isHanging)
         {
             OnCrashed(connection, hasExited ? "exited" : "not responding");

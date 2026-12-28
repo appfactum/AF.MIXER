@@ -14,4 +14,15 @@
       <Using Include="System.IO" />
     </ItemGroup>
   </Target>
+
+  <!--
+    SkiaSharp legt seinen Programmbibliotheken die Debug-Dateien bei (rund 90 MB je Plattform). Sie werden weder kopiert
+    noch veröffentlicht.
+  -->
+  <Target Name="AfMixerRemoveSkiaSymbols" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)" Condition="'%(Filename)%(Extension)' == 'libSkiaSharp.pdb'" />
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="'%(Filename)%(Extension)' == 'libSkiaSharp.pdb'" />
+    </ItemGroup>
+  </Target>
 </Project>

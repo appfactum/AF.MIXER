@@ -2,6 +2,24 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Visualizer, erste Etappe
+
+- **Neuer Reiter „Visualizer“** ganz rechts (Strg+8): zeigt die gerade gespielte Musik als bewegtes Bild im Format 16:9.
+- **Drei Stile:** „Neon-Klaviatur“ (Noten fliegen als Neonpunkte heran und bringen ihre Taste zum Leuchten), „Neonstadt“ und „Schriftplakat“ mit dem Songtitel. Dazu sechs Farbwelten und die Stärke der Reaktion. Die Wahl wird mit dem Song gespeichert.
+- Die Bilder folgen den echten Noten der Spuren: Swing, Wirbel, Stumm und Solo wie bei der Wiedergabe. Songs nur aus Aufnahmen bewegen Spektrum und Schläge; die Tasten der Klaviatur bleiben dort dunkel.
+- **Eigenes Fenster** wie beim Mixer (Strg+Umschalt+8), auch beide zugleich, und **Vollbild** (Doppelklick auf das Bild).
+- Gezeichnet wird in einem eigenen Thread mit niedrigem Vorrang über die Grafikkarte. Ohne brauchbaren Treiber zeichnet der Prozessor kleiner und mit Pausen, damit die Musik Vorrang hat. Unsichtbar rechnet der Visualizer nicht.
+- Neue Bibliothek: SkiaSharp (MIT). Neue Schrift: Anton (SIL OFL).
+
+## Anspielen im Browser, große VST3-Dateien (WaveShell)
+
+- **Anspielen im Browser:** Die Stop-Taste bleibt, solange das Instrument oder der Loop spielt. Vorher sprang sie oft sofort auf Play zurück. Nach drei Durchläufen endet das Anspielen von selbst; ein Instrument wiederholt dafür sein Motiv im Takt.
+- Behoben: Wer sehr schnell stoppte, hörte den Klang trotzdem noch beginnen.
+- **Dateien mit vielen Plugins (z. B. WaveShell von Waves):** Für die ganze Datei gab es bisher 30 Sekunden, danach war alles Gefundene verloren. Jetzt gibt es nur noch eine Grenze je Schritt: 5 Minuten für das Öffnen der Datei, 2 Minuten je Plugin. Die Anzeige zählt mit („WaveShell….vst3 37/412“).
+- Stürzt ein Plugin beim Prüfen ab oder antwortet es nicht, fehlt nur dieses eine; die Prüfung geht mit dem nächsten weiter. Die Liste der Probleme nennt es.
+- Fertig geprüfte Dateien stehen sofort im Browser, auch wenn eine große Datei noch läuft. Nach einem Abbruch macht die nächste Suche dort weiter.
+- **Laden eines Plugins:** bis zu 10 Minuten statt 20 Sekunden, AF.MIXER bleibt dabei bedienbar. Ein Plugin, das noch lädt, lässt sich sofort entfernen. Auch die eigene Oberfläche und der erste Block danach bekommen mehr Zeit.
+
 ## Hinweis auf neue Versionen
 
 - **Update-Hinweis:** AF.MIXER sieht beim Start auf GitHub nach, ob es eine neuere Version gibt. Dann erscheint in der Titelzeile „Update …“, und eine Karte zeigt die Änderungen und lädt das Setup im Browser. Sie öffnet sich nur einmal je Version von selbst.

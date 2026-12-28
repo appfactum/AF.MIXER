@@ -26,7 +26,7 @@ public sealed class PluginFileRecord
     /// <summary>Problem (leer = in Ordnung).</summary>
     public string Problem { get; set; } = string.Empty;
 
-    /// <summary>Art des Problems: „crashed“, „timeout“, „failed“ oder leer.</summary>
+    /// <summary>Art des Problems: „crashed“, „timeout“, „failed“, „partial“ (nur ein Teil der Plugins lädt) oder leer.</summary>
     public string ProblemKind { get; set; } = string.Empty;
 }
 

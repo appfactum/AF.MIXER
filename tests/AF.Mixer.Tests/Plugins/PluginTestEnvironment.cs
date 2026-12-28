@@ -19,6 +19,9 @@ internal static class PluginTestEnvironment
 
     public static string ClapPath => Path.Combine(Folder!, "AFTest.clap");
 
+    /// <summary>Sammeldatei mit 40 Plugins: Nr. 7 stürzt beim Laden ab, Nr. 11 antwortet nie.</summary>
+    public static string ShellPath => Path.Combine(Folder!, "AFShell.clap");
+
     public static string Vst3Path => Path.Combine(Folder!, "AFTest.vst3");
 
     public static void Prepare()

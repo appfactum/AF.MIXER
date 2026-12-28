@@ -2300,3 +2300,24 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 223.2 „Laden“ öffnet das Setup im Browser, „Auf GitHub ansehen“ die Seite der Version.
 - [ ] 223.3 „Hilfe → Nach Updates suchen …“ mit der neuesten Version meldet „Du hast die neueste Version“, ohne Internet „nicht erreichbar“.
 - [ ] 223.4 Schalter aus (Karte oder Einstellungen): Beim nächsten Start wird nicht gesucht.
+
+## 224. Anspielen im Browser, WaveShell
+
+- [ ] 224.1 Browser: Zehn Instrumente und zehn Loops nacheinander anspielen. Die Taste zeigt jedes Mal Stop, bis der Klang endet oder gestoppt wird.
+- [ ] 224.2 Nicht stoppen: Instrument und Loop enden nach drei Durchläufen, die Taste zeigt danach Play.
+- [ ] 224.3 Loop anspielen, während der Song läuft: Er liegt im Takt, der angefangene Durchlauf zählt nicht mit.
+- [ ] 224.4 Einstellungen → Plugins neu prüfen, mit WaveShell: Die Anzeige zählt die Plugins der Datei hoch, am Ende stehen alle im Browser. Andere Plugins sind schon vorher da.
+- [ ] 224.5 Ein Waves-Plugin auf eine Spur legen: „lädt …“, dann läuft es, die eigene Oberfläche öffnet sich.
+- [ ] 224.6 Plugin entfernen, während es noch lädt: AF.MIXER bleibt nicht stehen.
+- [ ] 224.7 Projekt mit mehreren Waves-Plugins speichern, schließen, öffnen: Alle laden mit ihren Einstellungen.
+
+## 225. Visualizer, erste Etappe
+
+- [ ] 225.1 Der Reiter „Visualizer“ steht ganz rechts, Strg+8 öffnet ihn. Ein Song läuft: Das Bild bewegt sich flüssig, der Ton bleibt ohne Aussetzer.
+- [ ] 225.2 „Neon-Klaviatur“: Die Punkte treffen ihre Taste genau, wenn der Ton zu hören ist – auch mit großer Puffergröße oder Bluetooth-Kopfhörer.
+- [ ] 225.3 Alle drei Stile und Farbwelten durchklicken, „Stärke der Reaktion“ ziehen. Speichern, Projekt neu öffnen: Die Wahl ist noch da.
+- [ ] 225.4 Während der Song läuft, eine Spur stummschalten und Noten in der Piano-Roll ändern: Das Bild zeigt es gleich.
+- [ ] 225.5 Symbol am Reiter: Der Visualizer steht im eigenen Fenster, auf einem zweiten Bildschirm, zugleich mit dem Mixer-Fenster. Programm beenden und starten: Beide stehen wieder dort.
+- [ ] 225.6 Doppelklick auf das Bild: Vollbild auf demselben Bildschirm. Leertaste startet und stoppt, der Mauszeiger verschwindet, Esc schließt.
+- [ ] 225.7 Einstellungen → Diagnose-Protokoll einschalten, Visualizer öffnen: Im Protokoll steht „visualizer: OpenGL, …“ mit dem Namen der Grafikkarte.
+- [ ] 225.8 Mixer-Fenster abdocken, verschieben, schließen: verhält sich wie vorher.

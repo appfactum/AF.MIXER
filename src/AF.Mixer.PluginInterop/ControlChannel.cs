@@ -195,11 +195,11 @@ public sealed class ControlChannel : IDisposable
         return ReadExactly(payload) ? JsonSerializer.Deserialize<ControlMessage>(payload, Options) : null;
     }
 
-    /// <summary>JSON einer Beschreibung (Prüfergebnis in einer Datei).</summary>
-    public static string ToJson(PluginScanResult result) => JsonSerializer.Serialize(result, Options);
+    /// <summary>JSON einer einzelnen Beschreibung (eine Zeile im Prüfbericht).</summary>
+    public static string ToJson(PluginDescription description) => JsonSerializer.Serialize(description, Options);
 
-    /// <summary>Prüfergebnis aus JSON.</summary>
-    public static PluginScanResult? ScanResultFromJson(string json) => JsonSerializer.Deserialize<PluginScanResult>(json, Options);
+    /// <summary>Beschreibung aus JSON.</summary>
+    public static PluginDescription? DescriptionFromJson(string json) => JsonSerializer.Deserialize<PluginDescription>(json, Options);
 
     /// <summary>Beliebiges Objekt als JSON (Zwischenspeicher der Plugin-Liste).</summary>
     public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);

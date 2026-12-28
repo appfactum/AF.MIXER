@@ -59,6 +59,9 @@ public enum WorkspaceView
 
     /// <summary>Spielplatz: live spielen mit Klangkörpern, Schleifen und Szenen.</summary>
     Playground,
+
+    /// <summary>Visualizer: die gespielte Musik als Bild.</summary>
+    Visualizer,
 }
 
 /// <summary>
@@ -565,8 +568,21 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 value = WorkspaceView.Arrangement;
             }
 
+            // Ebenso der ausgelagerte Visualizer.
+            if (value == WorkspaceView.Visualizer && IsVisualizerDetached)
+            {
+                VisualizerWindowActivationRequested?.Invoke(this, EventArgs.Empty);
+                if (_activeView != WorkspaceView.Settings)
+                {
+                    return;
+                }
+
+                value = WorkspaceView.Arrangement;
+            }
+
             if (SetProperty(ref _activeView, value))
             {
+                OnPropertyChanged(nameof(IsVisualizerActive));
                 OnPropertyChanged(nameof(IsArrangementActive));
                 OnPropertyChanged(nameof(IsMixerActive));
                 OnPropertyChanged(nameof(IsMixerVisible));
@@ -712,6 +728,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Step("ProcessPluginEvents", ref stepStart);
         DrumEditor.Tick();
         Step("DrumEditor.Tick", ref stepStart);
+        Visualizer.RefreshFromEngine();
         Model.DiagnosticsLog.WriteIfSlow("frame total", frameStart, 300);
     }
 

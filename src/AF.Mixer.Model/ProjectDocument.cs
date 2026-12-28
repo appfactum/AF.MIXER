@@ -119,6 +119,9 @@ public sealed class ProjectDocument
     /// <summary>Zustand des Spielplatzes (Klangkörper, Schleifen-Fächer, Szenen); wird mit dem Projekt gespeichert.</summary>
     public PlaygroundDefinition Playground { get; set; } = new();
 
+    /// <summary>Stil und Farben des Visualizers.</summary>
+    public VisualizerDefinition Visualizer { get; set; } = new();
+
     /// <summary>Gruppenbusse (Subgruppen).</summary>
     public List<GroupBusDefinition> GroupBuses { get; set; } = [];
 

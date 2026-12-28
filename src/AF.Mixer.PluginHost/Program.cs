@@ -4,7 +4,7 @@ using AF.Mixer.PluginInterop;
 /// <summary>
 /// AF.MIXER Plugin-Host (Sandbox). Ein Prozess je Plugin-Instanz; stürzt das Plugin ab, stirbt nur dieser Prozess.
 ///   --serve &lt;PipeName&gt;                     Betrieb für AF.MIXER
-///   --scan &lt;vst3|clap&gt; &lt;Datei&gt; &lt;Ausgabe&gt;   Datei prüfen und Beschreibung als JSON schreiben
+///   --scan &lt;vst3|clap&gt; &lt;Datei&gt; &lt;Bericht&gt; [erste Klasse]   Datei prüfen, Ergebnisse Zeile für Zeile schreiben
 /// Der Hauptthread ist ein STA-Thread wie in üblichen Windows-Hosts: Plugin-Oberflächen (JUCE, VSTGUI …) und
 /// COM/OLE-Funktionen (Ziehen und Ablegen, Dateidialoge) erwarten das.
 /// </summary>
@@ -25,22 +25,11 @@ internal static class Program
             {
                 PluginFormat format = args[1] == "clap" ? PluginFormat.Clap : PluginFormat.Vst3;
                 HostedPlugin.IsScanning = true;
-                PluginScanResult result;
-                try
-                {
-                    result = PluginScan.Scan(format, args[2]);
-                }
-                catch (Exception exception) when (exception is not OutOfMemoryException)
-                {
-                    // Grund nicht verlieren: AF.MIXER zeigt ihn in der Liste „Probleme“.
-                    result = new PluginScanResult { Problem = exception.GetType().Name + ": " + exception.Message };
-                }
-
-                File.WriteAllText(args[3], ControlChannel.ToJson(result));
+                PluginScan.Run(format, args[2], args[3], args.Length > 4 ? int.Parse(args[4], CultureInfo.InvariantCulture) : 0);
                 return 0;
             }
 
-            Console.Error.WriteLine("AF.Mixer.PluginHost --serve <pipe> | --scan <vst3|clap> <file> <output.json>");
+            Console.Error.WriteLine("AF.Mixer.PluginHost --serve <pipe> | --scan <vst3|clap> <file> <report> [first class]");
             return 2;
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)

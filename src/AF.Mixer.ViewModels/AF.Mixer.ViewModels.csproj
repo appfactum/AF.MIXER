@@ -12,5 +12,6 @@
   <ItemGroup>
     <ProjectReference Include="..\AF.Mixer.Engine\AF.Mixer.Engine.csproj" />
     <ProjectReference Include="..\AF.Mixer.Plugins\AF.Mixer.Plugins.csproj" />
+    <ProjectReference Include="..\AF.Mixer.Visuals\AF.Mixer.Visuals.csproj" />
   </ItemGroup>
 </Project>

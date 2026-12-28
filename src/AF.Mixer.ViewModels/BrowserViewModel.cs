@@ -785,6 +785,38 @@ public sealed class BrowserViewModel : ObservableObject
     /// <summary>Stufe geändert.</summary>
     public void RefreshLevel() => OnPropertyChanged(nameof(FileEntries));
 
+    /// <summary>So oft erklingt ein Instrument oder Loop beim Anspielen, dann endet es von selbst.</summary>
+    public const int PreviewRepetitions = 3;
+
+    /// <summary>Reiht eine Phrase mehrmals aneinander, jeweils ab einem vollen Takt (vier Schläge).</summary>
+    public static IReadOnlyList<NoteDefinition> RepeatPhrase(IReadOnlyList<NoteDefinition> phrase, int repetitions)
+    {
+        ArgumentNullException.ThrowIfNull(phrase);
+        const double BarBeats = 4.0;
+        if (phrase.Count == 0 || repetitions <= 1)
+        {
+            return phrase;
+        }
+
+        double phraseBeats = Math.Max(1.0, Math.Ceiling(phrase.Max(note => note.StartBeat + note.LengthBeats) / BarBeats)) * BarBeats;
+        List<NoteDefinition> repeated = new(phrase.Count * repetitions);
+        for (int repetition = 0; repetition < repetitions; repetition++)
+        {
+            foreach (NoteDefinition note in phrase)
+            {
+                repeated.Add(new NoteDefinition
+                {
+                    StartBeat = note.StartBeat + (repetition * phraseBeats),
+                    LengthBeats = note.LengthBeats,
+                    NoteNumber = note.NoteNumber,
+                    Velocity = note.Velocity,
+                });
+            }
+        }
+
+        return repeated;
+    }
+
     /// <summary>
     /// Vorhör-Phrase eines Klangs: Klänge des AF Sampler mit Chops spielen ihre Chops der Reihe nach (sie liegen ab
     /// <see cref="SamplerParameters.ChopBaseNote"/>, ein Motiv in der Tonart träfe keinen); sonst wie
@@ -908,7 +940,7 @@ public sealed class BrowserViewModel : ObservableObject
         }
 
         TrackDefinition definition = sound.ToTrackDefinition();
-        playbackEngine.StartPreview(definition, CreatePreviewPhrase(definition, _main.Project.KeyRootPitchClass, _main.Project.KeyIsMinor));
+        playbackEngine.StartPreview(definition, RepeatPhrase(CreatePreviewPhrase(definition, _main.Project.KeyRootPitchClass, _main.Project.KeyIsMinor), PreviewRepetitions));
         _previewingSound = sound;
         sound.IsPreviewing = true;
     }

@@ -398,6 +398,8 @@ public sealed partial class MainViewModel
         Define("view.deviceChain", "Menu_View", "View_DeviceChain", "Help_ViewDeviceChain", ShowDevicesCommand, ShortcutKey.Control("D4"));
         Define("view.automation", "Menu_View", "View_Automation", "Help_ViewAutomation", ShowAutomationCommand, ShortcutKey.Control("D5"));
         Define("view.routing", "Menu_View", "View_Routing", "Help_ViewRouting", ShowRoutingCommand, ShortcutKey.Control("D6"));
+        Define("view.visualizer", "Menu_View", "View_Visualizer", "Help_ViewVisualizer", ShowVisualizerCommand, ShortcutKey.Control("D8"));
+        Define("view.visualizerWindow", "Menu_View", "View_VisualizerWindow", "Help_VisualizerDetach", ToggleVisualizerWindowCommand, ShortcutKey.ControlShift("D8"));
         Define("view.dockAutomation", "Menu_View", "View_DockAutomation", "Help_DockAutomation", new RelayCommand(() => ShowDockTab(DockTab.Automation), () => AreExpertDockTabsVisible || IsMixerDetached), ShortcutKey.Alt("D5"));
         Define("view.clipLauncher", "Menu_View", "View_ClipLauncher", "Help_ViewClipLauncher", ToggleClipLauncherCommand, ShortcutKey.Alt("L"));
         Define("view.arrangementOverview", "Menu_View", "View_ArrangementOverview", "Help_ViewArrangementOverview", ToggleArrangementOverviewCommand);
@@ -795,6 +797,8 @@ public sealed partial class MainViewModel
         yield return Entry("view.pianoRoll", () => _activeView == WorkspaceView.PianoRoll);
         yield return Entry("view.automation", () => _activeView == WorkspaceView.Automation);
         yield return Entry("view.routing", () => _activeView == WorkspaceView.Routing);
+        yield return Entry("view.visualizer", () => _activeView == WorkspaceView.Visualizer);
+        yield return Entry("view.visualizerWindow", () => IsVisualizerDetached);
         if (AreTrackDetailsAvailable)
         {
             yield return MenuEntryViewModel.Separator();

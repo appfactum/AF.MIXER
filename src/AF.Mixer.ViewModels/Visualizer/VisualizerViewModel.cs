@@ -1,0 +1,272 @@
+using AF.Mixer.Engine.Playback;
+using AF.Mixer.Model;
+using AF.Mixer.Visuals;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace AF.Mixer.ViewModels.Visualizer;
+
+/// <summary>Ein wählbarer Stil.</summary>
+public sealed class VisualizerStyleItem : ObservableObject
+{
+    private readonly VisualizerViewModel _owner;
+
+    internal VisualizerStyleItem(VisualizerViewModel owner, VisualStyle style)
+    {
+        _owner = owner;
+        Style = style;
+    }
+
+    /// <summary>Der Stil.</summary>
+    public VisualStyle Style { get; }
+
+    /// <summary>Name.</summary>
+    public string Name => _owner.Text("Visualizer_Style_" + Style.Identifier);
+
+    /// <summary>Was der Stil zeigt.</summary>
+    public string Description => _owner.Text("Visualizer_StyleInfo_" + Style.Identifier);
+
+    /// <summary>Farbwelt des Vorschaubilds (die gerade gewählte).</summary>
+    public VisualPalette Palette => _owner.Palette;
+
+    /// <summary>True, wenn der Stil gewählt ist; Setzen wählt ihn.</summary>
+    public bool IsSelected
+    {
+        get => ReferenceEquals(_owner.Style, Style);
+        set
+        {
+            if (value)
+            {
+                _owner.Style = Style;
+            }
+        }
+    }
+
+    internal void RaiseChanged() => OnPropertyChanged(string.Empty);
+}
+
+/// <summary>Eine wählbare Farbwelt.</summary>
+public sealed class VisualizerPaletteItem : ObservableObject
+{
+    private readonly VisualizerViewModel _owner;
+
+    internal VisualizerPaletteItem(VisualizerViewModel owner, VisualPalette palette)
+    {
+        _owner = owner;
+        Palette = palette;
+    }
+
+    /// <summary>Die Farbwelt.</summary>
+    public VisualPalette Palette { get; }
+
+    /// <summary>Name.</summary>
+    public string Name => _owner.Text("Visualizer_Palette_" + (Palette.Identifier.Length == 0 ? "own" : Palette.Identifier));
+
+    /// <summary>Farben als Texte („#ff3d9a“) für die Farbfelder.</summary>
+    public IReadOnlyList<string> Colors => Palette.Colors;
+
+    /// <summary>True, wenn die Farbwelt gewählt ist; Setzen wählt sie.</summary>
+    public bool IsSelected
+    {
+        get => ReferenceEquals(_owner.Palette, Palette);
+        set
+        {
+            if (value)
+            {
+                _owner.Palette = Palette;
+            }
+        }
+    }
+
+    internal void RaiseChanged() => OnPropertyChanged(string.Empty);
+}
+
+/// <summary>
+/// Visualizer: zeigt die gerade gespielte Musik als Bild. Hier stehen Auswahl und Daten; gezeichnet wird im
+/// <see cref="VisualRenderWorker"/> der Bühne. Stil, Farben und Stärke gehören zum Song.
+/// </summary>
+public sealed class VisualizerViewModel : ObservableObject
+{
+    /// <summary>Schwächste Reaktion.</summary>
+    public const double MinimumStrength = 0.4;
+
+    /// <summary>Stärkste Reaktion.</summary>
+    public const double MaximumStrength = 1.6;
+
+    private readonly MainViewModel _main;
+    private readonly Services.ILocalizationService _localizationService;
+    private ProjectDocument? _shownProject;
+    private ProjectDocument? _songProject;
+    private (long Edits, int Audible) _songVersion = (-1, 0);
+    private VisualSong _song = VisualSong.Empty;
+    private readonly VisualizerDefinition _noProject = new();
+
+    internal VisualizerViewModel(MainViewModel main, Services.ILocalizationService localizationService)
+    {
+        _main = main;
+        _localizationService = localizationService;
+        Styles = [.. VisualStyle.All.Select(style => new VisualizerStyleItem(this, style))];
+        Palettes = [.. VisualPalette.All.Select(palette => new VisualizerPaletteItem(this, palette))];
+        ShowFullScreenCommand = new RelayCommand(() => FullScreenRequested?.Invoke(this, EventArgs.Empty));
+        localizationService.CultureChanged += (_, _) => raiseAll();
+    }
+
+    /// <summary>Die Bühne soll den ganzen Bildschirm füllen.</summary>
+    public event EventHandler? FullScreenRequested;
+
+    /// <summary>Alle Stile.</summary>
+    public IReadOnlyList<VisualizerStyleItem> Styles { get; }
+
+    /// <summary>Alle Farbwelten.</summary>
+    public IReadOnlyList<VisualizerPaletteItem> Palettes { get; }
+
+    /// <summary>Zeigt die Bühne im Vollbild.</summary>
+    public IRelayCommand ShowFullScreenCommand { get; }
+
+    /// <summary>Gewählter Stil.</summary>
+    public VisualStyle Style
+    {
+        get => VisualStyle.Find(definition.StyleIdentifier);
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (!ReferenceEquals(Style, value))
+            {
+                definition.StyleIdentifier = value.Identifier;
+                markChanged();
+            }
+        }
+    }
+
+    /// <summary>Gewählte Farbwelt.</summary>
+    public VisualPalette Palette
+    {
+        get => VisualPalette.Find(definition.PaletteIdentifier);
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (!ReferenceEquals(Palette, value))
+            {
+                definition.PaletteIdentifier = value.Identifier;
+                markChanged();
+            }
+        }
+    }
+
+    /// <summary>Stärke der Ausschläge.</summary>
+    public double Strength
+    {
+        get => limitedStrength(definition.Strength);
+        set
+        {
+            double limited = limitedStrength(value);
+            if (Math.Abs(limited - Strength) > 1e-6)
+            {
+                definition.Strength = limited;
+                _main.MarkProjectChanged();
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(StrengthText));
+            }
+        }
+    }
+
+    /// <summary>Stärke in Prozent.</summary>
+    public string StrengthText => (Strength * 100.0).ToString("0", _localizationService.CurrentCulture) + " %";
+
+    /// <summary>Name des gewählten Stils.</summary>
+    public string StyleName => Text("Visualizer_Style_" + Style.Identifier);
+
+    /// <summary>Was der gewählte Stil zeigt.</summary>
+    public string StyleDescription => Text("Visualizer_StyleInfo_" + Style.Identifier);
+
+    /// <summary>True, solange die Bühne im Vollbild steht: Die kleine Bühne zeichnet dann nicht mit.</summary>
+    public bool IsFullScreen
+    {
+        get;
+        set => SetProperty(ref field, value);
+    }
+
+    // Beim Programmstart fragt die Oberfläche schon, bevor das erste Projekt geladen ist.
+    private VisualizerDefinition definition => _main.Project is { } project ? project.Visualizer : _noProject;
+
+    /// <summary>
+    /// Füllt den Auftrag für das nächste Bild: hörbare Songzeit, Klang des Ausgangs, Noten. Im Oberflächen-Thread, je Bild
+    /// einmal. Die Noten werden nur nach einer Änderung am Projekt neu gelesen.
+    /// </summary>
+    public void Fill(VisualFrameRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        refreshSong();
+        request.Song = _song;
+        request.Style = Style;
+        request.Palette = Palette;
+        request.Strength = (float)Strength;
+        request.Title = _main.ProjectName;
+        if (_main.PlaybackEngineForPreview is not PlaybackEngine engine)
+        {
+            Array.Clear(request.Samples);
+            request.Time = 0.0;
+            return;
+        }
+
+        request.Time = _song.TimeAt(engine.EstimateAudiblePositionBeats());
+        request.SampleRate = engine.SampleRate;
+        request.InaudibleSampleCount = (int)Math.Max(0.0, engine.OutputLatencySeconds * engine.SampleRate);
+        engine.Master.OutputTap.CopyLatest(request.Samples);
+    }
+
+    /// <summary>Ein anderes Projekt ist offen: seine Einstellungen zeigen.</summary>
+    internal void RefreshFromEngine()
+    {
+        if (!ReferenceEquals(_shownProject, _main.Project))
+        {
+            _shownProject = _main.Project;
+            raiseAll();
+        }
+    }
+
+    internal string Text(string key) => _localizationService[key];
+
+    private static double limitedStrength(double strength) => double.IsFinite(strength) ? Math.Clamp(strength, MinimumStrength, MaximumStrength) : 1.0;
+
+    private void refreshSong()
+    {
+        // Stumm und Solo ändern, welche Noten zu hören sind, zählen aber nicht überall als Bearbeitung.
+        HashCode audible = default;
+        foreach (TrackDefinition track in _main.Project.Tracks)
+        {
+            audible.Add(track.IsMuted);
+            audible.Add(track.IsSoloed);
+        }
+
+        (long Edits, int Audible) version = (_main.EditVersion, audible.ToHashCode());
+        if (ReferenceEquals(_songProject, _main.Project) && _songVersion == version)
+        {
+            return;
+        }
+
+        _songProject = _main.Project;
+        _songVersion = version;
+        _song = VisualSong.FromProject(_main.Project);
+    }
+
+    private void markChanged()
+    {
+        _main.MarkProjectChanged();
+        raiseAll();
+    }
+
+    private void raiseAll()
+    {
+        OnPropertyChanged(string.Empty);
+        foreach (VisualizerStyleItem style in Styles)
+        {
+            style.RaiseChanged();
+        }
+
+        foreach (VisualizerPaletteItem palette in Palettes)
+        {
+            palette.RaiseChanged();
+        }
+    }
+}

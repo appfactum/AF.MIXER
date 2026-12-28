@@ -930,7 +930,7 @@ public sealed class LoopBrowserViewModel : ObservableObject
         RaiseLoopFilterChanged();
     }
 
-    /// <summary>Beendet die Vorhör-Anzeige, wenn das Vorhören von außen gestoppt wurde.</summary>
+    /// <summary>Beendet die Vorhör-Anzeige, wenn das Vorhören fertig ist oder von außen gestoppt wurde.</summary>
     public void RefreshFromEngine()
     {
         if (_previewingLoop is { IsRendering: false } && _main.PlaybackEngineForPreview?.Preview.IsActive != true)
@@ -1221,7 +1221,7 @@ public sealed class LoopBrowserViewModel : ObservableObject
             AudioSource source = await Task.Run(() => AudioSourceCache.Shared.GetProcessed(filePath, sampleRate, lengthFactor, 0)).ConfigureAwait(true);
             if (version == _previewVersion)
             {
-                engine.StartAudioPreview(source, lengthBeats);
+                engine.StartAudioPreview(source, lengthBeats, BrowserViewModel.PreviewRepetitions);
             }
         }
         catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException)

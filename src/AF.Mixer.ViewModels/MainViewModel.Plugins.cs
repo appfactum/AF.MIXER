@@ -279,9 +279,19 @@ public sealed partial class MainViewModel
         PluginScanText = _localizationService["Plugins_Scanning"];
         Progress<PluginScanProgress> progress = new(report => PluginScanText = string.Format(
             _localizationService.CurrentCulture, _localizationService["Plugins_ScanProgress"], report.Vst3Count, report.ClapCount, report.Total, report.CurrentName));
+
+        // Fertige Dateien gleich anbieten: Eine Datei mit Hunderten Plugins (WaveShell) prüft minutenlang.
+        Progress<PluginFileRecord> fileScanned = new(record =>
+        {
+            if (_isPluginScanRunning)
+            {
+                PluginRuntime.Registry.Add(record);
+                Plugins.Refresh();
+            }
+        });
         try
         {
-            IReadOnlyList<PluginFileRecord> files = await PluginScanner.ScanAsync(PluginSearchFolders, PluginRuntime.Registry.Files, force, progress, _pluginScanCancellation.Token).ConfigureAwait(true);
+            IReadOnlyList<PluginFileRecord> files = await PluginScanner.ScanAsync(PluginSearchFolders, PluginRuntime.Registry.Files, force, progress, _pluginScanCancellation.Token, fileScanned).ConfigureAwait(true);
             await RefreshVst2NoticeAsync().ConfigureAwait(true);
             HashSet<string> missingBefore = MissingPluginKeys();
             PluginRuntime.Registry.Replace(files);
@@ -299,6 +309,9 @@ public sealed partial class MainViewModel
         catch (OperationCanceledException)
         {
             PluginScanText = _localizationService["Plugins_ScanCancelled"];
+
+            // Schon Geprüftes behalten: Die nächste Suche macht dort weiter.
+            SavePluginCache();
         }
         finally
         {
