@@ -244,8 +244,8 @@ public sealed class V2FilmScenes(MainViewModel main, IFilmAudio audio, Action<Ma
     private void noteCard()
     {
         _tour.LengthSeconds = 44.0;
-        _tour.Open(ExampleProjectKind.NewWave, 164.0);
-        ClipViewModel strings = clipAt(3, 164.0);
+        _tour.Open(ExampleProjectKind.NewWave, 82.0);
+        ClipViewModel strings = clipAt(3, 82.0);
         PianoRollViewModel roll = main.PianoRoll;
         PianoNoteViewModel chosen = null!;
         _tour.Feature(0.0, 43.0, 3.0, -2.5, _tour.Track(3));
@@ -349,12 +349,7 @@ public sealed class V2FilmScenes(MainViewModel main, IFilmAudio audio, Action<Ma
     {
         _tour.LengthSeconds = 44.0;
         _tour.Open(ExampleProjectKind.Ballad, 112.0);
-        int leadIndex = main.Tracks.ToList().FindIndex(track => track.Runtime.Definition.PresetIdentifier.Contains("lead", StringComparison.OrdinalIgnoreCase)
-            && track.Clips.Any(clip => clip.StartBeat <= 112.01 && clip.EndBeat > 140.0));
-        if (leadIndex < 0)
-        {
-            leadIndex = main.Tracks.ToList().FindLastIndex(track => !track.IsDrumTrack && track.Clips.Any(clip => clip.StartBeat <= 112.01 && clip.EndBeat > 140.0));
-        }
+        int leadIndex = main.Tracks.ToList().FindLastIndex(track => track.Runtime.Definition.PresetIdentifier == "dx7rom.e-piano-1");
 
         string takePath = Path.Combine(Path.GetTempPath(), "Lead take.wav");
         _tour.Render(112.0, 144.0, takePath, _tour.Track(leadIndex));
@@ -462,10 +457,11 @@ public sealed class V2FilmScenes(MainViewModel main, IFilmAudio audio, Action<Ma
         _tour.Open(ExampleProjectKind.SynthPop, 80.0);
         ClipViewModel clip = null!;
         TrackViewModel track = null!;
+        _tour.Do(0.0, "Ohne Dock", () => main.IsDockHidden = true);
         _tour.Do(1.8, "Zeiger", () =>
         {
-            track = main.Tracks.Skip(1).First(candidate => candidate.Clips.Any(part => part.StartBeat >= 79.9 && part.StartBeat < 90.0) && !candidate.Clips.Any(part => part.StartBeat < 160.0 && part.EndBeat > 114.0));
-            clip = track.Clips.First(part => part.StartBeat >= 79.9);
+            track = main.Tracks.First(candidate => candidate.Clips.Any(part => part.StartBeat is >= 111.9 and < 114.0) && !candidate.Clips.Any(part => part.StartBeat < 176.0 && part.EndBeat > 144.0));
+            clip = track.Clips.First(part => part.StartBeat >= 111.9);
             FilmPointer.Focus = new FilmFocus(clip, "LaneClip");
         });
         click(3.0, () =>
@@ -478,20 +474,21 @@ public sealed class V2FilmScenes(MainViewModel main, IFilmAudio audio, Action<Ma
         {
             main.Arrangement.CopyClip(clip);
             FilmPointer.PointerMenu = null;
-            FilmPointer.Focus = new FilmFocus(clip, "LaneClip", (128.0 - clip.StartBeat) / clip.LengthBeats);
+            FilmPointer.Focus = new FilmFocus(clip, "LaneClip", (152.0 - clip.StartBeat) / clip.LengthBeats);
         });
-        click(7.8, () => FilmPointer.PointerMenu = main.BuildLaneMenu(track, 128.0));
+        click(7.8, () => FilmPointer.PointerMenu = main.BuildLaneMenu(track, 144.0));
         _tour.Do(8.6, "Eintrag", () => FilmPointer.Focus = new FilmFocus(null, "MenuItem", RackName: _tour.Text("LaneMenu_Paste")));
         click(10.2, () =>
         {
             FilmPointer.PointerMenu = null;
             FilmPointer.Focus = null;
-            main.Arrangement.PasteClip(track, 128.0);
+            main.Arrangement.PasteClip(track, 144.0);
         });
         _tour.Do(12.4, "Geräte", () =>
         {
+            main.IsDockHidden = false;
             main.DockHeight = 420.0;
-            main.ShowTrackDevicesCommand.Execute(main.Tracks[1]);
+            main.ShowTrackDevicesCommand.Execute(track);
         });
         _tour.Point(13.2, () => new FilmFocus(null, "Named", RackName: _tour.Text("Effect_Add")));
         click(14.6, () => FilmPointer.Menu = new FilmFocus(null, RackName: _tour.Text("Effect_Add")));
