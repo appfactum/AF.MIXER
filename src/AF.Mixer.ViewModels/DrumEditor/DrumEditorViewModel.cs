@@ -884,7 +884,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
             if (DrumLanes.Find(clip, row.NoteNumber) is { } lane)
             {
                 // Auch Schläge, die gerade in keinem Durchlauf zu sehen sind.
-                foreach (NoteDefinition hit in lane.Hits.Concat(lane.Exceptions.Select(exception => exception.Hit).OfType<NoteDefinition>()))
+                foreach (NoteDefinition hit in lane.Hits.Concat(lane.Overrides.Select(laneOverride => laneOverride.Hit).OfType<NoteDefinition>()))
                 {
                     hit.IsMuted = mute;
                 }

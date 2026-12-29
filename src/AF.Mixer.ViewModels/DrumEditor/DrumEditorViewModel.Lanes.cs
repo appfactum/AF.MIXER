@@ -299,7 +299,7 @@ public sealed partial class DrumEditorViewModel
                 {
                     _silentCells.Add(cell);
                 }
-                else if (hit.Exception is not null)
+                else if (hit.Override is not null)
                 {
                     _onlyHereCells.Add(cell);
                 }

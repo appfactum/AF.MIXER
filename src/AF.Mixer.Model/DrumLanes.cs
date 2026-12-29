@@ -4,9 +4,9 @@ namespace AF.Mixer.Model;
 /// <param name="Source">Schlag im Muster oder in der Ausnahme.</param>
 /// <param name="PassIndex">Durchlauf ab 0.</param>
 /// <param name="StartBeat">Beginn ab Clip-Anfang.</param>
-/// <param name="Exception">Ausnahme, aus der er stammt; null = aus dem Muster.</param>
+/// <param name="Override">Ausnahme, aus der er stammt; null = aus dem Muster.</param>
 /// <param name="IsSilent">Seine Bedingung lässt ihn in diesem Durchlauf aus.</param>
-public readonly record struct DrumLaneHit(NoteDefinition Source, int PassIndex, double StartBeat, DrumLaneException? Exception, bool IsSilent);
+public readonly record struct DrumLaneHit(NoteDefinition Source, int PassIndex, double StartBeat, DrumLaneOverride? Override, bool IsSilent);
 
 /// <summary>
 /// Drum-Spuren mit eigener Länge: rechnet aus den Mustern die Noten des Clips und übernimmt umgekehrt jede Änderung an den
@@ -44,12 +44,12 @@ public static class DrumLanes
             }
         }
 
-        foreach (DrumLaneException exception in lane.Exceptions)
+        foreach (DrumLaneOverride laneOverride in lane.Overrides)
         {
-            if (exception.Hit is { } hit && exception.PassIndex >= 0 && startIn(lane, exception.PassIndex, hit) < clipLengthBeats - Tolerance
-                && exception.PassIndex * lane.LengthBeats < clipLengthBeats - Tolerance)
+            if (laneOverride.Hit is { } hit && laneOverride.PassIndex >= 0 && startIn(lane, laneOverride.PassIndex, hit) < clipLengthBeats - Tolerance
+                && laneOverride.PassIndex * lane.LengthBeats < clipLengthBeats - Tolerance)
             {
-                composed.Add(new DrumLaneHit(hit, exception.PassIndex, startIn(lane, exception.PassIndex, hit), exception, false));
+                composed.Add(new DrumLaneHit(hit, laneOverride.PassIndex, startIn(lane, laneOverride.PassIndex, hit), laneOverride, false));
             }
         }
 
@@ -106,7 +106,7 @@ public static class DrumLanes
 
         lane.LengthBeats = newLength;
         lane.Hits = hits;
-        lane.Exceptions = [];
+        lane.Overrides = [];
         applyToNotes(clip, lane, stepBeats);
     }
 
@@ -283,12 +283,12 @@ public static class DrumLanes
                 hit.PassCondition = hit.PassCondition?.Shift(removedPassCount);
             }
 
-            foreach (DrumLaneException exception in lane.Exceptions)
+            foreach (DrumLaneOverride laneOverride in lane.Overrides)
             {
-                exception.PassIndex -= removedPassCount;
+                laneOverride.PassIndex -= removedPassCount;
             }
 
-            lane.Exceptions.RemoveAll(exception => exception.PassIndex < 0);
+            lane.Overrides.RemoveAll(laneOverride => laneOverride.PassIndex < 0);
             lane.ComposedClipLengthBeats = clip.LengthBeats;
             foreach (NoteDefinition note in clip.Notes)
             {
@@ -310,22 +310,22 @@ public static class DrumLanes
     {
         ArgumentNullException.ThrowIfNull(clip);
         ArgumentNullException.ThrowIfNull(note);
-        if (Find(clip, note.NoteNumber) is not { } lane || hitOf(lane, clip.LengthBeats, note) is not { IsSilent: false } composed || composed.Exception is not null == isOnlyHere)
+        if (Find(clip, note.NoteNumber) is not { } lane || hitOf(lane, clip.LengthBeats, note) is not { IsSilent: false } composed || composed.Override is not null == isOnlyHere)
         {
             return;
         }
 
-        if (composed.Exception is not { } exception)
+        if (composed.Override is not { } laneOverride)
         {
             NoteDefinition special = composed.Source.Clone();
             special.PassCondition = null;
             note.PassCondition = null;
-            lane.Exceptions.Add(new DrumLaneException { PassIndex = composed.PassIndex, ReplacedStartBeat = composed.Source.StartBeat, Hit = special });
+            lane.Overrides.Add(new DrumLaneOverride { PassIndex = composed.PassIndex, ReplacedStartBeat = composed.Source.StartBeat, Hit = special });
             return;
         }
 
-        lane.Exceptions.Remove(exception);
-        if (exception.ReplacedStartBeat is null && exception.Hit is { } hit)
+        lane.Overrides.Remove(laneOverride);
+        if (laneOverride.ReplacedStartBeat is null && laneOverride.Hit is { } hit)
         {
             int slot = slotIndex(hit.StartBeat, stepBeats);
             lane.Hits.RemoveAll(candidate => slotIndex(candidate.StartBeat, stepBeats) == slot);
@@ -338,7 +338,7 @@ public static class DrumLanes
     {
         ArgumentNullException.ThrowIfNull(clip);
         ArgumentNullException.ThrowIfNull(note);
-        return Find(clip, note.NoteNumber) is { } lane && hitOf(lane, clip.LengthBeats, note) is { Exception: not null };
+        return Find(clip, note.NoteNumber) is { } lane && hitOf(lane, clip.LengthBeats, note) is { Override: not null };
     }
 
     /// <summary>Rechnet die Noten eines Sounds neu, nachdem sein Muster geändert wurde.</summary>
@@ -371,10 +371,10 @@ public static class DrumLanes
             hit.StartBeat = rotate(hit.StartBeat);
         }
 
-        foreach (DrumLaneException exception in lane.Exceptions)
+        foreach (DrumLaneOverride laneOverride in lane.Overrides)
         {
-            exception.ReplacedStartBeat = exception.ReplacedStartBeat is double replaced ? rotate(replaced) : null;
-            if (exception.Hit is { } hit)
+            laneOverride.ReplacedStartBeat = laneOverride.ReplacedStartBeat is double replaced ? rotate(replaced) : null;
+            if (laneOverride.Hit is { } hit)
             {
                 hit.StartBeat = rotate(hit.StartBeat);
             }
@@ -541,9 +541,9 @@ public static class DrumLanes
 
     private static bool isReplaced(DrumLanePattern lane, int passIndex, double hitStartBeat)
     {
-        foreach (DrumLaneException exception in lane.Exceptions)
+        foreach (DrumLaneOverride laneOverride in lane.Overrides)
         {
-            if (exception.PassIndex == passIndex && exception.ReplacedStartBeat is double replaced && AreClose(replaced, hitStartBeat))
+            if (laneOverride.PassIndex == passIndex && laneOverride.ReplacedStartBeat is double replaced && AreClose(replaced, hitStartBeat))
             {
                 return true;
             }
@@ -581,10 +581,10 @@ public static class DrumLanes
             List<(NoteDefinition Hit, int PassIndex, int Slot)> remaining = [.. added.Select(place)];
 
             // Ausnahmen bleiben Ausnahmen, auch wenn man sie verschiebt.
-            HashSet<int> passesWithMovedExceptions = [];
+            HashSet<int> passesWithMovedOverrides = [];
             foreach (DrumLaneHit removedHit in removed)
             {
-                if (removedHit.Exception is not { } exception)
+                if (removedHit.Override is not { } laneOverride)
                 {
                     continue;
                 }
@@ -592,23 +592,23 @@ public static class DrumLanes
                 int index = remaining.FindIndex(candidate => candidate.PassIndex == removedHit.PassIndex && candidate.Slot == slotOf(removedHit.Source));
                 if (index >= 0)
                 {
-                    setExceptionHit(exception, remaining[index].Hit);
+                    setOverrideHit(laneOverride, remaining[index].Hit);
                     remaining.RemoveAt(index);
                     continue;
                 }
 
-                passesWithMovedExceptions.Add(removedHit.PassIndex);
-                exception.Hit = null;
+                passesWithMovedOverrides.Add(removedHit.PassIndex);
+                laneOverride.Hit = null;
             }
 
-            lane.Exceptions.RemoveAll(exception => exception.Hit is null && exception.ReplacedStartBeat is null);
+            lane.Overrides.RemoveAll(laneOverride => laneOverride.Hit is null && laneOverride.ReplacedStartBeat is null);
             if (onlyThisPass)
             {
                 foreach (DrumLaneHit removedHit in removed)
                 {
-                    if (removedHit.Exception is null)
+                    if (removedHit.Override is null)
                     {
-                        lane.Exceptions.Add(new DrumLaneException { PassIndex = removedHit.PassIndex, ReplacedStartBeat = removedHit.Source.StartBeat });
+                        lane.Overrides.Add(new DrumLaneOverride { PassIndex = removedHit.PassIndex, ReplacedStartBeat = removedHit.Source.StartBeat });
                     }
                 }
 
@@ -616,15 +616,15 @@ public static class DrumLanes
             }
             else
             {
-                applyToPattern(removed, remaining, passesWithMovedExceptions);
+                applyToPattern(removed, remaining, passesWithMovedOverrides);
             }
 
             lane.Hits.Sort((first, second) => first.StartBeat.CompareTo(second.StartBeat));
         }
 
-        private void applyToPattern(List<DrumLaneHit> removed, List<(NoteDefinition Hit, int PassIndex, int Slot)> added, HashSet<int> passesWithMovedExceptions)
+        private void applyToPattern(List<DrumLaneHit> removed, List<(NoteDefinition Hit, int PassIndex, int Slot)> added, HashSet<int> passesWithMovedOverrides)
         {
-            HashSet<NoteDefinition> removedHits = [.. removed.Where(hit => hit.Exception is null).Select(hit => hit.Source)];
+            HashSet<NoteDefinition> removedHits = [.. removed.Where(hit => hit.Override is null).Select(hit => hit.Source)];
             Dictionary<int, NoteDefinition> removedBySlot = [];
             foreach (NoteDefinition removedHit in removedHits)
             {
@@ -636,7 +636,7 @@ public static class DrumLanes
             foreach ((NoteDefinition hit, int passIndex, int slot) candidate in added)
             {
                 (NoteDefinition hit, int passIndex, int slot) = candidate;
-                if (!removedBySlot.ContainsKey(slot) && passesWithMovedExceptions.Contains(passIndex))
+                if (!removedBySlot.ContainsKey(slot) && passesWithMovedOverrides.Contains(passIndex))
                 {
                     addOnlyHere(candidate);
                     continue;
@@ -651,8 +651,8 @@ public static class DrumLanes
                 NoteDefinition? existing = removedBySlot.ContainsKey(slot) ? null : lane.Hits.Find(patternHit => slotOf(patternHit) == slot);
                 if (existing is not null)
                 {
-                    int suppressedCount = lane.Exceptions.RemoveAll(exception => exception.PassIndex == passIndex && exception.Hit is null
-                        && exception.ReplacedStartBeat is double replaced && AreClose(replaced, existing.StartBeat));
+                    int suppressedCount = lane.Overrides.RemoveAll(laneOverride => laneOverride.PassIndex == passIndex && laneOverride.Hit is null
+                        && laneOverride.ReplacedStartBeat is double replaced && AreClose(replaced, existing.StartBeat));
                     if (suppressedCount == 0)
                     {
                         // Auf einen gerade ausgelassenen Schlag gemalt: Er erklingt wieder jedes Mal.
@@ -663,54 +663,54 @@ public static class DrumLanes
                 }
 
                 lane.Hits.Add(hit);
-                relinkExceptions(slot, hit.StartBeat);
+                relinkOverrides(slot, hit.StartBeat);
             }
 
             foreach ((int slot, _) in removedBySlot)
             {
                 if (!changedSlots.Contains(slot))
                 {
-                    relinkExceptions(slot, null);
+                    relinkOverrides(slot, null);
                 }
             }
 
-            lane.Exceptions.RemoveAll(exception => exception.Hit is null && exception.ReplacedStartBeat is null);
+            lane.Overrides.RemoveAll(laneOverride => laneOverride.Hit is null && laneOverride.ReplacedStartBeat is null);
         }
 
         private void addOnlyHere((NoteDefinition Hit, int PassIndex, int Slot) added)
         {
-            DrumLaneException? exception = lane.Exceptions.Find(candidate => candidate.PassIndex == added.PassIndex
+            DrumLaneOverride? laneOverride = lane.Overrides.Find(candidate => candidate.PassIndex == added.PassIndex
                 && ((candidate.ReplacedStartBeat is double replaced && slotIndex(replaced, stepBeats) == added.Slot) || (candidate.Hit is { } other && slotOf(other) == added.Slot)));
-            if (exception is null)
+            if (laneOverride is null)
             {
-                exception = new DrumLaneException
+                laneOverride = new DrumLaneOverride
                 {
                     PassIndex = added.PassIndex,
                     ReplacedStartBeat = lane.Hits.Find(patternHit => slotOf(patternHit) == added.Slot)?.StartBeat,
                 };
-                lane.Exceptions.Add(exception);
+                lane.Overrides.Add(laneOverride);
             }
 
-            setExceptionHit(exception, added.Hit);
+            setOverrideHit(laneOverride, added.Hit);
         }
 
         // Ausnahmen folgen dem Schlag, den sie ersetzen; fällt er weg, stehen sie für sich.
-        private void relinkExceptions(int slot, double? newStartBeat)
+        private void relinkOverrides(int slot, double? newStartBeat)
         {
-            foreach (DrumLaneException exception in lane.Exceptions)
+            foreach (DrumLaneOverride laneOverride in lane.Overrides)
             {
-                if ((exception.ReplacedStartBeat is double replaced && slotIndex(replaced, stepBeats) == slot)
-                    || (newStartBeat is not null && exception.ReplacedStartBeat is null && exception.Hit is { } hit && slotOf(hit) == slot))
+                if ((laneOverride.ReplacedStartBeat is double replaced && slotIndex(replaced, stepBeats) == slot)
+                    || (newStartBeat is not null && laneOverride.ReplacedStartBeat is null && laneOverride.Hit is { } hit && slotOf(hit) == slot))
                 {
-                    exception.ReplacedStartBeat = newStartBeat;
+                    laneOverride.ReplacedStartBeat = newStartBeat;
                 }
             }
         }
 
-        private static void setExceptionHit(DrumLaneException exception, NoteDefinition hit)
+        private static void setOverrideHit(DrumLaneOverride laneOverride, NoteDefinition hit)
         {
             hit.PassCondition = null;
-            exception.Hit = hit;
+            laneOverride.Hit = hit;
         }
 
         private int slotOf(NoteDefinition hit) => slotIndex(hit.StartBeat, stepBeats);

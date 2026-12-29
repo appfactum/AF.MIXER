@@ -291,7 +291,7 @@ public sealed class DrumLaneTests
         Assert.DoesNotContain("PassCondition", System.Text.Json.JsonSerializer.Serialize(clip));
         DrumLanes.SetLength(clip, Kick, 4, 0.25);
         clip.DrumLanes![0].Hits[1].PassCondition = new DrumPassCondition(DrumPassRule.OnlyLast);
-        clip.DrumLanes[0].Exceptions.Add(new DrumLaneException { PassIndex = 1, ReplacedStartBeat = 0 });
+        clip.DrumLanes[0].Overrides.Add(new DrumLaneOverride { PassIndex = 1, ReplacedStartBeat = 0 });
         DrumLanes.Recompose(clip, Kick, 0.25);
         MidiClipDefinition loaded = System.Text.Json.JsonSerializer.Deserialize<MidiClipDefinition>(System.Text.Json.JsonSerializer.Serialize(clip))!;
         Assert.True(ClipSnapshots.AreEquivalent([clip], [loaded]));

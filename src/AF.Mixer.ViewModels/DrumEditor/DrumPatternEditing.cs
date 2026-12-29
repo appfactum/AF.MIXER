@@ -90,7 +90,7 @@ public static class DrumPatternEditing
             if (!copy)
             {
                 sourceLane.Hits.Clear();
-                sourceLane.Exceptions.Clear();
+                sourceLane.Overrides.Clear();
             }
         }
 
@@ -126,7 +126,7 @@ public static class DrumPatternEditing
         if (DrumLanes.Find(clip, noteNumber) is { } lane)
         {
             lane.Hits.Clear();
-            lane.Exceptions.Clear();
+            lane.Overrides.Clear();
         }
 
         return clip.Notes.RemoveAll(note => note.NoteNumber == noteNumber);
@@ -154,7 +154,7 @@ public static class DrumPatternEditing
         }
 
         lane.NoteNumber = noteNumber;
-        foreach (NoteDefinition hit in lane.Hits.Concat(lane.Exceptions.Select(exception => exception.Hit).OfType<NoteDefinition>()))
+        foreach (NoteDefinition hit in lane.Hits.Concat(lane.Overrides.Select(laneOverride => laneOverride.Hit).OfType<NoteDefinition>()))
         {
             hit.NoteNumber = noteNumber;
         }

@@ -47,7 +47,7 @@ public sealed record DrumPassCondition(DrumPassRule Rule, int Interval = 1, int 
 }
 
 /// <summary>Ausnahme in einem einzelnen Durchlauf einer Drum-Spur („Nur hier“).</summary>
-public sealed class DrumLaneException
+public sealed class DrumLaneOverride
 {
     /// <summary>Durchlauf ab 0.</summary>
     public int PassIndex { get; set; }
@@ -61,7 +61,7 @@ public sealed class DrumLaneException
     public NoteDefinition? Hit { get; set; }
 
     /// <summary>Tiefe Kopie.</summary>
-    public DrumLaneException Clone() => new() { PassIndex = PassIndex, ReplacedStartBeat = ReplacedStartBeat, Hit = Hit?.Clone() };
+    public DrumLaneOverride Clone() => new() { PassIndex = PassIndex, ReplacedStartBeat = ReplacedStartBeat, Hit = Hit?.Clone() };
 }
 
 /// <summary>
@@ -90,7 +90,7 @@ public sealed class DrumLanePattern
     public List<NoteDefinition> Hits { get; set; } = [];
 
     /// <summary>Ausnahmen einzelner Durchläufe.</summary>
-    public List<DrumLaneException> Exceptions { get; set; } = [];
+    public List<DrumLaneOverride> Overrides { get; set; } = [];
 
     /// <summary>Tiefe Kopie.</summary>
     public DrumLanePattern Clone() => new()
@@ -99,7 +99,7 @@ public sealed class DrumLanePattern
         LengthBeats = LengthBeats,
         ComposedClipLengthBeats = ComposedClipLengthBeats,
         Hits = [.. Hits.Select(hit => hit.Clone())],
-        Exceptions = [.. Exceptions.Select(exception => exception.Clone())],
+        Overrides = [.. Overrides.Select(laneOverride => laneOverride.Clone())],
     };
 
     /// <summary>True, wenn beide Spuren dasselbe Muster haben.</summary>
@@ -107,12 +107,12 @@ public sealed class DrumLanePattern
     {
         ArgumentNullException.ThrowIfNull(other);
         return NoteNumber == other.NoteNumber && DrumLanes.AreClose(LengthBeats, other.LengthBeats)
-            && Hits.Count == other.Hits.Count && Exceptions.Count == other.Exceptions.Count
+            && Hits.Count == other.Hits.Count && Overrides.Count == other.Overrides.Count
             && Hits.Zip(other.Hits).All(pair => DrumLanes.AreSameHit(pair.First, pair.Second))
-            && Exceptions.Zip(other.Exceptions).All(pair => AreSame(pair.First, pair.Second));
+            && Overrides.Zip(other.Overrides).All(pair => AreSame(pair.First, pair.Second));
     }
 
-    private static bool AreSame(DrumLaneException first, DrumLaneException second)
+    private static bool AreSame(DrumLaneOverride first, DrumLaneOverride second)
         => first.PassIndex == second.PassIndex
             && (first.ReplacedStartBeat is double firstStart
                 ? second.ReplacedStartBeat is double secondStart && DrumLanes.AreClose(firstStart, secondStart)
