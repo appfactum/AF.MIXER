@@ -1,0 +1,16 @@
+p_20: 930 Bilder
+0.00 CUE 0 Start
+0.00 Fenster MainWindow 1680 x 945
+0.00 Bild 0, 1 s
+6.57 CUE 14.66 Drums
+10.00 Bild 300, 102 s
+11.77 CUE 26.26 Aufbau
+13.73 CUE 30.66 Drop vorbereiten
+14.30 CUE 31.89 Drop
+14.33 CUE 32 Pad aus
+20.00 Bild 600, 214 s
+22.00 CUE 49.13 Aufnahme
+24.50 CUE 54.72 Szene
+30.00 Bild 900, 329 s
+ffmpeg 0
+fertig nach 341 s

@@ -1,0 +1,81 @@
+p_22: 930 Bilder
+0.00 CUE 0 Start
+0.00 CUE 0 Karte compressor
+0.00 Fenster MainWindow 1680 x 945
+KARTE 56 x 451, es fehlen 0
+0.00 Bild 0, 1 s
+0.40 CUE 0.93 Zeiger
+1.30 CUE 2.99 Drücken
+1.40 CUE 3.27 Klick
+INHALT 369 in 377
+KARTE 290 x 451, es fehlen 0
+1.57 CUE 3.62 Loslassen
+3.20 CUE 7.47 Karte multiband
+KARTE 56 x 503, es fehlen 0
+3.30 CUE 7.7 Zeiger
+4.20 CUE 9.75 Drücken
+4.30 CUE 10.03 Klick
+INHALT 409 in 429
+KARTE 290 x 503, es fehlen 0
+4.47 CUE 10.38 Loslassen
+6.00 CUE 14 Karte limiter
+KARTE 56 x 359, es fehlen 0
+6.10 CUE 14.23 Zeiger
+7.00 CUE 16.29 Drücken
+7.10 CUE 16.57 Klick
+INHALT 265 in 285
+KARTE 290 x 359, es fehlen 0
+7.27 CUE 16.92 Loslassen
+8.80 CUE 20.53 Karte gate
+KARTE 56 x 435, es fehlen 0
+8.90 CUE 20.77 Zeiger
+9.80 CUE 22.82 Drücken
+9.90 CUE 23.1 Klick
+INHALT 337 in 361
+KARTE 290 x 435, es fehlen 0
+10.00 Bild 300, 36 s
+10.07 CUE 23.45 Loslassen
+11.60 CUE 27.07 Karte deesser
+KARTE 56 x 359, es fehlen 0
+11.80 CUE 27.53 Zeiger
+12.70 CUE 29.59 Drücken
+12.80 CUE 29.87 Klick
+INHALT 277 in 285
+KARTE 290 x 359, es fehlen 0
+12.97 CUE 30.22 Loslassen
+14.60 CUE 34.07 Karte saturation
+KARTE 56 x 379, es fehlen 0
+14.90 CUE 34.77 Zeiger
+15.80 CUE 36.82 Drücken
+15.90 CUE 37.1 Klick
+INHALT 297 in 305
+KARTE 290 x 379, es fehlen 0
+16.07 CUE 37.45 Loslassen
+18.20 CUE 42.47 Karte overdrive
+KARTE 56 x 379, es fehlen 0
+18.40 CUE 42.93 Zeiger
+19.30 CUE 44.99 Drücken
+19.40 CUE 45.27 Klick
+INHALT 297 in 305
+KARTE 290 x 379, es fehlen 0
+19.57 CUE 45.62 Loslassen
+20.00 Bild 600, 70 s
+21.80 CUE 50.87 Karte distortion
+KARTE 56 x 451, es fehlen 0
+22.00 CUE 51.33 Zeiger
+22.90 CUE 53.39 Drücken
+23.00 CUE 53.67 Klick
+INHALT 369 in 377
+KARTE 290 x 451, es fehlen 0
+23.17 CUE 54.02 Loslassen
+25.40 CUE 59.27 Karte tuner
+KARTE 56 x 359, es fehlen 0
+25.60 CUE 59.73 Zeiger
+26.50 CUE 61.79 Drücken
+26.60 CUE 62.07 Klick
+INHALT 277 in 285
+KARTE 290 x 359, es fehlen 0
+26.77 CUE 62.42 Loslassen
+30.00 Bild 900, 109 s
+ffmpeg 0
+fertig nach 113 s

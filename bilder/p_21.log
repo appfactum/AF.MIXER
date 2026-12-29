@@ -1,0 +1,58 @@
+p_21: 930 Bilder
+0.00 CUE 0 Start
+0.00 CUE 0 Kette
+0.00 Fenster MainWindow 1680 x 945
+0.00 Bild 0, 1 s
+6.00 CUE 9.2 Karte eq
+KARTE 56 x 411, es fehlen 0
+6.40 CUE 9.81 Zeiger
+7.30 CUE 11.16 Drücken
+7.40 CUE 11.35 Klick
+INHALT 409 in 337
+KARTE 302 x 411, es fehlen 72
+7.57 CUE 11.58 Loslassen
+10.00 CUE 15.33 Karte filter
+KARTE 56 x 423, es fehlen 0
+10.00 Bild 300, 79 s
+10.30 CUE 15.79 Zeiger
+11.20 CUE 17.14 Drücken
+11.30 CUE 17.33 Klick
+INHALT 329 in 337
+KARTE 290 x 411, es fehlen 0
+11.47 CUE 17.56 Loslassen
+14.00 CUE 21.47 Karte wah
+KARTE 56 x 443, es fehlen 0
+14.30 CUE 21.93 Zeiger
+15.20 CUE 23.28 Drücken
+15.30 CUE 23.46 Klick
+INHALT 361 in 369
+KARTE 290 x 443, es fehlen 0
+15.47 CUE 23.69 Loslassen
+18.00 CUE 27.6 Karte chorus
+KARTE 56 x 419, es fehlen 0
+18.30 CUE 28.06 Zeiger
+19.20 CUE 29.41 Drücken
+19.30 CUE 29.59 Klick
+INHALT 337 in 345
+KARTE 290 x 419, es fehlen 0
+19.47 CUE 29.82 Loslassen
+20.00 Bild 600, 123 s
+22.00 CUE 33.73 Karte phaser
+KARTE 56 x 419, es fehlen 0
+22.30 CUE 34.19 Zeiger
+23.20 CUE 35.54 Drücken
+23.30 CUE 35.73 Klick
+INHALT 337 in 345
+KARTE 290 x 419, es fehlen 0
+23.47 CUE 35.96 Loslassen
+26.00 CUE 39.87 Karte tremolo
+KARTE 56 x 443, es fehlen 0
+26.30 CUE 40.33 Zeiger
+27.20 CUE 41.68 Drücken
+27.30 CUE 41.86 Klick
+INHALT 361 in 369
+KARTE 290 x 443, es fehlen 0
+27.47 CUE 42.09 Loslassen
+30.00 Bild 900, 168 s
+ffmpeg 0
+fertig nach 172 s
