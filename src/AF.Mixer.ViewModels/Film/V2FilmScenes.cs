@@ -488,7 +488,7 @@ public sealed class V2FilmScenes(MainViewModel main, IFilmAudio audio, Action<Ma
         {
             main.IsDockHidden = false;
             main.DockHeight = 420.0;
-            main.ShowTrackDevicesCommand.Execute(track);
+            main.ShowTrackDevicesCommand.Execute(main.Tracks[1]);
         });
         _tour.Point(13.2, () => new FilmFocus(null, "Named", RackName: _tour.Text("Effect_Add")));
         click(14.6, () => FilmPointer.Menu = new FilmFocus(null, RackName: _tour.Text("Effect_Add")));
