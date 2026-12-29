@@ -13,6 +13,14 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Fonts\Anton-Regular.ttf" LogicalName="AF.Mixer.Visuals.Fonts.Anton.ttf" />
+    <EmbeddedResource Include="Fonts\Inter-Bold.ttf" LogicalName="AF.Mixer.Visuals.Fonts.Inter.ttf" />
+    <EmbeddedResource Include="Fonts\Elegant-Bold.ttf" LogicalName="AF.Mixer.Visuals.Fonts.Elegant.ttf" />
+    <EmbeddedResource Include="Fonts\Monoton-Regular.ttf" LogicalName="AF.Mixer.Visuals.Fonts.Monoton.ttf" />
+    <EmbeddedResource Include="Fonts\PressStart2P-Regular.ttf" LogicalName="AF.Mixer.Visuals.Fonts.PressStart2P.ttf" />
+    <EmbeddedResource Include="Fonts\Caveat-Bold.ttf" LogicalName="AF.Mixer.Visuals.Fonts.Caveat.ttf" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Android\*.*" LogicalName="AF.Mixer.Visuals.Android.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AF.Mixer.Tests" />

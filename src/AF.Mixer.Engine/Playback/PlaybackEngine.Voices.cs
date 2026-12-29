@@ -29,6 +29,12 @@ public sealed partial class PlaybackEngine
     /// </summary>
     public void RefreshVoices()
     {
+        int scaleMask = new VoiceInput { KeyRoot = Project.KeyRootPitchClass, IsMinorKey = Project.KeyIsMinor }.ScaleMask;
+        foreach (TrackRuntime track in _tracks)
+        {
+            track.InstrumentNode.SongScaleMask = scaleMask;
+        }
+
         List<string> problems = [];
         for (int pass = 0; pass < MaximumLatencyPasses; pass++)
         {

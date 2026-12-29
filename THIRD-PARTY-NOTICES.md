@@ -59,6 +59,7 @@ Cowgill, Copyright (c) 2014-17; adaptation by S. Christian Collins, Copyright (c
 Copyright (c) 2002; Drumline Percussion by Michael Schorsch, Copyright (c) 2016. The full text is next to the file
 (`FluidR3Mono_License.md`). The sound set that ships with Windows (`gm.dls`, sounds licensed by Microsoft from Roland)
 is not distributed: AF.MIXER only reads it from the Windows folder of the user's own installation.
+AF Nebula also renders its factory recordings of real instruments from this bundled bank.
 SoundFont is a registered trademark of Creative Technology Ltd.
 
 Visualizer:
@@ -66,5 +67,15 @@ SkiaSharp (.NET Foundation and contributors, https://github.com/mono/SkiaSharp, 
 (Google LLC, https://skia.org, BSD-3-Clause). The style "Type poster" uses the typeface Anton (Copyright 2020 The Anton
 Project Authors, https://github.com/googlefonts/AntonFont, SIL Open Font License 1.1; full text in
 src/AF.Mixer.Visuals/Fonts/Anton-OFL.txt).
+
+The visualizer's text overlays use these typefaces, all under the SIL Open Font License 1.1 (full texts next to the fonts
+in src/AF.Mixer.Visuals/Fonts): Inter (Copyright 2020 The Inter Project Authors, https://github.com/rsms/inter; bold
+instance, subset), Caveat (Copyright 2014 The Caveat Project Authors, https://github.com/googlefonts/caveat; bold
+instance, subset), Monoton (Copyright 2011 Vernon Adams), Press Start 2P (Copyright 2012 The Press Start 2P Project
+Authors) and "AF Elegant", a renamed bold subset of Playfair Display (Copyright 2017 The Playfair Display Project
+Authors, https://github.com/clauseggers/Playfair-Display).
+
+The visualizer style "Android" shows a head rendered for AF.MIXER (scene in tools/android-portrait). Its face is shaped from
+the MakeHuman base mesh and targets (http://www.makehumancommunity.org, CC0 1.0 / public domain).
 
 Planned (later stages): Signalsmith Stretch (MIT).

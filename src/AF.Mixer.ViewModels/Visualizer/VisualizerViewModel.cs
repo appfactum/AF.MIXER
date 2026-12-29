@@ -81,6 +81,19 @@ public sealed class VisualizerPaletteItem : ObservableObject
     internal void RaiseChanged() => OnPropertyChanged(string.Empty);
 }
 
+/// <summary>Reiter des Einstellbereichs.</summary>
+public enum VisualizerPanelTab
+{
+    /// <summary>Stil: Beschreibung, Farbwelt, Stärke.</summary>
+    Style,
+
+    /// <summary>Texteinblendung.</summary>
+    Text,
+
+    /// <summary>Song als Video.</summary>
+    Video,
+}
+
 /// <summary>
 /// Visualizer: zeigt die gerade gespielte Musik als Bild. Hier stehen Auswahl und Daten; gezeichnet wird im
 /// <see cref="VisualRenderWorker"/> der Bühne. Stil, Farben und Stärke gehören zum Song.
@@ -92,6 +105,15 @@ public sealed class VisualizerViewModel : ObservableObject
 
     /// <summary>Stärkste Reaktion.</summary>
     public const double MaximumStrength = 1.6;
+
+    /// <summary>Kleinste Breite des Einstellbereichs.</summary>
+    public const double MinimumPanelWidth = 240.0;
+
+    /// <summary>Übliche Breite des Einstellbereichs.</summary>
+    public const double DefaultPanelWidth = 300.0;
+
+    /// <summary>Größte Breite des Einstellbereichs.</summary>
+    public const double MaximumPanelWidth = 640.0;
 
     private readonly MainViewModel _main;
     private readonly Services.ILocalizationService _localizationService;
@@ -107,8 +129,14 @@ public sealed class VisualizerViewModel : ObservableObject
         _localizationService = localizationService;
         Styles = [.. VisualStyle.All.Select(style => new VisualizerStyleItem(this, style))];
         Palettes = [.. VisualPalette.All.Select(palette => new VisualizerPaletteItem(this, palette))];
+        TextOptions = new VisualizerTextViewModel(this);
         ShowFullScreenCommand = new RelayCommand(() => FullScreenRequested?.Invoke(this, EventArgs.Empty));
-        localizationService.CultureChanged += (_, _) => raiseAll();
+        localizationService.CultureChanged += (_, _) =>
+        {
+            TextOptions.RefreshLocalization();
+            RefreshVideoRanges();
+            raiseAll();
+        };
     }
 
     /// <summary>Die Bühne soll den ganzen Bildschirm füllen.</summary>
@@ -116,6 +144,92 @@ public sealed class VisualizerViewModel : ObservableObject
 
     /// <summary>Alle Stile.</summary>
     public IReadOnlyList<VisualizerStyleItem> Styles { get; }
+
+    /// <summary>Texteinblendung.</summary>
+    public VisualizerTextViewModel TextOptions { get; }
+
+    /// <summary>Speichert den Song als Video mit dem gewählten Stil.</summary>
+    public IAsyncRelayCommand ExportVideoCommand => _main.ExportVideoCommand;
+
+    /// <summary>Offener Reiter des Einstellbereichs.</summary>
+    public VisualizerPanelTab PanelTab
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                // Schleife und Abschnitte können sich geändert haben, seit der Reiter zuletzt zu sehen war.
+                RefreshVideoRanges();
+                OnPropertyChanged(nameof(IsStyleTabOpen));
+                OnPropertyChanged(nameof(IsTextTabOpen));
+                OnPropertyChanged(nameof(IsVideoTabOpen));
+            }
+        }
+    }
+
+    /// <summary>True: Der Reiter „Stil“ ist offen.</summary>
+    public bool IsStyleTabOpen => PanelTab == VisualizerPanelTab.Style;
+
+    /// <summary>True: Der Reiter „Texte“ ist offen.</summary>
+    public bool IsTextTabOpen => PanelTab == VisualizerPanelTab.Text;
+
+    /// <summary>True: Der Reiter „Video“ ist offen.</summary>
+    public bool IsVideoTabOpen => PanelTab == VisualizerPanelTab.Video;
+
+    /// <summary>Breite des Einstellbereichs (wird gemerkt, gilt auch im eigenen Fenster).</summary>
+    public double PanelWidth
+    {
+        get => limitedPanelWidth(_main.VisualizerPanelWidth);
+        set
+        {
+            double limited = limitedPanelWidth(value);
+            if (Math.Abs(limited - PanelWidth) > 0.5)
+            {
+                _main.VisualizerPanelWidth = limited;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>Bereiche für das Video: Song, Schleife, Abschnitte.</summary>
+    public IReadOnlyList<Export.ExportRangeChoice> VideoRanges { get; private set; } = [];
+
+    /// <summary>Gewählter Bereich des Videos.</summary>
+    public Export.ExportRangeChoice? VideoRange
+    {
+        get;
+        set
+        {
+            // Eine Liste, die gerade neu entsteht, meldet null.
+            if (value is not null)
+            {
+                SetProperty(ref field, value);
+            }
+        }
+    }
+
+    /// <summary>True: Das Video blendet am Ende nach Schwarz.</summary>
+    public bool FadesOutVideo
+    {
+        get => _main.FadesOutVideo;
+        set
+        {
+            _main.FadesOutVideo = value;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>True: Das Video bekommt 60 statt 30 Bilder je Sekunde.</summary>
+    public bool IsSmoothVideo
+    {
+        get => _main.VideoFramesPerSecond > 30;
+        set
+        {
+            _main.VideoFramesPerSecond = value ? 60 : 30;
+            OnPropertyChanged();
+        }
+    }
 
     /// <summary>Alle Farbwelten.</summary>
     public IReadOnlyList<VisualizerPaletteItem> Palettes { get; }
@@ -156,10 +270,10 @@ public sealed class VisualizerViewModel : ObservableObject
     /// <summary>Stärke der Ausschläge.</summary>
     public double Strength
     {
-        get => limitedStrength(definition.Strength);
+        get => LimitedStrength(definition.Strength);
         set
         {
-            double limited = limitedStrength(value);
+            double limited = LimitedStrength(value);
             if (Math.Abs(limited - Strength) > 1e-6)
             {
                 definition.Strength = limited;
@@ -187,6 +301,12 @@ public sealed class VisualizerViewModel : ObservableObject
     }
 
     // Beim Programmstart fragt die Oberfläche schon, bevor das erste Projekt geladen ist.
+    /// <summary>Einstellungen des offenen Songs.</summary>
+    internal VisualizerDefinition Definition => definition;
+
+    /// <summary>Name des offenen Songs.</summary>
+    internal string ProjectName => _main.ProjectName;
+
     private VisualizerDefinition definition => _main.Project is { } project ? project.Visualizer : _noProject;
 
     /// <summary>
@@ -202,6 +322,8 @@ public sealed class VisualizerViewModel : ObservableObject
         request.Palette = Palette;
         request.Strength = (float)Strength;
         request.Title = _main.ProjectName;
+        request.Overlay = TextOptions.Overlay;
+        request.OverlayPreviewTime = TextOptions.PreviewTime;
         if (_main.PlaybackEngineForPreview is not PlaybackEngine engine)
         {
             Array.Clear(request.Samples);
@@ -221,13 +343,31 @@ public sealed class VisualizerViewModel : ObservableObject
         if (!ReferenceEquals(_shownProject, _main.Project))
         {
             _shownProject = _main.Project;
+            RefreshVideoRanges(keepsSelection: false);
             raiseAll();
         }
     }
 
+    /// <summary>Liest Schleife und Abschnitte neu; die Auswahl bleibt, solange es ihren Bereich noch gibt.</summary>
+    /// <param name="keepsSelection">False: wieder der ganze Song (anderes Projekt).</param>
+    internal void RefreshVideoRanges(bool keepsSelection = true)
+    {
+        string? key = keepsSelection ? VideoRange?.Key : null;
+        VideoRanges = _main.VideoRanges();
+        OnPropertyChanged(nameof(VideoRanges));
+        VideoRange = VideoRanges.FirstOrDefault(range => range.Key == key) ?? VideoRanges.FirstOrDefault();
+        OnPropertyChanged(nameof(VideoRange));
+    }
+
     internal string Text(string key) => _localizationService[key];
 
-    private static double limitedStrength(double strength) => double.IsFinite(strength) ? Math.Clamp(strength, MinimumStrength, MaximumStrength) : 1.0;
+    /// <summary>Die Einstellungen haben sich geändert: Das Projekt ist nicht mehr gespeichert.</summary>
+    internal void MarkProjectChanged() => _main.MarkProjectChanged();
+
+    /// <summary>Stärke im erlaubten Bereich, auch bei kaputten Werten aus einer Datei.</summary>
+    internal static double LimitedStrength(double strength) => double.IsFinite(strength) ? Math.Clamp(strength, MinimumStrength, MaximumStrength) : 1.0;
+
+    private static double limitedPanelWidth(double width) => double.IsFinite(width) ? Math.Clamp(width, MinimumPanelWidth, MaximumPanelWidth) : DefaultPanelWidth;
 
     private void refreshSong()
     {
@@ -259,6 +399,7 @@ public sealed class VisualizerViewModel : ObservableObject
     private void raiseAll()
     {
         OnPropertyChanged(string.Empty);
+        TextOptions.RaiseChanged();
         foreach (VisualizerStyleItem style in Styles)
         {
             style.RaiseChanged();

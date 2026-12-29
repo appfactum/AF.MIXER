@@ -94,6 +94,21 @@ public sealed class FileDialogService : IFileDialogService
     }
 
     /// <inheritdoc />
+    public string? ShowSaveVideoFileDialog(string suggestedFileName, string? initialDirectory)
+    {
+        SaveFileDialog saveFileDialog = new()
+        {
+            Title = _localizationService["Visualizer_ExportVideo"],
+            Filter = "MP4 (*.mp4)|*.mp4",
+            DefaultExt = ".mp4",
+            AddExtension = true,
+            FileName = SanitizeFileName(suggestedFileName),
+            InitialDirectory = ExistingOrEmpty(initialDirectory),
+        };
+        return saveFileDialog.ShowDialog(DialogOwner()) == true ? saveFileDialog.FileName : null;
+    }
+
+    /// <inheritdoc />
     public string? ShowOpenProgramDialog(string title)
     {
         OpenFileDialog openFileDialog = new()

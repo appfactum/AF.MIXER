@@ -94,6 +94,18 @@ public enum ExampleProjectKind
 
     /// <summary>Elektropop mit Vocoder: „Stromkreis“ (d-Moll, 112 BPM).</summary>
     Circuit,
+
+    /// <summary>Filmisch mit AF Materia: „Aggregatzustände“ (d-Moll, 96 BPM).</summary>
+    Matter,
+
+    /// <summary>Melodische Elektronik mit AF Vector: „Wanderkarte“ (fis-Moll, 104 BPM).</summary>
+    Atlas,
+
+    /// <summary>Filmische Elektronik mit AF Nebula: „Sternwarte“ (h-Moll, 82 BPM).</summary>
+    Observatory,
+
+    /// <summary>Helle Elektronik mit AF Prisma: „Spektralfarben“ (E-Dur, 100 BPM).</summary>
+    SpectralColours,
 }
 
 /// <summary>Angaben zu einem Beispielprojekt für Menü und Ersteinrichtung.</summary>
@@ -109,7 +121,7 @@ public sealed record ExampleProjectInfo(ExampleProjectKind Kind, string TitleKey
 /// Industrial und ein filmisches Stück für AF Schwarm (ExampleProjects.Migration.cs),
 /// zwei langsame Balladen (ExampleProjects.SlowBallads.cs), ein Stück mit AF Rondo (ExampleProjects.Orbit.cs), zwei
 /// klassische Stücke mit Elektronik (ExampleProjects.ChamberElectronic.cs), drei Techno-Stücke (ExampleProjects.Techno.cs)
-/// und drei Country-Songs (ExampleProjects.Country.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
+/// drei Country-Songs (ExampleProjects.Country.cs) und je ein Stück für AF Materia (ExampleProjects.Materia.cs) und AF Vector (ExampleProjects.Vector.cs). Jedes zeigt andere Funktionen: Abschnitte, Sends, Automation, LFO auf Instrument-Reglern, Sidechain,
 /// Arpeggiator, Effektketten, Swing, Parameter-Locks und die Kits von AF Pads. Alle Spuren sind ausgeschrieben.
 /// </summary>
 public static partial class ExampleProjects
@@ -143,6 +155,10 @@ public static partial class ExampleProjects
         new(ExampleProjectKind.NightTrain, "Example_NightTrain_Title", "Example_NightTrain_Description"),
         new(ExampleProjectKind.LastRound, "Example_LastRound_Title", "Example_LastRound_Description"),
         new(ExampleProjectKind.Circuit, "Example_Circuit_Title", "Example_Circuit_Description"),
+        new(ExampleProjectKind.Matter, "Example_Matter_Title", "Example_Matter_Description"),
+        new(ExampleProjectKind.Atlas, "Example_Atlas_Title", "Example_Atlas_Description"),
+        new(ExampleProjectKind.Observatory, "Example_Observatory_Title", "Example_Observatory_Description"),
+        new(ExampleProjectKind.SpectralColours, "Example_SpectralColours_Title", "Example_SpectralColours_Description"),
     ];
 
     /// <summary>Erzeugt ein Beispielprojekt; <paramref name="text"/> übersetzt Textschlüssel (Projekt- und Spurnamen).</summary>
@@ -176,6 +192,10 @@ public static partial class ExampleProjects
             ExampleProjectKind.NightTrain => CreateNightTrain(text),
             ExampleProjectKind.LastRound => CreateLastRound(text),
             ExampleProjectKind.Circuit => CreateCircuit(text),
+            ExampleProjectKind.Matter => CreateMatter(text),
+            ExampleProjectKind.Atlas => CreateAtlas(text),
+            ExampleProjectKind.Observatory => CreateObservatory(text),
+            ExampleProjectKind.SpectralColours => CreateSpectralColours(text),
             _ => CreatePop(text),
         };
         BalanceMix(project, kind, text);

@@ -12,6 +12,9 @@ public readonly record struct VisualNote(double Time, double Length, int Pitch, 
 {
     /// <summary>Ende in Sekunden.</summary>
     public double End => Time + Length;
+
+    /// <summary>Feste Nummer der Note für Zufallswerte (Ort, Form, Funken): in jedem Bild dieselbe.</summary>
+    public int Seed => (Pitch * 7_919) + (int)Math.Round(Time * 1_000.0) + (Part * 104_729);
 }
 
 /// <summary>Ein Schlag des Schlagzeugs.</summary>
@@ -30,9 +33,10 @@ public sealed class VisualSong
     private readonly VisualHit[] _kicks;
     private readonly VisualHit[] _snares;
     private readonly VisualHit[] _hats;
+    private readonly VisualNote[] _leadNotes;
 
     /// <summary>Erzeugt einen Song aus fertigen Noten (Beispielbild, Tests).</summary>
-    public VisualSong(TempoMap tempoMap, IEnumerable<VisualNote> notes, IEnumerable<VisualHit> kicks, IEnumerable<VisualHit> snares, IEnumerable<VisualHit> hats)
+    public VisualSong(TempoMap tempoMap, IEnumerable<VisualNote> notes, IEnumerable<VisualHit> kicks, IEnumerable<VisualHit> snares, IEnumerable<VisualHit> hats, double duration = 0.0)
     {
         ArgumentNullException.ThrowIfNull(tempoMap);
         _tempoMap = tempoMap;
@@ -44,6 +48,9 @@ public sealed class VisualSong
         LongestNote = _notes.Length == 0 ? 0.0 : _notes.Max(note => note.Length);
         LowestPitch = _notes.Length == 0 ? 48 : _notes.Min(note => note.Pitch);
         HighestPitch = _notes.Length == 0 ? 83 : _notes.Max(note => note.Pitch);
+        Duration = Math.Max(duration, Math.Max(_notes.Length == 0 ? 0.0 : _notes.Max(note => note.End), _kicks.Length == 0 ? 0.0 : _kicks[^1].Time));
+        LeadPart = findLeadPart();
+        _leadNotes = [.. _notes.Where(note => note.Part == LeadPart)];
     }
 
     /// <summary>Song ohne Noten.</summary>
@@ -60,6 +67,15 @@ public sealed class VisualSong
 
     /// <summary>Schläge der Hi-Hat.</summary>
     public ReadOnlySpan<VisualHit> Hats => _hats;
+
+    /// <summary>Noten der Melodie (<see cref="LeadPart"/>).</summary>
+    public ReadOnlySpan<VisualNote> LeadNotes => _leadNotes;
+
+    /// <summary>Stimme mit der Melodie: die im Mittel höchste, die oft genug spielt; −1 ohne Noten.</summary>
+    public int LeadPart { get; }
+
+    /// <summary>Länge des Songs in Sekunden.</summary>
+    public double Duration { get; }
 
     /// <summary>Anzahl der Stimmen mit Noten.</summary>
     public int PartCount { get; }
@@ -85,9 +101,51 @@ public sealed class VisualSong
     /// </summary>
     public ReadOnlySpan<VisualNote> NotesAround(double time, double lookBack, double lookAhead)
     {
-        int first = firstNoteFrom(time - Math.Max(lookBack, Math.Min(LongestNote, 30.0) + 0.5));
-        int end = firstNoteFrom(time + lookAhead);
+        int first = firstNoteFrom(_notes, time - Math.Max(lookBack, Math.Min(LongestNote, 30.0) + 0.5));
+        int end = firstNoteFrom(_notes, time + lookAhead);
         return _notes.AsSpan(first, end - first);
+    }
+
+    /// <summary>Noten, die im Zeitraum [<paramref name="start"/>, <paramref name="end"/>) beginnen.</summary>
+    public ReadOnlySpan<VisualNote> NotesStarting(double start, double end) => between(_notes, start, end);
+
+    /// <summary>Noten der Melodie, die im Zeitraum beginnen.</summary>
+    public ReadOnlySpan<VisualNote> LeadNotesStarting(double start, double end) => between(_leadNotes, start, end);
+
+    /// <summary>Schläge im Zeitraum [<paramref name="start"/>, <paramref name="end"/>).</summary>
+    public static ReadOnlySpan<VisualHit> HitsBetween(ReadOnlySpan<VisualHit> hits, double start, double end)
+    {
+        int first = 0;
+        while (first < hits.Length && hits[first].Time < start)
+        {
+            first++;
+        }
+
+        int last = first;
+        while (last < hits.Length && hits[last].Time < end)
+        {
+            last++;
+        }
+
+        return hits[first..last];
+    }
+
+    /// <summary>Tonhöhe als Stellung 0 (tiefste Note des Songs) … 1 (höchste).</summary>
+    public float PitchShare(int pitch) => HighestPitch == LowestPitch ? 0.5f : Math.Clamp((pitch - LowestPitch) / (float)(HighestPitch - LowestPitch), 0f, 1f);
+
+    /// <summary>Wie hell eine Stimme gerade ist: 1 beim Anschlag, dann abklingend.</summary>
+    public float PartPulse(int part, double time, double decaySeconds)
+    {
+        float strongest = 0f;
+        foreach (VisualNote note in NotesStarting(time - (decaySeconds * 4.0), time + 1e-4))
+        {
+            if (note.Part == part)
+            {
+                strongest = Math.Max(strongest, (float)Math.Exp(-(time - note.Time) / decaySeconds) * note.Velocity);
+            }
+        }
+
+        return strongest;
     }
 
     /// <summary>Nachhall des letzten Schlags: 1 beim Anschlag, dann abklingend; 0 ohne Schlag.</summary>
@@ -156,7 +214,8 @@ public sealed class VisualSong
             }
         }
 
-        return new VisualSong(tempoMap, notes, kicks, snares, hats);
+        double lastBeat = project.Tracks.SelectMany(track => track.Clips).Select(clip => clip.StartBeat + clip.LengthBeats).DefaultIfEmpty(0.0).Max();
+        return new VisualSong(tempoMap, notes, kicks, snares, hats, tempoMap.BeatToSeconds(lastBeat));
 
         void addNote(MidiClipDefinition clip, NoteDefinition note, bool isDrumTrack)
         {
@@ -195,14 +254,39 @@ public sealed class VisualSong
         }
     }
 
-    private int firstNoteFrom(double time)
+    private static ReadOnlySpan<VisualNote> between(VisualNote[] notes, double start, double end)
+    {
+        int first = firstNoteFrom(notes, start);
+        return notes.AsSpan(first, Math.Max(0, firstNoteFrom(notes, end) - first));
+    }
+
+    private int findLeadPart()
+    {
+        const int EnoughNotes = 8;
+        int lead = _notes.Length == 0 ? -1 : 0;
+        double highest = double.MinValue;
+        foreach (IGrouping<int, VisualNote> part in _notes.GroupBy(note => note.Part))
+        {
+            // Stimmen mit wenigen Noten sind selten die Melodie, auch wenn sie hoch liegen.
+            double average = part.Average(note => note.Pitch) - (part.Count() < EnoughNotes ? 60.0 : 0.0);
+            if (average > highest)
+            {
+                highest = average;
+                lead = part.Key;
+            }
+        }
+
+        return lead;
+    }
+
+    private static int firstNoteFrom(VisualNote[] notes, double time)
     {
         int lower = 0;
-        int upper = _notes.Length;
+        int upper = notes.Length;
         while (lower < upper)
         {
             int middle = (lower + upper) / 2;
-            if (_notes[middle].Time < time)
+            if (notes[middle].Time < time)
             {
                 lower = middle + 1;
             }

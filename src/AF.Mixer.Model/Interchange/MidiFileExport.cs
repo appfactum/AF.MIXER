@@ -106,6 +106,17 @@ public static class MidiFileExport
             InstrumentKind.Rack when preset.Contains("BASS", StringComparison.Ordinal) => 38,
             InstrumentKind.Rack => 81,
             InstrumentKind.Swarm => 94,
+            InstrumentKind.Materia when preset.Contains("BASS", StringComparison.Ordinal) => 32,
+            InstrumentKind.Materia => 12,
+            InstrumentKind.Vector when preset.Contains("BASS", StringComparison.Ordinal) => 32,
+            InstrumentKind.Vector when preset.Contains("LEAD", StringComparison.Ordinal) => 81,
+            InstrumentKind.Vector => 95,
+            InstrumentKind.Nebula when preset.Contains("BASS", StringComparison.Ordinal) => 32,
+            InstrumentKind.Nebula when preset.Contains("LEAD", StringComparison.Ordinal) => 81,
+            InstrumentKind.Nebula => 95,
+            InstrumentKind.Prisma when preset.Contains("BASS", StringComparison.Ordinal) => 32,
+            InstrumentKind.Prisma when preset.Contains("LEAD", StringComparison.Ordinal) => 81,
+            InstrumentKind.Prisma => 95,
             _ => 0,
         };
     }

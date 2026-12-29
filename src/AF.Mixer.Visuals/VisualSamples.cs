@@ -6,6 +6,7 @@ namespace AF.Mixer.Visuals;
 public static class VisualSamples
 {
     private const double ExampleTime = 9.3;
+    private const int HistorySteps = 135;
 
     private static readonly Lazy<VisualSong> ExampleSong = new(createSong);
 
@@ -17,10 +18,18 @@ public static class VisualSamples
     {
         ArgumentNullException.ThrowIfNull(palette);
         VisualScene scene = new() { Song = Song, Time = time, Title = "AF.MIXER", Colors = palette.ColorsFor(style) };
-        for (int band = 0; band < SoundFrame.BandCount; band++)
+
+        // Ein erfundener Verlauf, der bis zum Bild selbst wandert (für die Stile mit Blick zurück).
+        for (int step = HistorySteps; step >= 0; step--)
         {
-            float slope = 1f - (0.5f * band / SoundFrame.BandCount);
-            scene.Sound.Bands[band] = Math.Clamp(slope * (0.3f + (0.7f * VisualPainter.Noise(band, 11))), 0f, 1f);
+            for (int band = 0; band < SoundFrame.BandCount; band++)
+            {
+                float slope = 1f - (0.5f * band / SoundFrame.BandCount);
+                float swing = 0.75f + (0.25f * MathF.Sin((step * 0.21f) + (band * 0.5f)));
+                scene.Sound.Bands[band] = Math.Clamp(slope * swing * (0.3f + (0.7f * VisualPainter.Noise(band, 11))), 0f, 1f);
+            }
+
+            scene.History.Add(scene.Sound, time - (step * SoundHistory.StepSeconds));
         }
 
         for (int point = 0; point < SoundFrame.WaveCount; point++)

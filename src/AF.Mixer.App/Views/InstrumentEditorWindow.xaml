@@ -371,6 +371,98 @@
         </controls:FreeLayoutHost>
       </ScrollViewer>
 
+      <!-- AF Materia: eigener Editor, auf allen Stufen dieselbe Oberfläche -->
+      <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
+      <ScrollViewer x:Name="MateriaScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsMateriaEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding MateriaEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding MateriaEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:MateriaEditorView DataContext="{Binding MateriaEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
+      <!-- AF Vector: eigener Editor, auf allen Stufen dieselbe Oberfläche -->
+      <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
+      <ScrollViewer x:Name="VectorScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsVectorEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding VectorEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding VectorEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:VectorEditorView DataContext="{Binding VectorEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
+      <!-- AF Nebula: eigener Editor, auf allen Stufen dieselbe Oberfläche -->
+      <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
+      <ScrollViewer x:Name="NebulaScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsNebulaEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding NebulaEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding NebulaEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:NebulaEditorView DataContext="{Binding NebulaEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
+      <!-- AF Prisma: eigener Editor, auf allen Stufen dieselbe Oberfläche -->
+      <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
+      <ScrollViewer x:Name="PrismaScroller" Padding="16,14,16,10"
+                    Visibility="{Binding ShowsPrismaEditor, Converter={StaticResource BooleanToVisibility}}">
+        <ScrollViewer.Style>
+          <Style TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding PrismaEditor.ShowsSoundPage}" Value="True">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding PrismaEditor.ShowsPresetsPage}" Value="True">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ScrollViewer.Style>
+        <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
+          <views:PrismaEditorView DataContext="{Binding PrismaEditor}" />
+        </controls:FreeLayoutHost>
+      </ScrollViewer>
+
       <!-- AF Pads: eigener Editor auf allen Stufen (Einsteiger: Bank A, vier große Regler, Kits) -->
       <ScrollViewer x:Name="PadsScroller" HorizontalScrollBarVisibility="Disabled" Padding="16,14,16,10"
                     Visibility="{Binding ShowsPadsEditor, Converter={StaticResource BooleanToVisibility}}">

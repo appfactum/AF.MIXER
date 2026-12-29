@@ -34,7 +34,7 @@ public sealed class VisualSurface : IDisposable
         _painters = new VisualPainter[painterCount];
         for (int index = 0; index < painterCount; index++)
         {
-            _painters[index] = new VisualPainter();
+            _painters[index] = new VisualPainter { IsOnGraphicsCard = _openGl is not null };
         }
     }
 
@@ -43,6 +43,15 @@ public sealed class VisualSurface : IDisposable
 
     /// <summary>Womit gezeichnet wird (für das Protokoll).</summary>
     public string Description => OperatingSystem.IsWindows() && _openGl is not null ? "OpenGL, " + _openGl.Renderer : "CPU";
+
+    /// <summary>Arbeitet Nachrichten des verborgenen Fensters der Grafikkarte ab; zwischen zwei Bildern aufrufen.</summary>
+    public void PumpMessages()
+    {
+        if (OperatingSystem.IsWindows() && IsOnGraphicsCard)
+        {
+            OpenGlContext.PumpMessages();
+        }
+    }
 
     /// <summary>Zeichnet ein Bild in einen Puffer.</summary>
     /// <param name="style">Stil.</param>

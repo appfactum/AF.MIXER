@@ -86,7 +86,7 @@ public sealed class ExportViewModel : ObservableObject
             new(AudioExportFormat.OggVorbis, Text("Export_FormatOgg")),
             new(AudioExportFormat.Opus, Text("Export_FormatOpus")),
         ];
-        Ranges = [.. BuildRanges(project)];
+        Ranges = [.. BuildRanges(project, localizationService)];
         Normalizations =
         [
             new(string.Empty, Text("Export_NormalizeNone")),
@@ -400,24 +400,26 @@ public sealed class ExportViewModel : ObservableObject
         settings.FfmpegPath = _ffmpegPath.Trim();
     }
 
-    private IEnumerable<ExportRangeChoice> BuildRanges(ProjectDocument project)
+    /// <summary>Bereiche eines Songs: alles, die Schleife, jeder Abschnitt.</summary>
+    internal static IEnumerable<ExportRangeChoice> BuildRanges(ProjectDocument project, ILocalizationService localizationService)
     {
-        yield return new ExportRangeChoice(null, null, Text("Export_RangeSong"), "song");
+        CultureInfo culture = localizationService.CurrentCulture;
+        yield return new ExportRangeChoice(null, null, localizationService["Export_RangeSong"], "song");
         if (project.LoopEndBeat > project.LoopStartBeat + 1e-6)
         {
             MeterMap meter = MeterMap.FromProject(project);
             yield return new ExportRangeChoice(
                 project.LoopStartBeat,
                 project.LoopEndBeat,
-                string.Format(Culture, Text("Export_RangeLoop"), meter.BarAtBeat(project.LoopStartBeat) + 1, meter.BarAtBeat(project.LoopEndBeat - 1e-6) + 1),
+                string.Format(culture, localizationService["Export_RangeLoop"], meter.BarAtBeat(project.LoopStartBeat) + 1, meter.BarAtBeat(project.LoopEndBeat - 1e-6) + 1),
                 "loop");
         }
 
         for (int sectionIndex = 0; sectionIndex < project.Sections.Count; sectionIndex++)
         {
             SongSection section = project.Sections[sectionIndex];
-            string name = section.CustomName.Length > 0 ? section.CustomName : Text("Section_" + section.KindKey);
-            yield return new ExportRangeChoice(section.StartBeat, section.StartBeat + section.LengthBeats, string.Format(Culture, Text("Export_RangeSection"), name), "section:" + sectionIndex.ToString(CultureInfo.InvariantCulture));
+            string name = section.CustomName.Length > 0 ? section.CustomName : localizationService["Section_" + section.KindKey];
+            yield return new ExportRangeChoice(section.StartBeat, section.StartBeat + section.LengthBeats, string.Format(culture, localizationService["Export_RangeSection"], name), "section:" + sectionIndex.ToString(CultureInfo.InvariantCulture));
         }
     }
 

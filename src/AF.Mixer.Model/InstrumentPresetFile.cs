@@ -42,6 +42,10 @@ public sealed class InstrumentPresetFile
     /// <summary>Klangdaten des Instruments.</summary>
     public string Data { get; set; } = string.Empty;
 
+    /// <summary>Beigelegte Aufnahmen, die im Klang stecken (Kennung → Daten).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, string>? EmbeddedAudio { get; set; }
+
     /// <summary>Als JSON-Text (eingerückt, gut lesbar).</summary>
     public string ToJson() => JsonSerializer.Serialize(this, InstrumentPresetJsonContext.Default.InstrumentPresetFile);
 
@@ -64,6 +68,7 @@ public sealed class InstrumentPresetFile
             preset.Name = (preset.Name ?? string.Empty).Trim();
             preset.Category = (preset.Category ?? string.Empty).Trim();
             preset.Author ??= string.Empty;
+            EmbeddedAudioFiles.Register(preset.EmbeddedAudio);
             return preset;
         }
         catch (JsonException)

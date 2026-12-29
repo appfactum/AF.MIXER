@@ -113,6 +113,13 @@ public sealed class ProjectDocument
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public MasterAssistantSettings? MasterAssistant { get; set; }
 
+    /// <summary>
+    /// Beigelegte Aufnahmen, die in Klängen stecken (Kennung → Daten). Nur in Dateien; im Speicher ist das Feld leer, damit
+    /// Rückgängig-Schritte klein bleiben.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, string>? EmbeddedAudio { get; set; }
+
     /// <summary>Spuren in Anzeigereihenfolge.</summary>
     public List<TrackDefinition> Tracks { get; set; } = [];
 
@@ -278,6 +285,30 @@ public enum InstrumentKind
     /// AF Schwarm: 64 Stimmen, die im Takt von Akkord zu Akkord fliegen; fünf Hauptregler von der Fläche bis zum Chaos.
     /// </summary>
     Swarm,
+
+    /// <summary>
+    /// AF Materia: Synthesizer mit berechneten Körpern – Schlag und Reibung bringen zwei gekoppelte Körper aus wählbarem
+    /// Material zum Schwingen.
+    /// </summary>
+    Materia,
+
+    /// <summary>
+    /// AF Vector: Synthesizer mit einer Klangkarte – bis zu acht Quellen liegen als Orte darauf, jede Note wandert auf einem
+    /// Weg hindurch.
+    /// </summary>
+    Vector,
+
+    /// <summary>
+    /// AF Nebula: Granular-Synthesizer – bis zu vier Wolken zerlegen Aufnahmen oder den Live-Eingang in kurze Körner und
+    /// stimmen sie auf die Taste.
+    /// </summary>
+    Nebula,
+
+    /// <summary>
+    /// AF Prisma: additiver Synthesizer – zerlegt zwei Klänge in ihre Teiltöne, verwandelt sie ineinander, rastet sie auf
+    /// Akkorde ein und formt jeden Teilton einzeln.
+    /// </summary>
+    Prisma,
 }
 
 /// <summary>Hilfen zu <see cref="InstrumentKind"/>.</summary>

@@ -14,7 +14,6 @@ public sealed class TypePosterStyle : VisualStyle
     private const float LetterSize = 200f;
     private const int MaximumLines = 3;
 
-    private static readonly Lazy<SKTypeface> PosterFont = new(loadPosterFont);
     private static readonly Dictionary<string, Letter> Letters = [];
 
     /// <inheritdoc />
@@ -192,7 +191,7 @@ public sealed class TypePosterStyle : VisualStyle
             }
 
             // Zeichen, die die Plakatschrift nicht hat (andere Alphabete), kommen aus einer Schrift des Systems.
-            SKTypeface typeface = PosterFont.Value;
+            SKTypeface typeface = VisualFonts.Poster;
             if (!hasGlyphs(typeface, character) && SKFontManager.Default.MatchCharacter(null, SKFontStyle.Bold, null, char.ConvertToUtf32(character, 0)) is { } other)
             {
                 typeface = other;
@@ -221,12 +220,6 @@ public sealed class TypePosterStyle : VisualStyle
         using SKFont font = new(typeface, LetterSize);
         using SKPath shape = font.GetTextPath("H", new SKPoint(0f, 0f));
         return shape.IsEmpty ? new SKRect(0f, -LetterSize * 0.75f, LetterSize * 0.5f, 0f) : shape.TightBounds;
-    }
-
-    private static SKTypeface loadPosterFont()
-    {
-        using Stream? stream = typeof(TypePosterStyle).Assembly.GetManifestResourceStream("AF.Mixer.Visuals.Fonts.Anton.ttf");
-        return (stream is null ? null : SKTypeface.FromStream(stream)) ?? SKTypeface.Default;
     }
 
     private sealed record Letter(SKPath? Shape, SKRect Bounds, float LineTop, float LineHeight);

@@ -370,6 +370,7 @@ public sealed partial class MainViewModel
         Define("project.export", "Menu_Project", "Menu_Export", "Help_Export", ExportAudioCommand, ShortcutKey.Control("E"));
         Define("project.masterAssistant", "Menu_Project", "Menu_MasterAssistant", "Help_MasterAssistant", OpenMasterAssistantCommand);
         Define("project.settings", "Menu_Project", "Menu_ProjectSettings", "Help_ProjectSettings", OpenProjectSettingsCommand, ShortcutKey.ControlShift("P"));
+        Define("project.exportVideo", "Menu_Project", "Visualizer_ExportVideo", "Help_ExportVideo", ShowVideoExportCommand);
         Define("project.cancelExport", "Menu_Project", "Menu_CancelExport", "Help_CancelExport", CancelExportCommand);
         Define("project.importMidi", "Menu_Project", "Menu_ImportMidi", "Help_ImportMidi", ImportMidiCommand, ShortcutKey.ControlShift("I"));
         Define("project.exportMidi", "Menu_Project", "Menu_ExportMidi", "Help_ExportMidi", ExportMidiCommand);
@@ -743,6 +744,7 @@ public sealed partial class MainViewModel
         yield return MenuEntryViewModel.Separator();
         yield return Entry("project.settings");
         yield return Entry("project.export");
+        yield return Entry("project.exportVideo");
         yield return Entry("project.masterAssistant");
         if (IsExporting)
         {

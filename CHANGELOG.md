@@ -2,6 +2,108 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## AF Prisma: neuer Synthesizer aus Teiltönen
+
+- **Neues Instrument „AF Prisma“:** Zerlegt zwei Klänge in ihre einzelnen Teiltöne und setzt daraus einen neuen zusammen, mit bis zu 512 Teiltönen je Stimme.
+- **Echte Verwandlung statt Überblenden:** Auf halbem Weg zwischen Cello und Stimme klingt ein einziges neues Instrument. Tonhöhen, Farbe, Bewegung und Geräusch lassen sich gemeinsam oder getrennt verwandeln.
+- **Magnet:** Teiltöne rasten auf Halbtöne, die Tonleiter des Songs oder die gerade gespielten Töne ein. So klingen auch Glocken und Metall rein zu jedem Akkord.
+- **Relief:** Ein Filter, das jeden Teilton einzeln einstellt: Tiefpass von sanft bis senkrecht, Band, Kamm, Vokal oder eine frei gezeichnete Kurve. Der Bass-Schutz erhält das Fundament.
+- **Ausklang und Fächer:** Jeder Teilton bekommt eigenen Einsatz, Ausklang und Platz im Raum. Verwischen macht aus Sprache oder Musik eine Fläche.
+- **Quellen:** 39 Werksspektren (echte Instrumente spielt AF GMSynth aus der mitgelieferten Klangbank), von Hand gezeichnete Teiltöne, eigene Dateien, der Klang einer anderen Spur, Audio-Clips oder der Live-Eingang. Eigene Aufnahmen werden im Klang mitgespeichert.
+- **Bühne im Editor:** Zwei Lichtstrahlen laufen in ein Glasprisma, jeder Teilton tritt als farbiger Strahl aus. Ziehen am Prisma verwandelt den Klang, ein Klick auf einen Strahl spielt nur diesen Teilton.
+- **Vollständige Modulation und Effekte** wie bei AF Nebula, dazu 64 Werksklänge in acht Gruppen.
+- **Neues Beispielprojekt „Spektralfarben“:** Zehn von zwölf Spuren spielen AF Prisma.
+
+## AF Nebula: neuer Synthesizer aus Klangkörnern
+
+- **Neues Instrument „AF Nebula“:** Bis zu vier Wolken aus kurzen Klangstücken (Körnern), jede mit eigener Aufnahme. Der Ort wandert durch die Aufnahme, steht still oder läuft rückwärts, je Note, gemeinsam oder nach der Position im Song.
+- **Drei Stimmungen:** Frei lässt die Aufnahme, wie sie ist. Gestimmt zieht jedes Korn auf den gespielten Ton. Im Gleichklang schwingen alle Körner zusammen, das ergibt einen klaren, ruhigen Ton. Formant hält die Klangfarbe über die Tastatur fest.
+- **Aufnahmen aus vielen Quellen:** 35 Werksaufnahmen, eigene Dateien, der Klang einer anderen Spur, Audio-Clips des Songs oder der Live-Eingang (Spur, Mikrofon oder Datei). Der Live-Eingang lässt sich einfrieren und als Aufnahme übernehmen.
+- **Echte Instrumente:** Cello, Geige, Streicher, Konzertgitarre, Harfe, Klavier, Flöte, Bambusflöte, Klarinette, Horn, Orgel, Chor, Spieluhr, Glocke, Kalimba und Marimba spielt AF GMSynth aus der mitgelieferten Klangbank. Stimmen, Glas, Natur und Elektronik werden berechnet.
+- **Eigene Aufnahmen reisen mit:** Bis zu 60 Sekunden je Wolke stehen verlustfrei gepackt im Projekt und im gespeicherten Klang. Dateien aus einer Sample-Bibliothek werden nur verknüpft.
+- **Ordnung nach Klang:** Auf Wunsch liegen alle Stellen aller Aufnahmen als Sternkarte vor dir, von dunkel bis hell und von glatt bis rau.
+- **Bühne im Editor:** Jedes klingende Korn leuchtet dort auf, wo es gelesen wird, daneben fallen die Körner der letzten zwei Sekunden mit Länge und Tonhöhe. Ein Klick in die Aufnahme spielt genau diese Stelle.
+- **Vollständige Modulation:** drei LFOs, zwei freie Hüllkurven, Schritte, acht Makros, 24 Matrix-Plätze (auch der Pegel des Live-Eingangs steuert), XY-Pad mit Morph, dazu Filter, Drive, Chorus, Delay und Hall.
+- **64 Werksklänge** in acht Gruppen: Flächen, Stimmen, Akustisches, Glas und Glocken, Bass, Melodie, Rhythmus, Landschaften.
+- **Neues Beispielprojekt „Sternwarte“:** Zehn von zwölf Spuren spielen AF Nebula.
+
+## AF Vector: neuer Synthesizer mit Klangkarte
+
+- **Neues Instrument „AF Vector“:** Bis zu acht Quellen liegen als Orte auf einer Karte, jede Note wandert auf einem Weg hindurch und klingt nach dem, was in ihrer Nähe liegt. Eine Quelle ist eine von 120 Wavetables, FM, Rauschen, eine eigene Aufnahme oder eine eigene Wavetable, mit eigener Tonhöhe, eigenem Filterversatz, Hallanteil und Panorama.
+- **Drei Arten von Zwischenklang:** Überblenden bei gleicher Lautstärke, Verschmelzen (die Obertöne wandern vom einen Klang zum anderen) und Modulieren.
+- **Weg und Umlauf:** sechs Formen oder selbst gezeichnet, frei oder im Takt, je Note, gemeinsam oder nach der Position im Song. Mit Zeitraster und Einrasten springt der Klang im Rhythmus von Quelle zu Quelle. Jede Quelle kann zusätzlich eine Wellenfolge spielen.
+- **Klangkarte im Editor:** Alle klingenden Noten wandern sichtbar über die Karte, daneben die Obertöne als Landschaft. Quellen lassen sich ziehen, eine freie Stelle gedrückt halten spielt genau dort.
+- **Vollständige Modulation:** drei LFOs, zwei freie Hüllkurven, Schritte, acht Makros, 24 Matrix-Plätze (auch Ort und Nähe zu einer Quelle steuern), XY-Pad mit Morph, dazu Filter, Drive, Chorus, Delay und Hall.
+- **64 Werksklänge** in acht Gruppen: Flächen, Reisen, Stimmen, Glas und Glocken, Bass, Melodie, Rhythmus, Fremdes.
+- **Neues Beispielprojekt „Wanderkarte“:** Acht von zehn Spuren spielen AF Vector, eine Automation schiebt die Fläche quer über die Karte.
+
+## AF Materia: neuer Synthesizer aus schwingenden Körpern
+
+- **Neues Instrument „AF Materia“:** Statt Oszillatoren schwingen zwei Körper. Du wählst ihre Form (Saite, Stab, Fell, Platte, Röhre, Glas, Glocke oder Fremdkörper) und ihr Material stufenlos von Gummi über Holz, Stein und Glas bis Stahl, schlägst sie an oder streichst sie mit Bogen, Atem, Rauschen oder Funken.
+- **Zwei Körper wirken aufeinander:** nebeneinander, in Reihe (A treibt B) oder in Wechselwirkung, bei der die Energie hin und her wandert.
+- **Bühne im Editor:** Beide Körper sind zu sehen, wie sie gerade schwingen, berechnet aus dem echten Klang. Ein Klick auf einen Körper schlägt ihn genau dort an.
+- **Vollständige Modulation:** drei LFOs, zwei freie Hüllkurven, Schritte, acht Makros, 24 Matrix-Plätze, XY-Pad mit Morph, dazu Filter, Drive, Chorus, Delay, Hall und mitschwingende Saiten. „Variation“ leitet mit einem Klick einen verwandten Klang ab.
+- **64 Werksklänge** in acht Gruppen: Zupfen, Schlagen, Streichen und Atem, Glocken und Metall, Bass, Flächen, Bewegung, Fremdartiges. Eigene Klänge lassen sich speichern, die Schnellregler automatisieren.
+- **Neues Beispielprojekt „Aggregatzustände“:** Zehn von zwölf Spuren spielen AF Materia, eine Automation führt die Zupffigur von Gummi bis Stahl.
+
+## Visualizer: Neon-Racer
+
+- **Neuer Stil „Neon-Racer“:** Ein futuristischer Sportwagen aus Neonlinien rast nachts durch die Stadt, und die Musik kommt ihm entgegen. Jede Note liegt als Licht auf der Straße und zerspringt genau auf ihrem Ton am Bug, jeder Bassschlag ist ein Neontor, durch das er schießt. In den Hochhäusern leuchten so viele Stockwerke, wie ihr Frequenzbereich laut ist, Klangbänder laufen über den Leitplanken. Der Wagen spiegelt sich auf der nassen Straße, die Rücklichter leuchten mit dem Bass.
+
+## Visualizer: Neon-Blaster
+
+- **Neuer Stil „Neon-Blaster“:** Ein Ghettoblaster der 80er, nur aus gebogenen Neonröhren in grellem Gelb, Grün und Rot, schwebt im Raum und pulsiert mit dem Bass. Die Membranen stoßen beim Schlag nach vorn, die Skala zeigt das Spektrum, die Kassette läuft, Regler und Pegel bewegen sich zur Musik. Aus den Boxen kommen Schallringe, Schleier und Funken, jede Note springt als kleine Neonform heraus.
+
+## Visualizer: Androidin
+
+- **Neuer Stil „Androidin“:** Der fotorealistische Kopf einer Roboterfrau mit Kopfhörern. Sie hört still und mit geschlossenen Augen zu, der Klang liegt in der Luft: Sechs Schleier aus Licht, je Frequenzbereich einer, wandern vom Kopfhörer durch den Raum, Bassschläge werfen Druckwellen, jede Note leuchtet auf und zerstäubt. Der Ring am Kopfhörer zeigt das Spektrum, und das Licht auf ihrem Gesicht folgt der Musik in den Farben der Farbwelt.
+
+## Visualizer: acht sachliche Stile, acht Farbwelten
+
+- **Acht neue Stile nur aus Linien, Kurven und Flächen,** die die Musik steuert, alle mit Spiegelung: Spektrum, Wellenband, Ringspektrum, Säulenfeld, Klangkurve, Akkordkreis, Klangkugel und Stimmenlinien.
+- **Acht neue Farbwelten:** Schwarz-Weiß, Arktis, Kupfer, Lavendel, Smaragd, Mitternacht und Bernstein, Bordeaux und Pastell. Sie gelten für alle 31 Stile.
+
+## Visualizer: ruhigere Blitze
+
+- „Hardrock“: Bei Snare-Wirbeln blitzt nur noch der erste Schlag, statt dass sich viele Blitze zu einem Flackern überlagern.
+
+## Tippen in Textfeldern
+
+- Behoben: In Textfeldern fehlten Buchstaben, die auch Tastenkürzel sind (M, R, C, Q, auch groß geschrieben). Das betraf alle Textfelder im Hauptfenster und in den eigenen Fenstern von Mixer und Visualizer.
+
+## Visualizer: Flackern im Verlauf
+
+- Behoben: In einzelnen Bildern fehlte der jüngste Klang. Klanggebirge, Schallplatte, CD und Strichmännchen konnten dadurch kurz zucken, vor allem im Video.
+
+## Visualizer: CD
+
+- **Neuer Stil „CD“:** Eine schillernde Scheibe schwebt über Wasser und spiegelt sich darin. Tore aus Licht tragen das Spektrum heran, jeder Bassschlag wirft Ringe ins Wasser. Die Noten liegen als Spuren auf der CD, der Laser liest sie genau auf ihrem Ton. Alle acht Takte dreht sie sich zwischen Regenbogen und bedruckter Seite mit dem Songtitel.
+
+## Visualizer: Strichmännchen
+
+- **Neuer Stil „Strichmännchen“:** Drei Figuren tanzen unter der Discokugel auf einer leuchtenden Tanzfläche, jeder Schritt sitzt auf dem Schlag. Zehn Tänze, von der Luftgitarre bis zur Drehung, wechseln alle zwei Takte: mal jeder für sich, mal alle gemeinsam. Laute Musik macht die Schritte größer, die Mitten bewegen den Mund.
+
+## Visualizer: Reiter und anpassbare Breite
+
+- Der Einstellbereich rechts hat jetzt die Reiter **Stil**, **Texte** und **Video**. Vollbild ist ein Symbol daneben.
+- **Breite ziehen:** Der Trenner macht den Bereich breiter oder schmaler, breite Bereiche ordnen Felder und Farbwelten in mehr Spalten. Die Breite wird gemerkt und gilt auch im eigenen Fenster. Doppelklick stellt die übliche wieder her.
+- **Video:** Als Bereich lassen sich der ganze Song, die Schleife oder ein Abschnitt wählen; das Ausblenden am Ende ist abschaltbar. „Projekt → Als Video exportieren …“ führt zu diesem Reiter.
+
+## Visualizer: Video und Texteinblendung
+
+- **Als Video exportieren:** speichert den Song als MP4 in Full HD (1920 × 1080, H.264 und AAC), mit dem gewählten Stil und dem Ton wie beim Audioexport. 30 oder 60 Bilder je Sekunde. Die Statusleiste zeigt Fortschritt und Restzeit, weiterarbeiten und abbrechen geht jederzeit. Zu finden im Visualizer und im Menü „Projekt“.
+- **Text einblenden:** Titel, Interpret, Album und eine freie Zeile, mit sechs Animationen, sechs Schriften, drei Lagen und den Farben der Farbwelt. Am Anfang, am Anfang und Ende oder die ganze Zeit. Vorschau, Vollbild und Video zeigen dasselbe; jede Änderung führt den Text gleich vor.
+- Den Film schreibt Windows selbst, auf der Grafikkarte, wenn sie es kann. Fehlt der Encoder (N-Editionen ohne „Media Feature Pack“), springt ein installiertes ffmpeg ein.
+- Ein Abbruch oder Fehler lässt eine schon vorhandene Datei unberührt.
+- Neue Schriften (SIL OFL): Inter, Playfair Display (als „AF Elegant“), Monoton, Press Start 2P, Caveat.
+
+## Visualizer: 21 Stile
+
+- **Achtzehn neue Stile:** Techno (Laserhalle), Rock (Verstärkerwand und Gitarrenhals), Hardrock (Feuer und Blitz), Industrial (Maschinenhalle), Klanggarten, Tiefsee, Kaleidoskop, Tinte und Papier, Umlaufbahnen, Nordlicht, Papiertheater, Schallplatte, Pixel-Held, Murmelbahn, Kirchenfenster, Feuerwerk und Klanggebirge.
+- **Kassette:** Eine Compact Cassette schwebt räumlich über spiegelndem Boden, mit Neonkanten und Lichtreflexen. Die Noten laufen auf dem Tonband um sie herum, die Wickel wandern mit der Songposition, alle acht Takte dreht sie auf die andere Seite.
+- Alle folgen den echten Noten und Schlägen des Songs, lassen sich in jeder Farbwelt zeigen und verzichten auf vollflächiges Blitzen.
+- Das Mausrad blättert durch die Reihe der Stile.
+
 ## Visualizer, erste Etappe
 
 - **Neuer Reiter „Visualizer“** ganz rechts (Strg+8): zeigt die gerade gespielte Musik als bewegtes Bild im Format 16:9.

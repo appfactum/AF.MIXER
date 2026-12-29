@@ -1,4 +1,5 @@
 using AF.Mixer.Visuals.Styles;
+using AF.Mixer.Visuals.Styles.Graphs;
 
 namespace AF.Mixer.Visuals;
 
@@ -21,7 +22,15 @@ public abstract class VisualStyle
     public virtual bool IsLight => false;
 
     /// <summary>Alle Stile in der Reihenfolge der Auswahl.</summary>
-    public static IReadOnlyList<VisualStyle> All { get; } = [new NeonKeysStyle(), new NeonCityStyle(), new TypePosterStyle()];
+    public static IReadOnlyList<VisualStyle> All { get; } = 
+    [
+        new NeonKeysStyle(), new NeonCityStyle(), new CassetteStyle(), new CompactDiscStyle(), new StickDancersStyle(), new AndroidStyle(), new NeonBlasterStyle(), new NeonRacerStyle(), new TechnoStyle(), new RockStyle(), new HardRockStyle(), new IndustrialStyle(),
+        new SoundGardenStyle(), new DeepSeaStyle(), new KaleidoscopeStyle(), new InkStyle(), new OrbitsStyle(), new AuroraStyle(),
+        new PaperStyle(), new RecordStyle(), new PixelHeroStyle(), new MarblesStyle(), new StainedGlassStyle(), new FireworksStyle(),
+        new SoundRidgesStyle(), new TypePosterStyle(),
+        new SpectrumStyle(), new WaveBandStyle(), new RingSpectrumStyle(), new ColumnFieldStyle(),
+        new SoundCurveStyle(), new ChordCircleStyle(), new SoundSphereStyle(), new VoiceLinesStyle(),
+    ];
 
     /// <summary>Stil zu einer Kennung (unbekannt: der erste).</summary>
     public static VisualStyle Find(string? identifier)
@@ -29,4 +38,13 @@ public abstract class VisualStyle
 
     /// <summary>Zeichnet das Bild.</summary>
     public abstract void Draw(VisualPainter painter, VisualScene scene);
+
+    /// <summary>Sinus als kurze Zahl; der Winkel darf mit der Songzeit wachsen.</summary>
+    protected static float Sine(double angle) => (float)Math.Sin(angle);
+
+    /// <summary>Wert zwischen zwei Werten (0 = erster, 1 = zweiter).</summary>
+    protected static float Between(float first, float second, float share) => first + ((second - first) * share);
+
+    /// <summary>Rest einer Teilung, immer zwischen 0 und <paramref name="length"/> (endlos laufende Hintergründe).</summary>
+    protected static float Wrap(double value, double length) => (float)(value - (Math.Floor(value / length) * length));
 }

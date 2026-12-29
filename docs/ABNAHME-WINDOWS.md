@@ -2321,3 +2321,129 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 225.6 Doppelklick auf das Bild: Vollbild auf demselben Bildschirm. Leertaste startet und stoppt, der Mauszeiger verschwindet, Esc schließt.
 - [ ] 225.7 Einstellungen → Diagnose-Protokoll einschalten, Visualizer öffnen: Im Protokoll steht „visualizer: OpenGL, …“ mit dem Namen der Grafikkarte.
 - [ ] 225.8 Mixer-Fenster abdocken, verschieben, schließen: verhält sich wie vorher.
+
+## 226. Visualizer: 21 Stile
+
+- [ ] 226.1 Alle 21 Stile bei laufendem Song durchklicken: Jeder bewegt sich flüssig mit der Musik, der Ton bleibt ohne Aussetzer. Das Mausrad blättert durch die Reihe.
+- [ ] 226.2 „Rock“: Eine Melodie leuchtet auf den richtigen Saiten und Bünden. „Murmelbahn“: Die Murmeln treffen ihren Klangstab genau, wenn der Ton zu hören ist.
+- [ ] 226.3 „Industrial“: Die Presse schlägt auf jeden Bassschlag zu. „Hardrock“: Jeder Snare-Schlag ist ein Blitz.
+- [ ] 226.4 „Schallplatte“ und „Schriftplakat“ zeigen den Songtitel.
+- [ ] 226.6 „Kassette“: Der Songtitel steht auf dem Etikett, das Licht auf dem Band ist vorn in der Mitte, wenn sein Ton klingt. Nach acht Takten dreht sie auf Seite B.
+- [ ] 226.5 Wiedergabe anhalten: Das Bild kommt nach wenigen Sekunden zur Ruhe.
+
+## 227. Visualizer: Video und Texteinblendung
+
+- [ ] 227.1 Visualizer → „Als Video exportieren …“: Es entsteht eine MP4-Datei mit 1920 × 1080. Sie läuft in der Windows-Medienwiedergabe und auf YouTube, Bild und Ton passen vom Anfang bis zum Ende zusammen.
+- [ ] 227.2 Die Farben im Video sehen aus wie auf der Bühne (Schwarz ist schwarz, nichts wirkt ausgewaschen).
+- [ ] 227.3 Während des Exports einen Song abspielen und Noten ändern: AF.MIXER bleibt bedienbar, das Video zeigt den Stand vom Start des Exports.
+- [ ] 227.4 Export abbrechen: Es bleibt keine Datei zurück, eine frühere Fassung ist unverändert.
+- [ ] 227.5 „60 Bilder je Sekunde“ einschalten: Das Video läuft sichtbar flüssiger.
+- [ ] 227.6 „Text einblenden“: Alle Animationen, Schriften und Lagen durchgehen. Jede Änderung ist gleich auf der Bühne zu sehen, auch bei stehendem Song. Tippen in den Feldern löst keine Tastenkürzel aus.
+- [ ] 227.7 Text „Am Anfang und Ende“: Im Video steht er an beiden Stellen, in Vorschau und Vollbild auch.
+- [ ] 227.8 Diagnose-Protokoll nach einem Export: „video export: OpenGL, …, Windows“.
+
+## 228. Visualizer: Reiter und anpassbare Breite
+
+- [ ] 228.1 Reiter „Stil“, „Texte“, „Video“ wechseln: Jeder zeigt nur seine Einstellungen, das Symbol daneben öffnet das Vollbild.
+- [ ] 228.2 Trenner links vom Einstellbereich ziehen: Der Bereich wird breiter und schmaler, die Bühne passt sich an und bleibt 16:9. Felder ordnen sich in zwei bis vier Spalten.
+- [ ] 228.3 Programm neu starten und Visualizer abdocken: Die Breite ist noch da. Doppelklick auf den Trenner stellt sie zurück. Ein schmales Fenster lässt der Bühne ihren Platz.
+- [ ] 228.4 Video: Bereich „Schleife“ und einen Abschnitt exportieren. Bild und Ton passen zusammen, der Text erscheint am Anfang des Ausschnitts.
+- [ ] 228.5 „Projekt → Als Video exportieren …“ öffnet den Visualizer mit dem Reiter „Video“, auch wenn er im eigenen Fenster steht.
+
+## 229. Visualizer: Strichmännchen
+
+- [ ] 229.1 Stil „Strichmännchen“ bei laufendem Song: Die drei tanzen auf dem Schlag, alle zwei Takte wechselt der Tanz, jeder zweite ist gemeinsam.
+- [ ] 229.2 Eine ruhige und eine laute Stelle vergleichen: Die Schritte werden mit der Lautstärke größer. Beim Anhalten bleiben sie stehen.
+
+## 230. Visualizer: CD
+
+- [ ] 230.1 Stil „CD“ bei laufendem Song: Die Spuren leuchten unten am Laser genau auf ihrem Ton auf. Bewegt sich flüssig, der Ton bleibt ohne Aussetzer.
+- [ ] 230.2 Nach acht Takten dreht sie sich auf die bedruckte Seite, der Songtitel ist gut zu lesen.
+- [ ] 230.3 Stil „Kassette“ sieht aus wie vorher.
+
+## 231. Tippen in Textfeldern
+
+- [ ] 231.1 Visualizer → Texte, Browser-Suche und Spurname: „AF.MIXER Marc Quer rmcq“ lässt sich vollständig tippen, auch im abgedockten Visualizer.
+- [ ] 231.2 Ohne Textfeld wirken die Kürzel wie vorher: M stumm, Umschalt+M Solo, R Aufnahme, C Metronom, Leertaste Wiedergabe, Entf löscht.
+- [ ] 231.3 Bedienkarte offen (Klick auf eine Note): Entf, Strg+Z und Leertaste wirken weiterhin.
+
+## 232. Visualizer: sachliche Stile, neue Farbwelten
+
+- [ ] 232.1 Die acht Stile am Ende der Reihe bei laufendem Song durchklicken: Jeder folgt der Musik flüssig, auch bei einem Song nur aus Aufnahmen.
+- [ ] 232.2 „Akkordkreis“: Ein C-Dur-Akkord spannt ein Dreieck zwischen C, G und E auf. „Stimmenlinien“: Die Punkte sitzen an der Abspiellinie, wenn der Ton klingt.
+- [ ] 232.3 Alle 14 Farbwelten mit einem hellen und einem dunklen Stil ansehen. „Schwarz-Weiß“ enthält keine Farbe.
+
+## 233. Visualizer: Androidin
+
+- [ ] 233.1 Stil „Androidin“ bei laufendem Song: Der Kopf steht still, Schleier, Druckwellen und Lichtpunkte folgen der Musik flüssig, auch im Vollbild. Der Ton bleibt ohne Aussetzer.
+- [ ] 233.2 Farbwelten „Ozean“, „Gold“ und „Schwarz-Weiß“: Licht am Kopf und Schleier wechseln die Farbe.
+- [ ] 233.3 Einen Abschnitt als Video exportieren: Das Bild sieht aus wie in der Vorschau, die Ränder des Kopfs sind sauber.
+
+## 234. Visualizer: Neon-Blaster
+
+- [ ] 234.1 Stil „Neon-Blaster“ bei laufendem Song: Gerät und Membranen pulsieren auf der Bassdrum, die Skala folgt dem Spektrum, alles läuft flüssig, auch im Vollbild. Der Ton bleibt ohne Aussetzer.
+- [ ] 234.2 Der Neonschein ist weich, ohne Streifen oder Kanten, auch im exportierten Video.
+- [ ] 234.3 Einige Farbwelten durchklicken: Röhren und Klang wechseln die Farbe.
+
+## 235. Visualizer: Neon-Racer
+
+- [ ] 235.1 Stil „Neon-Racer“ bei laufendem Song: Noten erreichen den Bug genau auf ihrem Ton, der Wagen durchfährt die Tore auf der Bassdrum. Die Fahrt läuft flüssig, auch im Vollbild, der Ton bleibt ohne Aussetzer.
+- [ ] 235.2 Ein Song nur aus Aufnahmen: Tore kommen im Takt, Häuser und Klangbänder folgen dem Klang.
+- [ ] 235.3 Einige Farbwelten durchklicken: Wagen, Stadt und Straße wechseln die Farbe.
+
+## 236. AF Materia
+
+- [ ] 236.1 Neue Spur mit „AF Materia“ anlegen und den Editor öffnen: Signalweg, Bühne, Detailfeld, Pad und Modulationsleiste sind vollständig zu sehen, hell und dunkel.
+- [ ] 236.2 Tasten spielen: Beide Körper bewegen sich flüssig zum Ton, die Teiltöne darunter folgen, der Ton bleibt ohne Aussetzer. Klick auf einen Körper schlägt ihn an und setzt den Anschlagpunkt.
+- [ ] 236.3 Karten „Körper A“ und „Körper B“: Form wählen, den Materialregler von Gummi bis Stahl ziehen. Der Klang ändert sich stufenlos, Strg+Z nimmt den ganzen Zug zurück.
+- [ ] 236.4 Kopplung umschalten, „Variation“ mehrmals drücken, danach mit Strg+Z zurück.
+- [ ] 236.5 Aus jeder der acht Gruppen einen Klang anhören, tief und hoch: Gestrichene Klänge treffen die gespielte Tonhöhe, nichts ist auffällig lauter als der Rest.
+- [ ] 236.6 Eine Modulationsquelle auf einen Regler ziehen: violetter Ring, der Regler bewegt sich beim Spielen mit.
+- [ ] 236.7 Beispielprojekt „Aggregatzustände“ abspielen, dabei den Editor der Spur „Zupfklang“ offen lassen: Das Material wandert sichtbar und hörbar von Gummi bis Stahl.
+- [ ] 236.8 AF Materia auf dem Spielplatz als Instrument wählen und eine Szene starten.
+
+## 237. AF Vector
+
+- [ ] 237.1 Neue Spur mit „AF Vector“ anlegen und den Editor öffnen: Signalweg, Klangkarte mit Obertönen, Detailfeld, Mischung und Modulationsleiste sind vollständig zu sehen, hell und dunkel.
+- [ ] 237.2 Tasten spielen: Jede Note wandert als heller Punkt mit Schweif über die Karte, Klang, Mischung und Obertöne folgen, der Ton bleibt ohne Aussetzer.
+- [ ] 237.3 Eine Quelle ziehen, eine freie Stelle gedrückt halten und weiterziehen (der Ton folgt der Maus), Doppelklick auf eine freie Stelle legt eine Quelle an. Strg+Z nimmt jeden Schritt zurück.
+- [ ] 237.4 „Weg zeichnen“ einschalten und einen Strich ziehen: Die Noten folgen ihm. Karte „Weg“ wählen und Punkte einzeln ziehen.
+- [ ] 237.5 „Wählen …“: andere Wavetable, Rauschen, eine eigene Aufnahme (WAV oder MP3). Die Aufnahme klingt auf jeder Taste in der richtigen Tonhöhe.
+- [ ] 237.6 Überblenden, Verschmelzen und Modulieren nacheinander wählen, während ein Akkord klingt: kein Knacken, etwa gleiche Lautstärke.
+- [ ] 237.7 Karte „Wellenfolge“ einschalten und Balken zeichnen: Der laufende Schritt leuchtet, die Quelle wechselt im Takt.
+- [ ] 237.8 Neben dem Detailfeld zwischen „Mischung“ und „Pad“ umschalten; das Pad verschiebt den Ort.
+- [ ] 237.9 Aus jeder der acht Gruppen einen Klang anhören, tief und hoch: Nichts ist auffällig lauter als der Rest.
+- [ ] 237.10 Beispielprojekt „Wanderkarte“ abspielen, dabei den Editor der Spur „Fläche“ offen lassen: Die Automation schiebt die Noten sichtbar über die Karte.
+- [ ] 237.11 AF Vector auf dem Spielplatz als Instrument wählen und eine Szene starten.
+
+## 238. AF Nebula
+
+- [ ] 238.1 Neue Spur mit „AF Nebula“ anlegen und den Editor öffnen: Signalweg, Aufnahme mit Kornregen, Detailfeld, Wolken und Modulationsleiste sind vollständig zu sehen, hell und dunkel.
+- [ ] 238.2 Tasten spielen: Körner leuchten in der Aufnahme auf, der Kornregen läuft flüssig, der Ton bleibt ohne Aussetzer.
+- [ ] 238.3 Orange Marke und gestrichelte Linie ziehen, dann an eine andere Stelle klicken und ziehen: Der Ton folgt der Maus. Strg+Z nimmt jeden Zug zurück.
+- [ ] 238.4 Oben auf „Klang“ umschalten: Die Sternkarte erscheint, das Kreuz lässt sich ziehen, Körner blitzen auf den Sternen auf.
+- [ ] 238.5 „Wählen …“: Werksaufnahme, eigene Datei (WAV oder MP3), „Klang einer Spur“ und „Audio-Clip des Songs“. Eine gesungene oder gespielte Aufnahme klingt mit „Gestimmt“ auf jeder Taste richtig.
+- [ ] 238.6 Projekt mit eigener Aufnahme speichern, die Audiodatei verschieben und das Projekt neu öffnen: Der Klang ist unverändert.
+- [ ] 238.7 „Live-Eingang“ wählen, rechts unter „Live“ das Mikrofon einstellen, sprechen und dabei Tasten halten. „Einfrieren“ hält den Klang an, „Aufnehmen“ macht daraus eine feste Aufnahme.
+- [ ] 238.8 Karte „Stimmung“: zwischen „Frei“, „Gestimmt“ und „Im Gleichklang“ wechseln, während ein Akkord klingt: kein Knacken, etwa gleiche Lautstärke. „Formant“ aufdrehen und hohe Töne spielen: Die Stimme bleibt dieselbe.
+- [ ] 238.9 Zweite Wolke mit „+“ einschalten, unter „Wolken“ die Pegel ziehen, Wolke wieder ausschalten.
+- [ ] 238.10 Aus jeder der acht Gruppen einen Klang anhören, tief und hoch: Nichts ist auffällig lauter als der Rest.
+- [ ] 238.11 Beispielprojekt „Sternwarte“ abspielen, dabei den Editor der Spur „Fläche“ offen lassen: Die Marke wandert mit der Automation durch die Aufnahme.
+- [ ] 238.12 AF Nebula auf dem Spielplatz als Instrument wählen und eine Szene starten.
+- [ ] 238.13 Werksaufnahmen „Cello“, „Geige“, „Konzertgitarre“, „Klavier“ und „Chor“ nacheinander wählen: Sie klingen wie die Instrumente aus AF GMSynth.
+
+## 239. AF Prisma
+
+- [ ] 239.1 Neue Spur mit „AF Prisma“ anlegen und den Editor öffnen: Signalweg, Prisma, Spektrum mit Relief, Detailfeld, „Verwandlung“ und Modulationsleiste sind vollständig zu sehen, hell und dunkel. Der Kopf mit Quellen und Morph passt in eine Zeile.
+- [ ] 239.2 Akkorde spielen: Farbige Strahlen treten aus dem Prisma und wandern flüssig nach rechts, der Ton bleibt ohne Aussetzer. Nach dem Verklingen steht das Bild still.
+- [ ] 239.3 Links am Prisma auf und ab ziehen: Der Klang verwandelt sich ohne Sprung von A nach B. Strg+Z nimmt den Zug zurück.
+- [ ] 239.4 Einen Strahl anklicken und halten: Nur dieser Teilton klingt. Nach dem Loslassen klingt wieder alles.
+- [ ] 239.5 Rechts im Spektrum ziehen: Die orange Kurve folgt der Maus, die Karte „Relief“ steht auf „Gezeichnet“, der Klang folgt.
+- [ ] 239.6 „Verwandlung“: einen der vier Balken ziehen. „Morph“ springt auf „Getrennt“, die anderen drei bleiben stehen.
+- [ ] 239.7 Klang „Glocken im Akkord“: Akkorde wechseln. Die Glocken klingen immer rein dazu. Karte „Brechung“ auf „Frei“ stellen: Sie klingen wieder wie echte Glocken.
+- [ ] 239.8 Karte „Quellen“, „Wählen …“: Werksspektrum, „Teiltöne zeichnen“ (Balken mit der Maus ziehen), eigene Datei, „Klang einer Spur“ und „Audio-Clip des Songs“. Eine gesungene oder gespielte Aufnahme klingt auf jeder Taste richtig.
+- [ ] 239.9 „Live-Eingang“ wählen, rechts unter „Live“ das Mikrofon einstellen, sprechen und dabei Akkorde halten: Der Akkord spricht. „Eingang einfrieren“ hält den Klang an, „Aufnehmen“ macht daraus eine feste Aufnahme.
+- [ ] 239.10 Projekt mit eigener Aufnahme speichern, die Audiodatei verschieben und das Projekt neu öffnen: Der Klang ist unverändert.
+- [ ] 239.11 Aus jeder der acht Gruppen einen Klang anhören, tief und hoch: Nichts ist auffällig lauter als der Rest.
+- [ ] 239.12 Beispielprojekt „Spektralfarben“ abspielen, dabei den Editor der Spur „Fläche“ offen lassen: Die Strahlen rasten bei jedem Akkord neu ein, der Ring am Morph folgt der Automation.
+- [ ] 239.13 AF Prisma auf dem Spielplatz als Instrument wählen und eine Szene starten.

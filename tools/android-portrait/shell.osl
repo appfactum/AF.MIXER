@@ -1,0 +1,30 @@
+// Weiße Schale: Fugen, Schrauben, Leuchtlinien
+float seg(point p, point a, point b){ vector ab=b-a; float t=clamp(dot(p-a,ab)/dot(ab,ab),0,1); return length(p-(a+t*ab)); }
+float curve(point p, point a, point b, point c){ float best=1e9; point last=a; for(int n=1;n<=16;n++){ float t=n/16.0; point q=(1-t)*(1-t)*a+2*t*(1-t)*b+t*t*c; best=min(best,seg(p,last,q)); last=q;} return best; }
+shader shell(point P0=P, output float Seam=0, output float Led=0, output float Height=0, output float Inner=0, output float Screw=0)
+{
+  float x=P0[0], y=P0[1], z=P0[2], ax=abs(x); point q=point(0,y,z);
+  float s=1e9, led=1e9;
+  if(z>5.7){
+    // Scheitelplatte
+    float crown=(z-7.42)-(y+1.24)*0.30-0.55*ax*ax;
+    float front=y+1.02;
+    s=min(s,abs(crown)*0.9);
+    if(crown>0){ s=min(s,abs(ax-0.17-0.05*(y+1.2))*0.95); }
+    if(crown>0.035 && ax<0.17+0.05*(y+1.2)-0.035) { float c2=abs(crown-0.075); led=min(led, max(c2, ax-0.12)); }
+    // Schläfe zur Wange
+    if(ax>0.3){ s=min(s,curve(q,point(0,-1.02,7.49),point(0,-0.98,7.20),point(0,-0.79,7.04)));
+      float c1=curve(q,point(0,-0.985,6.30),point(0,-1.10,6.22),point(0,-1.06,5.80)); s=min(s,c1);
+      float c3=curve(q,point(0,-0.86,6.94),point(0,-0.80,6.74),point(0,-0.92,6.50)); led=min(led,c3);
+      point holes[4]={point(0,-0.93,7.10),point(0,-0.98,6.40),point(0,-1.00,6.12),point(0,-0.60,7.42)};
+      for(int n=0;n<4;n++){ float d=distance(q,holes[n]); Screw=max(Screw,(1-smoothstep(0.013,0.016,d))); s=min(s,abs(d-0.016)*1.6); } }
+    if(y<-1.0 && z<6.05) s=min(s,abs(ax-0.13-(6.05-z)*0.25)*0.95);
+  } else {
+    s=min(s,abs(ax-0.62-(y+0.3)*0.2)); s=min(s,abs(z-4.93+0.25*ax)*0.9);
+    led=min(led,abs(z-5.05+0.16*ax));
+  }
+  Inner = (ax<0.32 && z>6.08 && z<6.5 && y>-1.30+ax*0.75 && y<-0.45) ? 1:0;
+  if(Inner>0){s=1e9;led=1e9;}
+  Seam=1-smoothstep(0.0030,0.0060,s); Led=1-smoothstep(0.0040,0.0065,led);
+  Height=-max(1-smoothstep(0.003,0.013,s),0.6*(1-smoothstep(0.004,0.011,led)));
+}

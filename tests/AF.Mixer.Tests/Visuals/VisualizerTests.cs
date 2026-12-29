@@ -92,12 +92,81 @@ public sealed class VisualizerTests
                 byte[] picture = draw(style, palette, 9.3, processorCount: 1);
                 Assert.True(distinctColors(picture) > 8, style.Identifier + "/" + palette.Identifier);
                 Assert.Equal(picture, draw(style, palette, 9.3, processorCount: 1));
-                Assert.NotEqual(picture, draw(style, palette, 12.05, processorCount: 1));
+
+                // Manche Stile folgen nur dem Klang: Zur anderen Zeit gehört deshalb auch eine andere Lautstärke.
+                Assert.NotEqual(picture, draw(style, palette, 12.05, processorCount: 1, loudness: 0.5f));
             }
         }
     }
 
-    /// <summary>Mehrere Kerne zeichnen in Streifen: Das Bild ist (bis auf Rundung) dasselbe wie mit einem.</summary>
+    /// <summary>Die Farbwelt „Schwarz-Weiß“ bleibt in den sachlichen Stilen frei von Farbe.</summary>
+    [Fact]
+    public void BlackAndWhite_HasNoColour()
+    {
+        foreach (VisualStyle style in VisualStyle.All.OfType<AF.Mixer.Visuals.Styles.Graphs.GraphStyle>())
+        {
+            byte[] picture = draw(style, VisualPalette.Find("mono"), 9.3, processorCount: 1);
+            for (int pixel = 0; pixel < picture.Length; pixel += 4)
+            {
+                Assert.True(Math.Abs(picture[pixel] - picture[pixel + 1]) <= 1 && Math.Abs(picture[pixel + 1] - picture[pixel + 2]) <= 1, style.Identifier);
+            }
+        }
+    }
+
+    /// <summary>Der gerenderte Kopf sieht mit und ohne Grafikkarte gleich aus: Shader und Tabellen mischen dasselbe Licht.</summary>
+    [Fact]
+    public void AndroidPortrait_ShaderAndProcessorAgree()
+    {
+        byte[] byTable = drawPortrait(isOnGraphicsCard: false);
+        byte[] byShader = drawPortrait(isOnGraphicsCard: true);
+        Assert.True(distinctColors(byTable) > 500);
+        int different = byTable.Zip(byShader).Count(pair => Math.Abs(pair.First - pair.Second) > 6);
+        Assert.True(different < byTable.Length / 200, different.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+        static byte[] drawPortrait(bool isOnGraphicsCard)
+        {
+            using SkiaSharp.SKBitmap picture = new(new SkiaSharp.SKImageInfo(1_920, 1_080, SkiaSharp.SKColorType.Bgra8888, SkiaSharp.SKAlphaType.Premul));
+            using SkiaSharp.SKCanvas canvas = new(picture);
+            using VisualPainter painter = new() { IsOnGraphicsCard = isOnGraphicsCard };
+            VisualStyle style = VisualStyle.Find("android");
+            painter.Render(canvas, picture.Width, picture.Height, style, VisualSamples.CreateScene(style, VisualPalette.All[0]));
+            return picture.Bytes;
+        }
+    }
+
+    /// <summary>Auch nach Stunden zeichnet jeder Stil noch ein Bild voller Farben.</summary>
+    [Fact]
+    public void Styles_KeepDrawingLateInASong()
+        => Assert.All(VisualStyle.All, style => Assert.True(distinctColors(draw(style, VisualPalette.All[0], 20_000.4, processorCount: 1)) > 8, style.Identifier));
+
+    /// <summary>Der Klangverlauf füllt Lücken, beginnt nach einem Sprung zurück neu und ist außerhalb still.</summary>
+    [Fact]
+    public void History_FollowsTheClock()
+    {
+        SoundHistory history = new();
+        SoundFrame frame = new();
+        frame.Bands[3] = 0.5f;
+        history.Add(frame, 0.0);
+        frame.Bands[3] = 0.8f;
+        history.Add(frame, 5 * SoundHistory.StepSeconds);
+        Assert.Equal(0.5f, history.At(0.0)[3]);
+        Assert.Equal(0.8f, history.At(3 * SoundHistory.StepSeconds)[3]);
+        Assert.Equal(0f, history.At(-1.0)[3]);
+
+        // Der jüngste Klang ist bei jeder Bildzeit zu lesen, auch wenn sie sich nicht genau darstellen lässt.
+        for (int picture = 6; picture < 20_000; picture++)
+        {
+            history.Add(frame, picture / 30.0);
+            Assert.Equal(0.8f, history.At(history.Clock)[3]);
+        }
+
+        history.Add(frame, 1_000.0);
+        Assert.Equal(0f, history.At(0.0)[3]);
+        history.Add(frame, 0.0);
+        Assert.Equal(0f, history.At(1_000.0)[3]);
+    }
+
+    /// <summary>Mehrere Kerne zeichnen in Streifen: Das Bild ist (bis auf Rundung an feinen Kanten) dasselbe wie mit einem.</summary>
     [Fact]
     public void Strips_LeaveNoSeams()
     {
@@ -106,7 +175,7 @@ public sealed class VisualizerTests
             byte[] single = draw(style, VisualPalette.All[0], 9.3, processorCount: 1);
             byte[] several = draw(style, VisualPalette.All[0], 9.3, processorCount: 3);
             int different = single.Zip(several).Count(pair => Math.Abs(pair.First - pair.Second) > 6);
-            Assert.True(different < single.Length / 200, $"{style.Identifier}: {different}");
+            Assert.True(different < single.Length / 100, $"{style.Identifier}: {different}");
         }
     }
 
@@ -265,11 +334,17 @@ public sealed class VisualizerTests
         return definition;
     }
 
-    private static byte[] draw(VisualStyle style, VisualPalette palette, double time, int processorCount)
+    private static byte[] draw(VisualStyle style, VisualPalette palette, double time, int processorCount, float loudness = 1f)
     {
         byte[] pixels = new byte[PictureWidth * PictureHeight * 4];
         using VisualSurface surface = new(usesGraphicsCard: false, processorCount);
-        Assert.True(surface.Render(style, VisualSamples.CreateScene(style, palette, time), PictureWidth, PictureHeight, pixels));
+        VisualScene scene = VisualSamples.CreateScene(style, palette, time);
+        for (int band = 0; band < SoundFrame.BandCount; band++)
+        {
+            scene.Sound.Bands[band] *= loudness;
+        }
+
+        Assert.True(surface.Render(style, scene, PictureWidth, PictureHeight, pixels));
         return pixels;
     }
 

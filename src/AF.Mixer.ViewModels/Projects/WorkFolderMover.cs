@@ -129,7 +129,7 @@ public static class WorkFolderMover
                 ProjectDocument project = ProjectSerializer.FromJson(File.ReadAllText(projectFile));
                 if (RemapProject(project, source, target))
                 {
-                    File.WriteAllText(projectFile, ProjectSerializer.ToJson(project));
+                    File.WriteAllText(projectFile, ProjectSerializer.ToFileJson(project));
                     updated++;
                 }
             }

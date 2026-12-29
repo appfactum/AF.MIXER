@@ -141,7 +141,7 @@ public sealed partial class MainViewModel
             try
             {
                 _playbackEngine?.CapturePluginStates();
-                ProjectSnapshots.CreateFromJson(projectFilePath, ProjectSerializer.ToJson(_project), ProjectSnapshotKind.Assistant, DateTime.Now);
+                ProjectSnapshots.CreateFromJson(projectFilePath, ProjectSerializer.ToFileJson(_project), ProjectSnapshotKind.Assistant, DateTime.Now);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {

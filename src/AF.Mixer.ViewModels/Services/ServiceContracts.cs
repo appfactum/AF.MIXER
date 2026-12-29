@@ -264,6 +264,9 @@ public interface IFileDialogService
     /// <summary>Fragt nach einem Speicherort für eine MIDI-Datei; null bei Abbruch.</summary>
     string? ShowSaveMidiFileDialog(string suggestedFileName, string? initialDirectory = null);
 
+    /// <summary>Fragt nach einem Speicherort für ein Video (.mp4); null bei Abbruch.</summary>
+    string? ShowSaveVideoFileDialog(string suggestedFileName, string? initialDirectory) => null;
+
     /// <summary>Fragt nach einem Programm (z. B. ffmpeg.exe); null bei Abbruch.</summary>
     string? ShowOpenProgramDialog(string title);
 

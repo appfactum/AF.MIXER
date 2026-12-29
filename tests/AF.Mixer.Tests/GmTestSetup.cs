@@ -15,6 +15,7 @@ internal static class GmTestSetup
         if (GmBundledBankTests.BankPath() is { } path && Path.GetDirectoryName(path) is { } folder)
         {
             GmBankLocator.BuiltInFolder = folder;
+            AF.Mixer.Dsp.Instruments.Nebula.BankRecorder.BankProvider = GmBankLocator.OpenBuiltInBank;
         }
     }
 }

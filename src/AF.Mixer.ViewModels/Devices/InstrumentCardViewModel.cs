@@ -411,6 +411,14 @@ public sealed partial class InstrumentCardViewModel : ObservableObject
             && Dsp.Instruments.Rack.RackPresets.FindByIdentifier(TrackDefinition.PresetIdentifier) is not null,
         InstrumentKind.Swarm => TrackDefinition.InstrumentData.StartsWith(Dsp.Instruments.Swarm.SwarmSerializer.Prefix, StringComparison.Ordinal)
             && Dsp.Instruments.Swarm.SwarmPresets.FindByIdentifier(TrackDefinition.PresetIdentifier) is not null,
+        InstrumentKind.Materia => TrackDefinition.InstrumentData.StartsWith(Dsp.Instruments.Materia.MateriaSerializer.Prefix, StringComparison.Ordinal)
+            && Dsp.Instruments.Materia.MateriaPresets.FindByIdentifier(TrackDefinition.PresetIdentifier) is not null,
+        InstrumentKind.Vector => TrackDefinition.InstrumentData.StartsWith(Dsp.Instruments.Vectors.VectorSerializer.Prefix, StringComparison.Ordinal)
+            && Dsp.Instruments.Vectors.VectorPresets.FindByIdentifier(TrackDefinition.PresetIdentifier) is not null,
+        InstrumentKind.Nebula => TrackDefinition.InstrumentData.StartsWith(Dsp.Instruments.Nebula.NebulaSerializer.Prefix, StringComparison.Ordinal)
+            && Dsp.Instruments.Nebula.NebulaPresets.FindByIdentifier(TrackDefinition.PresetIdentifier) is not null,
+        InstrumentKind.Prisma => TrackDefinition.InstrumentData.StartsWith(Dsp.Instruments.Prisma.PrismaSerializer.Prefix, StringComparison.Ordinal)
+            && Dsp.Instruments.Prisma.PrismaPresets.FindByIdentifier(TrackDefinition.PresetIdentifier) is not null,
         InstrumentKind.Pads => TrackDefinition.InstrumentData.StartsWith(Dsp.Instruments.Pads.PadsSerializer.Prefix, StringComparison.Ordinal)
             && Dsp.Instruments.Pads.PadsKits.FindByIdentifier(TrackDefinition.PresetIdentifier) is not null,
         InstrumentKind.Sampler => TrackDefinition.InstrumentData.StartsWith(Dsp.Instruments.Sampler.SamplerSerializer.Prefix, StringComparison.Ordinal)

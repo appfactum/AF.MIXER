@@ -121,6 +121,9 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
     /// <summary>Kanalschlüssel für Automation und Routing.</summary>
     public string ChannelKey => RoutingKeys.Track(_trackRuntime.Definition.Identifier);
 
+    /// <summary>Instrument und Klang der Spur (nur lesen).</summary>
+    internal TrackDefinition SoundDefinition => _trackRuntime.Definition;
+
     /// <summary>Aktualisiert Regler, die gerade der Automation folgen (einmal pro Bild).</summary>
     public void RefreshAutomatedValues()
     {

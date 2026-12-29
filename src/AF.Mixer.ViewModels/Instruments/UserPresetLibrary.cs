@@ -126,6 +126,7 @@ public abstract class UserPresetLibrary
             Category = string.IsNullOrWhiteSpace(category) ? string.Empty : category.Trim(),
             CreatedUtc = DateTime.UtcNow,
             Data = data,
+            EmbeddedAudio = EmbeddedAudioFiles.Collect(data) is { Count: > 0 } attachments ? attachments : null,
         };
         File.WriteAllText(filePath, file.ToJson());
         _presets?.RemoveAll(preset => preset.FilePath == filePath);
@@ -331,6 +332,58 @@ public sealed class SwarmPresetLibrary : UserPresetLibrary
 
     /// <summary>Standardordner.</summary>
     public static string DefaultFolder => Path.Combine(ProjectFolders.DefaultProjectsRoot, "Presets", "Schwarm");
+}
+
+/// <summary>Eigene Klänge von AF Materia (Standard: &lt;Arbeitsordner&gt;\Presets\Materia).</summary>
+public sealed class MateriaPresetLibrary : UserPresetLibrary
+{
+    /// <summary>Erzeugt die Bibliothek im Standardordner.</summary>
+    public MateriaPresetLibrary()
+        : base(InstrumentKind.Materia, DefaultFolder, "AF Materia", data => AF.Mixer.Dsp.Instruments.Materia.MateriaSerializer.TryDecode(data) is not null)
+    {
+    }
+
+    /// <summary>Standardordner.</summary>
+    public static string DefaultFolder => Path.Combine(ProjectFolders.DefaultProjectsRoot, "Presets", "Materia");
+}
+
+/// <summary>Eigene Klänge von AF Vector (Standard: &lt;Arbeitsordner&gt;\Presets\Vector).</summary>
+public sealed class VectorPresetLibrary : UserPresetLibrary
+{
+    /// <summary>Erzeugt die Bibliothek im Standardordner.</summary>
+    public VectorPresetLibrary()
+        : base(InstrumentKind.Vector, DefaultFolder, "AF Vector", data => AF.Mixer.Dsp.Instruments.Vectors.VectorSerializer.TryDecode(data) is not null)
+    {
+    }
+
+    /// <summary>Standardordner.</summary>
+    public static string DefaultFolder => Path.Combine(ProjectFolders.DefaultProjectsRoot, "Presets", "Vector");
+}
+
+/// <summary>Eigene Klänge von AF Nebula (Standard: &lt;Arbeitsordner&gt;\Presets\Nebula).</summary>
+public sealed class NebulaPresetLibrary : UserPresetLibrary
+{
+    /// <summary>Erzeugt die Bibliothek im Standardordner.</summary>
+    public NebulaPresetLibrary()
+        : base(InstrumentKind.Nebula, DefaultFolder, "AF Nebula", data => AF.Mixer.Dsp.Instruments.Nebula.NebulaSerializer.TryDecode(data) is not null)
+    {
+    }
+
+    /// <summary>Standardordner.</summary>
+    public static string DefaultFolder => Path.Combine(ProjectFolders.DefaultProjectsRoot, "Presets", "Nebula");
+}
+
+/// <summary>Eigene Klänge von AF Prisma (Standard: &lt;Arbeitsordner&gt;\Presets\Prisma).</summary>
+public sealed class PrismaPresetLibrary : UserPresetLibrary
+{
+    /// <summary>Erzeugt die Bibliothek im Standardordner.</summary>
+    public PrismaPresetLibrary()
+        : base(InstrumentKind.Prisma, DefaultFolder, "AF Prisma", data => AF.Mixer.Dsp.Instruments.Prisma.PrismaSerializer.TryDecode(data) is not null)
+    {
+    }
+
+    /// <summary>Standardordner.</summary>
+    public static string DefaultFolder => Path.Combine(ProjectFolders.DefaultProjectsRoot, "Presets", "Prisma");
 }
 
 /// <summary>Eigene Kits von AF Pads (Standard: &lt;Arbeitsordner&gt;\Presets\Pads).</summary>

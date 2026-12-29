@@ -43,6 +43,28 @@ public static class GmBankLocator
         return File.Exists(path) ? path : null;
     }
 
+    /// <summary>
+    /// Öffnet die mitgelieferte Bank für einen einmaligen Gebrauch, ohne sie dauerhaft zu merken; null, wenn sie fehlt
+    /// oder nicht lesbar ist.
+    /// </summary>
+    public static GmSoundBank? OpenBuiltInBank()
+    {
+        if (BuiltInBankPath() is not { } path)
+        {
+            return null;
+        }
+
+        EnsureDecoder();
+        try
+        {
+            return GmSoundBank.Load(path);
+        }
+        catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Pfad des Klangsatzes, den Windows mitbringt (gm.dls); null, wenn er fehlt (oder nicht unter Windows).</summary>
     public static string? WindowsBankPath()
     {

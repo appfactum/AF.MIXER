@@ -35,3 +35,10 @@ public interface ITransportAwareInstrument
     /// <summary>Stelle im Lied am Blockanfang in Schlägen und ob die Wiedergabe läuft.</summary>
     void SetTransport(double startBeat, bool isPlaying);
 }
+
+/// <summary>Instrument, das die Tonart des Songs kennt (z. B. für Intervalle, die zur Tonleiter passen).</summary>
+public interface ISongScaleInstrument
+{
+    /// <summary>Töne der Tonleiter als Bitmaske (Bit 0 = C; alle zwölf = keine Tonart). Beliebiger Thread.</summary>
+    int SongScaleMask { get; set; }
+}

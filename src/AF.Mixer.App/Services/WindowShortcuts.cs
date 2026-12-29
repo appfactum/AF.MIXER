@@ -10,7 +10,7 @@ namespace AF.Mixer.App.Services;
 /// <param name="window">Fenster, das die Kürzel bekommt.</param>
 internal sealed class WindowShortcuts(Window window)
 {
-    private readonly List<KeyBinding> _keyBindings = [];
+    private readonly List<InputBinding> _keyBindings = [];
 
     /// <summary>True, solange in ein Textfeld getippt wird.</summary>
     internal static bool IsTextInputFocused => Keyboard.FocusedElement is TextBoxBase or PasswordBox or ComboBox { IsEditable: true };
@@ -18,7 +18,7 @@ internal sealed class WindowShortcuts(Window window)
     /// <summary>Ersetzt die bisherige Belegung.</summary>
     internal void Bind(IReadOnlyList<KeyboardShortcutBinding> shortcutBindings)
     {
-        foreach (KeyBinding previousKeyBinding in _keyBindings)
+        foreach (InputBinding previousKeyBinding in _keyBindings)
         {
             window.InputBindings.Remove(previousKeyBinding);
         }
@@ -33,12 +33,8 @@ internal sealed class WindowShortcuts(Window window)
 
             // Kürzel ohne Strg/Alt (Leertaste, R, Entf …) dürfen beim Tippen in Textfeldern nicht auslösen.
             // Strg+C/X/V gehören im Textfeld immer dem Text, auch wenn dort nichts markiert ist.
-            ICommand command = shortcutBinding.Shortcut.IsPlainKey || isClipboardShortcut(shortcutBinding.Shortcut)
-                ? new SuppressedWhileTypingCommand(shortcutBinding.Command)
-                : shortcutBinding.Command;
-
-            // Eigenschaften statt Konstruktor: der Konstruktor von KeyGesture lehnt Buchstaben ohne Zusatztaste ab.
-            KeyBinding keyBinding = new() { Command = command, Key = key, Modifiers = toModifierKeys(shortcutBinding.Shortcut.Modifiers) };
+            bool isSuppressedWhileTyping = shortcutBinding.Shortcut.IsPlainKey || isClipboardShortcut(shortcutBinding.Shortcut);
+            InputBinding keyBinding = new(shortcutBinding.Command, new ShortcutGesture(key, toModifierKeys(shortcutBinding.Shortcut.Modifiers), isSuppressedWhileTyping));
             window.InputBindings.Add(keyBinding);
             _keyBindings.Add(keyBinding);
         }
@@ -58,9 +54,9 @@ internal sealed class WindowShortcuts(Window window)
             return false;
         }
 
-        foreach (KeyBinding keyBinding in shortcutWindow.InputBindings.OfType<KeyBinding>())
+        foreach (InputBinding keyBinding in shortcutWindow.InputBindings)
         {
-            if (keyBinding.Key == pressedKey && keyBinding.Modifiers == modifiers && keyBinding.Command?.CanExecute(keyBinding.CommandParameter) == true)
+            if (keyBinding.Gesture is ShortcutGesture gesture && gesture.IsFor(pressedKey, modifiers) && keyBinding.Command?.CanExecute(keyBinding.CommandParameter) == true)
             {
                 keyBinding.Command.Execute(keyBinding.CommandParameter);
                 return true;
@@ -94,20 +90,22 @@ internal sealed class WindowShortcuts(Window window)
         return modifierKeys;
     }
 
-    /// <summary>Leitet einen Befehl weiter, sperrt ihn aber, solange in ein Textfeld getippt wird.</summary>
-    private sealed class SuppressedWhileTypingCommand(ICommand innerCommand) : ICommand
+    /// <summary>
+    /// Ein Kürzel, das beim Tippen in Textfeldern gar nicht erst passt. Den Befehl zu sperren genügt nicht: WPF verschluckt
+    /// eine Taste, sobald ihr Kürzel passt, auch wenn der Befehl nicht ausführbar ist – der Buchstabe käme nie im Textfeld an.
+    /// </summary>
+    /// <param name="key">Taste.</param>
+    /// <param name="modifiers">Zusatztasten.</param>
+    /// <param name="isSuppressedWhileTyping">True: gilt nicht, solange ein Textfeld den Fokus hat.</param>
+    private sealed class ShortcutGesture(Key key, ModifierKeys modifiers, bool isSuppressedWhileTyping) : InputGesture
     {
         /// <inheritdoc />
-        public event EventHandler? CanExecuteChanged
-        {
-            add => innerCommand.CanExecuteChanged += value;
-            remove => innerCommand.CanExecuteChanged -= value;
-        }
+        public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
+            => inputEventArgs is KeyEventArgs keyEventArguments
+                && IsFor(keyEventArguments.Key == Key.System ? keyEventArguments.SystemKey : keyEventArguments.Key, Keyboard.Modifiers);
 
-        /// <inheritdoc />
-        public bool CanExecute(object? parameter) => !IsTextInputFocused && innerCommand.CanExecute(parameter);
-
-        /// <inheritdoc />
-        public void Execute(object? parameter) => innerCommand.Execute(parameter);
+        /// <summary>True, wenn die Taste gerade dieses Kürzel auslöst.</summary>
+        public bool IsFor(Key pressedKey, ModifierKeys pressedModifiers)
+            => pressedKey == key && pressedModifiers == modifiers && !(isSuppressedWhileTyping && IsTextInputFocused);
     }
 }

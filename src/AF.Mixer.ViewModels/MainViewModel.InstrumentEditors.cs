@@ -29,7 +29,7 @@ public sealed partial class MainViewModel
 
     /// <summary>Die Bibliotheken eigener Klänge aller Instrumente.</summary>
     public IReadOnlyList<UserPresetLibrary> PresetLibraries =>
-        [FmPresetLibrary, MonoPresetLibrary, OrganPresetLibrary, KeysPresetLibrary, WavePresetLibrary, PolyPresetLibrary, SawPresetLibrary, PadsPresetLibrary, SamplerPresetLibrary, RackPresetLibrary, SwarmPresetLibrary];
+        [FmPresetLibrary, MonoPresetLibrary, OrganPresetLibrary, KeysPresetLibrary, WavePresetLibrary, PolyPresetLibrary, SawPresetLibrary, PadsPresetLibrary, SamplerPresetLibrary, RackPresetLibrary, SwarmPresetLibrary, MateriaPresetLibrary, VectorPresetLibrary, NebulaPresetLibrary, PrismaPresetLibrary];
 
     /// <summary>Bibliothek eigener Klänge eines Instruments (null: das Instrument hat keine).</summary>
     public UserPresetLibrary? PresetLibraryFor(InstrumentKind kind) => PresetLibraries.FirstOrDefault(library => library.Instrument == kind);
@@ -148,6 +148,18 @@ public sealed partial class MainViewModel
     /// <summary>Eigene Klänge von AF Schwarm (Dokumente\AF.MIXER\Presets\Schwarm).</summary>
     public SwarmPresetLibrary SwarmPresetLibrary { get; } = new();
 
+    /// <summary>Eigene Klänge von AF Materia (Dokumente\AF.MIXER\Presets\Materia).</summary>
+    public MateriaPresetLibrary MateriaPresetLibrary { get; } = new();
+
+    /// <summary>Eigene Klänge von AF Vector (Dokumente\AF.MIXER\Presets\Vector).</summary>
+    public VectorPresetLibrary VectorPresetLibrary { get; } = new();
+
+    /// <summary>Eigene Klänge von AF Nebula (Dokumente\AF.MIXER\Presets\Nebula).</summary>
+    public NebulaPresetLibrary NebulaPresetLibrary { get; } = new();
+
+    /// <summary>Eigene Klänge von AF Prisma (Dokumente\AF.MIXER\Presets\Prisma).</summary>
+    public PrismaPresetLibrary PrismaPresetLibrary { get; } = new();
+
     /// <summary>Eigene Klänge von AF Saw (Dokumente\AF.MIXER\Presets\Saw).</summary>
     public SawPresetLibrary SawPresetLibrary { get; } = new();
 
@@ -174,7 +186,11 @@ public sealed partial class MainViewModel
                 new SawEditorServices(SawPresetLibrary, _dialogService, text => StatusText = text),
                 CreateGmServices(),
                 new RackEditorServices(RackPresetLibrary, _dialogService, text => StatusText = text, voice),
-                new SwarmEditorServices(SwarmPresetLibrary, _dialogService, text => StatusText = text, () => (_project.KeyRootPitchClass, _project.KeyIsMinor)))
+                new SwarmEditorServices(SwarmPresetLibrary, _dialogService, text => StatusText = text, () => (_project.KeyRootPitchClass, _project.KeyIsMinor)),
+                new MateriaEditorServices(MateriaPresetLibrary, _dialogService, text => StatusText = text),
+                new VectorEditorServices(VectorPresetLibrary, _dialogService, _fileDialogService, text => StatusText = text),
+                new NebulaEditorServices(NebulaPresetLibrary, _dialogService, _fileDialogService, text => StatusText = text, voice, () => nebulaSourcesOf(track)),
+                new PrismaEditorServices(PrismaPresetLibrary, _dialogService, _fileDialogService, text => StatusText = text, voice, () => nebulaSourcesOf(track)))
             : null;
     }
 

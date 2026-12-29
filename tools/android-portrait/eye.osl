@@ -1,0 +1,14 @@
+// Auge: Lederhaut, Iris mit Fasern und Leuchtring, Pupille
+shader eye(point P0=P, point Center=0, vector Gaze=vector(0,-1,0), output color Col=0, output float Glow=0)
+{
+  vector d=normalize(P0-Center); vector g=normalize(Gaze); float a=acos(clamp(dot(d,g),-1,1));
+  vector side=normalize(cross(g,vector(0,0,1))); vector top=cross(side,g); float ang=atan2(dot(d,top),dot(d,side));
+  float r=a/0.43;
+  float fiber=0.5+0.5*noise("perlin",point(cos(ang)*22,sin(ang)*22,r*2.2));
+  float fine=0.5+0.5*noise("perlin",point(cos(ang)*60,sin(ang)*60,r*3));
+  color sclera=color(0.80,0.81,0.84)*(1-0.30*smoothstep(1.0,2.6,r));
+  color iris=mix(color(0.006,0.045,0.09),color(0.10,0.50,0.62),pow(fiber*0.6+fine*0.4,1.6))*(1.15-0.5*r);
+  float pupil=smoothstep(0.36,0.42,r), limb=1-smoothstep(0.86,1.0,r), out=smoothstep(0.97,1.06,r);
+  Col = mix(iris*pupil*limb,sclera,out);
+  Glow = pupil*limb*pow(fiber*0.55+fine*0.45,3.0)*0.55 + (1-smoothstep(0.012,0.035,abs(r-0.45)))*1.2 + (1-smoothstep(0.01,0.03,abs(r-0.9)))*0.35*step(0.0,sin(ang*24));
+}

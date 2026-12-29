@@ -236,6 +236,9 @@ public sealed class AppSettings
     /// <summary>Lage des eigenen Visualizer-Fensters; null, wenn es noch nie offen war.</summary>
     public MixerWindowPlacement? VisualizerWindowPlacement { get; set; }
 
+    /// <summary>Breite des Einstellbereichs im Visualizer.</summary>
+    public double VisualizerPanelWidth { get; set; } = Visualizer.VisualizerViewModel.DefaultPanelWidth;
+
     /// <summary>Lage des Fensters von AF Rondo; null, wenn es noch nie offen war.</summary>
     public MixerWindowPlacement? RondoWindowPlacement { get; set; }
 
@@ -579,6 +582,12 @@ public sealed class ExportSettings
 
     /// <summary>Interpret.</summary>
     public string Artist { get; set; } = string.Empty;
+
+    /// <summary>True: Das Video blendet am Ende nach Schwarz.</summary>
+    public bool VideoFadesOut { get; set; } = true;
+
+    /// <summary>Bilder je Sekunde im Video des Visualizers (30 oder 60).</summary>
+    public int VideoFramesPerSecond { get; set; } = 30;
 
     /// <summary>Pfad zu ffmpeg (leer = in PATH suchen).</summary>
     public string FfmpegPath { get; set; } = string.Empty;

@@ -23,6 +23,18 @@ public enum DemoFamily
     /// <summary>AF Schwarm (Ankünfte, Flüge, Melodien).</summary>
     Swarm,
 
+    /// <summary>AF Materia (Nachklang, Muster, gehaltene Töne).</summary>
+    Materia,
+
+    /// <summary>AF Vector (Wanderung, Linie, Takt).</summary>
+    Vector,
+
+    /// <summary>AF Nebula (Nebelfeld, Licht, Glut).</summary>
+    Nebula,
+
+    /// <summary>AF Prisma (Morgenlicht, Mosaik, Puls).</summary>
+    Prisma,
+
     /// <summary>Schlagzeug und Pads.</summary>
     Drums,
 
@@ -67,9 +79,222 @@ public static class InstrumentDemos
         DemoFamily.Poly => [PolyPad(), PolyArpeggio(), PolyStabs()],
         DemoFamily.Fm => [FmChords(), FmBells(), FmBass()],
         DemoFamily.Swarm => [SwarmJourney(), SwarmProgression(), SwarmMelody()],
+        DemoFamily.Materia => [MateriaResonance(), MateriaPattern(), MateriaSinging()],
+        DemoFamily.Vector => [VectorWander(), VectorLine(), VectorPulse()],
+        DemoFamily.Nebula => [NebulaField(), NebulaLight(), NebulaEmber()],
+        DemoFamily.Prisma => [PrismaDawn(), PrismaMosaic(), PrismaPulse()],
         DemoFamily.Drums => [DrumsRock(), DrumsFunk(), DrumsElectro()],
         _ => [GeneralChords(), GeneralMelody(), GeneralRange()],
     };
+
+    // ----- AF Materia ----------------------------------------------------------------------------------------------
+
+    // Nachklang in d-Moll, 76 BPM: gebrochene Quinten und einzelne hohe Töne mit viel Platz dazwischen.
+    private static InstrumentDemo MateriaResonance()
+    {
+        Phrase phrase = new(20);
+        int[][] figures = [[38, 45, 53, 57], [34, 41, 50, 57], [41, 48, 57, 60], [36, 43, 52, 55], [38, 45, 53, 62]];
+        int[] answers = [74, 77, 72, 76, 69];
+        for (int bar = 0; bar < figures.Length; bar++)
+        {
+            double start = bar * 4.0;
+            for (int step = 0; step < 4; step++)
+            {
+                phrase.Add(start + (step * 0.5), 3.2 - (step * 0.5), figures[bar][step], 0.5 + (step * 0.07));
+            }
+
+            phrase.Add(start + 2.5, 1.4, answers[bar], bar % 2 == 0 ? 0.85 : 0.6);
+        }
+
+        return phrase.Build("Demo_MateriaResonance", 76);
+    }
+
+    // Muster in a-Moll, 112 BPM: Achtel gegen eine Dreierfigur, die Betonung wandert – jeder Anschlag klingt anders.
+    private static InstrumentDemo MateriaPattern()
+    {
+        Phrase phrase = new(28);
+        int[][] tones = [[57, 60, 64, 69], [53, 60, 65, 69], [55, 59, 62, 67], [52, 59, 64, 67]];
+        for (int step = 0; step < 112; step++)
+        {
+            int[] chord = tones[step / 16 % 4];
+            if (step % 16 == 0)
+            {
+                phrase.Add(step * 0.25, 3.0, chord[0] - 12, 0.8);
+            }
+
+            if (step % 3 == 0 || step % 8 == 4)
+            {
+                double velocity = step % 12 == 0 ? 0.95 : 0.42 + (step % 5 * 0.07);
+                phrase.Add(step * 0.25, 0.3, chord[step % 4] + (step % 6 == 3 ? 12 : 0), velocity);
+            }
+        }
+
+        return phrase.Build("Demo_MateriaPattern", 112);
+    }
+
+    // Gesang in g-Moll, 66 BPM: lange Melodietöne über gehaltenen Bässen – für Bogen, Atem und Flächen.
+    private static InstrumentDemo MateriaSinging()
+    {
+        Phrase phrase = new(16);
+        foreach ((double start, double length, int[] notes) in ((double, double, int[])[])[(0, 4, [43, 50]), (4, 4, [39, 46]), (8, 4, [36, 48]), (12, 4, [38, 45])])
+        {
+            phrase.AddChord(start, length - 0.1, notes, 0.55);
+        }
+
+        phrase.AddRange(
+        [
+            (0, 2.9, 67, 0.7), (3, 0.9, 70, 0.6), (4, 2.4, 74, 0.8), (6.5, 1.4, 72, 0.65), (8, 2.9, 67, 0.7), (11, 0.9, 65, 0.55), (12, 1.9, 66, 0.75), (14, 1.7, 69, 0.6),
+        ]);
+        return phrase.Build("Demo_MateriaSinging", 66);
+    }
+
+    // ----- AF Vector -----------------------------------------------------------------------------------------------
+
+    // Wanderung in e-Moll, 76 BPM: gehaltene Akkorde, die sich Ton für Ton aufbauen – genug Zeit für den ganzen Weg.
+    private static InstrumentDemo VectorWander()
+    {
+        Phrase phrase = new(20);
+        int[][] chords = [[40, 47, 55, 59, 66], [36, 48, 55, 59, 64], [43, 50, 57, 59, 66], [38, 45, 54, 57, 64]];
+        for (int bar = 0; bar < chords.Length; bar++)
+        {
+            for (int voice = 0; voice < 5; voice++)
+            {
+                phrase.Add((bar * 4.0) + (voice * 0.25), 3.9 - (voice * 0.25), chords[bar][voice], 0.55 + (voice * 0.06));
+            }
+        }
+
+        return phrase.Build("Demo_VectorWander", 76);
+    }
+
+    // Linie in c-Moll, 88 BPM: kurze und lange Töne wechseln – jeder Anschlag beginnt seine eigene Reise.
+    private static InstrumentDemo VectorLine()
+    {
+        Phrase phrase = new(24);
+        phrase.AddRange(
+        [
+            (0, 1.4, 60, 0.8), (1.5, 0.45, 63, 0.6), (2, 1.9, 67, 0.85), (4, 0.9, 68, 0.75), (5, 0.9, 67, 0.65), (6, 1.9, 63, 0.7),
+            (8, 1.4, 62, 0.8), (9.5, 0.45, 65, 0.6), (10, 1.9, 70, 0.9), (12, 0.9, 68, 0.75), (13, 0.9, 65, 0.65), (14, 1.9, 67, 0.75),
+            (16, 0.45, 72, 0.9), (16.5, 0.45, 70, 0.7), (17, 0.9, 67, 0.75), (18, 1.9, 63, 0.7), (20, 1.9, 60, 0.8), (22, 1.8, 48, 0.85),
+        ]);
+        return phrase.Build("Demo_VectorLine", 88);
+    }
+
+    // Takt in d-Moll, 118 BPM: gehaltene Quinten für alles, was sich im Takt bewegt, darüber Achtel auf wechselnden Stufen.
+    private static InstrumentDemo VectorPulse()
+    {
+        Phrase phrase = new(28);
+        int[] roots = [38, 38, 34, 36, 38, 38, 31];
+        int[] steps = [24, 27, 31, 24, 36, 31, 27, 34];
+        for (int bar = 0; bar < roots.Length; bar++)
+        {
+            double start = bar * 4.0;
+            phrase.AddChord(start, 3.8, [roots[bar], roots[bar] + 7], 0.7);
+            for (int step = 0; step < steps.Length; step++)
+            {
+                if (bar % 2 == 1 || step % 3 == 0)
+                {
+                    phrase.Add(start + (step * 0.5), 0.4, 38 + steps[step], step % 4 == 0 ? 0.85 : 0.55);
+                }
+            }
+        }
+
+        return phrase.Build("Demo_VectorPulse", 118);
+    }
+
+    // ----- AF Prisma -----------------------------------------------------------------------------------------------
+
+    // Morgenlicht in C-Dur, 72 BPM: Akkorde mit liegenden Tönen – der Magnet rastet bei jedem Wechsel neu ein.
+    private static InstrumentDemo PrismaDawn()
+    {
+        Phrase phrase = new(16);
+        phrase.AddRange(
+        [
+            (0, 3.9, 48, 0.7), (0, 7.9, 60, 0.55), (0.25, 7.6, 64, 0.55), (0.5, 3.4, 67, 0.55), (4, 3.9, 45, 0.7), (4, 3.9, 69, 0.55),
+            (8, 3.9, 41, 0.7), (8, 3.9, 60, 0.55), (8.25, 3.6, 65, 0.55), (8.5, 3.4, 69, 0.55), (12, 3.9, 43, 0.7), (12, 3.9, 59, 0.55),
+            (12.25, 3.6, 62, 0.55), (12.5, 3.4, 67, 0.6), (6, 1.9, 76, 0.5), (10, 1.9, 72, 0.5), (14, 1.9, 74, 0.5),
+        ]);
+        return phrase.Build("Demo_PrismaDawn", 72);
+    }
+
+    // Mosaik in e-Moll, 92 BPM: eine Melodie durch alle Lagen – zeigt Anschlag, Ausklang und Formant.
+    private static InstrumentDemo PrismaMosaic()
+    {
+        Phrase phrase = new(20);
+        phrase.AddRange(
+        [
+            (0, 1.4, 64, 0.8), (1.5, 0.5, 67, 0.6), (2, 1.9, 71, 0.75), (4, 0.9, 74, 0.7), (5, 0.9, 72, 0.6), (6, 1.9, 69, 0.7),
+            (8, 1.4, 60, 0.75), (9.5, 0.5, 64, 0.6), (10, 1.9, 67, 0.7), (12, 0.9, 78, 0.85), (13, 0.9, 76, 0.65), (14, 1.9, 74, 0.7), (16, 3.6, 76, 0.75),
+            (0, 3.6, 40, 0.6), (4, 3.6, 45, 0.6), (8, 3.6, 36, 0.6), (12, 3.6, 47, 0.6), (16, 3.6, 40, 0.65),
+        ]);
+        return phrase.Build("Demo_PrismaMosaic", 92);
+    }
+
+    // Puls in d-Moll, 112 BPM: Bass auf den Zählzeiten, kurze Akkorde gegen den Takt.
+    private static InstrumentDemo PrismaPulse()
+    {
+        Phrase phrase = new(28);
+        int[] roots = [38, 34, 41, 36, 38, 34, 38];
+        int[][] chords = [[62, 65, 69], [62, 65, 70], [60, 65, 69], [60, 64, 67], [62, 65, 69], [62, 65, 70], [62, 65, 69]];
+        for (int bar = 0; bar < roots.Length; bar++)
+        {
+            double start = bar * 4.0;
+            phrase.Add(start, 1.4, roots[bar], 0.85);
+            phrase.Add(start + 1.5, 0.45, roots[bar], 0.6);
+            phrase.Add(start + 2.5, 1.2, roots[bar] + 12, 0.7);
+            phrase.AddChord(start + 0.5, 0.4, chords[bar], 0.55);
+            phrase.AddChord(start + 2.0, 0.4, chords[bar], 0.65);
+        }
+
+        return phrase.Build("Demo_PrismaPulse", 112);
+    }
+
+    // ----- AF Nebula -----------------------------------------------------------------------------------------------
+
+    // Nebelfeld in a-Moll, 66 BPM: weite, lang gehaltene Akkorde, bei denen immer ein Ton liegen bleibt.
+    private static InstrumentDemo NebulaField()
+    {
+        Phrase phrase = new(16);
+        phrase.AddRange(
+        [
+            (0, 7.9, 45, 0.7), (0, 7.9, 52, 0.55), (0.5, 7.4, 60, 0.6), (1, 6.9, 71, 0.55), (4, 3.9, 64, 0.5),
+            (8, 3.9, 41, 0.7), (8, 3.9, 57, 0.55), (8.25, 3.7, 60, 0.6), (8.5, 3.4, 67, 0.55),
+            (12, 3.9, 43, 0.7), (12, 3.9, 55, 0.55), (12.25, 3.7, 62, 0.6), (12.5, 3.4, 69, 0.6),
+            (6, 1.9, 67, 0.45), (10, 1.9, 72, 0.45), (14, 1.9, 74, 0.5),
+        ]);
+        return phrase.Build("Demo_NebulaField", 66);
+    }
+
+    // Licht in D-Dur, 80 BPM: einzelne Töne mit Pausen – zeigt Einschwingen, Ausklang und verschiedene Lagen.
+    private static InstrumentDemo NebulaLight()
+    {
+        Phrase phrase = new(20);
+        phrase.AddRange(
+        [
+            (0, 1.9, 62, 0.7), (2, 0.9, 69, 0.6), (3, 2.4, 74, 0.8), (6, 1.4, 73, 0.6), (8, 0.9, 71, 0.65), (9, 2.4, 66, 0.75),
+            (12, 1.9, 78, 0.85), (14, 0.9, 76, 0.6), (15, 0.9, 74, 0.6), (16, 3.6, 69, 0.75), (16, 3.6, 50, 0.7),
+            (0, 3.6, 50, 0.5), (4, 3.6, 47, 0.5), (8, 3.6, 43, 0.5), (12, 3.6, 45, 0.5), (18, 1.8, 74, 0.5),
+        ]);
+        return phrase.Build("Demo_NebulaLight", 80);
+    }
+
+    // Glut in f-Moll, 100 BPM: gehaltener Bass, darüber kurze Akkorde gegen den Takt.
+    private static InstrumentDemo NebulaEmber()
+    {
+        Phrase phrase = new(24);
+        int[] roots = [41, 37, 44, 39, 41, 36];
+        int[][] chords = [[60, 63, 68], [60, 65, 68], [63, 67, 72], [58, 63, 67], [60, 65, 68], [58, 64, 67]];
+        for (int bar = 0; bar < roots.Length; bar++)
+        {
+            double start = bar * 4.0;
+            phrase.Add(start, 3.8, roots[bar], 0.75);
+            foreach (double beat in (ReadOnlySpan<double>)[0.5, 1.5, 2.75])
+            {
+                phrase.AddChord(start + beat, 0.6, chords[bar], beat > 2.0 ? 0.7 : 0.5);
+            }
+        }
+
+        return phrase.Build("Demo_NebulaEmber", 100);
+    }
 
     // ----- Tasten ---------------------------------------------------------------------------------------------------
 

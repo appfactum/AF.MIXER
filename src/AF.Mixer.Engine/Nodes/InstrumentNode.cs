@@ -73,6 +73,20 @@ public sealed class InstrumentNode : AudioNode
         }
     }
 
+    /// <summary>Töne der Tonleiter des Songs als Bitmaske, für Instrumente, die sie kennen (beliebiger Thread).</summary>
+    public int SongScaleMask
+    {
+        get;
+        set
+        {
+            field = value;
+            if (Instrument is ISongScaleInstrument scaleInstrument)
+            {
+                scaleInstrument.SongScaleMask = value;
+            }
+        }
+    } = 0xFFF;
+
     /// <summary>
     /// Tauscht das Instrument während der Wiedergabe: Das neue Instrument muss bereits vorbereitet sein
     /// (<see cref="IInstrument.Prepare"/>); übernommen wird es zu Beginn des nächsten Blocks im Audio-Thread.
@@ -133,6 +147,11 @@ public sealed class InstrumentNode : AudioNode
         if (preparedInstrument is IVoiceInputInstrument voiceInstrument)
         {
             voiceInstrument.VoiceInput = VoiceInput;
+        }
+
+        if (preparedInstrument is ISongScaleInstrument scaleInstrument)
+        {
+            scaleInstrument.SongScaleMask = SongScaleMask;
         }
 
         Volatile.Write(ref _replacementLevelTrim, levelTrim);

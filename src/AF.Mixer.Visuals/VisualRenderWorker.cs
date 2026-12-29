@@ -34,6 +34,12 @@ public sealed class VisualFrameRequest
     /// <summary>Stärke der Ausschläge (1 = normal).</summary>
     public float Strength { get; set; } = 1f;
 
+    /// <summary>Texteinblendung; null = keine.</summary>
+    public TextOverlay? Overlay { get; set; }
+
+    /// <summary>Uhr der vorgeführten Texteinblendung in Sekunden; null = nach der Songzeit.</summary>
+    public double? OverlayPreviewTime { get; set; }
+
     /// <summary>Breite des Bildes in Pixeln.</summary>
     public int PixelWidth { get; set; }
 
@@ -55,6 +61,10 @@ public sealed class VisualRenderWorker : IDisposable
     // Ohne Grafikkarte: kleineres Bild und Pausen, damit genug Rechenzeit für die Musik bleibt.
     private const int MaximumProcessorWidth = 1_280;
     private const double MaximumProcessorPauseMilliseconds = 60.0;
+    private const int MaximumFailures = 3;
+
+    // So lange bewegt sich das Bild nach dem letzten Ton noch (der Klangverlauf läuft aus).
+    private const double SettleSeconds = 4.5;
 
     private readonly AutoResetEvent _wakeUp = new(false);
     private readonly Thread _thread;
@@ -127,20 +137,20 @@ public sealed class VisualRenderWorker : IDisposable
 
     private void run()
     {
-        using VisualSurface surface = new(_usesGraphicsCard);
+        VisualSurface surface = new(_usesGraphicsCard);
+        int failureCount = 0;
         _isOnGraphicsCard = surface.IsOnGraphicsCard;
         DiagnosticsLog.Write("visualizer: " + surface.Description);
         SoundAnalyzer analyzer = new();
         VisualScene scene = new();
+        double clock = 0.0;
+        double silentSeconds = SettleSeconds;
         PictureKey previous = default;
         long previousMeasurement = Stopwatch.GetTimestamp();
         while (!_isDisposed)
         {
             _wakeUp.WaitOne(200);
-            if (OperatingSystem.IsWindows() && surface.IsOnGraphicsCard)
-            {
-                OpenGlContext.PumpMessages();
-            }
+            surface.PumpMessages();
 
             if (_isDisposed || Volatile.Read(ref _state) != StateRequested)
             {
@@ -149,11 +159,16 @@ public sealed class VisualRenderWorker : IDisposable
 
             long start = Stopwatch.GetTimestamp();
             int audible = Math.Clamp(Request.Samples.Length - Request.InaudibleSampleCount, SoundAnalyzer.SampleCount, Request.Samples.Length);
-            analyzer.Measure(Request.Samples.AsSpan(audible - SoundAnalyzer.SampleCount, SoundAnalyzer.SampleCount), Request.SampleRate, Stopwatch.GetElapsedTime(previousMeasurement, start).TotalSeconds);
+            double elapsedSeconds = Math.Min(0.25, Stopwatch.GetElapsedTime(previousMeasurement, start).TotalSeconds);
+            analyzer.Measure(Request.Samples.AsSpan(audible - SoundAnalyzer.SampleCount, SoundAnalyzer.SampleCount), Request.SampleRate, elapsedSeconds);
+            clock += elapsedSeconds;
+            scene.History.Add(analyzer.Frame, clock);
+            silentSeconds = analyzer.Frame.IsSilent ? silentSeconds + elapsedSeconds : 0.0;
             previousMeasurement = start;
             (int width, int height) = pictureSize(surface.IsOnGraphicsCard);
-            PictureKey key = new(Request.Song, Request.Time, Request.Title, Request.Style, Request.Palette, Request.Strength, width, height);
-            bool isUnchanged = key == previous && analyzer.Frame.IsSilent;
+            PictureKey key = new(Request.Song, Request.Time, Request.Title, Request.Style, Request.Palette, Request.Strength, Request.Overlay, Request.OverlayPreviewTime, width, height);
+            bool isSettled = silentSeconds >= SettleSeconds;
+            bool isUnchanged = key == previous && isSettled;
             if (!isUnchanged)
             {
                 if (_pixels.Length < width * height * 4)
@@ -163,10 +178,19 @@ public sealed class VisualRenderWorker : IDisposable
 
                 Fill(scene, Request, analyzer.Frame);
                 bool isDrawn = surface.Render(Request.Style, scene, width, height, _pixels);
-                previous = analyzer.Frame.IsSilent && isDrawn ? key : default;
+                previous = isSettled && isDrawn ? key : default;
                 FrameWidth = width;
                 FrameHeight = height;
                 isUnchanged = !isDrawn;
+                failureCount = isDrawn ? 0 : failureCount + 1;
+                if (failureCount >= MaximumFailures && surface.IsOnGraphicsCard)
+                {
+                    // Die Grafikkarte antwortet nicht mehr (z. B. neuer Treiber im laufenden Betrieb): ohne sie weiter.
+                    surface.Dispose();
+                    surface = new VisualSurface(usesGraphicsCard: false);
+                    _isOnGraphicsCard = false;
+                    DiagnosticsLog.Write("visualizer: graphics card lost, using CPU");
+                }
             }
 
             Interlocked.CompareExchange(ref _state, isUnchanged ? StateIdle : StateReady, StateRequested);
@@ -175,6 +199,8 @@ public sealed class VisualRenderWorker : IDisposable
                 Thread.Sleep((int)Math.Min(MaximumProcessorPauseMilliseconds, Stopwatch.GetElapsedTime(start).TotalMilliseconds));
             }
         }
+
+        surface.Dispose();
     }
 
     /// <summary>Überträgt einen Auftrag und den gemessenen Klang in die Szene.</summary>
@@ -183,6 +209,8 @@ public sealed class VisualRenderWorker : IDisposable
         scene.Song = request.Song;
         scene.Time = request.Time;
         scene.Title = request.Title;
+        scene.Overlay = request.Overlay;
+        scene.OverlayPreviewTime = request.OverlayPreviewTime;
         scene.Colors = request.Palette.ColorsFor(request.Style);
         scene.Sound.CopyFrom(sound, request.Strength);
         scene.Prepare(request.Strength);
@@ -198,5 +226,5 @@ public sealed class VisualRenderWorker : IDisposable
     }
 
     // Woraus ein Bild ohne Klang entsteht: Bleibt alles gleich, muss nicht neu gezeichnet werden.
-    private readonly record struct PictureKey(VisualSong? Song, double Time, string? Title, VisualStyle? Style, VisualPalette? Palette, float Strength, int Width, int Height);
+    private readonly record struct PictureKey(VisualSong? Song, double Time, string? Title, VisualStyle? Style, VisualPalette? Palette, float Strength, TextOverlay? Overlay, double? OverlayPreviewTime, int Width, int Height);
 }

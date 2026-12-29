@@ -22505,6 +22505,153 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="Help_VisualizerFullScreen" xml:space="preserve">
     <value>Fills the whole screen. Esc or a double-click ends it, the space bar starts and stops the song. A double-click on the picture also opens it.</value>
   </data>
+  <data name="Visualizer_ExportVideo" xml:space="preserve">
+    <value>Export as video …</value>
+  </data>
+  <data name="Help_ExportVideo" xml:space="preserve">
+    <value>Saves the song as an MP4 video in Full HD, with the style, colours and text of the visualizer. You can keep working meanwhile.</value>
+  </data>
+  <data name="Visualizer_SmoothVideo" xml:space="preserve">
+    <value>60 frames per second</value>
+  </data>
+  <data name="Help_VisualizerSmoothVideo" xml:space="preserve">
+    <value>Smoother motion in the video. The export takes twice as long and the file gets larger.</value>
+  </data>
+  <data name="Visualizer_NoVideoEncoder" xml:space="preserve">
+    <value>Windows has no video encoder here. Install the "Media Feature Pack" from the Windows settings (optional features) or ffmpeg.</value>
+  </data>
+  <data name="Status_ExportingVideo" xml:space="preserve">
+    <value>Exporting video …</value>
+  </data>
+  <data name="Status_VideoProgress" xml:space="preserve">
+    <value>Video {0} %</value>
+  </data>
+  <data name="Status_VideoRemaining" xml:space="preserve">
+    <value>Video {0} %, about {1} left</value>
+  </data>
+  <data name="Status_VideoExported" xml:space="preserve">
+    <value>Video saved: {0} ({1})</value>
+  </data>
+  <data name="Visualizer_Text" xml:space="preserve">
+    <value>Show text</value>
+  </data>
+  <data name="Help_VisualizerText" xml:space="preserve">
+    <value>Shows title, artist and more over the picture, in the preview, in full screen and in the video.</value>
+  </data>
+  <data name="Visualizer_TextTitle" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Visualizer_TextArtist" xml:space="preserve">
+    <value>Artist</value>
+  </data>
+  <data name="Visualizer_TextAlbum" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Visualizer_TextExtra" xml:space="preserve">
+    <value>Extra line</value>
+  </data>
+  <data name="Visualizer_TextAnimation" xml:space="preserve">
+    <value>Animation</value>
+  </data>
+  <data name="Visualizer_TextFont" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="Visualizer_TextPlace" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Visualizer_TextMoment" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Visualizer_TextColor" xml:space="preserve">
+    <value>Title colour</value>
+  </data>
+  <data name="Visualizer_TextPanel" xml:space="preserve">
+    <value>Panel behind the text</value>
+  </data>
+  <data name="Visualizer_TextPreview" xml:space="preserve">
+    <value>Preview text</value>
+  </data>
+  <data name="Help_VisualizerTextPreview" xml:space="preserve">
+    <value>Plays the text animation once on the stage, even while the song is stopped.</value>
+  </data>
+  <data name="Visualizer_TextAnimation_rise" xml:space="preserve">
+    <value>Rise</value>
+  </data>
+  <data name="Visualizer_TextAnimation_wipe" xml:space="preserve">
+    <value>Wipe</value>
+  </data>
+  <data name="Visualizer_TextAnimation_type" xml:space="preserve">
+    <value>Typewriter</value>
+  </data>
+  <data name="Visualizer_TextAnimation_beat" xml:space="preserve">
+    <value>Bounce to the beat</value>
+  </data>
+  <data name="Visualizer_TextAnimation_fly" xml:space="preserve">
+    <value>Fly together</value>
+  </data>
+  <data name="Visualizer_TextAnimation_neon" xml:space="preserve">
+    <value>Neon tube</value>
+  </data>
+  <data name="Visualizer_TextFont_modern" xml:space="preserve">
+    <value>Modern</value>
+  </data>
+  <data name="Visualizer_TextFont_poster" xml:space="preserve">
+    <value>Poster</value>
+  </data>
+  <data name="Visualizer_TextFont_elegant" xml:space="preserve">
+    <value>Elegant</value>
+  </data>
+  <data name="Visualizer_TextFont_neon" xml:space="preserve">
+    <value>Neon</value>
+  </data>
+  <data name="Visualizer_TextFont_pixel" xml:space="preserve">
+    <value>Pixel</value>
+  </data>
+  <data name="Visualizer_TextFont_hand" xml:space="preserve">
+    <value>Handwriting</value>
+  </data>
+  <data name="Visualizer_TextPlace_bottom" xml:space="preserve">
+    <value>Bottom left</value>
+  </data>
+  <data name="Visualizer_TextPlace_center" xml:space="preserve">
+    <value>Centre, large</value>
+  </data>
+  <data name="Visualizer_TextPlace_top" xml:space="preserve">
+    <value>Top left</value>
+  </data>
+  <data name="Visualizer_TextMoment_start" xml:space="preserve">
+    <value>At the start</value>
+  </data>
+  <data name="Visualizer_TextMoment_startEnd" xml:space="preserve">
+    <value>At the start and end</value>
+  </data>
+  <data name="Visualizer_TextMoment_always" xml:space="preserve">
+    <value>All the time</value>
+  </data>
+  <data name="Visualizer_TabStyle" xml:space="preserve">
+    <value>Style</value>
+  </data>
+  <data name="Visualizer_TabText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Visualizer_TabVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Visualizer_VideoFormat" xml:space="preserve">
+    <value>Full HD, 1920 × 1080</value>
+  </data>
+  <data name="Visualizer_VideoInfo" xml:space="preserve">
+    <value>MP4 with H.264 and AAC, ready for YouTube. The video shows the chosen style and the text.</value>
+  </data>
+  <data name="Visualizer_VideoFade" xml:space="preserve">
+    <value>Fade out at the end</value>
+  </data>
+  <data name="Help_VisualizerVideoFade" xml:space="preserve">
+    <value>The picture fades to black during the last moment of the video.</value>
+  </data>
+  <data name="Help_VisualizerPanelWidth" xml:space="preserve">
+    <value>Drag this divider to make the settings wider or narrower. A double-click restores the usual width.</value>
+  </data>
   <data name="Visualizer_Style_keys" xml:space="preserve">
     <value>Neon keys</value>
   </data>
@@ -22516,6 +22663,192 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   </data>
   <data name="Visualizer_StyleInfo_city" xml:space="preserve">
     <value>The buildings are frequencies, the sun pumps with the bass, the road moves in time.</value>
+  </data>
+  <data name="Visualizer_Style_cassette" xml:space="preserve">
+    <value>Cassette</value>
+  </data>
+  <data name="Visualizer_StyleInfo_cassette" xml:space="preserve">
+    <value>A cassette floats above a mirror-like floor. The notes travel as lights on the tape around it and reach the front exactly on time.</value>
+  </data>
+  <data name="Visualizer_Style_dancers" xml:space="preserve">
+    <value>Stick figures</value>
+  </data>
+  <data name="Visualizer_StyleInfo_dancers" xml:space="preserve">
+    <value>Three stick figures dance on the beat. Every two bars bring a new dance, in turns solo and all together. The louder the music, the bigger the moves.</value>
+  </data>
+  <data name="Visualizer_Style_disc" xml:space="preserve">
+    <value>CD</value>
+  </data>
+  <data name="Visualizer_StyleInfo_disc" xml:space="preserve">
+    <value>An iridescent disc floats above water while gates of light rush in. The notes lie on it as tracks, and the laser reads them exactly on time.</value>
+  </data>
+  <data name="Visualizer_Style_spectrum" xml:space="preserve">
+    <value>Spectrum</value>
+  </data>
+  <data name="Visualizer_StyleInfo_spectrum" xml:space="preserve">
+    <value>One column per frequency range. The peaks hold for a moment and then fall slowly.</value>
+  </data>
+  <data name="Visualizer_Style_waveband" xml:space="preserve">
+    <value>Wave band</value>
+  </data>
+  <data name="Visualizer_StyleInfo_waveband" xml:space="preserve">
+    <value>A curve made of seven waves, one per frequency range. The moments before follow as fine lines.</value>
+  </data>
+  <data name="Visualizer_Style_ring" xml:space="preserve">
+    <value>Ring spectrum</value>
+  </data>
+  <data name="Visualizer_StyleInfo_ring" xml:space="preserve">
+    <value>The spectrum as a ring: bass at the bottom, treble at the top, the waveform inside.</value>
+  </data>
+  <data name="Visualizer_Style_columns" xml:space="preserve">
+    <value>Column field</value>
+  </data>
+  <data name="Visualizer_StyleInfo_columns" xml:space="preserve">
+    <value>The spectrum of the last moments as a field in space. The present is in front, the past moves back.</value>
+  </data>
+  <data name="Visualizer_Style_curve" xml:space="preserve">
+    <value>Sound curve</value>
+  </data>
+  <data name="Visualizer_StyleInfo_curve" xml:space="preserve">
+    <value>A closed curve: the bass sets its size, the mids add loops, the treble fine waves.</value>
+  </data>
+  <data name="Visualizer_Style_chords" xml:space="preserve">
+    <value>Chord circle</value>
+  </data>
+  <data name="Visualizer_StyleInfo_chords" xml:space="preserve">
+    <value>The twelve notes in the circle of fifths. Sounding notes light up, chords become shapes.</value>
+  </data>
+  <data name="Visualizer_Style_sphere" xml:space="preserve">
+    <value>Sound sphere</value>
+  </data>
+  <data name="Visualizer_StyleInfo_sphere" xml:space="preserve">
+    <value>A sphere made of lines: the bass moves the equator, the treble the poles.</value>
+  </data>
+  <data name="Visualizer_Style_voices" xml:space="preserve">
+    <value>Voice lines</value>
+  </data>
+  <data name="Visualizer_StyleInfo_voices" xml:space="preserve">
+    <value>Every track is a curve through its notes and passes the playhead. Recordings show bass, mids and treble instead.</value>
+  </data>
+  <data name="Visualizer_Style_android" xml:space="preserve">
+    <value>Android</value>
+  </data>
+  <data name="Visualizer_StyleInfo_android" xml:space="preserve">
+    <value>She listens with her eyes closed while the sound hangs in the air: veils of light drift from the headphones, bass hits send out pressure waves, notes burst into sparks.</value>
+  </data>
+  <data name="Visualizer_Style_blaster" xml:space="preserve">
+    <value>Neon blaster</value>
+  </data>
+  <data name="Visualizer_StyleInfo_blaster" xml:space="preserve">
+    <value>An 80s boombox made of bent neon tubes floats in space and pulses with the bass. Sound rings, veils and neon shapes fly out of its speakers.</value>
+  </data>
+  <data name="Visualizer_Style_racer" xml:space="preserve">
+    <value>Neon racer</value>
+  </data>
+  <data name="Visualizer_StyleInfo_racer" xml:space="preserve">
+    <value>A sports car made of neon lines races through the city at night. Notes come at it along the road, every bass hit is a gate, and the towers light up with the spectrum.</value>
+  </data>
+  <data name="Visualizer_Style_techno" xml:space="preserve">
+    <value>Techno</value>
+  </data>
+  <data name="Visualizer_StyleInfo_techno" xml:space="preserve">
+    <value>Laser hall: the light wall changes its pattern every four bars, the lasers step in time, the crowd dances.</value>
+  </data>
+  <data name="Visualizer_Style_rock" xml:space="preserve">
+    <value>Rock</value>
+  </data>
+  <data name="Visualizer_StyleInfo_rock" xml:space="preserve">
+    <value>A wall of amps with glowing tubes. Every note lights up on its string and fret and makes the string vibrate.</value>
+  </data>
+  <data name="Visualizer_Style_hardrock" xml:space="preserve">
+    <value>Hard rock</value>
+  </data>
+  <data name="Visualizer_StyleInfo_hardrock" xml:space="preserve">
+    <value>Fire and lightning: flames follow the frequencies, the snare strikes as lightning, the melody throws sparks.</value>
+  </data>
+  <data name="Visualizer_Style_industrial" xml:space="preserve">
+    <value>Industrial</value>
+  </data>
+  <data name="Visualizer_StyleInfo_industrial" xml:space="preserve">
+    <value>Machine hall: gears turn in time, the press forges on every kick, the snare lets off steam.</value>
+  </data>
+  <data name="Visualizer_Style_garden" xml:space="preserve">
+    <value>Sound garden</value>
+  </data>
+  <data name="Visualizer_StyleInfo_garden" xml:space="preserve">
+    <value>Every note plants a flower. High notes grow tall, each track has its own blossom.</value>
+  </data>
+  <data name="Visualizer_Style_deepsea" xml:space="preserve">
+    <value>Deep sea</value>
+  </data>
+  <data name="Visualizer_StyleInfo_deepsea" xml:space="preserve">
+    <value>Every track is a glowing jellyfish swimming with its notes. The snare sends bubbles upwards.</value>
+  </data>
+  <data name="Visualizer_Style_kaleidoscope" xml:space="preserve">
+    <value>Kaleidoscope</value>
+  </data>
+  <data name="Visualizer_StyleInfo_kaleidoscope" xml:space="preserve">
+    <value>Shards of glass in twelve mirrored segments. Each shard follows a frequency.</value>
+  </data>
+  <data name="Visualizer_Style_ink" xml:space="preserve">
+    <value>Ink and paper</value>
+  </data>
+  <data name="Visualizer_StyleInfo_ink" xml:space="preserve">
+    <value>Notes drip onto paper as watercolour and run into each other. The brush stroke is the waveform.</value>
+  </data>
+  <data name="Visualizer_Style_orbits" xml:space="preserve">
+    <value>Orbits</value>
+  </data>
+  <data name="Visualizer_StyleInfo_orbits" xml:space="preserve">
+    <value>Every track is a planet. Its notes lie on the orbit and light up when the planet reaches them.</value>
+  </data>
+  <data name="Visualizer_Style_aurora" xml:space="preserve">
+    <value>Northern lights</value>
+  </data>
+  <data name="Visualizer_StyleInfo_aurora" xml:space="preserve">
+    <value>Curtains of light from the spectrum above mountains and a lake. The melody falls as shooting stars.</value>
+  </data>
+  <data name="Visualizer_Style_paper" xml:space="preserve">
+    <value>Paper theatre</value>
+  </data>
+  <data name="Visualizer_StyleInfo_paper" xml:space="preserve">
+    <value>Cut-out hills sway with the sound, houses and trees hop in time. When a track plays, the light is on in its house.</value>
+  </data>
+  <data name="Visualizer_Style_record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Visualizer_StyleInfo_record" xml:space="preserve">
+    <value>The song title is on the label, the spectrum bursts from the groove, the tone arm shows the song position.</value>
+  </data>
+  <data name="Visualizer_Style_pixel" xml:space="preserve">
+    <value>Pixel hero</value>
+  </data>
+  <data name="Visualizer_StyleInfo_pixel" xml:space="preserve">
+    <value>A video game played by the song: the little robot jumps along the melody and collects its notes.</value>
+  </data>
+  <data name="Visualizer_Style_marbles" xml:space="preserve">
+    <value>Marble run</value>
+  </data>
+  <data name="Visualizer_StyleInfo_marbles" xml:space="preserve">
+    <value>Every note is a marble that hits its chime bar exactly on time. Kick and snare play the drums.</value>
+  </data>
+  <data name="Visualizer_Style_glass" xml:space="preserve">
+    <value>Stained glass</value>
+  </data>
+  <data name="Visualizer_StyleInfo_glass" xml:space="preserve">
+    <value>A rose window: every note lights up its pane and throws coloured light into the room.</value>
+  </data>
+  <data name="Visualizer_Style_fireworks" xml:space="preserve">
+    <value>Fireworks</value>
+  </data>
+  <data name="Visualizer_StyleInfo_fireworks" xml:space="preserve">
+    <value>Snare, downbeat and melody launch rockets that burst exactly on time and are mirrored in the water.</value>
+  </data>
+  <data name="Visualizer_Style_ridges" xml:space="preserve">
+    <value>Sound ridges</value>
+  </data>
+  <data name="Visualizer_StyleInfo_ridges" xml:space="preserve">
+    <value>The spectrum of the last seconds drifts into the distance as mountains made of lines of light.</value>
   </data>
   <data name="Visualizer_Style_poster" xml:space="preserve">
     <value>Type poster</value>
@@ -22538,7 +22871,3463 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="Visualizer_Palette_forest" xml:space="preserve">
     <value>Forest</value>
   </data>
+  <data name="Visualizer_Palette_mono" xml:space="preserve">
+    <value>Black and white</value>
+  </data>
+  <data name="Visualizer_Palette_arctic" xml:space="preserve">
+    <value>Arctic</value>
+  </data>
+  <data name="Visualizer_Palette_copper" xml:space="preserve">
+    <value>Copper</value>
+  </data>
+  <data name="Visualizer_Palette_lavender" xml:space="preserve">
+    <value>Lavender</value>
+  </data>
+  <data name="Visualizer_Palette_emerald" xml:space="preserve">
+    <value>Emerald</value>
+  </data>
+  <data name="Visualizer_Palette_amber" xml:space="preserve">
+    <value>Midnight and amber</value>
+  </data>
+  <data name="Visualizer_Palette_bordeaux" xml:space="preserve">
+    <value>Burgundy</value>
+  </data>
+  <data name="Visualizer_Palette_pastel" xml:space="preserve">
+    <value>Pastel</value>
+  </data>
   <data name="Visualizer_Palette_gold" xml:space="preserve">
     <value>Black and gold</value>
+  </data>
+  <data name="Edit_MateriaSound" xml:space="preserve">
+    <value>Change AF Materia sound</value>
+  </data>
+  <data name="Materia_BodyA" xml:space="preserve">
+    <value>Body A</value>
+  </data>
+  <data name="Materia_BodyB" xml:space="preserve">
+    <value>Body B</value>
+  </data>
+  <data name="Materia_ModuleStrike" xml:space="preserve">
+    <value>Strike</value>
+  </data>
+  <data name="Materia_ModuleFriction" xml:space="preserve">
+    <value>Friction</value>
+  </data>
+  <data name="Materia_ModuleBodyA" xml:space="preserve">
+    <value>Body A</value>
+  </data>
+  <data name="Materia_ModuleBodyB" xml:space="preserve">
+    <value>Body B</value>
+  </data>
+  <data name="Materia_ModuleCoupling" xml:space="preserve">
+    <value>Coupling</value>
+  </data>
+  <data name="Materia_ModuleAmplifier" xml:space="preserve">
+    <value>Amplifier</value>
+  </data>
+  <data name="Materia_DescStrike" xml:space="preserve">
+    <value>A short impulse on key press. Harder means shorter and brighter.</value>
+  </data>
+  <data name="Materia_DescFriction" xml:space="preserve">
+    <value>Keeps the body vibrating while you hold the key.</value>
+  </data>
+  <data name="Materia_DescParallel" xml:space="preserve">
+    <value>Both bodies are excited and mixed.</value>
+  </data>
+  <data name="Materia_DescSeries" xml:space="preserve">
+    <value>A is excited and drives B, like a string driving its wooden body.</value>
+  </data>
+  <data name="Materia_DescInteraction" xml:space="preserve">
+    <value>A spring joins both; energy travels back and forth.</value>
+  </data>
+  <data name="Materia_DescCouplingOff" xml:space="preserve">
+    <value>Body B is off, only body A sounds.</value>
+  </data>
+  <data name="Materia_DescFilter" xml:space="preserve">
+    <value>Shapes the sound of both bodies.</value>
+  </data>
+  <data name="Materia_DescAmplifier" xml:space="preserve">
+    <value>Volume per note. Release sets how long the body rings after you let go.</value>
+  </data>
+  <data name="Materia_Level" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Materia_Hardness" xml:space="preserve">
+    <value>Hardness</value>
+  </data>
+  <data name="Materia_Noise" xml:space="preserve">
+    <value>Noise</value>
+  </data>
+  <data name="Materia_VelocityToHardness" xml:space="preserve">
+    <value>Velocity</value>
+  </data>
+  <data name="Materia_Bounce" xml:space="preserve">
+    <value>Bounce</value>
+  </data>
+  <data name="Materia_BounceSync" xml:space="preserve">
+    <value>In time</value>
+  </data>
+  <data name="Materia_BounceDivision" xml:space="preserve">
+    <value>Spacing</value>
+  </data>
+  <data name="Materia_Strike" xml:space="preserve">
+    <value>Strike</value>
+  </data>
+  <data name="Materia_StrikeKind" xml:space="preserve">
+    <value>Mallet</value>
+  </data>
+  <data name="Materia_Friction" xml:space="preserve">
+    <value>Friction</value>
+  </data>
+  <data name="Materia_FrictionKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="Materia_Pressure" xml:space="preserve">
+    <value>Pressure</value>
+  </data>
+  <data name="Materia_Speed" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="Materia_Grain" xml:space="preserve">
+    <value>Grain</value>
+  </data>
+  <data name="Materia_Coupling" xml:space="preserve">
+    <value>Coupling</value>
+  </data>
+  <data name="Materia_Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Materia_Balance" xml:space="preserve">
+    <value>A / B</value>
+  </data>
+  <data name="Materia_ContactA" xml:space="preserve">
+    <value>Contact A</value>
+  </data>
+  <data name="Materia_ContactB" xml:space="preserve">
+    <value>Contact B</value>
+  </data>
+  <data name="Materia_Sympathetic" xml:space="preserve">
+    <value>Sympathy</value>
+  </data>
+  <data name="Materia_Material" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="Materia_Decay" xml:space="preserve">
+    <value>Decay</value>
+  </data>
+  <data name="Materia_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Materia_Partials" xml:space="preserve">
+    <value>Partials</value>
+  </data>
+  <data name="Materia_Detune" xml:space="preserve">
+    <value>Detune</value>
+  </data>
+  <data name="Materia_Position" xml:space="preserve">
+    <value>Strike pt.</value>
+  </data>
+  <data name="Materia_Damping" xml:space="preserve">
+    <value>Damping</value>
+  </data>
+  <data name="Materia_PickupLeft" xml:space="preserve">
+    <value>Pickup L</value>
+  </data>
+  <data name="Materia_PickupRight" xml:space="preserve">
+    <value>Pickup R</value>
+  </data>
+  <data name="Materia_Tension" xml:space="preserve">
+    <value>Tension</value>
+  </data>
+  <data name="Materia_Rattle" xml:space="preserve">
+    <value>Rattle</value>
+  </data>
+  <data name="Materia_Hold" xml:space="preserve">
+    <value>Hold</value>
+  </data>
+  <data name="Materia_VoiceCount" xml:space="preserve">
+    <value>Voices</value>
+  </data>
+  <data name="Materia_Unison" xml:space="preserve">
+    <value>Unison</value>
+  </data>
+  <data name="Materia_UnisonCents" xml:space="preserve">
+    <value>Detune</value>
+  </data>
+  <data name="Materia_Humanize" xml:space="preserve">
+    <value>Humanize</value>
+  </data>
+  <data name="Materia_Width" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="Materia_Length" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="Materia_Brightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Materia_Envelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Materia_Envelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Materia_TabEnvelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Materia_TabEnvelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Materia_Parallel" xml:space="preserve">
+    <value>Side by side</value>
+  </data>
+  <data name="Materia_Series" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="Materia_Interaction" xml:space="preserve">
+    <value>Interaction</value>
+  </data>
+  <data name="Materia_Variation" xml:space="preserve">
+    <value>Variation</value>
+  </data>
+  <data name="Materia_Stage" xml:space="preserve">
+    <value>Stage</value>
+  </data>
+  <data name="Materia_Shape" xml:space="preserve">
+    <value>Shape</value>
+  </data>
+  <data name="Materia_StageBodyBOff" xml:space="preserve">
+    <value>Body B is off – click to switch it on</value>
+  </data>
+  <data name="Materia_Material_0" xml:space="preserve">
+    <value>Rubber</value>
+  </data>
+  <data name="Materia_Material_1" xml:space="preserve">
+    <value>Wood</value>
+  </data>
+  <data name="Materia_Material_2" xml:space="preserve">
+    <value>Stone</value>
+  </data>
+  <data name="Materia_Material_3" xml:space="preserve">
+    <value>Glass</value>
+  </data>
+  <data name="Materia_Material_4" xml:space="preserve">
+    <value>Steel</value>
+  </data>
+  <data name="Materia_ReasonBounceOff" xml:space="preserve">
+    <value>Bounce is at zero.</value>
+  </data>
+  <data name="Materia_FixBounceOn" xml:space="preserve">
+    <value>Turn up bounce</value>
+  </data>
+  <data name="Materia_ReasonBounceFree" xml:space="preserve">
+    <value>The mallet bounces freely, not in time.</value>
+  </data>
+  <data name="Materia_FixBounceSync" xml:space="preserve">
+    <value>Bounce in time</value>
+  </data>
+  <data name="Materia_ReasonBodyBOff" xml:space="preserve">
+    <value>Body B is off.</value>
+  </data>
+  <data name="Materia_FixBodyBOn" xml:space="preserve">
+    <value>Switch on body B</value>
+  </data>
+  <data name="Materia_ReasonFilterOff" xml:space="preserve">
+    <value>The filter is off.</value>
+  </data>
+  <data name="Materia_FixFilterOn" xml:space="preserve">
+    <value>Switch on filter</value>
+  </data>
+  <data name="Materia_ReasonUnisonOff" xml:space="preserve">
+    <value>Unison is set to one voice.</value>
+  </data>
+  <data name="Materia_FixUnisonOn" xml:space="preserve">
+    <value>Two voices per key</value>
+  </data>
+  <data name="Materia_MateriaStrikeKind_Finger" xml:space="preserve">
+    <value>Finger</value>
+  </data>
+  <data name="Materia_MateriaStrikeKind_Pick" xml:space="preserve">
+    <value>Pick</value>
+  </data>
+  <data name="Materia_MateriaStrikeKind_Felt" xml:space="preserve">
+    <value>Felt</value>
+  </data>
+  <data name="Materia_MateriaStrikeKind_Wood" xml:space="preserve">
+    <value>Wood</value>
+  </data>
+  <data name="Materia_MateriaStrikeKind_Metal" xml:space="preserve">
+    <value>Metal</value>
+  </data>
+  <data name="Materia_MateriaFrictionKind_Bow" xml:space="preserve">
+    <value>Bow</value>
+  </data>
+  <data name="Materia_MateriaFrictionKind_Breath" xml:space="preserve">
+    <value>Breath</value>
+  </data>
+  <data name="Materia_MateriaFrictionKind_Noise" xml:space="preserve">
+    <value>Noise</value>
+  </data>
+  <data name="Materia_MateriaFrictionKind_Sparks" xml:space="preserve">
+    <value>Sparks</value>
+  </data>
+  <data name="Materia_MateriaShape_StretchedString" xml:space="preserve">
+    <value>String</value>
+  </data>
+  <data name="Materia_MateriaShape_Bar" xml:space="preserve">
+    <value>Bar</value>
+  </data>
+  <data name="Materia_MateriaShape_Skin" xml:space="preserve">
+    <value>Skin</value>
+  </data>
+  <data name="Materia_MateriaShape_Plate" xml:space="preserve">
+    <value>Plate</value>
+  </data>
+  <data name="Materia_MateriaShape_Tube" xml:space="preserve">
+    <value>Tube</value>
+  </data>
+  <data name="Materia_MateriaShape_Glass" xml:space="preserve">
+    <value>Glass</value>
+  </data>
+  <data name="Materia_MateriaShape_Bell" xml:space="preserve">
+    <value>Bell</value>
+  </data>
+  <data name="Materia_MateriaShape_Alien" xml:space="preserve">
+    <value>Alien</value>
+  </data>
+  <data name="Materia_MateriaModSource_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Materia_MateriaModSource_Lfo1" xml:space="preserve">
+    <value>LFO 1</value>
+  </data>
+  <data name="Materia_MateriaModSource_Lfo2" xml:space="preserve">
+    <value>LFO 2</value>
+  </data>
+  <data name="Materia_MateriaModSource_Lfo3" xml:space="preserve">
+    <value>LFO 3</value>
+  </data>
+  <data name="Materia_MateriaModSource_Envelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Materia_MateriaModSource_Envelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Materia_MateriaModSource_FrictionEnvelope" xml:space="preserve">
+    <value>Friction env</value>
+  </data>
+  <data name="Materia_MateriaModSource_AmplitudeEnvelope" xml:space="preserve">
+    <value>Amp env</value>
+  </data>
+  <data name="Materia_MateriaModSource_Steps" xml:space="preserve">
+    <value>Steps</value>
+  </data>
+  <data name="Materia_MateriaModSource_EnergyA" xml:space="preserve">
+    <value>Energy A</value>
+  </data>
+  <data name="Materia_MateriaModSource_EnergyB" xml:space="preserve">
+    <value>Energy B</value>
+  </data>
+  <data name="Materia_MateriaModSource_Velocity" xml:space="preserve">
+    <value>Velocity</value>
+  </data>
+  <data name="Materia_MateriaModSource_KeyTrack" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="Materia_MateriaModSource_Aftertouch" xml:space="preserve">
+    <value>Pressure</value>
+  </data>
+  <data name="Materia_MateriaModSource_ModWheel" xml:space="preserve">
+    <value>Mod wheel</value>
+  </data>
+  <data name="Materia_MateriaModSource_PitchBend" xml:space="preserve">
+    <value>Pitch wheel</value>
+  </data>
+  <data name="Materia_MateriaModSource_Breath" xml:space="preserve">
+    <value>Breath</value>
+  </data>
+  <data name="Materia_MateriaModSource_Slide" xml:space="preserve">
+    <value>Slide</value>
+  </data>
+  <data name="Materia_MateriaModSource_RandomPerNote" xml:space="preserve">
+    <value>Random per note</value>
+  </data>
+  <data name="Materia_MateriaModSource_PadX" xml:space="preserve">
+    <value>Pad X</value>
+  </data>
+  <data name="Materia_MateriaModSource_PadY" xml:space="preserve">
+    <value>Pad Y</value>
+  </data>
+  <data name="Materia_MateriaModSource_PadZ" xml:space="preserve">
+    <value>Pad Z</value>
+  </data>
+  <data name="Materia_MateriaModSource_Macro1" xml:space="preserve">
+    <value>Macro 1</value>
+  </data>
+  <data name="Materia_MateriaModSource_Macro2" xml:space="preserve">
+    <value>Macro 2</value>
+  </data>
+  <data name="Materia_MateriaModSource_Macro3" xml:space="preserve">
+    <value>Macro 3</value>
+  </data>
+  <data name="Materia_MateriaModSource_Macro4" xml:space="preserve">
+    <value>Macro 4</value>
+  </data>
+  <data name="Materia_MateriaModSource_Macro5" xml:space="preserve">
+    <value>Macro 5</value>
+  </data>
+  <data name="Materia_MateriaModSource_Macro6" xml:space="preserve">
+    <value>Macro 6</value>
+  </data>
+  <data name="Materia_MateriaModSource_Macro7" xml:space="preserve">
+    <value>Macro 7</value>
+  </data>
+  <data name="Materia_MateriaModSource_Macro8" xml:space="preserve">
+    <value>Macro 8</value>
+  </data>
+  <data name="Materia_MateriaModDestination_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Materia_MateriaModDestination_StrikeLevel" xml:space="preserve">
+    <value>Strike: level</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Hardness" xml:space="preserve">
+    <value>Hardness</value>
+  </data>
+  <data name="Materia_MateriaModDestination_StrikeNoise" xml:space="preserve">
+    <value>Strike: noise</value>
+  </data>
+  <data name="Materia_MateriaModDestination_FrictionLevel" xml:space="preserve">
+    <value>Friction: level</value>
+  </data>
+  <data name="Materia_MateriaModDestination_FrictionPressure" xml:space="preserve">
+    <value>Friction: pressure</value>
+  </data>
+  <data name="Materia_MateriaModDestination_FrictionSpeed" xml:space="preserve">
+    <value>Friction: speed</value>
+  </data>
+  <data name="Materia_MateriaModDestination_MaterialA" xml:space="preserve">
+    <value>Material A</value>
+  </data>
+  <data name="Materia_MateriaModDestination_DecayA" xml:space="preserve">
+    <value>Decay A</value>
+  </data>
+  <data name="Materia_MateriaModDestination_PitchA" xml:space="preserve">
+    <value>Pitch A</value>
+  </data>
+  <data name="Materia_MateriaModDestination_DetuneA" xml:space="preserve">
+    <value>Detune A</value>
+  </data>
+  <data name="Materia_MateriaModDestination_PositionA" xml:space="preserve">
+    <value>Strike point A</value>
+  </data>
+  <data name="Materia_MateriaModDestination_DampingA" xml:space="preserve">
+    <value>Damping A</value>
+  </data>
+  <data name="Materia_MateriaModDestination_PickupA" xml:space="preserve">
+    <value>Pickup A</value>
+  </data>
+  <data name="Materia_MateriaModDestination_MaterialB" xml:space="preserve">
+    <value>Material B</value>
+  </data>
+  <data name="Materia_MateriaModDestination_DecayB" xml:space="preserve">
+    <value>Decay B</value>
+  </data>
+  <data name="Materia_MateriaModDestination_PitchB" xml:space="preserve">
+    <value>Pitch B</value>
+  </data>
+  <data name="Materia_MateriaModDestination_DetuneB" xml:space="preserve">
+    <value>Detune B</value>
+  </data>
+  <data name="Materia_MateriaModDestination_PositionB" xml:space="preserve">
+    <value>Strike point B</value>
+  </data>
+  <data name="Materia_MateriaModDestination_DampingB" xml:space="preserve">
+    <value>Damping B</value>
+  </data>
+  <data name="Materia_MateriaModDestination_PickupB" xml:space="preserve">
+    <value>Pickup B</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Coupling" xml:space="preserve">
+    <value>Coupling</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Balance" xml:space="preserve">
+    <value>Balance A / B</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Contact" xml:space="preserve">
+    <value>Contact points</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Sympathetic" xml:space="preserve">
+    <value>Sympathy</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Cutoff" xml:space="preserve">
+    <value>Filter: cutoff</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Resonance" xml:space="preserve">
+    <value>Filter: resonance</value>
+  </data>
+  <data name="Materia_MateriaModDestination_FilterDrive" xml:space="preserve">
+    <value>Filter: drive</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Amplitude" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Pan" xml:space="preserve">
+    <value>Pan</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Lfo1Rate" xml:space="preserve">
+    <value>LFO 1: rate</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Lfo2Rate" xml:space="preserve">
+    <value>LFO 2: rate</value>
+  </data>
+  <data name="Materia_MateriaModDestination_Lfo3Rate" xml:space="preserve">
+    <value>LFO 3: rate</value>
+  </data>
+  <data name="Materia_MateriaModDestination_FxDrive" xml:space="preserve">
+    <value>FX: drive</value>
+  </data>
+  <data name="Materia_MateriaModDestination_FxChorus" xml:space="preserve">
+    <value>FX: chorus</value>
+  </data>
+  <data name="Materia_MateriaModDestination_FxDelay" xml:space="preserve">
+    <value>FX: delay</value>
+  </data>
+  <data name="Materia_MateriaModDestination_FxReverb" xml:space="preserve">
+    <value>FX: reverb</value>
+  </data>
+  <data name="Help_Materia_SignalPath" xml:space="preserve">
+    <value>Signal path: nine cards in signal order, each with its two main knobs and a small picture. Click a card to see all its knobs in the detail area. A purple dot means something is modulating it.</value>
+  </data>
+  <data name="Help_Materia_Detail" xml:space="preserve">
+    <value>Detail area: all knobs of the selected card, always in the same places. Locked knobs stay visible – click one to see why and how to fix it.</value>
+  </data>
+  <data name="Help_Materia_ModulationStrip" xml:space="preserve">
+    <value>Modulation: one tab per source or tool. Drag a source onto a knob to connect it; the knob then shows a purple ring.</value>
+  </data>
+  <data name="Help_Materia_Pages" xml:space="preserve">
+    <value>Sound: signal path, stage, detail area, pad and modulation strip. Effects: drive, chorus, delay and reverb. Sounds: the browser with factory sounds and your own.</value>
+  </data>
+  <data name="Help_Materia_VoiceDisplay" xml:space="preserve">
+    <value>One field per voice: filled while it sounds, outlined when silent.</value>
+  </data>
+  <data name="Help_Materia_Stage" xml:space="preserve">
+    <value>The stage shows both bodies as they vibrate right now – slowed down a lot, but computed from the actual sound. The partials and their strength are shown below. Click a body to strike it right there; this also sets the strike point.</value>
+  </data>
+  <data name="Help_Materia_Shape" xml:space="preserve">
+    <value>The shape decides which partials a body has: string and tube sound harmonic; bar, plate, glass and bell have ratios of their own. The alien body follows rules that do not exist in reality.</value>
+  </data>
+  <data name="Help_Materia_Material" xml:space="preserve">
+    <value>From rubber through wood, stone and glass to steel, without steps. Soft material swallows high partials at once, hard material lets them ring.</value>
+  </data>
+  <data name="Help_Materia_BodyA" xml:space="preserve">
+    <value>Body A: the body that is struck or bowed. It always sounds.</value>
+  </data>
+  <data name="Help_Materia_BodyB" xml:space="preserve">
+    <value>Body B: the second body. The coupling decides how it joins in. The switch turns it on or off.</value>
+  </data>
+  <data name="Help_Materia_Strike" xml:space="preserve">
+    <value>Strike: the short impulse when you press the key.</value>
+  </data>
+  <data name="Help_Materia_Friction" xml:space="preserve">
+    <value>Friction: keeps the body vibrating while you hold the key – with bow, breath, noise or sparks.</value>
+  </data>
+  <data name="Help_Materia_StrikeKind" xml:space="preserve">
+    <value>What strikes the body. Felt and finger sound round, wood clear, metal very bright. The pick stretches the body and lets go abruptly.</value>
+  </data>
+  <data name="Help_Materia_Level" xml:space="preserve">
+    <value>Level of this excitation. At zero it is off.</value>
+  </data>
+  <data name="Help_Materia_Hardness" xml:space="preserve">
+    <value>Harder means the impulse is shorter and excites more high partials.</value>
+  </data>
+  <data name="Help_Materia_Noise" xml:space="preserve">
+    <value>Noise of the impact that also excites the body.</value>
+  </data>
+  <data name="Help_Materia_VelocityToHardness" xml:space="preserve">
+    <value>How much your velocity also controls the hardness: soft notes get rounder, loud ones brighter.</value>
+  </data>
+  <data name="Help_Materia_Bounce" xml:space="preserve">
+    <value>The mallet bounces and hits the body again – falling freely, faster and faster, or in time with the song.</value>
+  </data>
+  <data name="Help_Materia_FrictionKind" xml:space="preserve">
+    <value>Bow: sticks and slips, the body sets the pace. Breath: softer, with air. Noise: makes all partials sound. Sparks: many tiny impulses in irregular order.</value>
+  </data>
+  <data name="Help_Materia_FrictionLevel" xml:space="preserve">
+    <value>Level of the friction. At zero it is off. Assign key pressure to it to keep bowing a struck note.</value>
+  </data>
+  <data name="Help_Materia_Pressure" xml:space="preserve">
+    <value>Little pressure whistles, much pressure scratches. For noise, pressure makes it brighter; for sparks, harder.</value>
+  </data>
+  <data name="Help_Materia_Speed" xml:space="preserve">
+    <value>Speed of the bow; for sparks, how dense they are.</value>
+  </data>
+  <data name="Help_Materia_Grain" xml:space="preserve">
+    <value>How irregular the surface is: from smooth to rough.</value>
+  </data>
+  <data name="Help_Materia_Coupling" xml:space="preserve">
+    <value>How strongly the bodies affect each other.</value>
+  </data>
+  <data name="Help_Materia_CouplingKind" xml:space="preserve">
+    <value>Side by side: both are excited and mixed. Series: A drives B, like a string its wooden body. Interaction: a spring joins both and energy travels back and forth.</value>
+  </data>
+  <data name="Help_Materia_Balance" xml:space="preserve">
+    <value>Mix of the bodies: left only A, right only B.</value>
+  </data>
+  <data name="Help_Materia_Contact" xml:space="preserve">
+    <value>Where the bodies touch. Partials that are at rest there do not pass to the other body.</value>
+  </data>
+  <data name="Help_Materia_Sympathetic" xml:space="preserve">
+    <value>24 quiet strings that resonate. Only those whose notes occur in what you play will sound, so they fit the key by themselves.</value>
+  </data>
+  <data name="Help_Materia_Decay" xml:space="preserve">
+    <value>How long the fundamental rings (at C4, shorter for high notes). The material decides how fast the high partials fade.</value>
+  </data>
+  <data name="Help_Materia_Pitch" xml:space="preserve">
+    <value>Pitch of this body relative to the key.</value>
+  </data>
+  <data name="Help_Materia_Partials" xml:space="preserve">
+    <value>Number of partials. Few sound plain, many dense and metallic. More partials need more processing power.</value>
+  </data>
+  <data name="Help_Materia_Detune" xml:space="preserve">
+    <value>Shifts the partials against each other. For the alien body the knob travels through compressed and stretched series of partials.</value>
+  </data>
+  <data name="Help_Materia_Position" xml:space="preserve">
+    <value>Where the body is struck or bowed. Near the edge it sounds thin and bright, in the middle round. On the stage, one click is enough.</value>
+  </data>
+  <data name="Help_Materia_Damping" xml:space="preserve">
+    <value>Damps high partials further or lets them ring longer. In the centre, the material decides.</value>
+  </data>
+  <data name="Help_Materia_PickupLeft" xml:space="preserve">
+    <value>Where the left channel listens to the body. A different place than the right makes the sound wide.</value>
+  </data>
+  <data name="Help_Materia_PickupRight" xml:space="preserve">
+    <value>Where the right channel listens to the body. A different place than the left makes the sound wide.</value>
+  </data>
+  <data name="Help_Materia_Tension" xml:space="preserve">
+    <value>Hard strikes tighten the body and pull the pitch up for a moment.</value>
+  </data>
+  <data name="Help_Materia_Rattle" xml:space="preserve">
+    <value>The body hits a bridge: from a slight buzz like a sitar to rattling.</value>
+  </data>
+  <data name="Help_Materia_FilterEnvelope" xml:space="preserve">
+    <value>How far envelope 1 moves the cutoff.</value>
+  </data>
+  <data name="Help_Materia_Release" xml:space="preserve">
+    <value>How long the body keeps ringing after you let go.</value>
+  </data>
+  <data name="Help_Materia_Unison" xml:space="preserve">
+    <value>Several voices per key, slightly detuned and spread across the stereo image.</value>
+  </data>
+  <data name="Help_Materia_Humanize" xml:space="preserve">
+    <value>Every strike lands slightly differently: place, force, hardness and tuning. In a song, each strike stays the same on every playback.</value>
+  </data>
+  <data name="Help_Materia_Width" xml:space="preserve">
+    <value>Stereo width: from one common pickup to the positions set for left and right.</value>
+  </data>
+  <data name="Help_Materia_Length" xml:space="preserve">
+    <value>Lengthens or shortens the decay of both bodies.</value>
+  </data>
+  <data name="Help_Materia_Brightness" xml:space="preserve">
+    <value>Makes the whole sound brighter or darker, through damping and filter.</value>
+  </data>
+  <data name="Help_Materia_Variation" xml:space="preserve">
+    <value>Shifts material, decay, strike and coupling a little. Shapes, voices and volume stay. Ctrl+Z takes you back.</value>
+  </data>
+  <data name="Help_Materia_Envelope1" xml:space="preserve">
+    <value>Free envelope. It also moves the filter when its envelope amount is turned up.</value>
+  </data>
+  <data name="Help_Materia_Envelope2" xml:space="preserve">
+    <value>Free envelope, set to a slow swell by default.</value>
+  </data>
+  <data name="Help_Materia_TabEnvelope1" xml:space="preserve">
+    <value>Free envelope. It also moves the filter when its envelope amount is turned up.</value>
+  </data>
+  <data name="Help_Materia_TabEnvelope2" xml:space="preserve">
+    <value>Free envelope, set to a slow swell by default.</value>
+  </data>
+  <data name="Help_Materia_Hold" xml:space="preserve">
+    <value>How long full volume is held before decay begins.</value>
+  </data>
+  <data name="Help_Materia_VoiceCount" xml:space="preserve">
+    <value>How many notes may sound at once. More voices need more processing power.</value>
+  </data>
+  <data name="Help_Materia_Amount" xml:space="preserve">
+    <value>How strongly the bodies affect each other.</value>
+  </data>
+  <data name="Demo_MateriaResonance" xml:space="preserve">
+    <value>Resonance</value>
+  </data>
+  <data name="Help_Demo_MateriaResonance" xml:space="preserve">
+    <value>Calm broken fifths and single notes with plenty of space, so you hear the decay and the resonance.</value>
+  </data>
+  <data name="Demo_MateriaPattern" xml:space="preserve">
+    <value>Pattern</value>
+  </data>
+  <data name="Help_Demo_MateriaPattern" xml:space="preserve">
+    <value>Interlocking eighths and sixteenths, soft and loud in turn – shows how hardness and tone follow your touch.</value>
+  </data>
+  <data name="Demo_MateriaSinging" xml:space="preserve">
+    <value>Singing</value>
+  </data>
+  <data name="Help_Demo_MateriaSinging" xml:space="preserve">
+    <value>Long melody notes over held basses – for bow, breath and pads.</value>
+  </data>
+  <data name="Help_Materia_ContactA" xml:space="preserve">
+    <value>Where the bodies touch. Partials that are at rest there do not pass to the other body.</value>
+  </data>
+  <data name="Help_Materia_ContactB" xml:space="preserve">
+    <value>Where the bodies touch. Partials that are at rest there do not pass to the other body.</value>
+  </data>
+  <data name="Help_Materia_BounceSync" xml:space="preserve">
+    <value>The mallet bounces at a fixed spacing that follows the song's tempo.</value>
+  </data>
+  <data name="Help_Materia_BounceDivision" xml:space="preserve">
+    <value>Spacing of the hits when the mallet bounces in time.</value>
+  </data>
+  <data name="Help_Materia_UnisonCents" xml:space="preserve">
+    <value>How far the voices of one key are detuned against each other.</value>
+  </data>
+  <data name="Help_Materia_Parallel" xml:space="preserve">
+    <value>Side by side: both are excited and mixed. Series: A drives B, like a string its wooden body. Interaction: a spring joins both and energy travels back and forth.</value>
+  </data>
+  <data name="Help_Materia_Series" xml:space="preserve">
+    <value>Side by side: both are excited and mixed. Series: A drives B, like a string its wooden body. Interaction: a spring joins both and energy travels back and forth.</value>
+  </data>
+  <data name="Help_Materia_Interaction" xml:space="preserve">
+    <value>Side by side: both are excited and mixed. Series: A drives B, like a string its wooden body. Interaction: a spring joins both and energy travels back and forth.</value>
+  </data>
+  <data name="Poly_Macro7" xml:space="preserve">
+    <value>Macro 7</value>
+  </data>
+  <data name="Poly_Macro8" xml:space="preserve">
+    <value>Macro 8</value>
+  </data>
+  <data name="Example_Matter_Title" xml:space="preserve">
+    <value>States of Matter – with AF Materia</value>
+  </data>
+  <data name="Example_Matter_Description" xml:space="preserve">
+    <value>A cinematic piece in D minor at 96 BPM. Plucked figure, cello, flute, vibraphone, bass, bell and drums all play AF Materia. The automation of the Material knob takes the plucked figure from rubber through wood and glass to steel. Tip: open the editor of the Pluck track and watch the stage while it plays.</value>
+  </data>
+  <data name="Example_Track_Alien" xml:space="preserve">
+    <value>Alien body</value>
+  </data>
+  <data name="Example_Track_Percussion" xml:space="preserve">
+    <value>Percussion</value>
+  </data>
+  <data name="Edit_VectorSound" xml:space="preserve">
+    <value>Change AF Vector sound</value>
+  </data>
+  <data name="Vector_ModuleSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Vector_ModuleSequence" xml:space="preserve">
+    <value>Wave sequence</value>
+  </data>
+  <data name="Vector_ModuleMap" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Vector_ModulePath" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="Vector_ModuleOrbit" xml:space="preserve">
+    <value>Orbit</value>
+  </data>
+  <data name="Vector_ModuleAmplifier" xml:space="preserve">
+    <value>Amplifier</value>
+  </data>
+  <data name="Vector_Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Vector_Sources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="Vector_Sequence" xml:space="preserve">
+    <value>Wave sequence</value>
+  </data>
+  <data name="Vector_Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Vector_Path" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="Vector_Orbit" xml:space="preserve">
+    <value>Orbit</value>
+  </data>
+  <data name="Vector_Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Vector_Level" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Vector_Reach" xml:space="preserve">
+    <value>Reach</value>
+  </data>
+  <data name="Vector_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Vector_Fine" xml:space="preserve">
+    <value>Fine</value>
+  </data>
+  <data name="Vector_Phase" xml:space="preserve">
+    <value>Phase</value>
+  </data>
+  <data name="Vector_RootNote" xml:space="preserve">
+    <value>Root note</value>
+  </data>
+  <data name="Vector_FilterOffset" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Vector_Space" xml:space="preserve">
+    <value>Reverb</value>
+  </data>
+  <data name="Vector_Pan" xml:space="preserve">
+    <value>Pan</value>
+  </data>
+  <data name="Vector_VelocityToLevel" xml:space="preserve">
+    <value>Velocity</value>
+  </data>
+  <data name="Vector_StepDivision" xml:space="preserve">
+    <value>Step</value>
+  </data>
+  <data name="Vector_StepCount" xml:space="preserve">
+    <value>Steps</value>
+  </data>
+  <data name="Vector_StepContent" xml:space="preserve">
+    <value>Changes</value>
+  </data>
+  <data name="Vector_Crossfade" xml:space="preserve">
+    <value>Crossfade</value>
+  </data>
+  <data name="Vector_Chance" xml:space="preserve">
+    <value>Chance</value>
+  </data>
+  <data name="Vector_Swing" xml:space="preserve">
+    <value>Swing</value>
+  </data>
+  <data name="Vector_CenterX" xml:space="preserve">
+    <value>Centre X</value>
+  </data>
+  <data name="Vector_CenterY" xml:space="preserve">
+    <value>Centre Y</value>
+  </data>
+  <data name="Vector_Sharpness" xml:space="preserve">
+    <value>Sharpness</value>
+  </data>
+  <data name="Vector_Depth" xml:space="preserve">
+    <value>Depth</value>
+  </data>
+  <data name="Vector_KeyToX" xml:space="preserve">
+    <value>Key → X</value>
+  </data>
+  <data name="Vector_VelocityToY" xml:space="preserve">
+    <value>Vel → Y</value>
+  </data>
+  <data name="Vector_Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Vector_PathSync" xml:space="preserve">
+    <value>In time</value>
+  </data>
+  <data name="Vector_PathEnd" xml:space="preserve">
+    <value>At the end</value>
+  </data>
+  <data name="Vector_LoopStart" xml:space="preserve">
+    <value>Loop from</value>
+  </data>
+  <data name="Vector_Smoothness" xml:space="preserve">
+    <value>Smoothness</value>
+  </data>
+  <data name="Vector_Spread" xml:space="preserve">
+    <value>Spread</value>
+  </data>
+  <data name="Vector_TimeGrid" xml:space="preserve">
+    <value>Time grid</value>
+  </data>
+  <data name="Vector_Snap" xml:space="preserve">
+    <value>Snap</value>
+  </data>
+  <data name="Vector_OrbitSize" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Vector_OrbitRate" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="Vector_Oval" xml:space="preserve">
+    <value>Height</value>
+  </data>
+  <data name="Vector_Rotation" xml:space="preserve">
+    <value>Rotation</value>
+  </data>
+  <data name="Vector_Hold" xml:space="preserve">
+    <value>Hold</value>
+  </data>
+  <data name="Vector_VoiceCount" xml:space="preserve">
+    <value>Voices</value>
+  </data>
+  <data name="Vector_Unison" xml:space="preserve">
+    <value>Unison</value>
+  </data>
+  <data name="Vector_UnisonCents" xml:space="preserve">
+    <value>Detune</value>
+  </data>
+  <data name="Vector_Scatter" xml:space="preserve">
+    <value>Scatter</value>
+  </data>
+  <data name="Vector_Drift" xml:space="preserve">
+    <value>Drift</value>
+  </data>
+  <data name="Vector_Width" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="Vector_Tempo" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="Vector_Brightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Vector_Envelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Vector_Envelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Vector_TabEnvelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Vector_TabEnvelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Vector_Bar" xml:space="preserve">
+    <value>bar</value>
+  </data>
+  <data name="Vector_Bars" xml:space="preserve">
+    <value>bars</value>
+  </data>
+  <data name="Vector_Blend" xml:space="preserve">
+    <value>Between places</value>
+  </data>
+  <data name="Vector_DescMix" xml:space="preserve">
+    <value>Mixes the sources at equal loudness.</value>
+  </data>
+  <data name="Vector_DescMerge" xml:space="preserve">
+    <value>Creates true in-between sounds.</value>
+  </data>
+  <data name="Vector_DescModulate" xml:space="preserve">
+    <value>Nearby sources bend the strongest one.</value>
+  </data>
+  <data name="Vector_DescMap" xml:space="preserve">
+    <value>Where notes begin and how sharply places are separated.</value>
+  </data>
+  <data name="Vector_DescOrbit" xml:space="preserve">
+    <value>A small loop around the point on the path.</value>
+  </data>
+  <data name="Vector_DescFilter" xml:space="preserve">
+    <value>Shapes the sound after the map. Every place can shift it.</value>
+  </data>
+  <data name="Vector_DescAmplifier" xml:space="preserve">
+    <value>Volume per note.</value>
+  </data>
+  <data name="Vector_DescNoise" xml:space="preserve">
+    <value>Position sets the colour of the noise.</value>
+  </data>
+  <data name="Vector_DescSequence" xml:space="preserve">
+    <value>The selected source changes its wave in time.</value>
+  </data>
+  <data name="Vector_DescSequenceUnused" xml:space="preserve">
+    <value>Noise and recordings have no wave sequence.</value>
+  </data>
+  <data name="Vector_AddSource" xml:space="preserve">
+    <value>Add source</value>
+  </data>
+  <data name="Vector_RemoveSource" xml:space="preserve">
+    <value>Remove source</value>
+  </data>
+  <data name="Vector_ChooseSource" xml:space="preserve">
+    <value>Choose …</value>
+  </data>
+  <data name="Vector_LoadRecording" xml:space="preserve">
+    <value>Load recording …</value>
+  </data>
+  <data name="Vector_RecordingTonal" xml:space="preserve">
+    <value>Recording follows pitch</value>
+  </data>
+  <data name="Vector_LoadTable" xml:space="preserve">
+    <value>Load wavetable …</value>
+  </data>
+  <data name="Vector_TableFromAudio" xml:space="preserve">
+    <value>Wavetable from recording …</value>
+  </data>
+  <data name="Vector_RecordingFailed" xml:space="preserve">
+    <value>“{0}” cannot be loaded as a recording.</value>
+  </data>
+  <data name="Vector_Stage" xml:space="preserve">
+    <value>Sound map</value>
+  </data>
+  <data name="Vector_Harmonics" xml:space="preserve">
+    <value>Harmonics</value>
+  </data>
+  <data name="Vector_DrawPath" xml:space="preserve">
+    <value>Draw path</value>
+  </data>
+  <data name="Vector_Mix" xml:space="preserve">
+    <value>Mix</value>
+  </data>
+  <data name="Vector_LastNote" xml:space="preserve">
+    <value>Shares of the last note</value>
+  </data>
+  <data name="Vector_HintMap" xml:space="preserve">
+    <value>Drag a source · hold an empty spot: play there · double-click: new source</value>
+  </data>
+  <data name="Vector_HintDraw" xml:space="preserve">
+    <value>Draw the path with the mouse button held.</value>
+  </data>
+  <data name="Vector_Variation" xml:space="preserve">
+    <value>Variation</value>
+  </data>
+  <data name="Vector_ReasonSequenceOff" xml:space="preserve">
+    <value>This source's wave sequence is off.</value>
+  </data>
+  <data name="Vector_FixSequenceOn" xml:space="preserve">
+    <value>Switch on wave sequence</value>
+  </data>
+  <data name="Vector_ReasonPathStill" xml:space="preserve">
+    <value>The path stands still.</value>
+  </data>
+  <data name="Vector_FixPathOn" xml:space="preserve">
+    <value>Choose path “Figure eight”</value>
+  </data>
+  <data name="Vector_ReasonNoLoop" xml:space="preserve">
+    <value>The path does not loop.</value>
+  </data>
+  <data name="Vector_FixLoop" xml:space="preserve">
+    <value>Choose loop</value>
+  </data>
+  <data name="Vector_ReasonSharedPath" xml:space="preserve">
+    <value>All notes share one place.</value>
+  </data>
+  <data name="Vector_FixPerNote" xml:space="preserve">
+    <value>Path per note</value>
+  </data>
+  <data name="Vector_ReasonOrbitOff" xml:space="preserve">
+    <value>The orbit has no size.</value>
+  </data>
+  <data name="Vector_FixOrbitOn" xml:space="preserve">
+    <value>Turn up the orbit</value>
+  </data>
+  <data name="Vector_ReasonFilterOff" xml:space="preserve">
+    <value>The filter is off.</value>
+  </data>
+  <data name="Vector_FixFilterOn" xml:space="preserve">
+    <value>Switch on filter</value>
+  </data>
+  <data name="Vector_ReasonUnisonOff" xml:space="preserve">
+    <value>Unison is set to one voice.</value>
+  </data>
+  <data name="Vector_FixUnisonOn" xml:space="preserve">
+    <value>Two voices per key</value>
+  </data>
+  <data name="Example_Atlas_Title" xml:space="preserve">
+    <value>Trail Map – with AF Vector</value>
+  </data>
+  <data name="Example_Atlas_Description" xml:space="preserve">
+    <value>Melodic electronica in F sharp minor at 104 BPM. Pad, bass, glass figures, rhythm, voices and melody play AF Vector, with drums and AF Keys. Automation moves the pad's place across the map. Tip: open the editor of the pad track and watch the sound map during playback.</value>
+  </data>
+  <data name="Demo_VectorWander" xml:space="preserve">
+    <value>Wandering</value>
+  </data>
+  <data name="Help_Demo_VectorWander" xml:space="preserve">
+    <value>Chords that build up note by note and ring for a long time, so you see and hear the whole path.</value>
+  </data>
+  <data name="Demo_VectorLine" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="Help_Demo_VectorLine" xml:space="preserve">
+    <value>Short and long notes in turn – every note starts its own journey across the map.</value>
+  </data>
+  <data name="Demo_VectorPulse" xml:space="preserve">
+    <value>Pulse</value>
+  </data>
+  <data name="Help_Demo_VectorPulse" xml:space="preserve">
+    <value>Held fifths with eighths on top – for sounds that move in time.</value>
+  </data>
+  <data name="Vector_VectorBlend_Mix" xml:space="preserve">
+    <value>Crossfade</value>
+  </data>
+  <data name="Vector_VectorBlend_Merge" xml:space="preserve">
+    <value>Merge</value>
+  </data>
+  <data name="Vector_VectorBlend_Modulate" xml:space="preserve">
+    <value>Modulate</value>
+  </data>
+  <data name="Vector_VectorSourceKind_Wave" xml:space="preserve">
+    <value>Wave</value>
+  </data>
+  <data name="Vector_VectorSourceKind_Fm" xml:space="preserve">
+    <value>FM</value>
+  </data>
+  <data name="Vector_VectorSourceKind_Noise" xml:space="preserve">
+    <value>Noise</value>
+  </data>
+  <data name="Vector_VectorSourceKind_Recording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="Vector_VectorPathShape_Still" xml:space="preserve">
+    <value>Still</value>
+  </data>
+  <data name="Vector_VectorPathShape_Circle" xml:space="preserve">
+    <value>Circle</value>
+  </data>
+  <data name="Vector_VectorPathShape_Eight" xml:space="preserve">
+    <value>Figure eight</value>
+  </data>
+  <data name="Vector_VectorPathShape_Spiral" xml:space="preserve">
+    <value>Spiral</value>
+  </data>
+  <data name="Vector_VectorPathShape_Star" xml:space="preserve">
+    <value>Star</value>
+  </data>
+  <data name="Vector_VectorPathShape_Zigzag" xml:space="preserve">
+    <value>Zigzag</value>
+  </data>
+  <data name="Vector_VectorPathShape_Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Vector_VectorPathEnd_Loop" xml:space="preserve">
+    <value>Loop</value>
+  </data>
+  <data name="Vector_VectorPathEnd_PingPong" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Vector_VectorPathEnd_Stay" xml:space="preserve">
+    <value>Stay</value>
+  </data>
+  <data name="Vector_VectorPathScope_Note" xml:space="preserve">
+    <value>Per note</value>
+  </data>
+  <data name="Vector_VectorPathScope_Shared" xml:space="preserve">
+    <value>Shared</value>
+  </data>
+  <data name="Vector_VectorPathScope_Song" xml:space="preserve">
+    <value>With song</value>
+  </data>
+  <data name="Vector_VectorTimeGrid_Off" xml:space="preserve">
+    <value>Flowing</value>
+  </data>
+  <data name="Vector_VectorTimeGrid_Half" xml:space="preserve">
+    <value>1/2</value>
+  </data>
+  <data name="Vector_VectorTimeGrid_Quarter" xml:space="preserve">
+    <value>1/4</value>
+  </data>
+  <data name="Vector_VectorTimeGrid_Eighth" xml:space="preserve">
+    <value>1/8</value>
+  </data>
+  <data name="Vector_VectorTimeGrid_EighthTriplet" xml:space="preserve">
+    <value>1/8 T</value>
+  </data>
+  <data name="Vector_VectorTimeGrid_Sixteenth" xml:space="preserve">
+    <value>1/16</value>
+  </data>
+  <data name="Vector_VectorTimeGrid_ThirtySecond" xml:space="preserve">
+    <value>1/32</value>
+  </data>
+  <data name="Vector_VectorOrbitShape_Circle" xml:space="preserve">
+    <value>Circle</value>
+  </data>
+  <data name="Vector_VectorOrbitShape_Pendulum" xml:space="preserve">
+    <value>Pendulum</value>
+  </data>
+  <data name="Vector_VectorOrbitShape_Flower" xml:space="preserve">
+    <value>Flower</value>
+  </data>
+  <data name="Vector_VectorOrbitShape_Jitter" xml:space="preserve">
+    <value>Jitter</value>
+  </data>
+  <data name="Vector_VectorSequenceMode_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Vector_VectorSequenceMode_Forward" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="Vector_VectorSequenceMode_PingPong" xml:space="preserve">
+    <value>Back and forth</value>
+  </data>
+  <data name="Vector_VectorSequenceMode_Random" xml:space="preserve">
+    <value>Random</value>
+  </data>
+  <data name="Vector_VectorSequenceContent_Positions" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Vector_VectorSequenceContent_Tables" xml:space="preserve">
+    <value>Wavetable</value>
+  </data>
+  <data name="Vector_VectorModSource_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Vector_VectorModSource_Lfo1" xml:space="preserve">
+    <value>LFO 1</value>
+  </data>
+  <data name="Vector_VectorModSource_Lfo2" xml:space="preserve">
+    <value>LFO 2</value>
+  </data>
+  <data name="Vector_VectorModSource_Lfo3" xml:space="preserve">
+    <value>LFO 3</value>
+  </data>
+  <data name="Vector_VectorModSource_Envelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Vector_VectorModSource_Envelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Vector_VectorModSource_AmplitudeEnvelope" xml:space="preserve">
+    <value>Amp envelope</value>
+  </data>
+  <data name="Vector_VectorModSource_Steps" xml:space="preserve">
+    <value>Steps</value>
+  </data>
+  <data name="Vector_VectorModSource_PlaceX" xml:space="preserve">
+    <value>Place X</value>
+  </data>
+  <data name="Vector_VectorModSource_PlaceY" xml:space="preserve">
+    <value>Place Y</value>
+  </data>
+  <data name="Vector_VectorModSource_Near1" xml:space="preserve">
+    <value>Near source 1</value>
+  </data>
+  <data name="Vector_VectorModSource_Near2" xml:space="preserve">
+    <value>Near source 2</value>
+  </data>
+  <data name="Vector_VectorModSource_Near3" xml:space="preserve">
+    <value>Near source 3</value>
+  </data>
+  <data name="Vector_VectorModSource_Near4" xml:space="preserve">
+    <value>Near source 4</value>
+  </data>
+  <data name="Vector_VectorModSource_Near5" xml:space="preserve">
+    <value>Near source 5</value>
+  </data>
+  <data name="Vector_VectorModSource_Near6" xml:space="preserve">
+    <value>Near source 6</value>
+  </data>
+  <data name="Vector_VectorModSource_Near7" xml:space="preserve">
+    <value>Near source 7</value>
+  </data>
+  <data name="Vector_VectorModSource_Near8" xml:space="preserve">
+    <value>Near source 8</value>
+  </data>
+  <data name="Vector_VectorModSource_Velocity" xml:space="preserve">
+    <value>Velocity</value>
+  </data>
+  <data name="Vector_VectorModSource_KeyTrack" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="Vector_VectorModSource_Aftertouch" xml:space="preserve">
+    <value>Aftertouch</value>
+  </data>
+  <data name="Vector_VectorModSource_ModWheel" xml:space="preserve">
+    <value>Mod wheel</value>
+  </data>
+  <data name="Vector_VectorModSource_PitchBend" xml:space="preserve">
+    <value>Pitch bend</value>
+  </data>
+  <data name="Vector_VectorModSource_Breath" xml:space="preserve">
+    <value>Breath</value>
+  </data>
+  <data name="Vector_VectorModSource_Slide" xml:space="preserve">
+    <value>Slide</value>
+  </data>
+  <data name="Vector_VectorModSource_RandomPerNote" xml:space="preserve">
+    <value>Random per note</value>
+  </data>
+  <data name="Vector_VectorModSource_PadX" xml:space="preserve">
+    <value>Pad X</value>
+  </data>
+  <data name="Vector_VectorModSource_PadY" xml:space="preserve">
+    <value>Pad Y</value>
+  </data>
+  <data name="Vector_VectorModSource_PadZ" xml:space="preserve">
+    <value>Pad Z</value>
+  </data>
+  <data name="Vector_VectorModSource_Macro1" xml:space="preserve">
+    <value>Macro 1</value>
+  </data>
+  <data name="Vector_VectorModSource_Macro2" xml:space="preserve">
+    <value>Macro 2</value>
+  </data>
+  <data name="Vector_VectorModSource_Macro3" xml:space="preserve">
+    <value>Macro 3</value>
+  </data>
+  <data name="Vector_VectorModSource_Macro4" xml:space="preserve">
+    <value>Macro 4</value>
+  </data>
+  <data name="Vector_VectorModSource_Macro5" xml:space="preserve">
+    <value>Macro 5</value>
+  </data>
+  <data name="Vector_VectorModSource_Macro6" xml:space="preserve">
+    <value>Macro 6</value>
+  </data>
+  <data name="Vector_VectorModSource_Macro7" xml:space="preserve">
+    <value>Macro 7</value>
+  </data>
+  <data name="Vector_VectorModSource_Macro8" xml:space="preserve">
+    <value>Macro 8</value>
+  </data>
+  <data name="Vector_VectorModDestination_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Vector_VectorModDestination_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Vector_VectorModDestination_PlaceX" xml:space="preserve">
+    <value>Place X</value>
+  </data>
+  <data name="Vector_VectorModDestination_PlaceY" xml:space="preserve">
+    <value>Place Y</value>
+  </data>
+  <data name="Vector_VectorModDestination_Sharpness" xml:space="preserve">
+    <value>Sharpness</value>
+  </data>
+  <data name="Vector_VectorModDestination_Depth" xml:space="preserve">
+    <value>Depth</value>
+  </data>
+  <data name="Vector_VectorModDestination_PathSpeed" xml:space="preserve">
+    <value>Path: speed</value>
+  </data>
+  <data name="Vector_VectorModDestination_OrbitSize" xml:space="preserve">
+    <value>Orbit: size</value>
+  </data>
+  <data name="Vector_VectorModDestination_OrbitSpeed" xml:space="preserve">
+    <value>Orbit: speed</value>
+  </data>
+  <data name="Vector_VectorModDestination_WavePosition" xml:space="preserve">
+    <value>All positions</value>
+  </data>
+  <data name="Vector_VectorModDestination_Wave1" xml:space="preserve">
+    <value>Source 1: position</value>
+  </data>
+  <data name="Vector_VectorModDestination_Wave2" xml:space="preserve">
+    <value>Source 2: position</value>
+  </data>
+  <data name="Vector_VectorModDestination_Wave3" xml:space="preserve">
+    <value>Source 3: position</value>
+  </data>
+  <data name="Vector_VectorModDestination_Wave4" xml:space="preserve">
+    <value>Source 4: position</value>
+  </data>
+  <data name="Vector_VectorModDestination_Wave5" xml:space="preserve">
+    <value>Source 5: position</value>
+  </data>
+  <data name="Vector_VectorModDestination_Wave6" xml:space="preserve">
+    <value>Source 6: position</value>
+  </data>
+  <data name="Vector_VectorModDestination_Wave7" xml:space="preserve">
+    <value>Source 7: position</value>
+  </data>
+  <data name="Vector_VectorModDestination_Wave8" xml:space="preserve">
+    <value>Source 8: position</value>
+  </data>
+  <data name="Vector_VectorModDestination_Level1" xml:space="preserve">
+    <value>Source 1: level</value>
+  </data>
+  <data name="Vector_VectorModDestination_Level2" xml:space="preserve">
+    <value>Source 2: level</value>
+  </data>
+  <data name="Vector_VectorModDestination_Level3" xml:space="preserve">
+    <value>Source 3: level</value>
+  </data>
+  <data name="Vector_VectorModDestination_Level4" xml:space="preserve">
+    <value>Source 4: level</value>
+  </data>
+  <data name="Vector_VectorModDestination_Level5" xml:space="preserve">
+    <value>Source 5: level</value>
+  </data>
+  <data name="Vector_VectorModDestination_Level6" xml:space="preserve">
+    <value>Source 6: level</value>
+  </data>
+  <data name="Vector_VectorModDestination_Level7" xml:space="preserve">
+    <value>Source 7: level</value>
+  </data>
+  <data name="Vector_VectorModDestination_Level8" xml:space="preserve">
+    <value>Source 8: level</value>
+  </data>
+  <data name="Vector_VectorModDestination_Space" xml:space="preserve">
+    <value>Place reverb</value>
+  </data>
+  <data name="Vector_VectorModDestination_Cutoff" xml:space="preserve">
+    <value>Filter: cutoff</value>
+  </data>
+  <data name="Vector_VectorModDestination_Resonance" xml:space="preserve">
+    <value>Filter: resonance</value>
+  </data>
+  <data name="Vector_VectorModDestination_FilterDrive" xml:space="preserve">
+    <value>Filter: drive</value>
+  </data>
+  <data name="Vector_VectorModDestination_Amplitude" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Vector_VectorModDestination_Pan" xml:space="preserve">
+    <value>Pan</value>
+  </data>
+  <data name="Vector_VectorModDestination_Lfo1Rate" xml:space="preserve">
+    <value>LFO 1: rate</value>
+  </data>
+  <data name="Vector_VectorModDestination_Lfo2Rate" xml:space="preserve">
+    <value>LFO 2: rate</value>
+  </data>
+  <data name="Vector_VectorModDestination_Lfo3Rate" xml:space="preserve">
+    <value>LFO 3: rate</value>
+  </data>
+  <data name="Vector_VectorModDestination_FxDrive" xml:space="preserve">
+    <value>Effect: drive</value>
+  </data>
+  <data name="Vector_VectorModDestination_FxChorus" xml:space="preserve">
+    <value>Effect: chorus</value>
+  </data>
+  <data name="Vector_VectorModDestination_FxDelay" xml:space="preserve">
+    <value>Effect: delay</value>
+  </data>
+  <data name="Vector_VectorModDestination_FxReverb" xml:space="preserve">
+    <value>Effect: reverb</value>
+  </data>
+  <data name="Help_Vector_SignalPath" xml:space="preserve">
+    <value>Signal path: nine cards in signal order, each with two main knobs and a small picture. A click shows all knobs in the detail area. A purple dot means something is moving the card.</value>
+  </data>
+  <data name="Help_Vector_Detail" xml:space="preserve">
+    <value>Detail area: all knobs of the selected card, always in the same places. Locked knobs stay visible – click one to see why and how to unlock it.</value>
+  </data>
+  <data name="Help_Vector_ModulationStrip" xml:space="preserve">
+    <value>Modulation: one tab per source or tool. Drag a source onto a knob to connect it; the knob then shows a purple ring.</value>
+  </data>
+  <data name="Help_Vector_Pages" xml:space="preserve">
+    <value>Sound: signal path, sound map, detail area, mix or pad, and modulation strip. Effects: drive, chorus, delay and reverb. Sounds: the browser with factory sounds and your own.</value>
+  </data>
+  <data name="Help_Vector_VoiceDisplay" xml:space="preserve">
+    <value>One field per voice: filled while it sounds, outlined when silent.</value>
+  </data>
+  <data name="Help_Vector_Stage" xml:space="preserve">
+    <value>The sound map: every source is a place. The bright dots are your notes; they sound like whatever lies nearby. Drag a source to move it. Hold an empty spot to play right there, and keep dragging to explore the map. A double-click adds a source. On the right you see the harmonics of the last note, with the present sound in front.</value>
+  </data>
+  <data name="Help_Vector_Sources" xml:space="preserve">
+    <value>Up to eight sources. A click shows the source's knobs; “+” adds a new one at the emptiest spot on the map.</value>
+  </data>
+  <data name="Help_Vector_RemoveSource" xml:space="preserve">
+    <value>Takes the selected source off the map. One source always remains. Ctrl+Z brings it back.</value>
+  </data>
+  <data name="Help_Vector_ChooseSource" xml:space="preserve">
+    <value>What the source is made of: one of the wavetables, FM, noise, a recording or your own wavetable. The root note of a recording is detected; you can change it afterwards.</value>
+  </data>
+  <data name="Help_Vector_Blend" xml:space="preserve">
+    <value>What happens between places. Crossfade mixes the sources and keeps the loudness even. Merge moves the harmonics from one sound to the other, creating true in-between sounds. Modulate lets nearby sources bend the strongest one – rougher and livelier.</value>
+  </data>
+  <data name="Help_Vector_Mix" xml:space="preserve">
+    <value>Mix shows which sources the last note is made of right now. Pad shows the X/Y pad for playing and controlling instead.</value>
+  </data>
+  <data name="Help_Vector_DrawPath" xml:space="preserve">
+    <value>Switch on and drag across the map with the mouse button held: the stroke becomes the path of your notes. With the “Path” card selected you can then drag its points one by one.</value>
+  </data>
+  <data name="Help_Vector_Source" xml:space="preserve">
+    <value>Source: the sound at one place on the map, with its own pitch, filter shift and reverb share.</value>
+  </data>
+  <data name="Help_Vector_Sequence" xml:space="preserve">
+    <value>Wave sequence: the selected source changes its wave in time. Every source has its own sequence.</value>
+  </data>
+  <data name="Help_Vector_Map" xml:space="preserve">
+    <value>Map: where notes begin, how sharply places are separated, and how key and velocity shift the place.</value>
+  </data>
+  <data name="Help_Vector_Path" xml:space="preserve">
+    <value>Path: the large movement of every note across the map.</value>
+  </data>
+  <data name="Help_Vector_Orbit" xml:space="preserve">
+    <value>Orbit: a small, faster loop around the point on the path. It keeps the sound alive.</value>
+  </data>
+  <data name="Help_Vector_Position" xml:space="preserve">
+    <value>Which wave of the wavetable sounds. For FM the amount of modulation, for noise the colour, for a recording the start point.</value>
+  </data>
+  <data name="Help_Vector_Level" xml:space="preserve">
+    <value>Volume of this source.</value>
+  </data>
+  <data name="Help_Vector_Reach" xml:space="preserve">
+    <value>How far the source can be heard on the map. The dashed circle shows it.</value>
+  </data>
+  <data name="Help_Vector_Pitch" xml:space="preserve">
+    <value>Pitch of the source in semitones. Sources at the same pitch merge; others sound as an added layer.</value>
+  </data>
+  <data name="Help_Vector_Fine" xml:space="preserve">
+    <value>Fine tuning in cents. Detuned sources beat against each other.</value>
+  </data>
+  <data name="Help_Vector_Phase" xml:space="preserve">
+    <value>Shifts the start of the wave. This changes how it mixes with others when crossfading.</value>
+  </data>
+  <data name="Help_Vector_RootNote" xml:space="preserve">
+    <value>The key at which the recording sounds at its own pitch.</value>
+  </data>
+  <data name="Help_Vector_FilterOffset" xml:space="preserve">
+    <value>Shifts the filter when a note comes near this source: left is darker, right is brighter.</value>
+  </data>
+  <data name="Help_Vector_Space" xml:space="preserve">
+    <value>How much reverb a note gets near this source. Size and length are set in the reverb on the “Effects” page.</value>
+  </data>
+  <data name="Help_Vector_Pan" xml:space="preserve">
+    <value>Where a note moves in the stereo image near this source.</value>
+  </data>
+  <data name="Help_Vector_VelocityToLevel" xml:space="preserve">
+    <value>How much your velocity controls the level of this source.</value>
+  </data>
+  <data name="Help_Vector_SequenceSteps" xml:space="preserve">
+    <value>Draw the steps with the mouse. Depending on the setting, each bar picks a position in the wavetable or another wavetable of the same family.</value>
+  </data>
+  <data name="Help_Vector_StepDivision" xml:space="preserve">
+    <value>Length of one step in the song's tempo.</value>
+  </data>
+  <data name="Help_Vector_StepCount" xml:space="preserve">
+    <value>Number of steps before the sequence starts over.</value>
+  </data>
+  <data name="Help_Vector_StepContent" xml:space="preserve">
+    <value>Whether the steps change the position in the wavetable or the whole wavetable.</value>
+  </data>
+  <data name="Help_Vector_Crossfade" xml:space="preserve">
+    <value>How smoothly one step moves into the next: hard on the left, across the whole step on the right.</value>
+  </data>
+  <data name="Help_Vector_Chance" xml:space="preserve">
+    <value>How likely a step is to change. Otherwise the previous wave stays.</value>
+  </data>
+  <data name="Help_Vector_Swing" xml:space="preserve">
+    <value>Every second step comes a little later.</value>
+  </data>
+  <data name="Help_Vector_Center" xml:space="preserve">
+    <value>Centre of the movement on the map. Without a path, every note sounds right here.</value>
+  </data>
+  <data name="Help_Vector_Sharpness" xml:space="preserve">
+    <value>How sharply places are separated: on the left all sources blend into each other, on the right you hear almost only the nearest.</value>
+  </data>
+  <data name="Help_Vector_Depth" xml:space="preserve">
+    <value>How far the path reaches out. At zero all notes stay in the centre.</value>
+  </data>
+  <data name="Help_Vector_KeyToX" xml:space="preserve">
+    <value>Moves high notes to the right and low notes to the left (or the other way round).</value>
+  </data>
+  <data name="Help_Vector_VelocityToY" xml:space="preserve">
+    <value>Moves hard notes up and soft notes down (or the other way round).</value>
+  </data>
+  <data name="Help_Vector_Duration" xml:space="preserve">
+    <value>How long one full pass of the path takes.</value>
+  </data>
+  <data name="Help_Vector_PathSync" xml:space="preserve">
+    <value>The duration counts in bars and follows the song's tempo.</value>
+  </data>
+  <data name="Help_Vector_PathEnd" xml:space="preserve">
+    <value>What happens at the end of the path: start over, go back the same way, or stay.</value>
+  </data>
+  <data name="Help_Vector_LoopStart" xml:space="preserve">
+    <value>The point from which the path repeats. The points before it sound only once.</value>
+  </data>
+  <data name="Help_Vector_Smoothness" xml:space="preserve">
+    <value>Angular from point to point on the left, soft curves on the right.</value>
+  </data>
+  <data name="Help_Vector_Spread" xml:space="preserve">
+    <value>Notes begin at different places on the path. This makes chords wider.</value>
+  </data>
+  <data name="Help_Vector_TimeGrid" xml:space="preserve">
+    <value>Notes jump from place to place in time instead of flowing.</value>
+  </data>
+  <data name="Help_Vector_Snap" xml:space="preserve">
+    <value>Every note snaps to the nearest source. Together with the time grid this creates rhythms made of timbres.</value>
+  </data>
+  <data name="Help_Vector_OrbitSize" xml:space="preserve">
+    <value>Size of the small loop. At zero the orbit is off.</value>
+  </data>
+  <data name="Help_Vector_OrbitRate" xml:space="preserve">
+    <value>Loops per second.</value>
+  </data>
+  <data name="Help_Vector_Oval" xml:space="preserve">
+    <value>Height of the loop compared with its width.</value>
+  </data>
+  <data name="Help_Vector_Rotation" xml:space="preserve">
+    <value>Rotates the loop.</value>
+  </data>
+  <data name="Help_Vector_FilterEnvelope" xml:space="preserve">
+    <value>How far envelope 1 moves the cutoff.</value>
+  </data>
+  <data name="Help_Vector_FilterMorph" xml:space="preserve">
+    <value>For the multimode filter a smooth move from low-pass through band-pass and high-pass to notch; for the formant filter the vowel.</value>
+  </data>
+  <data name="Help_Vector_Release" xml:space="preserve">
+    <value>How long the note fades after you let go. It keeps travelling meanwhile.</value>
+  </data>
+  <data name="Help_Vector_Hold" xml:space="preserve">
+    <value>How long full volume is held before decay begins.</value>
+  </data>
+  <data name="Help_Vector_VoiceCount" xml:space="preserve">
+    <value>How many notes may sound at once. More voices need more processing power.</value>
+  </data>
+  <data name="Help_Vector_Unison" xml:space="preserve">
+    <value>Several voices per key, slightly detuned.</value>
+  </data>
+  <data name="Help_Vector_UnisonCents" xml:space="preserve">
+    <value>How far the voices of one key are detuned against each other.</value>
+  </data>
+  <data name="Help_Vector_Scatter" xml:space="preserve">
+    <value>Scatters the unison voices across the map: each one sounds at a different place.</value>
+  </data>
+  <data name="Help_Vector_Drift" xml:space="preserve">
+    <value>Every note starts at a slightly different place and floats a little in pitch. In a song each note stays the same on every playback.</value>
+  </data>
+  <data name="Help_Vector_Width" xml:space="preserve">
+    <value>Stereo width of the whole sound.</value>
+  </data>
+  <data name="Help_Vector_Tempo" xml:space="preserve">
+    <value>Makes path and orbit slower or faster together.</value>
+  </data>
+  <data name="Help_Vector_Brightness" xml:space="preserve">
+    <value>Makes the whole sound brighter or darker.</value>
+  </data>
+  <data name="Help_Vector_Variation" xml:space="preserve">
+    <value>Shifts places, waves, sharpness, path and orbit a little. Sources, voices and volume stay. Ctrl+Z takes you back.</value>
+  </data>
+  <data name="Help_Vector_Envelope1" xml:space="preserve">
+    <value>Free envelope. It also moves the filter when its envelope amount is turned up.</value>
+  </data>
+  <data name="Help_Vector_Envelope2" xml:space="preserve">
+    <value>Free envelope, set to a slow swell by default.</value>
+  </data>
+  <data name="Help_Vector_TabEnvelope1" xml:space="preserve">
+    <value>Free envelope. It also moves the filter when its envelope amount is turned up.</value>
+  </data>
+  <data name="Help_Vector_TabEnvelope2" xml:space="preserve">
+    <value>Free envelope, set to a slow swell by default.</value>
+  </data>
+  <data name="Help_Vector_CenterX" xml:space="preserve">
+    <value>Centre of the movement on the map. Without a path, every note sounds right here.</value>
+  </data>
+  <data name="Help_Vector_CenterY" xml:space="preserve">
+    <value>Centre of the movement on the map. Without a path, every note sounds right here.</value>
+  </data>
+  <data name="Vector_NewSound" xml:space="preserve">
+    <value>New sound</value>
+  </data>
+  <data name="Help_Vector_NewSound" xml:space="preserve">
+    <value>Starts a new sound with four sources in the corners of the map. Ctrl+Z brings back the previous one.</value>
+  </data>
+  <data name="Edit_NebulaSound" xml:space="preserve">
+    <value>Change AF Nebula sound</value>
+  </data>
+  <data name="Nebula_ModuleRecording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="Nebula_ModulePlace" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="Nebula_ModuleGrains" xml:space="preserve">
+    <value>Grains</value>
+  </data>
+  <data name="Nebula_ModuleTuning" xml:space="preserve">
+    <value>Tuning</value>
+  </data>
+  <data name="Nebula_ModuleScatter" xml:space="preserve">
+    <value>Scatter</value>
+  </data>
+  <data name="Nebula_ModuleAmplifier" xml:space="preserve">
+    <value>Amplifier</value>
+  </data>
+  <data name="Nebula_Recording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="Nebula_Place" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="Nebula_Grains" xml:space="preserve">
+    <value>Grains</value>
+  </data>
+  <data name="Nebula_Tuning" xml:space="preserve">
+    <value>Tuning</value>
+  </data>
+  <data name="Nebula_Scattering" xml:space="preserve">
+    <value>Scatter</value>
+  </data>
+  <data name="Nebula_Clouds" xml:space="preserve">
+    <value>Clouds</value>
+  </data>
+  <data name="Nebula_Level" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Nebula_Gain" xml:space="preserve">
+    <value>Gain</value>
+  </data>
+  <data name="Nebula_Begin" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Nebula_End" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="Nebula_RootNote" xml:space="preserve">
+    <value>Root note</value>
+  </data>
+  <data name="Nebula_Pan" xml:space="preserve">
+    <value>Pan</value>
+  </data>
+  <data name="Nebula_Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Nebula_Scan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="Nebula_Spray" xml:space="preserve">
+    <value>Spray</value>
+  </data>
+  <data name="Nebula_Texture" xml:space="preserve">
+    <value>Roughness</value>
+  </data>
+  <data name="Nebula_NoteOffset" xml:space="preserve">
+    <value>Per note</value>
+  </data>
+  <data name="Nebula_KeyToPosition" xml:space="preserve">
+    <value>Key → place</value>
+  </data>
+  <data name="Nebula_VelocityToPosition" xml:space="preserve">
+    <value>Vel → place</value>
+  </data>
+  <data name="Nebula_Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Nebula_Density" xml:space="preserve">
+    <value>Density</value>
+  </data>
+  <data name="Nebula_Unrest" xml:space="preserve">
+    <value>Unrest</value>
+  </data>
+  <data name="Nebula_Softness" xml:space="preserve">
+    <value>Softness</value>
+  </data>
+  <data name="Nebula_Tilt" xml:space="preserve">
+    <value>Tilt</value>
+  </data>
+  <data name="Nebula_Chance" xml:space="preserve">
+    <value>Chance</value>
+  </data>
+  <data name="Nebula_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Nebula_Fine" xml:space="preserve">
+    <value>Fine</value>
+  </data>
+  <data name="Nebula_KeyTracking" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="Nebula_Tracking" xml:space="preserve">
+    <value>Accuracy</value>
+  </data>
+  <data name="Nebula_Formant" xml:space="preserve">
+    <value>Formant</value>
+  </data>
+  <data name="Nebula_Core" xml:space="preserve">
+    <value>Core</value>
+  </data>
+  <data name="Nebula_IntervalChance" xml:space="preserve">
+    <value>Intervals</value>
+  </data>
+  <data name="Nebula_DetuneCents" xml:space="preserve">
+    <value>Detune</value>
+  </data>
+  <data name="Nebula_Reverse" xml:space="preserve">
+    <value>Reverse</value>
+  </data>
+  <data name="Nebula_Spread" xml:space="preserve">
+    <value>Spread</value>
+  </data>
+  <data name="Nebula_LevelScatter" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Nebula_FilterScatter" xml:space="preserve">
+    <value>Tone</value>
+  </data>
+  <data name="Nebula_ScanOffset" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="Nebula_SizeOffset" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Nebula_DensityOffset" xml:space="preserve">
+    <value>Density</value>
+  </data>
+  <data name="Nebula_GrainLimit" xml:space="preserve">
+    <value>Grains</value>
+  </data>
+  <data name="Nebula_DescPlace" xml:space="preserve">
+    <value>Where grains are read and how the place moves.</value>
+  </data>
+  <data name="Nebula_DescScatter" xml:space="preserve">
+    <value>Every grain deviates a little. This keeps the sound alive.</value>
+  </data>
+  <data name="Nebula_DescFlowing" xml:space="preserve">
+    <value>Grains start freely, never evenly spaced.</value>
+  </data>
+  <data name="Nebula_DescRegular" xml:space="preserve">
+    <value>Grains start at equal intervals.</value>
+  </data>
+  <data name="Nebula_DescBeat" xml:space="preserve">
+    <value>Grains start in time with the song.</value>
+  </data>
+  <data name="Nebula_DescFree" xml:space="preserve">
+    <value>The recording keeps its own pitch.</value>
+  </data>
+  <data name="Nebula_DescTuned" xml:space="preserve">
+    <value>Every grain is tuned to the note you play.</value>
+  </data>
+  <data name="Nebula_DescInPhase" xml:space="preserve">
+    <value>All grains swing together: a clear, steady tone.</value>
+  </data>
+  <data name="Nebula_DescLiveTuning" xml:space="preserve">
+    <value>Live input is tuned as far as its pitch can be detected.</value>
+  </data>
+  <data name="Nebula_DescNoPitch" xml:space="preserve">
+    <value>This recording has no detectable pitch. Keys only change how fast grains are read.</value>
+  </data>
+  <data name="Nebula_DescPitched" xml:space="preserve">
+    <value>Root note {0} detected · {1:0.0} s</value>
+  </data>
+  <data name="Nebula_DescUnpitched" xml:space="preserve">
+    <value>Noise without a fixed pitch · {0:0.0} s</value>
+  </data>
+  <data name="Nebula_DescLive" xml:space="preserve">
+    <value>Listens to the live input, the last ten seconds.</value>
+  </data>
+  <data name="Nebula_DescMissing" xml:space="preserve">
+    <value>The recording was not found. Choose another one.</value>
+  </data>
+  <data name="Nebula_DescFilter" xml:space="preserve">
+    <value>Shapes the sound of all clouds.</value>
+  </data>
+  <data name="Nebula_DescAmplifier" xml:space="preserve">
+    <value>Volume per note.</value>
+  </data>
+  <data name="Nebula_DescOrderTime" xml:space="preserve">
+    <value>The recording's time runs from left to right.</value>
+  </data>
+  <data name="Nebula_DescOrderTimbre" xml:space="preserve">
+    <value>All moments of all clouds, sorted by how they sound.</value>
+  </data>
+  <data name="Nebula_Order" xml:space="preserve">
+    <value>Recording by</value>
+  </data>
+  <data name="Nebula_AddCloud" xml:space="preserve">
+    <value>Add cloud</value>
+  </data>
+  <data name="Nebula_RemoveCloud" xml:space="preserve">
+    <value>Switch off cloud</value>
+  </data>
+  <data name="Nebula_FreeCloud" xml:space="preserve">
+    <value>empty</value>
+  </data>
+  <data name="Nebula_CloudOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="Nebula_ChooseRecording" xml:space="preserve">
+    <value>Choose …</value>
+  </data>
+  <data name="Nebula_LoadRecording" xml:space="preserve">
+    <value>Load recording …</value>
+  </data>
+  <data name="Nebula_FromTrack" xml:space="preserve">
+    <value>Sound of a track</value>
+  </data>
+  <data name="Nebula_FromClip" xml:space="preserve">
+    <value>Audio clip from the song</value>
+  </data>
+  <data name="Nebula_UseLive" xml:space="preserve">
+    <value>Live input</value>
+  </data>
+  <data name="Nebula_FromLibrary" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="Nebula_InSound" xml:space="preserve">
+    <value>Stored in the sound</value>
+  </data>
+  <data name="Nebula_RecordingFailed" xml:space="preserve">
+    <value>“{0}” cannot be used as a recording.</value>
+  </data>
+  <data name="Nebula_RecordingCut" xml:space="preserve">
+    <value>“{0}” is longer than 60 seconds. The sound holds the first 60.</value>
+  </data>
+  <data name="Nebula_LiveSilent" xml:space="preserve">
+    <value>Nothing has been heard on the live input yet.</value>
+  </data>
+  <data name="Nebula_LiveWaiting" xml:space="preserve">
+    <value>Waiting for sound on the live input</value>
+  </data>
+  <data name="Nebula_Live" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Nebula_Freeze" xml:space="preserve">
+    <value>Freeze</value>
+  </data>
+  <data name="Nebula_Capture" xml:space="preserve">
+    <value>Capture</value>
+  </data>
+  <data name="Nebula_Stage" xml:space="preserve">
+    <value>Recording and grains</value>
+  </data>
+  <data name="Nebula_GrainRain" xml:space="preserve">
+    <value>Grain rain</value>
+  </data>
+  <data name="Nebula_GrainCount" xml:space="preserve">
+    <value>{0} grains</value>
+  </data>
+  <data name="Nebula_HintTime" xml:space="preserve">
+    <value>Drag the orange marker: place · dashed line: spray · click the picture: listen</value>
+  </data>
+  <data name="Nebula_HintTimbre" xml:space="preserve">
+    <value>Drag the cross: place · click the stars: listen</value>
+  </data>
+  <data name="Nebula_AxisDark" xml:space="preserve">
+    <value>dark</value>
+  </data>
+  <data name="Nebula_AxisBright" xml:space="preserve">
+    <value>bright</value>
+  </data>
+  <data name="Nebula_AxisSmooth" xml:space="preserve">
+    <value>smooth</value>
+  </data>
+  <data name="Nebula_AxisRough" xml:space="preserve">
+    <value>rough</value>
+  </data>
+  <data name="Nebula_AxisNow" xml:space="preserve">
+    <value>now</value>
+  </data>
+  <data name="Nebula_AxisAgo" xml:space="preserve">
+    <value>{0} s ago</value>
+  </data>
+  <data name="Nebula_NewSound" xml:space="preserve">
+    <value>New sound</value>
+  </data>
+  <data name="Nebula_Variation" xml:space="preserve">
+    <value>Variation</value>
+  </data>
+  <data name="Nebula_ReasonLiveRoot" xml:space="preserve">
+    <value>The pitch of the live input is detected continuously.</value>
+  </data>
+  <data name="Nebula_ReasonOrderTime" xml:space="preserve">
+    <value>Roughness only applies when the recording is ordered by timbre.</value>
+  </data>
+  <data name="Nebula_FixOrderTimbre" xml:space="preserve">
+    <value>Order by timbre</value>
+  </data>
+  <data name="Nebula_ReasonNotFlowing" xml:space="preserve">
+    <value>Regular grains have no unrest.</value>
+  </data>
+  <data name="Nebula_FixFlowing" xml:space="preserve">
+    <value>Let grains flow</value>
+  </data>
+  <data name="Nebula_ReasonNotTuned" xml:space="preserve">
+    <value>Only applies to “Tuned”.</value>
+  </data>
+  <data name="Nebula_FixTuned" xml:space="preserve">
+    <value>Choose tuned</value>
+  </data>
+  <data name="Nebula_ReasonNotInPhase" xml:space="preserve">
+    <value>Only applies to “In phase”.</value>
+  </data>
+  <data name="Nebula_FixInPhase" xml:space="preserve">
+    <value>Choose in phase</value>
+  </data>
+  <data name="Nebula_ReasonInPhase" xml:space="preserve">
+    <value>In phase, all grains stay exactly on pitch.</value>
+  </data>
+  <data name="Demo_NebulaField" xml:space="preserve">
+    <value>Field of fog</value>
+  </data>
+  <data name="Help_Demo_NebulaField" xml:space="preserve">
+    <value>Wide chords held for a long time – enough time to travel through the recording.</value>
+  </data>
+  <data name="Demo_NebulaLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Help_Demo_NebulaLight" xml:space="preserve">
+    <value>Single notes with rests, so you hear how they start and fade.</value>
+  </data>
+  <data name="Demo_NebulaEmber" xml:space="preserve">
+    <value>Embers</value>
+  </data>
+  <data name="Help_Demo_NebulaEmber" xml:space="preserve">
+    <value>A held bass with short off-beat chords – for moving and rhythmic sounds.</value>
+  </data>
+  <data name="Nebula_Hold" xml:space="preserve">
+    <value>Hold</value>
+  </data>
+  <data name="Nebula_VoiceCount" xml:space="preserve">
+    <value>Voices</value>
+  </data>
+  <data name="Nebula_Unison" xml:space="preserve">
+    <value>Unison</value>
+  </data>
+  <data name="Nebula_UnisonCents" xml:space="preserve">
+    <value>Detune</value>
+  </data>
+  <data name="Nebula_Scatter" xml:space="preserve">
+    <value>Scatter</value>
+  </data>
+  <data name="Nebula_Width" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="Nebula_Brightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Nebula_Envelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Nebula_Envelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Nebula_TabEnvelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Nebula_TabEnvelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Nebula_ReasonFilterOff" xml:space="preserve">
+    <value>The filter is off.</value>
+  </data>
+  <data name="Nebula_FixFilterOn" xml:space="preserve">
+    <value>Switch on filter</value>
+  </data>
+  <data name="Nebula_ReasonUnisonOff" xml:space="preserve">
+    <value>Unison is set to one voice.</value>
+  </data>
+  <data name="Nebula_FixUnisonOn" xml:space="preserve">
+    <value>Two voices per key</value>
+  </data>
+  <data name="Nebula_NebulaSourceKind_Factory" xml:space="preserve">
+    <value>Factory recording</value>
+  </data>
+  <data name="Nebula_NebulaSourceKind_Recording" xml:space="preserve">
+    <value>Own recording</value>
+  </data>
+  <data name="Nebula_NebulaSourceKind_Live" xml:space="preserve">
+    <value>Live input</value>
+  </data>
+  <data name="Nebula_NebulaOrder_Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Nebula_NebulaOrder_Timbre" xml:space="preserve">
+    <value>Timbre</value>
+  </data>
+  <data name="Nebula_NebulaTravel_Loop" xml:space="preserve">
+    <value>Loop</value>
+  </data>
+  <data name="Nebula_NebulaTravel_PingPong" xml:space="preserve">
+    <value>Back and forth</value>
+  </data>
+  <data name="Nebula_NebulaTravel_Once" xml:space="preserve">
+    <value>Once</value>
+  </data>
+  <data name="Nebula_NebulaScope_Note" xml:space="preserve">
+    <value>Per note</value>
+  </data>
+  <data name="Nebula_NebulaScope_Shared" xml:space="preserve">
+    <value>Shared</value>
+  </data>
+  <data name="Nebula_NebulaScope_Song" xml:space="preserve">
+    <value>With song</value>
+  </data>
+  <data name="Nebula_NebulaFlow_Flowing" xml:space="preserve">
+    <value>Flowing</value>
+  </data>
+  <data name="Nebula_NebulaFlow_Regular" xml:space="preserve">
+    <value>Regular</value>
+  </data>
+  <data name="Nebula_NebulaFlow_Beat" xml:space="preserve">
+    <value>In time</value>
+  </data>
+  <data name="Nebula_NebulaTuning_Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Nebula_NebulaTuning_Tuned" xml:space="preserve">
+    <value>Tuned</value>
+  </data>
+  <data name="Nebula_NebulaTuning_InPhase" xml:space="preserve">
+    <value>In phase</value>
+  </data>
+  <data name="Nebula_NebulaIntervals_Octave" xml:space="preserve">
+    <value>Octave</value>
+  </data>
+  <data name="Nebula_NebulaIntervals_OctaveDown" xml:space="preserve">
+    <value>Octave down</value>
+  </data>
+  <data name="Nebula_NebulaIntervals_Fifth" xml:space="preserve">
+    <value>Fifth</value>
+  </data>
+  <data name="Nebula_NebulaIntervals_Both" xml:space="preserve">
+    <value>Octave + fifth</value>
+  </data>
+  <data name="Nebula_NebulaIntervals_Scale" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="Nebula_NebulaRecordingFamily_Voice" xml:space="preserve">
+    <value>Voices</value>
+  </data>
+  <data name="Nebula_NebulaRecordingFamily_Strings" xml:space="preserve">
+    <value>Strings</value>
+  </data>
+  <data name="Nebula_NebulaRecordingFamily_Winds" xml:space="preserve">
+    <value>Winds</value>
+  </data>
+  <data name="Nebula_NebulaRecordingFamily_Struck" xml:space="preserve">
+    <value>Bells and bars</value>
+  </data>
+  <data name="Nebula_NebulaRecordingFamily_Nature" xml:space="preserve">
+    <value>Nature</value>
+  </data>
+  <data name="Nebula_NebulaRecordingFamily_Electronic" xml:space="preserve">
+    <value>Electronic</value>
+  </data>
+  <data name="Nebula_NebulaModSource_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Lfo1" xml:space="preserve">
+    <value>LFO 1</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Lfo2" xml:space="preserve">
+    <value>LFO 2</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Lfo3" xml:space="preserve">
+    <value>LFO 3</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Envelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Envelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Nebula_NebulaModSource_AmplitudeEnvelope" xml:space="preserve">
+    <value>Amp envelope</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Steps" xml:space="preserve">
+    <value>Steps</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Place" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="Nebula_NebulaModSource_LiveLevel" xml:space="preserve">
+    <value>Live level</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Velocity" xml:space="preserve">
+    <value>Velocity</value>
+  </data>
+  <data name="Nebula_NebulaModSource_KeyTrack" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Aftertouch" xml:space="preserve">
+    <value>Aftertouch</value>
+  </data>
+  <data name="Nebula_NebulaModSource_ModWheel" xml:space="preserve">
+    <value>Mod wheel</value>
+  </data>
+  <data name="Nebula_NebulaModSource_PitchBend" xml:space="preserve">
+    <value>Pitch bend</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Breath" xml:space="preserve">
+    <value>Breath</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Slide" xml:space="preserve">
+    <value>Slide</value>
+  </data>
+  <data name="Nebula_NebulaModSource_RandomPerNote" xml:space="preserve">
+    <value>Random per note</value>
+  </data>
+  <data name="Nebula_NebulaModSource_PadX" xml:space="preserve">
+    <value>Pad X</value>
+  </data>
+  <data name="Nebula_NebulaModSource_PadY" xml:space="preserve">
+    <value>Pad Y</value>
+  </data>
+  <data name="Nebula_NebulaModSource_PadZ" xml:space="preserve">
+    <value>Pad Z</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Macro1" xml:space="preserve">
+    <value>Macro 1</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Macro2" xml:space="preserve">
+    <value>Macro 2</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Macro3" xml:space="preserve">
+    <value>Macro 3</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Macro4" xml:space="preserve">
+    <value>Macro 4</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Macro5" xml:space="preserve">
+    <value>Macro 5</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Macro6" xml:space="preserve">
+    <value>Macro 6</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Macro7" xml:space="preserve">
+    <value>Macro 7</value>
+  </data>
+  <data name="Nebula_NebulaModSource_Macro8" xml:space="preserve">
+    <value>Macro 8</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Position" xml:space="preserve">
+    <value>All places</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Scan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Spray" xml:space="preserve">
+    <value>Spray</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Texture" xml:space="preserve">
+    <value>Roughness</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_GrainSize" xml:space="preserve">
+    <value>All sizes</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Density" xml:space="preserve">
+    <value>All densities</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Softness" xml:space="preserve">
+    <value>Softness</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Tilt" xml:space="preserve">
+    <value>Tilt</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Interval" xml:space="preserve">
+    <value>Intervals</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Detune" xml:space="preserve">
+    <value>Detune</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Reverse" xml:space="preserve">
+    <value>Reverse</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Spread" xml:space="preserve">
+    <value>Spread</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Formant" xml:space="preserve">
+    <value>Formant</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Core" xml:space="preserve">
+    <value>Core</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Position1" xml:space="preserve">
+    <value>Cloud 1: place</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Position2" xml:space="preserve">
+    <value>Cloud 2: place</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Position3" xml:space="preserve">
+    <value>Cloud 3: place</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Position4" xml:space="preserve">
+    <value>Cloud 4: place</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Size1" xml:space="preserve">
+    <value>Cloud 1: size</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Size2" xml:space="preserve">
+    <value>Cloud 2: size</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Size3" xml:space="preserve">
+    <value>Cloud 3: size</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Size4" xml:space="preserve">
+    <value>Cloud 4: size</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Density1" xml:space="preserve">
+    <value>Cloud 1: density</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Density2" xml:space="preserve">
+    <value>Cloud 2: density</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Density3" xml:space="preserve">
+    <value>Cloud 3: density</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Density4" xml:space="preserve">
+    <value>Cloud 4: density</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Level1" xml:space="preserve">
+    <value>Cloud 1: level</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Level2" xml:space="preserve">
+    <value>Cloud 2: level</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Level3" xml:space="preserve">
+    <value>Cloud 3: level</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Level4" xml:space="preserve">
+    <value>Cloud 4: level</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Cutoff" xml:space="preserve">
+    <value>Filter: cutoff</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Resonance" xml:space="preserve">
+    <value>Filter: resonance</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_FilterDrive" xml:space="preserve">
+    <value>Filter: drive</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Amplitude" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Pan" xml:space="preserve">
+    <value>Pan</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Lfo1Rate" xml:space="preserve">
+    <value>LFO 1: rate</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Lfo2Rate" xml:space="preserve">
+    <value>LFO 2: rate</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_Lfo3Rate" xml:space="preserve">
+    <value>LFO 3: rate</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_FxDrive" xml:space="preserve">
+    <value>Effect: drive</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_FxChorus" xml:space="preserve">
+    <value>Effect: chorus</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_FxDelay" xml:space="preserve">
+    <value>Effect: delay</value>
+  </data>
+  <data name="Nebula_NebulaModDestination_FxReverb" xml:space="preserve">
+    <value>Effect: reverb</value>
+  </data>
+  <data name="Help_Nebula_SignalPath" xml:space="preserve">
+    <value>Signal path: nine cards in signal order, each with two main knobs and a small picture. A click shows all knobs in the detail area. A purple dot means something is moving the card.</value>
+  </data>
+  <data name="Help_Nebula_Detail" xml:space="preserve">
+    <value>Detail area: all knobs of the selected card, always in the same places. Locked knobs stay visible – click one to see why and how to unlock it.</value>
+  </data>
+  <data name="Help_Nebula_ModulationStrip" xml:space="preserve">
+    <value>Modulation: one tab per source or tool. Drag a source onto a knob to connect it; the knob then shows a purple ring.</value>
+  </data>
+  <data name="Help_Nebula_Pages" xml:space="preserve">
+    <value>Sound: signal path, recording with grains, detail area, clouds, pad or live input, and modulation strip. Effects: drive, chorus, delay and reverb. Sounds: the browser with factory sounds and your own.</value>
+  </data>
+  <data name="Help_Nebula_VoiceDisplay" xml:space="preserve">
+    <value>One field per voice: filled while it sounds, outlined when silent.</value>
+  </data>
+  <data name="Help_Nebula_Stage" xml:space="preserve">
+    <value>AF Nebula cuts a recording into short pieces, the grains, and puts them together in a new way. On the left you see the recording of the selected cloud; every sounding grain lights up where it is read. Drag the orange marker to move the place, and a dashed line to change the spray. Click anywhere else to hear that spot, and drag to move through the recording. On the right are the grains of the last two seconds: higher means a higher note, wider means a longer grain.</value>
+  </data>
+  <data name="Help_Nebula_Clouds" xml:space="preserve">
+    <value>Up to four clouds, each with its own recording and grains. A click shows its knobs; “+” switches on another one.</value>
+  </data>
+  <data name="Help_Nebula_RemoveCloud" xml:space="preserve">
+    <value>Switches off the selected cloud. Its settings are kept. One cloud always sounds.</value>
+  </data>
+  <data name="Help_Nebula_ChooseRecording" xml:space="preserve">
+    <value>Where the cloud gets its sound: one of the factory recordings, your own file, the sound of another track, an audio clip from the song, or the live input. Your own recordings are stored in the sound, up to 60 seconds. Files from your sample library are only linked.</value>
+  </data>
+  <data name="Help_Nebula_Order" xml:space="preserve">
+    <value>Time: the recording runs from left to right as it was recorded. Timbre: all moments of all clouds are sorted – dark on the left, bright on the right, smooth at the top, rough at the bottom. Similar sounds then sit next to each other, and the cross lets you play through the timbres.</value>
+  </data>
+  <data name="Help_Nebula_Side" xml:space="preserve">
+    <value>Clouds shows the levels of the four clouds. Pad is the X/Y pad for playing and controlling. Live chooses what a cloud with live input listens to: a track, a microphone or a file.</value>
+  </data>
+  <data name="Help_Nebula_Freeze" xml:space="preserve">
+    <value>Stops the live input. The last ten seconds stay, and you keep playing in them.</value>
+  </data>
+  <data name="Help_Nebula_Capture" xml:space="preserve">
+    <value>Takes the last eight seconds of the live input as this cloud's fixed recording. It is stored in the sound.</value>
+  </data>
+  <data name="Help_Nebula_Recording" xml:space="preserve">
+    <value>Recording: what the cloud is made of, which part is used, and how loud it is.</value>
+  </data>
+  <data name="Help_Nebula_Place" xml:space="preserve">
+    <value>Place: where in the recording grains are read, and how that place moves.</value>
+  </data>
+  <data name="Help_Nebula_Grains" xml:space="preserve">
+    <value>Grains: how long, how many, how soft.</value>
+  </data>
+  <data name="Help_Nebula_Tuning" xml:space="preserve">
+    <value>Tuning: whether grains follow the keys and how exactly they hit the note.</value>
+  </data>
+  <data name="Help_Nebula_Scattering" xml:space="preserve">
+    <value>Scatter: how far grains differ from each other – in pitch, direction, stereo place, level and tone.</value>
+  </data>
+  <data name="Help_Nebula_Level" xml:space="preserve">
+    <value>Volume of this cloud.</value>
+  </data>
+  <data name="Help_Nebula_Gain" xml:space="preserve">
+    <value>Evens out quiet or loud recordings.</value>
+  </data>
+  <data name="Help_Nebula_Begin" xml:space="preserve">
+    <value>The recording is used from here.</value>
+  </data>
+  <data name="Help_Nebula_End" xml:space="preserve">
+    <value>The recording is used up to here.</value>
+  </data>
+  <data name="Help_Nebula_RootNote" xml:space="preserve">
+    <value>The key at which the recording sounds at its own pitch. Turned fully left, AF Nebula detects it and shows a tick.</value>
+  </data>
+  <data name="Help_Nebula_Pan" xml:space="preserve">
+    <value>Where the cloud sits in the stereo image.</value>
+  </data>
+  <data name="Help_Nebula_Position" xml:space="preserve">
+    <value>The spot in the recording where a note begins.</value>
+  </data>
+  <data name="Help_Nebula_Scan" xml:space="preserve">
+    <value>How fast the place moves through the recording. 0 % stands still, 100 % is the recording's own speed, and to the left it runs backwards.</value>
+  </data>
+  <data name="Help_Nebula_Spray" xml:space="preserve">
+    <value>How widely grains are read around the place.</value>
+  </data>
+  <data name="Help_Nebula_Texture" xml:space="preserve">
+    <value>When ordered by timbre: smooth moments on the left, rough ones on the right.</value>
+  </data>
+  <data name="Help_Nebula_NoteOffset" xml:space="preserve">
+    <value>Every note starts at a slightly different spot. This makes chords wider.</value>
+  </data>
+  <data name="Help_Nebula_KeyToPosition" xml:space="preserve">
+    <value>High notes start later in the recording and low notes earlier (or the other way round).</value>
+  </data>
+  <data name="Help_Nebula_VelocityToPosition" xml:space="preserve">
+    <value>Hard notes start later in the recording and soft ones earlier (or the other way round).</value>
+  </data>
+  <data name="Help_Nebula_Size" xml:space="preserve">
+    <value>Length of one grain. Short grains sparkle, long ones flow into each other.</value>
+  </data>
+  <data name="Help_Nebula_Density" xml:space="preserve">
+    <value>How many grains start per second. The volume stays the same.</value>
+  </data>
+  <data name="Help_Nebula_Division" xml:space="preserve">
+    <value>The note value at which grains start.</value>
+  </data>
+  <data name="Help_Nebula_Unrest" xml:space="preserve">
+    <value>How uneven the gaps between grains are.</value>
+  </data>
+  <data name="Help_Nebula_Softness" xml:space="preserve">
+    <value>How softly a grain begins and ends. Hard edges on the left, a round swell on the right.</value>
+  </data>
+  <data name="Help_Nebula_Tilt" xml:space="preserve">
+    <value>To the left every grain sounds struck, to the right it swells.</value>
+  </data>
+  <data name="Help_Nebula_Chance" xml:space="preserve">
+    <value>How likely a grain is to sound at all. Lower values tear gaps.</value>
+  </data>
+  <data name="Help_Nebula_Pitch" xml:space="preserve">
+    <value>Pitch of the cloud in semitones.</value>
+  </data>
+  <data name="Help_Nebula_Fine" xml:space="preserve">
+    <value>Fine tuning in cents.</value>
+  </data>
+  <data name="Help_Nebula_KeyTracking" xml:space="preserve">
+    <value>How strongly grains follow the keys. At 0 % every key sounds at the same pitch.</value>
+  </data>
+  <data name="Help_Nebula_Tracking" xml:space="preserve">
+    <value>How exactly variations in the recording are evened out. Less keeps vibrato and imperfections.</value>
+  </data>
+  <data name="Help_Nebula_Formant" xml:space="preserve">
+    <value>Keeps the tone colour when you play higher or lower. A voice then stays the same voice.</value>
+  </data>
+  <data name="Help_Nebula_Core" xml:space="preserve">
+    <value>Mixes a steady, continuous tone from the same recording under the grains. It gives the sound a firm base.</value>
+  </data>
+  <data name="Help_Nebula_IntervalChance" xml:space="preserve">
+    <value>How many grains sound at another interval. The kind is chosen above the picture.</value>
+  </data>
+  <data name="Help_Nebula_DetuneCents" xml:space="preserve">
+    <value>How far single grains vary in pitch.</value>
+  </data>
+  <data name="Help_Nebula_Reverse" xml:space="preserve">
+    <value>How many grains run backwards.</value>
+  </data>
+  <data name="Help_Nebula_Spread" xml:space="preserve">
+    <value>How widely grains are spread in the stereo image.</value>
+  </data>
+  <data name="Help_Nebula_LevelScatter" xml:space="preserve">
+    <value>How different the grains are in level.</value>
+  </data>
+  <data name="Help_Nebula_FilterScatter" xml:space="preserve">
+    <value>How different the grains are in brightness.</value>
+  </data>
+  <data name="Help_Nebula_GrainLimit" xml:space="preserve">
+    <value>How many grains may sound at once. More sounds denser and needs more processing power.</value>
+  </data>
+  <data name="Help_Nebula_ScanOffset" xml:space="preserve">
+    <value>Speeds up or slows down the scan of all clouds.</value>
+  </data>
+  <data name="Help_Nebula_SizeOffset" xml:space="preserve">
+    <value>Makes the grains of all clouds shorter or longer.</value>
+  </data>
+  <data name="Help_Nebula_DensityOffset" xml:space="preserve">
+    <value>Makes all clouds thinner or denser.</value>
+  </data>
+  <data name="Help_Nebula_Scatter" xml:space="preserve">
+    <value>Scatters the unison voices across different spots of the recording.</value>
+  </data>
+  <data name="Help_Nebula_Release" xml:space="preserve">
+    <value>How long the note fades after you let go.</value>
+  </data>
+  <data name="Help_Nebula_NewSound" xml:space="preserve">
+    <value>Starts a new sound with one cloud. Ctrl+Z brings back the previous one.</value>
+  </data>
+  <data name="Help_Nebula_Variation" xml:space="preserve">
+    <value>Changes place, scan, size, density and scatter a little. Recordings, tuning and levels stay. Ctrl+Z takes you back.</value>
+  </data>
+  <data name="Help_Nebula_FilterEnvelope" xml:space="preserve">
+    <value>How far envelope 1 moves the cutoff.</value>
+  </data>
+  <data name="Help_Nebula_FilterMorph" xml:space="preserve">
+    <value>For the multimode filter a smooth move from low-pass through band-pass and high-pass to notch; for the formant filter the vowel.</value>
+  </data>
+  <data name="Help_Nebula_Hold" xml:space="preserve">
+    <value>How long full volume is held before decay begins.</value>
+  </data>
+  <data name="Help_Nebula_VoiceCount" xml:space="preserve">
+    <value>How many notes may sound at once. More voices need more processing power.</value>
+  </data>
+  <data name="Help_Nebula_Unison" xml:space="preserve">
+    <value>Several voices per key, slightly detuned.</value>
+  </data>
+  <data name="Help_Nebula_UnisonCents" xml:space="preserve">
+    <value>How far the voices of one key are detuned against each other.</value>
+  </data>
+  <data name="Help_Nebula_Width" xml:space="preserve">
+    <value>Stereo width of the whole sound.</value>
+  </data>
+  <data name="Help_Nebula_Brightness" xml:space="preserve">
+    <value>Makes the whole sound brighter or darker.</value>
+  </data>
+  <data name="Help_Nebula_Envelope1" xml:space="preserve">
+    <value>Free envelope. It also moves the filter when its envelope amount is turned up.</value>
+  </data>
+  <data name="Help_Nebula_Envelope2" xml:space="preserve">
+    <value>Free envelope, set to a slow swell by default.</value>
+  </data>
+  <data name="Help_Nebula_TabEnvelope1" xml:space="preserve">
+    <value>Free envelope. It also moves the filter when its envelope amount is turned up.</value>
+  </data>
+  <data name="Help_Nebula_TabEnvelope2" xml:space="preserve">
+    <value>Free envelope, set to a slow swell by default.</value>
+  </data>
+  <data name="Example_Observatory_Title" xml:space="preserve">
+    <value>Observatory – with AF Nebula</value>
+  </data>
+  <data name="Example_Observatory_Description" xml:space="preserve">
+    <value>Cinematic electronica in B minor at 82 BPM. Choir, harp, cello, violin, flute, glass and bass play AF Nebula, with felt piano and drums. Automation moves the pad through its recording. Tip: open the editor of the pad track and watch the grains during playback.</value>
+  </data>
+  <data name="Edit_PrismaSound" xml:space="preserve">
+    <value>Change AF Prisma sound</value>
+  </data>
+  <data name="Prisma_ModuleSources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="Prisma_ModuleMorph" xml:space="preserve">
+    <value>Morph</value>
+  </data>
+  <data name="Prisma_ModuleRefraction" xml:space="preserve">
+    <value>Refraction</value>
+  </data>
+  <data name="Prisma_ModuleRelief" xml:space="preserve">
+    <value>Relief</value>
+  </data>
+  <data name="Prisma_ModuleFade" xml:space="preserve">
+    <value>Fade</value>
+  </data>
+  <data name="Prisma_ModuleFan" xml:space="preserve">
+    <value>Fan</value>
+  </data>
+  <data name="Prisma_ModuleAmplifier" xml:space="preserve">
+    <value>Amplifier</value>
+  </data>
+  <data name="Prisma_Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Prisma_Sources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="Prisma_Morphing" xml:space="preserve">
+    <value>Morph</value>
+  </data>
+  <data name="Prisma_Refraction" xml:space="preserve">
+    <value>Refraction</value>
+  </data>
+  <data name="Prisma_Relief" xml:space="preserve">
+    <value>Relief</value>
+  </data>
+  <data name="Prisma_Fade" xml:space="preserve">
+    <value>Fade</value>
+  </data>
+  <data name="Prisma_Fan" xml:space="preserve">
+    <value>Fan</value>
+  </data>
+  <data name="Prisma_Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Prisma_Scan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="Prisma_Tone" xml:space="preserve">
+    <value>Tones</value>
+  </data>
+  <data name="Prisma_Noise" xml:space="preserve">
+    <value>Noise</value>
+  </data>
+  <data name="Prisma_Strike" xml:space="preserve">
+    <value>Strike</value>
+  </data>
+  <data name="Prisma_Begin" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Prisma_End" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="Prisma_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Prisma_Fine" xml:space="preserve">
+    <value>Fine</value>
+  </data>
+  <data name="Prisma_RootNote" xml:space="preserve">
+    <value>Root note</value>
+  </data>
+  <data name="Prisma_Formant" xml:space="preserve">
+    <value>Formant</value>
+  </data>
+  <data name="Prisma_Travel" xml:space="preserve">
+    <value>Travel</value>
+  </data>
+  <data name="Prisma_Morph" xml:space="preserve">
+    <value>Morph</value>
+  </data>
+  <data name="Prisma_MorphPitch" xml:space="preserve">
+    <value>Pitches</value>
+  </data>
+  <data name="Prisma_MorphColor" xml:space="preserve">
+    <value>Colour</value>
+  </data>
+  <data name="Prisma_MorphMotion" xml:space="preserve">
+    <value>Motion</value>
+  </data>
+  <data name="Prisma_MorphNoise" xml:space="preserve">
+    <value>Noise</value>
+  </data>
+  <data name="Prisma_KeyToMorph" xml:space="preserve">
+    <value>Key → B</value>
+  </data>
+  <data name="Prisma_VelocityToMorph" xml:space="preserve">
+    <value>Velocity → B</value>
+  </data>
+  <data name="Prisma_MorphTogether" xml:space="preserve">
+    <value>Together</value>
+  </data>
+  <data name="Prisma_MorphSplit" xml:space="preserve">
+    <value>Separate</value>
+  </data>
+  <data name="Prisma_Stretch" xml:space="preserve">
+    <value>Stretch</value>
+  </data>
+  <data name="Prisma_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Prisma_Magnet" xml:space="preserve">
+    <value>Magnet</value>
+  </data>
+  <data name="Prisma_OddEven" xml:space="preserve">
+    <value>Partials</value>
+  </data>
+  <data name="Prisma_Jitter" xml:space="preserve">
+    <value>Unrest</value>
+  </data>
+  <data name="Prisma_PartialCount" xml:space="preserve">
+    <value>Maximum</value>
+  </data>
+  <data name="Prisma_BothKinds" xml:space="preserve">
+    <value>all</value>
+  </data>
+  <data name="Prisma_OddOnly" xml:space="preserve">
+    <value>odd</value>
+  </data>
+  <data name="Prisma_EvenOnly" xml:space="preserve">
+    <value>even</value>
+  </data>
+  <data name="Prisma_Cutoff" xml:space="preserve">
+    <value>Frequency</value>
+  </data>
+  <data name="Prisma_Slope" xml:space="preserve">
+    <value>Slope</value>
+  </data>
+  <data name="Prisma_Resonance" xml:space="preserve">
+    <value>Resonance</value>
+  </data>
+  <data name="Prisma_EnvelopeOctaves" xml:space="preserve">
+    <value>Envelope</value>
+  </data>
+  <data name="Prisma_KeyTracking" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="Prisma_VelocityOctaves" xml:space="preserve">
+    <value>Velocity</value>
+  </data>
+  <data name="Prisma_BassGuard" xml:space="preserve">
+    <value>Bass guard</value>
+  </data>
+  <data name="Prisma_Rise" xml:space="preserve">
+    <value>Rise</value>
+  </data>
+  <data name="Prisma_Damping" xml:space="preserve">
+    <value>Damping</value>
+  </data>
+  <data name="Prisma_Blur" xml:space="preserve">
+    <value>Blur</value>
+  </data>
+  <data name="Prisma_Tilt" xml:space="preserve">
+    <value>Tilt</value>
+  </data>
+  <data name="Prisma_Freeze" xml:space="preserve">
+    <value>Freeze</value>
+  </data>
+  <data name="Prisma_Spread" xml:space="preserve">
+    <value>Spread</value>
+  </data>
+  <data name="Prisma_Wander" xml:space="preserve">
+    <value>Wander</value>
+  </data>
+  <data name="Prisma_WanderHertz" xml:space="preserve">
+    <value>Rate</value>
+  </data>
+  <data name="Prisma_Beating" xml:space="preserve">
+    <value>Beating</value>
+  </data>
+  <data name="Prisma_BassCenter" xml:space="preserve">
+    <value>Bass centre</value>
+  </data>
+  <data name="Prisma_MorphOffset" xml:space="preserve">
+    <value>Morph</value>
+  </data>
+  <data name="Prisma_StretchOffset" xml:space="preserve">
+    <value>Stretch</value>
+  </data>
+  <data name="Prisma_MagnetOffset" xml:space="preserve">
+    <value>Magnet</value>
+  </data>
+  <data name="Prisma_DampingOffset" xml:space="preserve">
+    <value>Damping</value>
+  </data>
+  <data name="Prisma_DescMorphTogether" xml:space="preserve">
+    <value>All parts change together.</value>
+  </data>
+  <data name="Prisma_DescMorphSplit" xml:space="preserve">
+    <value>Each part changes on its own.</value>
+  </data>
+  <data name="Prisma_DescMagnetFree" xml:space="preserve">
+    <value>Partials stay where the sources put them.</value>
+  </data>
+  <data name="Prisma_DescMagnetSemitones" xml:space="preserve">
+    <value>Partials snap to semitones.</value>
+  </data>
+  <data name="Prisma_DescMagnetScale" xml:space="preserve">
+    <value>Partials snap to the song's scale.</value>
+  </data>
+  <data name="Prisma_DescMagnetChord" xml:space="preserve">
+    <value>Partials snap to the notes you play.</value>
+  </data>
+  <data name="Prisma_DescReliefLowPass" xml:space="preserve">
+    <value>Reduces everything above the frequency, gentle to vertical.</value>
+  </data>
+  <data name="Prisma_DescReliefBand" xml:space="preserve">
+    <value>Leaves only a range around the frequency.</value>
+  </data>
+  <data name="Prisma_DescReliefComb" xml:space="preserve">
+    <value>Picks out partials at equal distances.</value>
+  </data>
+  <data name="Prisma_DescReliefVowel" xml:space="preserve">
+    <value>Shapes the partials like a mouth: u, o, a, e, i.</value>
+  </data>
+  <data name="Prisma_DescReliefDrawn" xml:space="preserve">
+    <value>Your curve. Draw it in “Spectrum and relief”.</value>
+  </data>
+  <data name="Prisma_DescFade" xml:space="preserve">
+    <value>When each partial enters and how long it sounds.</value>
+  </data>
+  <data name="Prisma_DescFan" xml:space="preserve">
+    <value>Where partials sit in the stereo field and how they move.</value>
+  </data>
+  <data name="Prisma_DescAmplifier" xml:space="preserve">
+    <value>Volume per note.</value>
+  </data>
+  <data name="Prisma_DescLive" xml:space="preserve">
+    <value>Analyses the live input continuously, the last ten seconds.</value>
+  </data>
+  <data name="Prisma_DescDrawn" xml:space="preserve">
+    <value>Draw the level of 64 partials with the mouse.</value>
+  </data>
+  <data name="Prisma_DescMissing" xml:space="preserve">
+    <value>The recording was not found. Choose another one.</value>
+  </data>
+  <data name="Prisma_DescHarmonic" xml:space="preserve">
+    <value>Harmonics on {0} · {1:0.0} s</value>
+  </data>
+  <data name="Prisma_DescInharmonic" xml:space="preserve">
+    <value>{0} partials of its own · {1:0.0} s</value>
+  </data>
+  <data name="Prisma_ReasonMagnetFree" xml:space="preserve">
+    <value>The magnet is off: partials are free.</value>
+  </data>
+  <data name="Prisma_FixMagnetChord" xml:space="preserve">
+    <value>Snap to chords</value>
+  </data>
+  <data name="Prisma_SourceHint" xml:space="preserve">
+    <value>Source {0}: {1}</value>
+  </data>
+  <data name="Prisma_ChooseSource" xml:space="preserve">
+    <value>Choose …</value>
+  </data>
+  <data name="Prisma_LoadRecording" xml:space="preserve">
+    <value>Load recording …</value>
+  </data>
+  <data name="Prisma_FromTrack" xml:space="preserve">
+    <value>Sound of a track</value>
+  </data>
+  <data name="Prisma_FromClip" xml:space="preserve">
+    <value>Audio clip from the song</value>
+  </data>
+  <data name="Prisma_UseLive" xml:space="preserve">
+    <value>Live input</value>
+  </data>
+  <data name="Prisma_UseDrawn" xml:space="preserve">
+    <value>Draw partials</value>
+  </data>
+  <data name="Prisma_FromLibrary" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="Prisma_InSound" xml:space="preserve">
+    <value>Stored in the sound</value>
+  </data>
+  <data name="Prisma_RecordingFailed" xml:space="preserve">
+    <value>“{0}” cannot be used as a recording.</value>
+  </data>
+  <data name="Prisma_RecordingCut" xml:space="preserve">
+    <value>“{0}” is longer than 60 seconds. The sound holds the first 60.</value>
+  </data>
+  <data name="Prisma_LiveSilent" xml:space="preserve">
+    <value>Nothing has been heard on the live input yet.</value>
+  </data>
+  <data name="Prisma_Live" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Prisma_LiveFreeze" xml:space="preserve">
+    <value>Freeze input</value>
+  </data>
+  <data name="Prisma_Capture" xml:space="preserve">
+    <value>Capture</value>
+  </data>
+  <data name="Prisma_Stage" xml:space="preserve">
+    <value>Prism</value>
+  </data>
+  <data name="Prisma_SpectrumTitle" xml:space="preserve">
+    <value>Spectrum and relief</value>
+  </data>
+  <data name="Prisma_PartialsSounding" xml:space="preserve">
+    <value>{0} partials</value>
+  </data>
+  <data name="Prisma_HintStage" xml:space="preserve">
+    <value>Drag at the prism: morph · click a ray: hear that partial</value>
+  </data>
+  <data name="Prisma_HintRelief" xml:space="preserve">
+    <value>Drag to draw the relief</value>
+  </data>
+  <data name="Prisma_Shares" xml:space="preserve">
+    <value>Morph parts</value>
+  </data>
+  <data name="Prisma_SharesHint" xml:space="preserve">
+    <value>What comes from where?</value>
+  </data>
+  <data name="Prisma_Before" xml:space="preserve">
+    <value>before</value>
+  </data>
+  <data name="Prisma_After" xml:space="preserve">
+    <value>after</value>
+  </data>
+  <data name="Prisma_NewSound" xml:space="preserve">
+    <value>New sound</value>
+  </data>
+  <data name="Prisma_Variation" xml:space="preserve">
+    <value>Variation</value>
+  </data>
+  <data name="Demo_PrismaDawn" xml:space="preserve">
+    <value>Dawn</value>
+  </data>
+  <data name="Help_Demo_PrismaDawn" xml:space="preserve">
+    <value>Wide chords with held notes – the magnet snaps anew with every change.</value>
+  </data>
+  <data name="Demo_PrismaMosaic" xml:space="preserve">
+    <value>Mosaic</value>
+  </data>
+  <data name="Help_Demo_PrismaMosaic" xml:space="preserve">
+    <value>A melody across the whole range, so you hear strike, fade and formant.</value>
+  </data>
+  <data name="Demo_PrismaPulse" xml:space="preserve">
+    <value>Pulse</value>
+  </data>
+  <data name="Help_Demo_PrismaPulse" xml:space="preserve">
+    <value>Bass and short off-beat chords – for basses and moving sounds.</value>
+  </data>
+  <data name="Prisma_Hold" xml:space="preserve">
+    <value>Hold</value>
+  </data>
+  <data name="Prisma_VoiceCount" xml:space="preserve">
+    <value>Voices</value>
+  </data>
+  <data name="Prisma_Unison" xml:space="preserve">
+    <value>Unison</value>
+  </data>
+  <data name="Prisma_UnisonCents" xml:space="preserve">
+    <value>Detune</value>
+  </data>
+  <data name="Prisma_Scatter" xml:space="preserve">
+    <value>Scatter</value>
+  </data>
+  <data name="Prisma_Width" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="Prisma_Brightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Prisma_Envelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Prisma_Envelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Prisma_TabEnvelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Prisma_TabEnvelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Prisma_ReasonUnisonOff" xml:space="preserve">
+    <value>Unison is set to one voice.</value>
+  </data>
+  <data name="Prisma_FixUnisonOn" xml:space="preserve">
+    <value>Two voices per key</value>
+  </data>
+  <data name="Prisma_PrismaSourceKind_Factory" xml:space="preserve">
+    <value>Factory spectrum</value>
+  </data>
+  <data name="Prisma_PrismaSourceKind_Recording" xml:space="preserve">
+    <value>Own recording</value>
+  </data>
+  <data name="Prisma_PrismaSourceKind_Drawn" xml:space="preserve">
+    <value>Drawn</value>
+  </data>
+  <data name="Prisma_PrismaSourceKind_Live" xml:space="preserve">
+    <value>Live input</value>
+  </data>
+  <data name="Prisma_PrismaTravel_Loop" xml:space="preserve">
+    <value>Loop</value>
+  </data>
+  <data name="Prisma_PrismaTravel_PingPong" xml:space="preserve">
+    <value>Back and forth</value>
+  </data>
+  <data name="Prisma_PrismaTravel_Once" xml:space="preserve">
+    <value>Once</value>
+  </data>
+  <data name="Prisma_PrismaMagnetTarget_Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Prisma_PrismaMagnetTarget_Semitones" xml:space="preserve">
+    <value>Semitones</value>
+  </data>
+  <data name="Prisma_PrismaMagnetTarget_Scale" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="Prisma_PrismaMagnetTarget_Chord" xml:space="preserve">
+    <value>Chord</value>
+  </data>
+  <data name="Prisma_PrismaReliefType_LowPass" xml:space="preserve">
+    <value>Low-pass</value>
+  </data>
+  <data name="Prisma_PrismaReliefType_Band" xml:space="preserve">
+    <value>Band</value>
+  </data>
+  <data name="Prisma_PrismaReliefType_Comb" xml:space="preserve">
+    <value>Comb</value>
+  </data>
+  <data name="Prisma_PrismaReliefType_Vowel" xml:space="preserve">
+    <value>Vowel</value>
+  </data>
+  <data name="Prisma_PrismaReliefType_Drawn" xml:space="preserve">
+    <value>Drawn</value>
+  </data>
+  <data name="Prisma_PrismaFanPattern_Scattered" xml:space="preserve">
+    <value>Scattered</value>
+  </data>
+  <data name="Prisma_PrismaFanPattern_LowToHigh" xml:space="preserve">
+    <value>Low left, high right</value>
+  </data>
+  <data name="Prisma_PrismaFanPattern_Alternating" xml:space="preserve">
+    <value>Alternating</value>
+  </data>
+  <data name="Prisma_PrismaSpectrumFamily_Voice" xml:space="preserve">
+    <value>Voices</value>
+  </data>
+  <data name="Prisma_PrismaSpectrumFamily_Strings" xml:space="preserve">
+    <value>Strings</value>
+  </data>
+  <data name="Prisma_PrismaSpectrumFamily_Winds" xml:space="preserve">
+    <value>Winds</value>
+  </data>
+  <data name="Prisma_PrismaSpectrumFamily_Struck" xml:space="preserve">
+    <value>Bells and bars</value>
+  </data>
+  <data name="Prisma_PrismaSpectrumFamily_Shape" xml:space="preserve">
+    <value>Free shapes</value>
+  </data>
+  <data name="Prisma_PrismaSpectrumFamily_Nature" xml:space="preserve">
+    <value>Nature</value>
+  </data>
+  <data name="Prisma_PrismaModSource_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Lfo1" xml:space="preserve">
+    <value>LFO 1</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Lfo2" xml:space="preserve">
+    <value>LFO 2</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Lfo3" xml:space="preserve">
+    <value>LFO 3</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Envelope1" xml:space="preserve">
+    <value>Envelope 1</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Envelope2" xml:space="preserve">
+    <value>Envelope 2</value>
+  </data>
+  <data name="Prisma_PrismaModSource_AmplitudeEnvelope" xml:space="preserve">
+    <value>Amp envelope</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Steps" xml:space="preserve">
+    <value>Steps</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Place" xml:space="preserve">
+    <value>Place in A</value>
+  </data>
+  <data name="Prisma_PrismaModSource_LiveLevel" xml:space="preserve">
+    <value>Live level</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Velocity" xml:space="preserve">
+    <value>Velocity</value>
+  </data>
+  <data name="Prisma_PrismaModSource_KeyTrack" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Aftertouch" xml:space="preserve">
+    <value>Aftertouch</value>
+  </data>
+  <data name="Prisma_PrismaModSource_ModWheel" xml:space="preserve">
+    <value>Mod wheel</value>
+  </data>
+  <data name="Prisma_PrismaModSource_PitchBend" xml:space="preserve">
+    <value>Pitch bend</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Breath" xml:space="preserve">
+    <value>Breath</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Slide" xml:space="preserve">
+    <value>Slide</value>
+  </data>
+  <data name="Prisma_PrismaModSource_RandomPerNote" xml:space="preserve">
+    <value>Random per note</value>
+  </data>
+  <data name="Prisma_PrismaModSource_PadX" xml:space="preserve">
+    <value>Pad X</value>
+  </data>
+  <data name="Prisma_PrismaModSource_PadY" xml:space="preserve">
+    <value>Pad Y</value>
+  </data>
+  <data name="Prisma_PrismaModSource_PadZ" xml:space="preserve">
+    <value>Pad Z</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Macro1" xml:space="preserve">
+    <value>Macro 1</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Macro2" xml:space="preserve">
+    <value>Macro 2</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Macro3" xml:space="preserve">
+    <value>Macro 3</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Macro4" xml:space="preserve">
+    <value>Macro 4</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Macro5" xml:space="preserve">
+    <value>Macro 5</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Macro6" xml:space="preserve">
+    <value>Macro 6</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Macro7" xml:space="preserve">
+    <value>Macro 7</value>
+  </data>
+  <data name="Prisma_PrismaModSource_Macro8" xml:space="preserve">
+    <value>Macro 8</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Pitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Morph" xml:space="preserve">
+    <value>Morph</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_MorphPitch" xml:space="preserve">
+    <value>Morph pitches</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_MorphColor" xml:space="preserve">
+    <value>Morph colour</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_MorphMotion" xml:space="preserve">
+    <value>Morph motion</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_MorphNoise" xml:space="preserve">
+    <value>Morph noise</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Position" xml:space="preserve">
+    <value>Position A and B</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_PositionA" xml:space="preserve">
+    <value>Position A</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_PositionB" xml:space="preserve">
+    <value>Position B</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Scan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_ToneA" xml:space="preserve">
+    <value>Tones A</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_ToneB" xml:space="preserve">
+    <value>Tones B</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Noise" xml:space="preserve">
+    <value>Noise</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Formant" xml:space="preserve">
+    <value>Formant</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Stretch" xml:space="preserve">
+    <value>Stretch</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Magnet" xml:space="preserve">
+    <value>Magnet</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_OddEven" xml:space="preserve">
+    <value>Odd/even</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Jitter" xml:space="preserve">
+    <value>Unrest</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Cutoff" xml:space="preserve">
+    <value>Frequency</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Slope" xml:space="preserve">
+    <value>Slope</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Resonance" xml:space="preserve">
+    <value>Resonance</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Rise" xml:space="preserve">
+    <value>Rise</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Damping" xml:space="preserve">
+    <value>Damping</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Blur" xml:space="preserve">
+    <value>Blur</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Tilt" xml:space="preserve">
+    <value>Tilt</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Spread" xml:space="preserve">
+    <value>Spread</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Wander" xml:space="preserve">
+    <value>Wander</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Beating" xml:space="preserve">
+    <value>Beating</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Amplitude" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Pan" xml:space="preserve">
+    <value>Pan</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Lfo1Rate" xml:space="preserve">
+    <value>LFO 1: rate</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Lfo2Rate" xml:space="preserve">
+    <value>LFO 2: rate</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_Lfo3Rate" xml:space="preserve">
+    <value>LFO 3: rate</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_FxDrive" xml:space="preserve">
+    <value>Effect: drive</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_FxChorus" xml:space="preserve">
+    <value>Effect: chorus</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_FxDelay" xml:space="preserve">
+    <value>Effect: delay</value>
+  </data>
+  <data name="Prisma_PrismaModDestination_FxReverb" xml:space="preserve">
+    <value>Effect: reverb</value>
+  </data>
+  <data name="Help_Prisma_SignalPath" xml:space="preserve">
+    <value>Signal path: nine cards in signal order, each with two main knobs and a small picture. A click shows all knobs in the detail area. A purple dot means something is moving the card.</value>
+  </data>
+  <data name="Help_Prisma_Detail" xml:space="preserve">
+    <value>Detail area: all knobs of the selected card, always in the same places. Locked knobs stay visible – click one to see why and how to unlock it.</value>
+  </data>
+  <data name="Help_Prisma_ModulationStrip" xml:space="preserve">
+    <value>Modulation: one tab per source or tool. Drag a source onto a knob to connect it; the knob then shows a purple ring.</value>
+  </data>
+  <data name="Help_Prisma_VoiceDisplay" xml:space="preserve">
+    <value>One field per voice: filled while it sounds, outlined when silent.</value>
+  </data>
+  <data name="Help_Prisma_Pages" xml:space="preserve">
+    <value>Sound: signal path, prism with spectrum and relief, detail area, morph parts, pad or live input, and modulation strip. Effects: drive, chorus, delay and reverb. Sounds: the browser with factory sounds and your own.</value>
+  </data>
+  <data name="Help_Prisma_Stage" xml:space="preserve">
+    <value>AF Prisma splits two sounds into their single partials and builds a new one from them. On the left, A and B enter the prism as light; on the right, every partial leaves as its own ray: low is red, high is violet. Drag up or down at the prism to turn A into B. Click a ray to hear only that partial. Next to it are the spectrum and the relief; dragging draws your own curve.</value>
+  </data>
+  <data name="Help_Prisma_Sources" xml:space="preserve">
+    <value>The two sounds AF Prisma morphs between. Click A or B to choose and adjust its spectrum.</value>
+  </data>
+  <data name="Help_Prisma_ChooseSource" xml:space="preserve">
+    <value>Where the source gets its partials: a factory spectrum, drawn by hand, your own file, the sound of another track, an audio clip from the song, or the live input. Your own recordings are stored in the sound, up to 60 seconds. Files from your sample library are only linked.</value>
+  </data>
+  <data name="Help_Prisma_Travel" xml:space="preserve">
+    <value>What happens at the end: start over, run back and forth, or stop at the end. “Once” suits everything that decays, such as bells and strings.</value>
+  </data>
+  <data name="Help_Prisma_Drawn" xml:space="preserve">
+    <value>Every bar is a partial, the fundamental on the left. Drag with the mouse to draw its level.</value>
+  </data>
+  <data name="Help_Prisma_Side" xml:space="preserve">
+    <value>Morph parts shows which part comes from A and which from B. Pad is the X/Y pad for playing and controlling. Live chooses what a source with live input listens to: a track, a microphone or a file.</value>
+  </data>
+  <data name="Help_Prisma_LiveFreeze" xml:space="preserve">
+    <value>Stops the live input. The last ten seconds stay, and you keep playing in them.</value>
+  </data>
+  <data name="Help_Prisma_Capture" xml:space="preserve">
+    <value>Takes the last eight seconds of the live input as the selected source's fixed recording. It is stored in the sound.</value>
+  </data>
+  <data name="Help_Prisma_Source" xml:space="preserve">
+    <value>One of the two sources: its spectrum, how it travels, and the levels of tones, noise and strike.</value>
+  </data>
+  <data name="Help_Prisma_Position" xml:space="preserve">
+    <value>The spot where a note starts. For live input: how far back it reads.</value>
+  </data>
+  <data name="Help_Prisma_Scan" xml:space="preserve">
+    <value>How fast the sound evolves. 100% is the recording's own tempo, 0% stands still, negative runs backwards.</value>
+  </data>
+  <data name="Help_Prisma_Tone" xml:space="preserve">
+    <value>Level of this source's partials.</value>
+  </data>
+  <data name="Help_Prisma_Noise" xml:space="preserve">
+    <value>Level of the noise: breath, bow, hiss.</value>
+  </data>
+  <data name="Help_Prisma_Strike" xml:space="preserve">
+    <value>Level of the strike at the start of every note, such as hammer, finger or mallet.</value>
+  </data>
+  <data name="Help_Prisma_Begin" xml:space="preserve">
+    <value>Where the used part of the recording starts.</value>
+  </data>
+  <data name="Help_Prisma_End" xml:space="preserve">
+    <value>Where the used part of the recording ends.</value>
+  </data>
+  <data name="Help_Prisma_Pitch" xml:space="preserve">
+    <value>Tunes this source up or down in semitones.</value>
+  </data>
+  <data name="Help_Prisma_Fine" xml:space="preserve">
+    <value>Tunes this source in cents. One hundred cents make a semitone.</value>
+  </data>
+  <data name="Help_Prisma_RootNote" xml:space="preserve">
+    <value>The note the recording plays. Turned fully left, AF Prisma detects it and shows a tick.</value>
+  </data>
+  <data name="Help_Prisma_Formant" xml:space="preserve">
+    <value>Keeps the tone colour when you play higher or lower. A voice then stays the same voice.</value>
+  </data>
+  <data name="Help_Prisma_Morphing" xml:space="preserve">
+    <value>Turns A into B, partial by partial. Unlike a crossfade, halfway you hear one new sound instead of two.</value>
+  </data>
+  <data name="Help_Prisma_Morph" xml:space="preserve">
+    <value>Fully left you hear A, fully right B. In between is a sound with something of both.</value>
+  </data>
+  <data name="Help_Prisma_MorphPitch" xml:space="preserve">
+    <value>Whose pitches the partials take. This decides whether it rings like a string or like a bell.</value>
+  </data>
+  <data name="Help_Prisma_MorphColor" xml:space="preserve">
+    <value>Whose tone colour you hear: which partials are loud and which are soft.</value>
+  </data>
+  <data name="Help_Prisma_MorphMotion" xml:space="preserve">
+    <value>Whose movement the sound follows: decay, vibrato, changing vowels.</value>
+  </data>
+  <data name="Help_Prisma_MorphNoise" xml:space="preserve">
+    <value>Whose noise and strike you hear.</value>
+  </data>
+  <data name="Help_Prisma_KeyToMorph" xml:space="preserve">
+    <value>High keys move the sound towards B, low keys towards A. Turned left it is the other way round.</value>
+  </data>
+  <data name="Help_Prisma_VelocityToMorph" xml:space="preserve">
+    <value>Playing harder moves the sound towards B, softer towards A. Turned left it is the other way round.</value>
+  </data>
+  <data name="Help_Prisma_Refraction" xml:space="preserve">
+    <value>Moves the pitches of the partials: apart, together, or onto matching notes.</value>
+  </data>
+  <data name="Help_Prisma_Stretch" xml:space="preserve">
+    <value>Pulls partials apart or together. A little sounds like a piano, a lot like metal.</value>
+  </data>
+  <data name="Help_Prisma_Shift" xml:space="preserve">
+    <value>Shifts all overtones by the same distance. The fundamental stays.</value>
+  </data>
+  <data name="Help_Prisma_Magnet" xml:space="preserve">
+    <value>How many partials snap, counted from the bottom. Even bells and metal then ring in tune with your chords.</value>
+  </data>
+  <data name="Help_Prisma_OddEven" xml:space="preserve">
+    <value>Left keeps only the odd partials, hollow like a clarinet. Right keeps only the even ones, which sounds an octave higher.</value>
+  </data>
+  <data name="Help_Prisma_Jitter" xml:space="preserve">
+    <value>Lets every partial waver a little in pitch.</value>
+  </data>
+  <data name="Help_Prisma_PartialCount" xml:space="preserve">
+    <value>The most partials one voice calculates. Fewer sound simpler and need less processing power.</value>
+  </data>
+  <data name="Help_Prisma_Relief" xml:space="preserve">
+    <value>A filter that sets every partial on its own. This allows vertical slopes and freely drawn curves.</value>
+  </data>
+  <data name="Help_Prisma_Cutoff" xml:space="preserve">
+    <value>The frequency where the relief starts. For Vowel it picks the sound, for Comb the distance between the teeth.</value>
+  </data>
+  <data name="Help_Prisma_Slope" xml:space="preserve">
+    <value>How steeply the relief falls. For Band, Comb and Vowel: how sharp.</value>
+  </data>
+  <data name="Help_Prisma_Resonance" xml:space="preserve">
+    <value>Emphasises the partials around the frequency.</value>
+  </data>
+  <data name="Help_Prisma_EnvelopeOctaves" xml:space="preserve">
+    <value>How far free envelope 1 moves the frequency.</value>
+  </data>
+  <data name="Help_Prisma_KeyTracking" xml:space="preserve">
+    <value>How closely the frequency follows the key.</value>
+  </data>
+  <data name="Help_Prisma_VelocityOctaves" xml:space="preserve">
+    <value>Playing harder opens the relief.</value>
+  </data>
+  <data name="Help_Prisma_BassGuard" xml:space="preserve">
+    <value>How much of the lowest partial always remains, whatever the relief does. A bass never loses its foundation.</value>
+  </data>
+  <data name="Help_Prisma_Fade" xml:space="preserve">
+    <value>Decides for every partial when it enters and how it dies away.</value>
+  </data>
+  <data name="Help_Prisma_Rise" xml:space="preserve">
+    <value>High partials enter later. The sound opens up after the strike.</value>
+  </data>
+  <data name="Help_Prisma_Damping" xml:space="preserve">
+    <value>High partials fade faster, as on a plucked string.</value>
+  </data>
+  <data name="Help_Prisma_Blur" xml:space="preserve">
+    <value>Every partial follows its course slowly. Speech or music turns into a soft pad.</value>
+  </data>
+  <data name="Help_Prisma_Tilt" xml:space="preserve">
+    <value>Makes the sound darker or brighter across all partials.</value>
+  </data>
+  <data name="Help_Prisma_Freeze" xml:space="preserve">
+    <value>The sound stops evolving and stays where it is.</value>
+  </data>
+  <data name="Help_Prisma_Fan" xml:space="preserve">
+    <value>Spreads the partials in the stereo field, each to its own place.</value>
+  </data>
+  <data name="Help_Prisma_Spread" xml:space="preserve">
+    <value>How far apart the partials sit.</value>
+  </data>
+  <data name="Help_Prisma_Wander" xml:space="preserve">
+    <value>How far the partials wander back and forth.</value>
+  </data>
+  <data name="Help_Prisma_WanderHertz" xml:space="preserve">
+    <value>How fast the partials wander.</value>
+  </data>
+  <data name="Help_Prisma_Beating" xml:space="preserve">
+    <value>Every partial swells at its own pace. It sounds like several slightly detuned instruments.</value>
+  </data>
+  <data name="Help_Prisma_BassCenter" xml:space="preserve">
+    <value>Partials below this frequency stay in the centre.</value>
+  </data>
+  <data name="Help_Prisma_Unison" xml:space="preserve">
+    <value>Several voices per key, slightly detuned.</value>
+  </data>
+  <data name="Help_Prisma_Width" xml:space="preserve">
+    <value>Stereo width of the whole sound.</value>
+  </data>
+  <data name="Help_Prisma_Scatter" xml:space="preserve">
+    <value>Scatters the unison voices across different spots of the source.</value>
+  </data>
+  <data name="Help_Prisma_Release" xml:space="preserve">
+    <value>How long the note fades after you let go.</value>
+  </data>
+  <data name="Help_Prisma_MorphOffset" xml:space="preserve">
+    <value>Moves the morph of the whole sound. The same knob is on the instrument card and can be automated.</value>
+  </data>
+  <data name="Help_Prisma_StretchOffset" xml:space="preserve">
+    <value>Adds stretch. The same knob is on the instrument card and can be automated.</value>
+  </data>
+  <data name="Help_Prisma_MagnetOffset" xml:space="preserve">
+    <value>Snaps more or fewer partials. The same knob is on the instrument card and can be automated.</value>
+  </data>
+  <data name="Help_Prisma_DampingOffset" xml:space="preserve">
+    <value>Lets high partials fade faster. The same knob is on the instrument card and can be automated.</value>
+  </data>
+  <data name="Help_Prisma_Brightness" xml:space="preserve">
+    <value>Moves the relief frequency. The same knob is on the instrument card and can be automated.</value>
+  </data>
+  <data name="Help_Prisma_NewSound" xml:space="preserve">
+    <value>Starts a new sound from a voice and a bell. Ctrl+Z brings back the previous one.</value>
+  </data>
+  <data name="Help_Prisma_Variation" xml:space="preserve">
+    <value>Changes morph, relief, fade and fan a little. Sources, magnet and levels stay. Ctrl+Z takes you back.</value>
+  </data>
+  <data name="Example_SpectralColours_Title" xml:space="preserve">
+    <value>Spectral Colours – with AF Prisma</value>
+  </data>
+  <data name="Example_SpectralColours_Description" xml:space="preserve">
+    <value>Bright electronica in E major at 100 BPM. Pad, piano, pluck, bass, strings, choir, bells and a melody between voice and synthesizer play AF Prisma, with felt piano and drums. Tip: open the editor of the pad track and watch the partials snap to every new chord.</value>
+  </data>
+  <data name="Help_Prisma_Hold" xml:space="preserve">
+    <value>How long full volume is held before decay begins.</value>
+  </data>
+  <data name="Help_Prisma_VoiceCount" xml:space="preserve">
+    <value>How many notes may sound at once. More voices need more processing power.</value>
+  </data>
+  <data name="Help_Prisma_Envelope1" xml:space="preserve">
+    <value>Free envelope. It also moves the filter when its envelope amount is turned up.</value>
+  </data>
+  <data name="Help_Prisma_Envelope2" xml:space="preserve">
+    <value>Free envelope, set to a slow swell by default.</value>
+  </data>
+  <data name="Help_Prisma_TabEnvelope1" xml:space="preserve">
+    <value>Free envelope. It also moves the filter when its envelope amount is turned up.</value>
+  </data>
+  <data name="Help_Prisma_TabEnvelope2" xml:space="preserve">
+    <value>Free envelope, set to a slow swell by default.</value>
   </data>
 </root>

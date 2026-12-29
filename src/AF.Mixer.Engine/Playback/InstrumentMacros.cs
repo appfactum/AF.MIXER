@@ -12,6 +12,10 @@ using AF.Mixer.Dsp.Instruments.Poly;
 using AF.Mixer.Dsp.Instruments.Sampler;
 using AF.Mixer.Dsp.Instruments.Rack;
 using AF.Mixer.Dsp.Instruments.Saw;
+using AF.Mixer.Dsp.Instruments.Materia;
+using AF.Mixer.Dsp.Instruments.Vectors;
+using AF.Mixer.Dsp.Instruments.Nebula;
+using AF.Mixer.Dsp.Instruments.Prisma;
 using AF.Mixer.Dsp.Instruments.Swarm;
 using AF.Mixer.Dsp.Instruments.Wave;
 using AF.Mixer.Model;
@@ -129,6 +133,10 @@ public static class InstrumentMacros
         InstrumentKind.GmSynth => GmMacros.Definitions,
         InstrumentKind.Rack => RackMacros.Definitions,
         InstrumentKind.Swarm => SwarmMacros.Definitions,
+        InstrumentKind.Materia => MateriaMacros.Definitions,
+        InstrumentKind.Vector => VectorMacros.Definitions,
+        InstrumentKind.Nebula => NebulaMacros.Definitions,
+        InstrumentKind.Prisma => PrismaMacros.Definitions,
         _ => [],
     };
 
@@ -189,6 +197,10 @@ public static class InstrumentMacros
                 PadsParameters padsWithoutMacros => PadsInstrument.PrepareForPlaying(padsWithoutMacros),
                 RackPatch rackWithoutMacros => RackInstrument.PrepareForPlaying(rackWithoutMacros),
                 SwarmParameters swarmWithoutMacros => SwarmSynthesizer.PrepareForPlaying(swarmWithoutMacros),
+                MateriaParameters materiaWithoutMacros => MateriaSynthesizer.PrepareForPlaying(materiaWithoutMacros),
+                VectorParameters vectorWithoutMacros => VectorSynthesizer.PrepareForPlaying(vectorWithoutMacros),
+                NebulaParameters nebulaWithoutMacros => NebulaSynthesizer.PrepareForPlaying(nebulaWithoutMacros),
+                PrismaParameters prismaWithoutMacros => PrismaSynthesizer.PrepareForPlaying(prismaWithoutMacros),
                 GmSynthParameters generalWithoutMacros => GmSynth.PrepareForPlaying(generalWithoutMacros),
                 FmPatch fmWithoutMacros when fmWithoutMacros.IsMorphActive => FmSynthesizer.PrepareForPlaying(FmMorph.Resolve(fmWithoutMacros)),
                 _ => parameters,
@@ -219,6 +231,18 @@ public static class InstrumentMacros
             case SwarmParameters swarm:
                 SwarmMacros.Apply(swarm, Value);
                 return SwarmSynthesizer.PrepareForPlaying(swarm);
+            case MateriaParameters materia:
+                MateriaMacros.Apply(materia, Value);
+                return MateriaSynthesizer.PrepareForPlaying(materia);
+            case VectorParameters vector:
+                VectorMacros.Apply(vector, Value);
+                return VectorSynthesizer.PrepareForPlaying(vector);
+            case NebulaParameters nebula:
+                NebulaMacros.Apply(nebula, Value);
+                return NebulaSynthesizer.PrepareForPlaying(nebula);
+            case PrismaParameters prisma:
+                PrismaMacros.Apply(prisma, Value);
+                return PrismaSynthesizer.PrepareForPlaying(prisma);
             case PadsParameters pads:
                 PadsMacros.Apply(pads, Value);
                 return PadsInstrument.PrepareForPlaying(pads);
@@ -300,6 +324,18 @@ public static class InstrumentMacros
                 break;
             case (SwarmSynthesizer swarm, SwarmParameters swarmParameters):
                 swarm.LoadParameters(swarmParameters);
+                break;
+            case (MateriaSynthesizer materia, MateriaParameters materiaParameters):
+                materia.LoadParameters(materiaParameters);
+                break;
+            case (VectorSynthesizer vector, VectorParameters vectorParameters):
+                vector.LoadParameters(vectorParameters);
+                break;
+            case (NebulaSynthesizer nebula, NebulaParameters nebulaParameters):
+                nebula.LoadParameters(nebulaParameters);
+                break;
+            case (PrismaSynthesizer prisma, PrismaParameters prismaParameters):
+                prisma.LoadParameters(prismaParameters);
                 break;
             case (PadsInstrument pads, PadsParameters padsParameters):
                 pads.LoadParameters(padsParameters);
@@ -506,6 +542,26 @@ public static class InstrumentMacros
         if (parameters is SwarmParameters swarm)
         {
             return SwarmMacros.Read(swarm, identifier);
+        }
+
+        if (parameters is MateriaParameters materia)
+        {
+            return MateriaMacros.Read(materia, identifier);
+        }
+
+        if (parameters is VectorParameters vector)
+        {
+            return VectorMacros.Read(vector, identifier);
+        }
+
+        if (parameters is NebulaParameters nebula)
+        {
+            return NebulaMacros.Read(nebula, identifier);
+        }
+
+        if (parameters is PrismaParameters prisma)
+        {
+            return PrismaMacros.Read(prisma, identifier);
         }
 
         if (parameters is PadsParameters pads)

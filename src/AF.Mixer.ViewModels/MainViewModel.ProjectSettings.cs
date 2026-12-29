@@ -62,6 +62,18 @@ public sealed partial class MainViewModel
     /// <summary>Ordner der eigenen Klänge von AF Schwarm in einem Arbeitsordner.</summary>
     public static string SwarmPresetFolderFor(string workFolder) => Path.Combine(workFolder, "Presets", "Schwarm");
 
+    /// <summary>Ordner der eigenen Klänge von AF Materia in einem Arbeitsordner.</summary>
+    public static string MateriaPresetFolderFor(string workFolder) => Path.Combine(workFolder, "Presets", "Materia");
+
+    /// <summary>Ordner der eigenen Klänge von AF Vector in einem Arbeitsordner.</summary>
+    public static string VectorPresetFolderFor(string workFolder) => Path.Combine(workFolder, "Presets", "Vector");
+
+    /// <summary>Ordner der eigenen Klänge von AF Nebula in einem Arbeitsordner.</summary>
+    public static string NebulaPresetFolderFor(string workFolder) => Path.Combine(workFolder, "Presets", "Nebula");
+
+    /// <summary>Ordner der eigenen Klänge von AF Prisma in einem Arbeitsordner.</summary>
+    public static string PrismaPresetFolderFor(string workFolder) => Path.Combine(workFolder, "Presets", "Prisma");
+
     /// <summary>Ordner der eigenen Klänge von AF Saw in einem Arbeitsordner.</summary>
     public static string SawPresetFolderFor(string workFolder) => Path.Combine(workFolder, "Presets", "Saw");
 
@@ -227,6 +239,30 @@ public sealed partial class MainViewModel
         if (!string.Equals(SwarmPresetLibrary.FolderPath, swarmFolder, StringComparison.OrdinalIgnoreCase))
         {
             SwarmPresetLibrary.FolderPath = swarmFolder;
+        }
+
+        string materiaFolder = MateriaPresetFolderFor(ProjectsFolder);
+        if (!string.Equals(MateriaPresetLibrary.FolderPath, materiaFolder, StringComparison.OrdinalIgnoreCase))
+        {
+            MateriaPresetLibrary.FolderPath = materiaFolder;
+        }
+
+        string vectorFolder = VectorPresetFolderFor(ProjectsFolder);
+        if (!string.Equals(VectorPresetLibrary.FolderPath, vectorFolder, StringComparison.OrdinalIgnoreCase))
+        {
+            VectorPresetLibrary.FolderPath = vectorFolder;
+        }
+
+        string nebulaFolder = NebulaPresetFolderFor(ProjectsFolder);
+        if (!string.Equals(NebulaPresetLibrary.FolderPath, nebulaFolder, StringComparison.OrdinalIgnoreCase))
+        {
+            NebulaPresetLibrary.FolderPath = nebulaFolder;
+        }
+
+        string prismaFolder = PrismaPresetFolderFor(ProjectsFolder);
+        if (!string.Equals(PrismaPresetLibrary.FolderPath, prismaFolder, StringComparison.OrdinalIgnoreCase))
+        {
+            PrismaPresetLibrary.FolderPath = prismaFolder;
         }
 
         string padsFolder = PadsPresetFolderFor(ProjectsFolder);

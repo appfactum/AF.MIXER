@@ -110,7 +110,7 @@ public static class InstrumentLevelCalibration
     public static double TrimDecibels(TrackDefinition trackDefinition)
     {
         ArgumentNullException.ThrowIfNull(trackDefinition);
-        if (trackDefinition.InstrumentKind is InstrumentKind.Sampler or InstrumentKind.Audio or InstrumentKind.GmSynth or InstrumentKind.Swarm
+        if (trackDefinition.InstrumentKind is InstrumentKind.Sampler or InstrumentKind.Audio or InstrumentKind.GmSynth or InstrumentKind.Swarm or InstrumentKind.Materia or InstrumentKind.Vector or InstrumentKind.Nebula or InstrumentKind.Prisma
             || ((trackDefinition.InstrumentKind is InstrumentKind.FmSynth or InstrumentKind.Supersaw or InstrumentKind.MonoSynth or InstrumentKind.Organ or InstrumentKind.Keys or InstrumentKind.Wavetable or InstrumentKind.Poly or InstrumentKind.Pads or InstrumentKind.Rack) && !string.IsNullOrEmpty(trackDefinition.InstrumentData)))
         {
             return 0.0;

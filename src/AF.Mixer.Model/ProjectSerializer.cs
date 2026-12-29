@@ -17,6 +17,26 @@ public static class ProjectSerializer
         return JsonSerializer.Serialize(projectDocument, ProjectJsonContext.Default.ProjectDocument);
     }
 
+    /// <summary>Wie <see cref="ToJson"/>, für Dateien: mit den Aufnahmen, die in Klängen stecken.</summary>
+    public static string ToFileJson(ProjectDocument projectDocument)
+    {
+        string jsonText = ToJson(projectDocument);
+        if (EmbeddedAudioFiles.Collect(jsonText) is not { Count: > 0 } attachments)
+        {
+            return jsonText;
+        }
+
+        projectDocument.EmbeddedAudio = attachments;
+        try
+        {
+            return ToJson(projectDocument);
+        }
+        finally
+        {
+            projectDocument.EmbeddedAudio = null;
+        }
+    }
+
     /// <summary>Liest ein Projekt aus JSON.</summary>
     /// <exception cref="InvalidDataException">Wenn der Inhalt kein gültiges Projekt ist.</exception>
     public static ProjectDocument FromJson(string jsonText)
@@ -48,6 +68,9 @@ public static class ProjectSerializer
             track.RecordingSource ??= new RecordingSourceDefinition();
         }
 
+        EmbeddedAudioFiles.Register(projectDocument.EmbeddedAudio);
+        projectDocument.EmbeddedAudio = null;
+
         return projectDocument;
     }
 
@@ -64,7 +87,7 @@ public static class ProjectSerializer
         string temporaryFilePath = filePath + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
         try
         {
-            await File.WriteAllTextAsync(temporaryFilePath, ToJson(projectDocument), cancellationToken).ConfigureAwait(false);
+            await File.WriteAllTextAsync(temporaryFilePath, ToFileJson(projectDocument), cancellationToken).ConfigureAwait(false);
             SemaphoreSlim replaceGate = ReplaceGates.GetOrAdd(Path.GetFullPath(filePath), static _ => new SemaphoreSlim(1, 1));
             await replaceGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
