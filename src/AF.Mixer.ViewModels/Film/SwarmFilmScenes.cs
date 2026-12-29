@@ -26,6 +26,12 @@ public static class FilmPointer
     /// <summary>Laufendes Ziehen einer Modulationsquelle; null = keins.</summary>
     public static FilmDrag? Drag { get; set; }
 
+    /// <summary>Bedienkarte, die am Mauszeiger offen ist; null = keine.</summary>
+    public static Cards.EditorCardViewModel? EditorCard { get; set; }
+
+    /// <summary>Kontextmenü, das am Mauszeiger offen ist; null = keins.</summary>
+    public static IReadOnlyList<Menus.MenuEntryViewModel>? PointerMenu { get; set; }
+
     /// <summary>Gerätekarte, die allein und vergrößert gefilmt wird; null = ganzes Fenster.</summary>
     public static object? Card { get; set; }
 

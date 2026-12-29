@@ -114,7 +114,7 @@ public sealed partial class TrackLaneView : TimelineElementBase
         set => SetValue(ResizeHandleWidthProperty, value);
     }
 
-    private TrackViewModel? Track => DataContext as TrackViewModel;
+    internal TrackViewModel? Track => DataContext as TrackViewModel;
 
     /// <summary>Clips der Spur.</summary>
     public IEnumerable? Clips

@@ -15,6 +15,9 @@ internal sealed class PresentationTour(MainViewModel main, IFilmAudio audio)
     /// <summary>Länge jeder Szene in Sekunden: 30 im Film, eine zum Überblenden des Tons.</summary>
     internal const double SceneSeconds = 31.0;
 
+    /// <summary>Länge der nächsten Szene in Sekunden.</summary>
+    internal double LengthSeconds { get; set; } = SceneSeconds;
+
     private const double PrerollSeconds = 4.0;
     private double _beatsPerSecond = 2.0;
     private double _startBeat;
@@ -59,7 +62,7 @@ internal sealed class PresentationTour(MainViewModel main, IFilmAudio audio)
         _startBeat = startBeat;
         main.IsLoopEnabled = false;
         main.ActiveDockTab = DockTab.Mixer;
-        Script = new FilmScript { BeatsPerMinute = tempo, StartBeat = startBeat, LengthBeats = SceneSeconds * _beatsPerSecond };
+        Script = new FilmScript { BeatsPerMinute = tempo, StartBeat = startBeat, LengthBeats = LengthSeconds * _beatsPerSecond };
         Script.At(0.0, "Start", () => { });
     }
 

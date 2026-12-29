@@ -85,6 +85,11 @@ internal static class FilmRecorder
                 MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
                 assistantWindow.Show();
             }).Create(scene)
+            : scene.StartsWith("n_", StringComparison.Ordinal) ? new V2FilmScenes(main, audio, assistant =>
+            {
+                MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
+                assistantWindow.Show();
+            }).Create(scene)
             : scene.StartsWith("d_", StringComparison.Ordinal) ? new SongFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("v_", StringComparison.Ordinal) ? new VocoderFilmScenes(main, audio, new PromptStage(window)).Create()
             : scene.StartsWith("e_", StringComparison.Ordinal) ? new EffectFilmScenes(main, audio).Create(scene)

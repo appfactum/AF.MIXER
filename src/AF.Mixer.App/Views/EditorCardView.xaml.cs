@@ -68,6 +68,9 @@ public partial class EditorCardView : UserControl
     public static void ShowMenuAtMouse(FrameworkElement owner, IReadOnlyList<MenuEntryViewModel> entries)
         => owner.Dispatcher.BeginInvoke(DispatcherPriority.Input, () => createMenu(owner, entries, PlacementMode.MousePoint).IsOpen = true);
 
+    /// <summary>Die offene Karte (für den Film).</summary>
+    internal static EditorCardView? FilmView { get; private set; }
+
     private static void open(FrameworkElement owner, EditorCardViewModel card, Point? position)
     {
         EditorCardView view = new(owner, card);
@@ -79,7 +82,7 @@ public partial class EditorCardView : UserControl
             HorizontalOffset = position?.X ?? 4.0,
             VerticalOffset = position?.Y ?? 4.0,
             AllowsTransparency = true,
-            StaysOpen = false,
+            StaysOpen = global::AF.Mixer.ViewModels.Film.FilmClock.IsFilming,
         };
         card.CloseRequested += (_, _) => popup.IsOpen = false;
         popup.Closed += (_, _) =>
@@ -98,6 +101,7 @@ public partial class EditorCardView : UserControl
             }
         };
         s_openCard = card;
+        FilmView = view;
         popup.IsOpen = true;
         view.Focus();
     }

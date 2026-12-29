@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using AF.Mixer.App.Controls;
 using AF.Mixer.App.Services;
+using AF.Mixer.ViewModels;
 using AF.Mixer.ViewModels.Film;
 
 namespace AF.Mixer.App.Film;
@@ -63,7 +64,7 @@ internal sealed class FilmMouse(Action<string> log)
         if (wanted is { } goal)
         {
             // Beim Ziehen folgt der Zeiger genau, sonst gleitet er in gut einer halben Sekunde hin.
-            double share = _drag is not null || _position is null || (FilmPointer.IsPressed && focus?.Control is "RondoStage" or "MotionDrag" or "EqCurve") ? 1.0 : 1.0 - Math.Exp(-step * 6.5);
+            double share = _drag is not null || _position is null || (FilmPointer.IsPressed && focus?.Control is "CardItem" or "Audio" or "RondoStage" or "MotionDrag" or "EqCurve") ? 1.0 : 1.0 - Math.Exp(-step * 6.5);
             Point from = _position ?? goal;
             _position = new Point(from.X + ((goal.X - from.X) * share), from.Y + ((goal.Y - from.Y) * share));
         }
@@ -127,7 +128,7 @@ internal sealed class FilmMouse(Action<string> log)
 
     private Point? locate(Window window, FilmFocus focus)
     {
-        if (_focus is null || ((focus.Control.Length == 0 || focus.Control == "Knob") && !ReferenceEquals(_focus.Context, focus.Context)) || _focus.Control != focus.Control || (_focus.RackName != focus.RackName && focus.Control != "RackCanvas") || (focus.Control == "Named" && !ReferenceEquals(_focus.Context, focus.Context)) || _element is not { IsVisible: true } || !_element.IsLoaded)
+        if (_focus is null || ((focus.Control.Length == 0 || focus.Control == "Knob") && !ReferenceEquals(_focus.Context, focus.Context)) || _focus.Control != focus.Control || (_focus.RackName != focus.RackName && focus.Control != "RackCanvas") || (focus.Control is "Named" or "Reveal" or "CardItem" or "LaneClip" && !ReferenceEquals(_focus.Context, focus.Context)) || _element is not { IsVisible: true } || !_element.IsLoaded)
         {
             _element = focus.Control switch
             {
@@ -140,13 +141,18 @@ internal sealed class FilmMouse(Action<string> log)
                 "RondoStage" => find(window, element => element is RondoStageView),
                 "MotionHandle" => find(window, element => element.Name == "MotionHandle"),
                 "MenuItem" => findMenuItem(focus.RackName),
+                "Note" => find(window, element => element is PianoRollGrid),
+                "Hit" => find(window, element => element is DrumStepGrid),
+                "Audio" => find(window, element => element is AudioEditorCanvas),
+                "LaneClip" => find(window, element => element is TrackLaneView lane && ReferenceEquals(lane.Track, ((global::AF.Mixer.ViewModels.ClipViewModel)focus.Context!).Track)),
+                "CardItem" => cardItem(focus.Context),
                 "Named" => find(window, element => element is System.Windows.Controls.Control control && (focus.Context is null || ReferenceEquals(element.DataContext, focus.Context))
                     && (((control as System.Windows.Controls.ContentControl)?.Content as string) == focus.RackName || System.Windows.Automation.AutomationProperties.GetName(element) == focus.RackName)),
                 "Quelle" => find(window, element => ReferenceEquals(element.DataContext, focus.Context) && ModulationDrag.GetIsSource(element)),
                 _ => find(window, element => ReferenceEquals(element.DataContext, focus.Context) && ModulationDrag.GetIsTarget(element))
                     ?? find(window, element => ReferenceEquals(element.DataContext, focus.Context)),
             };
-            if (focus.Control == "Named" && focus.RackName.Length > 0)
+            if ((focus.Control == "Named" && focus.RackName.Length > 0) || focus.Control == "Reveal")
             {
                 _element?.BringIntoView();
                 window.UpdateLayout();
@@ -174,6 +180,42 @@ internal sealed class FilmMouse(Action<string> log)
         if (focus.Control == "Knob")
         {
             return centerOf(window, _element, 0.5, 0.34);
+        }
+
+        if (focus.Control == "Note" && ((MainViewModel)window.DataContext).PianoRoll is { } roll && focus.Context is PianoNoteViewModel note)
+        {
+            Point place = new((note.StartBeat + (note.LengthBeats * focus.Horizontal) - roll.HorizontalOffsetBeats) * roll.PixelsPerBeat, (roll.NoteToRowPosition(note.NoteNumber) + focus.Vertical) * roll.RowHeight);
+            reveal(place);
+            return _element.TransformToAncestor(window).Transform(place);
+        }
+
+        if (focus.Control == "Hit" && ((MainViewModel)window.DataContext).DrumEditor is { } drums)
+        {
+            string[] parts = focus.RackName.Split(',');
+            double beat = (int.Parse(parts[1], CultureInfo.InvariantCulture) + focus.Horizontal) * drums.StepBeats;
+            Point place = new((beat - drums.Editor.HorizontalOffsetBeats) * drums.Editor.PixelsPerBeat, (int.Parse(parts[0], CultureInfo.InvariantCulture) + focus.Vertical) * global::AF.Mixer.ViewModels.Drums.DrumEditorViewModel.RowHeight);
+            return _element.TransformToAncestor(window).Transform(place);
+        }
+
+        if (focus.Control == "Audio" && ((MainViewModel)window.DataContext).AudioEditor is { } audio)
+        {
+            return _element.TransformToAncestor(window).Transform(new Point((focus.Horizontal - audio.HorizontalOffsetBeats) * audio.PixelsPerBeat, _element.ActualHeight * focus.Vertical));
+        }
+
+        if (focus.Control == "LaneClip" && _element is TrackLaneView shownLane && focus.Context is global::AF.Mixer.ViewModels.ClipViewModel clip)
+        {
+            return _element.TransformToAncestor(window).Transform(new Point(shownLane.BeatToPixel(clip.StartBeat + (clip.LengthBeats * focus.Horizontal)), _element.ActualHeight * focus.Vertical));
+        }
+
+        if (focus.Control == "CardItem")
+        {
+            double across = focus.Horizontal;
+            if (_element is System.Windows.Controls.Slider slider)
+            {
+                across = (8.0 + ((slider.Value - slider.Minimum) / (slider.Maximum - slider.Minimum) * (slider.ActualWidth - 16.0))) / slider.ActualWidth;
+            }
+
+            return window.PointFromScreen(_element.PointToScreen(new Point(_element.ActualWidth * across, _element.ActualHeight * focus.Vertical)));
         }
 
         if (focus.Control == "MenuItem")
@@ -217,6 +259,8 @@ internal sealed class FilmMouse(Action<string> log)
     /// <summary>Öffnet oder schließt das Menü des gezeigten Knopfs.</summary>
     internal void UpdateMenu(Window window)
     {
+        updateCard(window);
+        updatePointerMenu(window);
         if (ReferenceEquals(FilmPointer.Menu, _menu))
         {
             return;
@@ -248,6 +292,94 @@ internal sealed class FilmMouse(Action<string> log)
         }
     }
 
+    private global::AF.Mixer.ViewModels.Cards.EditorCardViewModel? _card;
+    private IReadOnlyList<global::AF.Mixer.ViewModels.Menus.MenuEntryViewModel>? _pointerMenu;
+
+    // Zeigt oder schließt die Bedienkarte neben dem Mauszeiger.
+    private void updateCard(Window window)
+    {
+        if (ReferenceEquals(FilmPointer.EditorCard, _card))
+        {
+            return;
+        }
+
+        _card?.Close();
+        _card = FilmPointer.EditorCard;
+        if (_card is null || window.Content is not FrameworkElement root)
+        {
+            return;
+        }
+
+        Point spot = window.TransformToDescendant(root).Transform(_position ?? new Point(window.ActualWidth / 2.0, window.ActualHeight / 3.0));
+        spot = new Point(Math.Min(spot.X + 26.0, root.ActualWidth - 640.0), Math.Min(spot.Y - 40.0, root.ActualHeight - 470.0));
+        global::AF.Mixer.App.Views.EditorCardView.ShowAt(root, _card, spot);
+        log($"BEDIENKARTE {_card.Title} bei {spot.X:0}, {spot.Y:0}");
+    }
+
+    // Zeigt oder schließt ein Kontextmenü am Mauszeiger; aus einer Bedienkarte heraus klappt es daneben auf.
+    private void updatePointerMenu(Window window)
+    {
+        if (ReferenceEquals(FilmPointer.PointerMenu, _pointerMenu))
+        {
+            return;
+        }
+
+        if (_openMenu is not null)
+        {
+            _openMenu.IsOpen = false;
+            _openMenu = null;
+        }
+
+        _pointerMenu = FilmPointer.PointerMenu;
+        if (_pointerMenu is null || window.Content is not FrameworkElement root)
+        {
+            return;
+        }
+
+        bool isSubmenu = _focus?.Control == "CardItem" && _element is not null;
+        Point spot = window.TransformToDescendant(root).Transform(_position ?? new Point(0.0, 0.0));
+        _openMenu = new System.Windows.Controls.ContextMenu
+        {
+            Style = (Style)root.FindResource("ContextMenu.Bound"),
+            ItemsSource = _pointerMenu,
+            PlacementTarget = isSubmenu ? _element : root,
+            Placement = isSubmenu ? System.Windows.Controls.Primitives.PlacementMode.Right : System.Windows.Controls.Primitives.PlacementMode.Relative,
+            HorizontalOffset = isSubmenu ? 0.0 : spot.X + 8.0,
+            VerticalOffset = isSubmenu ? 0.0 : spot.Y + 6.0,
+            StaysOpen = true,
+        };
+        _openMenu.IsOpen = true;
+        log($"KONTEXTMENÜ {_openMenu.Items.Count} Einträge, offen {_openMenu.IsOpen}");
+    }
+
+    // Bedienelement der offenen Karte zu seinem ViewModel; „Tag“ unterscheidet − und + eines Wertes.
+    private static FrameworkElement? cardItem(object? context)
+    {
+        if (global::AF.Mixer.App.Views.EditorCardView.FilmView is not { IsVisible: true } view)
+        {
+            return null;
+        }
+
+        return context switch
+        {
+            global::AF.Mixer.ViewModels.Cards.CardSliderViewModel => find(view, element => element is System.Windows.Controls.Slider && ReferenceEquals(element.DataContext, context)),
+            global::AF.Mixer.ViewModels.Cards.CardStepperViewModel stepper => find(view, element => element is System.Windows.Controls.Button && System.Windows.Automation.AutomationProperties.GetName(element) == stepper.Title + " +"),
+            _ => find(view, element => element is System.Windows.Controls.Primitives.ButtonBase && ReferenceEquals(element.DataContext, context)),
+        };
+    }
+
+    // Rollt eine Stelle der Arbeitsfläche ins Bild.
+    private void reveal(Point place)
+    {
+        if (!ReferenceEquals(_revealed, FilmPointer.Focus))
+        {
+            _revealed = FilmPointer.Focus;
+            _element?.BringIntoView(new Rect(0.0, Math.Max(0.0, place.Y - 160.0), 1.0, 360.0));
+            _element?.UpdateLayout();
+        }
+    }
+
+    private FilmFocus? _revealed;
     private FilmFocus? _menu;
     private System.Windows.Controls.ContextMenu? _openMenu;
 

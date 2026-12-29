@@ -154,7 +154,7 @@ public abstract class TimelineElementBase : FrameworkElement
     }
 
     /// <summary>Schlag → x-Position.</summary>
-    protected double BeatToPixel(double beatPosition) => (beatPosition - HorizontalOffsetBeats) * PixelsPerBeat;
+    protected internal double BeatToPixel(double beatPosition) => (beatPosition - HorizontalOffsetBeats) * PixelsPerBeat;
 
     /// <summary>x-Position → Schlag.</summary>
     protected double PixelToBeat(double pixelPosition) => HorizontalOffsetBeats + (pixelPosition / Math.Max(0.0001, PixelsPerBeat));
