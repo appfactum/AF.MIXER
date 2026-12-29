@@ -1,4 +1,4 @@
-﻿using AF.Mixer.Model;
+using AF.Mixer.Model;
 using AF.Mixer.ViewModels.Devices;
 
 namespace AF.Mixer.ViewModels.Film;
@@ -15,7 +15,7 @@ public sealed class EffectFilmScenes(MainViewModel main, IFilmAudio audio)
     private static readonly int[] s_em = [55, 59, 64];
 
     // Höhe des Bereichs, bei der die Karte ohne Rollbalken und ohne Leerraum passt.
-    internal static readonly Dictionary<string, double> s_docks = new() { ["amp"] = 644, ["arp"] = 403, ["buildup"] = 508, ["chorus"] = 508, ["compressor"] = 540, ["convolution"] = 540, ["deesser"] = 448, ["delay"] = 572, ["distortion"] = 540, ["eq"] = 364, ["filter"] = 500, ["gate"] = 524, ["groove"] = 371, ["humanizer"] = 339, ["keylock"] = 487, ["limiter"] = 436, ["midifx"] = 487, ["multiband"] = 580, ["overdrive"] = 468, ["phaser"] = 508, ["pump"] = 468, ["reverb"] = 508, ["saturation"] = 468, ["tremolo"] = 532, ["tuner"] = 448, ["wah"] = 532, ["vocoder"] = 600 };
+    internal static readonly Dictionary<string, double> s_docks = new() { ["amp"] = 644, ["arp"] = 403, ["buildup"] = 508, ["chorus"] = 508, ["compressor"] = 540, ["convolution"] = 540, ["deesser"] = 448, ["delay"] = 572, ["distortion"] = 540, ["eq"] = 500, ["filter"] = 500, ["gate"] = 524, ["groove"] = 371, ["humanizer"] = 339, ["keylock"] = 487, ["limiter"] = 436, ["midifx"] = 487, ["multiband"] = 580, ["overdrive"] = 468, ["phaser"] = 508, ["pump"] = 468, ["reverb"] = 508, ["saturation"] = 468, ["tremolo"] = 532, ["tuner"] = 448, ["wah"] = 532, ["vocoder"] = 600 };
 
     /// <summary>Richtet die Szene ein.</summary>
     public FilmScript Create(string scene)

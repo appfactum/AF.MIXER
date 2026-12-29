@@ -629,7 +629,7 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
         _tour.Glide(4.0, 8.4, part => place("Motiv", InstrumentTour.Mix(0.5, -0.8, InstrumentTour.Ease(part)), 0.2));
         _tour.Glide(4.6, 9.0, part => place("Pad", InstrumentTour.Mix(-0.55, 0.6, InstrumentTour.Ease(part)), 0.45));
         _tour.Do((4 * bar) - 0.6, "Drums", () => stage.ToggleRunning(body("Drums")));
-        _tour.Do((6 * bar) - 0.6, "Aufbau", () => stage.SetBuildingUp(true));
+        _tour.Do((6.9 * bar) - 0.6, "Aufbau", () => stage.SetBuildingUp(true));
         _tour.Glide(6 * bar, 8 * bar, part => stage.Energy = InstrumentTour.Mix(0.4, 1.0, part));
         _tour.Do((8 * bar) - 0.6, "Drop vorbereiten", () =>
         {
@@ -657,12 +657,12 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
 
     private void toneAndMotion()
     {
-        _tour.Open(ExampleProjectKind.Ballad, 112.0, project =>
+        _tour.Open(ExampleProjectKind.Ballad, 96.0, project =>
         {
             List<EffectDefinition> keys = project.Tracks[0].Effects;
             keys.RemoveAll(effect => effect.Kind is "chorus" or "tremolo");
             PresentationTour.Add(keys, "filter", ("type", 0), ("cutoff", 420), ("resonance", 45), ("lfoRate", 5), ("lfoDepth", 45));
-            PresentationTour.Add(keys, "wah", ("mix", 100));
+            PresentationTour.Add(keys, "wah", ("mode", 1), ("movement", 100), ("resonance", 75), ("mix", 100));
             PresentationTour.Add(keys, "chorus", ("rate", 0.6), ("depth", 6), ("delay", 16), ("mix", 60));
             PresentationTour.Add(keys, "tremolo", ("sync", 5), ("depth", 90), ("shape", 0), ("smooth", 20));
             List<EffectDefinition> strings = project.Tracks[2].Effects;
@@ -699,22 +699,20 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
             PresentationTour.Add(fiddle, "distortion", ("gain", 34), ("level", -14), ("lows", 50));
             List<EffectDefinition> bass = project.Tracks[4].Effects;
             bass.RemoveAll(effect => effect.Kind == "saturation");
+            bass.Insert(0, new EffectDefinition { Kind = "tuner", IsBypassed = true, Parameters = new() { ["reference"] = 440 } });
             PresentationTour.Add(bass, "saturation", ("drive", 20), ("character", 1), ("output", -5));
             List<EffectDefinition> piano = project.Tracks[0].Effects;
             PresentationTour.Add(piano, "overdrive", ("drive", 30), ("character", 1), ("level", -9));
-            List<EffectDefinition> organ = project.Tracks[2].Effects;
-            organ.RemoveAll(effect => effect.Kind == "saturation");
-            PresentationTour.Add(organ, "amp", ("model", 1), ("gain", 65), ("cabinet", 2), ("master", -5), ("room", 15));
         });
-        _tour.Effect(0.0, 3.4, 1.5, _tour.Track(5), "compressor");
-        _tour.Effect(3.4, 6.4, 4.6, null, "multiband");
-        _tour.Effect(6.4, 9.4, 7.6, null, "limiter");
-        _tour.Effect(9.4, 12.2, 10.6, _tour.Track(5), "gate");
-        _tour.Effect(12.2, 15.0, 13.4, _tour.Track(3), "deesser");
-        _tour.Effect(15.0, 18.8, 16.3, _tour.Track(4), "saturation");
-        _tour.Effect(18.8, 22.4, 20.0, _tour.Track(0), "overdrive");
-        _tour.Effect(22.4, 26.2, 23.6, _tour.Track(3), "distortion");
-        _tour.Effect(26.2, 31.0, 27.4, _tour.Track(2), "amp");
+        _tour.Effect(0.0, 3.2, 1.4, _tour.Track(5), "compressor");
+        _tour.Effect(3.2, 6.0, 4.3, null, "multiband");
+        _tour.Effect(6.0, 8.8, 7.1, null, "limiter");
+        _tour.Effect(8.8, 11.6, 9.9, _tour.Track(5), "gate");
+        _tour.Effect(11.6, 14.6, 12.8, _tour.Track(3), "deesser");
+        _tour.Effect(14.6, 18.2, 15.9, _tour.Track(4), "saturation");
+        _tour.Effect(18.2, 21.8, 19.4, _tour.Track(0), "overdrive");
+        _tour.Effect(21.8, 25.4, 23.0, _tour.Track(3), "distortion");
+        _tour.Effect(25.4, 31.0, 26.6, _tour.Track(4), "tuner");
     }
 
     private void spaceAndDance()
@@ -728,7 +726,7 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
             lead.RemoveAll(effect => effect.Kind == "delay");
             PresentationTour.Add(lead, "delay", ("sync", 6), ("feedback", 55), ("pingPong", 1), ("mix", 45));
             PresentationTour.Add(lead, "pump", ("rate", 8), ("depth", 95), ("release", 80));
-            lead.Insert(0, new EffectDefinition { Kind = "tuner", IsBypassed = true, Parameters = new() { ["reference"] = 440 } });
+            PresentationTour.Add(lead, "amp", ("model", 1), ("gain", 70), ("cabinet", 2), ("master", -5), ("room", 15));
             project.MasterEffects.Insert(0, new EffectDefinition { Kind = "buildup", IsBypassed = false, Parameters = new() { ["filter"] = 3_000, ["resonance"] = 60, ["noise"] = 45, ["wash"] = 45 } });
         });
         double lead = _tour.SecondsAt(128.0);
@@ -743,7 +741,7 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
         double drop = _tour.SecondsAt(160.0);
         _tour.Drag(20.8, drop - 0.1, () => new FilmFocus(amount(), "Knob"), () => amount().KnobPosition, place => amount().KnobPosition = place, 0.0, 1.0);
         _tour.Do(drop, "Drop", () => amount().KnobPosition = 0.0);
-        _tour.Effect(drop + 1.0, 31.0, drop + 2.0, melody, "tuner");
+        _tour.Effect(drop + 1.0, 31.0, drop + 2.1, melody, "amp");
     }
 
     private void vocoderAndMidi()
