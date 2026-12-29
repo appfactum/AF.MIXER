@@ -45,6 +45,21 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>
+    /// Geräte der Summe, die im Vergleich „Original“ zu hören sind: der Stand vor der Vorschau samt früherer Geräte des
+    /// Assistenten, ohne umgangene (Kopien).
+    /// </summary>
+    internal IReadOnlyList<EffectDefinition> OriginalMasterDevices
+        => [.. _project.MasterEffects
+            .Where(effect => !_masterPreviewEffects.Contains(effect)
+                && !(_masterPreviewBypassBefore.TryGetValue(effect, out bool wasBypassed) ? wasBypassed : effect.IsBypassed))
+            .Select(effect =>
+            {
+                EffectDefinition copy = effect.Clone();
+                copy.IsBypassed = false;
+                return copy;
+            })];
+
     /// <summary>Erzeugt den Assistenten mit der letzten Wahl dieses Projekts (für Tests ohne Fenster).</summary>
     public MasterAssistantViewModel CreateMasterAssistant()
     {
@@ -89,7 +104,7 @@ public sealed partial class MainViewModel
         ApplyMasterPreviewBypass(isSuggestionActive: true);
     }
 
-    /// <summary>Vergleich: Original, mit Vorschlag (Abhör-Korrektur in dB) oder Referenz (Song stumm, Referenz in Schleife).</summary>
+    /// <summary>Vergleich: Original oder mit Vorschlag (je mit Abhör-Korrektur in dB) oder Referenz (Song stumm, Referenz in Schleife).</summary>
     internal void SetMasterPreviewMode(MasterCompareMode mode, double monitorTrimDecibels, AudioSource? reference)
     {
         ApplyMasterPreviewBypass(isSuggestionActive: mode != MasterCompareMode.Original);
@@ -106,7 +121,7 @@ public sealed partial class MainViewModel
         }
 
         _playbackEngine.Preview.StopAudio();
-        _playbackEngine.MonitorTrimDecibels = mode == MasterCompareMode.Mastered ? monitorTrimDecibels : 0.0;
+        _playbackEngine.MonitorTrimDecibels = monitorTrimDecibels;
     }
 
     /// <summary>Beendet die Vorschau: Summe wie vorher, Abhören ohne Korrektur.</summary>

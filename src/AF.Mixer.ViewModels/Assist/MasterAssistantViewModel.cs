@@ -94,6 +94,9 @@ public sealed class MasterAssistantViewModel : ObservableObject, IDisposable
     private AudioSource? _referenceWindow;
     private (float[] Left, float[] Right)? _mixWindow;
     private MasterSuggestion? _suggestion;
+    private double _originalLufs = double.NaN;
+    private double _masteredLufs = double.NaN;
+    private Func<IReadOnlyList<EffectDefinition>, CancellationToken, double>? _measureWithChain;
     private bool _isPreviewActive;
     private bool _isClosed;
     private int _recalculationVersion;
@@ -477,6 +480,7 @@ public sealed class MasterAssistantViewModel : ObservableObject, IDisposable
     {
         CancellationToken token = _cancellation.Token;
         ProjectDocument copy = _main.CreateMasterAnalysisCopy();
+        IReadOnlyList<EffectDefinition> originalChain = _main.OriginalMasterDevices;
         Func<string, string> resolver = _main.ResolveAudioPath;
         string referencePath = IsReferenceTarget ? _referencePath : string.Empty;
         Progress<double> songProgress = new(value =>
@@ -487,16 +491,21 @@ public sealed class MasterAssistantViewModel : ObservableObject, IDisposable
         try
         {
             ProgressText = _localizationService["Master_Progress_Song"];
-            (MasterAnalysis mix, (float[], float[]) window, MasterAnalysis? reference, AudioSource? referenceWindow) = await Task.Run(() =>
+            (MasterAnalysis mix, (float[], float[]) window, Func<IReadOnlyList<EffectDefinition>, CancellationToken, double> measureWithChain, double originalLufs, MasterAnalysis? reference, AudioSource? referenceWindow) = await Task.Run(() =>
             {
                 (double start, double length, _) = MasterRendering.FindLoudestWindow(copy, resolver, AnalysisSampleRate, songProgress, token);
                 (float[] left, float[] right) = MasterRendering.RenderWindow(copy, start, length, resolver, AnalysisSampleRate, token);
                 MasterAnalysis mixAnalysis = MasterAnalysis.Measure(left, right, AnalysisSampleRate);
+                double Measure(IReadOnlyList<EffectDefinition> chain, CancellationToken cancellation)
+                    => MasterRendering.MeasureWithChain(copy, chain, left, right, start, length, resolver, AnalysisSampleRate, cancellation);
+                double heardLufs = Measure(originalChain, token);
                 (MasterAnalysis? referenceAnalysis, AudioSource? referenceSlice) = referencePath.Length > 0 ? AnalyzeReference(referencePath, token) : (null, null);
-                return (mixAnalysis, (left, right), referenceAnalysis, referenceSlice);
+                return (mixAnalysis, (left, right), (Func<IReadOnlyList<EffectDefinition>, CancellationToken, double>)Measure, heardLufs, referenceAnalysis, referenceSlice);
             }, token).ConfigureAwait(true);
             _mixAnalysis = mix;
             _mixWindow = window;
+            _measureWithChain = measureWithChain;
+            _originalLufs = originalLufs;
             _referenceAnalysis = reference;
             _referenceWindow = referenceWindow;
             OnPropertyChanged(nameof(CanCompareReference));
@@ -602,13 +611,20 @@ public sealed class MasterAssistantViewModel : ObservableObject, IDisposable
         double intensity = _intensity;
         IReadOnlyList<EffectDefinition> following = _bypassesExisting ? [] : _main.ExistingMasterDevices;
         MasterSuggestion? previous = _suggestion;
-        MasterSuggestion suggestion = await Task.Run(() =>
+        Func<IReadOnlyList<EffectDefinition>, CancellationToken, double>? measureWithChain = _measureWithChain;
+        (MasterSuggestion suggestion, double masteredLufs) = await Task.Run(() =>
         {
             MasterSuggestion rebuilt = MasterAssistant.Rebuild(mix, target, character, intensity, previous);
             MasterAssistant.Calibrate(rebuilt, target, window.Left, window.Right, AnalysisSampleRate, following, token);
-            return rebuilt;
+
+            // Bleiben Plugins hinter dem Vorschlag aktiv, zählt für den Vergleich der Klang mit ihnen.
+            double heardLufs = measureWithChain is not null && MasterRendering.HasPlugins(following)
+                ? measureWithChain([.. rebuilt.Effects, .. following], token)
+                : rebuilt.ResultLufs;
+            return (rebuilt, heardLufs);
         }, token).ConfigureAwait(true);
         _suggestion = suggestion;
+        _masteredLufs = masteredLufs;
         PublishSuggestion(mix, target, suggestion);
     }
 
@@ -685,6 +701,7 @@ public sealed class MasterAssistantViewModel : ObservableObject, IDisposable
     }
 
     // Original: Vorschlag umgangen; Gemastert: mit Vorschlag; Referenz: Song stumm, Referenz in Schleife – auf Wunsch alle gleich laut.
+    // Maßstab ist die leiseste Variante: So wird nie angehoben, und nichts übersteuert beim Abhören.
     private void ApplyCompareMode()
     {
         if (!_isPreviewActive || _suggestion is null || _mixAnalysis is null)
@@ -692,17 +709,25 @@ public sealed class MasterAssistantViewModel : ObservableObject, IDisposable
             return;
         }
 
-        double originalLufs = _mixAnalysis.IntegratedLufs;
+        double commonLufs = Math.Min(_originalLufs, _masteredLufs);
+        if (_referenceWindow is not null && _referenceAnalysis is not null)
+        {
+            commonLufs = Math.Min(commonLufs, _referenceAnalysis.IntegratedLufs);
+        }
+
         double trim = 0.0;
         AudioSource? reference = null;
         switch (_compareMode)
         {
+            case MasterCompareMode.Original:
+                trim = _isLoudnessCompensated ? commonLufs - _originalLufs : 0.0;
+                break;
             case MasterCompareMode.Mastered:
-                trim = _isLoudnessCompensated ? originalLufs - _suggestion.ResultLufs : 0.0;
+                trim = _isLoudnessCompensated ? commonLufs - _masteredLufs : 0.0;
                 break;
             case MasterCompareMode.Reference when _referenceWindow is not null && _referenceAnalysis is not null:
-                double gain = _isLoudnessCompensated ? originalLufs - _referenceAnalysis.IntegratedLufs : 0.0;
-                reference = Scaled(_referenceWindow, gain);
+                double gain = _isLoudnessCompensated ? commonLufs - _referenceAnalysis.IntegratedLufs : 0.0;
+                reference = Scaled(_referenceWindow, double.IsFinite(gain) ? gain : 0.0);
                 break;
         }
 

@@ -226,8 +226,39 @@ public sealed class MasterAssistantTests
         Assert.InRange(ExportedLufs(main.Project), -14.6, -13.4);
     }
 
+    /// <summary>Mit lauten Geräten auf der Summe klingen „Original“ und „Gemastert“ gleich laut, und nichts wird angehoben.</summary>
+    [Theory]
+    [InlineData(18.0, true)]
+    [InlineData(18.0, false)]
+    [InlineData(6.0, true)]
+    [InlineData(-6.0, true)]
+    public async Task Compare_IsEquallyLoudWithExistingMasterDevices(double existingInputGain, bool bypassesExisting)
+    {
+        using MainViewModel main = new(new KeyEchoLocalization(), new FakeThemeService(), new FakeAudioOutputService(), new FakeFileDialogService(), new ImmediateDialogService(), new FakeMidiInputService(), new InMemorySettingsStore());
+        ProjectDocument project = SteadyProject();
+        project.MasterEffects[0].Parameters["inputGain"] = existingInputGain;
+        main.LoadProject(project, projectFilePath: null);
+        MasterAssistantViewModel assistant = main.CreateMasterAssistant();
+        assistant.BypassesExisting = bypassesExisting;
+        await assistant.AnalyzeAsync();
+        Assert.False(assistant.HasError, assistant.ErrorText);
+
+        double masteredTrim = main.PlaybackEngineForPreview!.MonitorTrimDecibels;
+        double masteredLufs = ExportedLufs(main.Project) + masteredTrim;
+        assistant.CompareMode = MasterCompareMode.Original;
+        double originalTrim = main.PlaybackEngineForPreview.MonitorTrimDecibels;
+        double originalLufs = ExportedLufs(main.Project) + originalTrim;
+
+        Assert.InRange(masteredLufs - originalLufs, -0.7, 0.7);
+        Assert.InRange(masteredTrim, -60.0, 1e-9);
+        Assert.InRange(originalTrim, -60.0, 1e-9);
+
+        assistant.IsLoudnessCompensated = false;
+        Assert.Equal(0.0, main.PlaybackEngineForPreview.MonitorTrimDecibels, 6);
+    }
+
     // Eine Keys-Spur, die gleichmäßig spielt, und der Schutz-Limiter in der Summe.
-    private static ProjectDocument SteadyProject()
+    internal static ProjectDocument SteadyProject()
     {
         ProjectDocument project = new() { Name = "Master", TempoBeatsPerMinute = 120 };
         TrackDefinition keys = new() { Name = "Keys", InstrumentKind = InstrumentKind.Keys, VolumeDecibels = -10 };
@@ -246,7 +277,7 @@ public sealed class MasterAssistantTests
         return project;
     }
 
-    private static double ExportedLufs(ProjectDocument project)
+    internal static double ExportedLufs(ProjectDocument project)
     {
         AF.Mixer.Dsp.Analysis.LoudnessMeter meter = new();
         meter.Prepare(SampleRate);

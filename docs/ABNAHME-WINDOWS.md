@@ -2447,3 +2447,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 239.11 Aus jeder der acht Gruppen einen Klang anhören, tief und hoch: Nichts ist auffällig lauter als der Rest.
 - [ ] 239.12 Beispielprojekt „Spektralfarben“ abspielen, dabei den Editor der Spur „Fläche“ offen lassen: Die Strahlen rasten bei jedem Akkord neu ein, der Ring am Morph folgt der Automation.
 - [ ] 239.13 AF Prisma auf dem Spielplatz als Instrument wählen und eine Szene starten.
+
+## 240. Master-Assistent: Vergleich
+
+- [ ] 240.1 Beispielprojekt „Sonntag auf der Veranda“ laden, Master-Assistenten durchlaufen und bei laufendem Song zwischen „Original“ und „Gemastert“ wechseln: Beide sind etwa gleich laut.
+- [ ] 240.2 „Gleich laut vergleichen“ ausschalten: Der echte Lautstärkeunterschied ist zu hören.
+- [ ] 240.3 Mit einem Referenztrack als Ziel: Alle drei Varianten sind etwa gleich laut.

@@ -1,5 +1,6 @@
 using AF.Mixer.Dsp.Analysis;
 using AF.Mixer.Dsp.Effects;
+using AF.Mixer.Engine.Effects;
 using AF.Mixer.Engine.Export;
 using AF.Mixer.Model;
 
@@ -724,6 +725,38 @@ public static class MasterRendering
         int skip = Math.Clamp((int)Math.Round((startSeconds - preRollStart) * sampleRate), 0, sink.FrameCount);
         int frames = Math.Clamp((int)Math.Round(lengthSeconds * sampleRate), 0, sink.FrameCount - skip);
         return (sink.Left.GetRange(skip, frames).ToArray(), sink.Right.GetRange(skip, frames).ToArray());
+    }
+
+    /// <summary>True, wenn die Kette fremde Plugins enthält (die misst nur der volle Rechenweg).</summary>
+    public static bool HasPlugins(IReadOnlyList<EffectDefinition> chain)
+    {
+        ArgumentNullException.ThrowIfNull(chain);
+        return chain.Any(effect => effect.Kind.StartsWith(EffectChainRuntime.PluginKindPrefix, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Lautheit eines Ausschnitts hinter einer Summen-Kette. Eigene Geräte rechnen direkt auf dem fertigen Ausschnitt;
+    /// nur mit fremden Plugins wird der Ausschnitt samt Kette neu gerechnet.
+    /// </summary>
+    /// <param name="copy">Projektkopie ohne Summen-Kette.</param>
+    /// <param name="chain">Summen-Kette.</param>
+    /// <param name="left">Ausschnitt links (ohne Summen-Kette).</param>
+    /// <param name="right">Ausschnitt rechts.</param>
+    /// <param name="startSeconds">Beginn des Ausschnitts im Song.</param>
+    /// <param name="lengthSeconds">Länge des Ausschnitts.</param>
+    /// <param name="audioFileResolver">Löst Audiopfade auf.</param>
+    /// <param name="sampleRate">Abtastrate.</param>
+    /// <param name="cancellationToken">Abbruch.</param>
+    public static double MeasureWithChain(ProjectDocument copy, IReadOnlyList<EffectDefinition> chain, float[] left, float[] right, double startSeconds, double lengthSeconds, Func<string, string>? audioFileResolver, int sampleRate, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(copy);
+        ArgumentNullException.ThrowIfNull(chain);
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        (float[] heardLeft, float[] heardRight) = HasPlugins(chain)
+            ? RenderWindow(CopyWithMasterChain(copy, chain), startSeconds, lengthSeconds, audioFileResolver, sampleRate, cancellationToken)
+            : MasterMeasurement.Process(chain, left, right, sampleRate, Math.Min(2.0, left.Length / (double)sampleRate * 0.1));
+        return MasterMeasurement.Loudness(heardLeft, heardRight, sampleRate).Lufs;
     }
 
     private sealed class NullSink : IAudioSampleSink
