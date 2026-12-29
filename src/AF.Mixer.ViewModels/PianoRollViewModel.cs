@@ -689,6 +689,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
             _clip.Definition.Notes = [.. before.Notes.Select(note => note.Clone())];
             _clip.LengthBeats = before.LengthBeats;
             _clip.Definition.SwingPercent = before.SwingPercent;
+            _clip.Definition.DrumLanes = before.Clone().DrumLanes;
             ReloadNotes();
         }
 
@@ -987,6 +988,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
         _clip.Definition.Notes.Add(noteDefinition);
         PianoNoteViewModel noteViewModel = new(noteDefinition);
         Notes.Add(noteViewModel);
+        absorbDrumLanes();
         RaiseNotesChanged();
         return noteViewModel;
     }
@@ -1005,6 +1007,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
         }
 
         RemoveNote(note);
+        absorbDrumLanes();
         RaiseNotesChanged();
     }
 
@@ -1016,11 +1019,75 @@ public sealed partial class PianoRollViewModel : ObservableObject
             BeginGesture();
         }
 
+        absorbDrumLanes();
+        RaiseNotesChanged();
+    }
+
+    /// <summary>
+    /// True während einer Bearbeitung, die bei Drum-Spuren mit eigener Länge nur im bearbeiteten Durchlauf gilt. Endet mit
+    /// der Bearbeitung.
+    /// </summary>
+    public bool EditsOnlyThisPass { get; set; }
+
+    /// <summary>
+    /// Ändert Drum-Spuren (Länge, Ausnahmen) als eigener Rückgängig-Schritt. Schläge, die bleiben, behalten ihr Objekt und
+    /// ihre Auswahl.
+    /// </summary>
+    public void EditDrumLanes(Action<MidiClipDefinition> change, string descriptionKey)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        if (_clip is null || !hasOwner())
+        {
+            return;
+        }
+
+        BeginEditSession();
+        double lengthBefore = _clip.LengthBeats;
+        change(_clip.Definition);
+        double lengthAfter = _clip.Definition.LengthBeats;
+        // Über die Anzeige setzen, damit auch das Arrangement die neue Länge erfährt.
+        _clip.Definition.LengthBeats = lengthBefore;
+        _clip.LengthBeats = lengthAfter;
+        SyncNotes();
+        CompleteEdit(descriptionKey);
+    }
+
+    /// <summary>Gleicht die Anzeige mit den Noten des Clips ab, ohne vorhandene Einträge zu ersetzen.</summary>
+    public void SyncNotes()
+    {
+        if (_clip is null)
+        {
+            return;
+        }
+
+        HashSet<NoteDefinition> missing = [.. _clip.Definition.Notes];
+        for (int noteIndex = Notes.Count - 1; noteIndex >= 0; noteIndex--)
+        {
+            if (!missing.Remove(Notes[noteIndex].Definition))
+            {
+                Notes.RemoveAt(noteIndex);
+            }
+        }
+
+        foreach (NoteDefinition definition in _clip.Definition.Notes)
+        {
+            if (missing.Contains(definition))
+            {
+                Notes.Add(new PianoNoteViewModel(definition));
+            }
+        }
+
+        OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(ClipLengthBeats));
+        RaiseHorizontalViewportChanged();
         RaiseNotesChanged();
     }
 
     /// <summary>Ersetzt Noten in einem Schritt als eigener Rückgängig-Schritt (Vorlagen, Variation, Fill im Drum-Editor).</summary>
-    public void ApplyBulkEdit(Action<MidiClipDefinition> change, string descriptionKey)
+    /// <param name="change">Änderung am Clip.</param>
+    /// <param name="descriptionKey">Name des Rückgängig-Schritts.</param>
+    /// <param name="onlyThisPass">Drum-Spuren mit eigener Länge: Die Änderung gilt nur im bearbeiteten Durchlauf.</param>
+    public void ApplyBulkEdit(Action<MidiClipDefinition> change, string descriptionKey, bool onlyThisPass = false)
     {
         if (_clip is null || !hasOwner())
         {
@@ -1028,6 +1095,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
         }
 
         BeginEditSession();
+        EditsOnlyThisPass = onlyThisPass;
         change(_clip.Definition);
         ReloadNotes();
         CompleteEdit(descriptionKey);
@@ -1080,6 +1148,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
         }
 
         _isGestureInProgress = false;
+        EditsOnlyThisPass = false;
         _gestureOrigins.Clear();
         CancelEditSession();
     }
@@ -1143,10 +1212,28 @@ public sealed partial class PianoRollViewModel : ObservableObject
             return;
         }
 
+        absorbDrumLanes();
+        EditsOnlyThisPass = false;
         ExtendClipToFitNotes();
+        if (_clip.Definition.DrumLanes is { } drumLanes && drumLanes.Exists(lane => Math.Abs(lane.ComposedClipLengthBeats - _clip.LengthBeats) > 1e-9))
+        {
+            // Der Clip ist gewachsen: Kurze Drum-Spuren füllen den neuen Teil.
+            DrumLanes.Settle(_clip.Definition);
+            SyncNotes();
+        }
+
         _clip.RefreshNotes();
         CommitEditSession(descriptionKey);
         RaiseNotesChanged();
+    }
+
+    // Drum-Spuren mit eigener Länge: Die Änderung wandert ins Muster, die Wiederholungen folgen sofort.
+    private void absorbDrumLanes()
+    {
+        if (_clip?.Definition.DrumLanes is not null && DrumLanes.Absorb(_clip.Definition, Math.Max(1.0 / 64.0, GridBeats), EditsOnlyThisPass))
+        {
+            SyncNotes();
+        }
     }
 
     private void ExtendClipToFitNotes()

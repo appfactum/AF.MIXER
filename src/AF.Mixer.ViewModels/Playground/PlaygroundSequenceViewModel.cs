@@ -24,7 +24,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
 
     private readonly PlaygroundViewModel _owner;
     private readonly ILocalizationService _localization;
-    private readonly Stack<(List<NoteDefinition> Notes, int Bars)> _undo = new();
+    private readonly Stack<(List<NoteDefinition> Notes, List<DrumLanePattern>? DrumLanes, int Bars)> _undo = new();
     private readonly Random _random = new(1234);
 
     internal PlaygroundSequenceViewModel(PlaygroundViewModel owner, ILocalizationService localization)
@@ -91,6 +91,14 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
                 remember();
                 slot.Definition.Bars = clamped;
                 slot.Definition.Notes.RemoveAll(note => note.StartBeat >= slot.Definition.LengthBeats);
+                if (slot.Definition.DrumLanes is not null)
+                {
+                    // Kurze Drum-Spuren füllen die neue Länge von selbst.
+                    MidiClipDefinition refilled = clipOf(slot.Definition);
+                    slot.Definition.Notes = refilled.Notes;
+                    slot.Definition.DrumLanes = refilled.DrumLanes;
+                }
+
                 commit();
             }
         }
@@ -238,7 +246,14 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
     }
 
     // Swing des Platzes (0 … 0,5 eines Sechzehntels) entspricht dem Swing des Clips (50 … 75 %).
-    private static MidiClipDefinition clipOf(PlaygroundSlotDefinition slot) => new()
+    private static MidiClipDefinition clipOf(PlaygroundSlotDefinition slot)
+    {
+        MidiClipDefinition clip = createClip(slot);
+        DrumLanes.Settle(clip);
+        return clip;
+    }
+
+    private static MidiClipDefinition createClip(PlaygroundSlotDefinition slot) => new()
     {
         Name = slot.Name,
         StartBeat = 0,
@@ -246,6 +261,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         SwingPercent = NoteTiming.StraightSwingPercent + (Math.Clamp(slot.Swing, 0.0, 0.5) * 50.0),
         SoloNoteNumbers = [.. slot.SoloNoteNumbers],
         Notes = [.. slot.Notes.Select(note => note.Clone())],
+        DrumLanes = slot.DrumLanes is null ? null : [.. slot.DrumLanes.Select(lane => lane.Clone())],
     };
 
     // Solo aus dem Drum-Editor: wirkt sofort im Spielplatz, ohne Rückgängig-Schritt.
@@ -288,6 +304,7 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
         }
 
         definition.Notes = notes;
+        definition.DrumLanes = clip.DrumLanes is null ? null : [.. clip.DrumLanes.Select(lane => lane.Clone())];
         definition.Swing = Math.Clamp((clip.SwingPercent - NoteTiming.StraightSwingPercent) / 50.0, 0.0, 0.5);
         commit(reloadPianoRoll: isTrimmed || Math.Abs(clip.LengthBeats - lengthBeats) > 1e-9);
     }
@@ -407,8 +424,9 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
             return;
         }
 
-        (List<NoteDefinition> notes, int bars) = _undo.Pop();
+        (List<NoteDefinition> notes, List<DrumLanePattern>? drumLanes, int bars) = _undo.Pop();
         slot.Definition.Notes = notes;
+        slot.Definition.DrumLanes = drumLanes;
         slot.Definition.Bars = bars;
         commit(fromUndo: true);
     }
@@ -420,10 +438,11 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
             return;
         }
 
-        _undo.Push(([.. slot.Definition.Notes.Select(note => note.Clone())], slot.Definition.Bars));
+        _undo.Push(([.. slot.Definition.Notes.Select(note => note.Clone())],
+            slot.Definition.DrumLanes is null ? null : [.. slot.Definition.DrumLanes.Select(lane => lane.Clone())], slot.Definition.Bars));
         if (_undo.Count > MaximumUndoSteps)
         {
-            List<(List<NoteDefinition>, int)> kept = [.. _undo.Take(MaximumUndoSteps)];
+            List<(List<NoteDefinition>, List<DrumLanePattern>?, int)> kept = [.. _undo.Take(MaximumUndoSteps)];
             _undo.Clear();
             for (int index = kept.Count - 1; index >= 0; index--)
             {

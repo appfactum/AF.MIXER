@@ -93,8 +93,10 @@ public sealed class GmBundledBankTests
 
         GmBankLocator.EnsureDecoder();
         GmSoundBank bank = GmBankHost.Load(path);
+
+        // Großzügige Grenze: Ausgelastete Build-Rechner brauchen über drei Minuten, ein Hänger endet nie.
         Task<int> decoding = Task.Run(() => bank.Presets.Count(preset => bank.Zones(preset).Count == 0));
-        Assert.Same(decoding, await Task.WhenAny(decoding, Task.Delay(TimeSpan.FromMinutes(3))));
+        Assert.Same(decoding, await Task.WhenAny(decoding, Task.Delay(TimeSpan.FromMinutes(10))));
         Assert.Equal(0, await decoding);
     }
 

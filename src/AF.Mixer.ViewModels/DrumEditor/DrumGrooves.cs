@@ -31,6 +31,7 @@ public sealed record DrumGrooveTemplate(string Identifier, string NameKey, strin
     public void WriteInto(MidiClipDefinition clip)
     {
         clip.Notes.Clear();
+        clip.DrumLanes = null;
         double clipLength = Math.Max(LengthBeats, clip.LengthBeats);
         for (double barStart = 0.0; barStart < clipLength - 1e-9; barStart += LengthBeats)
         {

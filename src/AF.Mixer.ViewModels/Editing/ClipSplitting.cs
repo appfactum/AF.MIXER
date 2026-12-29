@@ -65,6 +65,9 @@ public static class ClipSplitting
             backRondo.ComposedFingerprint = 0;
         }
 
+        DrumLanes.AdjustAfterCut(front, 0.0);
+        DrumLanes.AdjustAfterCut(back, offsetBeats);
+
         return back;
     }
 

@@ -3937,7 +3937,7 @@
     <value>Nur benutzte Sounds</value>
   </data>
   <data name="DrumEditor_MouseHint" xml:space="preserve">
-    <value>Klick setzt · Ziehen malt · Umschalt+Ziehen wählt aus · Rechtsklick öffnet die Karte · rechts ziehen löscht</value>
+    <value>Klick setzt · Ziehen malt · Alt+Klick nur hier · Umschalt+Ziehen wählt aus · Rechtsklick öffnet die Karte · rechts ziehen löscht</value>
   </data>
   <data name="DrumEditor_Sound" xml:space="preserve">
     <value>Sound</value>
@@ -4174,7 +4174,7 @@
     <value>Zeigt nur Sounds mit Schlägen (und die hinzugefügten). Aus zeigt das ganze Kit.</value>
   </data>
   <data name="Help_DrumGrid" xml:space="preserve">
-    <value>Der ganze Clip in Schritten. Klick setzt einen Schlag, Ziehen malt weiter, Klick auf einen gesetzten Schritt löscht ihn. Umschalt+Ziehen wählt aus, ausgewählte Schläge ziehen verschiebt sie (Alt: kopieren). Klick auf einen ausgewählten Schlag oder kurzer Rechtsklick öffnet die Karte mit Reglern und Befehlen; mit gedrückter rechter Taste ziehen löscht. Helligkeit = Lautstärke, gestrichelt = Wahrscheinlichkeit, Striche = Wirbel.</value>
+    <value>Der ganze Clip in Schritten. Klick setzt einen Schlag, Ziehen malt weiter, Klick auf einen gesetzten Schritt löscht ihn. Umschalt+Ziehen wählt aus, ausgewählte Schläge ziehen verschiebt sie (Alt: kopieren). Klick auf einen ausgewählten Schlag oder kurzer Rechtsklick öffnet die Karte mit Reglern und Befehlen; mit gedrückter rechter Taste ziehen löscht. Helligkeit = Lautstärke, gestrichelt = Wahrscheinlichkeit, Striche = Wirbel. Zeilen mit eigener Länge: Blasse Felder sind Wiederholungen, Alt+Klick ändert nur diese Stelle (Punkt in der Ecke), leere Rahmen sind hier ausgelassene Schläge. Das rechte Ende des Musters lässt sich ziehen.</value>
   </data>
   <data name="Help_DrumAddSound" xml:space="preserve">
     <value>Fügt eine Zeile für einen weiteren Sound des Kits hinzu.</value>
@@ -26330,5 +26330,107 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   </data>
   <data name="Help_Prisma_TabEnvelope2" xml:space="preserve">
     <value>Freie Hüllkurve, voreingestellt als langsames Anschwellen.</value>
+  </data>
+  <data name="DrumEditor_LengthMenu" xml:space="preserve">
+    <value>Länge des Musters</value>
+  </data>
+  <data name="DrumEditor_LengthClip" xml:space="preserve">
+    <value>Clip</value>
+  </data>
+  <data name="DrumEditor_LengthLikeClip" xml:space="preserve">
+    <value>Wie der Clip</value>
+  </data>
+  <data name="DrumEditor_LengthOdd" xml:space="preserve">
+    <value>Krumme Längen</value>
+  </data>
+  <data name="DrumEditor_LengthExtendClip" xml:space="preserve">
+    <value>Länger (der Clip wächst mit)</value>
+  </data>
+  <data name="DrumEditor_ExtendToCycle" xml:space="preserve">
+    <value>Clip auf die volle Runde verlängern ({0})</value>
+  </data>
+  <data name="DrumEditor_CycleHint" xml:space="preserve">
+    <value>Alle Zeilen treffen sich nach {0} wieder</value>
+  </data>
+  <data name="DrumEditor_CycleTooLong" xml:space="preserve">
+    <value>Die Zeilen treffen sich erst nach über 64 Takten wieder</value>
+  </data>
+  <data name="DrumEditor_LengthBar" xml:space="preserve">
+    <value>{0} Takt</value>
+  </data>
+  <data name="DrumEditor_LengthBars" xml:space="preserve">
+    <value>{0} Takte</value>
+  </data>
+  <data name="DrumEditor_LengthBeat" xml:space="preserve">
+    <value>{0} Viertel</value>
+  </data>
+  <data name="DrumEditor_LengthBeats" xml:space="preserve">
+    <value>{0} Viertel</value>
+  </data>
+  <data name="DrumEditor_LengthStep" xml:space="preserve">
+    <value>{0} Schritt</value>
+  </data>
+  <data name="DrumEditor_LengthSteps" xml:space="preserve">
+    <value>{0} Schritte</value>
+  </data>
+  <data name="Help_DrumLength" xml:space="preserve">
+    <value>Wie lang das Muster dieser Zeile ist. Ein kurzes Muster wiederholt sich bis zum Clip-Ende; Wiederholungen sind blasser, und eine Änderung gilt für alle. Du kannst auch das rechte Ende des Musters im Raster ziehen. „Wie der Clip“ lässt alle Wiederholungen als einzelne Schläge stehen.</value>
+  </data>
+  <data name="Card_AppliesTo" xml:space="preserve">
+    <value>Gilt</value>
+  </data>
+  <data name="Card_AppliesEverywhere" xml:space="preserve">
+    <value>Überall</value>
+  </data>
+  <data name="Card_AppliesHere" xml:space="preserve">
+    <value>Nur hier</value>
+  </data>
+  <data name="Help_CardAppliesTo" xml:space="preserve">
+    <value>Diese Zeile wiederholt sich. „Überall“: Änderungen gelten in jeder Wiederholung. „Nur hier“: Dieser Schlag bekommt in dieser Wiederholung eigene Werte. Zurückschalten stellt das Muster wieder her.</value>
+  </data>
+  <data name="Card_DeleteOnlyHere" xml:space="preserve">
+    <value>Nur hier löschen</value>
+  </data>
+  <data name="Card_SetOnlyHere" xml:space="preserve">
+    <value>Nur hier einen Schlag setzen</value>
+  </data>
+  <data name="Card_PlayAlwaysAgain" xml:space="preserve">
+    <value>Wieder jedes Mal spielen</value>
+  </data>
+  <data name="Card_Passes" xml:space="preserve">
+    <value>Spielt</value>
+  </data>
+  <data name="Card_PassAlways" xml:space="preserve">
+    <value>Jedes Mal</value>
+  </data>
+  <data name="Card_PassEveryNth" xml:space="preserve">
+    <value>Jedes {0}. Mal</value>
+  </data>
+  <data name="Card_PassAlternateFirst" xml:space="preserve">
+    <value>Jedes 2. Mal, ab dem ersten</value>
+  </data>
+  <data name="Card_PassOnlyFirst" xml:space="preserve">
+    <value>Nur beim ersten Mal</value>
+  </data>
+  <data name="Card_PassOnlyLast" xml:space="preserve">
+    <value>Nur beim letzten Mal</value>
+  </data>
+  <data name="Card_PassExceptFirst" xml:space="preserve">
+    <value>Außer beim ersten Mal</value>
+  </data>
+  <data name="Card_PassExceptLast" xml:space="preserve">
+    <value>Außer beim letzten Mal</value>
+  </data>
+  <data name="Edit_DrumLaneLength" xml:space="preserve">
+    <value>Musterlänge ändern</value>
+  </data>
+  <data name="Edit_DrumOnlyHere" xml:space="preserve">
+    <value>Schlag nur hier ändern</value>
+  </data>
+  <data name="Edit_DrumPasses" xml:space="preserve">
+    <value>Durchläufe des Schlags ändern</value>
+  </data>
+  <data name="Status_DrumLanesDetached" xml:space="preserve">
+    <value>Drum-Zeilen mit eigener Länge wurden in einzelne Schläge umgewandelt.</value>
   </data>
 </root>

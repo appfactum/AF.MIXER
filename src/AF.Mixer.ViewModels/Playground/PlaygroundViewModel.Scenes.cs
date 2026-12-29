@@ -521,7 +521,9 @@ public sealed partial class PlaygroundViewModel
             StartBeat = 0,
             LengthBeats = definition.LengthBeats,
             Notes = [.. definition.Notes.Select(note => note.Clone())],
+            DrumLanes = definition.DrumLanes is null ? null : [.. definition.DrumLanes.Select(lane => lane.Clone())],
         };
+        DrumLanes.Settle(clip);
         try
         {
             _context.SaveLoop(slot.Body.Definition.ToSoundDefinition(), clip);

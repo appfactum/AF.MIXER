@@ -609,6 +609,7 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
         }
 
         detachEditedRondoClips();
+        settleDrumLanes();
         List<MidiClipDefinition> clipsAfter = ClipSnapshots.CloneAll(_trackRuntime.Definition.Clips);
         if (ClipSnapshots.AreEquivalent(clipsBefore, clipsAfter))
         {
@@ -644,6 +645,25 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
         }
     }
 
+    // Drum-Spuren mit eigener Länge: neue Clip-Länge füllen; was außerhalb des Drum-Editors geändert wurde, bleibt stehen.
+    private void settleDrumLanes()
+    {
+        foreach (ClipViewModel clip in Clips)
+        {
+            if (clip.Definition.DrumLanes is null)
+            {
+                continue;
+            }
+
+            if (DrumLanes.Settle(clip.Definition))
+            {
+                ReportStatus?.Invoke(_localizationService["Status_DrumLanesDetached"]);
+            }
+
+            clip.RefreshNotes();
+        }
+    }
+
     /// <summary>Clip-Anzeige zu einem Clip des Projekts oder null.</summary>
     public ClipViewModel? FindClip(MidiClipDefinition definition) => Clips.FirstOrDefault(clip => ReferenceEquals(clip.Definition, definition));
 
@@ -673,6 +693,12 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
         if (ReferenceEquals(clip.Track, this))
         {
             clip.LengthBeats = Math.Max(ClipViewModel.MinimumLengthBeats, newLengthBeats);
+            if (clip.Definition.DrumLanes is not null)
+            {
+                // Kurze Drum-Spuren wiederholen sich schon beim Ziehen bis zum neuen Ende.
+                DrumLanes.Settle(clip.Definition);
+                clip.RefreshNotes();
+            }
         }
     }
 
@@ -726,6 +752,12 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
 
         clip.StartBeat = start;
         clip.LengthBeats = originEnd - start;
+        if (origin.DrumLanes is { } originLanes)
+        {
+            definition.DrumLanes = [.. originLanes.Select(lane => lane.Clone())];
+            DrumLanes.AdjustAfterCut(definition, delta);
+        }
+
         clip.RefreshNotes();
         clip.RefreshAudio();
     }

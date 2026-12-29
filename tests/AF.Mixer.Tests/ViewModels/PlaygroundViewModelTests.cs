@@ -242,6 +242,37 @@ public sealed class PlaygroundViewModelTests
         Assert.All(pattern.Notes, note => Assert.Equal(row.NoteNumber, note.NoteNumber));
     }
 
+    /// <summary>Eigene Spurlängen aus dem Drum-Editor bleiben im Platz, füllen eine neue Länge und lassen sich rückgängig machen.</summary>
+    [Fact]
+    public void Sequence_KeepsDrumRowsWithTheirOwnLength()
+    {
+        using Stage stage = new();
+        PlaygroundBodyViewModel drums = stage.Playground.AddBody(InstrumentKind.Pads)!;
+        stage.Playground.SelectedBody = drums;
+        stage.Playground.EditSlot(drums.Slots[4]);
+        PlaygroundSequenceViewModel sequence = stage.Playground.Sequence;
+        sequence.Clear();
+        sequence.Bars = 2;
+        PlaygroundSlotDefinition definition = drums.Slots[4].Definition;
+        int kickRow = sequence.DrumEditor.Rows.IndexOf(sequence.DrumEditor.Rows.First(row => row.NoteNumber == 36));
+        sequence.DrumEditor.BeginPaint(kickRow, 2, erase: false);
+        sequence.DrumEditor.EndPaint();
+        int[] hits() => [.. definition.Notes.Where(note => note.NoteNumber == 36).Select(note => (int)Math.Round(note.StartBeat * 4)).Order()];
+
+        sequence.DrumEditor.SetRowLength(sequence.DrumEditor.Rows[kickRow], 4);
+        Assert.Equal([2, 18], hits());
+        Assert.NotNull(definition.DrumLanes);
+        sequence.Bars = 4;
+        Assert.Equal([2, 18, 34, 50], hits());
+        Assert.NotNull(sequence.PianoRoll.Clip!.Definition.DrumLanes);
+        sequence.Undo();
+        Assert.Equal([2, 18], hits());
+        Assert.NotNull(definition.DrumLanes);
+        sequence.Undo();
+        Assert.Equal([2], hits());
+        Assert.Null(definition.DrumLanes);
+    }
+
     [Fact]
     public void Sequence_NeverGrowsTheLoop_WhenANoteReachesTheEnd()
     {

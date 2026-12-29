@@ -13,6 +13,8 @@ namespace AF.Mixer.App.Controls;
 /// Schritt-Raster des Drum-Editors: eine Zeile je Sound, ein Feld je Schritt über den ganzen Clip.
 /// Klick setzt, Ziehen malt weiter, Klick auf ein volles Feld (oder Rechtsklick) löscht. Helligkeit = Lautstärke,
 /// gestrichelter Rand = Wahrscheinlichkeit, Teilstriche = Wirbel, verschoben gezeichnet = Verschiebung.
+/// Zeilen mit eigener Länge: Wiederholungen sind blass, ein Strich markiert jeden neuen Durchlauf, ein Punkt Ausnahmen, ein
+/// leerer Rahmen ausgelassene Schläge. Alt+Klick wirkt nur an dieser Stelle; das Ende des Musters lässt sich ziehen.
 /// Auswahl: Umschalt+Ziehen zieht einen Rahmen, Umschalt+Klick nimmt einen Schlag auf oder heraus; im Auswahlwerkzeug (V)
 /// genügt Ziehen bzw. Klicken. Ausgewählte Schläge lassen sich ziehen (senkrecht in andere Sounds), mit Alt oder Strg kopiert.
 /// Tastatur: Pfeile wandern, Eingabe setzt/löscht (die Leertaste bleibt Start/Stopp), 1 – 4 Lautstärke, R Wirbel,
@@ -53,16 +55,21 @@ public sealed class DrumStepGrid : TimelineElementBase
     private const double CellInset = 1.5;
     private const double CellVerticalInset = 4.0;
     private const double CellCornerRadius = 3.0;
+    private const double RepeatedOpacity = 0.4;
+    private const double LengthHandlePixels = 5.0;
 
     private (int Row, int Step)? _hoverCell;
     private bool _isPainting;
     private bool _opensCardOnClick;
+    private bool _consumesAltRelease;
     private (int Row, int Step)? _rightPressCell;
     private DragKind _dragKind;
     private (int Row, int Step) _pressCell;
     private (int Row, int Step) _dragCell;
     private bool _hasDragged;
     private bool _isAddingToSelection;
+    private int _lengthDragRow = -1;
+    private int _lengthHoverRow = -1;
 
     /// <summary>Was ein Ziehen mit der linken Maustaste gerade tut.</summary>
     private enum DragKind
@@ -171,6 +178,8 @@ public sealed class DrumStepGrid : TimelineElementBase
             probabilityPen.Freeze();
             Pen solidPen = CreateFrozenPen(rowBrush, 1.0);
             Pen rollPen = CreateFrozenPen(Background, 1.5);
+            double? ownLength = editor.RowLengthBeats(rowIndex);
+            Pen silentPen = CreateFrozenPen(WithOpacity(rowBrush, 0.55), 1.0);
             for (int step = firstStep; step <= lastStep; step++)
             {
                 double stepStartBeat = step * stepBeats;
@@ -181,10 +190,22 @@ public sealed class DrumStepGrid : TimelineElementBase
                 {
                     bool isAlternateBeat = ((int)Math.Floor(stepStartBeat + 1e-9) % 2) == 1;
                     drawingContext.DrawRoundedRectangle(isAlternateBeat ? AlternateEmptyCellBrush : EmptyCellBrush, null, cellRect, CellCornerRadius, CellCornerRadius);
+                    if (ownLength is not null && editor.IsSilentCell(rowIndex, step))
+                    {
+                        Rect silentRect = cellRect;
+                        silentRect.Inflate(-1.0, -1.0);
+                        drawingContext.DrawRoundedRectangle(null, silentPen, silentRect, CellCornerRadius, CellCornerRadius);
+                    }
                 }
                 else
                 {
-                    DrawHit(drawingContext, hit, cellRect, stepStartBeat, rowBrush, solidPen, probabilityPen, rollPen);
+                    bool isRepeated = ownLength is double patternLength && stepStartBeat >= patternLength - 1e-6;
+                    DrawHit(drawingContext, hit, cellRect, stepStartBeat, rowBrush, isRepeated ? null : solidPen, probabilityPen, rollPen, isRepeated ? RepeatedOpacity : 1.0);
+                    if (ownLength is not null && editor.IsOnlyHereCell(rowIndex, step))
+                    {
+                        drawingContext.DrawEllipse(SelectionBrush, null, new Point(cellRect.Right - 5.0, cellRect.Top + 5.0), 2.0, 2.0);
+                    }
+
                     if (hit.IsSelected)
                     {
                         Rect selectionRect = cellRect;
@@ -214,6 +235,7 @@ public sealed class DrumStepGrid : TimelineElementBase
             }
         }
 
+        drawPatternEnds(drawingContext, editor, lastVisibleBeat);
         drawDragFeedback(drawingContext, editor, firstStep, lastStep);
         drawingContext.Pop();
     }
@@ -234,11 +256,25 @@ public sealed class DrumStepGrid : TimelineElementBase
             return;
         }
 
+        if (lengthHandleRowAt(mouseButtonEventArguments.GetPosition(this)) is int handleRow and >= 0)
+        {
+            _lengthDragRow = handleRow;
+            CaptureMouse();
+            editor.BeginLengthDrag(handleRow);
+            mouseButtonEventArguments.Handled = true;
+            return;
+        }
+
         bool isShiftPressed = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
         if (isShiftPressed)
         {
             // Umschalt: Rahmen (zusätzlich zur Auswahl); ohne Ziehen nimmt der Klick einen Schlag auf oder heraus.
             beginDrag(DragKind.Band, cell, addToSelection: true);
+        }
+        else if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0 && editor.RowLengthBeats(row) is not null && !editor.IsHitSelected(row, step))
+        {
+            BeginPaintAt(mouseButtonEventArguments, erase: false, onlyThisPass: true);
+            return;
         }
         else if (editor.IsHitSelected(row, step))
         {
@@ -290,6 +326,21 @@ public sealed class DrumStepGrid : TimelineElementBase
     protected override void OnMouseMove(MouseEventArgs mouseEventArguments)
     {
         base.OnMouseMove(mouseEventArguments);
+        Point mousePosition = mouseEventArguments.GetPosition(this);
+        if (_lengthDragRow >= 0)
+        {
+            Editor?.DragLengthTo(PixelToBeat(mousePosition.X));
+            return;
+        }
+
+        int lengthHoverRow = _isPainting || _dragKind != DragKind.None ? -1 : lengthHandleRowAt(mousePosition);
+        if (lengthHoverRow != _lengthHoverRow)
+        {
+            _lengthHoverRow = lengthHoverRow;
+            Cursor = lengthHoverRow >= 0 ? Cursors.SizeWE : Cursors.Hand;
+            InvalidateVisual();
+        }
+
         if (_dragKind != DragKind.None && Editor is { } dragEditor)
         {
             (int Row, int Step) dragCell = clampedCellAt(mouseEventArguments.GetPosition(this), dragEditor);
@@ -325,6 +376,7 @@ public sealed class DrumStepGrid : TimelineElementBase
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs mouseButtonEventArguments)
     {
         base.OnMouseLeftButtonUp(mouseButtonEventArguments);
+        endLengthDrag();
         completeDrag();
         EndPaint();
     }
@@ -357,6 +409,7 @@ public sealed class DrumStepGrid : TimelineElementBase
     {
         base.OnMouseLeave(mouseEventArguments);
         _hoverCell = null;
+        _lengthHoverRow = -1;
         InvalidateVisual();
     }
 
@@ -365,6 +418,7 @@ public sealed class DrumStepGrid : TimelineElementBase
     {
         base.OnLostMouseCapture(mouseEventArguments);
         _rightPressCell = null;
+        endLengthDrag();
         cancelDrag();
         EndPaint();
     }
@@ -393,7 +447,7 @@ public sealed class DrumStepGrid : TimelineElementBase
         }
 
         // Alt während des Ziehens heißt „kopieren“ – es darf nicht das Hauptmenü aktivieren.
-        if (keyEventArguments.Key == Key.System && _dragKind == DragKind.Move)
+        if (keyEventArguments.Key == Key.System && (_dragKind == DragKind.Move || _isPainting))
         {
             keyEventArguments.Handled = true;
             return;
@@ -412,9 +466,10 @@ public sealed class DrumStepGrid : TimelineElementBase
     protected override void OnKeyUp(KeyEventArgs keyEventArguments)
     {
         base.OnKeyUp(keyEventArguments);
-        if (keyEventArguments.Key == Key.System && _dragKind == DragKind.Move)
+        if (keyEventArguments.Key == Key.System && (_dragKind == DragKind.Move || _isPainting || _consumesAltRelease))
         {
             keyEventArguments.Handled = true;
+            _consumesAltRelease = false;
         }
     }
 
@@ -432,12 +487,12 @@ public sealed class DrumStepGrid : TimelineElementBase
         }
     }
 
-    private void DrawHit(DrawingContext drawingContext, PianoNoteViewModel hit, Rect cellRect, double stepStartBeat, Brush rowBrush, Pen solidPen, Pen probabilityPen, Pen rollPen)
+    private void DrawHit(DrawingContext drawingContext, PianoNoteViewModel hit, Rect cellRect, double stepStartBeat, Brush rowBrush, Pen? solidPen, Pen probabilityPen, Pen rollPen, double visibility)
     {
         // Verschiebung sichtbar machen: das Feld rückt um die Abweichung vom Raster.
         double nudgePixels = (hit.StartBeat - stepStartBeat) * PixelsPerBeat;
         Rect hitRect = new(cellRect.X + nudgePixels, cellRect.Y, cellRect.Width, cellRect.Height);
-        double opacity = (0.35 + (0.65 * hit.Velocity)) * (hit.IsMuted ? 0.3 : 1.0);
+        double opacity = (0.35 + (0.65 * hit.Velocity)) * (hit.IsMuted ? 0.3 : 1.0) * visibility;
         drawingContext.DrawRoundedRectangle(WithOpacity(rowBrush, opacity), hit.Probability < 0.999 ? probabilityPen : solidPen, hitRect, CellCornerRadius, CellCornerRadius);
 
         if (hit.Repeats > 1)
@@ -457,7 +512,7 @@ public sealed class DrumStepGrid : TimelineElementBase
         }
     }
 
-    private void BeginPaintAt(MouseButtonEventArgs mouseButtonEventArguments, bool erase)
+    private void BeginPaintAt(MouseButtonEventArgs mouseButtonEventArguments, bool erase, bool onlyThisPass = false)
     {
         Focus();
         if (Editor is not { IsActive: true } editor || CellAt(mouseButtonEventArguments.GetPosition(this)) is not (int row, int step))
@@ -467,7 +522,9 @@ public sealed class DrumStepGrid : TimelineElementBase
 
         _isPainting = true;
         CaptureMouse();
-        editor.BeginPaint(row, step, erase);
+        // Alt gehört dann zu diesem Klick und öffnet beim Loslassen nicht das Hauptmenü.
+        _consumesAltRelease = onlyThisPass;
+        editor.BeginPaint(row, step, erase, onlyThisPass);
         mouseButtonEventArguments.Handled = true;
     }
 
@@ -531,7 +588,13 @@ public sealed class DrumStepGrid : TimelineElementBase
                 editor.DeleteSelectionOrCursor();
                 break;
             case Key.Escape:
-                if (_dragKind != DragKind.None || _isPainting)
+                if (_lengthDragRow >= 0)
+                {
+                    _lengthDragRow = -1;
+                    editor.CancelLengthDrag();
+                    ReleaseMouseCapture();
+                }
+                else if (_dragKind != DragKind.None || _isPainting)
                 {
                     cancelDrag();
                     editor.CancelPaint();
@@ -697,6 +760,78 @@ public sealed class DrumStepGrid : TimelineElementBase
                 drawingContext.DrawRoundedRectangle(ghostBrush, dashedPen, ghostRect, CellCornerRadius, CellCornerRadius);
             }
         }
+    }
+
+    // Neue Durchläufe als dünner Strich, das Ende des Musters als Griff (ohne eigene Länge erst unter der Maus).
+    private void drawPatternEnds(DrawingContext drawingContext, DrumEditorViewModel editor, double lastVisibleBeat)
+    {
+        double rowHeight = DrumEditorViewModel.RowHeight;
+        double gridEndBeat = editor.StepCount * editor.StepBeats;
+        for (int rowIndex = 0; rowIndex < editor.Rows.Count; rowIndex++)
+        {
+            double? ownLength = editor.RowLengthBeats(rowIndex);
+            bool isActive = rowIndex == _lengthHoverRow || rowIndex == _lengthDragRow;
+            if (ownLength is null && !isActive)
+            {
+                continue;
+            }
+
+            Brush rowBrush = TryFindResource(editor.Rows[rowIndex].ColorResourceKey) as Brush ?? CursorBrush;
+            double rowTop = rowIndex * rowHeight;
+            double patternEnd = ownLength ?? gridEndBeat;
+            Pen passPen = CreateFrozenPen(WithOpacity(rowBrush, 0.6), 1.0);
+            for (double passStart = 2.0 * patternEnd; passStart < Math.Min(gridEndBeat, lastVisibleBeat + 1.0) - 1e-6; passStart += patternEnd)
+            {
+                double passX = Math.Round(BeatToPixel(passStart)) + 0.5;
+                drawingContext.DrawLine(passPen, new Point(passX, rowTop + 3.0), new Point(passX, rowTop + rowHeight - 3.0));
+            }
+
+            double handleX = BeatToPixel(patternEnd);
+            Rect handleRect = new(handleX - (isActive ? 2.0 : 1.0), rowTop + 2.0, isActive ? 4.0 : 2.0, rowHeight - 4.0);
+            drawingContext.DrawRoundedRectangle(rowBrush, null, handleRect, 1.0, 1.0);
+            if (rowIndex == _lengthDragRow)
+            {
+                FormattedText lengthLabel = CreateLabel(editor.LengthText(patternEnd), TextBrush, LabelFontSize, FontWeights.SemiBold);
+                Rect labelRect = new(Math.Max(2.0, handleX - lengthLabel.Width - 14.0), rowTop + ((rowHeight - lengthLabel.Height) / 2.0) - 2.0, lengthLabel.Width + 8.0, lengthLabel.Height + 4.0);
+                drawingContext.DrawRoundedRectangle(Background, CreateFrozenPen(rowBrush, 1.0), labelRect, CellCornerRadius, CellCornerRadius);
+                drawingContext.DrawText(lengthLabel, new Point(labelRect.X + 4.0, labelRect.Y + 2.0));
+            }
+        }
+    }
+
+    // Zeile, deren Musterende unter der Maus liegt, sonst −1.
+    private int lengthHandleRowAt(Point position)
+    {
+        if (Editor is not { IsActive: true } editor)
+        {
+            return -1;
+        }
+
+        int rowIndex = (int)Math.Floor(position.Y / DrumEditorViewModel.RowHeight);
+        if (rowIndex < 0 || rowIndex >= editor.Rows.Count)
+        {
+            return -1;
+        }
+
+        double handleX = BeatToPixel(editor.RowLengthBeats(rowIndex) ?? (editor.StepCount * editor.StepBeats));
+        return Math.Abs(position.X - handleX) <= LengthHandlePixels ? rowIndex : -1;
+    }
+
+    private void endLengthDrag()
+    {
+        if (_lengthDragRow < 0)
+        {
+            return;
+        }
+
+        _lengthDragRow = -1;
+        if (IsMouseCaptured)
+        {
+            ReleaseMouseCapture();
+        }
+
+        Editor?.EndLengthDrag();
+        InvalidateVisual();
     }
 
     // Zelle unter der Maus, beim Ziehen auf das Raster begrenzt.

@@ -2121,6 +2121,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void OnTrackClipsEdited(object? sender, EventArgs eventArguments)
     {
+        if (ReferenceEquals(sender, PianoRoll.Track) && PianoRoll.Clip?.Definition.DrumLanes is not null)
+        {
+            // Der Clip wurde im Arrangement länger oder kürzer: Die Wiederholungen im offenen Drum-Editor folgen.
+            PianoRoll.SyncNotes();
+        }
+
         Arrangement.RefreshProjectLength(_project);
         if (sender is TrackViewModel track)
         {

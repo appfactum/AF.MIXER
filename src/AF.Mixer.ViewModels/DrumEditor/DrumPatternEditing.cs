@@ -63,6 +63,7 @@ public static class DrumPatternEditing
             placed.Add(note);
         }
 
+        DropUnusedConditions(clip, placed);
         return placed;
     }
 
@@ -76,6 +77,23 @@ public static class DrumPatternEditing
         }
 
         List<NoteDefinition> sources = [.. clip.Notes.Where(note => note.NoteNumber == sourceNoteNumber)];
+        if (DrumLanes.Find(clip, sourceNoteNumber) is { } sourceLane)
+        {
+            // In eine leere Zeile zieht das Muster mit seiner Länge um, sonst nur seine Schläge.
+            if (DrumLanes.Find(clip, targetNoteNumber) is null && !clip.Notes.Exists(note => note.NoteNumber == targetNoteNumber))
+            {
+                DrumLanePattern movedLane = sourceLane.Clone();
+                renameLane(movedLane, targetNoteNumber);
+                clip.DrumLanes!.Add(movedLane);
+            }
+
+            if (!copy)
+            {
+                sourceLane.Hits.Clear();
+                sourceLane.Exceptions.Clear();
+            }
+        }
+
         return Relocate(clip, sources, note => (targetNoteNumber, StepOf(note, stepBeats)), stepBeats, copy);
     }
 
@@ -94,13 +112,52 @@ public static class DrumPatternEditing
                 note.NoteNumber = firstNoteNumber;
             }
         }
+
+        DrumLanePattern? firstLane = DrumLanes.Find(clip, firstNoteNumber);
+        DrumLanePattern? secondLane = DrumLanes.Find(clip, secondNoteNumber);
+        renameLane(firstLane, secondNoteNumber);
+        renameLane(secondLane, firstNoteNumber);
     }
 
     /// <summary>Entfernt alle Schläge eines Sounds; gibt ihre Zahl zurück.</summary>
     public static int ClearSound(MidiClipDefinition clip, int noteNumber)
     {
         ArgumentNullException.ThrowIfNull(clip);
+        if (DrumLanes.Find(clip, noteNumber) is { } lane)
+        {
+            lane.Hits.Clear();
+            lane.Exceptions.Clear();
+        }
+
         return clip.Notes.RemoveAll(note => note.NoteNumber == noteNumber);
+    }
+
+    /// <summary>Bedingungen wie „jedes 2. Mal“ gelten nur in Zeilen mit eigener Länge; anderswo fallen sie weg.</summary>
+    public static void DropUnusedConditions(MidiClipDefinition clip, IEnumerable<NoteDefinition> notes)
+    {
+        ArgumentNullException.ThrowIfNull(clip);
+        ArgumentNullException.ThrowIfNull(notes);
+        foreach (NoteDefinition note in notes)
+        {
+            if (note.PassCondition is not null && DrumLanes.Find(clip, note.NoteNumber) is null)
+            {
+                note.PassCondition = null;
+            }
+        }
+    }
+
+    private static void renameLane(DrumLanePattern? lane, int noteNumber)
+    {
+        if (lane is null)
+        {
+            return;
+        }
+
+        lane.NoteNumber = noteNumber;
+        foreach (NoteDefinition hit in lane.Hits.Concat(lane.Exceptions.Select(exception => exception.Hit).OfType<NoteDefinition>()))
+        {
+            hit.NoteNumber = noteNumber;
+        }
     }
 
     /// <summary>
@@ -136,7 +193,8 @@ public static class DrumPatternEditing
         double barEndBeat = barStartBeat + beatsPerBar;
         int firstStep = (int)Math.Round(barStartBeat / stepBeats);
         int endStep = (int)Math.Round(barEndBeat / stepBeats);
-        bool matches(NoteDefinition note) => noteNumber is not int wanted || note.NoteNumber == wanted;
+        // Zeilen mit eigener Länge wiederholen sich schon von selbst.
+        bool matches(NoteDefinition note) => noteNumber is int wanted ? note.NoteNumber == wanted : DrumLanes.Find(clip, note.NoteNumber) is null;
         List<NoteDefinition> barNotes = [.. clip.Notes.Where(note => matches(note) && StepOf(note, stepBeats) >= firstStep && StepOf(note, stepBeats) < endStep)];
         clip.Notes.RemoveAll(note => matches(note) && StepOf(note, stepBeats) >= endStep);
 

@@ -66,6 +66,11 @@ public static class ClipSnapshots
     private static bool AreSameRondo(RondoContent? firstRondo, RondoContent? secondRondo)
         => firstRondo is null || secondRondo is null ? firstRondo is null && secondRondo is null : firstRondo.IsSameAs(secondRondo);
 
+    private static bool AreSameDrumLanes(List<DrumLanePattern>? firstLanes, List<DrumLanePattern>? secondLanes)
+        => firstLanes is null || secondLanes is null
+            ? firstLanes is null && secondLanes is null
+            : firstLanes.Count == secondLanes.Count && firstLanes.Zip(secondLanes).All(pair => pair.First.IsSameAs(pair.Second));
+
     private static bool AreEquivalent(MidiClipDefinition firstClip, MidiClipDefinition secondClip)
     {
         if (firstClip.Name != secondClip.Name
@@ -74,7 +79,8 @@ public static class ClipSnapshots
             || firstClip.Notes.Count != secondClip.Notes.Count
             || !AreClose(firstClip.SwingPercent, secondClip.SwingPercent)
             || !AreSameAudio(firstClip.Audio, secondClip.Audio)
-            || !AreSameRondo(firstClip.Rondo, secondClip.Rondo))
+            || !AreSameRondo(firstClip.Rondo, secondClip.Rondo)
+            || !AreSameDrumLanes(firstClip.DrumLanes, secondClip.DrumLanes))
         {
             return false;
         }

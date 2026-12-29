@@ -2453,3 +2453,22 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 240.1 Beispielprojekt „Sonntag auf der Veranda“ laden, Master-Assistenten durchlaufen und bei laufendem Song zwischen „Original“ und „Gemastert“ wechseln: Beide sind etwa gleich laut.
 - [ ] 240.2 „Gleich laut vergleichen“ ausschalten: Der echte Lautstärkeunterschied ist zu hören.
 - [ ] 240.3 Mit einem Referenztrack als Ziel: Alle drei Varianten sind etwa gleich laut.
+
+## 241. Version 2.0.0
+
+- [ ] 241.1 Hilfe → Über AF.MIXER und das Startbild zeigen „Version 2.0.0“.
+- [ ] 241.2 Release-Build: artifacts\installer enthält AF.MIXER-2.0.0-setup-x64.exe und AF.MIXER-2.0.0-win-x64-portable.zip.
+- [ ] 241.3 Setup über eine installierte Version 1.8.0 laufen lassen: Einstellungen, eigene Klänge und Projekte bleiben erhalten.
+
+## 242. Drum-Editor: eigene Länge je Zeile
+
+- [ ] 242.1 Clip mit 4 Takten: Im Kopf der Bassdrum auf „Clip“ klicken und „2 Takte“ wählen. Die Schläge der Takte 1 und 2 erscheinen blass in den Takten 3 und 4 und sind zu hören. Die Hi-Hat bleibt unverändert.
+- [ ] 242.2 Rechtes Ende des Musters mit der Maus ziehen (Zeiger wird zum Doppelpfeil): Die Länge steht daneben, die Wiederholungen folgen sofort. Zurückziehen bringt Gekürztes wieder, Esc bricht ab, Strg+Z nimmt den Zug in einem Schritt zurück.
+- [ ] 242.3 In eine blasse Wiederholung klicken: Der Schlag erscheint in allen Durchläufen. Ebenso Lautstärke und Verschiebung unter dem Raster.
+- [ ] 242.4 Alt+Klick auf einen Schlag in der letzten Wiederholung: Er fehlt nur dort. Alt+Klick auf ein leeres Feld setzt ihn nur dort (Punkt in der Ecke). Das Hauptmenü öffnet sich beim Loslassen von Alt nicht.
+- [ ] 242.5 Rechtsklick auf einen Schlag: „Gilt“ auf „Nur hier“ stellen und die Lautstärke ändern. Nur dieser Schlag ändert sich. „Überall“ stellt ihn wieder her.
+- [ ] 242.6 Karte → „Spielt“ → „Jedes 2. Mal“: In den anderen Durchläufen steht ein leerer Rahmen. Ein Klick darauf lässt den Schlag wieder jedes Mal spielen.
+- [ ] 242.7 Hi-Hat auf „3 Viertel“ stellen: Unter dem Raster steht, wann sich alle Zeilen wieder treffen. „Clip auf die volle Runde verlängern“ im selben Menü passt den Clip an.
+- [ ] 242.8 Clip mit 1 Takt, Hi-Hat auf „Länger“ → „4 Takte“: Der Clip wächst auch im Arrangement auf 4 Takte, die anderen Zeilen wiederholen sich.
+- [ ] 242.9 Clip im Arrangement länger und kürzer ziehen und teilen: Kein Schlag geht verloren.
+- [ ] 242.10 Dasselbe in einem Launcher-Clip und in einem Schlagzeug-Platz auf dem Spielplatz. Projekt speichern und neu öffnen: Längen und Ausnahmen sind erhalten.

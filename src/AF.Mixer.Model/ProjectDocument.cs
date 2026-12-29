@@ -525,6 +525,13 @@ public sealed class MidiClipDefinition
     public bool IsRondo => Rondo is not null;
 
     /// <summary>
+    /// Drum-Spuren mit eigener Länge (Drum-Editor); null = alle Spuren sind so lang wie der Clip. Ihre Wiederholungen stehen
+    /// fertig in <see cref="Notes"/>.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<DrumLanePattern>? DrumLanes { get; set; }
+
+    /// <summary>
     /// Swing in Prozent (50 = gerade, 66,7 = Triolen-Gefühl, höchstens 75): verschiebt beim Abspielen die Noten auf den
     /// geraden Sechzehnteln dazwischen nach hinten. Die gespeicherten Noten bleiben unverändert.
     /// </summary>
@@ -547,6 +554,7 @@ public sealed class MidiClipDefinition
         Notes = [.. Notes.Select(note => note.Clone())],
         Audio = Audio?.Clone(),
         Rondo = Rondo?.Clone(),
+        DrumLanes = DrumLanes is null ? null : [.. DrumLanes.Select(lane => lane.Clone())],
         SwingPercent = SwingPercent,
         SoloNoteNumbers = [.. SoloNoteNumbers],
     };
@@ -633,20 +641,34 @@ public sealed class NoteDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Glides { get; set; }
 
+    /// <summary>In welchen Durchläufen einer Drum-Spur mit eigener Länge der Schlag erklingt; null = in jedem.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DrumPassCondition? PassCondition { get; set; }
+
     /// <summary>Kopie der Note.</summary>
-    public NoteDefinition Clone() => new()
+    public NoteDefinition Clone()
     {
-        StartBeat = StartBeat,
-        LengthBeats = LengthBeats,
-        NoteNumber = NoteNumber,
-        Velocity = Velocity,
-        Probability = Probability,
-        Repeats = Repeats,
-        Pan = Pan,
-        IsMuted = IsMuted,
-        Locks = Locks?.Clone(),
-        Glides = Glides,
-    };
+        NoteDefinition copy = new();
+        copy.CopyValuesFrom(this);
+        return copy;
+    }
+
+    /// <summary>Übernimmt alle Werte einer anderen Note.</summary>
+    public void CopyValuesFrom(NoteDefinition source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        StartBeat = source.StartBeat;
+        LengthBeats = source.LengthBeats;
+        NoteNumber = source.NoteNumber;
+        Velocity = source.Velocity;
+        Probability = source.Probability;
+        Repeats = source.Repeats;
+        Pan = source.Pan;
+        IsMuted = source.IsMuted;
+        Locks = source.Locks?.Clone();
+        Glides = source.Glides;
+        PassCondition = source.PassCondition;
+    }
 
     /// <summary>Ende relativ zum Clip in Schlägen.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

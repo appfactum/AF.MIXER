@@ -65,9 +65,10 @@ public sealed partial class DrumEditorViewModel
                 new CardButtonViewModel(_localizationService["Card_Delete"], "\uE74D", DeleteSelectionCommand, shortcut("edit.delete")),
             ],
             Sliders = createHitSliders(session, auditionHit),
-            Choices = IsAtLeastStandard ? [Editor.CreateRepeatChoice(session, "Edit_DrumRoll", auditionHit)] : [],
+            Choices = IsAtLeastStandard ? [Editor.CreateRepeatChoice(session, "Edit_DrumRoll", auditionHit), .. createLaneChoices(hit)] : createLaneChoices(hit),
             Entries =
             [
+                .. createLaneEntries(hit),
                 MenuEntryViewModel.Submenu(_localizationService["Card_Select"],
                 [
                     MenuEntryViewModel.Action(_localizationService["Card_SelectAll"], SelectAllHitsCommand, shortcut("edit.selectAll"), string.Empty),
@@ -88,6 +89,7 @@ public sealed partial class DrumEditorViewModel
     public IReadOnlyList<MenuEntryViewModel> BuildEmptyCellMenu(int rowIndex, int step)
         =>
         [
+            .. createEmptyLaneCellEntries(rowIndex, step),
             MenuEntryViewModel.Item(_localizationService["Card_PasteHere"], new RelayCommand(
                 () =>
                 {

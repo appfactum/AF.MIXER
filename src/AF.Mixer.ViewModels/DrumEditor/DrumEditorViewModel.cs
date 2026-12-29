@@ -104,6 +104,26 @@ public sealed class DrumRowViewModel : ObservableObject
         internal set => SetProperty(ref _isSolo, value);
     }
 
+    /// <summary>Länge der Zeile als Text („2 Takte“; ohne eigene Länge „Clip“).</summary>
+    public string LengthText
+    {
+        get;
+        internal set => SetProperty(ref field, value);
+    } = string.Empty;
+
+    /// <summary>True, wenn sich die Zeile mit eigener Länge wiederholt.</summary>
+    public bool HasOwnLength
+    {
+        get;
+        internal set => SetProperty(ref field, value);
+    }
+
+    /// <summary>Menü der Länge (wird beim Öffnen neu gebaut).</summary>
+    public IReadOnlyList<MenuEntryViewModel> LengthMenu => LengthMenuProvider();
+
+    /// <summary>Baut das Menü der Länge (vom Editor gesetzt).</summary>
+    internal Func<IReadOnlyList<MenuEntryViewModel>> LengthMenuProvider { get; set; } = () => [];
+
     /// <summary>Stumm umschalten (vom Editor gesetzt).</summary>
     public IRelayCommand ToggleMuteCommand { get; internal set; } = new RelayCommand(() => { });
 
@@ -212,8 +232,8 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         _localizationService.CultureChanged += (_, _) => RefreshLocalization();
         InsertTemplateCommand = new RelayCommand<DrumTemplateViewModel>(InsertTemplate, template => template is not null && IsActive);
         PreviewTemplateCommand = new RelayCommand<DrumTemplateViewModel>(TogglePreview);
-        AddVariationCommand = new RelayCommand(() => Editor.ApplyBulkEdit(clip => DrumGrooves.AddVariation(clip, Editor.BeatsPerBar), "Edit_DrumVariation"), () => IsActive);
-        AddFillCommand = new RelayCommand(() => Editor.ApplyBulkEdit(DrumGrooves.AddFill, "Edit_DrumFill"), () => IsActive);
+        AddVariationCommand = new RelayCommand(() => Editor.ApplyBulkEdit(clip => DrumGrooves.AddVariation(clip, Editor.BeatsPerBar), "Edit_DrumVariation", onlyThisPass: true), () => IsActive);
+        AddFillCommand = new RelayCommand(() => Editor.ApplyBulkEdit(DrumGrooves.AddFill, "Edit_DrumFill", onlyThisPass: true), () => IsActive);
         CopySelectionCommand = new RelayCommand(CopySelection, () => IsActive && HasHitSelection);
         CutSelectionCommand = new RelayCommand(CutSelection, () => IsActive && HasHitSelection);
         PasteCommand = new RelayCommand(PasteAtCursor, () => IsActive && DrumClipboard.Hits.Count > 0);
@@ -509,7 +529,11 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         => rowIndex >= 0 && rowIndex < Rows.Count && _hits.TryGetValue((Rows[rowIndex].NoteNumber, step), out PianoNoteViewModel? hit) ? hit : null;
 
     /// <summary>Beginnt Malen: Klick auf ein leeres Feld setzt (und Ziehen setzt weiter), auf ein volles löscht; rechts löscht immer.</summary>
-    public void BeginPaint(int rowIndex, int step, bool erase)
+    /// <param name="rowIndex">Zeile.</param>
+    /// <param name="step">Schritt.</param>
+    /// <param name="erase">Nur löschen.</param>
+    /// <param name="onlyThisPass">Bei Spuren mit eigener Länge nur in diesem Durchlauf (Alt).</param>
+    public void BeginPaint(int rowIndex, int step, bool erase, bool onlyThisPass = false)
     {
         if (!IsActive || rowIndex < 0 || rowIndex >= Rows.Count || step < 0 || step >= StepCount)
         {
@@ -526,6 +550,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         }
 
         Editor.BeginGesture();
+        Editor.EditsOnlyThisPass = onlyThisPass;
         _paintAdds = !erase && HitAt(rowIndex, step) is null;
         _paintedRowIndex = rowIndex;
         ApplyPaint(rowIndex, step, audition: true);
@@ -823,8 +848,10 @@ public sealed partial class DrumEditorViewModel : ObservableObject
     private void AddHit(int rowIndex, int step, double velocity)
     {
         DrumRowViewModel row = Rows[rowIndex];
+        // Vorher merken: Der neue Schlag klingt zuerst, danach gilt die Zeile nicht mehr als stumm.
+        bool isRowMuted = row.IsMuted;
         PianoNoteViewModel? hit = Editor.AddHitDuringGesture(StepStartBeat(step), StepBeats, row.NoteNumber, velocity);
-        if (hit is not null && row.IsMuted)
+        if (hit is not null && isRowMuted)
         {
             hit.IsMuted = true;
         }
@@ -852,6 +879,15 @@ public sealed partial class DrumEditorViewModel : ObservableObject
             foreach (NoteDefinition note in clip.Notes.Where(note => note.NoteNumber == row.NoteNumber))
             {
                 note.IsMuted = mute;
+            }
+
+            if (DrumLanes.Find(clip, row.NoteNumber) is { } lane)
+            {
+                // Auch Schläge, die gerade in keinem Durchlauf zu sehen sind.
+                foreach (NoteDefinition hit in lane.Hits.Concat(lane.Exceptions.Select(exception => exception.Hit).OfType<NoteDefinition>()))
+                {
+                    hit.IsMuted = mute;
+                }
             }
         }, mute ? "Edit_DrumMute" : "Edit_DrumUnmute");
     }
@@ -1031,6 +1067,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
             }
         }
 
+        refreshLaneCells();
         if (IsActive && _paintAdds is null && NeedsRowRebuild())
         {
             RebuildRows();
@@ -1104,6 +1141,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
                 row.ToggleSoloCommand = new RelayCommand(() => ToggleSolo(row));
                 row.AuditionCommand = new RelayCommand(() => Audition(row));
                 row.SelectCommand = new RelayCommand(() => SelectedRow = row);
+                row.LengthMenuProvider = () => BuildLengthMenu(row);
                 Rows.Add(row);
             }
         }
@@ -1134,6 +1172,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
 
         RefreshRowTexts();
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(CycleHint));
     }
 
     private void RefreshRowTexts()
@@ -1141,6 +1180,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         foreach (DrumRowViewModel row in Rows)
         {
             row.Name = SoundName(row.NoteNumber);
+            refreshRowLength(row);
             string hits = string.Format(CultureInfo.CurrentCulture, _localizationService["DrumEditor_HitCount"], row.HitCount);
             row.MetaText = IsExpertLayout
                 ? string.Format(CultureInfo.InvariantCulture, "{0} · {1} · {2}", NoteName(row.NoteNumber), row.NoteNumber, hits)
@@ -1162,6 +1202,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(FreeSoundsText));
         OnPropertyChanged(nameof(AddSoundMenu));
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(CycleHint));
     }
 
     private void BuildStyles()

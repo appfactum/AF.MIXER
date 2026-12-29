@@ -134,7 +134,7 @@ public partial class DrumEditorView : UserControl
             return;
         }
 
-        // Klicks auf Anhören, Stumm und Solo bleiben, was sie sind.
+        // Klicks auf Länge, Anhören, Stumm und Solo bleiben, was sie sind.
         if (mouseButtonEventArguments.OriginalSource is DependencyObject source && isInsideToggleOrAudition(source, header))
         {
             return;
@@ -205,7 +205,7 @@ public partial class DrumEditorView : UserControl
     {
         for (DependencyObject? current = element; current is not null && !ReferenceEquals(current, header); current = current is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current))
         {
-            if (current is ToggleButton || (current is Button button && button.Command is not null && ReferenceEquals(button.Command, (button.DataContext as DrumRowViewModel)?.AuditionCommand)))
+            if (current is ToggleButton || (current is Button { ContextMenu: not null }) || (current is Button button && button.Command is not null && ReferenceEquals(button.Command, (button.DataContext as DrumRowViewModel)?.AuditionCommand)))
             {
                 return true;
             }

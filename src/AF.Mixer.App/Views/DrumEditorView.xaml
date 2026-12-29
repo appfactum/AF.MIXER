@@ -14,7 +14,7 @@
   <UserControl.Resources>
     <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
     <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
-    <GridLength x:Key="DrumRowHeaderWidth">232</GridLength>
+    <GridLength x:Key="DrumRowHeaderWidth">280</GridLength>
     <GridLength x:Key="DrumValueLaneHeight">112</GridLength>
     <GridLength x:Key="GrooveHelperWidth">272</GridLength>
 
@@ -51,6 +51,25 @@
                   Command="{Binding AuditionCommand}"
                   loc:ContextHelp.Title="{loc:Loc DrumEditor_Audition}" AutomationProperties.Name="{loc:Loc DrumEditor_Audition}" loc:ContextHelp.Key="Help_DrumAudition">
             <TextBlock Style="{StaticResource Text.Icon}" FontSize="10" Text="&#xE768;" />
+          </Button>
+          <!-- Eigene Länge des Musters: betont, wenn sich die Zeile wiederholt -->
+          <Button DockPanel.Dock="Right" MinWidth="44" Height="26" MinHeight="26" Padding="6,0" Margin="0,0,3,0" VerticalAlignment="Center"
+                  Content="{Binding LengthText}" FontSize="11" loc:DropDownMenu.OpensOnClick="True"
+                  loc:ContextHelp.Title="{loc:Loc DrumEditor_LengthMenu}" AutomationProperties.Name="{loc:Loc DrumEditor_LengthMenu}" loc:ContextHelp.Key="Help_DrumLength">
+            <Button.Style>
+              <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding HasOwnLength}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+            <Button.ContextMenu>
+              <ContextMenu Style="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding LengthMenu, Mode=OneWay}" />
+            </Button.ContextMenu>
           </Button>
           <Button Command="{Binding SelectCommand}" Background="Transparent" BorderThickness="0" Padding="8,0,4,0" Cursor="Hand"
                   HorizontalContentAlignment="Left" VerticalContentAlignment="Center" Focusable="False"
@@ -275,8 +294,10 @@
             <TextBlock Text="{loc:Loc DrumEditor_AddSound}" />
           </Button>
         </Border>
-        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding FreeSoundsText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
-                   Margin="12,0" TextTrimming="CharacterEllipsis" />
+        <DockPanel Grid.Row="1" Grid.Column="1" Margin="12,0">
+          <TextBlock DockPanel.Dock="Right" Text="{Binding CycleHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+          <TextBlock Text="{Binding FreeSoundsText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
       </Grid>
     </ScrollViewer>
 

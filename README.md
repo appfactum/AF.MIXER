@@ -25,11 +25,13 @@ AF.Mixer is a WPF application for editing MIDI and audio data. It is a multiling
 
 Audio output is supported via WASAPI and ASIO with variable bit rates. You can record from any source, including CDs and any application that outputs audio (such as your browser playing music).
 
-Numerous built-in instruments and effects are available for creating music (various synthesizers and much more - all with a big bunch of presets and loops). ARA, VST3 and CLAP plugins are also supported as instruments or effects.
+**17 built-in instruments** (synthesizers, keyboards, organ, drums, samplers) and **22 effects** are available for creating music, all with a big bunch of presets and loops. ARA, VST3 and CLAP plugins are also supported as instruments or effects.
 
 Real recorded instruments can be added with one click: during setup or later under Settings › Sample library, AF.MIXER downloads packages of the free [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0) – pianos and harpsichord, mallets and bells, orchestral and world instruments for the AF Sampler, an acoustic kit and world percussion for AF Pads (about 2.2 GB in total, each package on its own).
 
 Input via MIDI controller including MIDI learn for mappings.
+
+The **visualizer** shows the music as moving pictures in 34 styles and exports songs as Full HD videos. **30 example songs** in many genres show what is possible – open them from the start page, play them and take them apart.
 
 ## Screenshots
 
@@ -78,7 +80,7 @@ Input via MIDI controller including MIDI learn for mappings.
   <tr>
     <td width="50%" valign="top">
       <a href="docs/screenshots/playground.png"><img src="docs/screenshots/playground.png" alt="Playground" width="100%"></a>
-      <br><b>Playground</b><br><sub>Play chords and patterns on the pads, with chord helper and step lane.</sub>
+      <br><b>Playground</b><br><sub>A stage for jamming: every sound is a body with its own loops, the energy fader builds up and drops, scenes and recordings go straight into the song.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="docs/screenshots/beginner.png"><img src="docs/screenshots/beginner.png" alt="Beginner level with coach" width="100%"></a>
@@ -102,6 +104,16 @@ Input via MIDI controller including MIDI learn for mappings.
 A wide range of built-in instruments and effects – all with plenty of presets and loops.
 
 <table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_keys.png"><img src="docs/screenshots/af_keys.png" alt="AF.Keys" width="100%"></a>
+      <br><b>AF.Keys</b><br><sub>Grand and upright piano, electric pianos, Clavinet and harpsichord, two layers; 31 presets.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/drum_machine.png"><img src="docs/screenshots/drum_machine.png" alt="Drum machine" width="100%"></a>
+      <br><b>Drum machine</b><br><sub>Synthesized drums that are ready to play, here in the drum editor with groove templates.</sub>
+    </td>
+  </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="docs/screenshots/af_rack.png"><img src="docs/screenshots/af_rack.png" alt="AF.Rack" width="100%"></a>
@@ -129,7 +141,7 @@ A wide range of built-in instruments and effects – all with plenty of presets 
     </td>
     <td width="50%" valign="top">
       <a href="docs/screenshots/supersaw.png"><img src="docs/screenshots/supersaw.png" alt="AF.Saw" width="100%"></a>
-      <br><b>AF.Saw</b><br><sub>Supersaw synthesizer.</sub>
+      <br><b>AF.Saw</b><br><sub>Supersaw synthesizer with two saw stacks, gate and pump.</sub>
     </td>
   </tr>
   <tr>
@@ -162,14 +174,75 @@ A wide range of built-in instruments and effects – all with plenty of presets 
       <br><b>Vocoder</b><br><sub>In AF.Poly, AF.Mono and AF.Rack and as an effect on every track: 8 to 40 bands, driven by a typed phrase, another track, the microphone or an audio file.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_materia.png"><img src="docs/screenshots/af_materia.png" alt="AF.Materia" width="100%"></a>
+      <br><b>AF.Materia</b><br><sub>Physical modelling synthesizer: two coupled bodies (strings, bars, plates, bells and more) with materials from rubber to steel, struck or bowed; 64 presets.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_vector.png"><img src="docs/screenshots/af_vector.png" alt="AF.Vector" width="100%"></a>
+      <br><b>AF.Vector</b><br><sub>Vector synthesizer with a sound map: up to eight sources, and every note travels between them along drawn or tempo-synced paths; 64 presets.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_nebula.png"><img src="docs/screenshots/af_nebula.png" alt="AF.Nebula" width="100%"></a>
+      <br><b>AF.Nebula</b><br><sub>Granular synthesizer: up to four clouds of grains from factory recordings, your own audio, other tracks or live input; 64 presets.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/af_prisma.png"><img src="docs/screenshots/af_prisma.png" alt="AF.Prisma" width="100%"></a>
+      <br><b>AF.Prisma</b><br><sub>Spectral synthesizer: splits two sounds into up to 512 partials per voice and morphs one into the other – pitch, colour, motion and noise; 64 presets.</sub>
+    </td>
+  </tr>
+</table>
+
+### Effects
+
+22 effects, each with its own live display and presets: EQ, filter, wah · compressor, multiband compressor, gate, de-esser, limiter · chorus/flanger, phaser, tremolo/auto-pan · saturation, overdrive, distortion, amp with cabinet · reverb, convolution reverb, delay · build-up, sidechain pump · vocoder · tuner. MIDI effects come on top: arpeggiator, chords and scales, humanizer and groove.
+
+### Visualizer
+
+Turns the music into moving pictures while it plays: 34 styles that react to notes, beats and spectrum, with a choice of colour palettes – in the main window, in a window of its own or full screen. Title, artist and album can be faded in with animations. **Export as video** saves the song as an MP4 in Full HD (30 or 60 frames per second), ready for YouTube.
+
+<a href="docs/screenshots/visualizer.jpg"><img src="docs/screenshots/visualizer.jpg" alt="Visualizer in the main window" width="100%"></a>
+<p align="center"><sub><b>Visualizer</b> – pick a style, colours and strength; the picture follows the song.</sub></p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/visualizer_android.jpg"><img src="docs/screenshots/visualizer_android.jpg" alt="Android" width="100%"></a>
+      <br><b>Android</b><br><sub>Sound drifts from her headphones as veils of light, bass hits send out pressure waves.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/visualizer_racer.jpg"><img src="docs/screenshots/visualizer_racer.jpg" alt="Neon racer" width="100%"></a>
+      <br><b>Neon racer</b><br><sub>Notes come along the road, every bass hit is a gate, the towers show the spectrum.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/visualizer_blaster.jpg"><img src="docs/screenshots/visualizer_blaster.jpg" alt="Neon blaster" width="100%"></a>
+      <br><b>Neon blaster</b><br><sub>A boombox made of bent neon tubes with pumping speakers.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/visualizer_video.jpg"><img src="docs/screenshots/visualizer_video.jpg" alt="Song as video" width="100%"></a>
+      <br><b>Song as video</b><br><sub>Export the whole song or a part of it as a video, in the background while you keep working.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <a href="docs/screenshots/visualizer_styles.jpg"><img src="docs/screenshots/visualizer_styles.jpg" alt="More styles" width="100%"></a>
+      <br><b>More styles</b><br><sub>Neon keys, cassette, stick figures, deep sea, pixel hero, record, marble run, fireworks, sound ridges – and many others.</sub>
+    </td>
+  </tr>
 </table>
 
 ## Features by component
 
 | Project part | Description and state |
 | --- | --- | 
-| `src/AF.Mixer.Dsp` | **AF Keys** (grand piano, upright piano, electric pianos, Clavinet, harpsichord; two layers, 31 sounds), **AF Organ** (tonal wheel with Leslie, Vox, Farfisa; 48 sounds), **AF Mono** (analog mono synth with four filter characters, pad, morph and vocoder; 76 sounds), **FM Synth** (8 operators, free matrix, pad with morph, DX7 import, 193 ROM voices), **AF Wave** (wavetable synth with warps, two filters, matrix, and wave editor; 120 wavetables, 64 sounds), **AF Poly** (polyphonic analog synth featuring the P-5, JP-8, OB-X, and JU-60 models and a vocoder; 144 sounds, including 66 factory sounds from the Juno-60), **AF Pads** (drum sampler with 64 pads, modulation per pad, splitting, recording to pads, buses, and sound card; 400 one-shots, 48 kits, 24 loops), **Drum Machine**, **AF Sampler** (zones from WAV, AIFF, FLAC, MP3, SF2, and SFZ; chops from songs with stems; pitch with time stretching; side sound with filter, morph pad, and modulation; 16 sampled factory sounds and 2 factory songs), **Supersaw**, **AF Materia** (physical modelling synth: two coupled bodies with eight shapes, material from rubber to steel, strike and friction, up to 96 partials each; 64 sounds), **AF Vector** (vector synth with a sound map: up to eight wavetable, FM, noise, or recorded sources, notes travel along drawn or tempo-synced paths, three ways to blend including spectral merging; 64 sounds), **AF Nebula** (granular synth: up to four clouds of grains from factory recordings, your own audio, other tracks, or live input; phase-locked tuning, formant preservation, recordings ordered by time or by timbre; 64 sounds), **AF Prisma** (spectral synth: two sounds split into up to 512 partials per voice, true morphing of pitch, colour, motion, and noise, partials that snap to scale or chord, vertical and hand-drawn filters, live input; 64 sounds), **Arpeggiator**; 17 effects, each with a thumbnail in the signal chain (EQ, compressor with sidechain, gate, de-esser, multiband, limiter, reverb, convolution reverb, delay, chorus, phaser, filter, saturation, overdrive, distortion, guitar/bass amp with cabinet, wah, vocoder, build-up, sidechain pump, tuner); Analysis: Loudness according to EBU R128/ITU-R BS.1770 with True Peak, correlation, stereo width, FFT spectrum |
+| `src/AF.Mixer.Dsp` | **AF Keys** (grand piano, upright piano, electric pianos, Clavinet, harpsichord; two layers, 31 sounds), **AF Organ** (tonal wheel with Leslie, Vox, Farfisa; 48 sounds), **AF Mono** (analog mono synth with four filter characters, pad, morph and vocoder; 76 sounds), **FM Synth** (8 operators, free matrix, pad with morph, DX7 import, 193 ROM voices), **AF Wave** (wavetable synth with warps, two filters, matrix, and wave editor; 120 wavetables, 64 sounds), **AF Poly** (polyphonic analog synth featuring the P-5, JP-8, OB-X, and JU-60 models and a vocoder; 144 sounds, including 66 factory sounds from the Juno-60), **AF Pads** (drum sampler with 64 pads, modulation per pad, splitting, recording to pads, buses, and sound card; 400 one-shots, 48 kits, 24 loops), **Drum Machine**, **AF Sampler** (zones from WAV, AIFF, FLAC, MP3, SF2, and SFZ; chops from songs with stems; pitch with time stretching; side sound with filter, morph pad, and modulation; 16 sampled factory sounds and 2 factory songs), **Supersaw**, **AF Materia** (physical modelling synth: two coupled bodies with eight shapes, material from rubber to steel, strike and friction, up to 96 partials each; 64 sounds), **AF Vector** (vector synth with a sound map: up to eight wavetable, FM, noise, or recorded sources, notes travel along drawn or tempo-synced paths, three ways to blend including spectral merging; 64 sounds), **AF Nebula** (granular synth: up to four clouds of grains from factory recordings, your own audio, other tracks, or live input; phase-locked tuning, formant preservation, recordings ordered by time or by timbre; 64 sounds), **AF Prisma** (spectral synth: two sounds split into up to 512 partials per voice, true morphing of pitch, colour, motion, and noise, partials that snap to scale or chord, vertical and hand-drawn filters, live input; 64 sounds), **AF Swarm** (up to 64 voices that fly from chord to chord; 37 sounds), **AF.Rack** (modular synth with cables; 45 patches), **AF GMSynth** (General MIDI, 128 instruments and 9 drum kits), **Arpeggiator**; 22 effects, each with a thumbnail in the signal chain (EQ, compressor with sidechain, gate, de-esser, multiband, limiter, reverb, convolution reverb, delay, chorus/flanger, phaser, tremolo/auto-pan, filter, saturation, overdrive, distortion, guitar/bass amp with cabinet, wah, vocoder, build-up, sidechain pump, tuner); Analysis: Loudness according to EBU R128/ITU-R BS.1770 with True Peak, correlation, stereo width, FFT spectrum |
 | `src/AF.Mixer.Engine` | Tempo map (jumps and ramps) and time signature map for playback, metronome, automation, and plugin transport; Multi-core scheduler with load per audio thread, insert chains, sends, nested group buses, sidechain, latency compensation; automation (five modes), LFO also on instrument controls; pre-computation, freeze, headphone mix; WAV export faster than real time; conversion of old projects; recording with pre-count, pre-roll, and punch; Comping, crossfades, warp with tempo map and markers, stretching and squeezing audio clips in the arranger (four stretch modes); export to WAV, AIFF, FLAC (proprietary encoder), MP3/Ogg/Opus (Windows or ffmpeg), regions, stems, loudness targets per platform |
+| `src/AF.Mixer.Visuals` | Visualizer: 34 styles, colour palettes and text animations, drawn independently of the user interface for the live view, full screen, and video export |
 | `src/AF.Mixer.Model` | `.afmix` project format (JSON): tracks, clips with takes, automation, routing, scenes and launcher slots, song sections, tempo and time signature changes, mix snapshots; reads and writes standard MIDI files |
 | `src/AF.Mixer.ViewModels` | Settings, Control Levels by Area, Dock, Inspector, Browser, Command Search, Mix Check, Coach, Smart Doctor, Accompaniment, Editors for All Custom Instruments, Piano Roll, Drum Editor, Ring Sequencer AF Rondo, Clip Launcher, Tempo Track, Export Dialog, MIDI Import/Export, Initial Setup; History and Project Timeline, Master Assistant, Help Center, Home Page | Built (based on a Toolkit clone), logic tested |
 | `src/AF.Mixer.Audio` | NAudio 3: WASAPI (shared or exclusive) and ASIO (duplex); selectable and savable sample rate and buffer size; audio input; MIDI inputs; Windows MP3 encoder; recording sources: additional WASAPI devices, program and system loopback, audio CD (bit-exact reading from the drive) |
@@ -177,7 +250,7 @@ A wide range of built-in instruments and effects – all with plenty of presets 
 | `src/AF.Mixer.PluginHost` | Plugin Sandbox: separate process for each plugin instance, VST3 and CLAP without SDK code, plugin window (Win32), test mode `--scan` |
 | `src/AF.Mixer.PluginInterop` / `src/AF.Mixer.Plugins` | Shared memory, control pipe, crash and freeze detection with restart (including state preservation), and plugin folder check |
 | `src/AF.Mixer.StemsHost` | Stem separation in the AF Sampler as a separate process: HTDemucs (ONNX) via ONNX Runtime using DirectML (graphics card) or CPU, line-by-line progress, can be canceled, low priority |
-| `tests/AF.Mixer.Tests` | Over 1,000 tests (sound, engine, plugins vs. test plugins, sample projects, ViewModels) |
+| `tests/AF.Mixer.Tests` | Over 2,000 tests (sound, engine, plugins vs. test plugins, sample projects, ViewModels) |
 | `tools/AF.Mixer.RenderDemo` | Renders the demo project as WAV files (`--stems` per track); `--audit` measures all factory presets; `--calibrate` generates the level table |
 | `installer` | Setup as part of the release build (`AF.Mixer.Installer.targets`: standalone installer, portable ZIP, Inno Setup), `AF.MIXER.iss`, setup images |
 | `design/brand` | Icons (SVG), logo, `generate_assets.py` for program and project file icons, as well as setup images |
@@ -222,6 +295,7 @@ design/tokens.json          Design-Tokens (source for Themes/*.xaml)
 src/AF.Mixer.Dsp            Sound Generation and Effects (with no dependencies)
 src/AF.Mixer.Model          Project Data and File Format
 src/AF.Mixer.Engine         Graph, Scheduler, Playback, Export
+src/AF.Mixer.Visuals        Visualizer (styles, colours, text)
 src/AF.Mixer.ViewModels     ViewModels (without WPF)
 src/AF.Mixer.Audio          Audio devices (NAudio, Windows only)
 src/AF.Mixer.App            WPF-UI

@@ -3937,7 +3937,7 @@
     <value>Only used sounds</value>
   </data>
   <data name="DrumEditor_MouseHint" xml:space="preserve">
-    <value>Click sets · drag paints · Shift+drag selects · right-click opens the card · right-drag deletes</value>
+    <value>Click sets · drag paints · Alt+click only here · Shift+drag selects · right-click opens the card · right-drag deletes</value>
   </data>
   <data name="DrumEditor_Sound" xml:space="preserve">
     <value>Sound</value>
@@ -4174,7 +4174,7 @@
     <value>Shows only sounds that have hits (and the ones you added). Off shows the whole kit.</value>
   </data>
   <data name="Help_DrumGrid" xml:space="preserve">
-    <value>The whole clip in steps. Click sets a hit, dragging keeps painting, clicking a set step deletes it. Shift+drag selects, dragging selected hits moves them (Alt: copy). Click a selected hit, or right-click briefly, to open the card with sliders and commands; drag with the right button to delete. Brightness = volume, dashed = probability, bars = roll.</value>
+    <value>The whole clip in steps. Click sets a hit, dragging keeps painting, clicking a set step deletes it. Shift+drag selects, dragging selected hits moves them (Alt: copy). Click a selected hit, or right-click briefly, to open the card with sliders and commands; drag with the right button to delete. Brightness = volume, dashed = probability, bars = roll. Rows with their own length: pale cells are repeats, Alt+click changes only this place (dot in the corner), empty frames are hits skipped here. Drag the right end of the pattern to change its length.</value>
   </data>
   <data name="Help_DrumAddSound" xml:space="preserve">
     <value>Adds a row for another sound of the kit.</value>
@@ -26329,5 +26329,107 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   </data>
   <data name="Help_Prisma_TabEnvelope2" xml:space="preserve">
     <value>Free envelope, set to a slow swell by default.</value>
+  </data>
+  <data name="DrumEditor_LengthMenu" xml:space="preserve">
+    <value>Pattern length</value>
+  </data>
+  <data name="DrumEditor_LengthClip" xml:space="preserve">
+    <value>Clip</value>
+  </data>
+  <data name="DrumEditor_LengthLikeClip" xml:space="preserve">
+    <value>Same as clip</value>
+  </data>
+  <data name="DrumEditor_LengthOdd" xml:space="preserve">
+    <value>Odd lengths</value>
+  </data>
+  <data name="DrumEditor_LengthExtendClip" xml:space="preserve">
+    <value>Longer (the clip grows)</value>
+  </data>
+  <data name="DrumEditor_ExtendToCycle" xml:space="preserve">
+    <value>Extend clip to the full cycle ({0})</value>
+  </data>
+  <data name="DrumEditor_CycleHint" xml:space="preserve">
+    <value>All rows meet again after {0}</value>
+  </data>
+  <data name="DrumEditor_CycleTooLong" xml:space="preserve">
+    <value>The rows meet again only after more than 64 bars</value>
+  </data>
+  <data name="DrumEditor_LengthBar" xml:space="preserve">
+    <value>{0} bar</value>
+  </data>
+  <data name="DrumEditor_LengthBars" xml:space="preserve">
+    <value>{0} bars</value>
+  </data>
+  <data name="DrumEditor_LengthBeat" xml:space="preserve">
+    <value>{0} beat</value>
+  </data>
+  <data name="DrumEditor_LengthBeats" xml:space="preserve">
+    <value>{0} beats</value>
+  </data>
+  <data name="DrumEditor_LengthStep" xml:space="preserve">
+    <value>{0} step</value>
+  </data>
+  <data name="DrumEditor_LengthSteps" xml:space="preserve">
+    <value>{0} steps</value>
+  </data>
+  <data name="Help_DrumLength" xml:space="preserve">
+    <value>How long this row's pattern is. A short pattern repeats until the end of the clip; repeats are shown paler, and changing one changes all of them. You can also drag the right end of the pattern in the grid. “Same as clip” keeps all repeats as individual hits.</value>
+  </data>
+  <data name="Card_AppliesTo" xml:space="preserve">
+    <value>Applies</value>
+  </data>
+  <data name="Card_AppliesEverywhere" xml:space="preserve">
+    <value>Everywhere</value>
+  </data>
+  <data name="Card_AppliesHere" xml:space="preserve">
+    <value>Only here</value>
+  </data>
+  <data name="Help_CardAppliesTo" xml:space="preserve">
+    <value>This row repeats. “Everywhere”: changes apply to every repeat. “Only here”: this hit gets its own values in this repeat. Switching back restores the pattern.</value>
+  </data>
+  <data name="Card_DeleteOnlyHere" xml:space="preserve">
+    <value>Delete only here</value>
+  </data>
+  <data name="Card_SetOnlyHere" xml:space="preserve">
+    <value>Set a hit only here</value>
+  </data>
+  <data name="Card_PlayAlwaysAgain" xml:space="preserve">
+    <value>Play every time again</value>
+  </data>
+  <data name="Card_Passes" xml:space="preserve">
+    <value>Plays</value>
+  </data>
+  <data name="Card_PassAlways" xml:space="preserve">
+    <value>Every time</value>
+  </data>
+  <data name="Card_PassEveryNth" xml:space="preserve">
+    <value>Once every {0} times</value>
+  </data>
+  <data name="Card_PassAlternateFirst" xml:space="preserve">
+    <value>Every 2nd time, starting with the first</value>
+  </data>
+  <data name="Card_PassOnlyFirst" xml:space="preserve">
+    <value>Only the first time</value>
+  </data>
+  <data name="Card_PassOnlyLast" xml:space="preserve">
+    <value>Only the last time</value>
+  </data>
+  <data name="Card_PassExceptFirst" xml:space="preserve">
+    <value>Except the first time</value>
+  </data>
+  <data name="Card_PassExceptLast" xml:space="preserve">
+    <value>Except the last time</value>
+  </data>
+  <data name="Edit_DrumLaneLength" xml:space="preserve">
+    <value>Change pattern length</value>
+  </data>
+  <data name="Edit_DrumOnlyHere" xml:space="preserve">
+    <value>Change hit only here</value>
+  </data>
+  <data name="Edit_DrumPasses" xml:space="preserve">
+    <value>Change when the hit plays</value>
+  </data>
+  <data name="Status_DrumLanesDetached" xml:space="preserve">
+    <value>Drum rows with their own length were turned into individual hits.</value>
   </data>
 </root>

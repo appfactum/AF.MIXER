@@ -226,6 +226,12 @@ public sealed partial class DrumEditorViewModel
         Dictionary<NoteDefinition, (int NoteNumber, int Step)> targets = [];
         foreach (PianoNoteViewModel note in Editor.Notes.Where(note => note.IsSelected))
         {
+            if (rowDelta == 0 && Editor.Clip?.Definition is { } movedClip && DrumLanes.Find(movedClip, note.NoteNumber) is { } lane && fitsInto(lane.LengthBeats, stepDelta * StepBeats))
+            {
+                // Um ganze Durchläufe verschoben liegt der Schlag im Muster an derselben Stelle.
+                continue;
+            }
+
             targets[note.Definition] = (Rows[rowIndexOf(note.NoteNumber) + rowDelta].NoteNumber, DrumPatternEditing.StepOf(note.Definition, StepBeats) + stepDelta);
         }
 
@@ -348,7 +354,8 @@ public sealed partial class DrumEditorViewModel
             MenuEntryViewModel.Separator(),
             MenuEntryViewModel.Item(_localizationService["DrumEditor_RotateLeft"], whenHits(() => RotateRow(row, -1))),
             MenuEntryViewModel.Item(_localizationService["DrumEditor_RotateRight"], whenHits(() => RotateRow(row, 1))),
-            MenuEntryViewModel.Item(_localizationService["DrumEditor_RepeatBarRow"], whenHits(() => RepeatBarAtCursor(row))),
+            MenuEntryViewModel.Submenu(_localizationService["DrumEditor_LengthMenu"], BuildLengthMenu(row)),
+            MenuEntryViewModel.Item(_localizationService["DrumEditor_RepeatBarRow"], new RelayCommand(() => RepeatBarAtCursor(row), () => hasHits && !row.HasOwnLength)),
             MenuEntryViewModel.Separator(),
             MenuEntryViewModel.Item(_localizationService["DrumEditor_ClearRow"], whenHits(() => ClearRow(row))),
         ];
@@ -410,7 +417,17 @@ public sealed partial class DrumEditorViewModel
         int noteNumber = row.NoteNumber;
         int stepCount = StepCount;
         double stepBeats = StepBeats;
-        Editor.ApplyBulkEdit(clip => DrumPatternEditing.RotateSound(clip, noteNumber, stepDelta, stepCount, stepBeats), "Edit_DrumRotate");
+        Editor.ApplyBulkEdit(clip => 
+        {
+            if (DrumLanes.Find(clip, noteNumber) is not null)
+            {
+                DrumLanes.Rotate(clip, noteNumber, stepDelta, stepBeats);
+            }
+            else
+            {
+                DrumPatternEditing.RotateSound(clip, noteNumber, stepDelta, stepCount, stepBeats);
+            }
+        }, "Edit_DrumRotate");
     }
 
     /// <summary>Wiederholt den Takt unter der Markierung bis zum Clip-Ende (nur ein Sound oder alle).</summary>
@@ -530,6 +547,7 @@ public sealed partial class DrumEditorViewModel
         HashSet<(int NoteNumber, int Step)> keys = [.. notes.Select(note => (note.NoteNumber, DrumPatternEditing.StepOf(note, stepBeats)))];
         clip.Notes.RemoveAll(note => keys.Contains((note.NoteNumber, DrumPatternEditing.StepOf(note, stepBeats))));
         clip.Notes.AddRange(notes);
+        DrumPatternEditing.DropUnusedConditions(clip, notes);
     }
 
     private List<MenuEntryViewModel> targetEntries(DrumRowViewModel row, Action<int> apply, bool isEnabled)

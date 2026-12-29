@@ -178,6 +178,10 @@ public sealed class PlaygroundSlotDefinition
     /// <summary>Noten ab Schleifenanfang in Schlägen; leer = leerer Platz.</summary>
     public List<NoteDefinition> Notes { get; set; } = [];
 
+    /// <summary>Drum-Spuren mit eigener Länge (Drum-Editor); null = keine.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<DrumLanePattern>? DrumLanes { get; set; }
+
     /// <summary>Energiestufe 0 … 1: der Platz spielt in einer Szene erst ab dieser Energie.</summary>
     public double EnergyThreshold { get; set; }
 
@@ -251,6 +255,7 @@ public sealed class PlaygroundSlotDefinition
         Name = Name,
         Bars = Bars,
         Notes = [.. Notes.Select(note => note.Clone())],
+        DrumLanes = DrumLanes is null ? null : [.. DrumLanes.Select(lane => lane.Clone())],
         EnergyThreshold = EnergyThreshold,
         Source = Source,
         CreatedAt = CreatedAt,
@@ -274,6 +279,7 @@ public sealed class PlaygroundSlotDefinition
     public void ClearContent()
     {
         Notes = [];
+        DrumLanes = null;
         AudioFilePath = string.Empty;
         SourceTempoBeatsPerMinute = 0;
         IsTempoEstimated = false;
