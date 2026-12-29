@@ -19,6 +19,15 @@ internal sealed class PresentationTour(MainViewModel main, IFilmAudio audio)
     private double _beatsPerSecond = 2.0;
     private double _startBeat;
 
+    /// <summary>Notiert den Fortschritt der Vorbereitung (für die Fehlersuche auf dem Aufnahmerechner).</summary>
+    internal static void Trace(string text)
+    {
+        if (Environment.GetEnvironmentVariable("AFMIXER_FILM_OUT") is { Length: > 0 } folder)
+        {
+            File.AppendAllText(Path.Combine(folder, "spur.txt"), DateTime.Now.ToString("HH:mm:ss ") + text + Environment.NewLine);
+        }
+    }
+
     /// <summary>Der Drehplan.</summary>
     internal FilmScript Script { get; private set; } = null!;
 

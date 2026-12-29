@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using AF.Mixer.App.Controls;
@@ -132,6 +132,7 @@ internal sealed class FilmMouse(Action<string> log)
             _element = focus.Control switch
             {
                 "RackCanvas" => find(window, element => element is RackCanvas),
+                "MateriaMaterialTrack" => find(window, element => element is MateriaMaterialTrack && ReferenceEquals(element.DataContext, focus.Context)) ?? find(window, element => element is MateriaMaterialTrack),
                 "SoundPad" => find(window, element => element is XyPad),
                 "DrawbarPanel" => find(window, element => element is DrawbarPanel && element.ActualHeight > 80.0),
                 "SamplerZoneMapView" => find(window, element => element is SamplerZoneMapView),

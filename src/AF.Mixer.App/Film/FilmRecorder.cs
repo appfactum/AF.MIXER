@@ -25,6 +25,7 @@ internal static class FilmRecorder
     private static readonly byte[] s_frame = new byte[FrameWidth * FrameHeight * 4];
     private static readonly byte[] s_piece = new byte[FrameWidth * FrameHeight * 4];
     private static StreamWriter? s_log;
+    private static long s_lastFrame = Environment.TickCount64;
 
     /// <summary>Filmt die Szene und beendet das Programm.</summary>
     public static async Task RunAsync(MainViewModel main, Window window, FilmAudioOutput audio, string scene)
@@ -40,6 +41,19 @@ internal static class FilmRecorder
         Directory.CreateDirectory(folder);
         s_log = new StreamWriter(Path.Combine(folder, scene + ".log")) { AutoFlush = true };
         int exitCode = 0;
+
+        // Wächter: Hängt die Aufnahme zehn Minuten ohne neues Bild, endet das Programm, damit die übrigen Szenen nicht warten.
+        System.Threading.Thread guard = new(() =>
+        {
+            while (Environment.TickCount64 - System.Threading.Volatile.Read(ref s_lastFrame) < 600_000)
+            {
+                System.Threading.Thread.Sleep(5_000);
+            }
+
+            File.AppendAllText(Path.Combine(folder, "spur.txt"), scene + " hängt" + Environment.NewLine);
+            Environment.Exit(3);
+        }) { IsBackground = true };
+        guard.Start();
         try
         {
             await filmAsync(main, window, audio, scene, folder, stillSeconds);
@@ -115,6 +129,7 @@ internal static class FilmRecorder
         Stopwatch watch = Stopwatch.StartNew();
         for (int frame = 0; frame < frameCount; frame++)
         {
+            System.Threading.Volatile.Write(ref s_lastFrame, Environment.TickCount64);
             double seconds = frame / (double)FramesPerSecond;
             double beat = seconds * script.BeatsPerMinute / 60.0;
             FilmClock.FilmMilliseconds = seconds * 1000.0;

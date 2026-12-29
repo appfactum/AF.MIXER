@@ -206,67 +206,67 @@ public static class InstrumentCatalog
 
         if (trackDefinition.InstrumentKind == InstrumentKind.MonoSynth && MonoSynthSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownMonoSound)
         {
-            return string.IsNullOrWhiteSpace(ownMonoSound.Name) ? trackDefinition.PresetIdentifier : ownMonoSound.Name;
+            return string.IsNullOrWhiteSpace(ownMonoSound.Name) ? presetName(trackDefinition, culture) : ownMonoSound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Organ && OrganSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownOrganSound)
         {
-            return string.IsNullOrWhiteSpace(ownOrganSound.Name) ? trackDefinition.PresetIdentifier : ownOrganSound.Name;
+            return string.IsNullOrWhiteSpace(ownOrganSound.Name) ? presetName(trackDefinition, culture) : ownOrganSound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Keys && KeysSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownKeysSound)
         {
-            return string.IsNullOrWhiteSpace(ownKeysSound.Name) ? trackDefinition.PresetIdentifier : ownKeysSound.Name;
+            return string.IsNullOrWhiteSpace(ownKeysSound.Name) ? presetName(trackDefinition, culture) : ownKeysSound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Poly && PolySerializer.TryDecode(trackDefinition.InstrumentData) is { } ownPolySound)
         {
-            return string.IsNullOrWhiteSpace(ownPolySound.Name) ? trackDefinition.PresetIdentifier : ownPolySound.Name;
+            return string.IsNullOrWhiteSpace(ownPolySound.Name) ? presetName(trackDefinition, culture) : ownPolySound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Rack && RackSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownRackPatch)
         {
-            return string.IsNullOrWhiteSpace(ownRackPatch.Name) ? trackDefinition.PresetIdentifier : ownRackPatch.Name;
+            return string.IsNullOrWhiteSpace(ownRackPatch.Name) ? presetName(trackDefinition, culture) : ownRackPatch.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Swarm && SwarmSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownSwarmSound)
         {
-            return string.IsNullOrWhiteSpace(ownSwarmSound.Name) ? trackDefinition.PresetIdentifier : ownSwarmSound.Name;
+            return string.IsNullOrWhiteSpace(ownSwarmSound.Name) ? presetName(trackDefinition, culture) : ownSwarmSound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Materia && MateriaSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownMateriaSound)
         {
-            return string.IsNullOrWhiteSpace(ownMateriaSound.Name) ? trackDefinition.PresetIdentifier : ownMateriaSound.Name;
+            return string.IsNullOrWhiteSpace(ownMateriaSound.Name) ? presetName(trackDefinition, culture) : ownMateriaSound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Vector && VectorSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownVectorSound)
         {
-            return string.IsNullOrWhiteSpace(ownVectorSound.Name) ? trackDefinition.PresetIdentifier : ownVectorSound.Name;
+            return string.IsNullOrWhiteSpace(ownVectorSound.Name) ? presetName(trackDefinition, culture) : ownVectorSound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Nebula && NebulaSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownNebulaSound)
         {
-            return string.IsNullOrWhiteSpace(ownNebulaSound.Name) ? trackDefinition.PresetIdentifier : ownNebulaSound.Name;
+            return string.IsNullOrWhiteSpace(ownNebulaSound.Name) ? presetName(trackDefinition, culture) : ownNebulaSound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Prisma && PrismaSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownPrismaSound)
         {
-            return string.IsNullOrWhiteSpace(ownPrismaSound.Name) ? trackDefinition.PresetIdentifier : ownPrismaSound.Name;
+            return string.IsNullOrWhiteSpace(ownPrismaSound.Name) ? presetName(trackDefinition, culture) : ownPrismaSound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Supersaw && SawSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownSawSound)
         {
-            return string.IsNullOrWhiteSpace(ownSawSound.Name) ? trackDefinition.PresetIdentifier : ownSawSound.Name;
+            return string.IsNullOrWhiteSpace(ownSawSound.Name) ? presetName(trackDefinition, culture) : ownSawSound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Pads && PadsSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownKit)
         {
-            return string.IsNullOrWhiteSpace(ownKit.Name) ? trackDefinition.PresetIdentifier : ownKit.Name;
+            return string.IsNullOrWhiteSpace(ownKit.Name) ? presetName(trackDefinition, culture) : ownKit.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.Wavetable && WaveSerializer.TryDecode(trackDefinition.InstrumentData) is { } ownWaveSound)
         {
-            return string.IsNullOrWhiteSpace(ownWaveSound.Name) ? trackDefinition.PresetIdentifier : ownWaveSound.Name;
+            return string.IsNullOrWhiteSpace(ownWaveSound.Name) ? presetName(trackDefinition, culture) : ownWaveSound.Name;
         }
 
         if (trackDefinition.InstrumentKind == InstrumentKind.GmSynth)
@@ -289,9 +289,13 @@ public static class InstrumentCatalog
             return SamplerSoundName(trackDefinition, culture);
         }
 
-        InstrumentPresetInfo? preset = PresetsFor(trackDefinition.InstrumentKind).FirstOrDefault(presetInfo => presetInfo.Identifier == trackDefinition.PresetIdentifier);
-        return preset?.Name.ForCulture(culture) ?? trackDefinition.PresetIdentifier;
+        return presetName(trackDefinition, culture);
     }
+
+    // Name des Werksklangs, auf dem ein Klang beruht; die Kennung nur, wenn es ihn nicht (mehr) gibt.
+    private static string presetName(TrackDefinition trackDefinition, CultureInfo culture)
+        => PresetsFor(trackDefinition.InstrumentKind).FirstOrDefault(presetInfo => presetInfo.Identifier == trackDefinition.PresetIdentifier)?.Name.ForCulture(culture)
+            ?? trackDefinition.PresetIdentifier;
 
     /// <summary>Name eines Sampler-Klangs: eigener Name, sonst Werksklang, Song bzw. Bibliothek oder erste Zone.</summary>
     public static string SamplerSoundName(TrackDefinition trackDefinition, CultureInfo culture)

@@ -89,11 +89,11 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
         _tour.Do(12.5, "Standard", () => main.HeaderLevelIndex = 1);
         _tour.Do(16.8, "Profi", () => main.HeaderLevelIndex = 2);
         _tour.Do(21.2, "Befehle", () => main.CommandPalette.OpenCommand.Execute(null));
-        const string Query = "tempo";
+        const string Query = "export";
         for (int length = 1; length <= Query.Length; length++)
         {
             string text = Query[..length];
-            _tour.Do(21.8 + (length * 0.28), "Suche " + text, () => main.CommandPalette.QueryText = text);
+            _tour.Do(21.8 + (length * 0.25), "Suche " + text, () => main.CommandPalette.QueryText = text);
         }
 
         _tour.Do(25.6, "Hilfe", () =>
@@ -138,8 +138,6 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
             }
 
             main.OpenClipInEditor(drums);
-            main.ActiveView = WorkspaceView.Arrangement;
-            main.IsBrowserVisible = false;
             main.PianoRoll.BeginGesture();
             main.PianoRoll.CompleteGesture("Edit_AddNote");
         });
@@ -172,13 +170,18 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
 
     private void recordings()
     {
-        _tour.Open(ExampleProjectKind.NightPop, 160.0);
+        PresentationTour.Trace("öffnen");
+        _tour.Open(ExampleProjectKind.NightPop, 160.0, project => project.Tracks.Add(new TrackDefinition { Name = "Song zerlegen", InstrumentKind = InstrumentKind.Sampler, PresetIdentifier = "sampler.soul-chops", ColorToken = "track-violet" }));
+        PresentationTour.Trace("offen");
         TrackViewModel lead = _tour.Track(6);
         string takePath = Path.Combine(Path.GetTempPath(), "Gesangsmelodie.wav");
         string songPath = Path.Combine(Path.GetTempPath(), "Sperrstunde.wav");
         _tour.Render(160.0, 192.0, takePath, lead);
         _tour.Render(160.0, 208.0, songPath, null);
+        PresentationTour.Trace("gerendert");
         main.AddAudioTrack();
+        lead = _tour.Track(6);
+        PresentationTour.Trace("Audiospur");
         TrackViewModel recording = main.Tracks[^1];
         recording.Runtime.Definition.Name = "Aufnahme";
         ClipViewModel take = main.InsertAudioLoopAt(recording, "Aufnahme", takePath, 106.0, 32.0, string.Empty, 160.0)!;
@@ -188,15 +191,15 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
             lead.DeleteClip(clip);
         }
 
-        main.AddTrack(InstrumentKind.Sampler, "sampler.soul-chops", null);
-        TrackViewModel sampler = main.Tracks[^1];
-        sampler.Runtime.Definition.Name = "Song zerlegen";
+        PresentationTour.Trace("Clip");
+        TrackViewModel sampler = main.Tracks.First(track => track.Name == "Song zerlegen");
         main.OpenInstrumentEditor(sampler);
+        PresentationTour.Trace("Sampler");
         _tour.Do(0.0, "Song laden", () =>
         {
             _tour.Script.Pending = _tour.Editor(sampler).SamplerEditor!.LoadSongAsync(songPath);
             main.OpenClipInEditor(take);
-            main.ActiveView = WorkspaceView.Arrangement;
+            main.ActiveView = WorkspaceView.PianoRoll;
         });
         _tour.Do(0.3, "Einpassen", () => main.AudioEditor.ZoomToFitCommand.Execute(null));
         _tour.Do(3.0, "Tonhöhe", () => main.AudioEditor.Layer = AudioEditorLayer.Pitch);
@@ -367,13 +370,10 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
         pad(5.0, 42);
         pad(6.6, 36);
         _tour.Turn(8.6, 13.4, pads, "pitch", "Pads_Pitch", 0.62, 0.36, -1.0);
-        _tour.Instrument(change, 31.0, machine, 3.0, -4.0);
-        _tour.Do(change + 4.0, "Regler", () => { });
-        for (int index = 0; index < 2; index++)
-        {
-            int knob = index;
-            _tour.TurnMacro(change + 4.0 + (index * 5.6), change + 8.4 + (index * 5.6), () => _tour.Editor(machine).Card.KnobMacros.Skip(knob).First(), 1.3, index == 0 ? 0.8 : 0.25, -1.0);
-        }
+        _tour.Instrument(change, 22.0, machine, 3.0, -4.0);
+        _tour.TurnMacro(change + 2.2, 21.6, () => _tour.Editor(machine).Card.KnobMacros.First(), 1.9, 0.85, 0.2, -1.0);
+        _tour.Main(22.0, () => main.OpenClipInEditor(machine.Clips.First(clip => clip.EndBeat > _tour.BeatAt(23.0))));
+        _tour.Do(22.05, "Drum-Editor", () => main.ActiveView = WorkspaceView.PianoRoll);
 
         void pad(double seconds, int note) => _tour.Press(seconds, () => new FilmFocus(cell(note)), () => _tour.Editor(pads).PadsEditor!.SelectedPadIndex = cell(note).PadIndex);
 
@@ -423,8 +423,6 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
         _tour.Turn(drop + 2.6, 19.4, lead, "stackA", "Saw_Detune", 0.05, 0.85, -1.0);
         _tour.Main(20.0, () =>
         {
-            main.IsBrowserVisible = true;
-            main.Browser.ActiveTab = BrowserTab.Plugins;
             main.Arrangement.ZoomToFitCommand.Execute(null);
         });
     }
@@ -444,14 +442,14 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
 
     private void materia()
     {
-        _tour.Open(ExampleProjectKind.Matter, 136.0);
+        _tour.Open(ExampleProjectKind.Matter, 128.0);
         TrackViewModel pluck = _tour.Track(0);
         _tour.Instrument(0.0, 31.0, pluck, 4.5, -3.5);
         MateriaMaterialViewModel material() => _tour.Editor(pluck).MateriaEditor!.MaterialA;
-        _tour.Drag(9.0, 19.0, () => new FilmFocus(material(), "", material().Material), () => material().Material, value =>
+        _tour.Drag(9.0, 19.0, () => new FilmFocus(material(), "MateriaMaterialTrack", material().Material), () => material().Material, value =>
         {
             material().Material = value;
-            FilmPointer.Focus = new FilmFocus(material(), "", value);
+            FilmPointer.Focus = new FilmFocus(material(), "MateriaMaterialTrack", value);
         }, 1.0, 1.0, 0.25, 0.75);
         _tour.Module(21.6, pluck, "link");
         _tour.Turn(23.4, 29.4, pluck, "link", "Materia_Amount", 1.0, 0.1, -1.0);
@@ -459,7 +457,7 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
 
     private void vector()
     {
-        _tour.Open(ExampleProjectKind.Atlas, 136.0);
+        _tour.Open(ExampleProjectKind.Atlas, 124.0);
         TrackViewModel lead = _tour.Track(7);
         _tour.Instrument(0.0, 31.0, lead, 4.0, -3.0);
         _tour.Module(9.0, lead, "orbit");
@@ -470,15 +468,15 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
 
     private void nebula()
     {
-        _tour.Open(ExampleProjectKind.Observatory, 144.0);
+        _tour.Open(ExampleProjectKind.Observatory, 136.0);
         TrackViewModel violin = _tour.Track(7);
         TrackViewModel pad = _tour.Track(0);
-        _tour.Instrument(0.0, 17.5, pad, 4.0, -3.0);
-        _tour.Module(8.0, pad, "grains");
-        _tour.Turn(9.8, 16.8, pad, "grains", "Nebula_Size", 0.3, 0.95, -1.0);
-        _tour.Instrument(17.5, 31.0, violin, 3.0, -3.5);
-        _tour.Module(20.0, violin, "place");
-        _tour.Turn(21.8, 29.6, violin, "place", "Nebula_Spray", 0.6, -1.0);
+        _tour.Instrument(0.0, 14.6, pad, 4.0, -3.0);
+        _tour.Module(5.4, pad, "grains");
+        _tour.Turn(7.2, 14.0, pad, "grains", "Nebula_Size", 0.3, 0.95, -1.0);
+        _tour.Instrument(14.6, 31.0, violin, 3.0, -3.5);
+        _tour.Module(17.6, violin, "place");
+        _tour.Turn(19.4, 28.6, violin, "place", "Nebula_Spray", 0.6, -1.0);
     }
 
     private void prisma()
@@ -509,7 +507,7 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
         int matrix = moduleOf("matrixSequencer");
         editor().Zoom = 0.8;
         editor().Disconnect(filter, "audio");
-        _tour.Point(drop - 3.4, () => jack(mixer, "sum"), 1.3);
+        _tour.Point(drop - 3.4, () => jack(mixer, "sum"), 1.6);
         _tour.Do(drop - 2.0, "Greifen", () => FilmPointer.IsPressed = true);
         _tour.Do(drop - 1.8, "Ziehen", () => FilmPointer.Focus = jack(filter, "audio"));
         _tour.Do(drop - 0.03, "Stecken", () =>
@@ -532,7 +530,7 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
 
         void knob(double from, double to, string name, Func<double, double> course)
         {
-            _tour.Point(from - 1.0, () => jack(filter, name), 1.3);
+            _tour.Point(from - 1.0, () => jack(filter, name), 1.6);
             _tour.Do(from, "Greifen", () => FilmPointer.IsPressed = true);
             _tour.Glide(from + 0.02, to, part => editor().SetParameter(filter, name, course(part)));
             _tour.Do(to + 0.05, "Loslassen", () => FilmPointer.IsPressed = false);
@@ -592,8 +590,8 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
             (4, "Pad", 160.0, -0.55, 0.5, 1.0, true),
             (3, "Motiv", 160.0, 0.5, 0.25, 1.0, true),
             (5, "Puls", 160.0, 0.82, 0.5, 0.8, true),
-            (1, "Drums", 224.0, 0.0, 0.3, 0.7, false),
-            (0, "Kick", 224.0, 0.0, 0.12, 0.86, false),
+            (1, "Drums", 224.0, 0.12, 0.5, 0.7, false),
+            (0, "Kick", 224.0, -0.06, 0.05, 0.86, false),
             (2, "Bass", 224.0, -0.35, 0.2, 0.82, false),
             (6, "Riff", 224.0, 0.42, 0.16, 0.76, false),
         ];
@@ -626,7 +624,7 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
         main.Project.Playground.Energy = 0.4;
         main.Project.Playground.PanelHeight = 260.0;
         stage.Load();
-        stage.IsBrowserVisible = false;
+        stage.IsBrowserVisible = true;
         double bar = 4.0 * 60.0 / 134.0;
         _tour.Glide(4.0, 8.4, part => place("Motiv", InstrumentTour.Mix(0.5, -0.8, InstrumentTour.Ease(part)), 0.2));
         _tour.Glide(4.6, 9.0, part => place("Pad", InstrumentTour.Mix(-0.55, 0.6, InstrumentTour.Ease(part)), 0.45));
@@ -676,8 +674,8 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
         TrackViewModel strings = _tour.Track(2);
         _tour.Do(0.0, "Kette", () =>
         {
-            main.ShowTrackDevicesCommand.Execute(keys);
-            main.ActiveView = WorkspaceView.DeviceChain;
+            main.SelectTrack(keys);
+            main.ActiveView = WorkspaceView.Mixer;
         });
         _tour.Effect(6.0, 10.0, 7.4, strings, "eq");
         _tour.Effect(10.0, 14.0, 11.3, keys, "filter");
@@ -730,7 +728,7 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
             lead.RemoveAll(effect => effect.Kind == "delay");
             PresentationTour.Add(lead, "delay", ("sync", 6), ("feedback", 55), ("pingPong", 1), ("mix", 45));
             PresentationTour.Add(lead, "pump", ("rate", 8), ("depth", 95), ("release", 80));
-            PresentationTour.Add(project.Tracks[1].Effects, "tuner", ("reference", 440));
+            lead.Insert(0, new EffectDefinition { Kind = "tuner", IsBypassed = true, Parameters = new() { ["reference"] = 440 } });
             project.MasterEffects.Insert(0, new EffectDefinition { Kind = "buildup", IsBypassed = false, Parameters = new() { ["filter"] = 3_000, ["resonance"] = 60, ["noise"] = 45, ["wash"] = 45 } });
         });
         double lead = _tour.SecondsAt(128.0);
@@ -745,7 +743,7 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
         double drop = _tour.SecondsAt(160.0);
         _tour.Drag(20.8, drop - 0.1, () => new FilmFocus(amount(), "Knob"), () => amount().KnobPosition, place => amount().KnobPosition = place, 0.0, 1.0);
         _tour.Do(drop, "Drop", () => amount().KnobPosition = 0.0);
-        _tour.Effect(drop + 1.0, 31.0, drop + 2.0, _tour.Track(1), "tuner");
+        _tour.Effect(drop + 1.0, 31.0, drop + 2.0, melody, "tuner");
     }
 
     private void vocoderAndMidi()
@@ -816,6 +814,9 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
             main.ActiveView = WorkspaceView.Visualizer;
             main.Visualizer.PanelTab = Visualizer.VisualizerPanelTab.Video;
         });
+        _tour.Point(4.0, () => new FilmFocus(null, "Named", RackName: _tour.Text("Visualizer_ExportVideo")));
+        _tour.Do(6.4, "Drücken", () => FilmPointer.IsPressed = true);
+        _tour.Do(6.7, "Loslassen", () => FilmPointer.IsPressed = false);
     }
 
     private ClipViewModel clipAt(int trackIndex, double beat) => main.Tracks[trackIndex].Clips.First(clip => clip.StartBeat <= beat + 1e-6 && clip.EndBeat > beat + 0.01);
