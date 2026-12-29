@@ -58,6 +58,7 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
             case "p_24": vocoderAndMidi(); break;
             case "p_25": mixing(); break;
             case "p_30": video(); break;
+            case "p_31": visualizerStyles(); break;
             default: throw new InvalidOperationException(name);
         }
 
@@ -815,6 +816,22 @@ public sealed class PresentationFilmScenes(MainViewModel main, IFilmAudio audio,
         _tour.Point(4.0, () => new FilmFocus(null, "Named", RackName: _tour.Text("Visualizer_ExportVideo")));
         _tour.Do(6.4, "Drücken", () => FilmPointer.IsPressed = true);
         _tour.Do(6.7, "Loslassen", () => FilmPointer.IsPressed = false);
+    }
+
+    private void visualizerStyles()
+    {
+        _tour.Open(ExampleProjectKind.PianoBallad, 108.0);
+        string[] styles = ["racer", "android", "blaster", "city", "spectrum"];
+        _tour.Do(0.0, "Visualizer", () =>
+        {
+            main.ActiveView = WorkspaceView.Visualizer;
+            main.Visualizer.PanelTab = Visualizer.VisualizerPanelTab.Style;
+        });
+        for (int index = 0; index < styles.Length; index++)
+        {
+            string style = styles[index];
+            _tour.Do(index * 6.0, style, () => main.Visualizer.Style = main.Visualizer.Styles.First(item => item.Style.Identifier == style).Style);
+        }
     }
 
     private ClipViewModel clipAt(int trackIndex, double beat) => main.Tracks[trackIndex].Clips.First(clip => clip.StartBeat <= beat + 1e-6 && clip.EndBeat > beat + 0.01);

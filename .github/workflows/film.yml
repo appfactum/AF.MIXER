@@ -1,7 +1,7 @@
 name: Film
 on:
   push:
-    branches: [film-rondo]
+    branches: [readme-aufnahme]
 permissions:
   contents: write
 jobs:
@@ -51,7 +51,7 @@ jobs:
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
           $folder = Join-Path $env:APPDATA 'AF.MIXER'
           New-Item -ItemType Directory -Force $folder | Out-Null
-          '{"IsFirstRunCompleted":true,"ShowStartPage":false,"ScanPluginsOnStart":false,"DesignGeneration":1,"PerformanceGeneration":1,"Language":"de","Theme":"Dark","IsPrecomputeEnabled":false}' | Set-Content "$folder\settings.json"
+          '{"IsFirstRunCompleted":true,"ShowStartPage":false,"ScanPluginsOnStart":false,"DesignGeneration":1,"PerformanceGeneration":1,"Language":"en","Theme":"Dark","IsPrecomputeEnabled":false}' | Set-Content "$folder\settings.json"
           Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' EnableTransparency 0 -Type DWord -Force
           $env:AFMIXER_FILM = '${{ matrix.szene }}'
           $env:AFMIXER_FILM_OUT = "$pwd\film"
@@ -85,8 +85,8 @@ jobs:
           ls -la bilder | tail -300
           git config user.name pruefung
           git config user.email pruefung@localhost
-          git checkout --orphan pruefung-bilder
+          git checkout --orphan readme-bilder
           git reset -q
           git add -f bilder
           git commit -q -m "Bilder"
-          git push -q -f origin pruefung-bilder
+          git push -q -f origin readme-bilder

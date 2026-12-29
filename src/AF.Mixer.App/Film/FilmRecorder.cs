@@ -229,9 +229,9 @@ internal static class FilmRecorder
             if (encoder is null)
             {
                 BitmapSource still = BitmapSource.Create(FrameWidth, FrameHeight, 96, 96, PixelFormats.Bgr32, null, s_frame, FrameWidth * 4);
-                JpegBitmapEncoder jpeg = new() { QualityLevel = 85 };
-                jpeg.Frames.Add(BitmapFrame.Create(new TransformedBitmap(still, new ScaleTransform(0.625, 0.625))));
-                using FileStream file = File.Create(Path.Combine(folder, $"{scene}-{seconds:000.0}.jpg"));
+                PngBitmapEncoder jpeg = new();
+                jpeg.Frames.Add(BitmapFrame.Create(still));
+                using FileStream file = File.Create(Path.Combine(folder, $"{scene}-{seconds:000.0}.png"));
                 jpeg.Save(file);
                 if (hasStage)
                 {
