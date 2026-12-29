@@ -66,7 +66,12 @@ internal static class FilmRecorder
             MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
             assistantWindow.Show();
         });
-        FilmScript script = scene.StartsWith("d_", StringComparison.Ordinal) ? new SongFilmScenes(main, audio).Create(scene)
+        FilmScript script = scene.StartsWith("p_", StringComparison.Ordinal) ? new PresentationFilmScenes(main, audio, assistant =>
+            {
+                MasterAssistantWindow assistantWindow = new() { DataContext = assistant, Owner = window };
+                assistantWindow.Show();
+            }).Create(scene)
+            : scene.StartsWith("d_", StringComparison.Ordinal) ? new SongFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("v_", StringComparison.Ordinal) ? new VocoderFilmScenes(main, audio, new PromptStage(window)).Create()
             : scene.StartsWith("e_", StringComparison.Ordinal) ? new EffectFilmScenes(main, audio).Create(scene)
             : scene.StartsWith("r_", StringComparison.Ordinal) ? new RondoFilmScenes(main, audio).Create(scene)
@@ -98,7 +103,7 @@ internal static class FilmRecorder
         float[] block = new float[SamplesPerFrame];
         byte[] soundBytes = new byte[SamplesPerFrame * 4];
         Process? encoder = stillSeconds > 0 ? null : startEncoder(Path.Combine(folder, scene + ".mp4"), FrameWidth, FrameHeight);
-        bool hasStage = scene.StartsWith("s_", StringComparison.Ordinal) || scene is "i_swarm" or "r_open" or "r_outro" or "r_vary";
+        bool hasStage = scene.StartsWith("s_", StringComparison.Ordinal) || scene is "i_swarm" or "p_13" or "r_open" or "r_outro" or "r_vary";
         bool isRondoStage = hasStage && scene.StartsWith("r_", StringComparison.Ordinal);
         FilmMouse mouse = new(message => s_log!.WriteLine(message));
         Process? stageEncoder = stillSeconds > 0 || !hasStage ? null : startEncoder(Path.Combine(folder, scene + "-stage.mp4"), StageWidth, StageHeight);
@@ -198,6 +203,7 @@ internal static class FilmRecorder
             {
                 "recording" => Application.Current.Windows.OfType<RecordingWindow>().FirstOrDefault(candidate => candidate.IsVisible),
                 "prompt" => Application.Current.Windows.OfType<PromptWindow>().FirstOrDefault(candidate => candidate.IsVisible),
+                "help" => Application.Current.Windows.OfType<HelpCenterWindow>().FirstOrDefault(candidate => candidate.IsVisible),
                 _ => null,
             };
             if (overlay is not null)
