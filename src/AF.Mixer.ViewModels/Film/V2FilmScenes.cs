@@ -381,7 +381,13 @@ public sealed class V2FilmScenes(MainViewModel main, IFilmAudio audio, Action<Ma
             editor.SetSelectionPasses(new DrumPassCondition(DrumPassRule.EveryNth, 2, 1));
             editor.Editor.ZoomToFitCommand.Execute(null);
         });
-        _tour.Do(5.2, "Karte", () => open(editor.CreateHitCard(editor.Rows.IndexOf(rowFor(36)), 39)));
+        _tour.Do(5.2, "Karte", () =>
+        {
+            editor.Editor.ZoomToFitCommand.Execute(null);
+            open(editor.CreateDistributeCard(rowFor(42)));
+            _card!.Sliders[0].Value = 5;
+            _card!.Sliders[1].Value = 2;
+        });
         _tour.Do(8.0, "Griff", () =>
         {
             close();
