@@ -2468,7 +2468,16 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 242.4 Alt+Klick auf einen Schlag in der letzten Wiederholung: Er fehlt nur dort. Alt+Klick auf ein leeres Feld setzt ihn nur dort (Punkt in der Ecke). Das Hauptmenü öffnet sich beim Loslassen von Alt nicht.
 - [ ] 242.5 Rechtsklick auf einen Schlag: „Gilt“ auf „Nur hier“ stellen und die Lautstärke ändern. Nur dieser Schlag ändert sich. „Überall“ stellt ihn wieder her.
 - [ ] 242.6 Karte → „Spielt“ → „Jedes 2. Mal“: In den anderen Durchläufen steht ein leerer Rahmen. Ein Klick darauf lässt den Schlag wieder jedes Mal spielen.
-- [ ] 242.7 Hi-Hat auf „3 Viertel“ stellen: Unter dem Raster steht, wann sich alle Zeilen wieder treffen. „Clip auf die volle Runde verlängern“ im selben Menü passt den Clip an.
+- [ ] 242.7 Hi-Hat auf „3 Viertel“ stellen: Unter dem Raster steht „Gemeinsame Runde“ mit der Länge, nach der alle Zeilen wieder zusammen beginnen. „Clip auf die volle Runde verlängern“ im selben Menü passt den Clip an.
 - [ ] 242.8 Clip mit 1 Takt, Hi-Hat auf „Länger“ → „4 Takte“: Der Clip wächst auch im Arrangement auf 4 Takte, die anderen Zeilen wiederholen sich.
 - [ ] 242.9 Clip im Arrangement länger und kürzer ziehen und teilen: Kein Schlag geht verloren.
 - [ ] 242.10 Dasselbe in einem Launcher-Clip und in einem Schlagzeug-Platz auf dem Spielplatz. Projekt speichern und neu öffnen: Längen und Ausnahmen sind erhalten.
+
+## 243. Drum-Editor: Schläge verteilen
+
+- [ ] 243.1 Rechtsklick auf den Kopf der Hi-Hat → „Schläge verteilen …“: Die Karte öffnet sich unter der Zeile, die Schläge bleiben sichtbar.
+- [ ] 243.2 „Schläge“ auf 5 ziehen: „5 auf 16“ steht daneben, das Raster folgt sofort. Mit Wiedergabe in Schleife ist der neue Rhythmus nach dem Loslassen zu hören.
+- [ ] 243.3 „Versatz“ ziehen: Das Muster wandert nach rechts und läuft vorne wieder herein.
+- [ ] 243.4 „Auf“ von „1 Takt“ auf „2 Takte“ stellen: „Schläge“ reicht jetzt bis 32, der Griff des Reglers steht richtig.
+- [ ] 243.5 „Muster von vorher“ stellt die alten Schläge mit ihren Lautstärken her. Strg+Z nimmt jeden Zug einzeln zurück und schließt die Karte.
+- [ ] 243.6 Zeile mit eigener Länge „3 Viertel“: Verteilt wird auf 12 Schritte, die blassen Wiederholungen folgen.

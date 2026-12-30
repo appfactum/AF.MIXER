@@ -423,6 +423,95 @@ public sealed class DrumLaneTests
         }
     }
 
+    /// <summary>Verteilen rechnet die bekannten Rhythmen; ein vorhandener wird mit Versatz erkannt.</summary>
+    [Fact]
+    public void Distribution_IsEvenAndDetected()
+    {
+        static int[] hitSteps(DrumDistribution distribution) => [.. Enumerable.Range(0, distribution.StepCount).Where(distribution.HasHitAt)];
+        Assert.Equal([0, 3, 6], hitSteps(new DrumDistribution(3, 8, 0)));
+        Assert.Equal([0, 4, 7, 10, 13], hitSteps(new DrumDistribution(5, 16, 0)));
+        Assert.Empty(hitSteps(new DrumDistribution(0, 16, 3)));
+        for (int stepCount = 1; stepCount <= 32; stepCount++)
+        {
+            for (int hitCount = 0; hitCount <= stepCount; hitCount++)
+            {
+                int offset = (hitCount * 7) % stepCount;
+                int[] steps = hitSteps(new DrumDistribution(hitCount, stepCount, offset));
+                Assert.Equal(hitCount, steps.Length);
+                Assert.Equal(steps, hitSteps(DrumDistribution.Detect(steps.ToHashSet(), stepCount)));
+            }
+        }
+    }
+
+    /// <summary>Karte „Verteilen“: sofort hörbar, behält Lautstärken, ein Rückgängig-Schritt je Zug, passt sich der Wahl an.</summary>
+    [Fact]
+    public void DistributeCard_FillsTheRow()
+    {
+        using MainViewModel main = open(8, out DrumEditorViewModel editor, (Kick, 0), (Kick, 5), (Snare, 4));
+        clipOf(main).Notes.First(note => note.NoteNumber == Kick).Velocity = 0.55;
+        AF.Mixer.ViewModels.Cards.EditorCardViewModel card = editor.CreateDistributeCard(row(editor, Kick))!;
+        bool isClosed = false;
+        card.CloseRequested += (_, _) => isClosed = true;
+        Assert.Equal(2, card.Sliders[0].Value);
+        card.Sliders[0].BeginCommand.Execute(null);
+        card.Sliders[0].Value = 9;
+        card.Sliders[0].Value = 5;
+        card.Sliders[0].EndCommand.Execute(null);
+        Assert.Equal([0, 4, 7, 10, 13, 16, 20, 23, 26, 29], steps(main, Kick));
+        Assert.Equal([4], steps(main, Snare));
+        Assert.Equal(0.55, clipOf(main).Notes.Where(note => note.NoteNumber == Kick).MinBy(note => note.StartBeat)!.Velocity, 6);
+        card.Sliders[1].Value = 2;
+        Assert.Equal([2, 6, 9, 12, 15, 18, 22, 25, 28, 31], steps(main, Kick));
+
+        // Auf den ganzen Clip: 5 auf 32, der Regler reicht jetzt bis 32.
+        card.Choices[0].Options[^1].SelectCommand.Execute(null);
+        Assert.Equal(32, card.Sliders[0].Maximum);
+        Assert.Equal(5, steps(main, Kick).Length);
+        Assert.False(isClosed);
+        main.UndoCommand.Execute(null);
+        Assert.True(isClosed);
+        Assert.Equal([2, 6, 9, 12, 15, 18, 22, 25, 28, 31], steps(main, Kick));
+        main.UndoCommand.Execute(null);
+        main.UndoCommand.Execute(null);
+        Assert.Equal([0, 5], steps(main, Kick));
+    }
+
+    /// <summary>Zeile mit eigener Länge: verteilt auf das Muster, Wiederholungen folgen; „Muster von vorher“ stellt alles her.</summary>
+    [Fact]
+    public void DistributeCard_UsesTheRowLength()
+    {
+        using MainViewModel main = open(6, out DrumEditorViewModel editor, (Kick, 1), (Snare, 4));
+        editor.SetRowLength(row(editor, Kick), 3);
+        editor.ToggleOnlyHere(indexOf(editor, Kick), 14);
+        string before = snapshot(main);
+        AF.Mixer.ViewModels.Cards.EditorCardViewModel card = editor.CreateDistributeCard(row(editor, Kick))!;
+        Assert.Empty(card.Choices);
+        Assert.Equal(1, card.Sliders[1].Value);
+        card.Sliders[1].Value = 0;
+        card.Sliders[0].Value = 4;
+        Assert.Equal([0, 3, 6, 9, 12, 14, 15, 18, 21], steps(main, Kick));
+        Assert.Equal(3, clipOf(main).DrumLanes!.Single().LengthBeats);
+        Assert.False(DrumLanes.Settle(clipOf(main).Clone()));
+        card.Entries[0].Command!.Execute(null);
+        Assert.Equal(before, snapshot(main));
+        Assert.NotNull(editor.BuildRowMenu(row(editor, Kick)));
+        card.Close();
+    }
+
+    /// <summary>Leere Zeile: Der Regler füllt sie, und eine stumme Zeile bleibt stumm.</summary>
+    [Fact]
+    public void DistributeCard_FillsEmptyAndKeepsMutedRows()
+    {
+        using MainViewModel main = open(4, out DrumEditorViewModel editor, (Kick, 0), (Snare, 4));
+        editor.ClearRow(row(editor, Snare));
+        editor.CreateDistributeCard(row(editor, Snare))!.Sliders[0].Value = 2;
+        Assert.Equal([0, 8], steps(main, Snare));
+        row(editor, Kick).ToggleMuteCommand.Execute(null);
+        editor.CreateDistributeCard(row(editor, Kick))!.Sliders[0].Value = 4;
+        Assert.Equal([0, 4, 8, 12], steps(main, Kick));
+        Assert.All(clipOf(main).Notes.Where(note => note.NoteNumber == Kick), note => Assert.True(note.IsMuted));
+    }
+
     private static string snapshot(MainViewModel main)
     {
         MidiClipDefinition clip = clipOf(main).Clone();

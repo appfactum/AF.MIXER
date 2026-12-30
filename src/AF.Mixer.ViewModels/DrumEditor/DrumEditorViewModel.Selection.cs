@@ -355,6 +355,7 @@ public sealed partial class DrumEditorViewModel
             MenuEntryViewModel.Item(_localizationService["DrumEditor_RotateLeft"], whenHits(() => RotateRow(row, -1))),
             MenuEntryViewModel.Item(_localizationService["DrumEditor_RotateRight"], whenHits(() => RotateRow(row, 1))),
             MenuEntryViewModel.Submenu(_localizationService["DrumEditor_LengthMenu"], BuildLengthMenu(row)),
+            MenuEntryViewModel.Item(_localizationService["DrumEditor_Distribute"], new RelayCommand(() => requestDistributeCard(row))),
             MenuEntryViewModel.Item(_localizationService["DrumEditor_RepeatBarRow"], new RelayCommand(() => RepeatBarAtCursor(row), () => hasHits && !row.HasOwnLength)),
             MenuEntryViewModel.Separator(),
             MenuEntryViewModel.Item(_localizationService["DrumEditor_ClearRow"], whenHits(() => ClearRow(row))),
@@ -417,7 +418,7 @@ public sealed partial class DrumEditorViewModel
         int noteNumber = row.NoteNumber;
         int stepCount = StepCount;
         double stepBeats = StepBeats;
-        Editor.ApplyBulkEdit(clip => 
+        Editor.ApplyBulkEdit(clip =>
         {
             if (DrumLanes.Find(clip, noteNumber) is not null)
             {

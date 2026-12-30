@@ -26349,7 +26349,7 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
     <value>Extend clip to the full cycle ({0})</value>
   </data>
   <data name="DrumEditor_CycleHint" xml:space="preserve">
-    <value>All rows meet again after {0}</value>
+    <value>Full cycle: {0}</value>
   </data>
   <data name="DrumEditor_CycleTooLong" xml:space="preserve">
     <value>The rows meet again only after more than 64 bars</value>
@@ -26431,5 +26431,38 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   </data>
   <data name="Status_DrumLanesDetached" xml:space="preserve">
     <value>Drum rows with their own length were turned into individual hits.</value>
+  </data>
+  <data name="DrumEditor_Distribute" xml:space="preserve">
+    <value>Distribute hits …</value>
+  </data>
+  <data name="DrumEditor_DistributeTitle" xml:space="preserve">
+    <value>Distribute · {0}</value>
+  </data>
+  <data name="DrumEditor_DistributeHits" xml:space="preserve">
+    <value>Hits</value>
+  </data>
+  <data name="DrumEditor_DistributeCount" xml:space="preserve">
+    <value>{0} in {1}</value>
+  </data>
+  <data name="DrumEditor_DistributeOffset" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="DrumEditor_DistributeSpan" xml:space="preserve">
+    <value>Across</value>
+  </data>
+  <data name="DrumEditor_DistributeRestore" xml:space="preserve">
+    <value>Restore previous pattern</value>
+  </data>
+  <data name="Help_DrumDistributeHits" xml:space="preserve">
+    <value>Places this many hits as evenly as possible. 4 in 16 is a straight beat, 3 in 8 or 5 in 16 gives a syncopated groove.</value>
+  </data>
+  <data name="Help_DrumDistributeOffset" xml:space="preserve">
+    <value>Starts the distribution this many steps later.</value>
+  </data>
+  <data name="Help_DrumDistributeSpan" xml:space="preserve">
+    <value>The section the hits are distributed across. It repeats until the end of the clip.</value>
+  </data>
+  <data name="Edit_DrumDistribute" xml:space="preserve">
+    <value>Distribute hits</value>
   </data>
 </root>

@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Drum-Editor: Schläge verteilen
+
+- **Schläge verteilen:** Rechtsklick auf den Zeilenkopf öffnet eine Karte mit zwei Reglern. „Schläge“ setzt eine Zahl von Schlägen möglichst gleichmäßig (euklidischer Rhythmus, etwa 5 auf 16), „Versatz“ lässt sie später beginnen. Das Ergebnis ist sofort im Raster zu sehen.
+- Verteilt wird auf 1 Takt, 2 Takte oder den ganzen Clip, bei Zeilen mit eigener Länge auf deren Muster.
+- Schläge, die auf ihrem Schritt bleiben, behalten ihre Lautstärke und übrigen Werte. „Muster von vorher“ stellt den alten Stand wieder her.
+
 ## Drum-Editor: eigene Länge je Zeile
 
 - **Muster mit eigener Länge:** Jede Zeile kann kürzer sein als der Clip und wiederholt sich dann von selbst, etwa Bassdrum 2 Takte und Hi-Hat 4 Takte. Einstellen über den Knopf im Zeilenkopf oder durch Ziehen am rechten Ende des Musters.

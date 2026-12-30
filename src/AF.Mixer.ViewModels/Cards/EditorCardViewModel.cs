@@ -51,6 +51,7 @@ public sealed record CardSliderBinding(Func<double> Read, Action<double> Apply, 
 public sealed class CardSliderViewModel : ObservableObject
 {
     private readonly CardSliderBinding _binding;
+    private readonly Func<double> _maximumProvider;
     private bool _isDragging;
 
     /// <summary>Erzeugt einen Regler.</summary>
@@ -61,12 +62,25 @@ public sealed class CardSliderViewModel : ObservableObject
     /// <param name="step">Schrittweite (der Wert rastet darauf ein).</param>
     /// <param name="binding">Wirkung.</param>
     public CardSliderViewModel(string title, string helpKey, double minimum, double maximum, double step, CardSliderBinding binding)
+        : this(title, helpKey, minimum, () => maximum, step, binding)
     {
+    }
+
+    /// <summary>Erzeugt einen Regler, dessen größter Wert sich ändern kann.</summary>
+    /// <param name="title">Name.</param>
+    /// <param name="helpKey">Hilfetext.</param>
+    /// <param name="minimum">Kleinster Wert.</param>
+    /// <param name="maximumProvider">Liest den größten Wert.</param>
+    /// <param name="step">Schrittweite (der Wert rastet darauf ein).</param>
+    /// <param name="binding">Wirkung.</param>
+    public CardSliderViewModel(string title, string helpKey, double minimum, Func<double> maximumProvider, double step, CardSliderBinding binding)
+    {
+        ArgumentNullException.ThrowIfNull(maximumProvider);
         ArgumentNullException.ThrowIfNull(binding);
+        _maximumProvider = maximumProvider;
         Title = title;
         HelpKey = helpKey;
         Minimum = minimum;
-        Maximum = maximum;
         Step = step;
         _binding = binding;
         BeginCommand = new RelayCommand(begin);
@@ -83,7 +97,7 @@ public sealed class CardSliderViewModel : ObservableObject
     public double Minimum { get; }
 
     /// <summary>Größter Wert.</summary>
-    public double Maximum { get; }
+    public double Maximum => _maximumProvider();
 
     /// <summary>Schrittweite.</summary>
     public double Step { get; }
@@ -132,6 +146,8 @@ public sealed class CardSliderViewModel : ObservableObject
     /// <summary>Wert neu lesen.</summary>
     internal void Refresh()
     {
+        // Zuerst die Grenze: Sonst begrenzt der Regler den neuen Wert noch auf die alte.
+        OnPropertyChanged(nameof(Maximum));
         OnPropertyChanged(nameof(Value));
         OnPropertyChanged(nameof(ValueText));
     }

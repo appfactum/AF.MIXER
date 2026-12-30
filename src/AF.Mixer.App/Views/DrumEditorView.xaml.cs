@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Threading;
 using AF.Mixer.ViewModels.Drums;
 
 namespace AF.Mixer.App.Views;
@@ -38,12 +39,24 @@ public partial class DrumEditorView : UserControl
         if (_observedEditor is not null)
         {
             _observedEditor.PropertyChanged -= OnEditorPropertyChanged;
+            _observedEditor.CardRequested -= OnCardRequested;
         }
 
         _observedEditor = changeArguments.NewValue as DrumEditorViewModel;
         if (_observedEditor is not null)
         {
             _observedEditor.PropertyChanged += OnEditorPropertyChanged;
+            _observedEditor.CardRequested += OnCardRequested;
+        }
+    }
+
+    // Unter der Zeile, damit ihre Schläge beim Einstellen sichtbar bleiben; erst öffnen, wenn das Menü zu ist.
+    private void OnCardRequested(object? sender, DrumCardRequestedEventArgs cardEventArguments)
+    {
+        if (IsVisible)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, () => EditorCardView.ShowAt(
+                StepGrid, cardEventArguments.Card, new Point(8.0, ((cardEventArguments.RowIndex + 1) * DrumEditorViewModel.RowHeight) + 6.0)));
         }
     }
 

@@ -26350,7 +26350,7 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
     <value>Clip auf die volle Runde verlängern ({0})</value>
   </data>
   <data name="DrumEditor_CycleHint" xml:space="preserve">
-    <value>Alle Zeilen treffen sich nach {0} wieder</value>
+    <value>Gemeinsame Runde: {0}</value>
   </data>
   <data name="DrumEditor_CycleTooLong" xml:space="preserve">
     <value>Die Zeilen treffen sich erst nach über 64 Takten wieder</value>
@@ -26432,5 +26432,38 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   </data>
   <data name="Status_DrumLanesDetached" xml:space="preserve">
     <value>Drum-Zeilen mit eigener Länge wurden in einzelne Schläge umgewandelt.</value>
+  </data>
+  <data name="DrumEditor_Distribute" xml:space="preserve">
+    <value>Schläge verteilen …</value>
+  </data>
+  <data name="DrumEditor_DistributeTitle" xml:space="preserve">
+    <value>Verteilen · {0}</value>
+  </data>
+  <data name="DrumEditor_DistributeHits" xml:space="preserve">
+    <value>Schläge</value>
+  </data>
+  <data name="DrumEditor_DistributeCount" xml:space="preserve">
+    <value>{0} auf {1}</value>
+  </data>
+  <data name="DrumEditor_DistributeOffset" xml:space="preserve">
+    <value>Versatz</value>
+  </data>
+  <data name="DrumEditor_DistributeSpan" xml:space="preserve">
+    <value>Auf</value>
+  </data>
+  <data name="DrumEditor_DistributeRestore" xml:space="preserve">
+    <value>Muster von vorher</value>
+  </data>
+  <data name="Help_DrumDistributeHits" xml:space="preserve">
+    <value>Setzt so viele Schläge möglichst gleichmäßig. 4 auf 16 ist gerade, 3 auf 8 oder 5 auf 16 ergibt einen versetzten Groove.</value>
+  </data>
+  <data name="Help_DrumDistributeOffset" xml:space="preserve">
+    <value>Lässt die Verteilung um so viele Schritte später beginnen.</value>
+  </data>
+  <data name="Help_DrumDistributeSpan" xml:space="preserve">
+    <value>Der Abschnitt, auf den die Schläge verteilt werden. Er wiederholt sich bis zum Clip-Ende.</value>
+  </data>
+  <data name="Edit_DrumDistribute" xml:space="preserve">
+    <value>Schläge verteilen</value>
   </data>
 </root>
