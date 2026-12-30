@@ -384,16 +384,19 @@ public sealed class V2FilmScenes(MainViewModel main, IFilmAudio audio, Action<Ma
         _tour.Do(5.2, "Karte", () =>
         {
             editor.Editor.ZoomToFitCommand.Execute(null);
-            open(editor.CreateDistributeCard(rowFor(42)));
-            _card!.Sliders[0].Value = 5;
-            _card!.Sliders[1].Value = 2;
+            editor.SetRowStep(rowFor(42), 1.0 / 3.0);
+            editor.CreateDistributeCard(rowFor(42))!.Sliders[0].Value = 12;
+            editor.SetRowLocked(rowFor(38), true);
+            open(editor.CreateRowSwingCard(rowFor(36)));
+            _card!.Sliders[0].Value = 60;
         });
         _tour.Do(8.0, "Griff", () =>
         {
             close();
-            editor.BeginLengthDrag(editor.Rows.IndexOf(rowFor(42)));
-            editor.DragLengthTo(6.0);
-            editor.EndLengthDrag();
+            editor.SetRowLocked(rowFor(36), true);
+            editor.Styles[5].SelectCommand.Execute(null);
+            editor.SuggestionDensity = DrumDensity.Dense;
+            editor.SuggestCommand.Execute(null);
         });
 
         DrumRowViewModel rowFor(int noteNumber) => editor.Rows.First(row => row.NoteNumber == noteNumber);
