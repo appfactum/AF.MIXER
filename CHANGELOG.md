@@ -2,6 +2,13 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Drum-Editor: Raster und Swing je Zeile, neue Vorschläge
+
+- **Eigenes Raster je Zeile:** Zum Beispiel Hi-Hat in Triolen über gerader Bassdrum. Rechtsklick auf den Zeilenkopf → „Raster dieser Zeile“. Beim Wechsel zwischen geraden Schritten und Triolen rücken die Schläge auf das neue Raster. Verschieben, Kopieren, Verteilen und die Werte unter dem Raster arbeiten mit gemischten Rastern.
+- **Eigener Swing je Zeile:** „Swing dieser Zeile …“ öffnet einen Regler. Er gilt in Wiedergabe, Launcher, Spielplatz, MIDI- und Audio-Export.
+- **Neuer Vorschlag:** Im Groove-Helfer erzeugt „Neu würfeln“ einen neuen Beat im gewählten Stil, mit wenigen, normal vielen oder vielen Schlägen. Jeder Klick ergibt einen anderen, Strg+Z holt den vorigen zurück.
+- **Zeile sperren:** Gesperrte Zeilen (Schloss im Zeilenkopf) bleiben bei Vorlagen, Vorschlägen, Variation und Fill unverändert.
+
 ## Drum-Editor: Schläge verteilen
 
 - **Schläge verteilen:** Rechtsklick auf den Zeilenkopf öffnet eine Karte mit zwei Reglern. „Schläge“ setzt eine Zahl von Schlägen möglichst gleichmäßig (euklidischer Rhythmus, etwa 5 auf 16), „Versatz“ lässt sie später beginnen. Das Ergebnis ist sofort im Raster zu sehen.

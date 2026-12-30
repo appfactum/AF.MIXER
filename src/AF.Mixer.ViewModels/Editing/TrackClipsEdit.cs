@@ -80,6 +80,7 @@ public static class ClipSnapshots
             || !AreClose(firstClip.SwingPercent, secondClip.SwingPercent)
             || !AreSameAudio(firstClip.Audio, secondClip.Audio)
             || !AreSameRondo(firstClip.Rondo, secondClip.Rondo)
+            || !DrumRows.AreSame(firstClip.DrumRows, secondClip.DrumRows)
             || !AreSameDrumLanes(firstClip.DrumLanes, secondClip.DrumLanes))
         {
             return false;

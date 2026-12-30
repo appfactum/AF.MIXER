@@ -68,6 +68,7 @@ public static class DrumLanes
     public static void SetLength(MidiClipDefinition clip, int noteNumber, double lengthBeats, double stepBeats)
     {
         ArgumentNullException.ThrowIfNull(clip);
+        stepBeats = DrumRows.StepBeats(clip, noteNumber, stepBeats);
         // Ein Muster von AF Rondo würde die Noten sonst wieder überschreiben.
         clip.Rondo = null;
         DrumLanePattern? lane = Find(clip, noteNumber);
@@ -159,7 +160,7 @@ public static class DrumLanes
 
         foreach (DrumLanePattern lane in clip.DrumLanes ?? [])
         {
-            applyToNotes(clip, lane, stepBeats);
+            applyToNotes(clip, lane, DrumRows.StepBeats(clip, lane.NoteNumber, stepBeats));
         }
     }
 
@@ -217,7 +218,7 @@ public static class DrumLanes
             }
 
             hasChanges = true;
-            double distinctStepBeats = distinctStep(clip, lane.NoteNumber, stepBeats);
+            double distinctStepBeats = distinctStep(clip, lane.NoteNumber, DrumRows.StepBeats(clip, lane.NoteNumber, stepBeats));
             new Absorption(lane, distinctStepBeats).Apply(removed, added, onlyThisPass);
             applyToNotes(clip, lane, distinctStepBeats);
         }
@@ -327,6 +328,7 @@ public static class DrumLanes
         lane.Overrides.Remove(laneOverride);
         if (laneOverride.ReplacedStartBeat is null && laneOverride.Hit is { } hit)
         {
+            stepBeats = DrumRows.StepBeats(clip, note.NoteNumber, stepBeats);
             int slot = slotIndex(hit.StartBeat, stepBeats);
             lane.Hits.RemoveAll(candidate => slotIndex(candidate.StartBeat, stepBeats) == slot);
             lane.Hits.Add(hit);
@@ -346,7 +348,7 @@ public static class DrumLanes
     {
         if (Find(clip, noteNumber) is { } lane)
         {
-            applyToNotes(clip, lane, stepBeats);
+            applyToNotes(clip, lane, DrumRows.StepBeats(clip, noteNumber, stepBeats));
         }
     }
 
@@ -358,6 +360,7 @@ public static class DrumLanes
             return;
         }
 
+        stepBeats = DrumRows.StepBeats(clip, noteNumber, stepBeats);
         double rotate(double startBeat)
         {
             double slot = slotBeat(startBeat, stepBeats);

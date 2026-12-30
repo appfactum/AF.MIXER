@@ -82,18 +82,23 @@
               </ControlTemplate>
             </Button.Template>
             <StackPanel>
-              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis">
-                <TextBlock.Style>
-                  <Style TargetType="TextBlock" BasedOn="{StaticResource Text.BodyStrong}">
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding IsMuted}" Value="True">
-                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
-                        <Setter Property="TextDecorations" Value="Strikethrough" />
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </TextBlock.Style>
-              </TextBlock>
+              <DockPanel>
+                <!-- Gesperrt: Vorlagen und Vorschläge lassen die Zeile stehen -->
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Text.Icon}" Text="&#xE72E;" FontSize="10" Margin="0,0,4,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Brush.Accent.Text}" Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibility}}" />
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.BodyStrong}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                          <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                          <Setter Property="TextDecorations" Value="Strikethrough" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </DockPanel>
               <TextBlock Text="{Binding MetaText}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Button>
@@ -381,6 +386,15 @@
                     HorizontalAlignment="Stretch" Margin="0,4,0,0" loc:ContextHelp.Key="Help_GrooveVariation" />
             <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Groove_Fill}" Command="{Binding AddFillCommand}"
                     HorizontalAlignment="Stretch" Margin="0,6,0,8" loc:ContextHelp.Key="Help_GrooveFill" />
+
+            <!-- Neuer Vorschlag im gewählten Stil: ersetzt alles außer gesperrten Zeilen -->
+            <TextBlock Text="{loc:Loc Groove_SuggestTitle}" Style="{StaticResource Text.BodyStrong}" Margin="0,8,0,6" />
+            <ListBox Style="{StaticResource ListBox.Segments}" ItemsSource="{Binding DensityChoices}" DisplayMemberPath="Title"
+                     SelectedValuePath="Density" SelectedValue="{Binding SuggestionDensity}" HorizontalAlignment="Left"
+                     AutomationProperties.Name="{loc:Loc Groove_SuggestTitle}" loc:ContextHelp.Key="Help_GrooveDensity" />
+            <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Groove_Suggest}" Command="{Binding SuggestCommand}"
+                    HorizontalAlignment="Stretch" Margin="0,6,0,4" loc:ContextHelp.Key="Help_GrooveSuggest" />
+            <TextBlock Text="{loc:Loc Groove_SuggestHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
           </StackPanel>
         </ScrollViewer>
       </DockPanel>

@@ -18,10 +18,10 @@ public static class NoteTiming
     private const double SixteenthBeats = 0.25;
     private const double SwingTolerance = 1.0 / 48.0;
 
-    /// <summary>Beginn der Note relativ zum Clip nach Swing (gerade Sechzehntel dazwischen rücken nach hinten).</summary>
+    /// <summary>Beginn der Note relativ zum Clip nach Swing der Zeile oder des Clips (gerade Sechzehntel dazwischen rücken nach hinten).</summary>
     public static double PlayedStartBeat(MidiClipDefinition clip, NoteDefinition note)
     {
-        double swingPercent = Math.Clamp(clip.SwingPercent, StraightSwingPercent, MaximumSwingPercent);
+        double swingPercent = Math.Clamp(DrumRows.SwingPercent(clip, note.NoteNumber), StraightSwingPercent, MaximumSwingPercent);
         if (swingPercent <= StraightSwingPercent + 1e-9)
         {
             return note.StartBeat;

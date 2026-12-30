@@ -27,15 +27,24 @@ public sealed record DrumGrooveTemplate(string Identifier, string NameKey, strin
     /// <summary>Ein Sechzehntel in Schlägen.</summary>
     public const double StepBeats = 0.25;
 
-    /// <summary>Schreibt die Vorlage über die ganze Länge des Clips (bisherige Noten werden ersetzt).</summary>
+    /// <summary>Schreibt die Vorlage über die ganze Länge des Clips; ersetzt wird alles außer gesperrten Zeilen.</summary>
     public void WriteInto(MidiClipDefinition clip)
     {
-        clip.Notes.Clear();
-        clip.DrumLanes = null;
+        ArgumentNullException.ThrowIfNull(clip);
+        clip.Notes.RemoveAll(note => !DrumRows.IsLocked(clip, note.NoteNumber));
+        clip.DrumLanes?.RemoveAll(lane => !DrumRows.IsLocked(clip, lane.NoteNumber));
+        if (clip.DrumLanes is { Count: 0 })
+        {
+            clip.DrumLanes = null;
+        }
+
+        // Raster und Swing kommen mit der Vorlage; nur gesperrte Zeilen behalten ihre eigenen.
+        DrumRowSettings[] lockedRows = [.. (clip.DrumRows ?? []).Where(row => row.IsLocked)];
+        clip.DrumRows = lockedRows.Length == 0 ? null : lockedRows;
         double clipLength = Math.Max(LengthBeats, clip.LengthBeats);
         for (double barStart = 0.0; barStart < clipLength - 1e-9; barStart += LengthBeats)
         {
-            foreach (DrumGroovePart part in Parts)
+            foreach (DrumGroovePart part in Parts.Where(part => !DrumRows.IsLocked(clip, part.NoteNumber)))
             {
                 foreach (DrumGrooveHit hit in part.Hits)
                 {
@@ -176,9 +185,9 @@ public static class DrumGrooves
         {
             double barStart = barIndex * barBeats;
             double previousStart = barStart - barBeats;
-            clip.Notes.RemoveAll(note => note.StartBeat >= barStart - 1e-9 && note.StartBeat < barStart + barBeats - 1e-9);
+            clip.Notes.RemoveAll(note => !DrumRows.IsLocked(clip, note.NoteNumber) && note.StartBeat >= barStart - 1e-9 && note.StartBeat < barStart + barBeats - 1e-9);
             List<NoteDefinition> copies = [.. clip.Notes
-                .Where(note => note.StartBeat >= previousStart - 1e-9 && note.StartBeat < barStart - 1e-9)
+                .Where(note => !DrumRows.IsLocked(clip, note.NoteNumber) && note.StartBeat >= previousStart - 1e-9 && note.StartBeat < barStart - 1e-9)
                 .Select(note => { NoteDefinition copy = note.Clone(); copy.StartBeat += barBeats; return copy; })];
             clip.Notes.AddRange(copies);
 
@@ -186,7 +195,7 @@ public static class DrumGrooves
             int stepsPerBar = (int)Math.Round(barBeats / DrumGrooveTemplate.StepBeats);
             AddIfFree(clip, Kick, barStart + (DrumGrooveTemplate.StepBeats * (stepsPerBar - 3 + (random.Next(2) * 2))), Normal);
             AddIfFree(clip, Snare, barStart + (DrumGrooveTemplate.StepBeats * (random.Next(2) == 0 ? 7 : stepsPerBar - 1)), Ghost);
-            if (clip.Notes.Any(note => note.NoteNumber == ClosedHiHat))
+            if (!DrumRows.IsLocked(clip, ClosedHiHat) && !DrumRows.IsLocked(clip, OpenHiHat) && clip.Notes.Any(note => note.NoteNumber == ClosedHiHat))
             {
                 double openBeat = barStart + (DrumGrooveTemplate.StepBeats * (stepsPerBar - 2));
                 clip.Notes.RemoveAll(note => note.NoteNumber == ClosedHiHat && Math.Abs(note.StartBeat - openBeat) < 1e-6);
@@ -199,17 +208,22 @@ public static class DrumGrooves
     public static void AddFill(MidiClipDefinition clip)
     {
         double fillStart = Math.Max(0.0, clip.LengthBeats - 1.0);
-        clip.Notes.RemoveAll(note => note.StartBeat >= fillStart - 1e-9 && note.NoteNumber is not (Kick or Crash or Ride));
+        clip.Notes.RemoveAll(note => note.StartBeat >= fillStart - 1e-9 && note.NoteNumber is not (Kick or Crash or Ride) && !DrumRows.IsLocked(clip, note.NoteNumber));
         (int NoteNumber, double Velocity)[] fill = [(Snare, 0.6), (Snare, 0.7), (HighTom, 0.82), (LowTom, 0.95)];
         for (int step = 0; step < fill.Length; step++)
         {
+            if (DrumRows.IsLocked(clip, fill[step].NoteNumber))
+            {
+                continue;
+            }
+
             clip.Notes.Add(new NoteDefinition { StartBeat = fillStart + (step * DrumGrooveTemplate.StepBeats), LengthBeats = DrumGrooveTemplate.StepBeats, NoteNumber = fill[step].NoteNumber, Velocity = fill[step].Velocity });
         }
     }
 
     private static void AddIfFree(MidiClipDefinition clip, int noteNumber, double startBeat, double velocity)
     {
-        if (startBeat < clip.LengthBeats - 1e-9 && !clip.Notes.Any(note => note.NoteNumber == noteNumber && Math.Abs(note.StartBeat - startBeat) < 1e-6))
+        if (!DrumRows.IsLocked(clip, noteNumber) && startBeat < clip.LengthBeats - 1e-9 && !clip.Notes.Any(note => note.NoteNumber == noteNumber && Math.Abs(note.StartBeat - startBeat) < 1e-6))
         {
             clip.Notes.Add(new NoteDefinition { StartBeat = startBeat, LengthBeats = DrumGrooveTemplate.StepBeats, NoteNumber = noteNumber, Velocity = velocity });
         }

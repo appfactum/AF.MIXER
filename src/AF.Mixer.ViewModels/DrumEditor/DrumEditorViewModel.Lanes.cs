@@ -46,7 +46,7 @@ public sealed partial class DrumEditorViewModel
         => rowIndex >= 0 && rowIndex < Rows.Count && Editor.Clip?.Definition is { } clip ? DrumLanes.Find(clip, Rows[rowIndex].NoteNumber)?.LengthBeats : null;
 
     /// <summary>True, wenn das Feld nur eine Wiederholung des Musters zeigt.</summary>
-    public bool IsRepeatedCell(int rowIndex, int step) => RowLengthBeats(rowIndex) is double lengthBeats && StepStartBeat(step) >= lengthBeats - 1e-6;
+    public bool IsRepeatedCell(int rowIndex, int step) => RowLengthBeats(rowIndex) is double lengthBeats && StepStartBeat(rowIndex, step) >= lengthBeats - 1e-6;
 
     /// <summary>True, wenn hier ein Schlag des Musters liegt, der in diesem Durchlauf ausgelassen wird.</summary>
     public bool IsSilentCell(int rowIndex, int step) => rowIndex < Rows.Count && _silentCells.Contains((Rows[rowIndex].NoteNumber, step));
@@ -160,7 +160,8 @@ public sealed partial class DrumEditorViewModel
             return;
         }
 
-        double snappedBeats = Math.Clamp(Math.Round(lengthBeats / StepBeats), 1.0, Math.Max(1, StepCount)) * StepBeats;
+        double stepBeats = stepBeatsFor(_lengthDragNoteNumber);
+        double snappedBeats = Math.Clamp(Math.Round(lengthBeats / stepBeats), 1.0, Math.Max(1, stepCountFor(stepBeats))) * stepBeats;
         if (Math.Abs(snappedBeats - _lengthDragBeats) < 1e-9)
         {
             return;
@@ -197,14 +198,16 @@ public sealed partial class DrumEditorViewModel
     }
 
     /// <summary>Länge als Text: „2 Takte“, „3 Viertel“ oder „13 Schritte“.</summary>
-    public string LengthText(double lengthBeats)
+    /// <param name="lengthBeats">Länge in Schlägen.</param>
+    /// <param name="rowStepBeats">Schrittweite der Zeile; null = die des Editors.</param>
+    public string LengthText(double lengthBeats, double? rowStepBeats = null)
     {
         double beatsPerBar = Math.Max(1, Editor.BeatsPerBar);
         (double count, string singularKey, string pluralKey) = fitsInto(beatsPerBar, lengthBeats)
             ? (lengthBeats / beatsPerBar, "DrumEditor_LengthBar", "DrumEditor_LengthBars")
             : fitsInto(1.0, lengthBeats)
                 ? (lengthBeats, "DrumEditor_LengthBeat", "DrumEditor_LengthBeats")
-                : (lengthBeats / StepBeats, "DrumEditor_LengthStep", "DrumEditor_LengthSteps");
+                : (lengthBeats / (rowStepBeats ?? StepBeats), "DrumEditor_LengthStep", "DrumEditor_LengthSteps");
         return string.Format(CultureInfo.CurrentCulture, _localizationService[Math.Abs(count - 1.0) < 1e-6 ? singularKey : pluralKey], Math.Round(count, 2));
     }
 
@@ -294,7 +297,7 @@ public sealed partial class DrumEditorViewModel
         {
             foreach (DrumLaneHit hit in DrumLanes.Compose(lane, clip.LengthBeats))
             {
-                (int NoteNumber, int Step) cell = (lane.NoteNumber, (int)Math.Round(hit.StartBeat / StepBeats));
+                (int NoteNumber, int Step) cell = (lane.NoteNumber, (int)Math.Round(hit.StartBeat / stepBeatsFor(lane.NoteNumber)));
                 if (hit.IsSilent)
                 {
                     _silentCells.Add(cell);
@@ -311,7 +314,7 @@ public sealed partial class DrumEditorViewModel
     {
         double? ownLength = Editor.Clip?.Definition is { } clip ? DrumLanes.Find(clip, row.NoteNumber)?.LengthBeats : null;
         row.HasOwnLength = ownLength is not null;
-        row.LengthText = ownLength is double lengthBeats ? LengthText(lengthBeats) : _localizationService["DrumEditor_LengthClip"];
+        row.LengthText = ownLength is double lengthBeats ? LengthText(lengthBeats, stepBeatsFor(row.NoteNumber)) : _localizationService["DrumEditor_LengthClip"];
     }
 
     private IReadOnlyList<CardChoiceViewModel> createLaneChoices(PianoNoteViewModel hit)

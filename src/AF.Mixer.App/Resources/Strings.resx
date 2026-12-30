@@ -26465,4 +26465,67 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="Edit_DrumDistribute" xml:space="preserve">
     <value>Distribute hits</value>
   </data>
+  <data name="DrumEditor_RowStep" xml:space="preserve">
+    <value>Grid of this row</value>
+  </data>
+  <data name="DrumEditor_RowStepLikeEditor" xml:space="preserve">
+    <value>Same as editor</value>
+  </data>
+  <data name="DrumEditor_RowSwing" xml:space="preserve">
+    <value>Swing of this row …</value>
+  </data>
+  <data name="DrumEditor_RowSwingTitle" xml:space="preserve">
+    <value>Swing · {0}</value>
+  </data>
+  <data name="DrumEditor_RowSwingLikeClip" xml:space="preserve">
+    <value>Same as clip</value>
+  </data>
+  <data name="DrumEditor_RowSwingMeta" xml:space="preserve">
+    <value>Swing {0:0} %</value>
+  </data>
+  <data name="DrumEditor_RowLock" xml:space="preserve">
+    <value>Lock row</value>
+  </data>
+  <data name="Groove_SuggestTitle" xml:space="preserve">
+    <value>New suggestion</value>
+  </data>
+  <data name="Groove_Suggest" xml:space="preserve">
+    <value>Roll a new one</value>
+  </data>
+  <data name="Groove_SuggestHint" xml:space="preserve">
+    <value>Replaces every row except locked ones (right-click a row).</value>
+  </data>
+  <data name="Groove_DensitySparse" xml:space="preserve">
+    <value>Less</value>
+  </data>
+  <data name="Groove_DensityNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Groove_DensityDense" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Help_DrumRowSwing" xml:space="preserve">
+    <value>How late the sixteenths in between are played in this row. The other rows keep the swing of the clip.</value>
+  </data>
+  <data name="Help_GrooveDensity" xml:space="preserve">
+    <value>How many hits the next suggestion sets.</value>
+  </data>
+  <data name="Help_GrooveSuggest" xml:space="preserve">
+    <value>Creates a new beat in the chosen style. Every click gives a different one; Ctrl+Z brings the previous one back. Locked rows stay as they are.</value>
+  </data>
+  <data name="Edit_DrumRowStep" xml:space="preserve">
+    <value>Change row grid</value>
+  </data>
+  <data name="Edit_DrumRowSwing" xml:space="preserve">
+    <value>Change row swing</value>
+  </data>
+  <data name="Edit_DrumRowLock" xml:space="preserve">
+    <value>Lock row</value>
+  </data>
+  <data name="Edit_DrumRowUnlock" xml:space="preserve">
+    <value>Unlock row</value>
+  </data>
+  <data name="Edit_DrumSuggestion" xml:space="preserve">
+    <value>New drum suggestion</value>
+  </data>
 </root>

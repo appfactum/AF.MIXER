@@ -29,7 +29,7 @@ public sealed class PlaygroundPattern
         LengthBeats = slot.LengthBeats;
         FollowsChords = slot.FollowsChords;
         IsMuted = slot.IsMuted;
-        double swing = Math.Clamp(slot.Swing, 0.0, 0.5);
+        double slotSwing = Math.Clamp(slot.Swing, 0.0, 0.5);
         HashSet<int> solo = slot.SoloNoteNumbers;
         List<NoteDefinition> ordered = [.. slot.Notes
             .Where(note => !note.IsMuted && note.StartBeat < LengthBeats && (solo.Count == 0 || solo.Contains(note.NoteNumber)))
@@ -40,6 +40,10 @@ public sealed class PlaygroundPattern
             NoteDefinition note = ordered[noteIndex];
             double start = Math.Max(0.0, note.StartBeat);
             double sixteenth = start / SixteenthBeats;
+            // Eigener Swing einer Drum-Zeile (50 … 75 %) geht vor.
+            double swing = DrumRows.Find(slot.DrumRows, note.NoteNumber)?.SwingPercent is double rowSwing
+                ? Math.Clamp((rowSwing - NoteTiming.StraightSwingPercent) / 50.0, 0.0, 0.5)
+                : slotSwing;
             if (swing > 0.0 && Math.Abs(sixteenth - Math.Round(sixteenth)) < 1e-6 && ((long)Math.Round(sixteenth) % 2) == 1)
             {
                 start += swing * SixteenthBeats;

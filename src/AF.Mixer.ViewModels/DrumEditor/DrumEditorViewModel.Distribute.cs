@@ -43,7 +43,7 @@ public sealed partial class DrumEditorViewModel
 
         SelectedRow = row;
         int noteNumber = row.NoteNumber;
-        double stepBeats = StepBeats;
+        double stepBeats = stepBeatsFor(noteNumber);
         MidiClipDefinition origin = clip.Definition.Clone();
         List<(string Label, int StepCount)> spans = distributionSpans(noteNumber);
         DrumDistribution current = detectDistribution(origin, noteNumber, spans[0].StepCount, stepBeats);
@@ -130,36 +130,30 @@ public sealed partial class DrumEditorViewModel
         return card;
     }
 
-    private void requestDistributeCard(DrumRowViewModel row)
-    {
-        if (CreateDistributeCard(row) is { } card)
-        {
-            CardRequested?.Invoke(this, new DrumCardRequestedEventArgs(card, Rows.IndexOf(row)));
-        }
-    }
-
     // Abschnitte zur Wahl: eigene Länge der Zeile, sonst 1 Takt, 2 Takte oder der ganze Clip.
     private List<(string Label, int StepCount)> distributionSpans(int noteNumber)
     {
+        double stepBeats = stepBeatsFor(noteNumber);
+        int rowStepCount = stepCountFor(stepBeats);
         if (Editor.Clip?.Definition is { } clip && DrumLanes.Find(clip, noteNumber) is { } lane)
         {
-            return [(LengthText(lane.LengthBeats), Math.Max(1, (int)Math.Round(lane.LengthBeats / StepBeats)))];
+            return [(LengthText(lane.LengthBeats, stepBeats), Math.Max(1, (int)Math.Round(lane.LengthBeats / stepBeats)))];
         }
 
         double beatsPerBar = Math.Max(1, Editor.BeatsPerBar);
         List<(string Label, int StepCount)> spans = [];
         foreach (int barCount in (ReadOnlySpan<int>)[1, 2])
         {
-            int stepCount = (int)Math.Round(barCount * beatsPerBar / StepBeats);
-            if (stepCount < StepCount)
+            int stepCount = (int)Math.Round(barCount * beatsPerBar / stepBeats);
+            if (stepCount < rowStepCount)
             {
                 spans.Add((LengthText(barCount * beatsPerBar), stepCount));
             }
         }
 
-        if (spans.Count == 0 || StepCount <= MaximumDistributionSteps)
+        if (spans.Count == 0 || rowStepCount <= MaximumDistributionSteps)
         {
-            spans.Add((_localizationService["DrumEditor_LengthClip"], StepCount));
+            spans.Add((_localizationService["DrumEditor_LengthClip"], rowStepCount));
         }
 
         return spans;

@@ -26466,4 +26466,67 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   <data name="Edit_DrumDistribute" xml:space="preserve">
     <value>Schläge verteilen</value>
   </data>
+  <data name="DrumEditor_RowStep" xml:space="preserve">
+    <value>Raster dieser Zeile</value>
+  </data>
+  <data name="DrumEditor_RowStepLikeEditor" xml:space="preserve">
+    <value>Wie der Editor</value>
+  </data>
+  <data name="DrumEditor_RowSwing" xml:space="preserve">
+    <value>Swing dieser Zeile …</value>
+  </data>
+  <data name="DrumEditor_RowSwingTitle" xml:space="preserve">
+    <value>Swing · {0}</value>
+  </data>
+  <data name="DrumEditor_RowSwingLikeClip" xml:space="preserve">
+    <value>Wie der Clip</value>
+  </data>
+  <data name="DrumEditor_RowSwingMeta" xml:space="preserve">
+    <value>Swing {0:0} %</value>
+  </data>
+  <data name="DrumEditor_RowLock" xml:space="preserve">
+    <value>Zeile sperren</value>
+  </data>
+  <data name="Groove_SuggestTitle" xml:space="preserve">
+    <value>Neuer Vorschlag</value>
+  </data>
+  <data name="Groove_Suggest" xml:space="preserve">
+    <value>Neu würfeln</value>
+  </data>
+  <data name="Groove_SuggestHint" xml:space="preserve">
+    <value>Ersetzt alle Zeilen außer gesperrten (Rechtsklick auf die Zeile).</value>
+  </data>
+  <data name="Groove_DensitySparse" xml:space="preserve">
+    <value>Weniger</value>
+  </data>
+  <data name="Groove_DensityNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Groove_DensityDense" xml:space="preserve">
+    <value>Mehr</value>
+  </data>
+  <data name="Help_DrumRowSwing" xml:space="preserve">
+    <value>Wie spät die Sechzehntel dazwischen in dieser Zeile kommen. Die anderen Zeilen behalten den Swing des Clips.</value>
+  </data>
+  <data name="Help_GrooveDensity" xml:space="preserve">
+    <value>Wie viele Schläge der nächste Vorschlag setzt.</value>
+  </data>
+  <data name="Help_GrooveSuggest" xml:space="preserve">
+    <value>Erzeugt einen neuen Beat im gewählten Stil. Jeder Klick ergibt einen anderen, Strg+Z holt den vorigen zurück. Gesperrte Zeilen bleiben, wie sie sind.</value>
+  </data>
+  <data name="Edit_DrumRowStep" xml:space="preserve">
+    <value>Raster der Zeile ändern</value>
+  </data>
+  <data name="Edit_DrumRowSwing" xml:space="preserve">
+    <value>Swing der Zeile ändern</value>
+  </data>
+  <data name="Edit_DrumRowLock" xml:space="preserve">
+    <value>Zeile sperren</value>
+  </data>
+  <data name="Edit_DrumRowUnlock" xml:space="preserve">
+    <value>Zeile freigeben</value>
+  </data>
+  <data name="Edit_DrumSuggestion" xml:space="preserve">
+    <value>Neuer Drum-Vorschlag</value>
+  </data>
 </root>

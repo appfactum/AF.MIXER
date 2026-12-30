@@ -2481,3 +2481,13 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 243.4 „Auf“ von „1 Takt“ auf „2 Takte“ stellen: „Schläge“ reicht jetzt bis 32, der Griff des Reglers steht richtig.
 - [ ] 243.5 „Muster von vorher“ stellt die alten Schläge mit ihren Lautstärken her. Strg+Z nimmt jeden Zug einzeln zurück und schließt die Karte.
 - [ ] 243.6 Zeile mit eigener Länge „3 Viertel“: Verteilt wird auf 12 Schritte, die blassen Wiederholungen folgen.
+
+## 244. Drum-Editor: Raster und Swing je Zeile, neue Vorschläge
+
+- [ ] 244.1 Rechtsklick auf die Hi-Hat → „Raster dieser Zeile“ → „1/8T“: Nur diese Zeile zeigt breitere Triolen-Felder, im Zeilenkopf steht „1/8T“. Klicken setzt Schläge auf die Triolen, zu hören gegen die gerade Bassdrum.
+- [ ] 244.2 Schläge der Bassdrum in die Triolen-Zeile ziehen und zurück: Sie rasten im Raster der Zielzeile ein, die Vorschau beim Ziehen liegt richtig.
+- [ ] 244.3 Auswahlrahmen über Zeilen mit verschiedenem Raster, Strg+C, Strg+V, Strg+D: alles bleibt im Takt.
+- [ ] 244.4 „Swing dieser Zeile …“ auf 66 % ziehen: Nur diese Zeile schwingt, auch im exportierten Audio. „Wie der Clip“ hebt es auf.
+- [ ] 244.5 Bassdrum und Snare sperren (Schloss erscheint). Im Groove-Helfer mehrmals „Neu würfeln“: Nur die anderen Zeilen ändern sich, jeder Klick klingt anders. Strg+Z holt den vorigen Vorschlag zurück.
+- [ ] 244.6 „Weniger“, „Normal“ und „Mehr“ ergeben hörbar verschieden dichte Beats. Vorlage einsetzen, Variation und Fill lassen gesperrte Zeilen ebenfalls stehen.
+- [ ] 244.7 Projekt speichern und neu öffnen: Raster, Swing und Sperre sind erhalten.

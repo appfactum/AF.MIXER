@@ -71,11 +71,11 @@ public sealed class DrumValueStrip : TimelineElementBase
         }
 
         DrawBeatGrid(drawingContext, 0, laneHeight);
-        double stepBeats = editor.StepBeats;
+        double stepBeats = editor.LaneStepBeats;
         double stepPixels = stepBeats * PixelsPerBeat;
         (double firstVisibleBeat, double lastVisibleBeat) = VisibleBeatRange();
         int firstStep = Math.Max(0, (int)Math.Floor(firstVisibleBeat / stepBeats));
-        int lastStep = Math.Min(editor.StepCount - 1, (int)Math.Ceiling(lastVisibleBeat / stepBeats));
+        int lastStep = Math.Min(editor.LaneStepCount - 1, (int)Math.Ceiling(lastVisibleBeat / stepBeats));
         double barWidth = Math.Max(2.0, stepPixels * BarWidthFraction);
         bool isCentered = editor.ActiveLane is DrumValueLane.Nudge or DrumValueLane.Pan;
         double middleY = VerticalPadding + (usableHeight / 2.0);
@@ -162,7 +162,7 @@ public sealed class DrumValueStrip : TimelineElementBase
 
         double usableHeight = Math.Max(1.0, ActualHeight - (2.0 * VerticalPadding));
         double value = Math.Clamp(1.0 - ((position.Y - VerticalPadding) / usableHeight), 0.0, 1.0);
-        int step = Math.Clamp((int)Math.Floor(PixelToBeat(position.X) / editor.StepBeats), 0, Math.Max(0, editor.StepCount - 1));
+        int step = Math.Clamp((int)Math.Floor(PixelToBeat(position.X) / editor.LaneStepBeats), 0, Math.Max(0, editor.LaneStepCount - 1));
         if (_lastPaintedStep >= 0 && Math.Abs(step - _lastPaintedStep) > 1)
         {
             int direction = Math.Sign(step - _lastPaintedStep);

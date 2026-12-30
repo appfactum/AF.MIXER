@@ -118,6 +118,13 @@ public sealed class DrumRowViewModel : ObservableObject
         internal set => SetProperty(ref field, value);
     }
 
+    /// <summary>Gesperrt: Vorlagen, Vorschläge, Variation und Fill lassen die Zeile stehen.</summary>
+    public bool IsLocked
+    {
+        get;
+        internal set => SetProperty(ref field, value);
+    }
+
     /// <summary>Menü der Länge (wird beim Öffnen neu gebaut).</summary>
     public IReadOnlyList<MenuEntryViewModel> LengthMenu => LengthMenuProvider();
 
@@ -240,6 +247,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         DuplicateSelectionCommand = new RelayCommand(DuplicateSelection, () => IsActive && HasHitSelection);
         DeleteSelectionCommand = new RelayCommand(DeleteSelectionOrCursor, () => IsActive);
         SelectAllHitsCommand = new RelayCommand(SelectAllHits, () => IsActive && Editor.Notes.Count > 0);
+        SuggestCommand = new RelayCommand(InsertSuggestion, () => IsActive);
         RepeatBarCommand = new RelayCommand(() => RepeatBarAtCursor(), () => IsActive && Editor.ClipLengthBeats > Editor.BeatsPerBar + 1e-9);
         BuildStyles();
     }
@@ -321,7 +329,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
     public double StepBeats => Math.Max(1.0 / 64.0, Editor.GridBeats);
 
     /// <summary>Anzahl der Schritte über den ganzen Clip.</summary>
-    public int StepCount => (int)Math.Ceiling((Editor.ClipLengthBeats / StepBeats) - 1e-6);
+    public int StepCount => stepCountFor(StepBeats);
 
     /// <summary>Komplexitätsstufe (Bereich Editor).</summary>
     public ComplexityLevel Level
@@ -518,11 +526,20 @@ public sealed partial class DrumEditorViewModel : ObservableObject
 
     // ===== Raster =====
 
-    /// <summary>Beginn eines Schritts relativ zum Clip.</summary>
-    public double StepStartBeat(int step) => step * StepBeats;
+    /// <summary>Länge eines Schritts in dieser Zeile (eigenes Raster oder das des Editors).</summary>
+    public double RowStepBeats(int rowIndex) => rowIndex >= 0 && rowIndex < Rows.Count ? stepBeatsFor(Rows[rowIndex].NoteNumber) : StepBeats;
 
-    /// <summary>Schritt zu einer Position (nächster Rasterpunkt).</summary>
-    public int StepAt(double beat) => (int)Math.Floor((beat / StepBeats) + 1e-9);
+    /// <summary>Anzahl der Schritte dieser Zeile über den ganzen Clip.</summary>
+    public int RowStepCount(int rowIndex) => stepCountFor(RowStepBeats(rowIndex));
+
+    /// <summary>Beginn eines Schritts dieser Zeile relativ zum Clip.</summary>
+    public double StepStartBeat(int rowIndex, int step) => step * RowStepBeats(rowIndex);
+
+    /// <summary>Länge eines Schritts in der gewählten Zeile (Werte-Spur).</summary>
+    public double LaneStepBeats => _selectedRow is null ? StepBeats : stepBeatsFor(_selectedRow.NoteNumber);
+
+    /// <summary>Anzahl der Schritte in der gewählten Zeile (Werte-Spur).</summary>
+    public int LaneStepCount => stepCountFor(LaneStepBeats);
 
     /// <summary>Schlag in einer Zeile an einem Schritt, sonst null.</summary>
     public PianoNoteViewModel? HitAt(int rowIndex, int step)
@@ -535,7 +552,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
     /// <param name="onlyThisPass">Bei Spuren mit eigener Länge nur in diesem Durchlauf (Alt).</param>
     public void BeginPaint(int rowIndex, int step, bool erase, bool onlyThisPass = false)
     {
-        if (!IsActive || rowIndex < 0 || rowIndex >= Rows.Count || step < 0 || step >= StepCount)
+        if (!IsActive || rowIndex < 0 || rowIndex >= Rows.Count || step < 0 || step >= RowStepCount(rowIndex))
         {
             return;
         }
@@ -559,7 +576,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
     /// <summary>Malen über weitere Felder (gleiche Aktion wie beim ersten Feld).</summary>
     public void PaintAt(int rowIndex, int step)
     {
-        if (_paintAdds is null || rowIndex < 0 || rowIndex >= Rows.Count || step < 0 || step >= StepCount)
+        if (_paintAdds is null || rowIndex < 0 || rowIndex >= Rows.Count || step < 0 || step >= RowStepCount(rowIndex))
         {
             return;
         }
@@ -604,11 +621,20 @@ public sealed partial class DrumEditorViewModel : ObservableObject
             return;
         }
 
+        double cursorBeat = StepStartBeat(_cursorRowIndex, _cursorStep);
+        int previousRowIndex = _cursorRowIndex;
         _cursorRowIndex = Math.Clamp(_cursorRowIndex + rowDelta, 0, Rows.Count - 1);
-        _cursorStep = Math.Clamp(_cursorStep + stepDelta, 0, Math.Max(0, StepCount - 1));
+        double rowStepBeats = RowStepBeats(_cursorRowIndex);
+        if (_cursorRowIndex != previousRowIndex)
+        {
+            // Zeile mit anderem Raster: an derselben Stelle der Zeit bleiben.
+            _cursorStep = (int)Math.Floor((cursorBeat / rowStepBeats) + 1e-6);
+        }
+
+        _cursorStep = Math.Clamp(_cursorStep + stepDelta, 0, Math.Max(0, RowStepCount(_cursorRowIndex) - 1));
         SelectedRow = Rows[_cursorRowIndex];
-        double stepStart = StepStartBeat(_cursorStep);
-        if (stepStart < Editor.HorizontalOffsetBeats || stepStart + StepBeats > Editor.HorizontalOffsetBeats + Editor.VisibleBeats)
+        double stepStart = StepStartBeat(_cursorRowIndex, _cursorStep);
+        if (stepStart < Editor.HorizontalOffsetBeats || stepStart + rowStepBeats > Editor.HorizontalOffsetBeats + Editor.VisibleBeats)
         {
             Editor.HorizontalOffsetBeats = stepStart - (Editor.VisibleBeats / 2.0);
         }
@@ -687,7 +713,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         {
             DrumValueLane.Velocity => hit.Velocity,
             DrumValueLane.Probability => hit.Probability,
-            DrumValueLane.Nudge => 0.5 + (((hit.StartBeat - StepStartBeat(step)) / StepBeats) / (2.0 * MaximumNudge)),
+            DrumValueLane.Nudge => 0.5 + (((hit.StartBeat - (step * LaneStepBeats)) / LaneStepBeats) / (2.0 * MaximumNudge)),
             DrumValueLane.Pan => 0.5 + (hit.Pan / 2.0),
             _ => (hit.Repeats - 1) / (double)(NoteTiming.MaximumRepeats - 1),
         };
@@ -720,7 +746,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
                 break;
             case DrumValueLane.Nudge:
                 double nudge = Math.Abs(value - 0.5) < 0.04 ? 0.0 : (value - 0.5) * 2.0 * MaximumNudge;
-                hit.StartBeat = Math.Max(0.0, StepStartBeat(step) + (nudge * StepBeats));
+                hit.StartBeat = Math.Max(0.0, (step + nudge) * LaneStepBeats);
                 break;
             case DrumValueLane.Pan:
                 // Nahe der Mitte rastet der Wert auf „Mitte“ ein.
@@ -824,6 +850,10 @@ public sealed partial class DrumEditorViewModel : ObservableObject
 
     // ===== intern =====
 
+    private double stepBeatsFor(int noteNumber) => Editor.Clip?.Definition is { } clip ? DrumRows.StepBeats(clip, noteNumber, StepBeats) : StepBeats;
+
+    private int stepCountFor(double stepBeats) => (int)Math.Ceiling((Editor.ClipLengthBeats / stepBeats) - 1e-6);
+
     private DrumLaneChoice Choice(DrumValueLane lane) => new(lane, _localizationService["DrumEditor_Lane" + lane]);
 
     private void ApplyPaint(int rowIndex, int step, bool audition)
@@ -850,7 +880,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         DrumRowViewModel row = Rows[rowIndex];
         // Vorher merken: Der neue Schlag klingt zuerst, danach gilt die Zeile nicht mehr als stumm.
         bool isRowMuted = row.IsMuted;
-        PianoNoteViewModel? hit = Editor.AddHitDuringGesture(StepStartBeat(step), StepBeats, row.NoteNumber, velocity);
+        PianoNoteViewModel? hit = Editor.AddHitDuringGesture(StepStartBeat(rowIndex, step), RowStepBeats(rowIndex), row.NoteNumber, velocity);
         if (hit is not null && isRowMuted)
         {
             hit.IsMuted = true;
@@ -1035,6 +1065,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         AddVariationCommand.NotifyCanExecuteChanged();
         AddFillCommand.NotifyCanExecuteChanged();
         InsertTemplateCommand.NotifyCanExecuteChanged();
+        SuggestCommand.NotifyCanExecuteChanged();
         notifyEditCommands();
         RebuildRows();
     }
@@ -1059,10 +1090,9 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         _hits.Clear();
         if (IsActive)
         {
-            double stepBeats = StepBeats;
             foreach (PianoNoteViewModel note in Editor.Notes)
             {
-                int step = (int)Math.Round(note.StartBeat / stepBeats);
+                int step = (int)Math.Round(note.StartBeat / stepBeatsFor(note.NoteNumber));
                 _hits.TryAdd((note.NoteNumber, step), note);
             }
         }
@@ -1185,6 +1215,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
             row.MetaText = IsExpertLayout
                 ? string.Format(CultureInfo.InvariantCulture, "{0} · {1} · {2}", NoteName(row.NoteNumber), row.NoteNumber, hits)
                 : hits;
+            refreshRowSettings(row);
         }
 
         OnPropertyChanged(nameof(SelectedRowTitle));
@@ -1194,6 +1225,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
     {
         BuildStyles();
         RefreshRowTexts();
+        OnPropertyChanged(nameof(DensityChoices));
         OnPropertyChanged(nameof(LaneChoices));
         OnPropertyChanged(nameof(LaneHint));
         OnPropertyChanged(nameof(LaneTopText));

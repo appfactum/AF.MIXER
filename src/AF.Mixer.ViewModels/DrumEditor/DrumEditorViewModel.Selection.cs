@@ -103,11 +103,14 @@ public sealed partial class DrumEditorViewModel
 
         int topRow = Math.Max(0, Math.Min(firstRowIndex, lastRowIndex));
         int bottomRow = Math.Min(Rows.Count - 1, Math.Max(firstRowIndex, lastRowIndex));
-        int leftStep = Math.Max(0, Math.Min(firstStep, lastStep));
-        int rightStep = Math.Max(firstStep, lastStep);
+        // Über die Zeit statt über Schritte: Zeilen können verschiedene Raster haben.
+        double leftBeat = Math.Min(StepStartBeat(firstRowIndex, firstStep), StepStartBeat(lastRowIndex, lastStep));
+        double rightBeat = Math.Max(StepStartBeat(firstRowIndex, firstStep + 1), StepStartBeat(lastRowIndex, lastStep + 1));
         for (int rowIndex = topRow; rowIndex <= bottomRow; rowIndex++)
         {
-            for (int step = leftStep; step <= rightStep; step++)
+            double rowStepBeats = RowStepBeats(rowIndex);
+            int endStep = Math.Min(RowStepCount(rowIndex), (int)Math.Ceiling((rightBeat / rowStepBeats) - 1e-6));
+            for (int step = Math.Max(0, (int)Math.Ceiling((leftBeat / rowStepBeats) - 1e-6)); step < endStep; step++)
             {
                 if (HitAt(rowIndex, step) is { } hit)
                 {
@@ -184,15 +187,20 @@ public sealed partial class DrumEditorViewModel
 
     // ===== Verschieben und Kopieren =====
 
-    /// <summary>True, wenn die Auswahl um so viele Zeilen und Schritte wandern kann (alles bleibt im Raster).</summary>
-    public bool CanMoveSelection(int rowDelta, int stepDelta)
+    /// <summary>
+    /// Wohin die ausgewählten Schläge wandern würden (Zeile, Schritt im Raster dieser Zeile); null, wenn nichts ausgewählt
+    /// ist oder etwas das Raster verlassen würde.
+    /// </summary>
+    /// <param name="rowDelta">Zeilen nach unten.</param>
+    /// <param name="beatDelta">Schläge nach rechts.</param>
+    public IReadOnlyList<(PianoNoteViewModel Hit, int RowIndex, int Step)>? MoveTargets(int rowDelta, double beatDelta)
     {
-        if (!IsActive)
+        if (!IsActive || Editor.Clip?.Definition is not { } clip)
         {
-            return false;
+            return null;
         }
 
-        bool hasAny = false;
+        List<(PianoNoteViewModel Hit, int RowIndex, int Step)> targets = [];
         foreach (PianoNoteViewModel note in Editor.Notes)
         {
             if (!note.IsSelected)
@@ -200,39 +208,47 @@ public sealed partial class DrumEditorViewModel
                 continue;
             }
 
-            hasAny = true;
             int targetRow = rowIndexOf(note.NoteNumber) + rowDelta;
-            int targetStep = DrumPatternEditing.StepOf(note.Definition, StepBeats) + stepDelta;
-            if (targetRow < 0 || targetRow >= Rows.Count || targetStep < 0 || targetStep >= StepCount)
+            int targetStep = (int)Math.Round((DrumPatternEditing.SlotBeatOf(clip, note.Definition, StepBeats) + beatDelta) / RowStepBeats(targetRow));
+            if (targetRow < 0 || targetRow >= Rows.Count || targetStep < 0 || targetStep >= RowStepCount(targetRow))
             {
-                return false;
+                return null;
             }
+
+            targets.Add((note, targetRow, targetStep));
         }
 
-        return hasAny;
+        return targets.Count == 0 ? null : targets;
     }
+
+    /// <summary>True, wenn die Auswahl um so viele Zeilen und Schritte wandern kann (alles bleibt im Raster).</summary>
+    public bool CanMoveSelection(int rowDelta, int stepDelta) => MoveTargets(rowDelta, stepDelta * selectionStepBeats()) is not null;
 
     /// <summary>
     /// Verschiebt (oder kopiert) die Auswahl um Zeilen (andere Sounds) und Schritte. Was am Ziel liegt, wird ersetzt.
     /// </summary>
     /// <returns>False, wenn nichts ausgewählt ist oder die Auswahl das Raster verlassen würde.</returns>
-    public bool MoveSelection(int rowDelta, int stepDelta, bool copy)
+    public bool MoveSelection(int rowDelta, int stepDelta, bool copy) => MoveSelectionByBeats(rowDelta, stepDelta * selectionStepBeats(), copy);
+
+    /// <summary>Wie <see cref="MoveSelection"/>, waagerecht in Schlägen; jede Zeile rastet auf ihr eigenes Raster ein.</summary>
+    public bool MoveSelectionByBeats(int rowDelta, double beatDelta, bool copy)
     {
-        if ((rowDelta == 0 && stepDelta == 0) || !CanMoveSelection(rowDelta, stepDelta))
+        if ((rowDelta == 0 && Math.Abs(beatDelta) < 1e-9) || MoveTargets(rowDelta, beatDelta) is not { } moves)
         {
             return false;
         }
 
+        double cursorBeat = StepStartBeat(_cursorRowIndex, _cursorStep) + beatDelta;
         Dictionary<NoteDefinition, (int NoteNumber, int Step)> targets = [];
-        foreach (PianoNoteViewModel note in Editor.Notes.Where(note => note.IsSelected))
+        foreach ((PianoNoteViewModel note, int targetRow, int targetStep) in moves)
         {
-            if (rowDelta == 0 && Editor.Clip?.Definition is { } movedClip && DrumLanes.Find(movedClip, note.NoteNumber) is { } lane && fitsInto(lane.LengthBeats, stepDelta * StepBeats))
+            if (rowDelta == 0 && Editor.Clip?.Definition is { } movedClip && DrumLanes.Find(movedClip, note.NoteNumber) is { } lane && fitsInto(lane.LengthBeats, beatDelta))
             {
                 // Um ganze Durchläufe verschoben liegt der Schlag im Muster an derselben Stelle.
                 continue;
             }
 
-            targets[note.Definition] = (Rows[rowIndexOf(note.NoteNumber) + rowDelta].NoteNumber, DrumPatternEditing.StepOf(note.Definition, StepBeats) + stepDelta);
+            targets[note.Definition] = (Rows[targetRow].NoteNumber, targetStep);
         }
 
         double stepBeats = StepBeats;
@@ -240,7 +256,7 @@ public sealed partial class DrumEditorViewModel
         Editor.ApplyBulkEdit(clip => placed = DrumPatternEditing.Relocate(clip, targets.Keys, source => targets[source], stepBeats, copy), copy ? "Edit_DrumCopyHits" : "Edit_DrumMoveHits");
         selectDefinitions(placed);
         _cursorRowIndex = Math.Clamp(_cursorRowIndex + rowDelta, 0, Math.Max(0, Rows.Count - 1));
-        _cursorStep = Math.Clamp(_cursorStep + stepDelta, 0, Math.Max(0, StepCount - 1));
+        _cursorStep = Math.Clamp((int)Math.Round(cursorBeat / RowStepBeats(_cursorRowIndex)), 0, Math.Max(0, RowStepCount(_cursorRowIndex) - 1));
         RaiseStepsChanged();
         return true;
     }
@@ -254,11 +270,10 @@ public sealed partial class DrumEditorViewModel
             return;
         }
 
-        (int firstStep, int lastStep) = stepRange(selected);
-        double baseBeat = StepStartBeat(firstStep);
+        (double baseBeat, double spanBeats) = selectionRange(selected);
         DrumClipboard.Set(
             [.. selected.OrderBy(note => note.StartBeat).Select(note => new DrumClipboardHit(note.NoteNumber, note.StartBeat - baseBeat, note.Definition.Clone()))],
-            spanBeats(firstStep, lastStep));
+            spanBeats);
         PasteCommand.NotifyCanExecuteChanged();
     }
 
@@ -283,7 +298,7 @@ public sealed partial class DrumEditorViewModel
 
         bool isSingleSound = hits.All(hit => hit.NoteNumber == hits[0].NoteNumber);
         int cursorNoteNumber = Rows[Math.Clamp(_cursorRowIndex, 0, Rows.Count - 1)].NoteNumber;
-        double baseBeat = StepStartBeat(_cursorStep);
+        double baseBeat = StepStartBeat(_cursorRowIndex, _cursorStep);
         double stepBeats = StepBeats;
         List<NoteDefinition> placed = [];
         Editor.ApplyBulkEdit(clip =>
@@ -300,7 +315,7 @@ public sealed partial class DrumEditorViewModel
         }, "Edit_DrumPaste");
         _addedNoteNumbers.UnionWith(placed.Select(note => note.NoteNumber));
         selectDefinitions(placed);
-        MoveCursor(0, (int)Math.Round(DrumClipboard.SpanBeats / stepBeats));
+        MoveCursor(0, (int)Math.Round(DrumClipboard.SpanBeats / RowStepBeats(_cursorRowIndex)));
     }
 
     /// <summary>Wiederholt die Auswahl direkt dahinter (auf ganze Schläge gerundet; der Clip wächst bei Bedarf).</summary>
@@ -312,13 +327,12 @@ public sealed partial class DrumEditorViewModel
             return;
         }
 
-        (int firstStep, int lastStep) = stepRange(selected);
+        (_, double spanBeats) = selectionRange(selected);
         double stepBeats = StepBeats;
-        int shiftSteps = Math.Max(1, (int)Math.Round(spanBeats(firstStep, lastStep) / stepBeats));
         List<NoteDefinition> sources = [.. selected.Select(note => note.Definition)];
         List<NoteDefinition> placed = [];
         Editor.ApplyBulkEdit(
-            clip => placed = DrumPatternEditing.Relocate(clip, sources, note => (note.NoteNumber, DrumPatternEditing.StepOf(note, stepBeats) + shiftSteps), stepBeats, copy: true),
+            clip => placed = DrumPatternEditing.Relocate(clip, sources, note => (note.NoteNumber, (int)Math.Round((DrumPatternEditing.SlotBeatOf(clip, note, stepBeats) + spanBeats) / DrumRows.StepBeats(clip, note.NoteNumber, stepBeats))), stepBeats, copy: true),
             "Edit_DrumDuplicateHits");
         selectDefinitions(placed);
     }
@@ -355,7 +369,8 @@ public sealed partial class DrumEditorViewModel
             MenuEntryViewModel.Item(_localizationService["DrumEditor_RotateLeft"], whenHits(() => RotateRow(row, -1))),
             MenuEntryViewModel.Item(_localizationService["DrumEditor_RotateRight"], whenHits(() => RotateRow(row, 1))),
             MenuEntryViewModel.Submenu(_localizationService["DrumEditor_LengthMenu"], BuildLengthMenu(row)),
-            MenuEntryViewModel.Item(_localizationService["DrumEditor_Distribute"], new RelayCommand(() => requestDistributeCard(row))),
+            .. createRowSettingEntries(row),
+            MenuEntryViewModel.Item(_localizationService["DrumEditor_Distribute"], new RelayCommand(() => requestCard(row, CreateDistributeCard(row)))),
             MenuEntryViewModel.Item(_localizationService["DrumEditor_RepeatBarRow"], new RelayCommand(() => RepeatBarAtCursor(row), () => hasHits && !row.HasOwnLength)),
             MenuEntryViewModel.Separator(),
             MenuEntryViewModel.Item(_localizationService["DrumEditor_ClearRow"], whenHits(() => ClearRow(row))),
@@ -416,8 +431,8 @@ public sealed partial class DrumEditorViewModel
         }
 
         int noteNumber = row.NoteNumber;
-        int stepCount = StepCount;
-        double stepBeats = StepBeats;
+        double stepBeats = stepBeatsFor(noteNumber);
+        int stepCount = stepCountFor(stepBeats);
         Editor.ApplyBulkEdit(clip =>
         {
             if (DrumLanes.Find(clip, noteNumber) is not null)
@@ -440,7 +455,7 @@ public sealed partial class DrumEditorViewModel
         }
 
         double beatsPerBar = Math.Max(1, Editor.BeatsPerBar);
-        int barIndex = (int)Math.Floor((StepStartBeat(_cursorStep) + 1e-9) / beatsPerBar);
+        int barIndex = (int)Math.Floor((StepStartBeat(_cursorRowIndex, _cursorStep) + 1e-9) / beatsPerBar);
         double stepBeats = StepBeats;
         int? noteNumber = row?.NoteNumber;
         Editor.ApplyBulkEdit(clip => DrumPatternEditing.RepeatBar(clip, barIndex, beatsPerBar, stepBeats, noteNumber), "Edit_DrumRepeatBar");
@@ -526,27 +541,30 @@ public sealed partial class DrumEditorViewModel
         }
     }
 
-    private (int FirstStep, int LastStep) stepRange(List<PianoNoteViewModel> notes)
+    // Beginn des ersten Schritts und Länge des Bereichs, auf ganze Schläge aufgerundet: Wer einen Takt mit Pause am Ende
+    // kopiert, reiht ganze Takte.
+    private (double StartBeat, double SpanBeats) selectionRange(List<PianoNoteViewModel> notes)
     {
-        int firstStep = int.MaxValue;
-        int lastStep = int.MinValue;
+        double firstBeat = double.MaxValue;
+        double endBeat = double.MinValue;
         foreach (PianoNoteViewModel note in notes)
         {
-            int step = DrumPatternEditing.StepOf(note.Definition, StepBeats);
-            firstStep = Math.Min(firstStep, step);
-            lastStep = Math.Max(lastStep, step);
+            double stepBeats = stepBeatsFor(note.NoteNumber);
+            double slotBeat = DrumPatternEditing.StepOf(note.Definition, stepBeats) * stepBeats;
+            firstBeat = Math.Min(firstBeat, slotBeat);
+            endBeat = Math.Max(endBeat, slotBeat + stepBeats);
         }
 
-        return (firstStep, lastStep);
+        return (firstBeat, Math.Max(1.0, Math.Ceiling(endBeat - firstBeat - 1e-6)));
     }
 
-    // Länge eines Bereichs auf ganze Schläge aufgerundet: Wer einen Takt mit Pause am Ende kopiert, reiht ganze Takte.
-    private double spanBeats(int firstStep, int lastStep) => Math.Max(1.0, Math.Ceiling(((lastStep - firstStep + 1) * StepBeats) - 1e-9));
+    // Ein Schritt der Auswahl (Strg+Pfeile): das Raster der Zeile ihres ersten Schlags.
+    private double selectionStepBeats() => Editor.Notes.FirstOrDefault(note => note.IsSelected) is { } first ? stepBeatsFor(first.NoteNumber) : StepBeats;
 
     private static void replaceAndAdd(MidiClipDefinition clip, List<NoteDefinition> notes, double stepBeats)
     {
-        HashSet<(int NoteNumber, int Step)> keys = [.. notes.Select(note => (note.NoteNumber, DrumPatternEditing.StepOf(note, stepBeats)))];
-        clip.Notes.RemoveAll(note => keys.Contains((note.NoteNumber, DrumPatternEditing.StepOf(note, stepBeats))));
+        HashSet<(int NoteNumber, int Step)> keys = [.. notes.Select(note => (note.NoteNumber, DrumPatternEditing.StepOf(clip, note, stepBeats)))];
+        clip.Notes.RemoveAll(note => keys.Contains((note.NoteNumber, DrumPatternEditing.StepOf(clip, note, stepBeats))));
         clip.Notes.AddRange(notes);
         DrumPatternEditing.DropUnusedConditions(clip, notes);
     }
@@ -606,8 +624,7 @@ public sealed partial class DrumEditorViewModel
         }
 
         NoteDefinition anchorOrigin = group.Origins[group.Anchor];
-        double stepBeats = StepBeats;
-        double anchorOffset = group.Anchor.StartBeat - StepStartBeat(group.AnchorStep);
+        double anchorNudge = (group.Anchor.StartBeat / LaneStepBeats) - group.AnchorStep;
         foreach ((PianoNoteViewModel note, NoteDefinition origin) in group.Origins)
         {
             if (ReferenceEquals(note, group.Anchor))
@@ -624,7 +641,8 @@ public sealed partial class DrumEditorViewModel
                     note.Probability = Math.Round(Math.Clamp(origin.Probability + (group.Anchor.Probability - anchorOrigin.Probability), 0.0, 1.0) * 20.0) / 20.0;
                     break;
                 case DrumValueLane.Nudge:
-                    note.StartBeat = Math.Max(0.0, (DrumPatternEditing.StepOf(origin, stepBeats) * stepBeats) + anchorOffset);
+                    double stepBeats = stepBeatsFor(note.NoteNumber);
+                    note.StartBeat = Math.Max(0.0, (DrumPatternEditing.StepOf(origin, stepBeats) + anchorNudge) * stepBeats);
                     break;
                 case DrumValueLane.Pan:
                     note.Pan = Math.Round(Math.Clamp(origin.Pan + (group.Anchor.Pan - anchorOrigin.Pan), -1.0, 1.0), 2);

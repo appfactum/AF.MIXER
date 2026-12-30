@@ -690,6 +690,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
             _clip.LengthBeats = before.LengthBeats;
             _clip.Definition.SwingPercent = before.SwingPercent;
             _clip.Definition.DrumLanes = before.Clone().DrumLanes;
+            _clip.Definition.DrumRows = before.DrumRows;
             ReloadNotes();
         }
 

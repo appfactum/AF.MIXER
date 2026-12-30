@@ -531,6 +531,10 @@ public sealed class MidiClipDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<DrumLanePattern>? DrumLanes { get; set; }
 
+    /// <summary>Eigenes Raster, eigener Swing und Sperre einzelner Zeilen (Drum-Editor); null = keine.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DrumRowSettings[]? DrumRows { get; set; }
+
     /// <summary>
     /// Swing in Prozent (50 = gerade, 66,7 = Triolen-Gefühl, höchstens 75): verschiebt beim Abspielen die Noten auf den
     /// geraden Sechzehnteln dazwischen nach hinten. Die gespeicherten Noten bleiben unverändert.
@@ -555,6 +559,7 @@ public sealed class MidiClipDefinition
         Audio = Audio?.Clone(),
         Rondo = Rondo?.Clone(),
         DrumLanes = DrumLanes is null ? null : [.. DrumLanes.Select(lane => lane.Clone())],
+        DrumRows = DrumRows,
         SwingPercent = SwingPercent,
         SoloNoteNumbers = [.. SoloNoteNumbers],
     };

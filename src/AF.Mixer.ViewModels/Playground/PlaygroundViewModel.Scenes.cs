@@ -522,6 +522,7 @@ public sealed partial class PlaygroundViewModel
             LengthBeats = definition.LengthBeats,
             Notes = [.. definition.Notes.Select(note => note.Clone())],
             DrumLanes = definition.DrumLanes is null ? null : [.. definition.DrumLanes.Select(lane => lane.Clone())],
+            DrumRows = definition.DrumRows,
         };
         DrumLanes.Settle(clip);
         try

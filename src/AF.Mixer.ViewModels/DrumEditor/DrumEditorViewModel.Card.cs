@@ -108,10 +108,19 @@ public sealed partial class DrumEditorViewModel
     private IReadOnlyList<CardSliderViewModel> createHitSliders(NoteValueSession session, Action onCompleted)
     {
         static string percent(double value) => Math.Round(value * 100.0).ToString(CultureInfo.InvariantCulture) + " %";
-        double stepBeats = StepBeats;
-        double nudgeOf(NoteDefinition note) => (note.StartBeat / stepBeats) - DrumPatternEditing.StepOf(note, stepBeats);
+        double nudgeOf(NoteDefinition note)
+        {
+            double stepBeats = stepBeatsFor(note.NoteNumber);
+            return (note.StartBeat / stepBeats) - DrumPatternEditing.StepOf(note, stepBeats);
+        }
+
         // Der Schritt eines Schlags ändert sich beim Verschieben nicht (höchstens ± 0,45): StepOf bleibt gültig.
-        void setNudge(PianoNoteViewModel target, double nudge) => target.StartBeat = Math.Max(0.0, (DrumPatternEditing.StepOf(target.Definition, stepBeats) + nudge) * stepBeats);
+        void setNudge(PianoNoteViewModel target, double nudge)
+        {
+            double stepBeats = stepBeatsFor(target.NoteNumber);
+            target.StartBeat = Math.Max(0.0, (DrumPatternEditing.StepOf(target.Definition, stepBeats) + nudge) * stepBeats);
+        }
+
         CardSliderViewModel velocitySlider = session.Slider(
             _localizationService["DrumEditor_LaneVelocity"], "Help_CardVelocity", (0.02, 1.0, 0.01),
             note => note.Velocity, (target, value) => target.Velocity = value, percent, "Edit_DrumVelocity", onCompleted);

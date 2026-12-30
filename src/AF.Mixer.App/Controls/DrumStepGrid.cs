@@ -66,6 +66,8 @@ public sealed class DrumStepGrid : TimelineElementBase
     private DragKind _dragKind;
     private (int Row, int Step) _pressCell;
     private (int Row, int Step) _dragCell;
+    private double _pressBeat;
+    private double _dragBeat;
     private bool _hasDragged;
     private bool _isAddingToSelection;
     private int _lengthDragRow = -1;
@@ -146,12 +148,8 @@ public sealed class DrumStepGrid : TimelineElementBase
         }
 
         drawingContext.PushClip(new RectangleGeometry(new Rect(0, 0, gridWidth, gridHeight)));
-        double stepBeats = editor.StepBeats;
-        double stepPixels = stepBeats * PixelsPerBeat;
-        int stepCount = editor.StepCount;
+        double gridEndBeat = editor.StepCount * editor.StepBeats;
         (double firstVisibleBeat, double lastVisibleBeat) = VisibleBeatRange();
-        int firstStep = Math.Max(0, (int)Math.Floor(firstVisibleBeat / stepBeats));
-        int lastStep = Math.Min(stepCount - 1, (int)Math.Ceiling(lastVisibleBeat / stepBeats));
         double rowHeight = DrumEditorViewModel.RowHeight;
         Pen barLinePen = CreateFrozenPen(BarLineBrush, 1.0);
         Pen cursorPen = CreateFrozenPen(CursorBrush, 2.0);
@@ -173,6 +171,11 @@ public sealed class DrumStepGrid : TimelineElementBase
                 drawingContext.DrawRectangle(SelectedRowBrush, null, new Rect(0, rowTop, gridWidth, rowHeight));
             }
 
+            // Jede Zeile kann ihr eigenes Raster haben.
+            double stepBeats = editor.RowStepBeats(rowIndex);
+            double stepPixels = stepBeats * PixelsPerBeat;
+            int firstStep = Math.Max(0, (int)Math.Floor(firstVisibleBeat / stepBeats));
+            int lastStep = Math.Min(editor.RowStepCount(rowIndex) - 1, (int)Math.Ceiling(lastVisibleBeat / stepBeats));
             Brush rowBrush = TryFindResource(row.ColorResourceKey) as Brush ?? CursorBrush;
             Pen probabilityPen = new(rowBrush, 1.5) { DashStyle = DashStyles.Dash };
             probabilityPen.Freeze();
@@ -228,7 +231,7 @@ public sealed class DrumStepGrid : TimelineElementBase
         // Taktlinien über dem Raster, damit Takt 1, 2, 3 … deutlich getrennt sind.
         for (int beat = (int)Math.Ceiling(firstVisibleBeat); beat <= (int)Math.Floor(lastVisibleBeat); beat++)
         {
-            if (beat % beatsPerBar == 0 && beat > 0 && beat * 1.0 < stepCount * stepBeats + 1e-9)
+            if (beat % beatsPerBar == 0 && beat > 0 && beat < gridEndBeat + 1e-9)
             {
                 double lineX = Math.Round(BeatToPixel(beat)) + 0.5;
                 drawingContext.DrawLine(barLinePen, new Point(lineX, 0), new Point(lineX, editor.Rows.Count * rowHeight));
@@ -236,7 +239,7 @@ public sealed class DrumStepGrid : TimelineElementBase
         }
 
         drawPatternEnds(drawingContext, editor, lastVisibleBeat);
-        drawDragFeedback(drawingContext, editor, firstStep, lastStep);
+        drawDragFeedback(drawingContext, editor);
         drawingContext.Pop();
     }
 
@@ -343,7 +346,8 @@ public sealed class DrumStepGrid : TimelineElementBase
 
         if (_dragKind != DragKind.None && Editor is { } dragEditor)
         {
-            (int Row, int Step) dragCell = clampedCellAt(mouseEventArguments.GetPosition(this), dragEditor);
+            _dragBeat = PixelToBeat(mousePosition.X);
+            (int Row, int Step) dragCell = clampedCellAt(mousePosition, dragEditor);
             if (dragCell != _dragCell)
             {
                 _dragCell = dragCell;
@@ -647,6 +651,8 @@ public sealed class DrumStepGrid : TimelineElementBase
         _opensCardOnClick = false;
         _pressCell = cell;
         _dragCell = cell;
+        _pressBeat = PixelToBeat(Mouse.GetPosition(this).X);
+        _dragBeat = _pressBeat;
         _hasDragged = false;
         _isAddingToSelection = addToSelection;
         CaptureMouse();
@@ -687,7 +693,7 @@ public sealed class DrumStepGrid : TimelineElementBase
         else if (_hasDragged)
         {
             bool copy = (Keyboard.Modifiers & (ModifierKeys.Alt | ModifierKeys.Control)) != 0;
-            editor.MoveSelection(dragRow - pressRow, dragStep - pressStep, copy);
+            editor.MoveSelectionByBeats(dragRow - pressRow, dragBeatDelta(editor), copy);
         }
         else
         {
@@ -717,7 +723,7 @@ public sealed class DrumStepGrid : TimelineElementBase
     }
 
     // Rahmen oder Vorschau der wandernden Schläge (gestrichelt; rot getönt, wenn sie das Raster verlassen würden).
-    private void drawDragFeedback(DrawingContext drawingContext, DrumEditorViewModel editor, int firstStep, int lastStep)
+    private void drawDragFeedback(DrawingContext drawingContext, DrumEditorViewModel editor)
     {
         if (_dragKind == DragKind.None || !_hasDragged)
         {
@@ -725,40 +731,52 @@ public sealed class DrumStepGrid : TimelineElementBase
         }
 
         double rowHeight = DrumEditorViewModel.RowHeight;
-        double stepBeats = editor.StepBeats;
         Pen dashedPen = new(CursorBrush, 1.5) { DashStyle = DashStyles.Dash };
         dashedPen.Freeze();
         if (_dragKind == DragKind.Band)
         {
             (int pressRow, int pressStep) = _pressCell;
             (int dragRow, int dragStep) = _dragCell;
-            double left = BeatToPixel(Math.Min(pressStep, dragStep) * stepBeats);
-            double right = BeatToPixel((Math.Max(pressStep, dragStep) + 1) * stepBeats);
+            double left = BeatToPixel(Math.Min(editor.StepStartBeat(pressRow, pressStep), editor.StepStartBeat(dragRow, dragStep)));
+            double right = BeatToPixel(Math.Max(editor.StepStartBeat(pressRow, pressStep + 1), editor.StepStartBeat(dragRow, dragStep + 1)));
             Rect bandRect = new(left, Math.Min(pressRow, dragRow) * rowHeight, Math.Max(1.0, right - left), (Math.Abs(dragRow - pressRow) + 1) * rowHeight);
             drawingContext.DrawRectangle(WithOpacity(CursorBrush, 0.12), dashedPen, bandRect);
             return;
         }
 
         int rowDelta = _dragCell.Row - _pressCell.Row;
-        int stepDelta = _dragCell.Step - _pressCell.Step;
-        Brush ghostBrush = editor.CanMoveSelection(rowDelta, stepDelta) ? WithOpacity(CursorBrush, 0.35) : WithOpacity(Brushes.Red, 0.25);
-        double stepPixels = stepBeats * PixelsPerBeat;
+        double beatDelta = dragBeatDelta(editor);
+        if (editor.MoveTargets(rowDelta, beatDelta) is { } targets)
+        {
+            Brush ghostBrush = WithOpacity(CursorBrush, 0.35);
+            foreach ((PianoNoteViewModel _, int targetRow, int targetStep) in targets)
+            {
+                drawGhost(ghostBrush, targetRow, editor.StepStartBeat(targetRow, targetStep), editor.RowStepBeats(targetRow));
+            }
+
+            return;
+        }
+
+        Brush blockedBrush = WithOpacity(Brushes.Red, 0.25);
         for (int rowIndex = 0; rowIndex < editor.Rows.Count; rowIndex++)
         {
-            for (int step = Math.Max(0, firstStep - Math.Abs(stepDelta)); step <= Math.Min(editor.StepCount - 1, lastStep + Math.Abs(stepDelta)); step++)
+            for (int step = 0; step < editor.RowStepCount(rowIndex); step++)
             {
-                if (!editor.IsHitSelected(rowIndex, step))
+                if (editor.IsHitSelected(rowIndex, step))
                 {
-                    continue;
+                    drawGhost(blockedBrush, rowIndex + rowDelta, editor.StepStartBeat(rowIndex, step) + beatDelta, editor.RowStepBeats(rowIndex));
                 }
-
-                Rect ghostRect = new(
-                    BeatToPixel((step + stepDelta) * stepBeats) + CellInset,
-                    ((rowIndex + rowDelta) * rowHeight) + CellVerticalInset,
-                    Math.Max(1.0, stepPixels - (2.0 * CellInset)),
-                    rowHeight - (2.0 * CellVerticalInset));
-                drawingContext.DrawRoundedRectangle(ghostBrush, dashedPen, ghostRect, CellCornerRadius, CellCornerRadius);
             }
+        }
+
+        void drawGhost(Brush brush, int rowIndex, double startBeat, double stepBeats)
+        {
+            Rect ghostRect = new(
+                BeatToPixel(startBeat) + CellInset,
+                (rowIndex * rowHeight) + CellVerticalInset,
+                Math.Max(1.0, (stepBeats * PixelsPerBeat) - (2.0 * CellInset)),
+                rowHeight - (2.0 * CellVerticalInset));
+            drawingContext.DrawRoundedRectangle(brush, dashedPen, ghostRect, CellCornerRadius, CellCornerRadius);
         }
     }
 
@@ -791,7 +809,7 @@ public sealed class DrumStepGrid : TimelineElementBase
             drawingContext.DrawRoundedRectangle(rowBrush, null, handleRect, 1.0, 1.0);
             if (rowIndex == _lengthDragRow)
             {
-                FormattedText lengthLabel = CreateLabel(editor.LengthText(patternEnd), TextBrush, LabelFontSize, FontWeights.SemiBold);
+                FormattedText lengthLabel = CreateLabel(editor.LengthText(patternEnd, editor.RowStepBeats(rowIndex)), TextBrush, LabelFontSize, FontWeights.SemiBold);
                 Rect labelRect = new(Math.Max(2.0, handleX - lengthLabel.Width - 14.0), rowTop + ((rowHeight - lengthLabel.Height) / 2.0) - 2.0, lengthLabel.Width + 8.0, lengthLabel.Height + 4.0);
                 drawingContext.DrawRoundedRectangle(Background, CreateFrozenPen(rowBrush, 1.0), labelRect, CellCornerRadius, CellCornerRadius);
                 drawingContext.DrawText(lengthLabel, new Point(labelRect.X + 4.0, labelRect.Y + 2.0));
@@ -836,10 +854,20 @@ public sealed class DrumStepGrid : TimelineElementBase
 
     // Zelle unter der Maus, beim Ziehen auf das Raster begrenzt.
     private static (int Row, int Step) clampCell(DrumEditorViewModel editor, int row, int step)
-        => (Math.Clamp(row, 0, Math.Max(0, editor.Rows.Count - 1)), Math.Clamp(step, 0, Math.Max(0, editor.StepCount - 1)));
+        => (Math.Clamp(row, 0, Math.Max(0, editor.Rows.Count - 1)), Math.Clamp(step, 0, Math.Max(0, editor.RowStepCount(row) - 1)));
 
     private (int Row, int Step) clampedCellAt(Point position, DrumEditorViewModel editor)
-        => clampCell(editor, (int)Math.Floor(position.Y / DrumEditorViewModel.RowHeight), (int)Math.Floor(PixelToBeat(position.X) / editor.StepBeats));
+    {
+        int row = Math.Clamp((int)Math.Floor(position.Y / DrumEditorViewModel.RowHeight), 0, Math.Max(0, editor.Rows.Count - 1));
+        return clampCell(editor, row, (int)Math.Floor(PixelToBeat(position.X) / editor.RowStepBeats(row)));
+    }
+
+    // Weg beim Ziehen, eingerastet auf das Raster der Zeile, in der es begann.
+    private double dragBeatDelta(DrumEditorViewModel editor)
+    {
+        double stepBeats = editor.RowStepBeats(_pressCell.Row);
+        return (Math.Floor(_dragBeat / stepBeats) - Math.Floor(_pressBeat / stepBeats)) * stepBeats;
+    }
 
     private (int Row, int Step)? CellAt(Point position)
     {
@@ -849,8 +877,8 @@ public sealed class DrumStepGrid : TimelineElementBase
         }
 
         int row = (int)Math.Floor(position.Y / DrumEditorViewModel.RowHeight);
-        int step = (int)Math.Floor(PixelToBeat(position.X) / editor.StepBeats);
-        return row >= 0 && row < editor.Rows.Count && step >= 0 && step < editor.StepCount ? (row, step) : null;
+        int step = (int)Math.Floor(PixelToBeat(position.X) / editor.RowStepBeats(row));
+        return row >= 0 && row < editor.Rows.Count && step >= 0 && step < editor.RowStepCount(row) ? (row, step) : null;
     }
 
     private void OnStepsChanged(object? sender, EventArgs eventArguments) => InvalidateVisual();
