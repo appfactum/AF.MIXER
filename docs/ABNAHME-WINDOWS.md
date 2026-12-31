@@ -2491,3 +2491,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 244.5 Bassdrum und Snare sperren (Schloss erscheint). Im Groove-Helfer mehrmals „Neu würfeln“: Nur die anderen Zeilen ändern sich, jeder Klick klingt anders. Strg+Z holt den vorigen Vorschlag zurück.
 - [ ] 244.6 „Weniger“, „Normal“ und „Mehr“ ergeben hörbar verschieden dichte Beats. Vorlage einsetzen, Variation und Fill lassen gesperrte Zeilen ebenfalls stehen.
 - [ ] 244.7 Projekt speichern und neu öffnen: Raster, Swing und Sperre sind erhalten.
+
+## 245. Visualizer: Breakdance
+
+- [ ] 245.1 Stil „Breakdance“ bei laufendem Song: Schritte sitzen auf dem Schlag, die Neonlinien laufen von der Wand nach vorn, alles flüssig, auch im Vollbild. Der Ton bleibt ohne Aussetzer.
+- [ ] 245.2 Song umbenennen (kurzer, langer Titel, Umlaute): Das Graffiti zeigt den neuen Titel lesbar auf bis zu drei Zeilen.
+- [ ] 245.3 Einige Farbwelten durchklicken: Schriftzug, Wand und Linien wechseln die Farbe, die Schuhe bleiben weiß.
+- [ ] 245.4 Ein Song nur aus Aufnahmen und eine leise Stelle: Es wird im Takt getanzt, bei leiser Musik kleiner.

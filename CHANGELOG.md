@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Visualizer: Breakdance
+
+- **Neuer Stil „Breakdance“:** Der Songtitel steht als Graffiti im Stil der 80er auf einer Ziegelwand, mit dicken Buchstaben, 3D-Block, Glanzlichtern und Farbläufern. Lange Titel verteilen sich auf bis zu drei Zeilen, Farbwelten färben alles um.
+- **Straße:** Von der Wand her laufen bunte Neonlinien über den nassen Asphalt. Jede schwingt mit ihrem Frequenzbereich, die Noten fahren als helle Stücke auf ihr nach vorn. Der Bass lässt Wand und Straße aufleuchten.
+- **Turnschuhe:** Zwei Hightops aus weißen Neonlinien tanzen im Takt, unter anderem Toprock, Six-Step, Headspin, Windmühle, Moonwalk und Freezes. Alle zwei Takte kommt eine neue Figur, laute Stellen werden größer getanzt.
+
 ## Drum-Editor: Raster und Swing je Zeile, neue Vorschläge
 
 - **Eigenes Raster je Zeile:** Zum Beispiel Hi-Hat in Triolen über gerader Bassdrum. Rechtsklick auf den Zeilenkopf → „Raster dieser Zeile“. Beim Wechsel zwischen geraden Schritten und Triolen rücken die Schläge auf das neue Raster. Verschieben, Kopieren, Verteilen und die Werte unter dem Raster arbeiten mit gemischten Rastern.

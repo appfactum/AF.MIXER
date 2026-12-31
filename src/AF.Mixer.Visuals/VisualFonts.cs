@@ -11,7 +11,11 @@ internal static class VisualFonts
     private static readonly Lazy<SKTypeface> s_neon = new(() => load("Monoton"));
     private static readonly Lazy<SKTypeface> s_pixel = new(() => load("PressStart2P"));
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Character, IntPtr Typeface), SKTypeface> s_substitutes = new();
+    private static readonly Lazy<SKTypeface> s_graffiti = new(() => load("Graffiti"));
     private static readonly Lazy<SKTypeface> s_hand = new(() => load("Caveat"));
+
+    /// <summary>Handschrift der Sprayer (Sedgwick Ave Display).</summary>
+    public static SKTypeface Graffiti => s_graffiti.Value;
 
     /// <summary>Schmale, fette Plakatschrift (Anton).</summary>
     public static SKTypeface Poster => s_poster.Value;

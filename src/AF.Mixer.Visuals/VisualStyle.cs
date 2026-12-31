@@ -24,7 +24,7 @@ public abstract class VisualStyle
     /// <summary>Alle Stile in der Reihenfolge der Auswahl.</summary>
     public static IReadOnlyList<VisualStyle> All { get; } = 
     [
-        new NeonKeysStyle(), new NeonCityStyle(), new CassetteStyle(), new CompactDiscStyle(), new StickDancersStyle(), new AndroidStyle(), new NeonBlasterStyle(), new NeonRacerStyle(), new TechnoStyle(), new RockStyle(), new HardRockStyle(), new IndustrialStyle(),
+        new NeonKeysStyle(), new NeonCityStyle(), new CassetteStyle(), new CompactDiscStyle(), new StickDancersStyle(), new AndroidStyle(), new NeonBlasterStyle(), new NeonRacerStyle(), new BreakdanceStyle(), new TechnoStyle(), new RockStyle(), new HardRockStyle(), new IndustrialStyle(),
         new SoundGardenStyle(), new DeepSeaStyle(), new KaleidoscopeStyle(), new InkStyle(), new OrbitsStyle(), new AuroraStyle(),
         new PaperStyle(), new RecordStyle(), new PixelHeroStyle(), new MarblesStyle(), new StainedGlassStyle(), new FireworksStyle(),
         new SoundRidgesStyle(), new TypePosterStyle(),

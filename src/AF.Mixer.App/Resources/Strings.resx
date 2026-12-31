@@ -22748,6 +22748,12 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="Visualizer_StyleInfo_racer" xml:space="preserve">
     <value>A sports car made of neon lines races through the city at night. Notes come at it along the road, every bass hit is a gate, and the towers light up with the spectrum.</value>
   </data>
+  <data name="Visualizer_Style_breakdance" xml:space="preserve">
+    <value>Breakdance</value>
+  </data>
+  <data name="Visualizer_StyleInfo_breakdance" xml:space="preserve">
+    <value>The song title is sprayed on a brick wall as 80s graffiti. Colourful neon lines run across the street to the music while two sneakers made of white neon breakdance in front.</value>
+  </data>
   <data name="Visualizer_Style_techno" xml:space="preserve">
     <value>Techno</value>
   </data>

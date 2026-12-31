@@ -134,6 +134,54 @@ public sealed class VisualizerTests
         }
     }
 
+    /// <summary>Die Turnschuhe tanzen ohne Sprünge, auch von Figur zu Figur, und bleiben über dem Boden.</summary>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(1f)]
+    public void Sneakers_MoveWithoutJumps(float energy)
+    {
+        const double StepBeats = 0.01;
+        SneakerMoves.Pair before = SneakerMoves.At(0.0, energy);
+        for (int step = 1; step < 20_000; step++)
+        {
+            double beat = step * StepBeats;
+            SneakerMoves.Pair now = SneakerMoves.At(beat, energy);
+            check(before.Left, now.Left, beat);
+            check(before.Right, now.Right, beat);
+            before = now;
+        }
+
+        static void check(SneakerPose earlier, SneakerPose later, double beat)
+        {
+            string place = beat.ToString(System.Globalization.CultureInfo.InvariantCulture) + ": " + earlier + " → " + later;
+            Assert.True(later.Lift >= -0.001f, place);
+            Assert.True(Math.Abs(later.Across - earlier.Across) + Math.Abs(later.Near - earlier.Near) + Math.Abs(later.Lift - earlier.Lift) < 0.25f, place);
+            Assert.True(turned(earlier.Yaw, later.Yaw) + turned(earlier.Pitch, later.Pitch) + turned(earlier.Roll, later.Roll) < 40f, place);
+        }
+
+        // Ganze Umdrehungen zählen nicht: 657° und −63° sind dieselbe Lage.
+        static float turned(float earlier, float later) => MathF.Abs(MathF.IEEERemainder(later - earlier, 360f));
+    }
+
+    /// <summary>Das Graffiti zeigt den Songtitel: ein anderer Titel, ein anderes Bild.</summary>
+    [Fact]
+    public void Graffiti_ShowsTheTitle()
+    {
+        Assert.NotEqual(drawTitle("Neonherz"), drawTitle("Sperrstunde"));
+        Assert.Equal(drawTitle("Neonherz"), drawTitle("Neonherz"));
+
+        static byte[] drawTitle(string title)
+        {
+            VisualStyle style = VisualStyle.Find("breakdance");
+            VisualScene scene = VisualSamples.CreateScene(style, VisualPalette.All[0]);
+            scene.Title = title;
+            byte[] pixels = new byte[PictureWidth * PictureHeight * 4];
+            using VisualSurface surface = new(usesGraphicsCard: false, processorCount: 1);
+            Assert.True(surface.Render(style, scene, PictureWidth, PictureHeight, pixels));
+            return pixels;
+        }
+    }
+
     /// <summary>Auch nach Stunden zeichnet jeder Stil noch ein Bild voller Farben.</summary>
     [Fact]
     public void Styles_KeepDrawingLateInASong()

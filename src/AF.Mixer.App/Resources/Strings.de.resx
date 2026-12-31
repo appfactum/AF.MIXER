@@ -22749,6 +22749,12 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   <data name="Visualizer_StyleInfo_racer" xml:space="preserve">
     <value>Ein Sportwagen aus Neonlinien rast nachts durch die Stadt. Die Noten kommen ihm auf der Straße entgegen, jeder Bassschlag ist ein Tor, die Hochhäuser leuchten mit dem Spektrum.</value>
   </data>
+  <data name="Visualizer_Style_breakdance" xml:space="preserve">
+    <value>Breakdance</value>
+  </data>
+  <data name="Visualizer_StyleInfo_breakdance" xml:space="preserve">
+    <value>Der Songtitel steht als Graffiti der 80er auf einer Ziegelwand. Bunte Neonlinien laufen zur Musik über die Straße, davor tanzen zwei Turnschuhe aus weißem Neon Breakdance.</value>
+  </data>
   <data name="Visualizer_Style_techno" xml:space="preserve">
     <value>Techno</value>
   </data>
