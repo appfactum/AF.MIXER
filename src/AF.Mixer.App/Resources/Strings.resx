@@ -22754,6 +22754,12 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="Visualizer_StyleInfo_breakdance" xml:space="preserve">
     <value>The song title is sprayed on a brick wall as 80s graffiti. Colourful neon lines run across the street to the music while two sneakers made of white neon breakdance in front.</value>
   </data>
+  <data name="Visualizer_Style_coaster" xml:space="preserve">
+    <value>Roller coaster</value>
+  </data>
+  <data name="Visualizer_StyleInfo_coaster" xml:space="preserve">
+    <value>A night ride in the front car: the track follows the melody, the chain pulls you up before loud parts, and the drop comes on their first beat. Kicks are gates, notes are lights on the rails.</value>
+  </data>
   <data name="Visualizer_Style_techno" xml:space="preserve">
     <value>Techno</value>
   </data>

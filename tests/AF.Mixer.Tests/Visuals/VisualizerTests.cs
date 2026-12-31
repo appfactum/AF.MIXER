@@ -1,6 +1,7 @@
 using AF.Mixer.Model;
 using AF.Mixer.Tests.ViewModels;
 using AF.Mixer.ViewModels;
+using AF.Mixer.ViewModels.Examples;
 using AF.Mixer.ViewModels.Settings;
 using AF.Mixer.Visuals;
 using AF.Mixer.Visuals.Styles;
@@ -161,6 +162,34 @@ public sealed class VisualizerTests
 
         // Ganze Umdrehungen zählen nicht: 657° und −63° sind dieselbe Lage.
         static float turned(float earlier, float later) => MathF.Abs(MathF.IEEERemainder(later - earlier, 360f));
+    }
+
+    /// <summary>Die Achterbahn fährt zu jedem Beispielsong weich, bleibt über dem Boden und kippt nie ruckartig.</summary>
+    [Fact]
+    public void Coaster_RidesSmoothlyThroughEverySong()
+    {
+        const double StepSeconds = 1.0 / 60.0;
+        const float FarthestStep = 0.8f;
+        const float SmallestCosine = 0.990f;
+        foreach (ExampleProjectKind kind in Enum.GetValues<ExampleProjectKind>())
+        {
+            VisualSong song = VisualSong.FromProject(ExampleProjects.Create(kind, name => name));
+            CoasterTrack track = CoasterTrack.For(song);
+            CoasterPoint before = track.At(0.0);
+            for (double time = StepSeconds; time < song.Duration; time += StepSeconds)
+            {
+                CoasterPoint now = track.At(time);
+                string place = kind + " " + time.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ": " + now;
+                Assert.True(now.Place.Y > 2.5f, place);
+                Assert.True(System.Numerics.Vector3.Distance(now.Place, before.Place) is > 0.05f and < FarthestStep, place);
+                Assert.True(System.Numerics.Vector3.Dot(now.Forward, before.Forward) > SmallestCosine, place);
+                Assert.True(System.Numerics.Vector3.Dot(now.Up, before.Up) > SmallestCosine, place);
+                before = now;
+            }
+
+            // Jeder Sturz beginnt oben: kurz danach liegt die Bahn deutlich tiefer.
+            Assert.All(track.Drops, drop => Assert.True(track.At(drop).Place.Y - track.At(drop + 3.0).Place.Y > 15f, kind + " " + drop));
+        }
     }
 
     /// <summary>Das Graffiti zeigt den Songtitel: ein anderer Titel, ein anderes Bild.</summary>

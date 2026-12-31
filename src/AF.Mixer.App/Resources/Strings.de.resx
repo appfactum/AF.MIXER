@@ -22755,6 +22755,12 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   <data name="Visualizer_StyleInfo_breakdance" xml:space="preserve">
     <value>Der Songtitel steht als Graffiti der 80er auf einer Ziegelwand. Bunte Neonlinien laufen zur Musik über die Straße, davor tanzen zwei Turnschuhe aus weißem Neon Breakdance.</value>
   </data>
+  <data name="Visualizer_Style_coaster" xml:space="preserve">
+    <value>Achterbahn</value>
+  </data>
+  <data name="Visualizer_StyleInfo_coaster" xml:space="preserve">
+    <value>Eine Fahrt vorn im Wagen durch die Nacht: Die Strecke folgt der Melodie, vor lauten Stellen zieht die Kette hoch, auf dem ersten Schlag kommt der Sturz. Bassschläge sind Tore, Noten Lichter auf den Schienen.</value>
+  </data>
   <data name="Visualizer_Style_techno" xml:space="preserve">
     <value>Techno</value>
   </data>

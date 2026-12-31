@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Visualizer: Achterbahn
+
+- **Neuer Stil „Achterbahn“:** Eine Fahrt vorn im Wagen durch die Nacht, auf einer Bahn aus Neonröhren. Die Strecke entsteht aus dem Song: Ihre Höhe folgt der Melodie. Wo die Musik deutlich voller wird, zieht vorher die Kette den Wagen hoch, und auf dem ersten Schlag kommt der Sturz. Dazwischen liegen Loopings und Schrauben auf Taktanfängen.
+- **Im Takt:** Jeder Bassschlag ist ein Tor, jede Note ein Licht über den Schienen, das der Wagen genau auf ihrem Ton erreicht.
+- **Umgebung:** Ein Rummelplatz mit Riesenrädern, Zelten und Freifalltürmen, eine Stadt aus Spektrumsbalken am Horizont, das Spektrum im Armaturenbrett und der Songtitel als Leuchtschild über der Bahn.
+
 ## Visualizer: Breakdance
 
 - **Neuer Stil „Breakdance“:** Der Songtitel steht als Graffiti im Stil der 80er auf einer Ziegelwand, mit dicken Buchstaben, 3D-Block, Glanzlichtern und Farbläufern. Lange Titel verteilen sich auf bis zu drei Zeilen, Farbwelten färben alles um.

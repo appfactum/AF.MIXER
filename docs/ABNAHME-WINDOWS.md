@@ -2498,3 +2498,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 245.2 Song umbenennen (kurzer, langer Titel, Umlaute): Das Graffiti zeigt den neuen Titel lesbar auf bis zu drei Zeilen.
 - [ ] 245.3 Einige Farbwelten durchklicken: Schriftzug, Wand und Linien wechseln die Farbe, die Schuhe bleiben weiß.
 - [ ] 245.4 Ein Song nur aus Aufnahmen und eine leise Stelle: Es wird im Takt getanzt, bei leiser Musik kleiner.
+
+## 246. Visualizer: Achterbahn
+
+- [ ] 246.1 Stil „Achterbahn“ bei laufendem Song im Vollbild: Die Fahrt ist flüssig und ruckelt nicht, auch im Looping. Der Ton bleibt ohne Aussetzer.
+- [ ] 246.2 Tore werden auf dem Bassschlag durchfahren, die Lichter erreichen den Bug auf ihrem Ton.
+- [ ] 246.3 Vor einer Stelle, an der der Song deutlich voller wird, geht es bergauf, auf ihrem ersten Schlag beginnt der Sturz.
+- [ ] 246.4 Der Songtitel steht kurz nach dem Start oder nach einem Sturz lesbar über der Bahn, auch mit Umlauten.

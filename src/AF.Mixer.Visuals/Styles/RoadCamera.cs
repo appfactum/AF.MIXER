@@ -37,6 +37,22 @@ internal readonly struct RoadCamera
         _focalLength = focalLength;
     }
 
+    /// <summary>Stellt die Kamera frei im Raum auf, auch kopfüber.</summary>
+    /// <param name="place">Standort.</param>
+    /// <param name="forward">Blickrichtung.</param>
+    /// <param name="upward">Richtung, die im Bild oben ist.</param>
+    /// <param name="center">Bildmitte.</param>
+    /// <param name="focalLength">Brennweite in Bildpunkten.</param>
+    public RoadCamera(Vector3 place, Vector3 forward, Vector3 upward, SKPoint center, float focalLength)
+    {
+        _place = place;
+        _forward = Vector3.Normalize(forward);
+        _right = Vector3.Normalize(Vector3.Cross(upward, _forward));
+        _up = Vector3.Cross(_forward, _right);
+        _center = center;
+        _focalLength = focalLength;
+    }
+
     /// <summary>Entfernung entlang der Blickrichtung.</summary>
     public float DepthOf(Vector3 place) => Vector3.Dot(place - _place, _forward);
 
@@ -45,6 +61,24 @@ internal readonly struct RoadCamera
 
     /// <summary>Ort im Bild; hinter der Kamera wird er an ihre Bildebene geholt.</summary>
     public SKPoint Project(Vector3 place) => projectSeen(seen(place));
+
+    /// <summary>
+    /// Abbildung einer ebenen Zeichnung im Raum ins Bild, mit Fluchtpunkt. Gilt nur, solange die Zeichnung ganz vor der
+    /// Kamera liegt.
+    /// </summary>
+    /// <param name="origin">Ort des Nullpunkts der Zeichnung.</param>
+    /// <param name="across">Weg im Raum je Einheit nach rechts.</param>
+    /// <param name="down">Weg im Raum je Einheit nach unten.</param>
+    public SKMatrix PlaneMatrix(Vector3 origin, Vector3 across, Vector3 down)
+    {
+        Vector3 start = seen(origin);
+        Vector3 right = new(Vector3.Dot(across, _right), Vector3.Dot(across, _up), Vector3.Dot(across, _forward));
+        Vector3 below = new(Vector3.Dot(down, _right), Vector3.Dot(down, _up), Vector3.Dot(down, _forward));
+        return new SKMatrix(
+            (_focalLength * right.X) + (_center.X * right.Z), (_focalLength * below.X) + (_center.X * below.Z), (_focalLength * start.X) + (_center.X * start.Z),
+            (_center.Y * right.Z) - (_focalLength * right.Y), (_center.Y * below.Z) - (_focalLength * below.Y), (_center.Y * start.Z) - (_focalLength * start.Y),
+            right.Z, below.Z, start.Z);
+    }
 
     /// <summary>Gerade Strecke; der Teil hinter der Kamera entfällt.</summary>
     public void Line(SKPathBuilder path, Vector3 start, Vector3 end)
