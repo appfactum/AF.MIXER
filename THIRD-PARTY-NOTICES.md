@@ -98,3 +98,8 @@ DejaVu license). AF Mono is Cascadia Mono (Microsoft, SIL Open Font License 1.1)
 System Icons (Microsoft, MIT).
 libpulse, libasound, libjack, libsndfile, libX11, libEGL, ffmpeg and espeak-ng are not distributed; the versions installed on
 the system are loaded at run time.
+
+macOS version:
+LAME 3.100 (https://lame.sourceforge.io, LGPL-2.0-or-later) writes MP3 files. It ships as the separate library
+`libmp3lame.dylib`, built from the unchanged source (without the decoder) by `installer/macos/build-lame.sh`, and can be replaced.
+On Macs with Intel processors ONNX Runtime 1.23.2 (MIT) is used, the last version for them. The fonts are those of the Linux version.

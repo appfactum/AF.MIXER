@@ -38,7 +38,11 @@ for architecture in "$@"; do
 
   # Von innen nach außen: erst die Bibliotheken, dann die Hilfsprogramme, zuletzt das Programm.
   hardened=$([ "$identity" = - ] && echo "--timestamp=none" || echo "--options runtime --timestamp")
-  find "$programs" -name '*.dylib' -exec codesign --force $hardened -s "$identity" {} +
+  # Die Signaturen von Microsoft vorher ganz entfernen: codesign stört sich sonst an deren Zeitstempel.
+  find "$programs" -name '*.dylib' | while read -r library; do
+    codesign --remove-signature "$library"
+    codesign --force $hardened -s "$identity" "$library"
+  done
   for helper in AF.Mixer.PluginHost AF.Mixer.StemsHost; do
     codesign --force $hardened --entitlements "$here/entitlements.plist" -s "$identity" "$programs/$helper"
   done
