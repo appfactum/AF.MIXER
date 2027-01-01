@@ -199,13 +199,15 @@ public sealed class TelevisionWallStyle : VisualStyle
         painter.Canvas.Restore();
     }
 
+    // Gefragt wird für den ganzen Takt: So wechselt das Programm nur auf der Eins und nicht mitten in einer Phrase.
     private static bool hasNotes(VisualScene scene, int part)
     {
-        // Gefragt wird für den ganzen Abschnitt zwischen zwei Umschaltungen, sonst spränge das Programm mittendrin.
-        double start = scene.Song.TimeAt(Math.Floor(scene.Beat / BeatsPerBar) * BeatsPerBar);
-        foreach (VisualNote note in scene.Song.NotesStarting(start - 4.0, start + 4.0))
+        const double ReachSeconds = 2.4;
+        double bar = Math.Floor((scene.Beat + 0.001) / BeatsPerBar) * BeatsPerBar;
+        double start = scene.Song.TimeAt(bar);
+        foreach (VisualNote note in scene.Song.NotesAround(start, 0.0, ReachSeconds))
         {
-            if (note.Part == part)
+            if (note.Part == part && note.End > start)
             {
                 return true;
             }
