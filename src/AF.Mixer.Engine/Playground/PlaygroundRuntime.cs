@@ -31,7 +31,7 @@ public sealed class PlaygroundPattern
         IsMuted = slot.IsMuted;
         double slotSwing = Math.Clamp(slot.Swing, 0.0, 0.5);
         HashSet<int> solo = slot.SoloNoteNumbers;
-        List<NoteDefinition> ordered = [.. slot.Notes
+        List<NoteDefinition> ordered = [.. (slot.TrialNotes is { } trialNotes ? slot.Notes.Concat(trialNotes) : slot.Notes)
             .Where(note => !note.IsMuted && note.StartBeat < LengthBeats && (solo.Count == 0 || solo.Contains(note.NoteNumber)))
             .OrderBy(note => note.StartBeat)];
         List<PlaygroundPatternNote> notes = new(ordered.Count);

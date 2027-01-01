@@ -229,6 +229,12 @@ public sealed class PlaygroundSequenceViewModel : ObservableObject
             Sound = body.Definition.ToSoundDefinition(),
             Commit = (clip, _) => takeFromPianoRoll(editedSlot, clip),
             SoloChanged = solo => takeSolo(editedSlot, solo),
+            TrialChanged = trialNotes =>
+            {
+                // Nur die Muster: Ein Schlag zur Probe ändert das Projekt nicht.
+                editedSlot.Definition.TrialNotes = trialNotes;
+                _owner.PushPatterns(editedSlot.Body);
+            },
         };
         refreshTitle();
         PianoRoll.OpenExternal(external, clipOf(slot.Definition), _owner.Project);

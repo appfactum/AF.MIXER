@@ -2,6 +2,39 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Drum-Editor: Leuchtende Felder
+
+- **Was als Nächstes passt:** Die Taste „Leuchtende Felder“ über dem Raster lässt drei bis fünf leere Felder glimmen, auf denen ein Schlag zum vorhandenen Beat passt. Maßgeblich sind der im Groove-Helfer gewählte Stil, die anderen Takte des Clips und das, was dem Beat noch fehlt.
+- **Probehören:** Unter der Maus spielt der Schlag in der laufenden Schleife mit, ohne den Clip zu ändern. Steht die Wiedergabe, klingt er einmal. Ein Klick übernimmt ihn samt Lautstärke, danach leuchten neue Felder.
+- **Rücksicht:** Gesperrte und stumme Zeilen leuchten nicht, gelöschte und ausgelassene Schläge werden nicht gleich wieder angeboten. Eigenes Raster und eigene Länge einer Zeile gelten auch hier, ebenso im Clip-Launcher und im Spielplatz. Esc schaltet die Felder aus.
+
+## Visualizer: Fernsehwand
+
+- **Neuer Stil „Fernsehwand“:** Neun alte Röhrenfernseher aus Neon-Umrissen, jeder kleine gehört einer Spur. Sie zeigen Notenrollen, Wellenform, Spektrum, Tunnel, Strahlenkränze und einen Sonnenuntergang der 80er und schalten alle zwei Takte mit kurzem Rauschen um.
+- **Alle zusammen:** An den Höhepunkten des Songs und am Ende jeder achttaktigen Runde zeigen alle Fernseher ein gemeinsames Bild, zum Beispiel den Songtitel vor der Sonne. Die Snare stört den Empfang.
+
+## Visualizer: Nachtzug
+
+- **Neuer Stil „Nachtzug“:** Ein U-Bahn-Zug aus Neon-Umrissen fährt durch eine Station, unter den Fenstern steht der Songtitel als buntes Graffiti. Jeder Wagen gehört einer Spur: Seine Fenster leuchten mit ihren Noten auf, die Fahrgäste nicken im Takt.
+- **Station:** Zug und Schriftzug spiegeln sich im nassen Bahnsteig, über dem Dach stehen Neonröhren als Spektrum, und die Snare schlägt Funken aus den Schienen.
+
+## Visualizer: Flipper
+
+- **Neuer Stil „Flipper“:** Ein Flippertisch aus Neonröhren in einer dunklen Spielhalle. Die Kugel spielt die Melodie: Auf jedem Ton trifft sie einen Bumper, eine Schleuder oder eine Zielscheibe, hohe Töne liegen oben auf dem Tisch. In Pausen schlagen die Flipperfinger sie im Takt zurück.
+- **Spielfeld und Tafel:** Die Lampen im Spielfeld leuchten mit den Noten der einzelnen Spuren, der Bass rüttelt am Tisch. Auf der Leuchttafel stehen der Songtitel, das Spektrum und ein Punktestand, der mit den Noten steigt.
+
+## Visualizer: Achterbahn
+
+- **Neuer Stil „Achterbahn“:** Eine Fahrt vorn im Wagen durch die Nacht, auf einer Bahn aus Neonröhren. Die Strecke entsteht aus dem Song: Ihre Höhe folgt der Melodie. Wo die Musik deutlich voller wird, zieht vorher die Kette den Wagen hoch, und auf dem ersten Schlag kommt der Sturz. Dazwischen liegen Loopings und Schrauben auf Taktanfängen.
+- **Im Takt:** Jeder Bassschlag ist ein Tor, jede Note ein Licht über den Schienen, das der Wagen genau auf ihrem Ton erreicht.
+- **Umgebung:** Ein Rummelplatz mit Riesenrädern, Zelten und Freifalltürmen, eine Stadt aus Spektrumsbalken am Horizont, das Spektrum im Armaturenbrett und der Songtitel als Leuchtschild über der Bahn.
+
+## Visualizer: Breakdance
+
+- **Neuer Stil „Breakdance“:** Der Songtitel steht als Graffiti im Stil der 80er auf einer Ziegelwand, mit dicken Buchstaben, 3D-Block, Glanzlichtern und Farbläufern. Lange Titel verteilen sich auf bis zu drei Zeilen, Farbwelten färben alles um.
+- **Straße:** Von der Wand her laufen bunte Neonlinien über den nassen Asphalt. Jede schwingt mit ihrem Frequenzbereich, die Noten fahren als helle Stücke auf ihr nach vorn. Der Bass lässt Wand und Straße aufleuchten.
+- **Turnschuhe:** Zwei Hightops aus weißen Neonlinien tanzen im Takt, unter anderem Toprock, Six-Step, Headspin, Windmühle, Moonwalk und Freezes. Alle zwei Takte kommt eine neue Figur, laute Stellen werden größer getanzt.
+
 ## Drum-Editor: Raster und Swing je Zeile, neue Vorschläge
 
 - **Eigenes Raster je Zeile:** Zum Beispiel Hi-Hat in Triolen über gerader Bassdrum. Rechtsklick auf den Zeilenkopf → „Raster dieser Zeile“. Beim Wechsel zwischen geraden Schritten und Triolen rücken die Schläge auf das neue Raster. Verschieben, Kopieren, Verteilen und die Werte unter dem Raster arbeiten mit gemischten Rastern.

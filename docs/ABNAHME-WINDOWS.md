@@ -2491,3 +2491,43 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 244.5 Bassdrum und Snare sperren (Schloss erscheint). Im Groove-Helfer mehrmals „Neu würfeln“: Nur die anderen Zeilen ändern sich, jeder Klick klingt anders. Strg+Z holt den vorigen Vorschlag zurück.
 - [ ] 244.6 „Weniger“, „Normal“ und „Mehr“ ergeben hörbar verschieden dichte Beats. Vorlage einsetzen, Variation und Fill lassen gesperrte Zeilen ebenfalls stehen.
 - [ ] 244.7 Projekt speichern und neu öffnen: Raster, Swing und Sperre sind erhalten.
+
+## 245. Visualizer: Breakdance
+
+- [ ] 245.1 Stil „Breakdance“ bei laufendem Song: Schritte sitzen auf dem Schlag, die Neonlinien laufen von der Wand nach vorn, alles flüssig, auch im Vollbild. Der Ton bleibt ohne Aussetzer.
+- [ ] 245.2 Song umbenennen (kurzer, langer Titel, Umlaute): Das Graffiti zeigt den neuen Titel lesbar auf bis zu drei Zeilen.
+- [ ] 245.3 Einige Farbwelten durchklicken: Schriftzug, Wand und Linien wechseln die Farbe, die Schuhe bleiben weiß.
+- [ ] 245.4 Ein Song nur aus Aufnahmen und eine leise Stelle: Es wird im Takt getanzt, bei leiser Musik kleiner.
+
+## 246. Visualizer: Achterbahn
+
+- [ ] 246.1 Stil „Achterbahn“ bei laufendem Song im Vollbild: Die Fahrt ist flüssig und ruckelt nicht, auch im Looping. Der Ton bleibt ohne Aussetzer.
+- [ ] 246.2 Tore werden auf dem Bassschlag durchfahren, die Lichter erreichen den Bug auf ihrem Ton.
+- [ ] 246.3 Vor einer Stelle, an der der Song deutlich voller wird, geht es bergauf, auf ihrem ersten Schlag beginnt der Sturz.
+- [ ] 246.4 Der Songtitel steht kurz nach dem Start oder nach einem Sturz lesbar über der Bahn, auch mit Umlauten.
+
+## 247. Visualizer: Flipper
+
+- [ ] 247.1 Stil „Flipper“ bei laufendem Song im Vollbild: Die Kugel trifft hörbar auf den Tönen der Melodie, alles läuft flüssig, der Ton bleibt ohne Aussetzer.
+- [ ] 247.2 In einer Pause der Melodie schlagen die Flipperfinger die Kugel im Takt zurück.
+- [ ] 247.3 Die Leuchttafel zeigt den Songtitel lesbar, der Punktestand steigt und stimmt nach einem Sprung im Song wieder.
+
+## 248. Visualizer: Nachtzug
+
+- [ ] 248.1 Stil „Nachtzug“ bei laufendem Song im Vollbild: Der Zug fährt flüssig durch, der Ton bleibt ohne Aussetzer.
+- [ ] 248.2 Die Fenster eines Wagens leuchten mit den Noten seiner Spur, die Fahrgäste nicken auf dem Schlag.
+- [ ] 248.3 Kurzer und langer Songtitel, auch mit Umlauten: Das Graffiti ist lesbar und spiegelt sich im Bahnsteig.
+
+## 249. Visualizer: Fernsehwand
+
+- [ ] 249.1 Stil „Fernsehwand“ bei laufendem Song im Vollbild: Alles läuft flüssig, der Ton bleibt ohne Aussetzer.
+- [ ] 249.2 Notenrollen, Ringe und Bildstörungen passen hörbar zum Takt, das Umschalten sitzt auf dem Schlag.
+- [ ] 249.3 Wo der Song deutlich voller wird, erscheint über alle Fernseher der Songtitel; kurze, lange Titel und Umlaute sind lesbar.
+
+## 250. Drum-Editor: Leuchtende Felder
+
+- [ ] 250.1 Clip im Drum-Editor in Schleife abspielen, „Leuchtende Felder“ einschalten: Drei bis fünf leere Felder glimmen ruhig in der Farbe ihrer Zeile, der Ton bleibt ohne Aussetzer.
+- [ ] 250.2 Maus auf ein leuchtendes Feld: Es füllt sich, der Schlag ist beim nächsten Durchlauf zu hören. Maus weg: Er ist wieder still. Klingende Becken brechen dabei nicht ab.
+- [ ] 250.3 Klick übernimmt den Schlag, danach leuchten neue Felder. Ein Mal Rückgängig nimmt genau diesen Schlag zurück.
+- [ ] 250.4 Bei stehender Wiedergabe klingt der Schlag unter der Maus einmal.
+- [ ] 250.5 Dasselbe mit einem Clip des Clip-Launchers und einem Drum-Loop im Spielplatz. Den Stil im Groove-Helfer wechseln: Die Felder ändern sich.

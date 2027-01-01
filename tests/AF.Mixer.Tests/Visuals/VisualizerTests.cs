@@ -1,6 +1,7 @@
 using AF.Mixer.Model;
 using AF.Mixer.Tests.ViewModels;
 using AF.Mixer.ViewModels;
+using AF.Mixer.ViewModels.Examples;
 using AF.Mixer.ViewModels.Settings;
 using AF.Mixer.Visuals;
 using AF.Mixer.Visuals.Styles;
@@ -131,6 +132,114 @@ public sealed class VisualizerTests
             VisualStyle style = VisualStyle.Find("android");
             painter.Render(canvas, picture.Width, picture.Height, style, VisualSamples.CreateScene(style, VisualPalette.All[0]));
             return picture.Bytes;
+        }
+    }
+
+    /// <summary>Die Turnschuhe tanzen ohne Sprünge, auch von Figur zu Figur, und bleiben über dem Boden.</summary>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(1f)]
+    public void Sneakers_MoveWithoutJumps(float energy)
+    {
+        const double StepBeats = 0.01;
+        SneakerMoves.Pair before = SneakerMoves.At(0.0, energy);
+        for (int step = 1; step < 20_000; step++)
+        {
+            double beat = step * StepBeats;
+            SneakerMoves.Pair now = SneakerMoves.At(beat, energy);
+            check(before.Left, now.Left, beat);
+            check(before.Right, now.Right, beat);
+            before = now;
+        }
+
+        static void check(SneakerPose earlier, SneakerPose later, double beat)
+        {
+            string place = beat.ToString(System.Globalization.CultureInfo.InvariantCulture) + ": " + earlier + " → " + later;
+            Assert.True(later.Lift >= -0.001f, place);
+            Assert.True(Math.Abs(later.Across - earlier.Across) + Math.Abs(later.Near - earlier.Near) + Math.Abs(later.Lift - earlier.Lift) < 0.25f, place);
+            Assert.True(turned(earlier.Yaw, later.Yaw) + turned(earlier.Pitch, later.Pitch) + turned(earlier.Roll, later.Roll) < 40f, place);
+        }
+
+        // Ganze Umdrehungen zählen nicht: 657° und −63° sind dieselbe Lage.
+        static float turned(float earlier, float later) => MathF.Abs(MathF.IEEERemainder(later - earlier, 360f));
+    }
+
+    /// <summary>Die Achterbahn fährt zu jedem Beispielsong weich, bleibt über dem Boden und kippt nie ruckartig.</summary>
+    [Fact]
+    public void Coaster_RidesSmoothlyThroughEverySong()
+    {
+        const double StepSeconds = 1.0 / 60.0;
+        const float FarthestStep = 0.8f;
+        const float SmallestCosine = 0.990f;
+        foreach (ExampleProjectKind kind in Enum.GetValues<ExampleProjectKind>())
+        {
+            VisualSong song = VisualSong.FromProject(ExampleProjects.Create(kind, name => name));
+            CoasterTrack track = CoasterTrack.For(song);
+            CoasterPoint before = track.At(0.0);
+            for (double time = StepSeconds; time < song.Duration; time += StepSeconds)
+            {
+                CoasterPoint now = track.At(time);
+                string place = kind + " " + time.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ": " + now;
+                Assert.True(now.Place.Y > 2.5f, place);
+                Assert.True(System.Numerics.Vector3.Distance(now.Place, before.Place) is > 0.05f and < FarthestStep, place);
+                Assert.True(System.Numerics.Vector3.Dot(now.Forward, before.Forward) > SmallestCosine, place);
+                Assert.True(System.Numerics.Vector3.Dot(now.Up, before.Up) > SmallestCosine, place);
+                before = now;
+            }
+
+            // Jeder Sturz beginnt oben: kurz danach liegt die Bahn deutlich tiefer.
+            Assert.All(track.Drops, drop => Assert.True(track.At(drop).Place.Y - track.At(drop + 3.0).Place.Y > 15f, kind + " " + drop));
+        }
+    }
+
+    /// <summary>Die Flipperkugel trifft auf jedem Ton der Melodie ein Ziel, bleibt auf dem Tisch und springt nie.</summary>
+    [Fact]
+    public void Pinball_HitsATargetOnEveryNoteOfTheMelody()
+    {
+        const double StepSeconds = 1.0 / 120.0;
+        const double ShortestFlight = 0.111;
+        foreach (ExampleProjectKind kind in Enum.GetValues<ExampleProjectKind>())
+        {
+            VisualSong song = VisualSong.FromProject(ExampleProjects.Create(kind, name => name));
+            PinballGame game = PinballGame.For(song);
+            double last = double.MinValue;
+            foreach (VisualNote note in song.LeadNotes)
+            {
+                if (note.Time - last > ShortestFlight)
+                {
+                    int count = game.CountUntil(note.Time);
+                    Assert.True(count > 0 && note.Time - game.Hits[count - 1].Time < ShortestFlight, kind + " " + note.Time);
+                    last = note.Time;
+                }
+            }
+
+            System.Numerics.Vector2 before = game.BallAt(0.0);
+            for (double time = StepSeconds; time < song.Duration; time += StepSeconds)
+            {
+                System.Numerics.Vector2 now = game.BallAt(time);
+                Assert.True(Math.Abs(now.X) < PinballGame.HalfWidth && now.Y is > 1f and < PinballGame.Length, kind + " " + time + ": " + now);
+                Assert.True(System.Numerics.Vector2.Distance(now, before) < 1.2f, kind + " " + time + ": " + before + " → " + now);
+                before = now;
+            }
+        }
+    }
+
+    /// <summary>Das Graffiti zeigt den Songtitel: ein anderer Titel, ein anderes Bild.</summary>
+    [Fact]
+    public void Graffiti_ShowsTheTitle()
+    {
+        Assert.NotEqual(drawTitle("Neonherz"), drawTitle("Sperrstunde"));
+        Assert.Equal(drawTitle("Neonherz"), drawTitle("Neonherz"));
+
+        static byte[] drawTitle(string title)
+        {
+            VisualStyle style = VisualStyle.Find("breakdance");
+            VisualScene scene = VisualSamples.CreateScene(style, VisualPalette.All[0]);
+            scene.Title = title;
+            byte[] pixels = new byte[PictureWidth * PictureHeight * 4];
+            using VisualSurface surface = new(usesGraphicsCard: false, processorCount: 1);
+            Assert.True(surface.Render(style, scene, PictureWidth, PictureHeight, pixels));
+            return pixels;
         }
     }
 

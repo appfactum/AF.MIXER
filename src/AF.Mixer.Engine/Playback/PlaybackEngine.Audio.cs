@@ -763,7 +763,11 @@ public sealed partial class PlaybackEngine
     // Noten eines Clips in Schleife für einen Block: Launcher (Takt des Songs) und Klangbeispiele (eigene Uhr, eigenes Tempo).
     private static void QueueLoopedClipEvents(TrackRuntime track, MidiClipDefinition clip, long startSample, double samplesPerBeat, MidiEvent[] events, long blockStartSample, int blockFrameCount)
     {
-        if (clip.LengthBeats <= 0 || clip.Notes.Count == 0)
+        // Schläge zur Probe einmal lesen: Die Oberfläche kann sie jederzeit austauschen.
+        NoteDefinition[] trialNotes = clip.TrialNotes ?? [];
+        List<NoteDefinition> clipNotes = clip.Notes;
+        int clipNoteCount = clipNotes.Count;
+        if (clip.LengthBeats <= 0 || clipNoteCount + trialNotes.Length == 0)
         {
             return;
         }
@@ -777,8 +781,9 @@ public sealed partial class PlaybackEngine
         for (long cycle = Math.Max(0, firstCycle); cycle <= lastCycle; cycle++)
         {
             double cycleStart = startSample + (cycle * loopSamples);
-            foreach (NoteDefinition note in clip.Notes)
+            for (int noteIndex = 0; noteIndex < clipNoteCount + trialNotes.Length; noteIndex++)
             {
+                NoteDefinition note = noteIndex < clipNoteCount ? clipNotes[noteIndex] : trialNotes[noteIndex - clipNoteCount];
                 if (note.StartBeat >= clip.LengthBeats || note.LengthBeats <= 0 || !NoteTiming.Sounds(clip, note, note.StartBeat, cycle))
                 {
                     continue;

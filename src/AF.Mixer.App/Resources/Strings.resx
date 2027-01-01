@@ -22748,6 +22748,36 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="Visualizer_StyleInfo_racer" xml:space="preserve">
     <value>A sports car made of neon lines races through the city at night. Notes come at it along the road, every bass hit is a gate, and the towers light up with the spectrum.</value>
   </data>
+  <data name="Visualizer_Style_breakdance" xml:space="preserve">
+    <value>Breakdance</value>
+  </data>
+  <data name="Visualizer_StyleInfo_breakdance" xml:space="preserve">
+    <value>The song title is sprayed on a brick wall as 80s graffiti. Colourful neon lines run across the street to the music while two sneakers made of white neon breakdance in front.</value>
+  </data>
+  <data name="Visualizer_Style_coaster" xml:space="preserve">
+    <value>Roller coaster</value>
+  </data>
+  <data name="Visualizer_StyleInfo_coaster" xml:space="preserve">
+    <value>A night ride in the front car: the track follows the melody, the chain pulls you up before loud parts, and the drop comes on their first beat. Kicks are gates, notes are lights on the rails.</value>
+  </data>
+  <data name="Visualizer_Style_pinball" xml:space="preserve">
+    <value>Pinball</value>
+  </data>
+  <data name="Visualizer_StyleInfo_pinball" xml:space="preserve">
+    <value>A pinball table made of neon tubes. The ball hits a target on every note of the melody, high notes sit at the top. The playfield lamps show the other tracks, the backbox shows title and score.</value>
+  </data>
+  <data name="Visualizer_Style_nighttrain" xml:space="preserve">
+    <value>Night train</value>
+  </data>
+  <data name="Visualizer_StyleInfo_nighttrain" xml:space="preserve">
+    <value>A subway train made of neon lines passes through a station. Each car belongs to a track, its windows light up with the notes, with the song title below as graffiti. Everything is reflected in the wet platform.</value>
+  </data>
+  <data name="Visualizer_Style_tvwall" xml:space="preserve">
+    <value>TV wall</value>
+  </data>
+  <data name="Visualizer_StyleInfo_tvwall" xml:space="preserve">
+    <value>A stack of old tube TVs made of neon lines. Each shows one track as piano roll, wave or pattern and switches channels in time. At the peaks they join into one big picture with the song title.</value>
+  </data>
   <data name="Visualizer_Style_techno" xml:space="preserve">
     <value>Techno</value>
   </data>
@@ -26485,6 +26515,12 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   </data>
   <data name="DrumEditor_RowLock" xml:space="preserve">
     <value>Lock row</value>
+  </data>
+  <data name="DrumEditor_Hints" xml:space="preserve">
+    <value>Glowing steps</value>
+  </data>
+  <data name="Help_DrumHints" xml:space="preserve">
+    <value>Lights up three to five empty steps where a hit would suit your beat, based on the style chosen on the right and on your other bars. Point at one to hear it in the running loop, click to keep it, then new steps light up. Esc turns it off.</value>
   </data>
   <data name="Groove_SuggestTitle" xml:space="preserve">
     <value>New suggestion</value>

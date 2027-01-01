@@ -205,6 +205,13 @@ public sealed class PlaygroundSlotDefinition
     [System.Text.Json.Serialization.JsonIgnore]
     public HashSet<int> SoloNoteNumbers { get; set; } = [];
 
+    /// <summary>
+    /// Schläge zur Probe (leuchtende Felder im Drum-Editor): klingen in der Wiedergabe mit, gehören aber nicht zur Schleife –
+    /// nicht gespeichert, nicht kopiert, nicht rückgängig. Immer als Ganzes ersetzen, der Audio-Thread liest mit.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public NoteDefinition[]? TrialNotes { get; set; }
+
     /// <summary>Transponiert mit der Akkordfolge (nur für Instrumente mit Tonhöhe).</summary>
     public bool FollowsChords { get; set; }
 

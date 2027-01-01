@@ -545,6 +545,13 @@ public sealed class MidiClipDefinition
     [System.Text.Json.Serialization.JsonIgnore]
     public HashSet<int> SoloNoteNumbers { get; set; } = [];
 
+    /// <summary>
+    /// Schläge zur Probe (leuchtende Felder im Drum-Editor): klingen in der Wiedergabe mit, gehören aber nicht zum Clip –
+    /// nicht gespeichert, nicht kopiert, nicht rückgängig. Immer als Ganzes ersetzen, der Audio-Thread liest mit.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public NoteDefinition[]? TrialNotes { get; set; }
+
     /// <summary>True für Audio-Clips.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsAudio => Audio is not null;

@@ -1316,6 +1316,16 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 slot.Clip.SoloNoteNumbers = [.. solo];
             }
         };
+        PianoRoll.LauncherTrialChanged = (track, sceneIndex, trialNotes) =>
+        {
+            if (track.Runtime.Definition.LauncherSlots.FirstOrDefault(slot => slot.SceneIndex == sceneIndex) is { } slot)
+            {
+                slot.Clip.TrialNotes = trialNotes;
+            }
+
+            // Läuft der Slot im Editor für sich, spielt dort eine Kopie.
+            ClipAudition.NotifyNotesEdited(PianoRoll.Clip);
+        };
         ClipLauncher.SlotsRestored += (_, track) =>
         {
             if (PianoRoll.IsLauncherClip && ReferenceEquals(PianoRoll.Track, track))

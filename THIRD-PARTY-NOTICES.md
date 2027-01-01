@@ -75,6 +75,10 @@ instance, subset), Monoton (Copyright 2011 Vernon Adams), Press Start 2P (Copyri
 Authors) and "AF Elegant", a renamed bold subset of Playfair Display (Copyright 2017 The Playfair Display Project
 Authors, https://github.com/clauseggers/Playfair-Display).
 
+The graffiti in the visualizer style "Breakdance" is built from the typeface Sedgwick Ave Display (Copyright 2017 The Sedgwick
+Ave Project Authors, https://github.com/googlefonts/sedgwickave, SIL Open Font License 1.1, subset; full text in
+src/AF.Mixer.Visuals/Fonts/Graffiti-OFL.txt).
+
 The visualizer style "Android" shows a head rendered for AF.MIXER (scene in tools/android-portrait). Its face is shaped from
 the MakeHuman base mesh and targets (http://www.makehumancommunity.org, CC0 1.0 / public domain).
 

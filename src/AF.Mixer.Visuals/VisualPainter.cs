@@ -158,6 +158,15 @@ public sealed class VisualPainter : IDisposable
         _paint.IsAntialias = true;
     }
 
+    /// <summary>Fertiges Bild, eingepasst in ein Rechteck und in der eingestellten Mischung.</summary>
+    public void Picture(SKImage picture, SKRect area, float opacity = 1f)
+    {
+        _paint.Color = Fade(SKColors.White, opacity);
+        _paint.IsAntialias = false;
+        Canvas.DrawImage(picture, area, Smooth, _paint);
+        _paint.IsAntialias = true;
+    }
+
     /// <summary>Rechteck mit einer fertigen Füllung (gemischte Bilder).</summary>
     public void Fill(SKShader shader, SKRect area) => fillWith(shader, () => Canvas.DrawRect(area, _paint));
 
@@ -231,6 +240,16 @@ public sealed class VisualPainter : IDisposable
         using SKPath shape = shapeOf(build);
         using SKShader shader = SKShader.CreateLinearGradient(start, end, colors.ToArray(), SKShaderTileMode.Clamp);
         fillWith(shader, () => Canvas.DrawPath(shape, _paint));
+    }
+
+    /// <summary>Fertige Form mit Verlauf zwischen zwei Punkten, auf Wunsch mit einem Rand verbreitert.</summary>
+    public void Shape(SKPath shape, SKPoint start, SKPoint end, float border, params ReadOnlySpan<SKColor> colors)
+    {
+        using SKShader shader = SKShader.CreateLinearGradient(start, end, colors.ToArray(), SKShaderTileMode.Clamp);
+        _paint.StrokeWidth = border;
+        _paint.Style = border > 0f ? SKPaintStyle.StrokeAndFill : SKPaintStyle.Fill;
+        fillWith(shader, () => Canvas.DrawPath(shape, _paint));
+        _paint.Style = SKPaintStyle.Fill;
     }
 
     /// <summary>Linienzug aus Geraden und Bögen mit runden Enden.</summary>

@@ -17,6 +17,7 @@
     <EmbeddedResource Include="Fonts\Elegant-Bold.ttf" LogicalName="AF.Mixer.Visuals.Fonts.Elegant.ttf" />
     <EmbeddedResource Include="Fonts\Monoton-Regular.ttf" LogicalName="AF.Mixer.Visuals.Fonts.Monoton.ttf" />
     <EmbeddedResource Include="Fonts\PressStart2P-Regular.ttf" LogicalName="AF.Mixer.Visuals.Fonts.PressStart2P.ttf" />
+    <EmbeddedResource Include="Fonts\Graffiti-Regular.ttf" LogicalName="AF.Mixer.Visuals.Fonts.Graffiti.ttf" />
     <EmbeddedResource Include="Fonts\Caveat-Bold.ttf" LogicalName="AF.Mixer.Visuals.Fonts.Caveat.ttf" />
   </ItemGroup>
   <ItemGroup>
