@@ -108,15 +108,17 @@ def sound(name, seconds=5):
     data = recorder.stdout.read(seconds * 48000 * 8)
     recorder.kill()
     samples = array.array("f", data[: len(data) // 8 * 8])
-    gaps, silent = 0, 0
+    gaps, silent, places = 0, 0, []
     for index in range(0, len(samples), 2):
         if samples[index] == 0 and samples[index + 1] == 0:
             silent += 1
             gaps += silent == 96
         else:
+            if silent >= 96:
+                places.append(f"{(index // 2 - silent) / 48000:.3f} s ({silent / 48:.1f} ms)")
             silent = 0
     level = math.sqrt(sum(value * value for value in samples) / max(1, len(samples)))
-    note(f"Ton {name}: Effektivwert {20 * math.log10(max(level, 1e-9)):.1f} dB, Spitze {max(map(abs, samples), default=0):.2f}, Lücken {gaps}")
+    note(f"Ton {name}: Effektivwert {20 * math.log10(max(level, 1e-9)):.1f} dB, Spitze {max(map(abs, samples), default=0):.2f}, Lücken {gaps} {', '.join(places)}")
 
 
 def load(name):

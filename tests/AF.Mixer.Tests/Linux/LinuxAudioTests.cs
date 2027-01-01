@@ -178,9 +178,9 @@ public sealed class LinuxAudioTests
         engine.Prepare(sampleRate, 1_024);
         service.Start(engine);
         Assert.StartsWith("JACK", service.DeviceDescription, StringComparison.Ordinal);
-        Assert.NotEmpty(service.InputChannelNames);
-        Assert.Contains("AF.MIXER:out_1", LinuxTestTools.Output("jack_lsp", "-c"), StringComparison.Ordinal);
-        Assert.True(LinuxTestTools.WaitFor(() => engine.LiveInput.IsReceiving));
+        Assert.Equal(LinuxTestTools.Output("jack_lsp", string.Empty).Contains(":capture_", StringComparison.Ordinal), service.InputChannelNames.Count > 0);
+        Assert.Matches(@":playback_\S+\n\s+AF\.MIXER:out_1", LinuxTestTools.Output("jack_lsp", "-c"));
+        Assert.True(service.InputChannelNames.Count == 0 || LinuxTestTools.WaitFor(() => engine.LiveInput.IsReceiving));
         service.StopOutput();
         Assert.DoesNotContain("AF.MIXER", LinuxTestTools.Output("jack_lsp", string.Empty), StringComparison.Ordinal);
     }

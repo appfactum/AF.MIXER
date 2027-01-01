@@ -231,6 +231,12 @@ public partial class Window : Avalonia.Controls.Window
         base.OnOpened(e);
         _isShown = true;
         rememberRestoreBounds();
+        if (OperatingSystem.IsLinux() && ShowActivated)
+        {
+            // Manche Fensterverwaltungen zeigen neue Fenster ohne Tastaturfokus; Esc und Enter gingen sonst ans Hauptfenster.
+            Dispatcher.UIThread.Post(Activate, DispatcherPriority.Background);
+        }
+
         if (!_wasContentRendered)
         {
             _wasContentRendered = true;

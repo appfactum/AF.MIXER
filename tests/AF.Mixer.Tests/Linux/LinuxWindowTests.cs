@@ -41,6 +41,29 @@ public sealed class LinuxWindowTests
         Assert.True(LinuxTestTools.WaitFor(() => LinuxTestTools.Output("xdotool", "search --onlyvisible --name 4711").Trim().Length == 0));
     }
 
+    [DisplayFact]
+    public void ClapEditor_OfAnInstalledPluginOpensAndCloses()
+    {
+        // Braucht ein echtes Plugin mit eigener Oberfläche (Paket „dragonfly-reverb-clap“).
+        const string plugin = "/usr/lib/clap/DragonflyHallReverb.clap";
+        if (!PluginTestEnvironment.IsAvailable || !File.Exists(plugin))
+        {
+            return;
+        }
+
+        PluginTestEnvironment.Prepare();
+        PluginDescription description = PluginScanner.ScanFileAsync(PluginFormat.Clap, plugin, CancellationToken.None).GetAwaiter().GetResult().Plugins[0];
+        using PluginSandbox sandbox = new(description, isOffline: false);
+        sandbox.EnsureStarted(48_000, 512);
+        Assert.True(LinuxTestTools.WaitFor(() => sandbox.IsRunning, 20.0));
+        Assert.True(sandbox.OpenEditor("Testfenster 4712"), sandbox.LastEditorError);
+        Assert.True(LinuxTestTools.WaitFor(() => LinuxTestTools.Output("xdotool", "search --onlyvisible --name 4712").Trim().Length > 0));
+        Thread.Sleep(1_000);
+        Assert.True(sandbox.IsRunning);
+        sandbox.CloseEditor();
+        Assert.True(LinuxTestTools.WaitFor(() => LinuxTestTools.Output("xdotool", "search --onlyvisible --name 4712").Trim().Length == 0));
+    }
+
     [Fact]
     public void VisualSurface_DrawsThroughEgl()
     {

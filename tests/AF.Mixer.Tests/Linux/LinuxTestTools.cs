@@ -9,7 +9,7 @@ internal static class LinuxTestTools
     public static bool HasSoundServer { get; } = run("pactl", "list short sinks").Contains("karte", StringComparison.Ordinal);
 
     /// <summary>Laufendes JACK.</summary>
-    public static bool HasJack { get; } = run("jack_lsp", string.Empty).Contains("system:playback_1", StringComparison.Ordinal);
+    public static bool HasJack { get; } = run("jack_lsp", string.Empty).Contains(":playback_", StringComparison.Ordinal);
 
     /// <summary>Fenstersystem.</summary>
     public static bool HasDisplay { get; } = run("xdpyinfo", string.Empty).Length > 0;

@@ -51,10 +51,10 @@ internal sealed unsafe partial class JackOutput : IDisposable
     public int BufferFrames { get; private set; }
 
     /// <summary>Ausgänge des Interfaces.</summary>
-    public int PhysicalOutputCount => portNames(IsInput | IsPhysical).Count;
+    public int PhysicalOutputCount => devicePortNames(IsInput, ":playback_").Count;
 
     /// <summary>Eingänge des Interfaces.</summary>
-    public IReadOnlyList<string> PhysicalInputNames => portNames(IsOutput | IsPhysical);
+    public IReadOnlyList<string> PhysicalInputNames => devicePortNames(IsOutput, ":capture_");
 
     /// <summary>Latenz der Ausgänge in Samples laut Server.</summary>
     public int OutputLatencyFrames => latency(_outputPorts, isPlayback: true);
@@ -116,8 +116,8 @@ internal sealed unsafe partial class JackOutput : IDisposable
             throw new InvalidOperationException("JACK refused to start.");
         }
 
-        connect(portNames(IsInput | IsPhysical), _outputPorts, isOutput: true);
-        connect(portNames(IsOutput | IsPhysical), _inputPorts, isOutput: false);
+        connect(devicePortNames(IsInput, ":playback_"), _outputPorts, isOutput: true);
+        connect(devicePortNames(IsOutput, ":capture_"), _inputPorts, isOutput: false);
         _isRunning = true;
     }
 
@@ -165,6 +165,24 @@ internal sealed unsafe partial class JackOutput : IDisposable
         }
 
         return ports;
+    }
+
+    // Anschlüsse der Soundkarte. Kennt PipeWire nur virtuelle Geräte, zählt das erste davon – das ist das Standardgerät.
+    private List<string> devicePortNames(uint direction, string marker)
+    {
+        List<string> names = portNames(direction | IsPhysical);
+        if (names.Count == 0)
+        {
+            names = portNames(direction);
+            names.RemoveAll(name => !name.Contains(marker, StringComparison.Ordinal));
+            if (names.Count > 0)
+            {
+                string device = names[0][..(names[0].IndexOf(marker, StringComparison.Ordinal) + 1)];
+                names.RemoveAll(name => !name.StartsWith(device, StringComparison.Ordinal));
+            }
+        }
+
+        return names;
     }
 
     private List<string> portNames(uint flags)
