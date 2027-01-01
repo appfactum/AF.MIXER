@@ -31,7 +31,11 @@ public sealed class AudioOutputService : IAudioOutputService
     private volatile bool _isUsingFallbackDevice;
 
     /// <summary>Erzeugt den Dienst und beobachtet die Geräte.</summary>
-    public AudioOutputService() => _systemWatch = new PropertyWatch(SystemObject, onDevicesChanged, "dev#", "dOut");
+    public AudioOutputService()
+    {
+        _systemWatch = new PropertyWatch(SystemObject, onDevicesChanged, "dev#", "dOut");
+        MicrophoneAccess.Granted += onMicrophoneGranted;
+    }
 
     /// <inheritdoc />
     public event EventHandler<AudioDeviceChangeKind>? DevicesChanged;
@@ -177,6 +181,7 @@ public sealed class AudioOutputService : IAudioOutputService
     /// <inheritdoc />
     public void Dispose()
     {
+        MicrophoneAccess.Granted -= onMicrophoneGranted;
         SetKeepAwake(false);
         StopOutput();
         _systemWatch.Dispose();
@@ -242,7 +247,28 @@ public sealed class AudioOutputService : IAudioOutputService
 
         string wanted = _settings.InputDeviceIdentifier;
         CoreAudioDevice? device = wanted.Length == 0 ? CoreAudioDevice.DefaultInput() : CoreAudioDevice.All().FirstOrDefault(candidate => candidate.Identifier == wanted);
-        return device is { InputChannelCount: > 0 } ? device : null;
+        if (device is not { InputChannelCount: > 0 })
+        {
+            return null;
+        }
+
+        if (MicrophoneAccess.IsUndecided)
+        {
+            // Erst fragen, ohne darauf zu warten: Die Wiedergabe beginnt sofort, der Eingang kommt nach der Erlaubnis dazu.
+            MicrophoneAccess.Request();
+            return null;
+        }
+
+        return device;
+    }
+
+    // Neu starten, diesmal mit Eingang.
+    private void onMicrophoneGranted(object? sender, EventArgs eventArguments)
+    {
+        if (_isOutputActive)
+        {
+            DevicesChanged?.Invoke(this, AudioDeviceChangeKind.DeviceFormatChanged);
+        }
     }
 
     private void startSeparateInput(PlaybackEngine engine, CoreAudioDevice device, int bufferSize)

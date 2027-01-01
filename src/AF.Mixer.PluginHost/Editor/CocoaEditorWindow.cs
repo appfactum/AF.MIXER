@@ -184,30 +184,13 @@ internal sealed unsafe class CocoaEditorWindow : IEditorWindow
             return;
         }
 
-        (double width, double height) = editor.contentSize();
+        CocoaRectangle frame = ObjectiveC.Frame(editor.Handle);
+        (double width, double height) = (frame.Width, frame.Height);
         if (width != editor._width || height != editor._height)
         {
             editor._width = width;
             editor._height = height;
             editor.Resized?.Invoke((int)width, (int)height);
         }
-    }
-
-    // Rechtecke kommen auf Intel-Rechnern über einen eigenen Weg zurück.
-    private (double Width, double Height) contentSize()
-    {
-        nint view = Handle;
-        CocoaRectangle frame;
-        if (RuntimeInformation.ProcessArchitecture == Architecture.X64)
-        {
-            nint sendWithStructure = NativeLibrary.GetExport(NativeLibrary.Load("/usr/lib/libobjc.A.dylib"), "objc_msgSend_stret");
-            ((delegate* unmanaged<CocoaRectangle*, nint, nint, void>)sendWithStructure)(&frame, view, ObjectiveC.Selector("frame"));
-        }
-        else
-        {
-            frame = ((delegate* unmanaged<nint, nint, CocoaRectangle>)ObjectiveC.MessageSend)(view, ObjectiveC.Selector("frame"));
-        }
-
-        return (frame.Width, frame.Height);
     }
 }

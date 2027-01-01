@@ -9,7 +9,8 @@ internal static partial class MacKeyNames
     private static readonly ConcurrentDictionary<string, string> s_adapted = new(StringComparer.Ordinal);
 
     /// <summary>Text mit den Zeichen von macOS. Jeder Text wird nur einmal umgeschrieben.</summary>
-    public static string Adapt(string text) => s_adapted.GetOrAdd(text, static original => keyName().Replace(original, static match => signOf(match)));
+    public static string Adapt(string text) => s_adapted.GetOrAdd(text, static original => keyName().Replace(original, static match => signOf(match))
+        .Replace("⌘H", "⌘⇧H", StringComparison.Ordinal)); // ⌘H gehört macOS (Ausblenden).
 
     private static string signOf(Match match)
     {

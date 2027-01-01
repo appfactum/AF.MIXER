@@ -54,6 +54,9 @@
     <Compile Remove="Services\PlatformServices.Linux.cs" Condition="'$(AfMixerSystem)' != 'linux'" />
     <Compile Remove="Services\PlatformServices.Mac.cs" Condition="'$(AfMixerSystem)' != 'macos'" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\MacRuntime.cs" Link="Shared\MacRuntime.cs" />
+  </ItemGroup>
   <ItemGroup Condition="'$(AfMixerSystem)' != 'windows'">
     <!-- Ersatz für die Schriften von Windows (siehe tools/linux/build_fonts.py). -->
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />

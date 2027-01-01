@@ -37,12 +37,10 @@ jobs:
         include:
           - rechner: macos-15
             architektur: arm64
-            umfang: alle
           - rechner: macos-15-intel
             architektur: x64
-            umfang: kurz
     runs-on: ${{ matrix.rechner }}
-    timeout-minutes: 60
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -53,22 +51,39 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: System vorbereiten
+        timeout-minutes: 12
         run: |
-          brew install --quiet cliclick sox switchaudio-osx || true
+          brew install --quiet --force-bottle cliclick sox switchaudio-osx displayplacer || true
           brew install --quiet --cask blackhole-2ch || true
           sudo killall coreaudiod || true
           sleep 5
+          screen=$(displayplacer list | sed -n 's/^Persistent screen id: //p' | head -1)
+          displayplacer "id:$screen res:1920x1080 scaling:off" || displayplacer list | head -60
+          # Mitschneiden von Programmen ohne Nachfrage (nur auf diesem Prüfrechner).
+          for program in /bin/bash /usr/local/opt/runner/provisioner/provisioner /opt/off/opt/runner/provisioner/provisioner "$(which dotnet)"; do
+            sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "INSERT OR REPLACE INTO access VALUES('kTCCServiceAudioCapture','$program',1,2,4,1,NULL,NULL,0,'UNUSED',NULL,0,1687786159,NULL,NULL,'UNUSED',1687786159);" || true
+          done
           hdiutil attach -quiet pakete/AF.MIXER-*-macos-${{ matrix.architektur }}.dmg
           cp -R "/Volumes/AF.MIXER/AF.MIXER.app" /Applications/
           codesign --verify --deep --strict --verbose=1 /Applications/AF.MIXER.app
       - name: Bedienen und testen
-        run: tools/macos/check.sh /Applications/AF.MIXER.app "$PWD/bilder/macos-${{ matrix.architektur }}" ${{ matrix.umfang }}
+        run: tools/macos/check.sh /Applications/AF.MIXER.app "$PWD/bilder/macos-${{ matrix.architektur }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: bilder-${{ matrix.architektur }}
           path: bilder
           retention-days: 3
+  # Alle übrigen Tests: dauern am längsten und brauchen weder Programm noch Soundkarte.
+  tests:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release --filter "FullyQualifiedName!~Tests.Mac." 2>&1 | grep -v ": warning"
   ablage:
     needs: lauf
     if: always()

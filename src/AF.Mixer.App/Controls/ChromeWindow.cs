@@ -159,7 +159,12 @@ public class ChromeWindow : Window
     private void useSystemButtons(Avalonia.Controls.Primitives.TemplateAppliedEventArgs templateArguments)
     {
         Visual? titleBar = templateArguments.NameScope.Find("PART_TitleBar") as Visual;
-        ExtendClientAreaTitleBarHeightHint = (titleBar as Avalonia.Layout.Layoutable)?.Height ?? -1.0;
+        double height = (titleBar as Avalonia.Layout.Layoutable)?.Height ?? 0.0;
+        if (height > 0.0)
+        {
+            MacTitleBar.Attach(this, height);
+        }
+
         bool hasCaptionButtons = templateArguments.NameScope.Find("PART_CaptionButtons") is Visual;
         string hiddenPart = hasCaptionButtons ? "PART_CaptionButtons" : "PART_CloseButton";
         if (templateArguments.NameScope.Find(hiddenPart) is Visual buttons)

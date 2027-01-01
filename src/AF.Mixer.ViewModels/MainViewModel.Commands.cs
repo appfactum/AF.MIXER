@@ -379,7 +379,8 @@ public sealed partial class MainViewModel
         // Bearbeiten
         Define("edit.undo", "Menu_Edit", "Menu_Undo", "Help_Undo", UndoCommand, ShortcutKey.Control("Z"));
         Define("edit.redo", "Menu_Edit", "Menu_Redo", "Help_Redo", RedoCommand, ShortcutKey.Control("Y"), ShortcutKey.ControlShift("Z"));
-        Define("edit.history", "Menu_Edit", "Menu_History", "Help_ViewHistory", ToggleHistoryCommand, ShortcutKey.Control("H"));
+        Define("edit.history", "Menu_Edit", "Menu_History", "Help_ViewHistory", ToggleHistoryCommand,
+            OperatingSystem.IsMacOS() ? ShortcutKey.ControlShift("H") : ShortcutKey.Control("H")); // ⌘H blendet unter macOS das Programm aus.
         Define("edit.selectAll", "Menu_Edit", "Menu_SelectAll", "Help_SelectAll", SelectAllCommand, ShortcutKey.Control("A"));
         Define("edit.cut", "Menu_Edit", "Menu_Cut", "Help_Cut", CutSelectionCommand, ShortcutKey.Control("X"));
         Define("edit.copy", "Menu_Edit", "Menu_Copy", "Help_Copy", CopySelectionCommand, ShortcutKey.Control("C"));

@@ -61,6 +61,27 @@ internal static unsafe partial class ObjectiveC
     public static bool Ask(nint receiver, string selector, nint argument)
         => ((delegate* unmanaged<nint, nint, nint, byte>)MessageSend)(receiver, Selector(selector), argument) != 0;
 
+    /// <summary>Lage einer Ansicht oder eines Fensters (<c>frame</c>).</summary>
+    public static CocoaRectangle Frame(nint receiver)
+    {
+        CocoaRectangle frame;
+        if (RuntimeInformation.ProcessArchitecture == Architecture.X64)
+        {
+            // Große Strukturen kommen auf Intel-Rechnern über einen eigenen Weg zurück.
+            ((delegate* unmanaged<CocoaRectangle*, nint, nint, void>)NativeLibrary.GetExport(NativeLibrary.Load(Library), "objc_msgSend_stret"))(&frame, receiver, Selector("frame"));
+        }
+        else
+        {
+            frame = ((delegate* unmanaged<nint, nint, CocoaRectangle>)MessageSend)(receiver, Selector("frame"));
+        }
+
+        return frame;
+    }
+
+    /// <summary>Setzt die Lage einer Ansicht.</summary>
+    public static void SetFrame(nint receiver, CocoaRectangle frame)
+        => ((delegate* unmanaged<nint, nint, CocoaRectangle, void>)MessageSend)(receiver, Selector("setFrame:"), frame);
+
     /// <summary>Legt ein Objekt mit <c>alloc</c>/<c>init</c> an.</summary>
     public static nint Create(string className) => Send(Send(Class(className), "alloc"), "init");
 

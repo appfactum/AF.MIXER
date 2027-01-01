@@ -136,7 +136,7 @@ public sealed class MacAudioTests(Xunit.Abstractions.ITestOutputHelper output)
                 bool hasSound = LinuxTestTools.WaitFor(() => (peak = Math.Max(peak, feed.Buffer.TakeWritePeak(0))) > 0.2f, 6.0);
 
                 // Ohne Erlaubnis des Systems kommt Stille; dann meldet es die Quelle.
-                output.WriteLine($"peak {peak:0.000}, problem {feed.Problem}");
+                output.WriteLine($"peak {peak:0.000}, sound {hasSound}, problem {feed.Problem}");
                 Assert.True(hasSound || feed.Problem == RecordingSourceProblem.Silent);
                 player.Kill();
                 Assert.True(LinuxTestTools.WaitFor(() => feed.Problem == RecordingSourceProblem.Missing));

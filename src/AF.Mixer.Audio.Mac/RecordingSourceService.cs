@@ -14,8 +14,6 @@ public sealed class RecordingSourceService : IRecordingSourceService
 {
     private const int DriveIdleMilliseconds = 15_000;
     private const int WatchMilliseconds = 2_000;
-    private const nint AccessRestricted = 1;
-    private const nint AccessDenied = 2;
 
     private static readonly string[] s_cameraWords = ["webcam", "camera", "kamera", "facetime"];
     private static readonly string[] s_programFolders = ["/Applications/", "/System/Applications/", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Applications") + "/"];
@@ -36,7 +34,8 @@ public sealed class RecordingSourceService : IRecordingSourceService
     {
         _interfaceCaptureDevice = interfaceCaptureDevice;
         _systemWatch = new PropertyWatch(CoreAudio.SystemObject, onChanged, "dev#", "dIn ", "prs#");
-        _watch = new Timer(_ => watchDrives(), null, WatchMilliseconds, WatchMilliseconds);
+        MicrophoneAccess.Granted += onMicrophoneGranted;
+        _watch = new Timer(_ => watch(), null, WatchMilliseconds, WatchMilliseconds);
     }
 
     /// <inheritdoc />
@@ -46,17 +45,7 @@ public sealed class RecordingSourceService : IRecordingSourceService
     public bool IsApplicationCaptureSupported => OperatingSystem.IsMacOSVersionAtLeast(14, 2);
 
     /// <inheritdoc />
-    public bool IsMicrophoneAccessBlocked
-    {
-        get
-        {
-            _ = ObjectiveC.LoadFramework("AVFoundation");
-            nint audio = CoreFoundation.NewString("soun");
-            nint status = ObjectiveC.Send(ObjectiveC.Class("AVCaptureDevice"), "authorizationStatusForMediaType:", audio);
-            CoreFoundation.Release(audio);
-            return status is AccessRestricted or AccessDenied;
-        }
-    }
+    public bool IsMicrophoneAccessBlocked => MicrophoneAccess.IsBlocked;
 
     /// <inheritdoc />
     public string SystemPlaybackDeviceName => CoreAudioDevice.DefaultOutput()?.Name ?? string.Empty;
@@ -170,6 +159,7 @@ public sealed class RecordingSourceService : IRecordingSourceService
     public void Dispose()
     {
         _isDisposed = true;
+        MicrophoneAccess.Granted -= onMicrophoneGranted;
         _watch.Dispose();
         _systemWatch.Dispose();
     }
@@ -200,6 +190,13 @@ public sealed class RecordingSourceService : IRecordingSourceService
     {
         CoreAudioDevice? device = CoreAudioDevice.All().FirstOrDefault(candidate => candidate.Identifier == identifier && candidate.InputChannelCount > 0);
         problem = device is null ? RecordingSourceProblem.Missing : IsMicrophoneAccessBlocked ? RecordingSourceProblem.AccessBlocked : RecordingSourceProblem.None;
+        if (problem == RecordingSourceProblem.None && MicrophoneAccess.IsUndecided)
+        {
+            // macOS fragt jetzt; danach öffnet sich die Quelle von selbst.
+            MicrophoneAccess.Request();
+            problem = RecordingSourceProblem.AccessBlocked;
+        }
+
         return problem == RecordingSourceProblem.None ? new DeviceFeed(device!, engineSampleRate, raiseChanged) : null;
     }
 
@@ -229,6 +226,8 @@ public sealed class RecordingSourceService : IRecordingSourceService
         return feed;
     }
 
+    private void onMicrophoneGranted(object? sender, EventArgs eventArguments) => raiseChanged();
+
     private void raiseChanged() => SourcesChanged?.Invoke(this, EventArgs.Empty);
 
     private void onChanged()
@@ -246,22 +245,20 @@ public sealed class RecordingSourceService : IRecordingSourceService
                 continue;
             }
 
-            try
-            {
-                feed.Update();
-            }
-            catch (InvalidOperationException exception)
-            {
-                DiagnosticsLog.Write("audio: recording source: " + exception.Message);
-            }
+            feed.Update();
         }
 
         raiseChanged();
     }
 
-    // Eingelegte oder entnommene Discs melden, solange jemand danach fragt.
-    private void watchDrives()
+    // Beendete Programme meldet Core Audio nicht immer; dazu eingelegte oder entnommene Discs, solange jemand danach fragt.
+    private void watch()
     {
+        foreach (ProgramFeed feed in _programFeeds.Keys)
+        {
+            feed.Update();
+        }
+
         if (_isDisposed || Environment.TickCount64 - Volatile.Read(ref _lastDriveRequest) > DriveIdleMilliseconds)
         {
             return;

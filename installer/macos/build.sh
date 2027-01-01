@@ -32,7 +32,7 @@ for architecture in "$@"; do
   cp "$root/artifacts/lame/libmp3lame.dylib" "$programs/"
   cp "$root/LICENSE" "$programs/LICENSE.txt"
   cp "$root/THIRD-PARTY-NOTICES.md" "$programs/"
-  cp "$here/AF.Mixer.icns" "$application/Contents/Resources/"
+  cp "$here/AppIcon.icns" "$application/Contents/Resources/"
   cp -R "$here/de.lproj" "$application/Contents/Resources/"
   sed "s/@VERSION@/$version/g" "$here/Info.plist" > "$application/Contents/Info.plist"
 
