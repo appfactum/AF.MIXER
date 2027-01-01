@@ -15,8 +15,8 @@ for architecture in arm64 x86_64; do
   tar -xzf "$work/lame.tar.gz" -C "$work/$architecture" --strip-components 1
   (
     cd "$work/$architecture"
-    # Ein Eintrag der Liste öffentlicher Funktionen fehlt in der Bibliothek selbst.
-    sed -i '' '/lame_init_old/d' include/libmp3lame.sym
+    # Die Liste öffentlicher Funktionen nennt auch eine veraltete und die des weggelassenen Decoders.
+    sed -i '' -e '/lame_init_old/d' -e '/decode/d' -e '/^hip_/d' include/libmp3lame.sym
     host=$([ "$architecture" = arm64 ] && echo aarch64-apple-darwin || echo x86_64-apple-darwin)
     CC="clang -arch $architecture" CFLAGS="-O3 -mmacosx-version-min=12.0 -Wno-everything" LDFLAGS="-mmacosx-version-min=12.0" \
       ./configure --host="$host" --enable-shared --disable-static --disable-frontend --disable-decoder --disable-nasm >/dev/null
