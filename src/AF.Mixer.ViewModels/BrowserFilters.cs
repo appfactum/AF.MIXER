@@ -1,5 +1,6 @@
 using AF.Mixer.Model;
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.ObjectModel;
 
 namespace AF.Mixer.ViewModels;
 
@@ -163,4 +164,35 @@ public sealed class BrowserFilterOption : ObservableObject
 
     /// <summary>True, wenn die Wahl derzeit nichts zeigen würde (sie steht dann blass in der Liste).</summary>
     public bool IsEmpty => _count == 0;
+
+    /// <summary>
+    /// Gleicht die Einträge eines Auswahlfelds an, ohne die Liste oder vorhandene Einträge auszutauschen: Bei einer neuen
+    /// Liste verlöre das Feld in der Oberfläche seine Auswahl und bliebe leer.
+    /// </summary>
+    /// <param name="options">Einträge des Auswahlfelds.</param>
+    /// <param name="wanted">Schlüssel und Beschriftung der gewünschten Einträge; die Reihenfolge ist bei jedem Aufruf dieselbe.</param>
+    internal static void Synchronize(ObservableCollection<BrowserFilterOption> options, IReadOnlyList<(object? Key, string Title)> wanted)
+    {
+        HashSet<object?> wantedKeys = [.. wanted.Select(entry => entry.Key)];
+        for (int position = options.Count - 1; position >= 0; position--)
+        {
+            if (!wantedKeys.Contains(options[position].Key))
+            {
+                options.RemoveAt(position);
+            }
+        }
+
+        for (int position = 0; position < wanted.Count; position++)
+        {
+            (object? key, string title) = wanted[position];
+            if (position < options.Count && Equals(options[position].Key, key))
+            {
+                options[position].Title = title;
+            }
+            else
+            {
+                options.Insert(position, new BrowserFilterOption(key, title));
+            }
+        }
+    }
 }

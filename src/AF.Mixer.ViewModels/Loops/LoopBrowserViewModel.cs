@@ -213,8 +213,8 @@ public sealed class LoopBrowserViewModel : ObservableObject
     private readonly List<LoopItemViewModel> _generatedItems = [];
     private List<LoopItemViewModel> _userItems = [];
     private BrowserSource _source;
-    private List<BrowserFilterOption> _artOptions = [];
-    private List<BrowserFilterOption> _styleOptions = [];
+    private readonly ObservableCollection<BrowserFilterOption> _artOptions = [];
+    private readonly ObservableCollection<BrowserFilterOption> _styleOptions = [];
     private BrowserFilterOption? _selectedArtOption;
     private BrowserFilterOption? _selectedStyleOption;
     private LoopItemViewModel? _selectedLoop;
@@ -409,18 +409,15 @@ public sealed class LoopBrowserViewModel : ObservableObject
     // Auswahlfelder aufbauen (auch nach einem Sprachwechsel); die Wahl bleibt über ihren Schlüssel erhalten.
     private void RebuildFilterOptions()
     {
-        object? artKey = _selectedArtOption?.Key;
-        object? styleKey = _selectedStyleOption?.Key;
-        _artOptions = [new BrowserFilterOption(null, _localizationService["Browser_AllArts"]),
+        // Arten und Stile der mitgelieferten Loops stehen fest: Nur die Beschriftungen ändern sich.
+        BrowserFilterOption.Synchronize(_artOptions, [(null, _localizationService["Browser_AllArts"]),
             .. Enum.GetValues<LoopCategory>().Where(category => category != LoopCategory.User)
-                .Select(category => new BrowserFilterOption(category, CategoryTitle(category)))];
-        _styleOptions = [new BrowserFilterOption(null, _localizationService["Browser_AllStyles"]),
+                .Select(category => ((object?)category, CategoryTitle(category)))]);
+        BrowserFilterOption.Synchronize(_styleOptions, [(null, _localizationService["Browser_AllStyles"]),
             .. Enum.GetValues<LoopGenre>().Where(genre => _generatedItems.Any(loop => loop.Genre == genre))
-                .Select(genre => new BrowserFilterOption(genre, GenreTitle(genre)))];
-        _selectedArtOption = _artOptions.FirstOrDefault(option => Equals(option.Key, artKey)) ?? _artOptions[0];
-        _selectedStyleOption = _styleOptions.FirstOrDefault(option => Equals(option.Key, styleKey)) ?? _styleOptions[0];
-        OnPropertyChanged(nameof(ArtOptions));
-        OnPropertyChanged(nameof(StyleOptions));
+                .Select(genre => ((object?)genre, GenreTitle(genre)))]);
+        _selectedArtOption ??= _artOptions[0];
+        _selectedStyleOption ??= _styleOptions[0];
     }
 
     // Nach jeder Änderung an Filtern, Suche, Favoriten oder der Liste der Loops: Trefferzahlen und Liste erneuern.

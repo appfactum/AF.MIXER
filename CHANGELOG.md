@@ -2,6 +2,10 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Browser: Auswahlfelder bleiben gefüllt
+
+- **Behoben:** Im Browser waren die Auswahlfelder „Instrument“ und „Art“ nach einem Besuch im Spielplatz leer, die Felder der Loops nach einem Wechsel der Sprache. Die Auswahl bleibt jetzt stehen.
+
 ## Instrument-Fenster: Kästen von Anfang an auf dem Raster
 
 - **Kein Springen mehr:** Die Kästen der Instrumente liegen schon in der Standardanordnung auf dem Raster. Beim Wechsel in den Layout-Modus bleiben sie, wo und wie groß sie sind, in jeder Fenstergröße.

@@ -222,8 +222,8 @@ public sealed class BrowserViewModel : ObservableObject
     private BrowserTab _activeTab = BrowserTab.Sounds;
     private string _searchText = string.Empty;
     private BrowserSource _source;
-    private List<BrowserFilterOption> _instrumentOptions = [];
-    private List<BrowserFilterOption> _artOptions = [];
+    private readonly ObservableCollection<BrowserFilterOption> _instrumentOptions = [];
+    private readonly ObservableCollection<BrowserFilterOption> _artOptions = [];
     private BrowserFilterOption? _selectedInstrument;
     private BrowserFilterOption? _selectedArt;
     private SoundItemViewModel? _selectedSound;
@@ -465,18 +465,30 @@ public sealed class BrowserViewModel : ObservableObject
     // Auswahlfelder aufbauen bzw. an die vorhandenen Klänge anpassen; die Wahl bleibt (über ihren Schlüssel) erhalten.
     private void RebuildSoundFilterOptions()
     {
-        object? instrumentKey = _selectedInstrument?.Key;
-        object? artKey = _selectedArt?.Key;
-        _instrumentOptions = [new BrowserFilterOption(null, _localizationService["Browser_AllInstruments"]),
+        List<(object? Key, string Title)> instruments = [(null, _localizationService["Browser_AllInstruments"]),
             .. InstrumentCatalog.Kinds.Where(info => _allSounds.Any(sound => sound.Kind == info.Kind && isInScope(sound)))
-                .Select(info => new BrowserFilterOption(info.Kind, info.Name.ForCulture(Culture)))];
-        _artOptions = [new BrowserFilterOption(null, _localizationService["Browser_AllArts"]),
+                .Select(info => ((object?)info.Kind, info.Name.ForCulture(Culture)))];
+        List<(object? Key, string Title)> arts = [(null, _localizationService["Browser_AllArts"]),
             .. Enum.GetValues<SoundArt>().Where(art => _allSounds.Any(sound => isInScope(sound) && sound.Arts.Contains(art)))
-                .Select(art => new BrowserFilterOption(art, ArtTitle(art)))];
-        _selectedInstrument = _instrumentOptions.FirstOrDefault(option => Equals(option.Key, instrumentKey)) ?? _instrumentOptions[0];
-        _selectedArt = _artOptions.FirstOrDefault(option => Equals(option.Key, artKey)) ?? _artOptions[0];
-        OnPropertyChanged(nameof(InstrumentOptions));
-        OnPropertyChanged(nameof(ArtOptions));
+                .Select(art => ((object?)art, ArtTitle(art)))];
+
+        // Fällt der gewählte Eintrag weg, gilt „Alle“ – schon bevor er aus der Liste verschwindet.
+        if (_selectedInstrument is { } instrument && !instruments.Any(entry => Equals(entry.Key, instrument.Key)))
+        {
+            _selectedInstrument = _instrumentOptions[0];
+            OnPropertyChanged(nameof(SelectedInstrumentOption));
+        }
+
+        if (_selectedArt is { } chosenArt && !arts.Any(entry => Equals(entry.Key, chosenArt.Key)))
+        {
+            _selectedArt = _artOptions[0];
+            OnPropertyChanged(nameof(SelectedArtOption));
+        }
+
+        BrowserFilterOption.Synchronize(_instrumentOptions, instruments);
+        BrowserFilterOption.Synchronize(_artOptions, arts);
+        _selectedInstrument ??= _instrumentOptions[0];
+        _selectedArt ??= _artOptions[0];
     }
 
     // Nach jeder Änderung an Filtern, Suche, Favoriten oder der Liste der Klänge: Trefferzahlen und Liste erneuern.

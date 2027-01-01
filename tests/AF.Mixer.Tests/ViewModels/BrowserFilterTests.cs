@@ -47,6 +47,30 @@ public sealed class BrowserFilterTests
     }
 
     [Fact]
+    public void FilterFields_KeepTheirListAndSelection_WhenScopeOrLanguageChange()
+    {
+        using MainViewModel main = CreateMainViewModel(new FakeAudioOutputService());
+        BrowserViewModel browser = main.Browser;
+        IReadOnlyList<BrowserFilterOption>[] lists = [browser.InstrumentOptions, browser.ArtOptions, browser.Loops.ArtOptions, browser.Loops.StyleOptions];
+        object?[] keys = [.. browser.InstrumentOptions.Select(option => option.Key)];
+        BrowserFilterOption kept = browser.InstrumentOptions.Skip(1).First(option => AF.Mixer.ViewModels.Playground.PlaygroundViewModel.CanPlaceSound((InstrumentKind)option.Key!));
+        browser.SelectedInstrumentOption = kept;
+        BrowserFilterOption?[] selected = [kept, browser.SelectedArtOption, browser.Loops.SelectedArtOption, browser.Loops.SelectedStyleOption];
+
+        main.ActiveView = WorkspaceView.Playground;
+        main.ActiveView = WorkspaceView.Arrangement;
+        main.ToggleLanguageCommand.Execute(null);
+
+        // Dieselben Listen und dieselben gewählten Einträge: Nur so bleibt die Auswahl in der Oberfläche stehen.
+        Assert.Equal<object>(lists, [browser.InstrumentOptions, browser.ArtOptions, browser.Loops.ArtOptions, browser.Loops.StyleOptions]);
+        Assert.Same(selected[0], browser.SelectedInstrumentOption);
+        Assert.Same(selected[1], browser.SelectedArtOption);
+        Assert.Same(selected[2], browser.Loops.SelectedArtOption);
+        Assert.Same(selected[3], browser.Loops.SelectedStyleOption);
+        Assert.Equal(keys, browser.InstrumentOptions.Select(option => option.Key));
+    }
+
+    [Fact]
     public void Sounds_CombineSourceInstrumentAndType_AndCountTheirHits()
     {
         using MainViewModel main = CreateMainViewModel(new FakeAudioOutputService());
