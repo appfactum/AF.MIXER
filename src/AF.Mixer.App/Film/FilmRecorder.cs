@@ -31,6 +31,12 @@ internal static class FilmRecorder
     public static async Task RunAsync(MainViewModel main, Window window, FilmAudioOutput audio, string scene)
     {
         string folder = Environment.GetEnvironmentVariable("AFMIXER_FILM_OUT") ?? ".";
+        if (scene == "layout")
+        {
+            await LayoutProbe.RunAsync(main, window, folder);
+            return;
+        }
+
         if (scene == "cards")
         {
             await CardProbe.RunAsync(main, window, folder);
