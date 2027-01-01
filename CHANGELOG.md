@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Visualizer: Flipper
+
+- **Neuer Stil „Flipper“:** Ein Flippertisch aus Neonröhren in einer dunklen Spielhalle. Die Kugel spielt die Melodie: Auf jedem Ton trifft sie einen Bumper, eine Schleuder oder eine Zielscheibe, hohe Töne liegen oben auf dem Tisch. In Pausen schlagen die Flipperfinger sie im Takt zurück.
+- **Spielfeld und Tafel:** Die Lampen im Spielfeld leuchten mit den Noten der einzelnen Spuren, der Bass rüttelt am Tisch. Auf der Leuchttafel stehen der Songtitel, das Spektrum und ein Punktestand, der mit den Noten steigt.
+
 ## Visualizer: Achterbahn
 
 - **Neuer Stil „Achterbahn“:** Eine Fahrt vorn im Wagen durch die Nacht, auf einer Bahn aus Neonröhren. Die Strecke entsteht aus dem Song: Ihre Höhe folgt der Melodie. Wo die Musik deutlich voller wird, zieht vorher die Kette den Wagen hoch, und auf dem ersten Schlag kommt der Sturz. Dazwischen liegen Loopings und Schrauben auf Taktanfängen.

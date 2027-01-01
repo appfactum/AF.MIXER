@@ -2505,3 +2505,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 246.2 Tore werden auf dem Bassschlag durchfahren, die Lichter erreichen den Bug auf ihrem Ton.
 - [ ] 246.3 Vor einer Stelle, an der der Song deutlich voller wird, geht es bergauf, auf ihrem ersten Schlag beginnt der Sturz.
 - [ ] 246.4 Der Songtitel steht kurz nach dem Start oder nach einem Sturz lesbar über der Bahn, auch mit Umlauten.
+
+## 247. Visualizer: Flipper
+
+- [ ] 247.1 Stil „Flipper“ bei laufendem Song im Vollbild: Die Kugel trifft hörbar auf den Tönen der Melodie, alles läuft flüssig, der Ton bleibt ohne Aussetzer.
+- [ ] 247.2 In einer Pause der Melodie schlagen die Flipperfinger die Kugel im Takt zurück.
+- [ ] 247.3 Die Leuchttafel zeigt den Songtitel lesbar, der Punktestand steigt und stimmt nach einem Sprung im Song wieder.

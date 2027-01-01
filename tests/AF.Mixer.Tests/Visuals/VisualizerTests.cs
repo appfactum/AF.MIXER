@@ -192,6 +192,38 @@ public sealed class VisualizerTests
         }
     }
 
+    /// <summary>Die Flipperkugel trifft auf jedem Ton der Melodie ein Ziel, bleibt auf dem Tisch und springt nie.</summary>
+    [Fact]
+    public void Pinball_HitsATargetOnEveryNoteOfTheMelody()
+    {
+        const double StepSeconds = 1.0 / 120.0;
+        const double ShortestFlight = 0.111;
+        foreach (ExampleProjectKind kind in Enum.GetValues<ExampleProjectKind>())
+        {
+            VisualSong song = VisualSong.FromProject(ExampleProjects.Create(kind, name => name));
+            PinballGame game = PinballGame.For(song);
+            double last = double.MinValue;
+            foreach (VisualNote note in song.LeadNotes)
+            {
+                if (note.Time - last > ShortestFlight)
+                {
+                    int count = game.CountUntil(note.Time);
+                    Assert.True(count > 0 && note.Time - game.Hits[count - 1].Time < ShortestFlight, kind + " " + note.Time);
+                    last = note.Time;
+                }
+            }
+
+            System.Numerics.Vector2 before = game.BallAt(0.0);
+            for (double time = StepSeconds; time < song.Duration; time += StepSeconds)
+            {
+                System.Numerics.Vector2 now = game.BallAt(time);
+                Assert.True(Math.Abs(now.X) < PinballGame.HalfWidth && now.Y is > 1f and < PinballGame.Length, kind + " " + time + ": " + now);
+                Assert.True(System.Numerics.Vector2.Distance(now, before) < 1.2f, kind + " " + time + ": " + before + " → " + now);
+                before = now;
+            }
+        }
+    }
+
     /// <summary>Das Graffiti zeigt den Songtitel: ein anderer Titel, ein anderes Bild.</summary>
     [Fact]
     public void Graffiti_ShowsTheTitle()

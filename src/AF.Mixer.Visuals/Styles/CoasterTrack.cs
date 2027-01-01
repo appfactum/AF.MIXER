@@ -64,7 +64,7 @@ internal sealed class CoasterTrack
     /// <summary>Die Strecke zu einem Song.</summary>
     public static CoasterTrack For(VisualSong song) => s_tracks.GetValue(song, static key => new CoasterTrack(key));
 
-    /// <summary>Stelle zu einer Songzeit; hinter dem Ende beginnt die Fahrt von vorn.</summary>
+    /// <summary>Stelle zu einer Songzeit; vor dem Anfang und hinter dem Ende steht der Wagen.</summary>
     public CoasterPoint At(double time)
     {
         double position = Math.Clamp((time + LeadIn) / StepSeconds, 0.0, _points.Length - 1.001);
