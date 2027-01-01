@@ -661,7 +661,7 @@
 
     <Grid>
       <!-- Klang: Signalweg, Bühne, Detailfeld und Pad, Modulationsleiste. Fünf feste Kästen für den Layout-Modus. -->
-      <Grid MinWidth="1180" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}">
+      <Grid MinWidth="1180" VerticalAlignment="Top" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />

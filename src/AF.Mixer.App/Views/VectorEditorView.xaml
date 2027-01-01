@@ -738,7 +738,7 @@
 
     <Grid>
       <!-- Klang: Signalweg, Bühne, Detailfeld und Pad, Modulationsleiste. Fünf feste Kästen für den Layout-Modus. -->
-      <Grid MinWidth="1180" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}">
+      <Grid MinWidth="1180" VerticalAlignment="Top" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />
@@ -786,25 +786,28 @@
         </controls:Plate>
 
         <!-- Neben dem Detailfeld: Mischung der letzten Note oder das X/Y-Pad, umschaltbar. -->
-        <DockPanel Grid.Row="2" Grid.Column="1" Width="290" Height="290" VerticalAlignment="Top" Margin="10,0,0,10">
-          <controls:GridHeight DockPanel.Dock="Top">
-            <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Vector_Mix}" loc:ContextHelp.Key="Help_Vector_Mix">
-              <UniformGrid Rows="1">
-                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorSide" Content="{loc:Loc Vector_Mix}" IsChecked="{Binding ShowsMix}" />
-                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
-              </UniformGrid>
-            </Border>
-          </controls:GridHeight>
-          <Grid>
-            <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_Mix" Padding="14,10" Visibility="{Binding ShowsMix, Converter={StaticResource BooleanToVisibility}}">
-              <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Vector_LastNote}" Style="{StaticResource Text.Caption}" Margin="0,0,0,4" />
-                <ItemsControl ItemsSource="{Binding MixShares}" ItemTemplate="{StaticResource MixShareTemplate}" Focusable="False" />
-              </DockPanel>
-            </controls:Plate>
-            <ContentControl Content="{Binding Pad}" ContentTemplate="{StaticResource CompactPadTemplate}" Focusable="False" Visibility="{Binding ShowsPad, Converter={StaticResource BooleanToVisibility}}" />
-          </Grid>
-        </DockPanel>
+        <!-- Umschalter und Inhalt sind zusammen ein Kasten: Im Layout-Modus bleiben sie beieinander. -->
+        <Border Grid.Row="2" Grid.Column="1" controls:FreeLayout.IsItem="True" controls:FreeLayout.Id="Vector_Mix" Width="290" Height="290" VerticalAlignment="Top" Margin="10,0,0,10">
+          <DockPanel>
+            <controls:GridHeight DockPanel.Dock="Top">
+              <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Vector_Mix}" loc:ContextHelp.Key="Help_Vector_Mix">
+                <UniformGrid Rows="1">
+                  <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorSide" Content="{loc:Loc Vector_Mix}" IsChecked="{Binding ShowsMix}" />
+                  <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
+                </UniformGrid>
+              </Border>
+            </controls:GridHeight>
+            <Grid>
+              <controls:Plate Style="{StaticResource Border.FmSection}" Padding="14,10" Visibility="{Binding ShowsMix, Converter={StaticResource BooleanToVisibility}}">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Vector_LastNote}" Style="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                  <ItemsControl ItemsSource="{Binding MixShares}" ItemTemplate="{StaticResource MixShareTemplate}" Focusable="False" />
+                </DockPanel>
+              </controls:Plate>
+              <ContentControl Content="{Binding Pad}" ContentTemplate="{StaticResource CompactPadTemplate}" Focusable="False" Visibility="{Binding ShowsPad, Converter={StaticResource BooleanToVisibility}}" />
+            </Grid>
+          </DockPanel>
+        </Border>
 
         <controls:Plate Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_ModulationStrip" Height="210"
                 Padding="12,6,12,10" VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_ModulationTitle}" loc:ContextHelp.Key="Help_Vector_ModulationStrip">

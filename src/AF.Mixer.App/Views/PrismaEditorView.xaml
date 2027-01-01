@@ -741,7 +741,7 @@
 
     <Grid>
       <!-- Klang: Signalweg, Bühne, Detailfeld und Pad, Modulationsleiste. Fünf feste Kästen für den Layout-Modus. -->
-      <Grid MinWidth="1180" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}">
+      <Grid MinWidth="1180" VerticalAlignment="Top" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />
@@ -792,35 +792,38 @@
         </controls:Plate>
 
         <!-- Neben dem Detailfeld: Verwandlung, X/Y-Pad oder Live-Eingang, umschaltbar. -->
-        <DockPanel Grid.Row="2" Grid.Column="1" Width="290" Height="290" VerticalAlignment="Top" Margin="10,0,0,10">
-          <controls:GridHeight DockPanel.Dock="Top">
-            <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Prisma_Shares}" loc:ContextHelp.Key="Help_Prisma_Side">
-              <UniformGrid Rows="1">
-                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Prisma_Shares}" IsChecked="{Binding ShowsShares}" />
-                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
-                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Prisma_Live}" IsChecked="{Binding ShowsLive}" />
-              </UniformGrid>
-            </Border>
-          </controls:GridHeight>
-          <Grid>
-            <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_Shares" Padding="14,8" Visibility="{Binding ShowsShares, Converter={StaticResource BooleanToVisibility}}">
-              <StackPanel>
-                <DockPanel Margin="0,0,0,6">
-                  <TextBlock DockPanel.Dock="Left" Text="A" Style="{StaticResource Text.BodyStrong}" />
-                  <TextBlock DockPanel.Dock="Right" Text="B" Style="{StaticResource Text.BodyStrong}" />
-                  <TextBlock Text="{loc:Loc Prisma_SharesHint}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </DockPanel>
-                <ItemsControl ItemsSource="{Binding Shares}" ItemTemplate="{StaticResource ShareTemplate}" Focusable="False" />
-              </StackPanel>
-            </controls:Plate>
-            <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_Live" Padding="14,6" Visibility="{Binding ShowsLive, Converter={StaticResource BooleanToVisibility}}">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                <views:VoiceSourcePanel DataContext="{Binding VoiceSource}" HorizontalAlignment="Center" />
-              </ScrollViewer>
-            </controls:Plate>
-            <ContentControl Content="{Binding Pad}" ContentTemplate="{StaticResource CompactPadTemplate}" Focusable="False" Visibility="{Binding ShowsPad, Converter={StaticResource BooleanToVisibility}}" />
-          </Grid>
-        </DockPanel>
+        <!-- Umschalter und Inhalt sind zusammen ein Kasten: Im Layout-Modus bleiben sie beieinander. -->
+        <Border Grid.Row="2" Grid.Column="1" controls:FreeLayout.IsItem="True" controls:FreeLayout.Id="Prisma_Shares" Width="290" Height="290" VerticalAlignment="Top" Margin="10,0,0,10">
+          <DockPanel>
+            <controls:GridHeight DockPanel.Dock="Top">
+              <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Prisma_Shares}" loc:ContextHelp.Key="Help_Prisma_Side">
+                <UniformGrid Rows="1">
+                  <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Prisma_Shares}" IsChecked="{Binding ShowsShares}" />
+                  <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
+                  <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Prisma_Live}" IsChecked="{Binding ShowsLive}" />
+                </UniformGrid>
+              </Border>
+            </controls:GridHeight>
+            <Grid>
+              <controls:Plate Style="{StaticResource Border.FmSection}" Padding="14,8" Visibility="{Binding ShowsShares, Converter={StaticResource BooleanToVisibility}}">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,6">
+                    <TextBlock DockPanel.Dock="Left" Text="A" Style="{StaticResource Text.BodyStrong}" />
+                    <TextBlock DockPanel.Dock="Right" Text="B" Style="{StaticResource Text.BodyStrong}" />
+                    <TextBlock Text="{loc:Loc Prisma_SharesHint}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <ItemsControl ItemsSource="{Binding Shares}" ItemTemplate="{StaticResource ShareTemplate}" Focusable="False" />
+                </StackPanel>
+              </controls:Plate>
+              <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_Live" Padding="14,6" Visibility="{Binding ShowsLive, Converter={StaticResource BooleanToVisibility}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                  <views:VoiceSourcePanel DataContext="{Binding VoiceSource}" HorizontalAlignment="Center" />
+                </ScrollViewer>
+              </controls:Plate>
+              <ContentControl Content="{Binding Pad}" ContentTemplate="{StaticResource CompactPadTemplate}" Focusable="False" Visibility="{Binding ShowsPad, Converter={StaticResource BooleanToVisibility}}" />
+            </Grid>
+          </DockPanel>
+        </Border>
 
         <controls:Plate Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_ModulationStrip" Height="210"
                 Padding="12,6,12,10" VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_ModulationTitle}" loc:ContextHelp.Key="Help_Prisma_ModulationStrip">

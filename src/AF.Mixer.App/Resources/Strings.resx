@@ -6978,7 +6978,7 @@ Projects, recordings, backups and your presets move along; paths in the projects
     <value>Standard</value>
   </data>
   <data name="Help_Layout_Mode" xml:space="preserve">
-    <value>Layout mode: the boxes of the current tab get a dashed border and a 20 px grid appears. Drag a box to move it, drag its corners or sides to resize it – everything snaps to the grid. Click the symbol again to keep the arrangement; the program restores it exactly like this from now on (for this instrument, tab and level).</value>
+    <value>Layout mode: the boxes of the current tab get a dashed border and a 10 px grid appears. Drag a box to move it, drag its corners or sides to resize it – everything snaps to the grid. Click the symbol again to keep the arrangement; the program restores it exactly like this from now on (for this instrument, tab and level).</value>
   </data>
   <data name="Help_Layout_Reset" xml:space="preserve">
     <value>Discards the arrangement of the current tab and goes back to the automatic arrangement.</value>

@@ -2,6 +2,14 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Instrument-Fenster: Kästen von Anfang an auf dem Raster
+
+- **Kein Springen mehr:** Die Kästen der Instrumente liegen schon in der Standardanordnung auf dem Raster. Beim Wechsel in den Layout-Modus bleiben sie, wo und wie groß sie sind, in jeder Fenstergröße.
+- **Ruhigere Anordnung:** Zwischen den Kästen ist überall ein Rasterschritt (10 Pixel) Platz, nebeneinanderliegende sind gleich hoch. Auf den Einsteiger-Seiten schließen Regler und Pad unten gemeinsam ab, der Vocoder-Kasten ist so breit wie beide zusammen.
+- **Feineres Raster:** 10 statt 20 Pixel, jede fünfte Linie ist kräftiger. Gespeicherte Anordnungen passen weiter.
+- **Nichts verschoben, nichts gespeichert:** Wer den Layout-Modus ohne Änderung verlässt, behält die selbsttätige Anordnung, die der Fenstergröße folgt. Bisher wurde sie dabei festgeschrieben.
+- **Behoben:** Auf den Einsteiger-Seiten von AF Poly und AF Saw, im Wellen-Editor von AF Wave und neben dem Detailfeld von AF Vector, AF Nebula und AF Prisma rutschten Anzeigen und Umschalter im Layout-Modus an eine falsche Stelle.
+
 ## Drum-Editor: Leuchtende Felder
 
 - **Was als Nächstes passt:** Die Taste „Leuchtende Felder“ über dem Raster lässt drei bis fünf leere Felder glimmen, auf denen ein Schlag zum vorhandenen Beat passt. Maßgeblich sind der im Groove-Helfer gewählte Stil, die anderen Takte des Clips und das, was dem Beat noch fehlt.
