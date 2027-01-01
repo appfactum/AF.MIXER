@@ -2,6 +2,12 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Drum-Editor: Leuchtende Felder
+
+- **Was als Nächstes passt:** Die Taste „Leuchtende Felder“ über dem Raster lässt drei bis fünf leere Felder glimmen, auf denen ein Schlag zum vorhandenen Beat passt. Maßgeblich sind der im Groove-Helfer gewählte Stil, die anderen Takte des Clips und das, was dem Beat noch fehlt.
+- **Probehören:** Unter der Maus spielt der Schlag in der laufenden Schleife mit, ohne den Clip zu ändern. Steht die Wiedergabe, klingt er einmal. Ein Klick übernimmt ihn samt Lautstärke, danach leuchten neue Felder.
+- **Rücksicht:** Gesperrte und stumme Zeilen leuchten nicht, gelöschte und ausgelassene Schläge werden nicht gleich wieder angeboten. Eigenes Raster und eigene Länge einer Zeile gelten auch hier, ebenso im Clip-Launcher und im Spielplatz. Esc schaltet die Felder aus.
+
 ## Visualizer: Fernsehwand
 
 - **Neuer Stil „Fernsehwand“:** Neun alte Röhrenfernseher aus Neon-Umrissen, jeder kleine gehört einer Spur. Sie zeigen Notenrollen, Wellenform, Spektrum, Tunnel, Strahlenkränze und einen Sonnenuntergang der 80er und schalten alle zwei Takte mit kurzem Rauschen um.

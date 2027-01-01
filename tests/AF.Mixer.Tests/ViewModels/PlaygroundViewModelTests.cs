@@ -240,6 +240,17 @@ public sealed class PlaygroundViewModelTests
         Assert.Contains(row.NoteNumber, drums.Slots[0].Definition.SoloNoteNumbers);
         AF.Mixer.Engine.Playground.PlaygroundPattern pattern = new(drums.Slots[0].Definition);
         Assert.All(pattern.Notes, note => Assert.Equal(row.NoteNumber, note.NoteNumber));
+        row.ToggleSoloCommand.Execute(null);
+
+        // Leuchtendes Feld unter der Maus: Der Platz spielt den Schlag mit, seine Noten bleiben.
+        drumEditor.ShowsHints = true;
+        AF.Mixer.ViewModels.Drums.DrumHint hint = drumEditor.Hints.First();
+        int noteCount = drums.Slots[0].Definition.Notes.Count;
+        drumEditor.TryHintAt(drumEditor.Rows.IndexOf(drumEditor.Rows.Single(candidate => candidate.NoteNumber == hint.NoteNumber)), hint.Step);
+        Assert.Equal(hint.NoteNumber, Assert.Single(drums.Slots[0].Definition.TrialNotes!).NoteNumber);
+        Assert.Equal(noteCount, drums.Slots[0].Definition.Notes.Count);
+        drumEditor.EndHintTrial();
+        Assert.Null(drums.Slots[0].Definition.TrialNotes);
     }
 
     /// <summary>Eigene Spurlängen aus dem Drum-Editor bleiben im Platz, füllen eine neue Länge und lassen sich rückgängig machen.</summary>

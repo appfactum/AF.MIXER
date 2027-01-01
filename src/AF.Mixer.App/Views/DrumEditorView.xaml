@@ -228,6 +228,14 @@
                   loc:ContextHelp.Key="Help_DrumRepeatBar" />
         </StackPanel>
 
+        <!-- Leuchtende Felder: zeigt, wo ein Schlag als Nächstes passt -->
+        <ToggleButton Style="{StaticResource ToggleButton.Option}" IsChecked="{Binding ShowsHints}" Margin="8,0,0,0" VerticalAlignment="Center"
+                      AutomationProperties.Name="{loc:Loc DrumEditor_Hints}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Hints}" loc:ContextHelp.Key="Help_DrumHints">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xEA80;" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBlock Text="{loc:Loc DrumEditor_Hints}" VerticalAlignment="Center" />
+          </StackPanel>
+        </ToggleButton>
         <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Editor_Humanize}" Command="{Binding Editor.HumanizeCommand}"
                 Margin="8,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Humanize"
                 Visibility="{Binding IsAtLeastStandard, Converter={StaticResource BooleanToVisibility}}" />
@@ -288,6 +296,12 @@
                                SizeChanged="StepGrid_SizeChanged" IsVisibleChanged="StepGrid_IsVisibleChanged"
                                AutomationProperties.Name="{loc:Loc DrumEditor_GridName}"
                                loc:ContextHelp.Key="Help_DrumGrid" />
+        <!-- Leuchtende Felder über dem Raster (glimmen, ohne dass das Raster neu gezeichnet wird) -->
+        <controls:DrumHintLayer Grid.Row="0" Grid.Column="1" IsHitTestVisible="False"
+                                Editor="{Binding}"
+                                Height="{Binding RowsHeight}"
+                                PixelsPerBeat="{Binding Editor.PixelsPerBeat}"
+                                HorizontalOffsetBeats="{Binding Editor.HorizontalOffsetBeats}" />
 
         <!-- Weitere Sounds aus dem Kit -->
         <Border Grid.Row="1" Grid.Column="0" Padding="10,6" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">

@@ -21,7 +21,7 @@ public sealed class NoteEventSequence
         foreach (MidiClipDefinition clip in clips)
         {
             double clipEndBeat = clip.StartBeat + clip.LengthBeats;
-            foreach (NoteDefinition note in clip.Notes)
+            foreach (NoteDefinition note in clip.TrialNotes is { } trialNotes ? clip.Notes.Concat(trialNotes) : clip.Notes)
             {
                 double noteStartBeat = clip.StartBeat + NoteTiming.PlayedStartBeat(clip, note);
                 if (clip.StartBeat + note.StartBeat >= clipEndBeat || !NoteTiming.Sounds(clip, note, clip.StartBeat + note.StartBeat))

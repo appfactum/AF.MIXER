@@ -179,6 +179,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     private string _launcherSceneName = string.Empty;
     private MidiClipDefinition? _launcherEditBefore;
     private PianoRollExternalClip? _external;
+    private Action<NoteDefinition[]?>? _applyTrialNotes;
     private GridDivision _selectedGridDivision = EditGrid.DefaultDivision;
     private bool _isScaleLockEnabled;
     private int _keyRootPitchClass;
@@ -539,6 +540,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(clip);
         ArgumentNullException.ThrowIfNull(project);
         StopAudition();
+        ClearTrialNotes();
         DetachFromTrack();
         _track = null;
         _external = external;
@@ -567,6 +569,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
             return;
         }
 
+        ClearTrialNotes();
         MidiClipDefinition working = clip.Clone();
         working.StartBeat = 0;
         _clip = new ClipViewModel(working);
@@ -589,6 +592,59 @@ public sealed partial class PianoRollViewModel : ObservableObject
 
     /// <summary>Solo im Drum-Editor gilt bei Launcher-Clips auch für den spielenden Slot (vom Hauptfenster gesetzt).</summary>
     public Action<TrackViewModel, int, HashSet<int>>? LauncherSoloChanged { get; set; }
+
+    /// <summary>Schläge zur Probe gelten bei Launcher-Clips auch für den spielenden Slot (vom Hauptfenster gesetzt).</summary>
+    public Action<TrackViewModel, int, NoteDefinition[]?>? LauncherTrialChanged { get; set; }
+
+    /// <summary>True, wenn die Wiedergabe gerade durch diesen Clip läuft.</summary>
+    public bool IsClipSounding => _isPlaying && _playheadBeat >= 0.0;
+
+    /// <summary>
+    /// Lässt Schläge zur Probe in der laufenden Wiedergabe mitspielen, ohne den Clip zu ändern. Sie enden mit
+    /// <see cref="ClearTrialNotes"/>, jeder Bearbeitung und jedem Wechsel des Clips.
+    /// </summary>
+    public void SetTrialNotes(NoteDefinition[] trialNotes)
+    {
+        ArgumentNullException.ThrowIfNull(trialNotes);
+        ClearTrialNotes();
+        if (_clip is null || !hasOwner() || _isGestureInProgress)
+        {
+            return;
+        }
+
+        ClipViewModel clip = _clip;
+        TrackViewModel? track = _track;
+        PianoRollExternalClip? external = _external;
+        int sceneIndex = _launcherSceneIndex;
+        // Merkt sich den Besitzer: Beim Beenden kann schon ein anderer Clip offen sein.
+        _applyTrialNotes = notes =>
+        {
+            clip.Definition.TrialNotes = notes;
+            if (external is not null)
+            {
+                external.TrialChanged(notes);
+            }
+            else if (track is not null && sceneIndex >= 0)
+            {
+                LauncherTrialChanged?.Invoke(track, sceneIndex, notes);
+            }
+            else if (track is not null)
+            {
+                track.RebuildNotePlayback(letsNotesRing: true);
+            }
+        };
+        _applyTrialNotes(trialNotes);
+    }
+
+    /// <summary>Nimmt die Schläge zur Probe wieder heraus.</summary>
+    public void ClearTrialNotes()
+    {
+        if (_applyTrialNotes is { } applyTrialNotes)
+        {
+            _applyTrialNotes = null;
+            applyTrialNotes(null);
+        }
+    }
 
     /// <summary>Gibt das Solo (vorübergehend, nicht gespeichert) an den Slot weiter, wenn ein Launcher-Clip offen ist.</summary>
     public void ShareSoloWithLauncher(HashSet<int> soloNoteNumbers)
@@ -622,6 +678,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
             return;
         }
 
+        ClearTrialNotes();
         if (slotClip is null || slotClip.IsAudio)
         {
             Close();
@@ -644,6 +701,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// </summary>
     public void BeginEditSession()
     {
+        ClearTrialNotes();
         if (isDetachedClip())
         {
             _launcherEditBefore ??= _clip?.Definition.Clone();
@@ -700,6 +758,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     /// <summary>Öffnet einen Clip im Editor.</summary>
     public void Open(TrackViewModel track, ClipViewModel clip, ProjectDocument project)
     {
+        ClearTrialNotes();
         DetachFromTrack();
         _external = null;
         _launcherSceneIndex = -1;
@@ -722,6 +781,7 @@ public sealed partial class PianoRollViewModel : ObservableObject
     public void Close()
     {
         StopAudition();
+        ClearTrialNotes();
         DetachFromTrack();
         _track = null;
         _external = null;

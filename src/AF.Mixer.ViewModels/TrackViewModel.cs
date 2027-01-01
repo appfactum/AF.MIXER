@@ -580,7 +580,8 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
     public bool IsEditInProgress => _clipsBeforeEdit is not null;
 
     /// <summary>Baut die Wiedergabe der Noten neu auf (z. B. nach Solo im Drum-Editor, ohne Rückgängig-Schritt).</summary>
-    public void RebuildNotePlayback() => _playbackEngine.RebuildTrackSequence(_trackRuntime);
+    /// <param name="letsNotesRing">Gerade klingende Töne spielen zu Ende, statt abzubrechen.</param>
+    public void RebuildNotePlayback(bool letsNotesRing = false) => _playbackEngine.RebuildTrackSequence(_trackRuntime, letsNotesRing);
 
     /// <summary>Spielt eine Note live auf dieser Spur. Von jedem Thread aus aufrufbar.</summary>
     public void SendLiveNote(bool isNoteOn, int noteNumber, double velocity, int channel = 0)

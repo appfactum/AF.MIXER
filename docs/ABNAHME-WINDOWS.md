@@ -2523,3 +2523,11 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 249.1 Stil „Fernsehwand“ bei laufendem Song im Vollbild: Alles läuft flüssig, der Ton bleibt ohne Aussetzer.
 - [ ] 249.2 Notenrollen, Ringe und Bildstörungen passen hörbar zum Takt, das Umschalten sitzt auf dem Schlag.
 - [ ] 249.3 Wo der Song deutlich voller wird, erscheint über alle Fernseher der Songtitel; kurze, lange Titel und Umlaute sind lesbar.
+
+## 250. Drum-Editor: Leuchtende Felder
+
+- [ ] 250.1 Clip im Drum-Editor in Schleife abspielen, „Leuchtende Felder“ einschalten: Drei bis fünf leere Felder glimmen ruhig in der Farbe ihrer Zeile, der Ton bleibt ohne Aussetzer.
+- [ ] 250.2 Maus auf ein leuchtendes Feld: Es füllt sich, der Schlag ist beim nächsten Durchlauf zu hören. Maus weg: Er ist wieder still. Klingende Becken brechen dabei nicht ab.
+- [ ] 250.3 Klick übernimmt den Schlag, danach leuchten neue Felder. Ein Mal Rückgängig nimmt genau diesen Schlag zurück.
+- [ ] 250.4 Bei stehender Wiedergabe klingt der Schlag unter der Maus einmal.
+- [ ] 250.5 Dasselbe mit einem Clip des Clip-Launchers und einem Drum-Loop im Spielplatz. Den Stil im Groove-Helfer wechseln: Die Felder ändern sich.

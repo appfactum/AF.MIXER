@@ -557,6 +557,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
             return;
         }
 
+        EndHintTrial();
         SelectedRow = Rows[rowIndex];
         _cursorRowIndex = rowIndex;
         _cursorStep = step;
@@ -862,15 +863,19 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         PianoNoteViewModel? hit = HitAt(rowIndex, step);
         if (_paintAdds == true && hit is null)
         {
-            AddHit(rowIndex, step, DefaultNewHitVelocity);
+            // Ein leuchtendes Feld bringt seine Lautstärke mit.
+            double velocity = HintAt(rowIndex, step)?.Velocity ?? DefaultNewHitVelocity;
+            _erasedPositions.Remove(erasedKey(row.NoteNumber, step));
+            AddHit(rowIndex, step, velocity);
             if (audition)
             {
-                Editor.SendLiveNote(true, row.NoteNumber, DefaultNewHitVelocity);
+                Editor.SendLiveNote(true, row.NoteNumber, velocity);
                 Editor.SendLiveNote(false, row.NoteNumber, 0.0);
             }
         }
         else if (_paintAdds == false && hit is not null)
         {
+            _erasedPositions.Add(erasedKey(row.NoteNumber, step));
             Editor.RemoveNoteDuringGesture(hit);
         }
     }
@@ -940,6 +945,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         Editor.Track?.RebuildNotePlayback();
         Editor.ShareSoloWithLauncher(solo);
         RefreshRowStates();
+        refreshHints();
     }
 
     private static void ClearSolo(ClipViewModel? clip)
@@ -1018,7 +1024,12 @@ public sealed partial class DrumEditorViewModel : ObservableObject
                 break;
             case nameof(PianoRollViewModel.ClipLengthBeats):
                 OnPropertyChanged(nameof(StepCount));
+                refreshHints();
                 RaiseStepsChanged();
+                break;
+            case nameof(PianoRollViewModel.HorizontalOffsetBeats) or nameof(PianoRollViewModel.PixelsPerBeat):
+                EndHintTrial();
+                keepHintsInView();
                 break;
             case nameof(PianoRollViewModel.Title):
                 OnPropertyChanged(nameof(Title));
@@ -1046,6 +1057,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
             {
                 PrepareViewForDrums();
                 ResetStickyRows();
+                _erasedPositions.Clear();
             }
             else if (!IsActive && Editor.HasClip && _pianoRollView is (double pixelsPerBeat, GridDivision division))
             {
@@ -1109,6 +1121,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedHitCount));
         OnPropertyChanged(nameof(HasHitSelection));
         notifyEditCommands();
+        refreshHints();
         RaiseStepsChanged();
     }
 
@@ -1186,6 +1199,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(AddSoundMenu));
         OnPropertyChanged(nameof(CanAddSound));
         OnPropertyChanged(nameof(FreeSoundsText));
+        refreshHints();
         RaiseStepsChanged();
     }
 
@@ -1264,6 +1278,7 @@ public sealed partial class DrumEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(Templates));
         OnPropertyChanged(nameof(TemplatesTitle));
         OnPropertyChanged(nameof(GrooveTip));
+        refreshHints();
     }
 
     private static List<DrumPreviewCell> PreviewCellsFor(DrumGrooveTemplate template)

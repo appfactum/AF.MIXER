@@ -19,6 +19,7 @@ namespace AF.Mixer.App.Controls;
 /// genügt Ziehen bzw. Klicken. Ausgewählte Schläge lassen sich ziehen (senkrecht in andere Sounds), mit Alt oder Strg kopiert.
 /// Tastatur: Pfeile wandern, Eingabe setzt/löscht (die Leertaste bleibt Start/Stopp), 1 – 4 Lautstärke, R Wirbel,
 /// Entf löscht (Auswahl oder Markierung), Strg+C/X/V/D/A, Strg+Pfeile verschieben die Auswahl, V/B Werkzeug, Esc hebt auf.
+/// Leuchtende Felder zeichnet <see cref="DrumHintLayer"/> darüber; unter der Maus spielt ihr Schlag zur Probe mit.
 /// </summary>
 public sealed class DrumStepGrid : TimelineElementBase
 {
@@ -369,6 +370,15 @@ public sealed class DrumStepGrid : TimelineElementBase
             Editor?.PaintAt(row, step);
         }
 
+        if (_dragKind == DragKind.None && !_isPainting && lengthHoverRow < 0 && cell is (int hintRow, int hintStep))
+        {
+            Editor?.TryHintAt(hintRow, hintStep);
+        }
+        else
+        {
+            Editor?.EndHintTrial();
+        }
+
         if (cell != _hoverCell)
         {
             _hoverCell = cell;
@@ -414,6 +424,7 @@ public sealed class DrumStepGrid : TimelineElementBase
         base.OnMouseLeave(mouseEventArguments);
         _hoverCell = null;
         _lengthHoverRow = -1;
+        Editor?.EndHintTrial();
         InvalidateVisual();
     }
 
@@ -604,9 +615,13 @@ public sealed class DrumStepGrid : TimelineElementBase
                     editor.CancelPaint();
                     ReleaseMouseCapture();
                 }
-                else
+                else if (editor.HasHitSelection)
                 {
                     editor.ClearSelection();
+                }
+                else
+                {
+                    editor.ShowsHints = false;
                 }
 
                 break;

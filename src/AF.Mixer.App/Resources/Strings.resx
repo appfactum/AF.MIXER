@@ -26516,6 +26516,12 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="DrumEditor_RowLock" xml:space="preserve">
     <value>Lock row</value>
   </data>
+  <data name="DrumEditor_Hints" xml:space="preserve">
+    <value>Glowing steps</value>
+  </data>
+  <data name="Help_DrumHints" xml:space="preserve">
+    <value>Lights up three to five empty steps where a hit would suit your beat, based on the style chosen on the right and on your other bars. Point at one to hear it in the running loop, click to keep it, then new steps light up. Esc turns it off.</value>
+  </data>
   <data name="Groove_SuggestTitle" xml:space="preserve">
     <value>New suggestion</value>
   </data>

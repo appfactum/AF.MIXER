@@ -64,7 +64,7 @@ public sealed partial class PlaybackEngine
         }
 
         int version = Interlocked.Increment(ref _auditionVersion);
-        MidiClipDefinition snapshot = clip.Clone();
+        MidiClipDefinition snapshot = snapshotOf(clip);
         AudioClipPlayback[] audio = clip.IsAudio ? [.. await Task.Run(() => CreatePlaybacks(snapshot)).ConfigureAwait(true)] : [];
         lock (_auditionLock)
         {
@@ -99,7 +99,7 @@ public sealed partial class PlaybackEngine
         {
             if (_requestedAudition is { Clip.IsAudio: false } requested && ReferenceEquals(requested.Track, track) && !clip.IsAudio && IsClipAuditionActive)
             {
-                requestAudition(new ClipAuditionContent(track, clip.Clone(), []), restarts: false);
+                requestAudition(new ClipAuditionContent(track, snapshotOf(clip), []), restarts: false);
             }
         }
     }
@@ -135,6 +135,14 @@ public sealed partial class PlaybackEngine
         {
             RefreshClipAudition(track, edited);
         }
+    }
+
+    // Kopie für den Audio-Thread, samt Schlägen zur Probe (die eine gewöhnliche Kopie auslässt).
+    private static MidiClipDefinition snapshotOf(MidiClipDefinition clip)
+    {
+        MidiClipDefinition snapshot = clip.Clone();
+        snapshot.TrialNotes = clip.TrialNotes;
+        return snapshot;
     }
 
     private void requestAudition(ClipAuditionContent content, bool restarts)

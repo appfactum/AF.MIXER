@@ -26517,6 +26517,12 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   <data name="DrumEditor_RowLock" xml:space="preserve">
     <value>Zeile sperren</value>
   </data>
+  <data name="DrumEditor_Hints" xml:space="preserve">
+    <value>Leuchtende Felder</value>
+  </data>
+  <data name="Help_DrumHints" xml:space="preserve">
+    <value>Lässt drei bis fünf leere Felder leuchten, auf denen ein Schlag zu deinem Beat passt. Maßgeblich sind der rechts gewählte Stil und deine anderen Takte. Unter der Maus spielt der Schlag in der laufenden Schleife mit, ein Klick übernimmt ihn, danach leuchten neue Felder. Esc schaltet sie aus.</value>
+  </data>
   <data name="Groove_SuggestTitle" xml:space="preserve">
     <value>Neuer Vorschlag</value>
   </data>
