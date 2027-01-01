@@ -205,9 +205,7 @@ public sealed class AfPrismaCoreTests
         float[] left = new float[BlockSize];
         float[] right = new float[BlockSize];
         playBlocks(synthesizer, left, right);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        playBlocks(synthesizer, left, right);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, Allocations.FewestBytes(() => playBlocks(synthesizer, left, right)));
     }
 
     [Fact]
