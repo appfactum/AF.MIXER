@@ -24,7 +24,7 @@ public static class Native {
 '@
 [Native]::SetProcessDPIAware() | Out-Null
 $log = Join-Path $Output 'lauf.txt'
-function Note($text) { "$text" | Tee-Object -FilePath $log -Append | Write-Host }
+function Note($text) { "$text" | Out-File $log -Append -Encoding utf8; Write-Host $text }
 $script:number = 0
 function Shot($name) {
   $script:number++
@@ -35,12 +35,12 @@ function Shot($name) {
   $graphics.Dispose(); $picture.Dispose()
   Note ("{0:00} {1}: {2}" -f $script:number, $name, (([Native]::Windows($process.Id)) -join '  '))
 }
-function Move($x, $y) { [Native]::SetCursorPos($x, $y) | Out-Null; [Native]::mouse_event(1, 1, 0, 0, [IntPtr]::Zero); [Native]::mouse_event(1, -1, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60 }
-function Click($x, $y, $count = 1) { Move $x $y; for ($i = 0; $i -lt $count; $i++) { [Native]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 30; [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60 }; Start-Sleep -Milliseconds 700 }
-function RightClick($x, $y) { Move $x $y; [Native]::mouse_event(8, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 30; [Native]::mouse_event(16, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 800 }
+function MoveMouse($x, $y) { [Native]::SetCursorPos($x, $y) | Out-Null; [Native]::mouse_event(1, 1, 0, 0, [IntPtr]::Zero); [Native]::mouse_event(1, -1, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60 }
+function Click($x, $y, $count = 1) { MoveMouse $x $y; for ($i = 0; $i -lt $count; $i++) { [Native]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 30; [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60 }; Start-Sleep -Milliseconds 700 }
+function RightClick($x, $y) { MoveMouse $x $y; [Native]::mouse_event(8, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 30; [Native]::mouse_event(16, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 800 }
 function Drag($x1, $y1, $x2, $y2, $shotName = '') {
-  Move $x1 $y1; [Native]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 120
-  for ($i = 1; $i -le 20; $i++) { Move ([int]($x1 + ($x2 - $x1) * $i / 20)) ([int]($y1 + ($y2 - $y1) * $i / 20)) }
+  MoveMouse $x1 $y1; [Native]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 120
+  for ($i = 1; $i -le 20; $i++) { MoveMouse ([int]($x1 + ($x2 - $x1) * $i / 20)) ([int]($y1 + ($y2 - $y1) * $i / 20)) }
   Start-Sleep -Milliseconds 300; if ($shotName) { Shot $shotName }
   [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 800
 }
@@ -62,9 +62,9 @@ if ($window) {
   Start-Sleep -Seconds 6
   [Native]::SetWindowPos($handle, [IntPtr]::Zero, 0, 0, 1600, 950, 0x40) | Out-Null
   [Native]::SetForegroundWindow($handle) | Out-Null
-  Start-Sleep -Seconds 3; Move 760 700; Shot 'hauptfenster'; Load 'Ruhe'
+  Start-Sleep -Seconds 3; MoveMouse 760 700; Shot 'hauptfenster'; Load 'Ruhe'
   Click 62 21; Shot 'menue-projekt'; Key 0x1B; Key 0x1B
-  Move 205 75; Start-Sleep -Milliseconds 1500; Shot 'tooltip'
+  MoveMouse 205 75; Start-Sleep -Milliseconds 1500; Shot 'tooltip'
   Click 300 275; Shot 'spur-gewaehlt'
   Drag 313 612 313 590 'fader-ziehen'; Shot 'fader-danach'
   RightClick 1100 290; Shot 'clip-rechtsklick'; Key 0x1B

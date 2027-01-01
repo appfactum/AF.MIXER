@@ -164,7 +164,7 @@ public static class ContextHelp
         Avalonia.Input.InputElement.KeyDownEvent.AddClassHandler<Avalonia.Controls.TopLevel>(
             (_, _) => Guarded(() => Hide(suppressCurrent: true)), RoutingStrategies.Tunnel, handledEventsToo: true);
         // Die Tooltips von Avalonia zeigt diese Steuerung selbst (Text-Tooltips aus XAML werden Titel oder Hinweis).
-        ToolTip.ServiceEnabledProperty.OverrideDefaultValue<Control>(false);
+        ToolTip.ToolTipOpeningEvent.AddClassHandler<Control>((_, opening) => opening.Cancel = true);
         DiagnosticsLog("tooltips: controller started");
     }
 
