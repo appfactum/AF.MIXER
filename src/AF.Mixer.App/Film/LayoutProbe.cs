@@ -25,12 +25,17 @@ internal static class LayoutProbe
         s_folder = folder;
         Directory.CreateDirectory(folder);
         s_log = new StreamWriter(Path.Combine(folder, "layout.log")) { AutoFlush = true };
+        new System.Threading.Thread(() =>
+        {
+            System.Threading.Thread.Sleep(TimeSpan.FromMinutes(20));
+            Environment.Exit(3);
+        }) { IsBackground = true }.Start();
         try
         {
             await Task.Delay(4000);
             foreach (InstrumentKind kind in Enum.GetValues<InstrumentKind>())
             {
-                if (kind is InstrumentKind.Audio or InstrumentKind.Plugin)
+                if (kind is InstrumentKind.Audio or InstrumentKind.Plugin or InstrumentKind.Sampler or InstrumentKind.ElectricPiano or InstrumentKind.Piano or InstrumentKind.Rack or InstrumentKind.Swarm or InstrumentKind.GmSynth or InstrumentKind.Pads)
                 {
                     continue;
                 }
@@ -57,12 +62,23 @@ internal static class LayoutProbe
 
     private static async Task probeKindAsync(MainViewModel main, InstrumentKind kind)
     {
-        main.Complexity.SetAll(ComplexityLevel.Expert);
+        s_log.WriteLine($"== {kind}");
         main.AddTrack(kind);
-        TrackViewModel track = main.Tracks.Last(candidate => candidate.InstrumentKind == kind);
-        main.OpenInstrumentEditor(track);
         await Task.Delay(1500);
-        InstrumentEditorWindow editorWindow = Application.Current.Windows.OfType<InstrumentEditorWindow>().Single(candidate => ReferenceEquals(candidate.Editor.Track, track));
+        InstrumentEditorWindow? editorWindow = null;
+        for (int attempt = 0; attempt < 12 && editorWindow is null; attempt++)
+        {
+            main.OpenInstrumentEditor(main.Tracks.Last(candidate => candidate.InstrumentKind == kind));
+            await Task.Delay(1000);
+            editorWindow = Application.Current.Windows.OfType<InstrumentEditorWindow>().FirstOrDefault(candidate => candidate.Editor.Track.InstrumentKind == kind);
+        }
+
+        if (editorWindow is null)
+        {
+            s_log.WriteLine($"kein Fenster; Editoren {main.InstrumentEditors.Count}, Fenster {string.Join(", ", Application.Current.Windows.OfType<Window>().Select(candidate => candidate.GetType().Name + " " + candidate.Title))}");
+            return;
+        }
+
         InstrumentEditorViewModel editor = editorWindow.Editor;
         double width = editorWindow.Width;
         object? page = typeof(InstrumentEditorViewModel).GetProperties().Where(property => property.Name.EndsWith("Editor", StringComparison.Ordinal))
