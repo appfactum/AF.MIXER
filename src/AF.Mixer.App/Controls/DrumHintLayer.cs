@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using AF.Mixer.ViewModels.Drums;
 
 namespace AF.Mixer.App.Controls;
@@ -13,9 +12,8 @@ namespace AF.Mixer.App.Controls;
 public sealed class DrumHintLayer : TimelineElementBase
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(DrumEditorViewModel), typeof(DrumHintLayer),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onEditorChanged));
+    public static readonly StyledProperty<DrumEditorViewModel?> EditorProperty = DependencyProperty.Register<DrumHintLayer, DrumEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onEditorChanged));
 
     private const double CellInset = 2.5;
     private const double CellVerticalInset = 5.0;
@@ -39,7 +37,7 @@ public sealed class DrumHintLayer : TimelineElementBase
     /// <summary>Erzeugt die Ebene.</summary>
     public DrumHintLayer()
     {
-        IsVisibleChanged += (_, _) => updatePulse();
+        this.AddIsVisibleChangedHandler((_, _) => updatePulse());
     }
 
     /// <inheritdoc />
@@ -109,7 +107,7 @@ public sealed class DrumHintLayer : TimelineElementBase
     // unter der Maus steht in voller Helligkeit.
     private void updatePulse()
     {
-        bool shouldPulse = IsVisible && SystemParameters.ClientAreaAnimation && Editor is { Hints.Count: > 0, TrialHint: null };
+        bool shouldPulse = IsVisibleInTree && SystemParameters.ClientAreaAnimation && Editor is { Hints.Count: > 0, TrialHint: null };
         if (shouldPulse == _isPulsing)
         {
             return;
@@ -125,11 +123,9 @@ public sealed class DrumHintLayer : TimelineElementBase
         DoubleAnimation pulse = new(1.0, DimmestOpacity, TimeSpan.FromSeconds(PulseSeconds))
         {
             AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+            IsEndless = true,
+            EasesInOut = true,
         };
-        Timeline.SetDesiredFrameRate(pulse, PulseFramesPerSecond);
-        pulse.Freeze();
         BeginAnimation(OpacityProperty, pulse);
     }
 }

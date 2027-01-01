@@ -11,15 +11,15 @@ namespace AF.Mixer.App.Controls;
 /// Full HD wie das spätere Video. Gezeichnet wird in einem eigenen Thread; hier werden nur Aufträge vergeben und fertige
 /// Bilder übernommen. Unsichtbar oder angehalten steht alles still.
 /// </summary>
-public sealed class VisualizerStage : FrameworkElement
+public sealed class VisualizerStage : WpfElement
 {
     /// <summary>Woher Song, Klang und Stil kommen.</summary>
-    public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
-        nameof(Source), typeof(VisualizerViewModel), typeof(VisualizerStage), new FrameworkPropertyMetadata(null));
+    public static readonly StyledProperty<VisualizerViewModel?> SourceProperty = DependencyProperty.Register<VisualizerStage, VisualizerViewModel?>(
+        nameof(Source), new FrameworkPropertyMetadata(null));
 
     /// <summary>True: Die Bühne zeichnet nicht (das Vollbild ist offen).</summary>
-    public static readonly DependencyProperty IsPausedProperty = DependencyProperty.Register(
-        nameof(IsPaused), typeof(bool), typeof(VisualizerStage), new FrameworkPropertyMetadata(false, (stage, _) => ((VisualizerStage)stage).updateRunning()));
+    public static readonly StyledProperty<bool> IsPausedProperty = DependencyProperty.Register<VisualizerStage, bool>(
+        nameof(IsPaused), new FrameworkPropertyMetadata(false, (stage, _) => ((VisualizerStage)stage).updateRunning()));
 
     private const double Proportion = 16.0 / 9.0;
     private const int MaximumPixelWidth = 1_920;
@@ -34,7 +34,7 @@ public sealed class VisualizerStage : FrameworkElement
         ClipToBounds = true;
         Loaded += (_, _) => updateRunning();
         Unloaded += (_, _) => stop();
-        IsVisibleChanged += (_, _) => updateRunning();
+        this.AddIsVisibleChangedHandler((_, _) => updateRunning());
     }
 
     /// <summary>Woher Song, Klang und Stil kommen.</summary>
@@ -75,7 +75,7 @@ public sealed class VisualizerStage : FrameworkElement
 
     private void updateRunning()
     {
-        if (IsLoaded && IsVisible && !IsPaused)
+        if (IsLoaded && IsVisibleInTree && !IsPaused)
         {
             if (_worker is null)
             {

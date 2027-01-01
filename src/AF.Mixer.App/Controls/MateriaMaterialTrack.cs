@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Automation.Peers;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -9,20 +8,19 @@ namespace AF.Mixer.App.Controls;
 /// Der stufenlose Weg von Gummi über Holz, Stein und Glas bis Stahl: ein Farbverlauf mit Griff. Ziehen, Mausrad und
 /// Pfeiltasten ändern den Wert, Doppelklick setzt zurück.
 /// </summary>
-public sealed class MateriaMaterialTrack : FrameworkElement
+public sealed class MateriaMaterialTrack : WpfElement
 {
     /// <summary>Material 0 … 1.</summary>
-    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
-        nameof(Value), typeof(double), typeof(MateriaMaterialTrack),
-        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly StyledProperty<double> ValueProperty = DependencyProperty.Register<MateriaMaterialTrack, double>(
+        nameof(Value), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Farbe des Griffs.</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(MateriaMaterialTrack), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<MateriaMaterialTrack, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des Rands um den Griff (Hintergrund der Karte).</summary>
-    public static readonly DependencyProperty OutlineProperty = DependencyProperty.Register(
-        nameof(Outline), typeof(Brush), typeof(MateriaMaterialTrack), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> OutlineProperty = DependencyProperty.Register<MateriaMaterialTrack, Brush>(
+        nameof(Outline), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double DefaultValue = 0.75;
     private const double HandleWidth = 6.0;
@@ -139,7 +137,7 @@ public sealed class MateriaMaterialTrack : FrameworkElement
 
     private static LinearGradientBrush createTrack()
     {
-        LinearGradientBrush brush = new(
+        LinearGradientBrush brush = Gradients.Linear(
         [
             new GradientStop(Color.FromRgb(0x46, 0x40, 0x4E), 0.0),
             new GradientStop(Color.FromRgb(0xB0, 0x70, 0x3A), 0.25),
@@ -147,7 +145,6 @@ public sealed class MateriaMaterialTrack : FrameworkElement
             new GradientStop(Color.FromRgb(0x96, 0xD8, 0xE4), 0.75),
             new GradientStop(Color.FromRgb(0xEE, 0xF2, 0xF8), 1.0),
         ], new Point(0.0, 0.0), new Point(1.0, 0.0));
-        brush.Freeze();
         return brush;
     }
 }

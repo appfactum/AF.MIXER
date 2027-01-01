@@ -1,5 +1,4 @@
-﻿using System.Windows;
-using System.Windows.Data;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -10,31 +9,27 @@ namespace AF.Mixer.App.Controls;
 /// in die Mitte zurück (<see cref="IsSpringLoaded"/>), als Modulationsrad bleibt es stehen. Doppelklick setzt auf
 /// Ruhe, Pfeiltasten verstellen in Schritten. Die Rippen laufen mit der Stellung mit.
 /// </summary>
-public sealed class PerformanceWheel : FrameworkElement
+public sealed class PerformanceWheel : WpfElement
 {
     /// <summary>Stellung zwischen <see cref="Minimum"/> und 1.</summary>
-    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
-        nameof(Value), typeof(double), typeof(PerformanceWheel),
-        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, null, CoerceValue)
-        {
-            DefaultUpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
-        });
+    public static readonly StyledProperty<double> ValueProperty = DependencyProperty.Register<PerformanceWheel, double>(
+        nameof(Value), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, null, CoerceValue));
 
     /// <summary>Untere Grenze (−1 beim Pitch-Bend, 0 beim Modulationsrad).</summary>
-    public static readonly DependencyProperty MinimumProperty = DependencyProperty.Register(
-        nameof(Minimum), typeof(double), typeof(PerformanceWheel), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> MinimumProperty = DependencyProperty.Register<PerformanceWheel, double>(
+        nameof(Minimum), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Federt beim Loslassen auf 0 zurück.</summary>
-    public static readonly DependencyProperty IsSpringLoadedProperty = DependencyProperty.Register(
-        nameof(IsSpringLoaded), typeof(bool), typeof(PerformanceWheel), new FrameworkPropertyMetadata(false));
+    public static readonly StyledProperty<bool> IsSpringLoadedProperty = DependencyProperty.Register<PerformanceWheel, bool>(
+        nameof(IsSpringLoaded), new FrameworkPropertyMetadata(false));
 
     /// <summary>Rad.</summary>
-    public static readonly DependencyProperty WheelBrushProperty = DependencyProperty.Register(
-        nameof(WheelBrush), typeof(Brush), typeof(PerformanceWheel), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> WheelBrushProperty = DependencyProperty.Register<PerformanceWheel, Brush>(
+        nameof(WheelBrush), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Stellungsmarke und Fokus.</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(PerformanceWheel), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<PerformanceWheel, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double DragRange = 90.0;
     private double _dragStartY;
@@ -42,7 +37,7 @@ public sealed class PerformanceWheel : FrameworkElement
 
     static PerformanceWheel()
     {
-        FocusableProperty.OverrideMetadata(typeof(PerformanceWheel), new FrameworkPropertyMetadata(true));
+        FocusableProperty.OverrideDefaultValue<PerformanceWheel>(true);
     }
 
     /// <summary>Erzeugt das Rad.</summary>
@@ -99,7 +94,7 @@ public sealed class PerformanceWheel : FrameworkElement
         Rect slot = new(0, 0, ActualWidth, ActualHeight);
         drawingContext.DrawRoundedRectangle(Brushes.Black, null, slot, 3, 3);
         Rect wheel = new(3, 4, ActualWidth - 6, ActualHeight - 8);
-        LinearGradientBrush shading = new(
+        LinearGradientBrush shading = Gradients.Linear(
             [new GradientStop(Color.FromArgb(0xB0, 0, 0, 0), 0), new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.5), new GradientStop(Color.FromArgb(0xB0, 0, 0, 0), 1)],
             new Point(0, 0), new Point(0, 1));
         drawingContext.DrawRoundedRectangle(WheelBrush, null, wheel, 3, 3);
@@ -173,7 +168,7 @@ public sealed class PerformanceWheel : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         if (IsSpringLoaded)
@@ -224,14 +219,14 @@ public sealed class PerformanceWheel : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         InvalidateVisual();

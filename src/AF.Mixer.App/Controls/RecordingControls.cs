@@ -6,7 +6,7 @@ namespace AF.Mixer.App.Controls;
 
 /// <summary>
 /// Linien-Symbole des Aufnahme-Fensters (16 × 16, Strich 1,6, runde Enden – wie im Entwurf A). Gezeichnet mit
-/// <see cref="System.Windows.Shapes.Path"/> in einer Viewbox, damit Größe und Strichstärke wie im Entwurf mitwachsen.
+/// <see cref="Path"/> in einer Viewbox, damit Größe und Strichstärke wie im Entwurf mitwachsen.
 /// </summary>
 public static class RecordingIconGeometries
 {
@@ -57,7 +57,6 @@ public static class RecordingIconGeometries
         if (!Cache.TryGetValue(name, out Geometry? geometry))
         {
             geometry = Geometry.Parse(data);
-            geometry.Freeze();
             Cache[name] = geometry;
         }
 
@@ -87,39 +86,39 @@ public static class RecordingIconGeometries
 /// −3 dBFS (95 %), rot darüber; der Verlauf liegt über die ganze Breite und wird nur bis zum Wert gezeigt. Wahlweise
 /// mit gehaltener Spitze als heller Strich.
 /// </summary>
-public sealed class RecordingMeterBar : FrameworkElement
+public sealed class RecordingMeterBar : WpfElement
 {
     /// <summary>Wert 0 … 1.</summary>
-    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
-        nameof(Value), typeof(double), typeof(RecordingMeterBar), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> ValueProperty = DependencyProperty.Register<RecordingMeterBar, double>(
+        nameof(Value), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Gehaltene Spitze 0 … 1; NaN = keine.</summary>
-    public static readonly DependencyProperty HoldValueProperty = DependencyProperty.Register(
-        nameof(HoldValue), typeof(double), typeof(RecordingMeterBar), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> HoldValueProperty = DependencyProperty.Register<RecordingMeterBar, double>(
+        nameof(HoldValue), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Fläche der Bahn.</summary>
-    public static readonly DependencyProperty TrackBrushProperty = DependencyProperty.Register(
-        nameof(TrackBrush), typeof(Brush), typeof(RecordingMeterBar), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> TrackBrushProperty = DependencyProperty.Register<RecordingMeterBar, Brush>(
+        nameof(TrackBrush), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Rand der Bahn.</summary>
-    public static readonly DependencyProperty EdgeBrushProperty = DependencyProperty.Register(
-        nameof(EdgeBrush), typeof(Brush), typeof(RecordingMeterBar), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> EdgeBrushProperty = DependencyProperty.Register<RecordingMeterBar, Brush>(
+        nameof(EdgeBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des grünen Bereichs.</summary>
-    public static readonly DependencyProperty SafeBrushProperty = DependencyProperty.Register(
-        nameof(SafeBrush), typeof(SolidColorBrush), typeof(RecordingMeterBar), new FrameworkPropertyMetadata(Brushes.Green, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<SolidColorBrush> SafeBrushProperty = DependencyProperty.Register<RecordingMeterBar, SolidColorBrush>(
+        nameof(SafeBrush), new FrameworkPropertyMetadata(Brushes.Green, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des gelben Bereichs.</summary>
-    public static readonly DependencyProperty HotBrushProperty = DependencyProperty.Register(
-        nameof(HotBrush), typeof(SolidColorBrush), typeof(RecordingMeterBar), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<SolidColorBrush> HotBrushProperty = DependencyProperty.Register<RecordingMeterBar, SolidColorBrush>(
+        nameof(HotBrush), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des roten Bereichs.</summary>
-    public static readonly DependencyProperty ClipBrushProperty = DependencyProperty.Register(
-        nameof(ClipBrush), typeof(SolidColorBrush), typeof(RecordingMeterBar), new FrameworkPropertyMetadata(Brushes.Red, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<SolidColorBrush> ClipBrushProperty = DependencyProperty.Register<RecordingMeterBar, SolidColorBrush>(
+        nameof(ClipBrush), new FrameworkPropertyMetadata(Brushes.Red, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Spitze.</summary>
-    public static readonly DependencyProperty MarkBrushProperty = DependencyProperty.Register(
-        nameof(MarkBrush), typeof(Brush), typeof(RecordingMeterBar), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> MarkBrushProperty = DependencyProperty.Register<RecordingMeterBar, Brush>(
+        nameof(MarkBrush), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Wert 0 … 1.</summary>
     public double Value
@@ -208,15 +207,15 @@ public sealed class RecordingMeterBar : FrameworkElement
 }
 
 /// <summary>Ein Linien-Symbol des Aufnahme-Fensters in der Größe des Elements (Strich wächst mit, wie im Entwurf).</summary>
-public sealed class RecordingIconView : FrameworkElement
+public sealed class RecordingIconView : WpfElement
 {
     /// <summary>Symbol: <see cref="RecordingIcon"/> oder Name („lock“, „check“ …).</summary>
-    public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
-        nameof(Icon), typeof(object), typeof(RecordingIconView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<object?> IconProperty = DependencyProperty.Register<RecordingIconView, object?>(
+        nameof(Icon), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des Strichs.</summary>
-    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(RecordingIconView), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> StrokeProperty = DependencyProperty.Register<RecordingIconView, Brush>(
+        nameof(Stroke), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Symbol: <see cref="RecordingIcon"/> oder Name.</summary>
     public object? Icon
@@ -242,7 +241,7 @@ public sealed class RecordingIconView : FrameworkElement
         }
 
         double scale = Math.Min(ActualWidth, ActualHeight) / 16.0;
-        Pen pen = new(Stroke, 1.6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+        Pen pen = new(Stroke, 1.6) { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
         drawingContext.PushTransform(new ScaleTransform(scale, scale));
         drawingContext.DrawGeometry(null, pen, geometry);
         drawingContext.Pop();
@@ -253,35 +252,35 @@ public sealed class RecordingIconView : FrameworkElement
 /// Hinweis-Chip (Entwurf A): Pille 20 px hoch, Hinterlegung, Schrift und feiner Rand im Ton des Hinweises, wahlweise
 /// mit Symbol. Die Farben kommen als Ressourcen-Verweis, damit sie beim Wechsel Hell/Dunkel mitgehen.
 /// </summary>
-public sealed class RecordingChip : System.Windows.Controls.Control
+public sealed class RecordingChip : WpfControl
 {
     /// <summary>Text.</summary>
-    public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
-        nameof(Text), typeof(string), typeof(RecordingChip), new PropertyMetadata(string.Empty));
+    public static readonly StyledProperty<string> TextProperty = DependencyProperty.Register<RecordingChip, string>(
+        nameof(Text), new PropertyMetadata(string.Empty));
 
     /// <summary>Ton.</summary>
-    public static readonly DependencyProperty ToneProperty = DependencyProperty.Register(
-        nameof(Tone), typeof(RecordingTone), typeof(RecordingChip), new PropertyMetadata(RecordingTone.Neutral, (chip, _) => ((RecordingChip)chip).ApplyTone()));
+    public static readonly StyledProperty<RecordingTone> ToneProperty = DependencyProperty.Register<RecordingChip, RecordingTone>(
+        nameof(Tone), new PropertyMetadata(RecordingTone.Neutral, (chip, _) => ((RecordingChip)chip).ApplyTone()));
 
     /// <summary>Symbolname (leer = keins).</summary>
-    public static readonly DependencyProperty IconNameProperty = DependencyProperty.Register(
-        nameof(IconName), typeof(string), typeof(RecordingChip), new PropertyMetadata(string.Empty));
+    public static readonly StyledProperty<string> IconNameProperty = DependencyProperty.Register<RecordingChip, string>(
+        nameof(IconName), new PropertyMetadata(string.Empty));
 
     /// <summary>Hinterlegung (aus dem Ton).</summary>
-    public static readonly DependencyProperty FillBrushProperty = DependencyProperty.Register(
-        nameof(FillBrush), typeof(Brush), typeof(RecordingChip), new PropertyMetadata(null));
+    public static readonly StyledProperty<Brush?> FillBrushProperty = DependencyProperty.Register<RecordingChip, Brush?>(
+        nameof(FillBrush), new PropertyMetadata(null));
 
     /// <summary>Schrift (aus dem Ton).</summary>
-    public static readonly DependencyProperty TextBrushProperty = DependencyProperty.Register(
-        nameof(TextBrush), typeof(Brush), typeof(RecordingChip), new PropertyMetadata(null));
+    public static readonly StyledProperty<Brush?> TextBrushProperty = DependencyProperty.Register<RecordingChip, Brush?>(
+        nameof(TextBrush), new PropertyMetadata(null));
 
     /// <summary>Rand (aus dem Ton).</summary>
-    public static readonly DependencyProperty EdgeBrushProperty = DependencyProperty.Register(
-        nameof(EdgeBrush), typeof(Brush), typeof(RecordingChip), new PropertyMetadata(null));
+    public static readonly StyledProperty<Brush?> EdgeBrushProperty = DependencyProperty.Register<RecordingChip, Brush?>(
+        nameof(EdgeBrush), new PropertyMetadata(null));
 
     /// <summary>Deckkraft des Rands (farbige Töne: zarter Rand in der Schriftfarbe).</summary>
-    public static readonly DependencyProperty EdgeOpacityProperty = DependencyProperty.Register(
-        nameof(EdgeOpacity), typeof(double), typeof(RecordingChip), new PropertyMetadata(1.0));
+    public static readonly StyledProperty<double> EdgeOpacityProperty = DependencyProperty.Register<RecordingChip, double>(
+        nameof(EdgeOpacity), new PropertyMetadata(1.0));
 
     /// <summary>Erzeugt den Chip.</summary>
     public RecordingChip() => ApplyTone();

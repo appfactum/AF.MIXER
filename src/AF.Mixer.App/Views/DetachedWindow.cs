@@ -71,8 +71,8 @@ public abstract class DetachedWindow : ChromeWindow
             OnActiveChanged(isActive: false);
             Main.ReleaseComputerKeyboard();
         };
-        PreviewKeyDown += onPreviewKeyDown;
-        PreviewKeyUp += (_, keyEventArguments) => keyEventArguments.Handled = Main.HandleComputerKeyUp(keyEventArguments.Key.ToString());
+        this.AddPreviewKeyDownHandler(onPreviewKeyDown);
+        this.AddPreviewKeyUpHandler((_, keyEventArguments) => keyEventArguments.Handled = Main.HandleComputerKeyUp(keyEventArguments.Key.ToString()));
     }
 
     /// <summary>Merkt sich die Lage des Fensters.</summary>

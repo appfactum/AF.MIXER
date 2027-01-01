@@ -13,19 +13,16 @@ namespace AF.Mixer.App.Controls;
 public sealed class VelocityLane : TimelineElementBase
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(PianoRollViewModel), typeof(VelocityLane),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEditorChanged));
+    public static readonly StyledProperty<PianoRollViewModel?> EditorProperty = DependencyProperty.Register<VelocityLane, PianoRollViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEditorChanged));
 
     /// <summary>Balkenfarbe (Spurfarbe).</summary>
-    public static readonly DependencyProperty NoteBrushProperty = DependencyProperty.Register(
-        nameof(NoteBrush), typeof(Brush), typeof(VelocityLane),
-        new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> NoteBrushProperty = DependencyProperty.Register<VelocityLane, Brush>(
+        nameof(NoteBrush), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe ausgewählter Balken.</summary>
-    public static readonly DependencyProperty SelectedNoteBrushProperty = DependencyProperty.Register(
-        nameof(SelectedNoteBrush), typeof(Brush), typeof(VelocityLane),
-        new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SelectedNoteBrushProperty = DependencyProperty.Register<VelocityLane, Brush>(
+        nameof(SelectedNoteBrush), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double StemWidth = 3.0;
     private const double HeadDiameter = 7.0;
@@ -124,7 +121,7 @@ public sealed class VelocityLane : TimelineElementBase
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs mouseEventArguments)
+    protected override void OnLostMouseCapture(RoutedEventArgs mouseEventArguments)
     {
         base.OnLostMouseCapture(mouseEventArguments);
         if (_isPainting)

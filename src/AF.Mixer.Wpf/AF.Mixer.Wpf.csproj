@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF-Nachbildung auf Avalonia: stellt die WPF-Schreibweisen (Zeichnen, Maus, Eigenschaften, Trigger, Fenster) bereit,
+    die die Oberfläche von AF.MIXER verwendet. So bleibt der Quelltext der Steuerelemente nahezu gleich wie im Master.
+  -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.Wpf</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:controls="using:AF.Mixer.App.Controls" xmlns:views="using:AF.Mixer.App.Views"
+             xmlns:instruments="clr-namespace:AF.Mixer.ViewModels.Instruments;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.RackEditorView">
+  <!-- DataContext: RackEditorViewModel. Kopfleiste mit Seiten (Rack, Klänge), Kabel-Deckkraft, Normalverbindungen, Zoom,
+       Rechenlast (Balken und Wert) und den Notizen des Patches. Seite Rack: links der Modul-Browser (Suche, Gruppen; ziehen
+       oder doppelklicken setzt ein), rechts das Rack mit drei Reihen, so breit wie der sichtbare Bereich (RackCanvas
+       zeichnet alles selbst; Rollbalken, wenn Module außerhalb liegen). -->
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://AF.Mixer/Views/SoundEditorResources.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <!-- Ein Modul im Browser: Miniatur des Moduls (Breite nach HP, Regler, Buchsen und LCD an ihren Plätzen), Name, Breite. -->
+      <DataTemplate x:Key="RackBrowserItemTemplate" DataType="{x:Type instruments:RackBrowserItemViewModel}">
+        <Border x:Name="Row" MinHeight="64" Padding="8,4" CornerRadius="6" Background="Transparent" Cursor="Hand" ToolTip.Tip="{Binding Description}"
+                wpf:InputEvents.MouseLeftButtonDown="onBrowserItemMouseDown" wpf:InputEvents.MouseMove="onBrowserItemMouseMove">
+          <wpf:Triggers.Data>
+            <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+              <wpf:Trigger SourceName="Row" Property="IsPointerOver" Value="True">
+                <wpf:Setter TargetName="Row" Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+              </wpf:Trigger>
+            </wpf:TriggerCollection>
+          </wpf:Triggers.Data>
+          <DockPanel VerticalAlignment="Center">
+            <Grid DockPanel.Dock="Left" Width="72" Margin="0,0,10,0">
+              <controls:RackModuleThumbnail Descriptor="{Binding Descriptor}" Height="56" HorizontalAlignment="Left" />
+            </Grid>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding WidthText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text.Primary}" />
+          </DockPanel>
+        </Border>
+      </DataTemplate>
+      <!-- Eine Gruppe im Browser. -->
+      <DataTemplate x:Key="RackBrowserGroupTemplate" DataType="{x:Type instruments:RackBrowserGroupViewModel}">
+        <StackPanel Margin="0,10,0,0">
+          <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,4" />
+          <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource RackBrowserItemTemplate}" Focusable="False" />
+        </StackPanel>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.DataTemplates>
+    <wpf:DictionaryTemplates Source="avares://AF.Mixer/Views/SoundEditorResources.axaml" />
+  </UserControl.DataTemplates>
+  <DockPanel Background="{DynamicResource Brush.Surface.Base}">
+    <!-- Kopfleiste -->
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Rack_Pages">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="RackEditorPage" Content="{loc:Loc Rack_PageRack}" IsChecked="{Binding IsRackPage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="RackEditorPage" Content="{loc:Loc FmEditor_PagePresets}"
+                       IsChecked="{Binding IsPresetsPage}" />
+        </StackPanel>
+      </Border>
+      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rack_Cables}"
+                  loc:ContextHelp.Key="Help_Rack_CableOpacity">
+        <TextBlock Text="{loc:Loc Rack_Cables}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+        <Slider Width="80" Minimum="0.2" Maximum="1" Value="{Binding CableOpacity}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Rack_CableOpacity}" />
+      </StackPanel>
+      <ToggleButton Theme="{StaticResource ToggleButton.Option}" Content="{loc:Loc Rack_ShowNormals}" IsChecked="{Binding ShowNormals}" Margin="0,0,16,6"
+                    VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rack_ShowNormals}" loc:ContextHelp.Key="Help_Rack_Normals" />
+      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center">
+        <TextBlock Text="{loc:Loc Rack_Zoom}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+        <Slider Width="90" Minimum="0.5" Maximum="2" Value="{Binding Zoom}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Rack_Zoom}" />
+        <TextBlock Text="{Binding ZoomText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="6,0,0,0" MinWidth="40" />
+      </StackPanel>
+      <!-- Stimme des Moduls „Stimme“: Spur, Mikrofon, Datei oder Satz -->
+      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center" IsVisible="{Binding ShowsVoiceSource}"
+                  loc:ContextHelp.Title="{loc:Loc Voice_Title}" loc:ContextHelp.Key="Help_Voice_Source">
+        <TextBlock Text="{loc:Loc Voice_Title}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+        <Button DataContext="{Binding VoiceSource}" Theme="{StaticResource Button.Dropdown}" MinWidth="150" MaxWidth="240" loc:DropDownMenu.OpensOnClick="True"
+                AutomationProperties.Name="{loc:Loc Voice_Title}">
+          <Button.ContextMenu>
+            <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding FullMenu}" />
+          </Button.ContextMenu>
+          <TextBlock TextTrimming="CharacterEllipsis">
+            <Run Text="{Binding SummaryText, Mode=OneWay}" />
+          </TextBlock>
+        </Button>
+        <TextBlock Text="{Binding VoiceSource.Hint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,0,0" MaxWidth="260"
+                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding VoiceSource.Hint}" />
+      </StackPanel>
+      <!-- Rechenlast: Balken (grün, ab 50 % rot) und Wert -->
+      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rack_Cpu}" loc:ContextHelp.Key="Help_Rack_Cpu">
+        <Border Width="60" Height="8" CornerRadius="4" Background="{DynamicResource Brush.Depth.Well}" VerticalAlignment="Center" Margin="0,0,8,0">
+          <Border HorizontalAlignment="Left" CornerRadius="4" Width="{Binding CpuBarWidth}">
+            <Border.Theme>
+              <ControlTheme TargetType="Border">
+                <Setter Property="Background" Value="#30A46C" />
+                <Setter Property="wpf:Triggers.Style">
+                  <wpf:TriggerCollection>
+                    <wpf:DataTrigger Binding="{Binding IsCpuHigh}" Value="True">
+                      <wpf:Setter Property="Background" Value="#E5484D" />
+                    </wpf:DataTrigger>
+                  </wpf:TriggerCollection>
+                </Setter>
+              </ControlTheme>
+            </Border.Theme>
+          </Border>
+        </Border>
+        <TextBlock Text="{Binding CpuText}" Theme="{StaticResource Text.Caption}" FontFamily="Consolas" VerticalAlignment="Center" MinWidth="80" />
+      </StackPanel>
+      <!-- Notizen des Patches (nur lesen; bearbeiten beim Speichern unter „Klänge“) -->
+      <TextBlock Text="{Binding Notes}" ToolTip.Tip="{Binding Notes}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" MaxWidth="520"
+                 VerticalAlignment="Center" Margin="0,0,0,6" IsVisible="{Binding HasNotes}" />
+    </WrapPanel>
+    <Grid>
+      <!-- Seite Klänge -->
+      <Grid IsVisible="{Binding IsPresetsPage}">
+        <views:FmPresetsView DataContext="{Binding Presets}" />
+      </Grid>
+      <!-- Seite Rack -->
+      <Grid IsVisible="{Binding IsRackPage}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="250" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <!-- Modul-Browser -->
+        <Border Theme="{StaticResource Border.RaisedGroup}" Padding="12" loc:ContextHelp.Title="{loc:Loc Rack_Modules}" loc:ContextHelp.Key="Help_Rack_Browser">
+          <DockPanel>
+            <TextBox DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Text="{Binding ModuleSearch, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="{loc:Loc Rack_SearchModules}" />
+            <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc Rack_BrowserHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding BrowserGroups}" ItemTemplate="{StaticResource RackBrowserGroupTemplate}" Focusable="False" />
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+        <!-- Rack -->
+        <Border Grid.Column="2">
+          <ScrollViewer x:Name="RackScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" wpf:InputEvents.PreviewMouseWheel="onRackMouseWheel"
+                        SizeChanged="onRackScrollerSizeChanged">
+            <controls:RackCanvas x:Name="Rack" Editor="{Binding}" HorizontalAlignment="Left" VerticalAlignment="Top" AutomationProperties.Name="{loc:Loc Rack_Rack}"
+                                 loc:ContextHelp.Title="AF.Rack" loc:ContextHelp.Key="Help_Rack" />
+          </ScrollViewer>
+        </Border>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</UserControl>

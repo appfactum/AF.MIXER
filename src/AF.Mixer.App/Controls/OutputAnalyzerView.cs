@@ -12,12 +12,11 @@ namespace AF.Mixer.App.Controls;
 /// <see cref="OutputAnalyzerViewModel"/>; jede neue Messung („Frame“) löst ein Neuzeichnen aus. Die Anzeige meldet
 /// ihre Sichtbarkeit, damit nur gerechnet wird, wenn sie zu sehen ist.
 /// </summary>
-public sealed class OutputAnalyzerView : FrameworkElement
+public sealed class OutputAnalyzerView : WpfElement
 {
     /// <summary>Die Analyse.</summary>
-    public static readonly DependencyProperty AnalyzerProperty = DependencyProperty.Register(
-        nameof(Analyzer), typeof(OutputAnalyzerViewModel), typeof(OutputAnalyzerView),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnAnalyzerChanged));
+    public static readonly StyledProperty<OutputAnalyzerViewModel?> AnalyzerProperty = DependencyProperty.Register<OutputAnalyzerView, OutputAnalyzerViewModel?>(
+        nameof(Analyzer), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnAnalyzerChanged));
 
     private const double AxisHeight = 14.0;
     private const int PaletteSteps = 24;
@@ -30,7 +29,7 @@ public sealed class OutputAnalyzerView : FrameworkElement
     public OutputAnalyzerView()
     {
         ClipToBounds = true;
-        IsVisibleChanged += (_, _) => ReportVisibility();
+        this.AddIsVisibleChangedHandler((_, _) => ReportVisibility());
         Loaded += (_, _) => ReportVisibility();
         Unloaded += (_, _) => Analyzer?.SetViewVisible(this, false);
     }
@@ -66,7 +65,7 @@ public sealed class OutputAnalyzerView : FrameworkElement
         }
     }
 
-    private void ReportVisibility() => Analyzer?.SetViewVisible(this, IsLoaded && IsVisible);
+    private void ReportVisibility() => Analyzer?.SetViewVisible(this, IsLoaded && IsVisibleInTree);
 
     /// <inheritdoc />
     protected override void OnRender(DrawingContext drawingContext)
@@ -168,7 +167,6 @@ public sealed class OutputAnalyzerView : FrameworkElement
             }
         }
 
-        geometry.Freeze();
         drawingContext.DrawGeometry(fill ? WithOpacity(brush, 0.3) : null, FrozenPen(brush, fill ? 1.5 : 0.8), geometry);
     }
 
@@ -237,7 +235,6 @@ public sealed class OutputAnalyzerView : FrameworkElement
             double position = (step + 1) / (double)PaletteSteps;
             Color color = position < 0.7 ? Mix(backgroundColor, accentColor, position / 0.7) : Mix(accentColor, Colors.White, (position - 0.7) / 0.3);
             SolidColorBrush brush = new(color);
-            brush.Freeze();
             palette[step] = brush;
         }
 
@@ -280,7 +277,6 @@ public sealed class OutputAnalyzerView : FrameworkElement
             }
         }
 
-        geometry.Freeze();
         drawingContext.DrawGeometry(null, FrozenPen(brush, 1.2), geometry);
     }
 
@@ -333,7 +329,6 @@ public sealed class OutputAnalyzerView : FrameworkElement
 
         // Ziel-Lautheit gestrichelt.
         Pen targetPen = new(warn, 1.0) { DashStyle = DashStyles.Dash };
-        targetPen.Freeze();
         double targetY = (1.0 - analyzer.LoudnessTargetPosition) * height;
         drawingContext.DrawLine(targetPen, new Point(0, targetY), new Point(width, targetY));
 
@@ -368,7 +363,6 @@ public sealed class OutputAnalyzerView : FrameworkElement
 
         if (hasFigure)
         {
-            geometry.Freeze();
             drawingContext.DrawGeometry(null, FrozenPen(accent, 1.6), geometry);
         }
     }
@@ -381,7 +375,6 @@ public sealed class OutputAnalyzerView : FrameworkElement
     private static Pen FrozenPen(Brush brush, double thickness)
     {
         Pen pen = new(brush, thickness);
-        pen.Freeze();
         return pen;
     }
 
@@ -393,7 +386,6 @@ public sealed class OutputAnalyzerView : FrameworkElement
         }
 
         SolidColorBrush translucent = new(solid.Color) { Opacity = opacity };
-        translucent.Freeze();
         return translucent;
     }
 }

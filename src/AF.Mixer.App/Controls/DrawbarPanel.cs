@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using AF.Mixer.ViewModels.Instruments;
@@ -16,35 +15,35 @@ namespace AF.Mixer.App.Controls;
 /// Ziehen über mehrere Riegel „zeichnet“ eine Registrierung, Pfeiltasten wählen Riegel und Stufe. Bewegt das Pad einen
 /// Riegel, zeigt ein Schatten die klingende Stellung. Rechtsklick: Automation und LFO (Riegel der Gerätekarte).
 /// </summary>
-public sealed class DrawbarPanel : FrameworkElement
+public sealed class DrawbarPanel : WpfElement
 {
     /// <summary>Die Zugriegel-Reihe.</summary>
-    public static readonly DependencyProperty SetProperty = DependencyProperty.Register(
-        nameof(Set), typeof(OrganDrawbarSetViewModel), typeof(DrawbarPanel), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure, OnSetChanged));
+    public static readonly StyledProperty<OrganDrawbarSetViewModel?> SetProperty = DependencyProperty.Register<DrawbarPanel, OrganDrawbarSetViewModel?>(
+        nameof(Set), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure, OnSetChanged));
 
     /// <summary>Fläche von Schaft und hellen Kappen.</summary>
-    public static readonly DependencyProperty SurfaceBrushProperty = DependencyProperty.Register(
-        nameof(SurfaceBrush), typeof(Brush), typeof(DrawbarPanel), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SurfaceBrushProperty = DependencyProperty.Register<DrawbarPanel, Brush>(
+        nameof(SurfaceBrush), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Linien und Ränder.</summary>
-    public static readonly DependencyProperty LineBrushProperty = DependencyProperty.Register(
-        nameof(LineBrush), typeof(Brush), typeof(DrawbarPanel), new FrameworkPropertyMetadata(Brushes.LightGray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> LineBrushProperty = DependencyProperty.Register<DrawbarPanel, Brush>(
+        nameof(LineBrush), new FrameworkPropertyMetadata(Brushes.LightGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Schrift und dunkle Kappen.</summary>
-    public static readonly DependencyProperty TextBrushProperty = DependencyProperty.Register(
-        nameof(TextBrush), typeof(Brush), typeof(DrawbarPanel), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> TextBrushProperty = DependencyProperty.Register<DrawbarPanel, Brush>(
+        nameof(TextBrush), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Skala auf dem Schaft.</summary>
-    public static readonly DependencyProperty SubtleTextBrushProperty = DependencyProperty.Register(
-        nameof(SubtleTextBrush), typeof(Brush), typeof(DrawbarPanel), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SubtleTextBrushProperty = DependencyProperty.Register<DrawbarPanel, Brush>(
+        nameof(SubtleTextBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe für Fokus und Pad-Schatten.</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(DrawbarPanel), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<DrawbarPanel, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Verlauf über den Kappen (3D-Stil E: Brush.Relief.Sheen.Filled); ohne Pinsel bleiben sie flach.</summary>
-    public static readonly DependencyProperty CapReliefBrushProperty = DependencyProperty.Register(
-        nameof(CapReliefBrush), typeof(Brush), typeof(DrawbarPanel), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush?> CapReliefBrushProperty = DependencyProperty.Register<DrawbarPanel, Brush?>(
+        nameof(CapReliefBrush), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double ColumnWidth = 30.0;
     private const double ColumnGap = 9.0;
@@ -59,7 +58,7 @@ public sealed class DrawbarPanel : FrameworkElement
 
     static DrawbarPanel()
     {
-        FocusableProperty.OverrideMetadata(typeof(DrawbarPanel), new FrameworkPropertyMetadata(true));
+        FocusableProperty.OverrideDefaultValue<DrawbarPanel>(true);
     }
 
     /// <summary>Erzeugt das Element.</summary>
@@ -270,10 +269,10 @@ public sealed class DrawbarPanel : FrameworkElement
         ContextMenu menu = new() { ItemsSource = drawbar.ContextMenu, PlacementTarget = this };
         if (TryFindResource("ContextMenu.Bound") is Style style)
         {
-            menu.Style = style;
+            menu.Theme = style;
         }
 
-        menu.IsOpen = true;
+        menu.OpenAtTarget();
         e.Handled = true;
     }
 
@@ -315,14 +314,14 @@ public sealed class DrawbarPanel : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         InvalidateVisual();

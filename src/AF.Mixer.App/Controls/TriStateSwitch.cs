@@ -1,11 +1,6 @@
 using System.Windows;
-using System.Windows.Automation;
-using System.Windows.Automation.Peers;
-using System.Windows.Automation.Provider;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 
 namespace AF.Mixer.App.Controls;
 
@@ -15,29 +10,24 @@ namespace AF.Mixer.App.Controls;
 /// <see cref="ThirdGlyph"/>; Aussehen und Maße im Stil <c>TriStateSwitch</c> (Themes/Chrome.xaml).
 /// Im Template werden <c>PART_Thumb</c> (bewegter Knopf) und <c>PART_Track</c> (Bahn) erwartet.
 /// </summary>
-[TemplatePart(Name = ThumbPartName, Type = typeof(FrameworkElement))]
-[TemplatePart(Name = TrackPartName, Type = typeof(FrameworkElement))]
-public class TriStateSwitch : Control
+public class TriStateSwitch : WpfControl
 {
     /// <summary>Gewählte Stellung 0, 1 oder 2.</summary>
-    public static readonly DependencyProperty SelectedIndexProperty = DependencyProperty.Register(
-        nameof(SelectedIndex),
-        typeof(int),
-        typeof(TriStateSwitch),
-        new FrameworkPropertyMetadata(1, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSelectedIndexChanged, CoerceSelectedIndex));
+    public static readonly StyledProperty<int> SelectedIndexProperty = DependencyProperty.Register<TriStateSwitch, int>(
+        nameof(SelectedIndex), new FrameworkPropertyMetadata(1, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSelectedIndexChanged, CoerceSelectedIndex));
 
     /// <summary>Symbol der ersten Stellung.</summary>
-    public static readonly DependencyProperty FirstGlyphProperty = DependencyProperty.Register(nameof(FirstGlyph), typeof(string), typeof(TriStateSwitch), new PropertyMetadata(string.Empty));
+    public static readonly StyledProperty<string> FirstGlyphProperty = DependencyProperty.Register<TriStateSwitch, string>(nameof(FirstGlyph), new PropertyMetadata(string.Empty));
 
     /// <summary>Symbol der zweiten Stellung.</summary>
-    public static readonly DependencyProperty SecondGlyphProperty = DependencyProperty.Register(nameof(SecondGlyph), typeof(string), typeof(TriStateSwitch), new PropertyMetadata(string.Empty));
+    public static readonly StyledProperty<string> SecondGlyphProperty = DependencyProperty.Register<TriStateSwitch, string>(nameof(SecondGlyph), new PropertyMetadata(string.Empty));
 
     /// <summary>Symbol der dritten Stellung.</summary>
-    public static readonly DependencyProperty ThirdGlyphProperty = DependencyProperty.Register(nameof(ThirdGlyph), typeof(string), typeof(TriStateSwitch), new PropertyMetadata(string.Empty));
+    public static readonly StyledProperty<string> ThirdGlyphProperty = DependencyProperty.Register<TriStateSwitch, string>(nameof(ThirdGlyph), new PropertyMetadata(string.Empty));
 
     /// <summary>Dauer der Knopfbewegung.</summary>
-    public static readonly DependencyProperty AnimationDurationProperty = DependencyProperty.Register(
-        nameof(AnimationDuration), typeof(Duration), typeof(TriStateSwitch), new PropertyMetadata(new Duration(TimeSpan.FromMilliseconds(140))));
+    public static readonly StyledProperty<Duration> AnimationDurationProperty = DependencyProperty.Register<TriStateSwitch, Duration>(
+        nameof(AnimationDuration), new PropertyMetadata(new Duration(TimeSpan.FromMilliseconds(140))));
 
     private const string ThumbPartName = "PART_Thumb";
     private const string TrackPartName = "PART_Track";
@@ -50,13 +40,13 @@ public class TriStateSwitch : Control
 
     static TriStateSwitch()
     {
-        FocusableProperty.OverrideMetadata(typeof(TriStateSwitch), new FrameworkPropertyMetadata(true));
+        FocusableProperty.OverrideDefaultValue<TriStateSwitch>(true);
     }
 
     /// <summary>Erzeugt den Schalter und weist den Stil aus dem Design-System zu.</summary>
     public TriStateSwitch()
     {
-        SetResourceReference(StyleProperty, "TriStateSwitch");
+        SetResourceReference(ThemeProperty, "TriStateSwitch");
         SizeChanged += (_, _) => MoveThumb(animate: false);
     }
 
@@ -96,11 +86,11 @@ public class TriStateSwitch : Control
     }
 
     /// <inheritdoc />
-    public override void OnApplyTemplate()
+    protected override void OnApplyTemplate(Avalonia.Controls.Primitives.TemplateAppliedEventArgs e)
     {
-        base.OnApplyTemplate();
-        _thumbElement = GetTemplateChild(ThumbPartName) as FrameworkElement;
-        _trackElement = GetTemplateChild(TrackPartName) as FrameworkElement;
+        base.OnApplyTemplate(e);
+        _thumbElement = e.NameScope.Find(ThumbPartName) as FrameworkElement;
+        _trackElement = e.NameScope.Find(TrackPartName) as FrameworkElement;
         if (_thumbElement is not null)
         {
             _thumbElement.RenderTransform = _thumbTranslation;
@@ -175,15 +165,15 @@ public class TriStateSwitch : Control
 
     private FrameworkElement TrackOrSelf => _trackElement ?? this;
 
-    private static object CoerceSelectedIndex(DependencyObject owner, object baseValue) => Math.Clamp((int)baseValue, 0, PositionCount - 1);
+    private static object CoerceSelectedIndex(DependencyObject owner, object? baseValue) => Math.Clamp((int)baseValue!, 0, PositionCount - 1);
 
     private static void OnSelectedIndexChanged(DependencyObject owner, DependencyPropertyChangedEventArgs changeArguments)
     {
         TriStateSwitch triStateSwitch = (TriStateSwitch)owner;
         triStateSwitch.MoveThumb(animate: true);
-        if (UIElementAutomationPeer.FromElement(triStateSwitch) is TriStateSwitchAutomationPeer automationPeer)
+        if (Avalonia.Automation.Peers.ControlAutomationPeer.FromElement(triStateSwitch) is TriStateSwitchAutomationPeer automationPeer)
         {
-            automationPeer.RaiseValueChanged((int)changeArguments.OldValue, (int)changeArguments.NewValue);
+            automationPeer.RaiseValueChanged((int)changeArguments.OldValue!, (int)changeArguments.NewValue!);
         }
     }
 
@@ -204,7 +194,7 @@ public class TriStateSwitch : Control
         double targetOffset = (positionWidth * SelectedIndex) + ((positionWidth - _thumbElement.ActualWidth) / 2.0);
         if (animate && AnimationDuration.HasTimeSpan && AnimationDuration.TimeSpan > TimeSpan.Zero && IsLoaded)
         {
-            DoubleAnimation slideAnimation = new(targetOffset, AnimationDuration) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
+            DoubleAnimation slideAnimation = new(targetOffset, AnimationDuration) { EasesOut = true };
             _thumbTranslation.BeginAnimation(TranslateTransform.XProperty, slideAnimation);
         }
         else
@@ -215,7 +205,7 @@ public class TriStateSwitch : Control
     }
 
     // Bildschirmleser: der Schalter wird als Wert 0–2 mit Namen aus AutomationProperties.Name angesagt.
-    private sealed class TriStateSwitchAutomationPeer(TriStateSwitch owner) : FrameworkElementAutomationPeer(owner), IRangeValueProvider
+    private sealed class TriStateSwitchAutomationPeer(TriStateSwitch owner) : FrameworkElementAutomationPeer(owner), Avalonia.Automation.Provider.IRangeValueProvider
     {
         public bool IsReadOnly => false;
 
@@ -232,10 +222,7 @@ public class TriStateSwitch : Control
         public void SetValue(double value) => owner.SelectedIndex = (int)Math.Round(value);
 
         public void RaiseValueChanged(int oldIndex, int newIndex)
-            => RaisePropertyChangedEvent(RangeValuePatternIdentifiers.ValueProperty, (double)oldIndex, (double)newIndex);
-
-        public override object GetPattern(PatternInterface patternInterface)
-            => patternInterface == PatternInterface.RangeValue ? this : base.GetPattern(patternInterface);
+            => RaisePropertyChangedEvent(Avalonia.Automation.RangeValuePatternIdentifiers.ValueProperty, (double)oldIndex, (double)newIndex);
 
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Slider;
 

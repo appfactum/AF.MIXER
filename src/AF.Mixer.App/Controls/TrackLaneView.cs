@@ -18,37 +18,32 @@ namespace AF.Mixer.App.Controls;
 public sealed partial class TrackLaneView : TimelineElementBase
 {
     /// <summary>Arrangement (Auswahl, Raster, Befehle).</summary>
-    public static readonly DependencyProperty ArrangementProperty = DependencyProperty.Register(
-        nameof(Arrangement), typeof(ArrangementViewModel), typeof(TrackLaneView), new PropertyMetadata(null, OnArrangementChanged));
+    public static readonly StyledProperty<ArrangementViewModel?> ArrangementProperty = DependencyProperty.Register<TrackLaneView, ArrangementViewModel?>(
+        nameof(Arrangement), new PropertyMetadata(null, OnArrangementChanged));
 
     /// <summary>Rahmen eines ausgewählten Clips.</summary>
-    public static readonly DependencyProperty SelectedClipBorderBrushProperty = DependencyProperty.Register(
-        nameof(SelectedClipBorderBrush), typeof(Brush), typeof(TrackLaneView),
-        new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SelectedClipBorderBrushProperty = DependencyProperty.Register<TrackLaneView, Brush>(
+        nameof(SelectedClipBorderBrush), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Breite der Greifzone am rechten Clip-Rand in Pixeln.</summary>
-    public static readonly DependencyProperty ResizeHandleWidthProperty = DependencyProperty.Register(
-        nameof(ResizeHandleWidth), typeof(double), typeof(TrackLaneView), new PropertyMetadata(8.0));
+    public static readonly StyledProperty<double> ResizeHandleWidthProperty = DependencyProperty.Register<TrackLaneView, double>(
+        nameof(ResizeHandleWidth), new PropertyMetadata(8.0));
 
     /// <summary>Clips der Spur (<see cref="ClipViewModel"/>).</summary>
-    public static readonly DependencyProperty ClipsProperty = DependencyProperty.Register(
-        nameof(Clips), typeof(IEnumerable), typeof(TrackLaneView),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnClipsChanged));
+    public static readonly StyledProperty<IEnumerable?> ClipsProperty = DependencyProperty.Register<TrackLaneView, IEnumerable?>(
+        nameof(Clips), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnClipsChanged));
 
     /// <summary>Spurfarbe.</summary>
-    public static readonly DependencyProperty TrackBrushProperty = DependencyProperty.Register(
-        nameof(TrackBrush), typeof(Brush), typeof(TrackLaneView),
-        new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> TrackBrushProperty = DependencyProperty.Register<TrackLaneView, Brush>(
+        nameof(TrackBrush), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hinweis auf leerer Spur (Einstieg); leer = keiner.</summary>
-    public static readonly DependencyProperty EmptyHintTextProperty = DependencyProperty.Register(
-        nameof(EmptyHintText), typeof(string), typeof(TrackLaneView),
-        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string> EmptyHintTextProperty = DependencyProperty.Register<TrackLaneView, string>(
+        nameof(EmptyHintText), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Innenabstand der Clips zur Lane-Kante (oben und unten).</summary>
-    public static readonly DependencyProperty ClipVerticalInsetProperty = DependencyProperty.Register(
-        nameof(ClipVerticalInset), typeof(double), typeof(TrackLaneView),
-        new FrameworkPropertyMetadata(8.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> ClipVerticalInsetProperty = DependencyProperty.Register<TrackLaneView, double>(
+        nameof(ClipVerticalInset), new FrameworkPropertyMetadata(8.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double ClipHeaderHeight = 17.0;
     private const double ClipBodyOpacity = 0.14;
@@ -80,7 +75,6 @@ public sealed partial class TrackLaneView : TimelineElementBase
     public TrackLaneView()
     {
         Focusable = true;
-        FocusVisualStyle = null;
     }
 
     private enum ClipDragMode
@@ -172,7 +166,6 @@ public sealed partial class TrackLaneView : TimelineElementBase
             // Gestrichelte Aufnahmefläche mit Hinweis (Einstieg, leere Audiospur).
             Rect hintArea = new(12, ClipVerticalInset, Math.Max(1, laneWidth - 24), Math.Max(1, laneHeight - (2 * ClipVerticalInset)));
             Pen dashedPen = new(WithOpacity(TrackBrush, 0.6), 1.0) { DashStyle = DashStyles.Dash };
-            dashedPen.Freeze();
             drawingContext.DrawRoundedRectangle(WithOpacity(TrackBrush, BlockFillOpacity / 2), dashedPen, hintArea, BlockCornerRadius, BlockCornerRadius);
             FormattedText hintLabel = CreateLabel(EmptyHintText, TextBrush, LabelFontSize * 1.15, FontWeights.SemiBold);
             hintLabel.MaxTextWidth = Math.Max(1, hintArea.Width - 16);
@@ -307,7 +300,7 @@ public sealed partial class TrackLaneView : TimelineElementBase
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs mouseEventArguments)
+    protected override void OnLostMouseCapture(RoutedEventArgs mouseEventArguments)
     {
         base.OnLostMouseCapture(mouseEventArguments);
         CompleteDrag();
@@ -355,18 +348,18 @@ public sealed partial class TrackLaneView : TimelineElementBase
             return;
         }
 
-        System.Windows.Controls.ContextMenu menu = new()
+        ContextMenu menu = new()
         {
             ItemsSource = entries,
             PlacementTarget = this,
-            Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint,
+            Placement = PlacementMode.Pointer,
         };
         if (TryFindResource("ContextMenu.Bound") is Style menuStyle)
         {
-            menu.Style = menuStyle;
+            menu.Theme = menuStyle;
         }
 
-        menu.IsOpen = true;
+        menu.OpenAtTarget();
     }
 
     /// <inheritdoc />
@@ -506,7 +499,7 @@ public sealed partial class TrackLaneView : TimelineElementBase
 
         Point position = mouseEventArguments?.GetPosition(window) ?? Mouse.GetPosition(window);
         for (DependencyObject? current = window.InputHitTest(position) as DependencyObject; current is not null;
-             current = current is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current))
+             current = current is Visual ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current))
         {
             if (current is TrackLaneView lane)
             {
@@ -598,7 +591,6 @@ public sealed partial class TrackLaneView : TimelineElementBase
         double right = BeatToPixel(startBeat + lengthBeats);
         Rect preview = new(left + 0.5, ClipVerticalInset + 0.5, Math.Max(2, right - left - 1), Math.Max(2, laneHeight - (2 * ClipVerticalInset) - 1));
         Pen outline = new(accent, 1.5) { DashStyle = DashStyles.Dash };
-        outline.Freeze();
         drawingContext.DrawRoundedRectangle(WithOpacity(TrackBrush, 0.45), outline, preview, BlockCornerRadius, BlockCornerRadius);
         double headerHeight = Math.Min(ClipHeaderHeight, preview.Height);
         drawingContext.PushClip(new RectangleGeometry(preview, BlockCornerRadius, BlockCornerRadius));
@@ -1067,7 +1059,6 @@ public sealed partial class TrackLaneView : TimelineElementBase
     private static SolidColorBrush CreateFrozenBrush(Color color)
     {
         SolidColorBrush brush = new(color);
-        brush.Freeze();
         return brush;
     }
 
@@ -1145,7 +1136,6 @@ public sealed partial class TrackLaneView : TimelineElementBase
             }
         }
 
-        area.Freeze();
         return area;
     }
 

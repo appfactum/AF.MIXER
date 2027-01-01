@@ -9,31 +9,31 @@ namespace AF.Mixer.App.Controls;
 /// Balken zum Zeichnen (AF Wave: Schritt-Modulator, Obertöne im Wellen-Editor). Klicken oder Ziehen setzt die Werte,
 /// über mehrere Balken gezogen entsteht eine Linie; bipolar von der Mitte aus. Rechtsklick setzt einen Balken auf null.
 /// </summary>
-public sealed class BarEditor : FrameworkElement
+public sealed class BarEditor : WpfElement
 {
     /// <summary>Das Modell.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(IBarEditor), typeof(BarEditor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IBarEditor?> EditorProperty = DependencyProperty.Register<BarEditor, IBarEditor?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Die Werte (zum Neuzeichnen gebunden).</summary>
-    public static readonly DependencyProperty ValuesProperty = DependencyProperty.Register(
-        nameof(Values), typeof(IReadOnlyList<double>), typeof(BarEditor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<double>?> ValuesProperty = DependencyProperty.Register<BarEditor, IReadOnlyList<double>?>(
+        nameof(Values), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Balken.</summary>
-    public static readonly DependencyProperty BarBrushProperty = DependencyProperty.Register(
-        nameof(BarBrush), typeof(Brush), typeof(BarEditor), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BarBrushProperty = DependencyProperty.Register<BarEditor, Brush>(
+        nameof(BarBrush), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Fläche.</summary>
-    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
-        nameof(Background), typeof(Brush), typeof(BarEditor), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BackgroundProperty = DependencyProperty.Register<BarEditor, Brush>(
+        nameof(Background), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hilfslinien.</summary>
-    public static readonly DependencyProperty GuideBrushProperty = DependencyProperty.Register(
-        nameof(GuideBrush), typeof(Brush), typeof(BarEditor), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> GuideBrushProperty = DependencyProperty.Register<BarEditor, Brush>(
+        nameof(GuideBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hervorgehobener Balken (laufender Schritt; −1 = keiner) – gebunden, damit neu gezeichnet wird.</summary>
-    public static readonly DependencyProperty HighlightedProperty = DependencyProperty.Register(
-        nameof(Highlighted), typeof(int), typeof(BarEditor), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> HighlightedProperty = DependencyProperty.Register<BarEditor, int>(
+        nameof(Highlighted), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double Inset = 6.0;
     private bool _isPainting;
@@ -104,7 +104,6 @@ public sealed class BarEditor : FrameworkElement
         double cell = width / values.Count;
         double zero = editor.IsBipolar ? Inset + (height / 2.0) : Inset + height;
         Pen guide = new(GuideBrush, 1.0) { DashStyle = DashStyles.Dash };
-        guide.Freeze();
         drawingContext.PushOpacity(0.4);
         drawingContext.DrawLine(guide, new Point(Inset, zero), new Point(Inset + width, zero));
         drawingContext.Pop();

@@ -10,31 +10,31 @@ namespace AF.Mixer.App.Controls;
 /// Ziehen verschiebt ihn, Rechtsklick entfernt ihn, das Mausrad krümmt den Abschnitt rechts davon. Ein Raster in
 /// Achteln hilft beim Platzieren (Umschalttaste: frei).
 /// </summary>
-public sealed class ShapeEditor : FrameworkElement
+public sealed class ShapeEditor : WpfElement
 {
     /// <summary>Das Modell.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(IShapeEditor), typeof(ShapeEditor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IShapeEditor?> EditorProperty = DependencyProperty.Register<ShapeEditor, IShapeEditor?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Punkte (zum Neuzeichnen gebunden).</summary>
-    public static readonly DependencyProperty PointsProperty = DependencyProperty.Register(
-        nameof(Points), typeof(object), typeof(ShapeEditor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<object?> PointsProperty = DependencyProperty.Register<ShapeEditor, object?>(
+        nameof(Points), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Kennung der Form (zum Neuzeichnen gebunden, z. B. die Form-Auswahl).</summary>
-    public static readonly DependencyProperty SignatureProperty = DependencyProperty.Register(
-        nameof(Signature), typeof(object), typeof(ShapeEditor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<object?> SignatureProperty = DependencyProperty.Register<ShapeEditor, object?>(
+        nameof(Signature), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Linie.</summary>
-    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(ShapeEditor), new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> StrokeProperty = DependencyProperty.Register<ShapeEditor, Brush>(
+        nameof(Stroke), new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Fläche.</summary>
-    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
-        nameof(Background), typeof(Brush), typeof(ShapeEditor), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BackgroundProperty = DependencyProperty.Register<ShapeEditor, Brush>(
+        nameof(Background), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Raster.</summary>
-    public static readonly DependencyProperty GuideBrushProperty = DependencyProperty.Register(
-        nameof(GuideBrush), typeof(Brush), typeof(ShapeEditor), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> GuideBrushProperty = DependencyProperty.Register<ShapeEditor, Brush>(
+        nameof(GuideBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double Inset = 8.0;
     private const double HandleRadius = 4.5;
@@ -94,7 +94,6 @@ public sealed class ShapeEditor : FrameworkElement
         }
 
         Pen grid = new(GuideBrush, 1.0);
-        grid.Freeze();
         drawingContext.PushOpacity(0.25);
         for (int line = 1; line < 8; line++)
         {
@@ -117,9 +116,7 @@ public sealed class ShapeEditor : FrameworkElement
             }
         }
 
-        curve.Freeze();
         Pen pen = new(Stroke, 2.0) { LineJoin = PenLineJoin.Round };
-        pen.Freeze();
         drawingContext.DrawGeometry(null, pen, curve);
         if (!editor.IsEditable)
         {

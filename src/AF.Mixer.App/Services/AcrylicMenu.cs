@@ -1,10 +1,7 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Threading;
 using AF.Mixer.App.Controls;
 using Microsoft.Win32;
 
@@ -23,25 +20,21 @@ namespace AF.Mixer.App.Services;
 internal static partial class AcrylicMenu
 {
     /// <summary>Schaltet Acryl für die Menüfläche ein, sofern Windows es anbietet.</summary>
-    public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
-        "IsEnabled", typeof(bool), typeof(AcrylicMenu), new PropertyMetadata(false, onIsEnabledChanged));
+    public static readonly AttachedProperty<bool> IsEnabledProperty = DependencyProperty.RegisterAttached<bool>(
+        "IsEnabled", typeof(AcrylicMenu), new PropertyMetadata(false, onIsEnabledChanged));
 
     /// <summary>True, solange das Menü mit Acryl gezeigt wird (steuert Füllung, Rand und Schatten im Stil).</summary>
-    public static readonly DependencyProperty IsActiveProperty = DependencyProperty.RegisterAttached(
-        "IsActive", typeof(bool), typeof(AcrylicMenu), new PropertyMetadata(false));
+    public static readonly AttachedProperty<bool> IsActiveProperty = DependencyProperty.RegisterAttached<bool>(
+        "IsActive", typeof(AcrylicMenu), new PropertyMetadata(false));
 
     private const string PersonalizeRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     private const int FirstWindows11Build = 22000;
     private const int WindowCornerPreferenceAttribute = 33;
     private const int WindowCornerPreferenceRound = 2;
-    private const int CloakAttribute = 13;
     private const int AccentPolicyAttribute = 19;
     private const int AccentEnableAcrylicBlurBehind = 4;
     private const uint TintOpacity = 0x40;
 
-    private static readonly Type? s_mediaContextType = typeof(Visual).Assembly.GetType("System.Windows.Media.MediaContext");
-    private static readonly MethodInfo? s_mediaContextFrom = s_mediaContextType?.GetMethod("From", BindingFlags.Static | BindingFlags.NonPublic, [typeof(Dispatcher)]);
-    private static readonly MethodInfo? s_completeRender = s_mediaContextType?.GetMethod("CompleteRender", BindingFlags.Instance | BindingFlags.NonPublic, Type.EmptyTypes);
 
     /// <summary>True, wenn in AF.MIXER hoher Kontrast eingestellt ist: Menüs bleiben dann deckend.</summary>
     internal static bool IsSuppressed { get; set; }
@@ -65,11 +58,11 @@ internal static partial class AcrylicMenu
             return;
         }
 
-        PresentationSource.RemoveSourceChangedHandler(surface, onSourceChanged);
+        surface.AttachedToVisualTree -= onAttached;
         if (changeArguments.NewValue is true)
         {
             // Das Fenster eines Menüs entsteht bei jedem Öffnen neu; hier gibt es sein Handle schon, sichtbar ist es noch nicht.
-            PresentationSource.AddSourceChangedHandler(surface, onSourceChanged);
+            surface.AttachedToVisualTree += onAttached;
 
             // Beim ersten Öffnen entsteht der Inhalt erst, wenn das Fenster schon da ist – dann kommt keine Meldung mehr.
             if (PresentationSource.FromVisual(surface) is { } currentSource)
@@ -79,52 +72,19 @@ internal static partial class AcrylicMenu
         }
     }
 
-    private static void onSourceChanged(object sender, SourceChangedEventArgs sourceArguments)
+    private static void onAttached(object? sender, VisualTreeAttachmentEventArgs attachment)
     {
         if (sender is Border surface)
         {
-            update(surface, sourceArguments.NewSource);
+            update(surface, PresentationSource.FromVisual(surface));
         }
     }
 
     private static void update(Border surface, PresentationSource? source)
     {
-        if (source is HwndSource { Handle: var windowHandle } && windowHandle != IntPtr.Zero)
+        if (source is { Handle: var windowHandle } && windowHandle != IntPtr.Zero)
         {
-            bool isApplied = isAvailable() && surface.TryFindResource("Color.Surface.Panel") is Color tint && tryApply(windowHandle, tint);
-            SetIsActive(surface, isApplied);
-            if (isApplied)
-            {
-                hideUntilDrawn(surface, windowHandle);
-            }
-        }
-    }
-
-    // Windows zeichnet das Acryl sofort, WPF den Inhalt erst mit dem nächsten Bild: Bis dahin bleibt das Fenster verborgen,
-    // sonst wäre kurz nur leeres Glas zu sehen. „Loaded“ kommt nach dem Zeichnen durch die Oberfläche an die Reihe.
-    private static void hideUntilDrawn(Border surface, IntPtr windowHandle)
-    {
-        setWindowAttribute(windowHandle, CloakAttribute, 1);
-        _ = surface.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
-        {
-            try
-            {
-                waitForRenderThread(surface.Dispatcher);
-            }
-            finally
-            {
-                setWindowAttribute(windowHandle, CloakAttribute, 0);
-            }
-        });
-    }
-
-    // Wartet, bis der Zeichen-Thread von WPF alles Übergebene ausgegeben hat. Dafür gibt es keinen öffentlichen Aufruf;
-    // fehlt der interne in einer späteren Version, erscheint das Menü einfach sofort.
-    private static void waitForRenderThread(Dispatcher dispatcher)
-    {
-        if (s_mediaContextFrom?.Invoke(null, [dispatcher]) is { } mediaContext)
-        {
-            s_completeRender?.Invoke(mediaContext, null);
+            SetIsActive(surface, isAvailable() && surface.TryFindResource("Color.Surface.Panel") is Color tint && tryApply(windowHandle, tint));
         }
     }
 

@@ -75,13 +75,12 @@ public sealed partial class RackCanvas
     // Farbe der Displays (dunkel oder „Papier“, mit der Akzentfarbe), wie sie DisplayScope den LCDs der Instrumente gibt.
     private Brush displayBrush(string colorKey, string fallback)
     {
-        Color color = DisplayScope.Palette.Contains(colorKey) && DisplayScope.Palette[colorKey] is Color paletteColor
+        Color color = DisplayScope.Palette.ContainsKey(colorKey) && DisplayScope.Palette[colorKey] is Color paletteColor
             ? paletteColor
-            : (Color)ColorConverter.ConvertFromString(fallback);
+            : Color.Parse(fallback);
         if (!_displayBrushes.TryGetValue(color, out SolidColorBrush? brush))
         {
             brush = new SolidColorBrush(color);
-            brush.Freeze();
             _displayBrushes[color] = brush;
         }
 
@@ -94,7 +93,7 @@ public sealed partial class RackCanvas
         if (!_pens.TryGetValue((brush, thickness), out Pen? pen))
         {
             // Nicht einfrieren: das würde den Pinsel aus dem Thema mit einfrieren.
-            pen = new Pen(brush, thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+            pen = new Pen(brush, thickness) { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
             if (_pens.Count > 256)
             {
                 _pens.Clear();
@@ -376,7 +375,6 @@ public sealed partial class RackCanvas
             context.ArcTo(pointAt(toDegrees), new Size(radius, radius), 0.0, toDegrees - fromDegrees > 180.0, SweepDirection.Clockwise, isStroked: true, isSmoothJoin: false);
         }
 
-        geometry.Freeze();
         drawingContext.DrawGeometry(null, pen, geometry);
     }
 
@@ -442,17 +440,16 @@ public sealed partial class RackCanvas
             context.BezierTo(first, second, end, isStroked: true, isSmoothJoin: true);
         }
 
-        geometry.Freeze();
         if (isHighlighted)
         {
-            Pen glow = new(brush, 10.0) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+            Pen glow = new(brush, 10.0) { LineCap = PenLineCap.Round };
             drawingContext.PushOpacity(0.3);
             drawingContext.DrawGeometry(null, glow, geometry);
             drawingContext.Pop();
         }
 
         drawingContext.DrawGeometry(null, CableShadowPen, geometry);
-        drawingContext.DrawGeometry(null, new Pen(brush, isHighlighted ? 5.0 : 4.0) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, geometry);
+        drawingContext.DrawGeometry(null, new Pen(brush, isHighlighted ? 5.0 : 4.0) { LineCap = PenLineCap.Round }, geometry);
         drawingContext.DrawEllipse(brush, PlugPen, from, 6.5, 6.5);
         drawingContext.DrawEllipse(brush, PlugPen, to, 6.5, 6.5);
     }
@@ -563,15 +560,13 @@ public sealed partial class RackCanvas
 
     private static SolidColorBrush frozen(string color)
     {
-        SolidColorBrush brush = new((Color)ColorConverter.ConvertFromString(color));
-        brush.Freeze();
+        SolidColorBrush brush = new(Color.Parse(color));
         return brush;
     }
 
     private static Pen frozenPen(string color, double thickness, PenLineCap cap = PenLineCap.Flat)
     {
-        Pen pen = new(frozen(color), thickness) { StartLineCap = cap, EndLineCap = cap };
-        pen.Freeze();
+        Pen pen = new(frozen(color), thickness) { LineCap = cap };
         return pen;
     }
 

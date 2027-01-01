@@ -1,0 +1,17 @@
+<views:DetachedWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+                      xmlns:controls="using:AF.Mixer.App.Controls" xmlns:views="using:AF.Mixer.App.Views"
+                      xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf" x:Class="AF.Mixer.App.Views.MixerWindow" Theme="{DynamicResource Window.Chrome}"
+                      Title="{Binding ProjectName, StringFormat=Mixer – {0}}" Width="1280" Height="820" MinWidth="720" MinHeight="480" WindowStartupLocation="Manual">
+  <!-- DataContext: MainViewModel (dasselbe wie im Hauptfenster). Inhalt: Mixer mit Mix-Check, darunter die Geräte-Kette. -->
+  <controls:ChromeWindow.TitleBarTrailingContent>
+    <Button Theme="{StaticResource Button.TitleBarIcon}" Command="{Binding ToggleMixerWindowCommand}" AutomationProperties.Name="{loc:Loc Mixer_Attach}"
+            loc:ContextHelp.Title="{loc:Loc Mixer_Attach}" loc:ContextHelp.Key="Help_MixerAttach" loc:ContextHelp.CommandId="view.mixerWindow">
+      <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE73F;" />
+    </Button>
+  </controls:ChromeWindow.TitleBarTrailingContent>
+  <Grid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
+    <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6">
+      <views:MixerFullView controls:Island.Radius="5" />
+    </controls:Plate>
+  </Grid>
+</views:DetachedWindow>

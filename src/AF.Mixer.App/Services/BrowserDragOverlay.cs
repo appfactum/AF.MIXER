@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 
@@ -35,8 +34,8 @@ public enum BrowserDragKinds
 public static class BrowserDropTarget
 {
     /// <summary>Arten von Browser-Einträgen, die das Element annimmt.</summary>
-    public static readonly DependencyProperty KindsProperty = DependencyProperty.RegisterAttached(
-        "Kinds", typeof(BrowserDragKinds), typeof(BrowserDropTarget), new PropertyMetadata(BrowserDragKinds.None));
+    public static readonly AttachedProperty<BrowserDragKinds> KindsProperty = DependencyProperty.RegisterAttached<BrowserDragKinds>(
+        "Kinds", typeof(BrowserDropTarget), new PropertyMetadata(BrowserDragKinds.None));
 
     /// <summary>Liest <see cref="KindsProperty"/>.</summary>
     public static BrowserDragKinds GetKinds(DependencyObject element)
@@ -83,8 +82,8 @@ internal sealed class BrowserDragOverlay : IDisposable
         {
             _adorner = new OverlayAdorner(this, root);
             layer.Add(_adorner);
-            root.AddHandler(UIElement.PreviewDragOverEvent, new DragEventHandler(OnDragOver), handledEventsToo: true);
-            root.AddHandler(UIElement.PreviewDragLeaveEvent, new DragEventHandler(OnDragLeave), handledEventsToo: true);
+            root.AddHandler(DragDrop.DragOverEvent, OnDragOver, handledEventsToo: true);
+            root.AddHandler(DragDrop.DragLeaveEvent, OnDragLeave, handledEventsToo: true);
         }
     }
 
@@ -121,14 +120,14 @@ internal sealed class BrowserDragOverlay : IDisposable
             return;
         }
 
-        _root.RemoveHandler(UIElement.PreviewDragOverEvent, new DragEventHandler(OnDragOver));
-        _root.RemoveHandler(UIElement.PreviewDragLeaveEvent, new DragEventHandler(OnDragLeave));
+        _root.RemoveHandler(DragDrop.DragOverEvent, OnDragOver);
+        _root.RemoveHandler(DragDrop.DragLeaveEvent, OnDragLeave);
         AdornerLayer.GetAdornerLayer(_root)?.Remove(_adorner);
     }
 
     private void Collect(DependencyObject node, BrowserDragKinds kind)
     {
-        if (node is UIElement { IsVisible: false })
+        if (node is UIElement { IsVisibleInTree: false })
         {
             return;
         }
@@ -138,7 +137,7 @@ internal sealed class BrowserDragOverlay : IDisposable
             _targets.Add(element);
         }
 
-        int count = node is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetChildrenCount(node) : 0;
+        int count = node is Visual ? VisualTreeHelper.GetChildrenCount(node) : 0;
         for (int index = 0; index < count; index++)
         {
             Collect(VisualTreeHelper.GetChild(node, index), kind);
@@ -164,7 +163,7 @@ internal sealed class BrowserDragOverlay : IDisposable
     // Sichtbarer Teil eines Elements in den Koordinaten des Fensterinhalts (null: nichts zu sehen).
     private Rect? VisibleBounds(FrameworkElement element)
     {
-        if (!element.IsVisible || element.ActualWidth <= 0.0 || element.ActualHeight <= 0.0 || !element.IsDescendantOf(_root))
+        if (!element.IsVisibleInTree || element.ActualWidth <= 0.0 || element.ActualHeight <= 0.0 || !element.IsDescendantOf(_root))
         {
             return null;
         }
@@ -211,7 +210,6 @@ internal sealed class BrowserDragOverlay : IDisposable
         }
 
         Geometry scrim = Geometry.Combine(new RectangleGeometry(everything), clear, GeometryCombineMode.Exclude, null);
-        scrim.Freeze();
         Brush shade = _root.TryFindResource("Brush.Surface.Base") as Brush ?? Brushes.Black;
         drawingContext.PushOpacity(ScrimOpacity);
         drawingContext.DrawGeometry(shade, null, scrim);
@@ -232,9 +230,7 @@ internal sealed class BrowserDragOverlay : IDisposable
         }
 
         Pen dashed = new(accent, 1.5) { DashStyle = new DashStyle([4.0, 3.0], 0.0) };
-        dashed.Freeze();
         Pen solid = new(accent, 2.0);
-        solid.Freeze();
         foreach (Rect area in areas)
         {
             if (area.Width < 6.0 || area.Height < 6.0)

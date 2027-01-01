@@ -13,11 +13,11 @@ namespace AF.Mixer.App.Controls;
 /// Gezeichnet wird in einem Hintergrund-Thread, die Oberfläche übernimmt nur fertige Bilder; ist alles verklungen, steht
 /// die Bühne still. Ein Klick schlägt den Körper genau dort an.
 /// </summary>
-public sealed class MateriaStage : FrameworkElement
+public sealed class MateriaStage : WpfElement
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(MateriaEditorViewModel), typeof(MateriaStage), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<MateriaEditorViewModel?> EditorProperty = DependencyProperty.Register<MateriaStage, MateriaEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const int MaximumPixelWidth = 1_562;
     private const double FrameSeconds = 1.0 / 40.0;
@@ -47,7 +47,7 @@ public sealed class MateriaStage : FrameworkElement
             unhook();
             releasePainter();
         };
-        IsVisibleChanged += (_, _) => updateHook();
+        this.AddIsVisibleChangedHandler((_, _) => updateHook());
     }
 
     /// <summary>Der Editor.</summary>
@@ -69,7 +69,7 @@ public sealed class MateriaStage : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    protected override void OnRenderSizeChanged(SizeChangedEventArgs sizeInfo)
     {
         base.OnRenderSizeChanged(sizeInfo);
 
@@ -104,7 +104,7 @@ public sealed class MateriaStage : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         letGo();
@@ -113,7 +113,6 @@ public sealed class MateriaStage : FrameworkElement
     private static SolidColorBrush createGround()
     {
         SolidColorBrush brush = new(Color.FromRgb(0x0E, 0x0F, 0x13));
-        brush.Freeze();
         return brush;
     }
 
@@ -201,7 +200,7 @@ public sealed class MateriaStage : FrameworkElement
 
     private void updateHook()
     {
-        if (IsVisible && IsLoaded)
+        if (IsVisibleInTree && IsLoaded)
         {
             if (!_isHooked)
             {

@@ -1,0 +1,211 @@
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+                       xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters"
+                       xmlns:help="clr-namespace:AF.Mixer.ViewModels.Help;assembly=AF.Mixer.ViewModels"
+                       xmlns:menus="clr-namespace:AF.Mixer.ViewModels.Menus;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+                       x:Class="AF.Mixer.App.Views.HelpCenterWindow" Theme="{DynamicResource Window.Chrome.Dialog}" Title="{loc:Loc HelpCenter_Title}" Width="960"
+                       Height="680" MinWidth="720" MinHeight="460" ResizeMode="CanResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+                       Background="{DynamicResource Brush.Surface.Panel}" Foreground="{DynamicResource Brush.Text.Primary}" FontFamily="{StaticResource FontFamily.Sans}"
+                       FontSize="{DynamicResource FontSize.Body}" UseLayoutRounding="True">
+  <!--
+       DataContext: HelpCenterViewModel. Hilfe-Center (F1, Hilfe › Hilfe-Center): links Suche und Themen bzw. Treffer
+       (Artikel, Bedienelemente, Befehle), rechts der Artikel bzw. die Erklärung des Bedienelements mit Kürzel, „Zeig es mir“,
+       Lernpfad, passendem Artikel und verwandten Elementen; im Artikel „Tastenkürzel“ die ganze Liste. Bleibt neben dem
+       Arbeitsplatz offen.
+       -->
+  <controls:ChromeWindow.Resources>
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:ValuesEqualConverter x:Key="ValuesEqual" />
+    <!-- Zeile, die die ganze Breite füllt -->
+    <ControlTheme x:Key="Button.HelpRow" TargetType="Button">
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="RowBorder" Background="Transparent" CornerRadius="{StaticResource Radius.Md}">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="HoverOverlay" Property="Opacity" Value="0.06" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="Tag" Value="Selected">
+                  <wpf:Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <Grid>
+              <Border x:Name="HoverOverlay" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </controls:ChromeWindow.Resources>
+  <Grid Margin="0">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="300" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <!-- ===== Links: Suche, Themen bzw. Treffer ===== -->
+    <Border Grid.Column="0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0" Background="{DynamicResource Brush.Surface.Base}">
+      <DockPanel Margin="12">
+        <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="{loc:Loc HelpCenter_Search}" loc:ContextHelp.Title="{loc:Loc HelpCenter_Search}" loc:ContextHelp.Key="Help_HelpSearch" />
+        <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc HelpCenter_F1Hint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="4,10,4,0" />
+        <Grid Margin="0,10,0,0">
+          <!-- Themen -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsSearching, Converter={StaticResource InverseBooleanToVisibility}}">
+            <StackPanel>
+              <TextBlock Text="{loc:Loc HelpCenter_Topics}" Theme="{StaticResource Text.Overline}" Margin="4,0,0,6" />
+              <ItemsControl ItemsSource="{Binding Topics}" loc:ContextHelp.Key="Help_HelpTopics">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type help:HelpTopic}">
+                    <Button x:Name="TopicButton" Theme="{StaticResource Button.HelpRow}" AutomationProperties.Name="{Binding Title}"
+                            Command="{Binding DataContext.OpenTopicCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding Id}">
+                      <wpf:Triggers.Data>
+                        <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                          <wpf:DataTrigger Value="True">
+                            <wpf:DataTrigger.Binding>
+                              <MultiBinding Converter="{StaticResource ValuesEqual}">
+                                <Binding Path="Id" />
+                                <Binding Path="DataContext.SelectedTopicId" RelativeSource="{RelativeSource AncestorType=Window}" />
+                              </MultiBinding>
+                            </wpf:DataTrigger.Binding>
+                            <wpf:Setter TargetName="TopicButton" Property="Tag" Value="Selected" />
+                          </wpf:DataTrigger>
+                        </wpf:TriggerCollection>
+                      </wpf:Triggers.Data>
+                      <StackPanel>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Summary}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+          <!-- Treffer -->
+          <DockPanel IsVisible="{Binding IsSearching}">
+            <TextBlock DockPanel.Dock="Top" Text="{loc:Loc HelpCenter_NoResults}" Theme="{StaticResource Text.Small}" Margin="4,0" IsVisible="{Binding HasNoResults}" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Results}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type help:HelpResult}">
+                    <Button Theme="{StaticResource Button.HelpRow}" AutomationProperties.Name="{Binding Title}"
+                            Command="{Binding DataContext.OpenResultCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                            loc:ContextHelp.Key="Help_HelpCenterResult">
+                      <wpf:Triggers.Data>
+                        <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                          <wpf:DataTrigger Binding="{Binding Kind}" Value="{x:Static help:HelpResultKind.Article}">
+                            <wpf:Setter TargetName="KindText" Property="Text" Value="{loc:Loc HelpCenter_Kind_Article}" />
+                          </wpf:DataTrigger>
+                          <wpf:DataTrigger Binding="{Binding Kind}" Value="{x:Static help:HelpResultKind.Command}">
+                            <wpf:Setter TargetName="KindText" Property="Text" Value="{loc:Loc HelpCenter_Kind_Command}" />
+                          </wpf:DataTrigger>
+                        </wpf:TriggerCollection>
+                      </wpf:Triggers.Data>
+                      <DockPanel>
+                        <TextBlock x:Name="KindText" DockPanel.Dock="Right" Text="{loc:Loc HelpCenter_Kind_HelpText}" Theme="{StaticResource Text.Overline}"
+                                   Margin="8,2,0,0" />
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Snippet}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" MaxHeight="34" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Grid>
+      </DockPanel>
+    </Border>
+    <!-- ===== Rechts: Artikel bzw. Bedienelement ===== -->
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="28,18,28,24" MaxWidth="680" HorizontalAlignment="Left">
+        <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc HelpCenter_Back}" Command="{Binding BackCommand}" HorizontalAlignment="Left" Margin="-8,0,0,6"
+                loc:ContextHelp.Key="Help_HelpBack" />
+        <TextBlock Text="{loc:Loc HelpCenter_Element}" Theme="{StaticResource Text.Overline}" IsVisible="{Binding IsElementPage}" />
+        <DockPanel>
+          <Border DockPanel.Dock="Right" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Raised}" Padding="8,2"
+                  VerticalAlignment="Center" IsVisible="{Binding HasPageShortcut}" ToolTip.Tip="{loc:Loc HelpCenter_Shortcut}">
+            <TextBlock Text="{Binding PageShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" />
+          </Border>
+          <TextBlock Text="{Binding PageTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Title}" TextWrapping="Wrap" />
+        </DockPanel>
+        <!-- Absätze -->
+        <ItemsControl ItemsSource="{Binding Paragraphs}" Margin="0,12,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type help:HelpParagraph}">
+              <DockPanel x:Name="ParagraphPanel" Margin="0,0,0,10">
+                <wpf:Triggers.Data>
+                  <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                    <wpf:DataTrigger Binding="{Binding IsBullet}" Value="True">
+                      <wpf:Setter TargetName="Bullet" Property="IsVisible" Value="True" />
+                      <wpf:Setter TargetName="ParagraphPanel" Property="Margin" Value="8,0,0,6" />
+                    </wpf:DataTrigger>
+                  </wpf:TriggerCollection>
+                </wpf:Triggers.Data>
+                <TextBlock x:Name="Bullet" DockPanel.Dock="Left" Text="•" Width="16" Foreground="{DynamicResource Brush.Accent}" IsVisible="False" />
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="21" />
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <!-- Tastenkürzel -->
+        <ItemsControl ItemsSource="{Binding Shortcuts}" IsVisible="{Binding IsShortcutsPage}" Margin="0,4,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type menus:ShortcutListEntry}">
+              <Grid Margin="0,2">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="140" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding GroupTitle}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding ShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Small}"
+                           VerticalAlignment="Center" Margin="12,0,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <!-- Zeig es mir, Lernpfad -->
+        <WrapPanel Margin="0,8,0,0">
+          <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc HelpCenter_ShowMe}" Command="{Binding ShowMeCommand}" Padding="18,0" Margin="0,0,8,8"
+                  IsVisible="{Binding HasShowMe}" loc:ContextHelp.Key="Help_HelpShowMe" />
+          <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc HelpCenter_StartCoach}" Command="{Binding StartCoachCommand}" Padding="18,0"
+                  Margin="0,0,8,8" IsVisible="{Binding HasCoachPath}" loc:ContextHelp.Key="Help_HelpCoach" />
+        </WrapPanel>
+        <!-- Bedienelement: passender Artikel und verwandte Elemente -->
+        <StackPanel IsVisible="{Binding IsElementPage}">
+          <WrapPanel Margin="0,8,0,0" IsVisible="{Binding HasRelatedArticle}">
+            <TextBlock Text="{loc:Loc HelpCenter_RelatedArticle}" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <Button Theme="{StaticResource Button.MenuText}" Content="{Binding RelatedArticleTitle}" Command="{Binding OpenRelatedArticleCommand}"
+                    loc:ContextHelp.Key="Help_HelpCenterRelated" />
+          </WrapPanel>
+          <TextBlock Text="{loc:Loc HelpCenter_RelatedElements}" Theme="{StaticResource Text.Overline}" Margin="0,16,0,6" IsVisible="{Binding HasRelatedElements}" />
+          <ItemsControl ItemsSource="{Binding RelatedElements}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type help:HelpResult}">
+                <Button Theme="{StaticResource Button.HelpRow}" AutomationProperties.Name="{Binding Title}"
+                        Command="{Binding DataContext.OpenResultCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                        loc:ContextHelp.Key="Help_HelpCenterResult">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Snippet}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</controls:ChromeWindow>

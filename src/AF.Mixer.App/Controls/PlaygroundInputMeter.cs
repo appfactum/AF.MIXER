@@ -8,40 +8,39 @@ namespace AF.Mixer.App.Controls;
 /// Pegelanzeige des Mikrofon-Loopers: Balken für den Eingang, darauf ein weißer Strich mit Dreieck für die Schwelle.
 /// Den Strich zieht man mit der Maus (oder mit den Pfeiltasten): Was darüber geht, wird aufgenommen.
 /// </summary>
-public sealed class PlaygroundInputMeter : FrameworkElement
+public sealed class PlaygroundInputMeter : WpfElement
 {
     /// <summary>Eingangspegel 0 … 1.</summary>
-    public static readonly DependencyProperty LevelProperty = DependencyProperty.Register(
-        nameof(Level), typeof(double), typeof(PlaygroundInputMeter), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> LevelProperty = DependencyProperty.Register<PlaygroundInputMeter, double>(
+        nameof(Level), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Schwelle 0 … 1 (zweiseitig gebunden).</summary>
-    public static readonly DependencyProperty ThresholdProperty = DependencyProperty.Register(
-        nameof(Threshold), typeof(double), typeof(PlaygroundInputMeter),
-        new FrameworkPropertyMetadata(0.33, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly StyledProperty<double> ThresholdProperty = DependencyProperty.Register<PlaygroundInputMeter, double>(
+        nameof(Threshold), new FrameworkPropertyMetadata(0.33, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>True bei Übersteuerung: Balken in Warnfarbe.</summary>
-    public static readonly DependencyProperty IsClippingProperty = DependencyProperty.Register(
-        nameof(IsClipping), typeof(bool), typeof(PlaygroundInputMeter), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsClippingProperty = DependencyProperty.Register<PlaygroundInputMeter, bool>(
+        nameof(IsClipping), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des Balkens.</summary>
-    public static readonly DependencyProperty LevelBrushProperty = DependencyProperty.Register(
-        nameof(LevelBrush), typeof(Brush), typeof(PlaygroundInputMeter), new FrameworkPropertyMetadata(Brushes.SeaGreen, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> LevelBrushProperty = DependencyProperty.Register<PlaygroundInputMeter, Brush>(
+        nameof(LevelBrush), new FrameworkPropertyMetadata(Brushes.SeaGreen, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des Balkens bei Übersteuerung.</summary>
-    public static readonly DependencyProperty ClipBrushProperty = DependencyProperty.Register(
-        nameof(ClipBrush), typeof(Brush), typeof(PlaygroundInputMeter), new FrameworkPropertyMetadata(Brushes.IndianRed, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> ClipBrushProperty = DependencyProperty.Register<PlaygroundInputMeter, Brush>(
+        nameof(ClipBrush), new FrameworkPropertyMetadata(Brushes.IndianRed, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des Schwellen-Strichs.</summary>
-    public static readonly DependencyProperty ThresholdBrushProperty = DependencyProperty.Register(
-        nameof(ThresholdBrush), typeof(Brush), typeof(PlaygroundInputMeter), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> ThresholdBrushProperty = DependencyProperty.Register<PlaygroundInputMeter, Brush>(
+        nameof(ThresholdBrush), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hintergrund der Bahn.</summary>
-    public static readonly DependencyProperty TrackBrushProperty = DependencyProperty.Register(
-        nameof(TrackBrush), typeof(Brush), typeof(PlaygroundInputMeter), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> TrackBrushProperty = DependencyProperty.Register<PlaygroundInputMeter, Brush>(
+        nameof(TrackBrush), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Rahmen der Bahn.</summary>
-    public static readonly DependencyProperty TrackBorderBrushProperty = DependencyProperty.Register(
-        nameof(TrackBorderBrush), typeof(Brush), typeof(PlaygroundInputMeter), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> TrackBorderBrushProperty = DependencyProperty.Register<PlaygroundInputMeter, Brush>(
+        nameof(TrackBorderBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     // Maße: Bahnhöhe, Dreieck über der Bahn, Schritt der Pfeiltasten (1 dB bei 60 dB Anzeigebereich).
     private const double TrackHeight = 14.0;
@@ -124,7 +123,6 @@ public sealed class PlaygroundInputMeter : FrameworkElement
 
         double top = (ActualHeight - TrackHeight) / 2.0;
         Pen border = new(TrackBorderBrush, 1.0);
-        border.Freeze();
         drawingContext.DrawRoundedRectangle(TrackBrush, border, new Rect(0.5, top + 0.5, width - 1.0, TrackHeight - 1.0), TrackHeight / 2.0, TrackHeight / 2.0);
 
         double levelWidth = Math.Clamp(Level, 0.0, 1.0) * (width - 4.0);
@@ -145,7 +143,6 @@ public sealed class PlaygroundInputMeter : FrameworkElement
             context.LineTo(new Point(x, top), true, false);
         }
 
-        triangle.Freeze();
         drawingContext.DrawGeometry(ThresholdBrush, null, triangle);
     }
 

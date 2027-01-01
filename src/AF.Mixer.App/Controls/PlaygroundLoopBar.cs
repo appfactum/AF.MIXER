@@ -9,28 +9,27 @@ namespace AF.Mixer.App.Controls;
 /// Inhalt einer Takt-Kachel der Loop-Aufnahme: Schlaglinien, die Noten als kleine Balken (Höhe = Lage auf der
 /// Spielfläche; frisch gespielte hell, ältere gedeckt) und der Abspielkopf im laufenden Takt.
 /// </summary>
-public sealed class PlaygroundLoopBar : FrameworkElement
+public sealed class PlaygroundLoopBar : WpfElement
 {
     /// <summary>Der Takt.</summary>
-    public static readonly DependencyProperty BarProperty = DependencyProperty.Register(
-        nameof(Bar), typeof(PlaygroundLoopBarViewModel), typeof(PlaygroundLoopBar),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onBarChanged));
+    public static readonly StyledProperty<PlaygroundLoopBarViewModel?> BarProperty = DependencyProperty.Register<PlaygroundLoopBar, PlaygroundLoopBarViewModel?>(
+        nameof(Bar), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onBarChanged));
 
     /// <summary>Farbe der Noten (Farbe des Klangkörpers).</summary>
-    public static readonly DependencyProperty NoteBrushProperty = DependencyProperty.Register(
-        nameof(NoteBrush), typeof(Brush), typeof(PlaygroundLoopBar), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> NoteBrushProperty = DependencyProperty.Register<PlaygroundLoopBar, Brush>(
+        nameof(NoteBrush), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des Abspielkopfs und des Lichts auf frischen Noten.</summary>
-    public static readonly DependencyProperty PlayheadBrushProperty = DependencyProperty.Register(
-        nameof(PlayheadBrush), typeof(Brush), typeof(PlaygroundLoopBar), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> PlayheadBrushProperty = DependencyProperty.Register<PlaygroundLoopBar, Brush>(
+        nameof(PlayheadBrush), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Markierung „wird gerade ersetzt“ (Mikrofon-Aufnahme).</summary>
-    public static readonly DependencyProperty RecordBrushProperty = DependencyProperty.Register(
-        nameof(RecordBrush), typeof(Brush), typeof(PlaygroundLoopBar), new FrameworkPropertyMetadata(Brushes.Red, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> RecordBrushProperty = DependencyProperty.Register<PlaygroundLoopBar, Brush>(
+        nameof(RecordBrush), new FrameworkPropertyMetadata(Brushes.Red, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Schlaglinien.</summary>
-    public static readonly DependencyProperty GridBrushProperty = DependencyProperty.Register(
-        nameof(GridBrush), typeof(Brush), typeof(PlaygroundLoopBar), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> GridBrushProperty = DependencyProperty.Register<PlaygroundLoopBar, Brush>(
+        nameof(GridBrush), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double BeatsPerBar = 4.0;
     private const double NoteHeight = 5.0;
@@ -87,7 +86,6 @@ public sealed class PlaygroundLoopBar : FrameworkElement
         }
 
         Pen gridPen = new(GridBrush, 1.0);
-        gridPen.Freeze();
         for (int beatIndex = 1; beatIndex < BeatsPerBar; beatIndex++)
         {
             double x = Math.Round(width * beatIndex / BeatsPerBar) + 0.5;
@@ -171,7 +169,6 @@ public sealed class PlaygroundLoopBar : FrameworkElement
             }
         }
 
-        geometry.Freeze();
         drawingContext.PushOpacity(opacity);
         drawingContext.DrawGeometry(brush, null, geometry);
         drawingContext.Pop();

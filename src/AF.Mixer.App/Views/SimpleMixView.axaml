@@ -1,0 +1,152 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:AF.Mixer.App.Controls"
+             xmlns:loc="using:AF.Mixer.App.Services" xmlns:converters="using:AF.Mixer.App.Converters"
+             xmlns:viewModels="clr-namespace:AF.Mixer.ViewModels;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.SimpleMixView">
+  <!--
+       DataContext: MainViewModel. Einfacher Mix im Einstieg: je Spur ein senkrechter Fader mit Pegel, Bewertung in Worten („gut“,
+       „etwas laut“), Stumm und Solo; Mix-Hinweise mit „Vorschlag anwenden“, Master und „Song exportieren“. Die Fader folgen der
+       Höhe des Bereichs (mit der Trennlinie darüber ziehbar).
+       -->
+  <UserControl.Resources>
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <ControlTheme x:Key="Text.MixWord" TargetType="TextBlock" BasedOn="{StaticResource Text.Small}">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection BasedOn="{StaticResource Text.Small}">
+          <wpf:DataTrigger Binding="{Binding IsMixWordGood}" Value="True">
+            <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Status.Ok.Text}" />
+          </wpf:DataTrigger>
+          <wpf:DataTrigger Binding="{Binding IsMixWordWarning}" Value="True">
+            <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Status.Warn.Text}" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Fader in voller Höhe des Platzes (statt der festen Länge im Mixer). -->
+    <ControlTheme x:Key="Slider.SimpleFader" TargetType="Slider" BasedOn="{StaticResource Slider.Fader}">
+      <Setter Property="Height" Value="NaN" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+    </ControlTheme>
+    <!-- Senkrechter Pegel: das waagerechte Meter gedreht; Länge = Höhe des Faders daneben. -->
+    <ControlTheme x:Key="ProgressBar.SimpleMeter" TargetType="ProgressBar" BasedOn="{StaticResource ProgressBar.Meter}">
+      <Setter Property="Height" Value="6" />
+    </ControlTheme>
+    <ControlTheme x:Key="Border.SimpleStrip" TargetType="Border">
+      <!-- Tiefe wie im Entwurf: Verlauf, Lichtkante oben, weicher Schatten (controls:Plate). -->
+      <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
+      <Setter Property="controls:Plate.ShadowDepth" Value="4" />
+      <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
+      <Setter Property="Width" Value="92" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+      <Setter Property="Padding" Value="6,8,6,8" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </ControlTheme>
+  </UserControl.Resources>
+  <Border Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="16,10"
+          TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <DockPanel>
+      <!-- Mix-Hinweise: Lautheit in Worten und der wichtigste Vorschlag -->
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" loc:ContextHelp.Key="Help_MixHints">
+        <TextBlock DockPanel.Dock="Left" Text="{Binding LoudnessWordText}" Theme="{StaticResource Text.Small}" FontWeight="SemiBold" VerticalAlignment="Center"
+                   Margin="0,0,12,0" />
+        <StackPanel Orientation="Horizontal" DataContext="{Binding TopMixSuggestion}"
+                    IsVisible="{Binding DataContext.HasMixSuggestions, RelativeSource={RelativeSource AncestorType=UserControl}}">
+          <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Warn.Text}" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" MaxWidth="420" />
+          <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc SimpleMix_ApplySuggestion}" Command="{Binding PrimaryCommand}" Margin="8,0,0,0"
+                  Padding="10,0" loc:ContextHelp.Title="{Binding PrimaryActionText}" loc:ContextHelp.Key="Help_MixSuggestionApply" />
+        </StackPanel>
+        <TextBlock />
+      </DockPanel>
+      <!-- Rechts: Master (Fader, Pegel) und Export -->
+      <controls:Plate DockPanel.Dock="Right" Theme="{StaticResource Border.SimpleStrip}" Width="150" Margin="16,0,0,0" DataContext="{Binding MasterChannel}"
+                      BorderBrush="{DynamicResource Brush.Text.Secondary}" loc:ContextHelp.Key="Help_MasterMeter">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Master_Label}" Theme="{StaticResource Text.BodyStrong}" HorizontalAlignment="Center" />
+          <Button DockPanel.Dock="Bottom" Theme="{StaticResource Button.Primary}" Content="{loc:Loc SimpleMix_Export}" HorizontalAlignment="Stretch" MinHeight="34"
+                  Margin="0,8,0,0" Command="{Binding DataContext.ExportAudioCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                  loc:ContextHelp.Key="Help_Export" loc:ContextHelp.CommandId="project.export" />
+          <TextBlock DockPanel.Dock="Bottom" Text="{Binding VolumeText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+            <Slider x:Name="MasterFader" Theme="{StaticResource Slider.SimpleFader}" Minimum="-60" Maximum="6" SmallChange="0.5" LargeChange="3"
+                    Value="{Binding VolumeDecibels}" wpf:InputEvents.MouseDoubleClick="Fader_MouseDoubleClick" AutomationProperties.Name="{loc:Loc Master_Label}"
+                    loc:ContextHelp.Key="Help_Fader" />
+            <LayoutTransformControl Margin="8,0,0,0">
+              <LayoutTransformControl.LayoutTransform>
+                <RotateTransform Angle="-90" />
+              </LayoutTransformControl.LayoutTransform>
+              <ProgressBar Theme="{StaticResource ProgressBar.SimpleMeter}" Width="{Binding Bounds.Height, ElementName=MasterFader}"
+                           Value="{Binding MeterLeftPosition, Mode=OneWay}" />
+            </LayoutTransformControl>
+            <LayoutTransformControl Margin="3,0,0,0">
+              <LayoutTransformControl.LayoutTransform>
+                <RotateTransform Angle="-90" />
+              </LayoutTransformControl.LayoutTransform>
+              <ProgressBar Theme="{StaticResource ProgressBar.SimpleMeter}" Width="{Binding Bounds.Height, ElementName=MasterFader}"
+                           Value="{Binding MeterRightPosition, Mode=OneWay}" />
+            </LayoutTransformControl>
+          </StackPanel>
+        </DockPanel>
+      </controls:Plate>
+      <!-- Spuren: nebeneinander, bei vielen Spuren waagerecht blättern -->
+      <ScrollViewer VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Tracks}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type viewModels:TrackViewModel}">
+              <controls:Plate Theme="{StaticResource Border.SimpleStrip}" loc:ContextHelp.Key="Help_SimpleMixTrack" loc:ContextHelp.Title="{Binding Name}">
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Border Width="22" Height="22" CornerRadius="11" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}">
+                      <TextBlock Text="{Binding Initials}" Foreground="{DynamicResource Brush.On.Color}" FontSize="{DynamicResource FontSize.Caption}"
+                                 FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{Binding Name}" MaxWidth="52" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+                    <ToggleButton Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_MuteShort}" IsChecked="{Binding IsMuted}"
+                                  loc:ContextHelp.Title="{loc:Loc Track_MuteTooltip}" AutomationProperties.Name="{loc:Loc Track_MuteTooltip}"
+                                  loc:ContextHelp.Key="Help_Mute" />
+                    <ToggleButton Theme="{StaticResource ToggleButton.Solo}" Content="{loc:Loc Track_SoloShort}" IsChecked="{Binding IsSoloed}" Margin="4,0,0,0"
+                                  loc:ContextHelp.Title="{loc:Loc Track_SoloTooltip}" AutomationProperties.Name="{loc:Loc Track_SoloTooltip}"
+                                  loc:ContextHelp.Key="Help_Solo" />
+                  </StackPanel>
+                  <TextBlock DockPanel.Dock="Bottom" Text="{Binding MixWordText}" Theme="{StaticResource Text.MixWord}" HorizontalAlignment="Center" Margin="0,4,0,0"
+                             TextTrimming="CharacterEllipsis" loc:ContextHelp.Key="Help_MixWord" />
+                  <TextBlock DockPanel.Dock="Bottom" Text="{Binding VolumeText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+                    <Slider x:Name="TrackFader" Theme="{StaticResource Slider.SimpleFader}" Minimum="-60" Maximum="6" SmallChange="0.5" LargeChange="3"
+                            Value="{Binding VolumeDecibels}" wpf:InputEvents.MouseDoubleClick="Fader_MouseDoubleClick" AutomationProperties.Name="{Binding Name}"
+                            loc:ContextHelp.Key="Help_Fader" />
+                    <LayoutTransformControl Margin="6,0,0,0">
+                      <LayoutTransformControl.LayoutTransform>
+                        <RotateTransform Angle="-90" />
+                      </LayoutTransformControl.LayoutTransform>
+                      <ProgressBar Theme="{StaticResource ProgressBar.SimpleMeter}" Width="{Binding Bounds.Height, ElementName=TrackFader}"
+                                   Value="{Binding MeterLeftPosition, Mode=OneWay}" />
+                    </LayoutTransformControl>
+                    <LayoutTransformControl Margin="3,0,0,0">
+                      <LayoutTransformControl.LayoutTransform>
+                        <RotateTransform Angle="-90" />
+                      </LayoutTransformControl.LayoutTransform>
+                      <ProgressBar Theme="{StaticResource ProgressBar.SimpleMeter}" Width="{Binding Bounds.Height, ElementName=TrackFader}"
+                                   Value="{Binding MeterRightPosition, Mode=OneWay}" />
+                    </LayoutTransformControl>
+                  </StackPanel>
+                </DockPanel>
+              </controls:Plate>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</UserControl>

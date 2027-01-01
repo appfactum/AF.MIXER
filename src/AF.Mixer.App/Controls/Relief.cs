@@ -10,8 +10,8 @@ namespace AF.Mixer.App.Controls;
 public static class Relief
 {
     /// <summary>Art des Reliefs; Standard: flach.</summary>
-    public static readonly DependencyProperty KindProperty = DependencyProperty.RegisterAttached(
-        "Kind", typeof(ReliefKind), typeof(Relief), new FrameworkPropertyMetadata(ReliefKind.None));
+    public static readonly AttachedProperty<ReliefKind> KindProperty = DependencyProperty.RegisterAttached<ReliefKind>(
+        "Kind", typeof(Relief), new FrameworkPropertyMetadata(ReliefKind.None));
 
     /// <summary>Liest den Wert.</summary>
     public static ReliefKind GetKind(DependencyObject element) => (ReliefKind)element.GetValue(KindProperty);

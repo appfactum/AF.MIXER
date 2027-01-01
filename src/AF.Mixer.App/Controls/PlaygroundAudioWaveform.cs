@@ -7,31 +7,31 @@ namespace AF.Mixer.App.Controls;
 /// Wellenform einer Audiodatei im Reiter „Sequenz“ eines Audio-Körpers, mit dem Ausschnitt, den der Loop spielt
 /// (reicht er über das Dateiende, läuft er am Anfang weiter).
 /// </summary>
-public sealed class PlaygroundAudioWaveform : FrameworkElement
+public sealed class PlaygroundAudioWaveform : WpfElement
 {
     /// <summary>Min/Max-Paare der Datei (−1 … 1).</summary>
-    public static readonly DependencyProperty PeaksProperty = DependencyProperty.Register(
-        nameof(Peaks), typeof(IReadOnlyList<float>), typeof(PlaygroundAudioWaveform), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<float>?> PeaksProperty = DependencyProperty.Register<PlaygroundAudioWaveform, IReadOnlyList<float>?>(
+        nameof(Peaks), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Beginn des Ausschnitts (Anteil der Datei).</summary>
-    public static readonly DependencyProperty RegionStartProperty = DependencyProperty.Register(
-        nameof(RegionStart), typeof(double), typeof(PlaygroundAudioWaveform), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> RegionStartProperty = DependencyProperty.Register<PlaygroundAudioWaveform, double>(
+        nameof(RegionStart), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Länge des Ausschnitts (Anteil der Datei).</summary>
-    public static readonly DependencyProperty RegionLengthProperty = DependencyProperty.Register(
-        nameof(RegionLength), typeof(double), typeof(PlaygroundAudioWaveform), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> RegionLengthProperty = DependencyProperty.Register<PlaygroundAudioWaveform, double>(
+        nameof(RegionLength), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Wellenform.</summary>
-    public static readonly DependencyProperty WaveBrushProperty = DependencyProperty.Register(
-        nameof(WaveBrush), typeof(Brush), typeof(PlaygroundAudioWaveform), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> WaveBrushProperty = DependencyProperty.Register<PlaygroundAudioWaveform, Brush>(
+        nameof(WaveBrush), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des Ausschnitts.</summary>
-    public static readonly DependencyProperty RegionBrushProperty = DependencyProperty.Register(
-        nameof(RegionBrush), typeof(Brush), typeof(PlaygroundAudioWaveform), new FrameworkPropertyMetadata(Brushes.DodgerBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> RegionBrushProperty = DependencyProperty.Register<PlaygroundAudioWaveform, Brush>(
+        nameof(RegionBrush), new FrameworkPropertyMetadata(Brushes.DodgerBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hintergrund.</summary>
-    public static readonly DependencyProperty BackgroundBrushProperty = DependencyProperty.Register(
-        nameof(BackgroundBrush), typeof(Brush), typeof(PlaygroundAudioWaveform), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BackgroundBrushProperty = DependencyProperty.Register<PlaygroundAudioWaveform, Brush>(
+        nameof(BackgroundBrush), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double RegionOpacity = 0.18;
     private const double OutsideOpacity = 0.45;
@@ -104,7 +104,6 @@ public sealed class PlaygroundAudioWaveform : FrameworkElement
 
         drawingContext.Pop();
         Pen edge = new(RegionBrush, 2.0);
-        edge.Freeze();
         drawingContext.DrawLine(edge, new Point(start * width, 0), new Point(start * width, height));
 
         if (Peaks is not { Count: >= 4 } peaks)
@@ -130,7 +129,6 @@ public sealed class PlaygroundAudioWaveform : FrameworkElement
             }
         }
 
-        geometry.Freeze();
         drawingContext.PushOpacity(length >= 1.0 ? 1.0 : OutsideOpacity);
         drawingContext.DrawGeometry(WaveBrush, null, geometry);
         drawingContext.Pop();

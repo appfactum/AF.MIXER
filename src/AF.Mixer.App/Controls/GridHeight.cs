@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using AF.Mixer.ViewModels.Instruments;
 
 namespace AF.Mixer.App.Controls;
@@ -8,7 +7,7 @@ namespace AF.Mixer.App.Controls;
 /// Hülle, deren Höhe immer ein Vielfaches des Rasters der Instrument-Fenster ist. Für Zeilen ohne eigenen Kasten (Kopf mit
 /// den Reitern, Umschalter): So beginnen die Kästen darunter genau auf einer Rasterlinie.
 /// </summary>
-public sealed class GridHeight : Decorator
+public sealed class GridHeight : WpfDecorator
 {
     /// <inheritdoc />
     protected override Size MeasureOverride(Size constraint)

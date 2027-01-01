@@ -1,0 +1,212 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters"
+             xmlns:editing="clr-namespace:AF.Mixer.ViewModels.Editing;assembly=AF.Mixer.ViewModels"
+             xmlns:projects="clr-namespace:AF.Mixer.ViewModels.Projects;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.HistoryPanelView">
+  <!--
+       DataContext: HistoryPanelViewModel. Panel „Verlauf“ rechts (an Stelle des Browsers): oben die Reiter „Schritte“ und
+       „Gespeichert“. Schritte: „Projekt geöffnet“, alle Schritte mit Uhrzeit, die Linie „Jetzt“ unter dem aktuellen Stand,
+       wiederholbare Schritte gedämpft; ein Klick springt. Gespeichert: Stände nach Tag, darunter Vorschau mit Mini-Übersicht,
+       Unterschied zu jetzt und den Knöpfen Wiederherstellen, Als Kopie öffnen, Markieren (Experte: Im Ordner zeigen).
+       Zeilenhöhe nach Stufe: Einstieg 44 px, Standard 32 px, Experte 26 px.
+       -->
+  <UserControl.Resources>
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:EnumEqualsConverter x:Key="EnumEquals" />
+    <!-- Zeile, die die ganze Breite füllt (Klick springt) -->
+    <ControlTheme x:Key="Button.HistoryRow" TargetType="Button">
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Border Background="Transparent" CornerRadius="{StaticResource Radius.Md}">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="HoverOverlay" Property="Opacity" Value="0.06" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsPressed" Value="True">
+                  <wpf:Setter TargetName="HoverOverlay" Property="Opacity" Value="0.12" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <Grid>
+              <Border x:Name="HoverOverlay" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch" VerticalAlignment="Center" x:Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding DataContext.Level.IsBeginner, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+            <wpf:Setter Property="MinHeight" Value="44" />
+            <wpf:Setter Property="Padding" Value="10,6" />
+          </wpf:DataTrigger>
+          <wpf:DataTrigger Binding="{Binding DataContext.Level.IsExpert, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+            <wpf:Setter Property="MinHeight" Value="26" />
+            <wpf:Setter Property="Padding" Value="6,2" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <DataTemplate x:Key="StepRowTemplate" DataType="{x:Type editing:HistoryStepRowViewModel}">
+      <StackPanel x:Name="Root">
+        <wpf:Triggers.Data>
+          <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+            <wpf:DataTrigger Binding="{Binding IsStateStep}" Value="True">
+              <wpf:Setter TargetName="Symbol" Property="Text" Value="◆" />
+              <wpf:Setter TargetName="Symbol" Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+            </wpf:DataTrigger>
+            <wpf:DataTrigger Binding="{Binding IsBase}" Value="True">
+              <wpf:Setter TargetName="Symbol" Property="Text" Value="○" />
+              <wpf:Setter TargetName="Title" Property="FontWeight" Value="SemiBold" />
+            </wpf:DataTrigger>
+            <wpf:DataTrigger Binding="{Binding IsRedoable}" Value="True">
+              <wpf:Setter TargetName="Root" Property="Opacity" Value="0.5" />
+            </wpf:DataTrigger>
+          </wpf:TriggerCollection>
+        </wpf:Triggers.Data>
+        <Button Theme="{StaticResource Button.HistoryRow}" IsEnabled="{Binding IsAvailable}"
+                Command="{Binding DataContext.JumpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                ToolTip.Tip="{Binding RelativeText}" AutomationProperties.Name="{Binding Title}" loc:ContextHelp.Key="Help_HistoryStep">
+          <DockPanel>
+            <TextBlock x:Name="Symbol" DockPanel.Dock="Left" Width="18" Text="•" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+            <TextBlock DockPanel.Dock="Right" Text="{Binding TimeText}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Name="Title" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Detail}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDetail}" />
+            </StackPanel>
+          </DockPanel>
+        </Button>
+        <!-- Linie „Jetzt“ unter dem aktuellen Stand -->
+        <DockPanel Margin="4,2,4,4" IsVisible="{Binding IsCurrent}">
+          <TextBlock DockPanel.Dock="Left" Text="{loc:Loc History_Now}" Theme="{StaticResource Text.Overline}" Foreground="{DynamicResource Brush.Accent.Text}"
+                     Margin="0,0,8,0" />
+          <Border Height="2" CornerRadius="1" Background="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
+        </DockPanel>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="SnapshotRowTemplate" DataType="{x:Type editing:SnapshotRowViewModel}">
+      <StackPanel loc:ContextHelp.Key="Help_HistorySnapshot">
+        <wpf:Triggers.Data>
+          <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+            <wpf:DataTrigger Binding="{Binding Kind}" Value="{x:Static projects:ProjectSnapshotKind.Autosave}">
+              <wpf:Setter TargetName="Symbol" Property="Text" Value="⟳" />
+            </wpf:DataTrigger>
+            <wpf:DataTrigger Binding="{Binding Kind}" Value="{x:Static projects:ProjectSnapshotKind.Restore}">
+              <wpf:Setter TargetName="Symbol" Property="Text" Value="↶" />
+            </wpf:DataTrigger>
+            <wpf:DataTrigger Binding="{Binding Kind}" Value="{x:Static projects:ProjectSnapshotKind.Opened}">
+              <wpf:Setter TargetName="Symbol" Property="Text" Value="□" />
+            </wpf:DataTrigger>
+            <wpf:DataTrigger Binding="{Binding Kind}" Value="{x:Static projects:ProjectSnapshotKind.Assistant}">
+              <wpf:Setter TargetName="Symbol" Property="Text" Value="✦" />
+            </wpf:DataTrigger>
+          </wpf:TriggerCollection>
+        </wpf:Triggers.Data>
+        <TextBlock Text="{Binding DayHeader}" Theme="{StaticResource Text.Overline}" Margin="2,10,0,4" IsVisible="{Binding IsFirstOfDay}" />
+        <DockPanel MinHeight="30" Margin="0,2">
+          <TextBlock x:Name="Symbol" DockPanel.Dock="Left" Width="20" Text="●" FontSize="11" VerticalAlignment="Center" />
+          <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="8,0,0,0"
+                     IsVisible="{Binding DataContext.Level.IsExpert, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock TextTrimming="CharacterEllipsis">
+              <Run Text="{Binding TimeText, Mode=OneWay}" FontWeight="SemiBold" />
+              <Run Text="  " />
+              <Run Text="{Binding KindText, Mode=OneWay}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+            </TextBlock>
+            <TextBlock Text="{Binding Label, StringFormat='★ {0}'}" Foreground="{DynamicResource Brush.Accent.Text}" TextTrimming="CharacterEllipsis"
+                       IsVisible="{Binding IsPinned}" />
+            <TextBlock Text="{Binding FileName}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis"
+                       IsVisible="{Binding DataContext.Level.IsExpert, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+          </StackPanel>
+        </DockPanel>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Border Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
+          TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <DockPanel Margin="12,10">
+      <!-- Kopf: Titel, Schließen, Reiter -->
+      <DockPanel DockPanel.Dock="Top">
+        <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕" Command="{Binding CloseCommand}" VerticalAlignment="Top"
+                loc:ContextHelp.Title="{loc:Loc History_Title}" loc:ContextHelp.Key="Help_HistoryClose" AutomationProperties.Name="{loc:Loc History_Title}" />
+        <TextBlock Text="{loc:Loc History_Title}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Title}" VerticalAlignment="Center" />
+      </DockPanel>
+      <Border DockPanel.Dock="Top" Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,8">
+        <UniformGrid Rows="1">
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="HistoryPage" Content="{loc:Loc History_Steps}"
+                       IsChecked="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static editing:HistoryPanelPage.Steps}}"
+                       loc:ContextHelp.Key="Help_HistoryStepsTab" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="HistoryPage" Content="{loc:Loc History_Snapshots}"
+                       IsChecked="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static editing:HistoryPanelPage.Snapshots}}"
+                       loc:ContextHelp.Key="Help_HistorySnapshotsTab" />
+        </UniformGrid>
+      </Border>
+      <!-- ===== Schritte ===== -->
+      <DockPanel IsVisible="{Binding IsStepsPage}">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding RedoHintText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="4,8,4,0"
+                   IsVisible="{Binding HasRedoHint}" />
+        <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc History_Empty}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="4,8,4,0"
+                   IsVisible="{Binding HasNoSteps}" />
+        <ScrollViewer x:Name="StepsScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Steps}" ItemTemplate="{StaticResource StepRowTemplate}" AutomationProperties.Name="{loc:Loc History_Steps}" />
+        </ScrollViewer>
+      </DockPanel>
+      <!-- ===== Gespeicherte Stände ===== -->
+      <DockPanel IsVisible="{Binding IsSnapshotsPage}">
+        <!-- Vorschau des gewählten Stands -->
+        <Border DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="10" CornerRadius="{StaticResource Radius.Xl}" Background="{DynamicResource Brush.Surface.Raised}"
+                IsVisible="{Binding HasProjectFile}">
+          <StackPanel>
+            <TextBlock Text="{loc:Loc History_SelectSnapshot}" TextWrapping="Wrap">
+              <TextBlock.Theme>
+                <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.Small}">
+                  <Setter Property="IsVisible" Value="False" />
+                  <Setter Property="wpf:Triggers.Style">
+                    <wpf:TriggerCollection BasedOn="{StaticResource Text.Small}">
+                      <wpf:MultiTrigger>
+                        <wpf:MultiTrigger.Conditions>
+                          <wpf:Condition Binding="{Binding HasPreview}" Value="False" />
+                          <wpf:Condition Binding="{Binding HasPreviewStatus}" Value="False" />
+                        </wpf:MultiTrigger.Conditions>
+                        <wpf:Setter Property="IsVisible" Value="True" />
+                      </wpf:MultiTrigger>
+                    </wpf:TriggerCollection>
+                  </Setter>
+                </ControlTheme>
+              </TextBlock.Theme>
+            </TextBlock>
+            <TextBlock Text="{Binding PreviewStatusText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" IsVisible="{Binding HasPreviewStatus}" />
+            <StackPanel IsVisible="{Binding HasPreview}">
+              <controls:ProjectPreviewDisplay controls:DisplayScope.IsScreen="True" Height="96" Lanes="{Binding Preview.Lanes}" />
+              <TextBlock Text="{Binding Preview.MoreLanesText}" Theme="{StaticResource Text.Small}" Margin="0,2,0,0" IsVisible="{Binding Preview.HasMoreLanes}" />
+              <TextBlock Text="{Binding Preview.SummaryText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" />
+              <TextBlock Text="{Binding Preview.DifferenceText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,2,0,8" />
+              <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Snapshot_Restore}" Command="{Binding RestoreCommand}" HorizontalAlignment="Stretch"
+                      loc:ContextHelp.Key="Help_SnapshotRestore" />
+              <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Snapshot_OpenCopy}" Command="{Binding OpenCopyCommand}" HorizontalAlignment="Stretch"
+                      Margin="0,6,0,0" loc:ContextHelp.Key="Help_SnapshotOpenCopy" />
+              <WrapPanel Margin="0,6,0,0">
+                <Button Theme="{StaticResource Button.MenuText}" Content="{Binding PinText}" Command="{Binding PinCommand}" loc:ContextHelp.Key="Help_SnapshotPin" />
+                <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Snapshot_ShowInFolder}" Command="{Binding ShowInFolderCommand}" Margin="8,0,0,0"
+                        IsVisible="{Binding Level.IsExpert}" loc:ContextHelp.Key="Help_SnapshotShowInFolder" />
+              </WrapPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding NoSnapshotsText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="4,4,4,0"
+                   IsVisible="{Binding HasNoSnapshots}" />
+        <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot}"
+                 ItemTemplate="{StaticResource SnapshotRowTemplate}" AutomationProperties.Name="{loc:Loc History_Snapshots}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" loc:ContextHelp.Key="Help_HistorySnapshots" />
+      </DockPanel>
+    </DockPanel>
+  </Border>
+</UserControl>

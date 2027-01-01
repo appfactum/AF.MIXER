@@ -17,7 +17,7 @@ public sealed class VisualizerFullScreenWindow : Window
     private static readonly TimeSpan CursorRest = TimeSpan.FromSeconds(2.0);
 
     private readonly VisualizerViewModel _source;
-    private readonly System.Windows.Threading.DispatcherTimer _cursorTimer = new() { Interval = CursorRest };
+    private readonly DispatcherTimer _cursorTimer = new() { Interval = CursorRest };
     private Point _lastPointer;
 
     /// <summary>Erzeugt das Fenster auf dem Bildschirm von <paramref name="owner"/>.</summary>
@@ -35,7 +35,7 @@ public sealed class VisualizerFullScreenWindow : Window
 
         // Erst auf den Bildschirm des Besitzers legen, dann maximieren: Windows nimmt den Bildschirm der Ecke links oben.
         WindowStartupLocation = WindowStartupLocation.Manual;
-        Point corner = owner.PointToScreen(new Point(owner.ActualWidth / 2.0, 40.0));
+        PixelPoint corner = owner.PointToScreen(new Point(owner.ActualWidth / 2.0, 40.0));
         DpiScale dpi = VisualTreeHelper.GetDpi(owner);
         Width = 320.0;
         Height = 180.0;
@@ -54,9 +54,9 @@ public sealed class VisualizerFullScreenWindow : Window
             _source.IsFullScreen = false;
         };
         _cursorTimer.Tick += (_, _) => Cursor = Cursors.None;
-        MouseDoubleClick += (_, _) => Close();
-        PreviewKeyDown += onPreviewKeyDown;
-        MouseMove += onMouseMove;
+        this.AddMouseDoubleClickHandler((_, _) => Close());
+        this.AddPreviewKeyDownHandler(onPreviewKeyDown);
+        this.AddMouseMoveHandler(onMouseMove);
     }
 
     private void onPreviewKeyDown(object sender, KeyEventArgs keyEventArguments)

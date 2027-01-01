@@ -11,43 +11,43 @@ namespace AF.Mixer.App.Controls;
 /// (<see cref="FaderLaw.MeterPositionFromDisplay"/>): grün bis −12 dBFS, gelb bis 0, darüber rot.
 /// Ohne eigene Zahlen: die Skala steht bereits links am Fader – so bleibt das Fenster schmal.
 /// </summary>
-public sealed class MeterBridge : FrameworkElement
+public sealed class MeterBridge : WpfElement
 {
     /// <summary>Pegel links, 0 bis 1.</summary>
-    public static readonly DependencyProperty LeftProperty = RegisterDouble(nameof(Left), 0.0);
+    public static readonly StyledProperty<double> LeftProperty = RegisterDouble(nameof(Left), 0.0);
 
     /// <summary>Pegel rechts, 0 bis 1.</summary>
-    public static readonly DependencyProperty RightProperty = RegisterDouble(nameof(Right), 0.0);
+    public static readonly StyledProperty<double> RightProperty = RegisterDouble(nameof(Right), 0.0);
 
     /// <summary>Gehaltene Spitze, 0 bis 1 (0 = keine).</summary>
-    public static readonly DependencyProperty PeakProperty = RegisterDouble(nameof(Peak), 0.0);
+    public static readonly StyledProperty<double> PeakProperty = RegisterDouble(nameof(Peak), 0.0);
 
     /// <summary>Übersteuert: das Segment ganz oben leuchtet rot.</summary>
-    public static readonly DependencyProperty IsClippedProperty = DependencyProperty.Register(
-        nameof(IsClipped), typeof(bool), typeof(MeterBridge), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsClippedProperty = DependencyProperty.Register<MeterBridge, bool>(
+        nameof(IsClipped), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Kleine Bauform für die Detailansicht (schmal, ohne Zahlen).</summary>
-    public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
-        nameof(IsCompact), typeof(bool), typeof(MeterBridge), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsCompactProperty = DependencyProperty.Register<MeterBridge, bool>(
+        nameof(IsCompact), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Breite Ketten (Summe).</summary>
-    public static readonly DependencyProperty IsWideProperty = DependencyProperty.Register(
-        nameof(IsWide), typeof(bool), typeof(MeterBridge), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsWideProperty = DependencyProperty.Register<MeterBridge, bool>(
+        nameof(IsWide), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Fläche des Fensters.</summary>
-    public static readonly DependencyProperty WindowBrushProperty = RegisterBrush(nameof(WindowBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> WindowBrushProperty = RegisterBrush(nameof(WindowBrush), Brushes.Black);
 
     /// <summary>Segment im sicheren Bereich.</summary>
-    public static readonly DependencyProperty SafeBrushProperty = RegisterBrush(nameof(SafeBrush), Brushes.LimeGreen);
+    public static readonly StyledProperty<Brush> SafeBrushProperty = RegisterBrush(nameof(SafeBrush), Brushes.LimeGreen);
 
     /// <summary>Segment im heißen Bereich.</summary>
-    public static readonly DependencyProperty HotBrushProperty = RegisterBrush(nameof(HotBrush), Brushes.Gold);
+    public static readonly StyledProperty<Brush> HotBrushProperty = RegisterBrush(nameof(HotBrush), Brushes.Gold);
 
     /// <summary>Segment über 0 dBFS und Übersteuerungs-Segment.</summary>
-    public static readonly DependencyProperty ClipBrushProperty = RegisterBrush(nameof(ClipBrush), Brushes.Red);
+    public static readonly StyledProperty<Brush> ClipBrushProperty = RegisterBrush(nameof(ClipBrush), Brushes.Red);
 
     /// <summary>Unbeleuchtetes Segment.</summary>
-    public static readonly DependencyProperty OffBrushProperty = RegisterBrush(nameof(OffBrush), Brushes.DimGray);
+    public static readonly StyledProperty<Brush> OffBrushProperty = RegisterBrush(nameof(OffBrush), Brushes.DimGray);
 
     private const double SegmentLength = 3.0;
     private const double SegmentPitch = 4.0;
@@ -152,16 +152,15 @@ public sealed class MeterBridge : FrameworkElement
         }
     }
 
-    private static DependencyProperty RegisterDouble(string name, double fallback) => DependencyProperty.Register(
-        name, typeof(double), typeof(MeterBridge), new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<double> RegisterDouble(string name, double fallback) => DependencyProperty.Register<MeterBridge, double>(
+        name, new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static DependencyProperty RegisterBrush(string name, Brush fallback) => DependencyProperty.Register(
-        name, typeof(Brush), typeof(MeterBridge), new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<Brush> RegisterBrush(string name, Brush fallback) => DependencyProperty.Register<MeterBridge, Brush>(
+        name, new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private static Pen CreateEdgePen(Color color)
     {
         Pen pen = new(new SolidColorBrush(color), 1.0);
-        pen.Freeze();
         return pen;
     }
 
@@ -175,7 +174,6 @@ public sealed class MeterBridge : FrameworkElement
             SolidColorBrush dimmed = DisplayScope.IsLight
                 ? new(Color.FromRgb((byte)(255 - ((255 - color.R) * 0.22)), (byte)(255 - ((255 - color.G) * 0.22)), (byte)(255 - ((255 - color.B) * 0.22))))
                 : new(Color.FromRgb((byte)(color.R * 0.26), (byte)(color.G * 0.26), (byte)(color.B * 0.26)));
-            dimmed.Freeze();
             return dimmed;
         }
 

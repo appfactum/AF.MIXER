@@ -1,0 +1,930 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters"
+             xmlns:viewModels="clr-namespace:AF.Mixer.ViewModels;assembly=AF.Mixer.ViewModels"
+             xmlns:settings="clr-namespace:AF.Mixer.ViewModels.Settings;assembly=AF.Mixer.ViewModels"
+             xmlns:stems="clr-namespace:AF.Mixer.ViewModels.Stems;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.SettingsView">
+  <!-- DataContext: MainViewModel. Einstellungsseite: Kategorien links, Inhalt rechts; jede Änderung wirkt sofort. -->
+  <UserControl.Resources>
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:EnumEqualsToVisibilityConverter x:Key="EnumToVisibility" />
+    <converters:ValuesEqualConverter x:Key="ValuesEqual" />
+    <converters:IntEqualsConverter x:Key="IntEquals" />
+    <converters:EnumEqualsConverter x:Key="EnumEquals" />
+    <converters:AccentToBrushConverter x:Key="AccentToBrush" />
+    <ControlTheme x:Key="Text.SettingsHeading" TargetType="TextBlock" BasedOn="{StaticResource Text.Heading}">
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.Title}" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </ControlTheme>
+    <ControlTheme x:Key="Text.SettingLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.BodyStrong}">
+      <Setter Property="Margin" Value="0,12,0,4" />
+    </ControlTheme>
+    <ControlTheme x:Key="Text.SettingHint" TargetType="TextBlock" BasedOn="{StaticResource Text.Small}">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </ControlTheme>
+    <!-- UI-Richtlinien (Entwurf „Einstellungen“): Karten in zwei Spalten, Schalter statt Häkchen -->
+    <ControlTheme x:Key="CheckBox.SettingSwitch" TargetType="CheckBox" BasedOn="{StaticResource CheckBox.Switch}">
+      <Setter Property="Margin" Value="0,4,0,0" />
+    </ControlTheme>
+    <ControlTheme x:Key="Border.SettingsCard" TargetType="Border">
+      <!-- Tiefe wie im Entwurf: Verlauf, Lichtkante oben, weicher Schatten (controls:Plate). -->
+      <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
+      <Setter Property="controls:Plate.ShadowDepth" Value="4" />
+      <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Depth.Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Xl}" />
+      <Setter Property="Padding" Value="18,16,18,18" />
+    </ControlTheme>
+    <ControlTheme x:Key="Text.CardTitle" TargetType="TextBlock" BasedOn="{StaticResource Text.BodyStrong}">
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.Heading}" />
+      <Setter Property="Margin" Value="0,0,0,10" />
+    </ControlTheme>
+    <!-- Theme-Kachel -->
+    <ControlTheme x:Key="RadioButton.Tile" TargetType="RadioButton">
+      <Setter Property="Width" Value="120" />
+      <Setter Property="Height" Value="84" />
+      <Setter Property="Margin" Value="0,0,10,0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="TileBorder" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Border}"
+                  Background="{DynamicResource Brush.Surface.Raised}" Padding="10">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IsChecked" Value="True">
+                  <wpf:Setter TargetName="TileBorder" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsFocused" Value="True">
+                  <wpf:Setter TargetName="TileBorder" Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <ContentPresenter VerticalAlignment="Bottom" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </UserControl.Resources>
+  <Grid Background="{DynamicResource Brush.Surface.Base}" DataContext="{Binding SettingsPage}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="250" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="36" />
+    </Grid.RowDefinitions>
+    <!-- ===== Fußzeile: sofort übernommen, Standardwerte ===== -->
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0"
+            Padding="16,0">
+      <DockPanel VerticalAlignment="Center">
+        <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Foreground="{DynamicResource Brush.Accent.Text}" Content="{loc:Loc Settings_ResetAll}"
+                Command="{Binding ResetAllCommand}" loc:ContextHelp.Key="Help_SettingsResetAll" />
+        <TextBlock Text="{loc:Loc Settings_FooterHint}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+    <!-- ===== Kategorien ===== -->
+    <Border Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0" Padding="14,18">
+      <DockPanel>
+        <Button DockPanel.Dock="Top" Theme="{StaticResource Button.MenuText}" Foreground="{DynamicResource Brush.Accent.Text}" HorizontalAlignment="Left"
+                Margin="0,0,0,10" Command="{Binding DataContext.CloseSettingsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                loc:ContextHelp.Key="Help_CloseSettings">
+          <TextBlock>
+            <Run Text="‹ " />
+            <Run Text="{loc:Loc Settings_Back}" />
+          </TextBlock>
+        </Button>
+        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Menu_Settings}" Theme="{StaticResource Text.SettingsHeading}" Margin="4,0,0,10" />
+        <!-- Einstellung suchen: zeigt nur Bereiche, in denen der Begriff vorkommt -->
+        <TextBox DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Margin="0,0,0,8" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="{loc:Loc Settings_Search}" loc:ContextHelp.Title="{loc:Loc Settings_Search}" loc:ContextHelp.Key="Help_SettingsSearch" />
+        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Settings_SearchNoResult}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                   Margin="4,0,0,8" TextWrapping="Wrap" IsVisible="{Binding HasNoSearchResult}" />
+        <ItemsControl ItemsSource="{Binding Categories}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type viewModels:SettingsCategoryViewModel}">
+              <RadioButton GroupName="SettingsCategory" IsChecked="{Binding IsSelected}" Margin="0,0,0,2" Foreground="{DynamicResource Brush.Text.Primary}" Cursor="Hand"
+                           IsVisible="{Binding IsMatch}" loc:ContextHelp.Key="Help_SettingsCategory">
+                <RadioButton.Template>
+                  <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="ItemBorder" CornerRadius="{StaticResource Radius.Md}" Padding="10,8" Background="Transparent">
+                      <wpf:Triggers.Template>
+                        <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                          <wpf:Trigger Property="IsPointerOver" Value="True">
+                            <wpf:Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                          </wpf:Trigger>
+                          <wpf:Trigger Property="IsChecked" Value="True">
+                            <wpf:Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                            <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                            <wpf:Setter Property="FontWeight" Value="SemiBold" />
+                          </wpf:Trigger>
+                        </wpf:TriggerCollection>
+                      </wpf:Triggers.Template>
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Theme="{StaticResource Text.Icon}" Text="{Binding Glyph}" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                  </ControlTemplate>
+                </RadioButton.Template>
+              </RadioButton>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
+    </Border>
+    <!-- ===== Inhalt ===== -->
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="28,22">
+      <Grid MaxWidth="1180" HorizontalAlignment="Stretch">
+        <!-- Allgemein -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.General}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_General}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_Language}" Theme="{StaticResource Text.CardTitle}" />
+                <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
+                  <StackPanel Orientation="Horizontal">
+                    <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Language" Content="Deutsch"
+                                 IsChecked="{Binding LanguageIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" loc:ContextHelp.Key="Help_Language" />
+                    <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Language" Content="English"
+                                 IsChecked="{Binding LanguageIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" loc:ContextHelp.Key="Help_Language" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_FirstRun}" Theme="{StaticResource Text.CardTitle}" />
+                <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Settings_RunFirstRun}" HorizontalAlignment="Left"
+                        Command="{Binding RunFirstRunWizardCommand}" loc:ContextHelp.Key="Help_SettingsRunFirstRun" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_Updates}" Theme="{StaticResource Text.CardTitle}" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Update_CheckOnStart}" IsChecked="{Binding ChecksForUpdatesOnStart}"
+                          loc:ContextHelp.Key="Help_CheckForUpdates" />
+                <TextBlock Text="{loc:Loc Update_Privacy}" Theme="{StaticResource Text.SettingHint}" Margin="0,6,0,0" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}" loc:ContextHelp.Key="Help_StartPageShowOnStartup">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_StartPage}" Theme="{StaticResource Text.CardTitle}" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Start_ShowOnStartup}" IsChecked="{Binding ShowStartPage}" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Start_OpenLastOnStart}" IsChecked="{Binding OpenLastProjectOnStart}"
+                          Margin="0,8,0,0" loc:ContextHelp.Key="Help_StartPageOpenLast" />
+                <TextBlock Text="{loc:Loc Settings_StartPageHint}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                           TextWrapping="Wrap" Margin="0,8,0,0" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- Speichern und Backup -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.Saving}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_Saving}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_Editors}" Theme="{StaticResource Text.CardTitle}" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_DeletesOnRightClick}" IsChecked="{Binding DeletesOnRightClick}"
+                          loc:ContextHelp.Key="Help_SettingsDeletesOnRightClick" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_Saving}" Theme="{StaticResource Text.CardTitle}" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_Autosave}" IsChecked="{Binding IsAutosaveEnabled}"
+                          loc:ContextHelp.Key="Help_SettingsAutosave" />
+                <DockPanel Margin="0,8,0,0" IsEnabled="{Binding IsAutosaveEnabled}">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Settings_AutosaveInterval}" Width="150" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <TextBlock DockPanel.Dock="Right" Theme="{StaticResource Text.Value}" Width="60" TextAlignment="Right" VerticalAlignment="Center">
+                    <Run Text="{Binding AutosaveIntervalMinutes, Mode=OneWay}" />
+                    <Run Text=" min" />
+                  </TextBlock>
+                  <Slider Theme="{StaticResource Slider.Volume}" Minimum="1" Maximum="30" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1"
+                          Value="{Binding AutosaveIntervalMinutes}" loc:ContextHelp.Key="Help_SettingsAutosaveInterval" />
+                </DockPanel>
+                <DockPanel Margin="0,8,0,0">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Settings_Backups}" Width="150" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding BackupCount}" Theme="{StaticResource Text.Value}" Width="60" TextAlignment="Right"
+                             VerticalAlignment="Center" />
+                  <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="1"
+                          Value="{Binding BackupCount}" loc:ContextHelp.Key="Help_Backups" />
+                </DockPanel>
+                <TextBlock Text="{loc:Loc Settings_ProjectsFolder}" Theme="{StaticResource Text.SettingLabel}" />
+                <DockPanel loc:ContextHelp.Key="Help_ProjectsFolder">
+                  <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc ProjectSettings_Browse}" Click="ChooseProjectsFolder_Click"
+                          Margin="8,0,0,0" Padding="12,0" />
+                  <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding ProjectsFolder, UpdateSourceTrigger=LostFocus}"
+                           AutomationProperties.Name="{loc:Loc Settings_ProjectsFolder}" />
+                </DockPanel>
+                <TextBlock Text="{loc:Loc WorkFolder_Moving}" Theme="{StaticResource Text.Small}" Margin="0,6,0,0" Foreground="{DynamicResource Brush.Accent}"
+                           IsVisible="{Binding DataContext.IsMovingWorkFolder, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <TextBlock Text="{loc:Loc Settings_ProjectsFolderHint}" Theme="{StaticResource Text.SettingHint}" Margin="0,6,0,0" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- Darstellung -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.Appearance}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_Appearance}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Theme_SwitchTitle}" Theme="{StaticResource Text.CardTitle}" />
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Theme="{StaticResource RadioButton.Tile}" GroupName="ThemeTile"
+                               IsChecked="{Binding ThemeIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" loc:ContextHelp.Key="Help_Theme">
+                    <StackPanel>
+                      <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE706;" FontSize="20" />
+                      <TextBlock Text="{loc:Loc Theme_Light}" Margin="0,6,0,0" />
+                    </StackPanel>
+                  </RadioButton>
+                  <RadioButton Theme="{StaticResource RadioButton.Tile}" GroupName="ThemeTile"
+                               IsChecked="{Binding ThemeIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" loc:ContextHelp.Key="Help_Theme">
+                    <StackPanel>
+                      <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE7F4;" FontSize="20" />
+                      <TextBlock Text="{loc:Loc Theme_System}" Margin="0,6,0,0" />
+                    </StackPanel>
+                  </RadioButton>
+                  <RadioButton Theme="{StaticResource RadioButton.Tile}" GroupName="ThemeTile"
+                               IsChecked="{Binding ThemeIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" loc:ContextHelp.Key="Help_Theme">
+                    <StackPanel>
+                      <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE708;" FontSize="20" />
+                      <TextBlock Text="{loc:Loc Theme_Dark}" Margin="0,6,0,0" />
+                    </StackPanel>
+                  </RadioButton>
+                </StackPanel>
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_Accent}" Theme="{StaticResource Text.CardTitle}" />
+                <!-- Einrückung, damit der Auswahlring der ersten Farbe vollständig zu sehen ist -->
+                <ItemsControl ItemsSource="{Binding AccentColors}" Margin="6,6,0,6">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Width="32" Height="32" Margin="0,0,8,0" Cursor="Hand"
+                              Command="{Binding DataContext.SetAccentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                              AutomationProperties.Name="{Binding}" loc:ContextHelp.Title="{Binding}" loc:ContextHelp.Key="Help_Accent">
+                        <Button.Template>
+                          <ControlTemplate TargetType="Button">
+                            <Grid>
+                              <wpf:Triggers.Template>
+                                <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                                  <wpf:DataTrigger Value="True">
+                                    <wpf:DataTrigger.Binding>
+                                      <MultiBinding Converter="{StaticResource ValuesEqual}">
+                                        <Binding />
+                                        <Binding Path="DataContext.Accent" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                      </MultiBinding>
+                                    </wpf:DataTrigger.Binding>
+                                    <wpf:Setter TargetName="Ring" Property="IsVisible" Value="True" />
+                                  </wpf:DataTrigger>
+                                </wpf:TriggerCollection>
+                              </wpf:Triggers.Template>
+                              <Ellipse Fill="{Binding Converter={StaticResource AccentToBrush}}" />
+                              <Ellipse x:Name="Ring" Stroke="{DynamicResource Brush.Text.Primary}" StrokeThickness="2" Margin="-4" IsVisible="False" />
+                            </Grid>
+                          </ControlTemplate>
+                        </Button.Template>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_UiScale}" Theme="{StaticResource Text.CardTitle}" />
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Value, ElementName=UiScaleSlider, StringFormat={}{0:0} %}" Theme="{StaticResource Text.Value}"
+                             Width="60" TextAlignment="Right" VerticalAlignment="Center" />
+                  <!-- Die Größe gilt erst beim Loslassen: Sonst wüchse die Oberfläche beim Ziehen und der Regler liefe unter der Maus davon. -->
+                  <Slider x:Name="UiScaleSlider" Theme="{StaticResource Slider.Volume}" Minimum="90" Maximum="200" SmallChange="10" LargeChange="10"
+                          IsSnapToTickEnabled="True" TickFrequency="10" Value="{Binding UiScalePercent, UpdateSourceTrigger=Explicit}" loc:SliderCommit.OnRelease="True"
+                          AutomationProperties.Name="{loc:Loc Settings_UiScale}" loc:ContextHelp.Key="Help_SettingsUiScale" />
+                </DockPanel>
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_FontSize}" Theme="{StaticResource Text.CardTitle}" />
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Value, ElementName=FontScaleSlider, StringFormat={}{0:0} %}" Theme="{StaticResource Text.Value}"
+                             Width="60" TextAlignment="Right" VerticalAlignment="Center" />
+                  <Slider x:Name="FontScaleSlider" Theme="{StaticResource Slider.Volume}" Minimum="90" Maximum="150" SmallChange="5" LargeChange="10"
+                          IsSnapToTickEnabled="True" TickFrequency="5" Value="{Binding FontScalePercent, UpdateSourceTrigger=Explicit}" loc:SliderCommit.OnRelease="True"
+                          AutomationProperties.Name="{loc:Loc Settings_FontSize}" loc:ContextHelp.Key="Help_SettingsFontSize" />
+                </DockPanel>
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+          <!-- Komplexität je Bereich (Entwurf: Teil von „Darstellung und Bedienung“) -->
+          <TextBlock Text="{loc:Loc SettingsCategory_Complexity}" Theme="{StaticResource Text.SettingsHeading}" Margin="0,20,0,12" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_ComplexityHint}" Theme="{StaticResource Text.SettingHint}" />
+                <ItemsControl ItemsSource="{Binding AreaLevels}" Margin="0,8,0,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type viewModels:AreaLevelSettingViewModel}">
+                      <DockPanel Margin="0,0,0,14" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_AreaLevel">
+                        <Border DockPanel.Dock="Right" Theme="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center">
+                          <StackPanel Orientation="Horizontal">
+                            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Beginner}"
+                                         IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" />
+                            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Standard}"
+                                         IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
+                            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Expert}"
+                                         IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
+                          </StackPanel>
+                        </Border>
+                        <StackPanel Margin="0,0,16,0">
+                          <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" />
+                          <TextBlock Text="{Binding Description}" Theme="{StaticResource Text.SettingHint}" />
+                        </StackPanel>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- Hinweise -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.Hints}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_Hints}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_ShowToolTips}" IsChecked="{Binding ShowToolTips}"
+                          loc:ContextHelp.Key="Help_SettingsShowToolTips" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_ExtendedToolTips}" IsChecked="{Binding ShowExtendedToolTips}"
+                          IsEnabled="{Binding ShowToolTips}" Margin="24,8,0,0" loc:ContextHelp.Key="Help_SettingsExtendedToolTips" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_ShowTips}" IsChecked="{Binding ShowTips}"
+                          loc:ContextHelp.Key="Help_SettingsShowTips" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_SmartDoctor}" Theme="{StaticResource Text.CardTitle}" />
+                <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_SmartDoctorMode">
+                  <StackPanel Orientation="Horizontal">
+                    <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SmartDoctor" Content="{loc:Loc SmartDoctor_Always}"
+                                 IsChecked="{Binding SmartDoctorMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static settings:SmartDoctorMode.Always}}" />
+                    <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SmartDoctor" Content="{loc:Loc SmartDoctor_OnProblems}"
+                                 IsChecked="{Binding SmartDoctorMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static settings:SmartDoctorMode.OnProblems}}" />
+                    <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SmartDoctor" Content="{loc:Loc SmartDoctor_Off}"
+                                 IsChecked="{Binding SmartDoctorMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static settings:SmartDoctorMode.Off}}" />
+                  </StackPanel>
+                </Border>
+                <TextBlock Text="{loc:Loc Settings_SmartDoctorHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
+                <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Settings_ResetDoctorHints}" Command="{Binding ResetDoctorHintsCommand}"
+                        HorizontalAlignment="Left" Margin="0,6,0,0" IsVisible="{Binding HasDisabledDoctorHints}" loc:ContextHelp.Key="Help_SettingsResetDoctorHints" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_OfferLearningPaths}" IsChecked="{Binding OfferLearningPaths}"
+                          Margin="0,12,0,0" loc:ContextHelp.Key="Help_SettingsLearningPaths" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_ShowShortcutHints}" IsChecked="{Binding ShowShortcutHints}"
+                          Margin="0,12,0,0" loc:ContextHelp.Key="Help_SettingsShortcutHints" />
+                <TextBlock Text="{loc:Loc Settings_ShowShortcutHintsHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- Barrierefreiheit -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.Accessibility}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_Accessibility}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_HighContrast}" IsChecked="{Binding IsHighContrast}"
+                          loc:ContextHelp.Key="Help_SettingsHighContrast" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_ReduceMotion}" IsChecked="{Binding ReduceMotion}"
+                          loc:ContextHelp.Key="Help_SettingsReduceMotion" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_AnnounceClipping}" IsChecked="{Binding AnnounceClipping}"
+                          loc:ContextHelp.Key="Help_SettingsAnnounceClipping" />
+                <TextBlock Text="{loc:Loc Settings_AccessibilityHint}" Theme="{StaticResource Text.SettingHint}" Margin="0,12,0,0" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- Audio -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.Audio}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_Audio}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{Binding DataContext.AudioDeviceText, RelativeSource={RelativeSource AncestorType=UserControl}}" Theme="{StaticResource Text.BodyStrong}"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding AudioFormatText}" Theme="{StaticResource Text.SettingHint}" />
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                  <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Settings_ChangeAudioDevice}" Padding="12,0"
+                          Command="{Binding DataContext.ShowAudioSettingsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          loc:ContextHelp.Key="Help_AudioSettings" />
+                  <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Settings_TestTone}" Margin="8,0,0,0" Command="{Binding TestToneCommand}"
+                          loc:ContextHelp.Key="Help_TestTone" />
+                </StackPanel>
+                <TextBlock Text="{Binding DataContext.DropoutText, RelativeSource={RelativeSource AncestorType=UserControl}}" Theme="{StaticResource Text.SettingHint}"
+                           Margin="0,12,0,0" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_MonitorProtection}" IsChecked="{Binding IsMonitorProtectionEnabled}"
+                          Margin="0,12,0,0" loc:ContextHelp.Key="Help_SettingsMonitorProtection" />
+                <TextBlock Text="{loc:Loc Settings_MonitorProtectionHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
+              </StackPanel>
+            </controls:Plate>
+            <!-- Audio-Diagnose: wie knapp die Berechnung ist und woran es liegt -->
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}" loc:ContextHelp.Title="{loc:Loc Diagnostics_Title}" loc:ContextHelp.Key="Help_AudioDiagnostics">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Diagnostics_Title}" Theme="{StaticResource Text.CardTitle}" />
+                <TextBlock Text="{Binding DataContext.AudioDiagnosticsText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                           Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" LineHeight="20" Margin="0,4,0,0" />
+                <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Diagnostics_Reset}" HorizontalAlignment="Left" Padding="12,0" Margin="0,8,0,0"
+                        Command="{Binding DataContext.ResetAudioDiagnosticsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        loc:ContextHelp.Key="Help_AudioDiagnostics" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_AudioInput}" Theme="{StaticResource Text.CardTitle}" />
+                <TextBlock Text="{Binding AudioInputText}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_RecordingOffset}" Theme="{StaticResource Text.CardTitle}" />
+                <DockPanel loc:ContextHelp.Key="Help_RecordingOffset">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding RecordingOffsetText}" Theme="{StaticResource Text.Value}" Width="72" TextAlignment="Right"
+                             VerticalAlignment="Center" />
+                  <Slider Theme="{StaticResource Slider.Volume}" Minimum="-200" Maximum="200" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True"
+                          TickFrequency="1" Value="{Binding RecordingOffsetMilliseconds}" AutomationProperties.Name="{loc:Loc Settings_RecordingOffset}" />
+                </DockPanel>
+                <TextBlock Text="{loc:Loc Settings_RecordingOffsetHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
+                <!-- Kopfhörer-Hinweis und Latenzmessung per Kabel -->
+                <Border Margin="0,10,0,0" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" loc:ContextHelp.Key="Help_HeadphoneHint"
+                        IsVisible="{Binding DataContext.HasHeadphoneHint, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                  <Border.Theme>
+                    <ControlTheme TargetType="Border">
+                      <Setter Property="Background" Value="{DynamicResource Brush.Status.Ok.Soft}" />
+                      <Setter Property="wpf:Triggers.Style">
+                        <wpf:TriggerCollection>
+                          <wpf:DataTrigger Binding="{Binding DataContext.IsSpeakerOutput, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                            <wpf:Setter Property="Background" Value="{DynamicResource Brush.Status.Warn.Soft}" />
+                          </wpf:DataTrigger>
+                        </wpf:TriggerCollection>
+                      </Setter>
+                    </ControlTheme>
+                  </Border.Theme>
+                  <TextBlock Text="{Binding DataContext.HeadphoneHintText, RelativeSource={RelativeSource AncestorType=UserControl}}" Theme="{StaticResource Text.Small}"
+                             TextWrapping="Wrap" />
+                </Border>
+                <StackPanel Margin="0,10,0,0" DataContext="{Binding DataContext.LatencyMeasurement, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            loc:ContextHelp.Key="Help_LatencyMeasure">
+                  <TextBlock Text="{loc:Loc Latency_Title}" Theme="{StaticResource Text.BodyStrong}" />
+                  <TextBlock Text="{loc:Loc Latency_Hint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,2,0,6" />
+                  <DockPanel>
+                    <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Latency_Start}" Command="{Binding StartCommand}"
+                            Padding="12,0" />
+                    <ProgressBar Margin="10,0,0,0" Height="6" VerticalAlignment="Center" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
+                                 IsVisible="{Binding IsRunning}" />
+                  </DockPanel>
+                  <TextBlock Text="{Binding ResultText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_LoopFolders}" Theme="{StaticResource Text.CardTitle}" />
+                <ItemsControl ItemsSource="{Binding LoopFolders}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <DockPanel Margin="0,0,0,4">
+                        <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕"
+                                Command="{Binding DataContext.RemoveLoopFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" AutomationProperties.Name="{loc:Loc Settings_RemoveFolder}" loc:ContextHelp.Key="Help_SettingsRemoveFolder" />
+                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Settings_AddFolder}" HorizontalAlignment="Left" Click="AddLoopFolder_Click"
+                        Margin="0,4,0,0" loc:ContextHelp.Key="Help_LoopFolders" />
+                <TextBlock Text="{loc:Loc Settings_LoopFoldersHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- MIDI -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.Midi}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_Midi}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Midi_NoDevices}" Theme="{StaticResource Text.SettingHint}" IsVisible="{Binding HasNoMidiDevices}" />
+                <ItemsControl ItemsSource="{Binding MidiDeviceNames}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <DockPanel Margin="0,0,0,6">
+                        <TextBlock DockPanel.Dock="Left" Theme="{StaticResource Text.Icon}" Text="&#xEC4F;" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding}" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{loc:Loc Settings_MidiHint}" Theme="{StaticResource Text.SettingHint}" Margin="0,8,0,0" />
+              </StackPanel>
+            </controls:Plate>
+            <!-- Mackie Control: Motorfader-Pult mit Display -->
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}" loc:ContextHelp.Key="Help_Mackie">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Mackie_Title}" Theme="{StaticResource Text.CardTitle}" />
+                <DockPanel Margin="0,0,0,4">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Mackie_Input}" Width="90" VerticalAlignment="Center" />
+                  <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                          AutomationProperties.Name="{loc:Loc Mackie_Input}">
+                    <Button.ContextMenu>
+                      <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding MackieInputMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock TextTrimming="CharacterEllipsis">
+                      <Run Text="{Binding MackieInputText, Mode=OneWay}" />
+                    </TextBlock>
+                  </Button>
+                </DockPanel>
+                <DockPanel Margin="0,0,0,6">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Mackie_Output}" Width="90" VerticalAlignment="Center" />
+                  <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                          AutomationProperties.Name="{loc:Loc Mackie_Output}">
+                    <Button.ContextMenu>
+                      <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding MackieOutputMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock TextTrimming="CharacterEllipsis">
+                      <Run Text="{Binding MackieOutputText, Mode=OneWay}" />
+                    </TextBlock>
+                  </Button>
+                </DockPanel>
+                <TextBlock Text="{Binding MackieStatusText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Loc Mackie_Hint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,6,0,0" />
+              </StackPanel>
+            </controls:Plate>
+            <!-- MIDI-Learn -->
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}" loc:ContextHelp.Key="Help_MidiLearn">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc MidiLearn_Title}" Theme="{StaticResource Text.CardTitle}" />
+                <TextBlock Text="{Binding MidiMappingCountText}" />
+                <TextBlock Text="{loc:Loc Settings_MidiLearnHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,6,0,0" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- Tastenkürzel -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.Shortcuts}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_Shortcuts}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_ShortcutsHint}" Theme="{StaticResource Text.SettingHint}" />
+                <DockPanel Margin="0,4,0,4" loc:ContextHelp.Key="Help_KeymapTemplate">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Settings_KeymapTemplate}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                          AutomationProperties.Name="{loc:Loc Settings_KeymapTemplate}">
+                    <Button.ContextMenu>
+                      <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding KeymapTemplateMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock TextTrimming="CharacterEllipsis">
+                      <Run Text="{Binding KeymapTemplateName, Mode=OneWay}" />
+                    </TextBlock>
+                  </Button>
+                </DockPanel>
+                <TextBox Theme="{StaticResource TextBox.Search}" Text="{Binding ShortcutFilter, UpdateSourceTrigger=PropertyChanged}" Width="320"
+                         HorizontalAlignment="Left" Margin="0,4,0,8" AutomationProperties.Name="{loc:Loc Browser_Search}"
+                         loc:ContextHelp.Key="Help_SettingsShortcutSearch" />
+                <TextBlock Text="{Binding ShortcutMessage}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Warn.Text}" Margin="0,0,0,6" />
+                <ItemsControl ItemsSource="{Binding FilteredShortcuts}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type viewModels:ShortcutSettingViewModel}">
+                      <DockPanel Margin="0,0,0,4">
+                        <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕" Command="{Binding ClearCommand}"
+                                loc:ContextHelp.Title="{loc:Loc Settings_ShortcutClear}" AutomationProperties.Name="{loc:Loc Settings_ShortcutClear}"
+                                loc:ContextHelp.Key="Help_SettingsShortcutClear" />
+                        <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Content="↺" Command="{Binding ResetCommand}"
+                                loc:ContextHelp.Title="{loc:Loc Settings_ShortcutReset}" AutomationProperties.Name="{loc:Loc Settings_ShortcutReset}"
+                                loc:ContextHelp.Key="Help_SettingsShortcutReset" />
+                        <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" MinWidth="150" Margin="8,0,4,0" Command="{Binding StartRecordingCommand}"
+                                loc:ContextHelp.Title="{loc:Loc Settings_ShortcutRecord}" loc:ContextHelp.Key="Help_ShortcutRecord">
+                          <Grid>
+                            <TextBlock Text="{Binding ShortcutText}" IsVisible="{Binding IsRecording, Converter={StaticResource InverseBooleanToVisibility}}" />
+                            <TextBlock Text="{loc:Loc Settings_ShortcutPress}" Foreground="{DynamicResource Brush.Accent.Text}" IsVisible="{Binding IsRecording}" />
+                          </Grid>
+                        </Button>
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding Group}" Theme="{StaticResource Text.Caption}" Width="96" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- Plugins (Etappe 9b) -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.Plugins}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_Plugins}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_PluginsIntro}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" loc:ContextHelp.Key="Help_PluginSandbox" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_PluginScan}" Theme="{StaticResource Text.CardTitle}" />
+                <TextBlock Text="{Binding DataContext.PluginScanText, RelativeSource={RelativeSource AncestorType=UserControl}}" TextWrapping="Wrap" />
+                <Border Margin="0,8,0,0" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}" MaxWidth="560"
+                        HorizontalAlignment="Left" IsVisible="{Binding DataContext.HasVst2Notice, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        loc:ContextHelp.Key="Help_PluginVst2">
+                  <TextBlock Text="{Binding DataContext.Vst2NoticeText, RelativeSource={RelativeSource AncestorType=UserControl}}" Theme="{StaticResource Text.Small}"
+                             Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" />
+                </Border>
+                <ProgressBar Height="4" Margin="0,6,0,0" IsIndeterminate="True" Width="320" HorizontalAlignment="Left"
+                             IsVisible="{Binding DataContext.IsPluginScanRunning, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                  <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Settings_PluginScanNow}" Padding="12,0" loc:ContextHelp.Key="Help_PluginScan"
+                          Command="{Binding DataContext.ScanPluginsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                  <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Settings_PluginRescanAll}" Padding="12,0" Margin="8,0,0,0"
+                          loc:ContextHelp.Key="Help_PluginRescan"
+                          Command="{Binding DataContext.RescanAllPluginsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                  <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Settings_PluginScanCancel}" Margin="8,0,0,0"
+                          Command="{Binding DataContext.CancelPluginScanCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          IsVisible="{Binding DataContext.IsPluginScanRunning, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          loc:ContextHelp.Key="Help_SettingsPluginScanCancel" />
+                </StackPanel>
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_PluginScanOnStart}" IsChecked="{Binding ScanPluginsOnStart}"
+                          Margin="0,8,0,0" loc:ContextHelp.Key="Help_SettingsPluginScanOnStart" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_PluginFolders}" Theme="{StaticResource Text.CardTitle}" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_PluginStandardFolders}"
+                          IsChecked="{Binding UseStandardPluginFolders}" loc:ContextHelp.Key="Help_SettingsPluginStandardFolders" />
+                <ItemsControl ItemsSource="{Binding StandardPluginFolders}" Margin="24,2,0,6">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding PluginFolders}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <DockPanel Margin="0,0,0,4">
+                        <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕"
+                                Command="{Binding DataContext.RemovePluginFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" AutomationProperties.Name="{loc:Loc Settings_RemoveFolder}" loc:ContextHelp.Key="Help_SettingsRemoveFolder" />
+                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Settings_AddFolder}" HorizontalAlignment="Left" Click="AddPluginFolder_Click"
+                        Margin="0,4,0,0" loc:ContextHelp.Key="Help_PluginFolders" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_PluginProblems}" Theme="{StaticResource Text.CardTitle}" />
+                <TextBlock Text="{loc:Loc Settings_PluginNoProblems}" Theme="{StaticResource Text.SettingHint}"
+                           IsVisible="{Binding DataContext.HasPluginProblems, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+                <ItemsControl ItemsSource="{Binding DataContext.PluginProblems, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              loc:ContextHelp.Key="Help_PluginProblems">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Margin="0,0,0,4" Padding="8,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
+                              ToolTip.Tip="{Binding Path}">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Problem}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Warn.Text}"
+                                     TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{loc:Loc Settings_PluginHostMissing}" Theme="{StaticResource Text.SettingHint}" Foreground="{DynamicResource Brush.Status.Warn.Text}"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding DataContext.IsPluginHostAvailable, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- Sample-Bibliothek: Pakete der VCSL (CC0) laden und entfernen; Klänge für AF Sampler und AF Pads -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.SampleLibrary}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_SampleLibrary}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc SampleLibrary_Title}" Theme="{StaticResource Text.CardTitle}" />
+                <TextBlock Text="{loc:Loc SampleLibrary_Intro}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding SampleLibrary.Rows}" Focusable="False" loc:ContextHelp.Key="Help_SampleLibrary">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="80" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" />
+                          <TextBlock Text="{Binding Description}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                                     TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding StateText}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                                     TextTrimming="CharacterEllipsis" />
+                          <ProgressBar Height="6" Margin="0,3,0,0" Minimum="0" Maximum="1" Value="{Binding Fraction, Mode=OneWay}"
+                                       Foreground="{DynamicResource Brush.Accent}" Background="{DynamicResource Brush.Surface.Lane}" BorderThickness="0"
+                                       IsVisible="{Binding IsDownloading}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                        <Button Grid.Column="2" Theme="{StaticResource Button.Secondary}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" MinWidth="96"
+                                VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel Margin="0,8,0,0">
+                  <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc SampleLibrary_DownloadAll}"
+                          Command="{Binding SampleLibrary.DownloadAllCommand}" MinWidth="96" />
+                  <TextBlock Text="{Binding SampleLibrary.UsedSpaceText}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="{Binding SampleLibrary.SourceText}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- KI-Modelle: Stem-Trennung des AF Sampler (Modelle, Rechengerät, wo die Stems liegen) -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.AiModels}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_AiModels}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Stems_SettingsModels}" Theme="{StaticResource Text.CardTitle}" />
+                <TextBlock Text="{loc:Loc Stems_SettingsIntro}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <Grid Margin="0,0,0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{loc:Loc Stems_ColumnModel}" Theme="{StaticResource Text.Overline}" />
+                  <TextBlock Grid.Column="1" Text="{loc:Loc Stems_ColumnSize}" Theme="{StaticResource Text.Overline}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Stems.Rows}" Focusable="False" loc:ContextHelp.Key="Help_Stems_Models">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type stems:StemModelRowViewModel}">
+                      <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="90" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <RadioButton GroupName="StemDefaultModel" IsChecked="{Binding IsDefault}" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource Brush.Text.Primary}" AutomationProperties.Name="{Binding Name}"
+                                     ToolTip.Tip="{loc:Loc Stems_MakeDefault}">
+                          <StackPanel>
+                            <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" />
+                            <TextBlock Text="{Binding StateText}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                                       TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </RadioButton>
+                        <TextBlock Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Theme="{StaticResource Button.Secondary}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" MinWidth="96" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Stems_SettingsDevice}" Theme="{StaticResource Text.CardTitle}" />
+                <ItemsControl ItemsSource="{Binding Stems.Devices}" Focusable="False" loc:ContextHelp.Key="Help_Stems_Device">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type stems:StemOptionViewModel}">
+                      <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="StemSettingsDevice" IsChecked="{Binding IsSelected}" Margin="0,0,0,6">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name}" />
+                          <TextBlock Text="{Binding Note}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </RadioButton>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Stems_SettingsLocation}" Theme="{StaticResource Text.CardTitle}" />
+                <ItemsControl ItemsSource="{Binding Stems.Locations}" Focusable="False" loc:ContextHelp.Key="Help_Stems_Location">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type stems:StemOptionViewModel}">
+                      <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="StemSettingsLocation" IsChecked="{Binding IsSelected}" Content="{Binding Name}"
+                                   Margin="0,0,0,6" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                  <TextBlock Text="{Binding Stems.UsedSpaceText}" VerticalAlignment="Center" />
+                  <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Stems_CleanUp}" Command="{Binding Stems.CleanUpCommand}" Margin="8,0,0,0"
+                          loc:ContextHelp.Key="Help_StemsCleanUp" />
+                </StackPanel>
+                <TextBlock Text="{loc:Loc Stems_RightsNote}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,10,0,0" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+        <!-- Erweitert -->
+        <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.Advanced}, Mode=OneWay}">
+          <TextBlock Text="{loc:Loc SettingsCategory_Advanced}" Theme="{StaticResource Text.SettingsHeading}" />
+          <controls:MasonryPanel>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_LoudnessTarget}" Theme="{StaticResource Text.CardTitle}" />
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Theme="{StaticResource Text.Value}" Width="72" TextAlignment="Right" VerticalAlignment="Center">
+                    <Run Text="{Binding LoudnessTargetLufs, Mode=OneWay}" />
+                    <Run Text=" LUFS" />
+                  </TextBlock>
+                  <Slider Theme="{StaticResource Slider.Volume}" Minimum="-24" Maximum="-8" SmallChange="1" LargeChange="2" IsSnapToTickEnabled="True" TickFrequency="1"
+                          Value="{Binding LoudnessTargetLufs}" loc:ContextHelp.Key="Help_SettingsLoudnessTarget" />
+                </DockPanel>
+                <TextBlock Text="{loc:Loc Settings_LoudnessTargetHint}" Theme="{StaticResource Text.SettingHint}" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_SoundFolders}" Theme="{StaticResource Text.CardTitle}" />
+                <ItemsControl ItemsSource="{Binding SoundFolders}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <DockPanel Margin="0,0,0,4">
+                        <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕"
+                                Command="{Binding DataContext.RemoveSoundFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" AutomationProperties.Name="{loc:Loc Settings_RemoveFolder}" loc:ContextHelp.Key="Help_SettingsRemoveFolder" />
+                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Settings_AddFolder}" HorizontalAlignment="Left" Click="AddFolder_Click"
+                        Margin="0,4,0,0" loc:ContextHelp.Key="Help_SettingsAddFolder" />
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_Engine}" Theme="{StaticResource Text.CardTitle}" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_Precompute}" loc:ContextHelp.Key="Help_Precompute"
+                          IsChecked="{Binding DataContext.IsPrecomputeEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <TextBlock Text="{loc:Loc Settings_PrecomputeHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
+                <DockPanel Margin="0,8,0,0" IsEnabled="{Binding DataContext.IsPrecomputeEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Settings_PrecomputeInterval}" Width="150" TextWrapping="Wrap" VerticalAlignment="Center"
+                             Margin="0,0,8,0" />
+                  <TextBlock DockPanel.Dock="Right" Theme="{StaticResource Text.Value}" Width="60" TextAlignment="Right" VerticalAlignment="Center">
+                    <Run Text="{Binding PrecomputeCheckIntervalSeconds, Mode=OneWay}" />
+                    <Run Text=" s" />
+                  </TextBlock>
+                  <Slider Theme="{StaticResource Slider.Volume}" Minimum="2" Maximum="120" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="1"
+                          Value="{Binding PrecomputeCheckIntervalSeconds}" loc:ContextHelp.Key="Help_PrecomputeInterval"
+                          AutomationProperties.Name="{loc:Loc Settings_PrecomputeInterval}" />
+                </DockPanel>
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_DiagnosticsLog}" loc:ContextHelp.Key="Help_DiagnosticsLog"
+                          IsChecked="{Binding DataContext.IsDiagnosticsLogEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <TextBlock Text="{loc:Loc Settings_DiagnosticsLogHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
+                <TextBlock Theme="{StaticResource Text.SettingHint}">
+                  <Run Text="{Binding AudioWorkerThreadCount, Mode=OneWay}" />
+                  <Run Text=" " />
+                  <Run Text="{loc:Loc Status_WorkerThreads}" />
+                </TextBlock>
+              </StackPanel>
+            </controls:Plate>
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Settings_File}" Theme="{StaticResource Text.CardTitle}" />
+                <TextBlock Text="{Binding SettingsFilePath}" Theme="{StaticResource Text.SettingHint}" />
+              </StackPanel>
+            </controls:Plate>
+          </controls:MasonryPanel>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -1,0 +1,856 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters"
+             xmlns:viewModels="clr-namespace:AF.Mixer.ViewModels;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.MixerView">
+  <!-- DataContext: MainViewModel (Spuren, Master, Komplexitätsstufe). -->
+  <UserControl.Resources>
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <ControlTheme x:Key="Border.ChannelStrip" TargetType="Border">
+      <!-- Tiefe wie im Entwurf: Verlauf, Lichtkante oben, weicher Schatten (controls:Plate). -->
+      <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
+      <Setter Property="controls:Plate.ShadowDepth" Value="4" />
+      <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
+      <Setter Property="Width" Value="112" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
+      <!-- Entwurf: keine Kontur – Verlauf, Lichtkante und Schatten heben den Kanalzug ab. -->
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+            <wpf:Setter Property="Width" Value="104" />
+            <wpf:Setter Property="Margin" Value="0,0,6,0" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Kanalzug einer Spur: anklickbar, die gewählte Spur ist hervorgehoben (ihre Geräte-Kette steht unter dem Mixer bzw. im Dock). -->
+    <ControlTheme x:Key="Border.TrackStrip" TargetType="Border" BasedOn="{StaticResource Border.ChannelStrip}">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection BasedOn="{StaticResource Border.ChannelStrip}">
+          <!-- Wird die Spur gerade gezogen, tritt ihr Kanalzug zurück. -->
+          <wpf:DataTrigger Binding="{Binding IsBeingMoved}" Value="True">
+            <wpf:Setter Property="Opacity" Value="0.4" />
+          </wpf:DataTrigger>
+          <wpf:DataTrigger Binding="{Binding IsSelected}" Value="True">
+            <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+            <wpf:Setter Property="Background" Value="{DynamicResource Brush.Depth.Card.Selected}" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Bus (Gruppe, Hall, Echo): anklickbar; zeigt die Geräte-Kette seine Effekte, ist er wie eine gewählte Spur markiert. -->
+    <ControlTheme x:Key="Border.BusStrip" TargetType="Border" BasedOn="{StaticResource Border.ChannelStrip}">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection BasedOn="{StaticResource Border.ChannelStrip}">
+          <wpf:DataTrigger Binding="{Binding DeviceTarget.IsSelected}" Value="True">
+            <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+            <wpf:Setter Property="Background" Value="{DynamicResource Brush.Depth.Card.Selected}" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Summe: breiter als die übrigen Kanalzüge. -->
+    <ControlTheme x:Key="Border.MasterStrip" TargetType="Border" BasedOn="{StaticResource Border.ChannelStrip}">
+      <Setter Property="Width" Value="136" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection BasedOn="{StaticResource Border.ChannelStrip}">
+          <wpf:DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+            <wpf:Setter Property="Width" Value="124" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Gravierte Trennlinie zwischen den Abschnitten eines Kanalzugs (oben dunkel, darunter hell). -->
+    <ControlTheme x:Key="Border.Engrave" TargetType="Border">
+      <Setter Property="Height" Value="2" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Engrave}" />
+    </ControlTheme>
+    <!-- Eingelassenes Feld im Kanalzug (Effekt-Steckplätze, Eingang): Mulde mit Schattenkante oben. -->
+    <ControlTheme x:Key="Border.Rack" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Brush.Depth.Well}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Depth.Inset.Edge}" />
+      <Setter Property="BorderThickness" Value="0,1,0,1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </ControlTheme>
+    <!-- Namensschild unten im Kanalzug: Spurfarbe mit Verlauf, Lichtkante und kleinem Schatten. -->
+    <ControlTheme x:Key="Plate.NamePlate" TargetType="controls:Plate">
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Margin" Value="5,8,5,5" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow.Small}" />
+      <Setter Property="controls:Plate.ShadowDepth" Value="2" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+            <wpf:Setter Property="Height" Value="22" />
+            <wpf:Setter Property="Margin" Value="4,6,4,4" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Pegelfenster neben dem Fader: gleiche Länge, in der Detailansicht schmal. -->
+    <ControlTheme x:Key="MeterBridge.Strip" TargetType="controls:MeterBridge">
+      <Setter Property="Height" Value="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+      <Setter Property="IsCompact" Value="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+      <Setter Property="Margin" Value="8,0,0,0" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+            <wpf:Setter Property="Margin" Value="5,0,0,0" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Spitzenpegel seit dem Zurücksetzen: Anzeigefeld, Klick setzt zurück; rot, sobald übersteuert. Nur im Vollbild. -->
+    <ControlTheme x:Key="Button.PeakReadout" TargetType="Button">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Margin" Value="4,0,0,0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Border Theme="{StaticResource Border.Readout}">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:DataTrigger Binding="{Binding Peak.HasClipped}" Value="True">
+                  <wpf:Setter TargetName="PeakText" Property="Foreground" Value="{DynamicResource Brush.Meter.Clip}" />
+                </wpf:DataTrigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <TextBlock x:Name="PeakText" Theme="{StaticResource Text.Readout}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Primary}"
+                       Text="{Binding Peak.Text}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+            <wpf:Setter Property="IsVisible" Value="False" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Nur in der Detailansicht (Dock). -->
+    <ControlTheme x:Key="Panel.CompactOnly" TargetType="Control">
+      <Setter Property="IsVisible" Value="False" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+            <wpf:Setter Property="IsVisible" Value="True" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Nur im Vollbild: Eingang, Inserts, Ausgang. -->
+    <ControlTheme x:Key="Panel.FullOnly" TargetType="Control">
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+            <wpf:Setter Property="IsVisible" Value="False" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+  </UserControl.Resources>
+  <DockPanel>
+    <DockPanel.Theme>
+      <!-- Im Detailbereich (kompakt) derselbe Hintergrund wie die Geräte-Kette daneben; die Vollansicht bleibt, wie sie ist. -->
+      <ControlTheme TargetType="DockPanel">
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface.Panel}" />
+        <Setter Property="wpf:Triggers.Style">
+          <wpf:TriggerCollection>
+            <wpf:DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+              <wpf:Setter Property="Background" Value="{DynamicResource Brush.Surface.Base}" />
+            </wpf:DataTrigger>
+          </wpf:TriggerCollection>
+        </Setter>
+      </ControlTheme>
+    </DockPanel.Theme>
+    <!-- Ausgangs-Analyse ganz rechts: umschaltbare Ansichten des Signals hinter den Master-Effekten. Ein- und Ausschalten
+         wie bei den Effekten der Effekt-Kette: Schalter im Kopf; ausgeschaltet klappt die Karte zusammen – oben der
+         Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol. -->
+    <controls:Plate DockPanel.Dock="Right" Margin="0,12,12,12" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Depth.Card}"
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" DataContext="{Binding OutputAnalyzer}"
+                    controls:Plate.ShadowBrush="{DynamicResource Brush.Depth.Shadow}" controls:Plate.ShadowDepth="4"
+                    controls:Plate.Highlight="{DynamicResource Brush.Depth.Highlight}" loc:ContextHelp.Title="{loc:Loc Analyzer_Title}"
+                    loc:ContextHelp.Key="Help_Analyzer">
+      <controls:Plate.Theme>
+        <ControlTheme TargetType="Border">
+          <!-- Zusammengeklappt: Schalter (36 px) plus 10 px je Seite = 56 px, wie eine ausgeschaltete Effektkarte. -->
+          <Setter Property="Padding" Value="9,10" />
+          <Setter Property="wpf:Triggers.Style">
+            <wpf:TriggerCollection>
+              <wpf:DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                <wpf:Setter Property="Width" Value="300" />
+                <wpf:Setter Property="Padding" Value="12,10" />
+              </wpf:DataTrigger>
+            </wpf:TriggerCollection>
+          </Setter>
+        </ControlTheme>
+      </controls:Plate.Theme>
+      <Grid>
+        <DockPanel Width="36" IsVisible="{Binding IsExpanded, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_AnalyzerCollapse">
+          <CheckBox DockPanel.Dock="Top" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsExpanded}" Width="36" HorizontalAlignment="Center"
+                    AutomationProperties.Name="{loc:Loc Analyzer_Collapse}" loc:ContextHelp.Title="{loc:Loc Analyzer_Collapse}"
+                    loc:ContextHelp.Key="Help_AnalyzerCollapse" />
+          <Border DockPanel.Dock="Bottom" controls:DisplayScope.IsScreen="True" Width="36" Height="36" Margin="0,10,0,0" CornerRadius="{StaticResource Radius.Md}"
+                  Background="{DynamicResource Brush.Display.Background}" BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" BorderThickness="1">
+            <controls:EffectGlyph Width="24" Height="24" Kind="analyzer" Stroke="{DynamicResource Brush.Display.Label}" Accent="{DynamicResource Brush.Display.Text}" />
+          </Border>
+          <LayoutTransformControl HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0">
+            <LayoutTransformControl.LayoutTransform>
+              <RotateTransform Angle="-90" />
+            </LayoutTransformControl.LayoutTransform>
+            <TextBlock Text="{loc:Loc Analyzer_Title}" Theme="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+          </LayoutTransformControl>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding IsExpanded}">
+          <DockPanel DockPanel.Dock="Top">
+            <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsExpanded}" VerticalAlignment="Center" Margin="8,0,0,0"
+                      AutomationProperties.Name="{loc:Loc Analyzer_Collapse}" loc:ContextHelp.Title="{loc:Loc Analyzer_Collapse}"
+                      loc:ContextHelp.Key="Help_AnalyzerCollapse" />
+            <TextBlock Text="{loc:Loc Analyzer_Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+          <ComboBox DockPanel.Dock="Top" Theme="{StaticResource ComboBox.Compact}" Margin="0,4,0,6" ItemsSource="{Binding ModeNames}" SelectedIndex="{Binding ModeIndex}"
+                    loc:ContextHelp.Title="{loc:Loc Analyzer_ModeChoice}" AutomationProperties.Name="{loc:Loc Analyzer_ModeChoice}"
+                    loc:ContextHelp.Key="Help_AnalyzerMode" />
+          <TextBlock DockPanel.Dock="Bottom" Text="{Binding ReadoutText}" Theme="{StaticResource Text.Caption}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+          <Border controls:DisplayScope.IsScreen="True" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True">
+            <controls:OutputAnalyzerView Analyzer="{Binding}" MinHeight="60" AutomationProperties.Name="{loc:Loc Analyzer_Title}" />
+          </Border>
+        </DockPanel>
+      </Grid>
+    </controls:Plate>
+    <!-- Master -->
+    <controls:Plate DockPanel.Dock="Right" Theme="{StaticResource Border.MasterStrip}" Margin="0,12,8,12" DataContext="{Binding MasterChannel}"
+                    wpf:InputEvents.PreviewMouseLeftButtonDown="MasterStrip_PreviewMouseLeftButtonDown">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Height="3" CornerRadius="4,4,0,0" Background="{DynamicResource Brush.Text.Secondary}" />
+        <TextBlock DockPanel.Dock="Top" Margin="8,5,8,4" Text="{loc:Loc Strip_MasterSub}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
+                   IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+        <StackPanel DockPanel.Dock="Top">
+          <StackPanel Margin="8,6,8,7">
+            <TextBlock Text="{loc:Loc Strip_Sum}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,4"
+                       IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+            <Button Theme="{StaticResource Button.Secondary}" MinHeight="24" Padding="6,0" FontSize="{DynamicResource FontSize.Caption}" Content="{loc:Loc Mixer_Effects}"
+                    Command="{Binding DataContext.ShowMasterDevicesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    loc:ContextHelp.Title="{loc:Loc Mixer_EffectsTooltip}" loc:ContextHelp.Key="Help_MasterEffects" />
+            <Button Theme="{StaticResource Button.Secondary}" Margin="0,5,0,0" MinHeight="24" Padding="6,0" FontSize="{DynamicResource FontSize.Caption}"
+                    Content="{loc:Loc Master_OpenButton}"
+                    IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}"
+                    Command="{Binding DataContext.OpenMasterAssistantCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    loc:ContextHelp.Title="{loc:Loc Master_Title}" loc:ContextHelp.Key="Help_MasterOpen" />
+          </StackPanel>
+          <Border Theme="{StaticResource Border.Engrave}" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Top">
+          <!-- Lautheit (EBU R128) und True Peak: im Vollbild ein Display, in der Detailansicht eine Zeile -->
+          <StackPanel Margin="8,7,8,7" loc:ContextHelp.Title="{loc:Loc Loudness_Title}" loc:ContextHelp.Key="Help_Loudness">
+            <TextBlock Text="{loc:Loc Strip_Loudness}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,4"
+                       IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+            <Border Theme="{StaticResource Border.Readout}" Height="NaN" Padding="8,7,8,7">
+              <StackPanel>
+                <TextBlock Theme="{StaticResource Text.Readout}" FontSize="15" HorizontalAlignment="Left" Text="{Binding ShortTermLufsText}" />
+                <StackPanel Theme="{StaticResource Panel.FullOnly}">
+                  <ProgressBar Theme="{StaticResource ProgressBar.Meter.Single}" Height="4" Margin="0,6,0,6" Value="{Binding ShortTermLufsPosition, Mode=OneWay}" />
+                  <TextBlock FontFamily="{StaticResource FontFamily.Mono}" FontSize="10" Foreground="{DynamicResource Brush.Display.Label}"
+                             Text="{Binding LoudnessTargetText}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock FontFamily="{StaticResource FontFamily.Mono}" FontSize="10" Margin="0,3,0,0" Text="{Binding TruePeakText}" TextTrimming="CharacterEllipsis">
+                    <TextBlock.Theme>
+                      <ControlTheme TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+                        <Setter Property="wpf:Triggers.Style">
+                          <wpf:TriggerCollection>
+                            <wpf:DataTrigger Binding="{Binding IsTruePeakTooHigh}" Value="True">
+                              <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Meter.Clip}" />
+                            </wpf:DataTrigger>
+                          </wpf:TriggerCollection>
+                        </Setter>
+                      </ControlTheme>
+                    </TextBlock.Theme>
+                  </TextBlock>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <Border Theme="{StaticResource Border.Engrave}" />
+        </StackPanel>
+        <controls:Plate DockPanel.Dock="Bottom" Theme="{StaticResource Plate.NamePlate}" Background="{DynamicResource Brush.Text.Secondary}">
+          <Grid>
+            <Border CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Plate.Sheen}" BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}"
+                    BorderThickness="0,1,0,0" />
+            <TextBlock Text="{loc:Loc Master_Label}" Foreground="{DynamicResource Brush.Surface.Base}" FontWeight="SemiBold" FontSize="11.5" Margin="6,0"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </controls:Plate>
+        <Grid DockPanel.Dock="Bottom" Margin="7,8,7,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Border Theme="{StaticResource Border.Readout}">
+            <TextBlock Theme="{StaticResource Text.Readout}" Text="{Binding VolumeText}" />
+          </Border>
+          <Button Grid.Column="1" Theme="{StaticResource Button.PeakReadout}" Command="{Binding Peak.ResetCommand}"
+                  AutomationProperties.Name="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Title="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Key="Help_ClipIndicator" />
+        </Grid>
+        <!-- Fader mit Skala und Pegelfenster -->
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+          <controls:ChannelFader Height="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                 IsCompact="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{Binding VolumeDecibels}"
+                                 AutomationProperties.Name="{loc:Loc Master_Label}" loc:ContextHelp.Key="Help_MasterMeter" />
+          <controls:MeterBridge Theme="{StaticResource MeterBridge.Strip}" IsWide="True" loc:ContextHelp.Key="Help_PeakHold"
+                                Left="{Binding MeterLeftPosition, Mode=OneWay}" Right="{Binding MeterRightPosition, Mode=OneWay}"
+                                Peak="{Binding Peak.MarkerPosition, Mode=OneWay}" IsClipped="{Binding Peak.HasClipped, Mode=OneWay}" />
+        </StackPanel>
+        <Border />
+      </DockPanel>
+    </controls:Plate>
+    <!-- Return-Busse (Hall, Echo): gespeist über die Send-Regler der Spuren -->
+    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding ReturnBuses}" Margin="0,12,4,12">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="{x:Type viewModels:ReturnBusChannelViewModel}">
+          <controls:Plate Theme="{StaticResource Border.BusStrip}" loc:ContextHelp.Key="Help_ReturnBus"
+                          wpf:InputEvents.PreviewMouseLeftButtonDown="ReturnBusStrip_PreviewMouseLeftButtonDown">
+            <controls:Plate.ContextMenu>
+              <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+            </controls:Plate.ContextMenu>
+            <DockPanel>
+              <Border DockPanel.Dock="Top" Height="3" CornerRadius="4,4,0,0" Background="{DynamicResource Brush.Accent}" />
+              <TextBlock DockPanel.Dock="Top" Margin="8,5,8,4" Text="{loc:Loc Mixer_ReturnCaption}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
+                         IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+              <StackPanel DockPanel.Dock="Top">
+                <!-- Oben derselbe Abstand zum Farbstreifen wie bei den Spur-Kanälen (6 px) -->
+                <StackPanel Margin="7,6,7,7">
+                  <TextBlock Text="{loc:Loc Strip_Effects}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,4"
+                             IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+                  <Border Theme="{StaticResource Border.Rack}">
+                    <Button Theme="{StaticResource Button.MenuText}" Height="22" Padding="6,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            FontSize="{DynamicResource FontSize.Small}" loc:ContextHelp.Title="{loc:Loc Mixer_EffectsTooltip}"
+                            AutomationProperties.Name="{loc:Loc Mixer_EffectsTooltip}" loc:ContextHelp.Key="Help_ReturnEffects"
+                            Command="{Binding DataContext.ShowBusDevicesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                      <Grid>
+                        <TextBlock Text="{Binding EffectsSummary}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{loc:Loc Mixer_AddEffects}" Foreground="{DynamicResource Brush.Text.Secondary}">
+                          <TextBlock.Theme>
+                            <ControlTheme TargetType="TextBlock">
+                              <Setter Property="IsVisible" Value="False" />
+                              <Setter Property="wpf:Triggers.Style">
+                                <wpf:TriggerCollection>
+                                  <wpf:DataTrigger Binding="{Binding EffectsSummary}" Value="">
+                                    <wpf:Setter Property="IsVisible" Value="True" />
+                                  </wpf:DataTrigger>
+                                </wpf:TriggerCollection>
+                              </Setter>
+                            </ControlTheme>
+                          </TextBlock.Theme>
+                        </TextBlock>
+                      </Grid>
+                    </Button>
+                  </Border>
+                </StackPanel>
+                <Border Theme="{StaticResource Border.Engrave}" />
+              </StackPanel>
+              <controls:Plate DockPanel.Dock="Bottom" Theme="{StaticResource Plate.NamePlate}" Background="{DynamicResource Brush.Accent}">
+                <Grid>
+                  <Border CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Plate.Sheen}"
+                          BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" BorderThickness="0,1,0,0" />
+                  <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Brush.On.Accent}" FontWeight="SemiBold" FontSize="11.5" Margin="6,0"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </controls:Plate>
+              <Grid DockPanel.Dock="Bottom" Margin="7,8,7,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Theme="{StaticResource Border.Readout}">
+                  <TextBlock Theme="{StaticResource Text.Readout}" Text="{Binding VolumeText}" />
+                </Border>
+                <Button Grid.Column="1" Theme="{StaticResource Button.PeakReadout}" Command="{Binding Peak.ResetCommand}"
+                        AutomationProperties.Name="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Title="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Key="Help_PeakHold" />
+              </Grid>
+              <!-- Fader mit Skala und Pegelfenster -->
+              <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                <controls:ChannelFader Height="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       IsCompact="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       TrackBrush="{DynamicResource Brush.Accent}" Value="{Binding VolumeDecibels}" AutomationProperties.Name="{Binding Name}"
+                                       loc:ContextHelp.Key="Help_Fader" />
+                <controls:MeterBridge Theme="{StaticResource MeterBridge.Strip}" loc:ContextHelp.Key="Help_PeakHold" Left="{Binding MeterLeftPosition, Mode=OneWay}"
+                                      Right="{Binding MeterRightPosition, Mode=OneWay}" Peak="{Binding Peak.MarkerPosition, Mode=OneWay}"
+                                      IsClipped="{Binding Peak.HasClipped, Mode=OneWay}" />
+              </StackPanel>
+              <StackPanel DockPanel.Dock="Bottom">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,5">
+                  <ToggleButton Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_MuteShort}" IsChecked="{Binding IsMuted}" MinWidth="38"
+                                loc:ContextHelp.Title="{loc:Loc Track_MuteTooltip}" AutomationProperties.Name="{loc:Loc Track_MuteTooltip}"
+                                loc:ContextHelp.Key="Help_Mute" />
+                </StackPanel>
+                <Border Theme="{StaticResource Border.Engrave}" />
+              </StackPanel>
+              <Border />
+            </DockPanel>
+          </controls:Plate>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <!-- VCA-Gruppen: ein Fader verschiebt die Lautstärke mehrerer Spuren, ohne ihr Signal zusammenzuführen -->
+    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding VcaGroups}" Margin="0,12,4,12" IsVisible="{Binding HasVcaGroups}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="{x:Type viewModels:VcaGroupViewModel}">
+          <controls:Plate Theme="{StaticResource Border.ChannelStrip}" loc:ContextHelp.Key="Help_Vca">
+            <controls:Plate.ContextMenu>
+              <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+            </controls:Plate.ContextMenu>
+            <DockPanel>
+              <Border DockPanel.Dock="Top" Height="3" CornerRadius="4,4,0,0" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+              <TextBlock DockPanel.Dock="Top" Margin="8,5,8,4" Text="{Binding MemberText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
+                         IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+              <controls:Plate DockPanel.Dock="Bottom" Theme="{StaticResource Plate.NamePlate}"
+                              Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}">
+                <Grid>
+                  <Border CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Plate.Sheen}"
+                          BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" BorderThickness="0,1,0,0" />
+                  <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Brush.On.Color}" FontWeight="SemiBold" FontSize="11.5" Margin="6,0"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </controls:Plate>
+              <Grid DockPanel.Dock="Bottom" Margin="7,8,7,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Theme="{StaticResource Border.Readout}">
+                  <TextBlock Theme="{StaticResource Text.Readout}" Text="{Binding VolumeText}" />
+                </Border>
+              </Grid>
+              <!-- Fader mit Skala und Pegelfenster -->
+              <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                <controls:ChannelFader Height="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       IsCompact="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       TrackBrush="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" Value="{Binding VolumeDecibels}"
+                                       AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Key="Help_Vca" />
+              </StackPanel>
+              <StackPanel DockPanel.Dock="Bottom">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,5">
+                  <ToggleButton Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_MuteShort}" IsChecked="{Binding IsMuted}" MinWidth="38"
+                                loc:ContextHelp.Title="{loc:Loc Vca_MuteTooltip}" AutomationProperties.Name="{loc:Loc Vca_MuteTooltip}" loc:ContextHelp.Key="Help_Vca" />
+                </StackPanel>
+                <Border Theme="{StaticResource Border.Engrave}" />
+              </StackPanel>
+              <Border Theme="{StaticResource Border.Engrave}" DockPanel.Dock="Top" />
+              <Border />
+            </DockPanel>
+          </controls:Plate>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <!-- Gruppenbusse (Subgruppen): Spuren laufen hinein, der Bus in den Master oder einen anderen Bus -->
+    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding GroupBuses}" Margin="0,12,4,12" IsVisible="{Binding HasGroupBuses}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="{x:Type viewModels:GroupBusChannelViewModel}">
+          <controls:Plate Theme="{StaticResource Border.BusStrip}" loc:ContextHelp.Key="Help_GroupBus"
+                          wpf:InputEvents.PreviewMouseLeftButtonDown="GroupBusStrip_PreviewMouseLeftButtonDown">
+            <controls:Plate.ContextMenu>
+              <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+            </controls:Plate.ContextMenu>
+            <DockPanel>
+              <Border DockPanel.Dock="Top" Height="3" CornerRadius="4,4,0,0" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+              <TextBlock DockPanel.Dock="Top" Margin="8,5,8,4" Text="{Binding SourceText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
+                         IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+              <StackPanel DockPanel.Dock="Top">
+                <!-- Oben derselbe Abstand zum Farbstreifen wie bei den Spur-Kanälen (6 px) -->
+                <StackPanel Margin="7,6,7,7">
+                  <TextBlock Text="{loc:Loc Strip_Effects}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,4"
+                             IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+                  <Border Theme="{StaticResource Border.Rack}">
+                    <Button Theme="{StaticResource Button.MenuText}" Height="22" Padding="6,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            FontSize="{DynamicResource FontSize.Small}" loc:ContextHelp.Title="{loc:Loc Mixer_EffectsTooltip}"
+                            AutomationProperties.Name="{loc:Loc Mixer_EffectsTooltip}" loc:ContextHelp.Key="Help_GroupBusEffects"
+                            Command="{Binding DataContext.ShowGroupBusDevicesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}">
+                      <Grid>
+                        <TextBlock Text="{Binding EffectsSummary}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{loc:Loc Mixer_AddEffects}" Foreground="{DynamicResource Brush.Text.Secondary}">
+                          <TextBlock.Theme>
+                            <ControlTheme TargetType="TextBlock">
+                              <Setter Property="IsVisible" Value="False" />
+                              <Setter Property="wpf:Triggers.Style">
+                                <wpf:TriggerCollection>
+                                  <wpf:DataTrigger Binding="{Binding EffectsSummary}" Value="">
+                                    <wpf:Setter Property="IsVisible" Value="True" />
+                                  </wpf:DataTrigger>
+                                </wpf:TriggerCollection>
+                              </Setter>
+                            </ControlTheme>
+                          </TextBlock.Theme>
+                        </TextBlock>
+                      </Grid>
+                    </Button>
+                  </Border>
+                </StackPanel>
+                <Border Theme="{StaticResource Border.Engrave}" />
+              </StackPanel>
+              <controls:Plate DockPanel.Dock="Bottom" Theme="{StaticResource Plate.NamePlate}"
+                              Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}">
+                <Grid>
+                  <Border CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Plate.Sheen}"
+                          BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" BorderThickness="0,1,0,0" />
+                  <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Brush.On.Color}" FontWeight="SemiBold" FontSize="11.5" Margin="6,0"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </controls:Plate>
+              <Grid DockPanel.Dock="Bottom" Margin="7,8,7,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Theme="{StaticResource Border.Readout}">
+                  <TextBlock Theme="{StaticResource Text.Readout}" Text="{Binding VolumeText}" />
+                </Border>
+                <Button Grid.Column="1" Theme="{StaticResource Button.PeakReadout}" Command="{Binding Peak.ResetCommand}"
+                        AutomationProperties.Name="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Title="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Key="Help_PeakHold" />
+              </Grid>
+              <!-- Fader mit Skala und Pegelfenster -->
+              <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                <controls:ChannelFader Height="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       IsCompact="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       TrackBrush="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" Value="{Binding VolumeDecibels}"
+                                       AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Key="Help_Fader" />
+                <controls:MeterBridge Theme="{StaticResource MeterBridge.Strip}" loc:ContextHelp.Key="Help_PeakHold" Left="{Binding MeterLeftPosition, Mode=OneWay}"
+                                      Right="{Binding MeterRightPosition, Mode=OneWay}" Peak="{Binding Peak.MarkerPosition, Mode=OneWay}"
+                                      IsClipped="{Binding Peak.HasClipped, Mode=OneWay}" />
+              </StackPanel>
+              <StackPanel DockPanel.Dock="Bottom">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,5">
+                  <ToggleButton Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_MuteShort}" IsChecked="{Binding IsMuted}" MinWidth="38"
+                                loc:ContextHelp.Title="{loc:Loc Track_MuteTooltip}" AutomationProperties.Name="{loc:Loc Track_MuteTooltip}"
+                                loc:ContextHelp.Key="Help_Mute" />
+                </StackPanel>
+                <Border Theme="{StaticResource Border.Engrave}" />
+              </StackPanel>
+              <StackPanel DockPanel.Dock="Bottom" Theme="{StaticResource Panel.FullOnly}">
+                <StackPanel Margin="7,5,7,5" loc:ContextHelp.Key="Help_Output">
+                  <TextBlock Text="{loc:Loc Strip_Output}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,4" />
+                  <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                          AutomationProperties.Name="{loc:Loc Mixer_Output}">
+                    <Button.ContextMenu>
+                      <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding OutputMenu}" />
+                    </Button.ContextMenu>
+                    <TextBlock TextTrimming="CharacterEllipsis">
+                      <Run Text="{Binding OutputName, Mode=OneWay}" />
+                    </TextBlock>
+                  </Button>
+                </StackPanel>
+                <Border Theme="{StaticResource Border.Engrave}" />
+              </StackPanel>
+              <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding DataContext.ShowAdvancedChannelControls, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                <Grid Margin="7,5,7,5" HorizontalAlignment="Center">
+                  <!-- Vollbild: Regler, daneben Überschrift und Anzeigefeld -->
+                  <StackPanel Orientation="Horizontal" Theme="{StaticResource Panel.FullOnly}">
+                    <controls:RotaryKnob Width="36" Height="36" Minimum="-1" Maximum="1" SmallChange="0.05" DefaultValue="0" IsBipolar="True" Value="{Binding Pan}"
+                                         AutomationProperties.Name="{loc:Loc Track_PanLabel}" loc:ContextHelp.Key="Help_Pan" />
+                    <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Loc Strip_Pan}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,3" />
+                      <Border Theme="{StaticResource Border.Readout}" Width="42" Height="18">
+                        <TextBlock Theme="{StaticResource Text.Readout}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Primary}"
+                                   Text="{Binding PanText}" />
+                      </Border>
+                    </StackPanel>
+                  </StackPanel>
+                  <!-- Detailansicht: kleiner Regler und Wert -->
+                  <StackPanel Orientation="Horizontal" Theme="{StaticResource Panel.CompactOnly}">
+                    <controls:RotaryKnob Width="28" Height="28" Minimum="-1" Maximum="1" SmallChange="0.05" DefaultValue="0" IsBipolar="True" Value="{Binding Pan}"
+                                         AutomationProperties.Name="{loc:Loc Track_PanLabel}" loc:ContextHelp.Key="Help_Pan" />
+                    <TextBlock Text="{Binding PanText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" Margin="5,0,0,0" MinWidth="26" />
+                  </StackPanel>
+                </Grid>
+                <Border Theme="{StaticResource Border.Engrave}" />
+              </StackPanel>
+              <Border />
+            </DockPanel>
+          </controls:Plate>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <!-- Spuren -->
+    <ScrollViewer x:Name="TrackStripsScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Padding="12">
+      <ItemsControl x:Name="TrackStripsList" ItemsSource="{Binding Tracks}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type viewModels:TrackViewModel}">
+            <!-- Kanalzug; die Marken links und rechts erscheinen, während eine Spur gezogen wird (umordnen) -->
+            <Grid>
+              <controls:Plate Theme="{StaticResource Border.TrackStrip}" wpf:InputEvents.PreviewMouseLeftButtonDown="TrackStrip_PreviewMouseLeftButtonDown"
+                              wpf:InputEvents.MouseMove="TrackStrip_MouseMove" wpf:InputEvents.PreviewMouseLeftButtonUp="TrackStrip_PreviewMouseLeftButtonUp"
+                              wpf:InputEvents.LostMouseCapture="TrackStrip_LostMouseCapture" AutomationProperties.Name="{Binding Name}"
+                              loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_MixerSelectTrack">
+                <controls:Plate.ContextMenu>
+                  <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding HeaderMenu}" />
+                </controls:Plate.ContextMenu>
+                <DockPanel>
+                  <Border DockPanel.Dock="Top" Height="3" CornerRadius="4,4,0,0" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+                  <TextBlock DockPanel.Dock="Top" Margin="8,5,8,4" Text="{Binding PresetName}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
+                             IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+                  <StackPanel DockPanel.Dock="Top" IsVisible="{Binding ShowsInput, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                    <!-- Eingang (MIDI) – nur im Vollbild -->
+                    <StackPanel Margin="7,0,7,7" loc:ContextHelp.Key="Help_MidiInput">
+                      <TextBlock Text="{loc:Loc Strip_Input}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,4" />
+                      <Border Theme="{StaticResource Border.Rack}" Height="22" Padding="7,0">
+                        <TextBlock Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Primary}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Text="{Binding MidiInputText}" />
+                      </Border>
+                    </StackPanel>
+                    <Border Theme="{StaticResource Border.Engrave}" />
+                  </StackPanel>
+                  <controls:Plate DockPanel.Dock="Bottom" Theme="{StaticResource Plate.NamePlate}"
+                                  Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}">
+                    <Grid>
+                      <Border CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Plate.Sheen}"
+                              BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" BorderThickness="0,1,0,0" />
+                      <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Brush.On.Color}" FontWeight="SemiBold" FontSize="11.5" Margin="6,0"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                  </controls:Plate>
+                  <Grid DockPanel.Dock="Bottom" Margin="7,8,7,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Theme="{StaticResource Border.Readout}">
+                      <TextBlock Theme="{StaticResource Text.Readout}" Text="{Binding VolumeText}" />
+                    </Border>
+                    <Button Grid.Column="1" Theme="{StaticResource Button.PeakReadout}" Command="{Binding Peak.ResetCommand}"
+                            AutomationProperties.Name="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Title="{loc:Loc Strip_PeakTooltip}"
+                            loc:ContextHelp.Key="Help_PeakHold" />
+                  </Grid>
+                  <!-- Fader mit Skala und Pegelfenster -->
+                  <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                    <controls:ChannelFader Height="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           IsCompact="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           TrackBrush="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" Value="{Binding VolumeDecibels}"
+                                           AutomationProperties.Name="{loc:Loc Track_VolumeLabel}" loc:ContextHelp.Key="Help_Fader"
+                                           LiveValue="{Binding VolumeLiveDecibels, Mode=OneWay}" LiveBrush="{DynamicResource Brush.Modulation}" />
+                    <controls:MeterBridge Theme="{StaticResource MeterBridge.Strip}" loc:ContextHelp.Key="Help_PeakHold" Left="{Binding MeterLeftPosition, Mode=OneWay}"
+                                          Right="{Binding MeterRightPosition, Mode=OneWay}" Peak="{Binding Peak.MarkerPosition, Mode=OneWay}"
+                                          IsClipped="{Binding Peak.HasClipped, Mode=OneWay}" />
+                  </StackPanel>
+                  <StackPanel DockPanel.Dock="Bottom">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,5">
+                      <ToggleButton Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_MuteShort}" IsChecked="{Binding IsMuted}" MinWidth="30"
+                                    loc:ContextHelp.Title="{loc:Loc Track_MuteTooltip}" AutomationProperties.Name="{loc:Loc Track_MuteTooltip}"
+                                    loc:ContextHelp.Key="Help_Mute" />
+                      <ToggleButton Theme="{StaticResource ToggleButton.Solo}" Content="{loc:Loc Track_SoloShort}" IsChecked="{Binding IsSoloed}" Margin="5,0,0,0"
+                                    MinWidth="30" loc:ContextHelp.Title="{loc:Loc Track_SoloTooltip}" AutomationProperties.Name="{loc:Loc Track_SoloTooltip}"
+                                    loc:ContextHelp.Key="Help_Solo"
+                                    IsVisible="{Binding DataContext.ShowAdvancedChannelControls, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </StackPanel>
+                    <Border Theme="{StaticResource Border.Engrave}" />
+                  </StackPanel>
+                  <StackPanel DockPanel.Dock="Bottom" Theme="{StaticResource Panel.FullOnly}">
+                    <StackPanel Margin="7,5,7,5" loc:ContextHelp.Key="Help_Output">
+                      <TextBlock Text="{loc:Loc Strip_Output}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,4" />
+                      <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch"
+                              loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Mixer_Output}">
+                        <Button.ContextMenu>
+                          <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding OutputMenu}" />
+                        </Button.ContextMenu>
+                        <TextBlock TextTrimming="CharacterEllipsis">
+                          <Run Text="{Binding OutputName, Mode=OneWay}" />
+                        </TextBlock>
+                      </Button>
+                      <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch"
+                              loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Vca_Label}" Margin="0,4,0,0" loc:ContextHelp.Key="Help_Vca">
+                        <Button.ContextMenu>
+                          <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding VcaMenu}" />
+                        </Button.ContextMenu>
+                        <TextBlock TextTrimming="CharacterEllipsis">
+                          <Run Text="{loc:Loc Vca_Short}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                          <Run Text=" " />
+                          <Run Text="{Binding VcaName, Mode=OneWay}" />
+                        </TextBlock>
+                      </Button>
+                    </StackPanel>
+                    <Border Theme="{StaticResource Border.Engrave}" />
+                  </StackPanel>
+                  <StackPanel DockPanel.Dock="Bottom"
+                              IsVisible="{Binding DataContext.ShowAdvancedChannelControls, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                    <Grid Margin="7,5,7,5" HorizontalAlignment="Center">
+                      <!-- Vollbild: Regler, daneben Überschrift und Anzeigefeld -->
+                      <StackPanel Orientation="Horizontal" Theme="{StaticResource Panel.FullOnly}">
+                        <Grid>
+                          <!-- LFO auf dem Regler: der gerade klingende Wert als wandernder Punkt -->
+                          <controls:ModulationRing Width="44" Height="44" Margin="-4" Position="{Binding PanKnobPosition, Mode=OneWay}"
+                                                   LivePosition="{Binding PanLivePosition, Mode=OneWay}" Stroke="{DynamicResource Brush.Modulation}"
+                                                   LiveOutline="{DynamicResource Brush.Surface.Panel}" IsHitTestVisible="False" IsVisible="{Binding HasPanLive}" />
+                          <controls:RotaryKnob Width="36" Height="36" Minimum="-1" Maximum="1" SmallChange="0.05" DefaultValue="0" IsBipolar="True" Value="{Binding Pan}"
+                                               AutomationProperties.Name="{loc:Loc Track_PanLabel}" loc:ContextHelp.Key="Help_Pan" />
+                        </Grid>
+                        <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="{loc:Loc Strip_Pan}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,3" />
+                          <Border Theme="{StaticResource Border.Readout}" Width="42" Height="18">
+                            <TextBlock Theme="{StaticResource Text.Readout}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Primary}"
+                                       Text="{Binding PanText}" />
+                          </Border>
+                        </StackPanel>
+                      </StackPanel>
+                      <!-- Detailansicht: kleiner Regler und Wert -->
+                      <StackPanel Orientation="Horizontal" Theme="{StaticResource Panel.CompactOnly}">
+                        <Grid>
+                          <!-- LFO auf dem Regler: der gerade klingende Wert als wandernder Punkt -->
+                          <controls:ModulationRing Width="36" Height="36" Margin="-4" Position="{Binding PanKnobPosition, Mode=OneWay}"
+                                                   LivePosition="{Binding PanLivePosition, Mode=OneWay}" Stroke="{DynamicResource Brush.Modulation}"
+                                                   LiveOutline="{DynamicResource Brush.Surface.Panel}" IsHitTestVisible="False" IsVisible="{Binding HasPanLive}" />
+                          <controls:RotaryKnob Width="28" Height="28" Minimum="-1" Maximum="1" SmallChange="0.05" DefaultValue="0" IsBipolar="True" Value="{Binding Pan}"
+                                               AutomationProperties.Name="{loc:Loc Track_PanLabel}" loc:ContextHelp.Key="Help_Pan" />
+                        </Grid>
+                        <TextBlock Text="{Binding PanText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" Margin="5,0,0,0" MinWidth="26" />
+                      </StackPanel>
+                    </Grid>
+                    <Border Theme="{StaticResource Border.Engrave}" />
+                  </StackPanel>
+                  <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding ShowsSends, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                    <StackPanel Margin="7,5,7,5">
+                      <TextBlock Text="{loc:Loc Strip_Sends}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,4"
+                                 IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+                      <ItemsControl ItemsSource="{Binding Sends}" HorizontalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate DataType="{x:Type viewModels:SendViewModel}">
+                            <StackPanel Width="44" Margin="1,0" loc:ContextHelp.Key="{Binding HelpKey}">
+                              <Grid HorizontalAlignment="Center">
+                                <!-- LFO auf dem Regler: der gerade klingende Wert als wandernder Punkt -->
+                                <controls:ModulationRing Width="36" Height="36" Margin="-4" Position="{Binding Level, Mode=OneWay}"
+                                                         LivePosition="{Binding LivePosition, Mode=OneWay}" Stroke="{DynamicResource Brush.Modulation}"
+                                                         LiveOutline="{DynamicResource Brush.Surface.Panel}" IsHitTestVisible="False" IsVisible="{Binding HasLive}" />
+                                <controls:RotaryKnob Width="28" Height="28" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" DefaultValue="0"
+                                                     Value="{Binding Level}" AutomationProperties.Name="{Binding BusName}" loc:ContextHelp.Title="{Binding ToolTipTitle}"
+                                                     loc:ContextHelp.Key="{Binding HelpKey}" />
+                              </Grid>
+                              <TextBlock Text="{Binding BusName}" Theme="{StaticResource Text.Small}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                         Margin="0,2,0,0" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                    <Border Theme="{StaticResource Border.Engrave}" />
+                  </StackPanel>
+                  <!-- Effekte der Spur (Inserts) als Steckplätze: je Effekt eine Zeile, grünes Lämpchen = an, Klick schaltet um; füllt den freien Platz -->
+                  <DockPanel loc:ContextHelp.Key="Help_TrackEffects" IsVisible="{Binding ShowsEffects, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                    <Border DockPanel.Dock="Bottom" Theme="{StaticResource Border.Engrave}" />
+                    <DockPanel Margin="7,6,7,7">
+                      <TextBlock Text="{loc:Loc Strip_Effects}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,4" DockPanel.Dock="Top"
+                                 IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
+                      <Border Theme="{StaticResource Border.Rack}" SizeChanged="EffectsArea_SizeChanged">
+                        <DockPanel LastChildFill="False">
+                          <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding MixerEffectRows}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate DataType="{x:Type viewModels:MixerEffectRowViewModel}">
+                                <Button Theme="{StaticResource Button.MenuText}" Height="22" Padding="6,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Command="{Binding Command}" AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}"
+                                        loc:ContextHelp.Key="Help_MixerEffectRow">
+                                  <DockPanel>
+                                    <Ellipse DockPanel.Dock="Left" Width="6" Height="6" Margin="0,0,6,0" VerticalAlignment="Center">
+                                      <Ellipse.Theme>
+                                        <ControlTheme TargetType="Ellipse">
+                                          <Setter Property="Fill" Value="{DynamicResource Brush.Fader.Tick.Minor}" />
+                                          <Setter Property="wpf:Triggers.Style">
+                                            <wpf:TriggerCollection>
+                                              <wpf:DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                <wpf:Setter Property="Fill" Value="{DynamicResource Brush.Status.Ok}" />
+                                              </wpf:DataTrigger>
+                                              <wpf:DataTrigger Binding="{Binding IsOverflow}" Value="True">
+                                                <wpf:Setter Property="{x:Static wpf:HiddenState.IsHiddenProperty}" Value="True" />
+                                              </wpf:DataTrigger>
+                                            </wpf:TriggerCollection>
+                                          </Setter>
+                                        </ControlTheme>
+                                      </Ellipse.Theme>
+                                    </Ellipse>
+                                    <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                  </DockPanel>
+                                </Button>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <Button DockPanel.Dock="Top" Theme="{StaticResource Button.MenuText}" Height="22" Padding="6,0" HorizontalAlignment="Stretch"
+                                  HorizontalContentAlignment="Left" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                                  Content="{loc:Loc Mixer_AddEffects}"
+                                  Command="{Binding DataContext.ShowTrackDevicesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  CommandParameter="{Binding}" AutomationProperties.Name="{loc:Loc Mixer_EffectsTooltip}"
+                                  loc:ContextHelp.Title="{loc:Loc Mixer_EffectsTooltip}" loc:ContextHelp.Key="Help_TrackEffects" />
+                        </DockPanel>
+                      </Border>
+                    </DockPanel>
+                  </DockPanel>
+                </DockPanel>
+              </controls:Plate>
+              <controls:DropMark Orientation="Vertical" HorizontalAlignment="Left" Margin="-8,0,0,0" Brush="{DynamicResource Brush.Accent}"
+                                 RingBrush="{DynamicResource Brush.Surface.Panel}">
+                <controls:DropMark.Theme>
+                  <ControlTheme TargetType="controls:DropMark">
+                    <Setter Property="IsVisible" Value="False" />
+                    <Setter Property="wpf:Triggers.Style">
+                      <wpf:TriggerCollection>
+                        <wpf:DataTrigger Binding="{Binding MoveDrop}" Value="Before">
+                          <wpf:Setter Property="IsVisible" Value="True" />
+                        </wpf:DataTrigger>
+                      </wpf:TriggerCollection>
+                    </Setter>
+                  </ControlTheme>
+                </controls:DropMark.Theme>
+              </controls:DropMark>
+              <controls:DropMark Orientation="Vertical" HorizontalAlignment="Right" Margin="0,0,-2,0" Brush="{DynamicResource Brush.Accent}"
+                                 RingBrush="{DynamicResource Brush.Surface.Panel}">
+                <controls:DropMark.Theme>
+                  <ControlTheme TargetType="controls:DropMark">
+                    <Setter Property="IsVisible" Value="False" />
+                    <Setter Property="wpf:Triggers.Style">
+                      <wpf:TriggerCollection>
+                        <wpf:DataTrigger Binding="{Binding MoveDrop}" Value="After">
+                          <wpf:Setter Property="IsVisible" Value="True" />
+                        </wpf:DataTrigger>
+                      </wpf:TriggerCollection>
+                    </Setter>
+                  </ControlTheme>
+                </controls:DropMark.Theme>
+              </controls:DropMark>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Threading;
 
 namespace AF.Mixer.App.Services;
 
@@ -11,8 +10,8 @@ namespace AF.Mixer.App.Services;
 public static class FocusWhenShown
 {
     /// <summary>Beim Sichtbarwerden fokussieren.</summary>
-    public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
-        "IsEnabled", typeof(bool), typeof(FocusWhenShown), new PropertyMetadata(false, OnIsEnabledChanged));
+    public static readonly AttachedProperty<bool> IsEnabledProperty = DependencyProperty.RegisterAttached<bool>(
+        "IsEnabled", typeof(FocusWhenShown), new PropertyMetadata(false, OnIsEnabledChanged));
 
     /// <summary>Liest <see cref="IsEnabledProperty"/>.</summary>
     public static bool GetIsEnabled(DependencyObject element) => element is not null && (bool)element.GetValue(IsEnabledProperty);
@@ -27,7 +26,7 @@ public static class FocusWhenShown
             return;
         }
 
-        target.IsVisibleChanged += (_, visible) =>
+        target.AddIsVisibleChangedHandler((_, visible) =>
         {
             if (visible.NewValue is true)
             {
@@ -37,6 +36,6 @@ public static class FocusWhenShown
                     Keyboard.Focus(target);
                 }));
             }
-        };
+        });
     }
 }

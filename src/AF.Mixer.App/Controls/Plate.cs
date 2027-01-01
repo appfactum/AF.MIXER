@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
 using AF.Mixer.ViewModels.Instruments;
 
@@ -14,20 +13,20 @@ namespace AF.Mixer.App.Controls;
 public class Plate : Border
 {
     /// <summary>Farbe des Schattens (mit Deckkraft); null = kein Schatten.</summary>
-    public static readonly DependencyProperty ShadowBrushProperty = DependencyProperty.RegisterAttached(
-        "ShadowBrush", typeof(Brush), typeof(Plate), new FrameworkPropertyMetadata(null, OnShadowChanged));
+    public static readonly AttachedProperty<Brush?> ShadowBrushProperty = DependencyProperty.RegisterAttached<Brush?>(
+        "ShadowBrush", typeof(Plate), new FrameworkPropertyMetadata(null, OnShadowChanged));
 
     /// <summary>Weite des Schattens in Pixeln (0 = kein Schatten).</summary>
-    public static readonly DependencyProperty ShadowDepthProperty = DependencyProperty.RegisterAttached(
-        "ShadowDepth", typeof(double), typeof(Plate), new FrameworkPropertyMetadata(0.0, OnShadowChanged));
+    public static readonly AttachedProperty<double> ShadowDepthProperty = DependencyProperty.RegisterAttached<double>(
+        "ShadowDepth", typeof(Plate), new FrameworkPropertyMetadata(0.0, OnShadowChanged));
 
     /// <summary>Lichtkante: 1 px oben innerhalb der Fläche, über dem Inhalt; null = keine.</summary>
-    public static readonly DependencyProperty HighlightProperty = DependencyProperty.RegisterAttached(
-        "Highlight", typeof(Brush), typeof(Plate), new FrameworkPropertyMetadata(null, OnOverlayChanged));
+    public static readonly AttachedProperty<Brush?> HighlightProperty = DependencyProperty.RegisterAttached<Brush?>(
+        "Highlight", typeof(Plate), new FrameworkPropertyMetadata(null, OnOverlayChanged));
 
     /// <summary>Verlauf über dem Inhalt (oben heller, unten dunkler); null = keiner.</summary>
-    public static readonly DependencyProperty SheenProperty = DependencyProperty.RegisterAttached(
-        "Sheen", typeof(Brush), typeof(Plate), new FrameworkPropertyMetadata(null, OnOverlayChanged));
+    public static readonly AttachedProperty<Brush?> SheenProperty = DependencyProperty.RegisterAttached<Brush?>(
+        "Sheen", typeof(Plate), new FrameworkPropertyMetadata(null, OnOverlayChanged));
 
     private readonly Underlay _underlay;
     private readonly Overlay _overlay;
@@ -37,12 +36,11 @@ public class Plate : Border
     {
         _underlay = new Underlay(this);
         _overlay = new Overlay(this);
-        AddVisualChild(_underlay);
-        AddVisualChild(_overlay);
+        // Der Inhalt kommt dazwischen: Avalonia hängt ihn hinten an, die obere Schicht liegt über ihren Rang darüber.
+        _overlay.ZIndex = 1;
+        VisualChildren.Add(_underlay);
+        VisualChildren.Add(_overlay);
     }
-
-    /// <inheritdoc />
-    protected override int VisualChildrenCount => base.VisualChildrenCount + 2;
 
     /// <summary>Liest <see cref="ShadowBrushProperty"/>.</summary>
     public static Brush? GetShadowBrush(DependencyObject element)
@@ -102,55 +100,26 @@ public class Plate : Border
 
     /// <summary>
     /// Zeichnet einen weichen Schatten um ein gerundetes Rechteck, wie ihn der Entwurf vorgibt („0 2px 6px …“):
-    /// <paramref name="depth"/> ist der Weichzeichner-Radius, die Deckkraft steckt in <paramref name="brush"/>. Der Verlauf
-    /// folgt einer Glockenkurve – an der Kante die halbe Deckkraft, nach außen schnell auslaufend –, zusammengesetzt aus
-    /// nach außen wachsenden, sehr schwachen Schichten; leicht nach unten versetzt (Licht von oben).
+    /// <paramref name="depth"/> ist der Weichzeichner-Radius, die Deckkraft steckt in <paramref name="brush"/>; leicht nach
+    /// unten versetzt (Licht von oben).
     /// Auch für eigene Zeichnungen (Fader-Kappe) nutzbar.
     /// </summary>
     public static void DrawShadow(DrawingContext drawingContext, Rect bounds, double radius, Brush? brush, double depth)
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
-        if (brush is not SolidColorBrush solid || depth <= 0 || bounds.Width <= 0 || bounds.Height <= 0)
+        if (brush is not Avalonia.Media.ISolidColorBrush solid || depth <= 0 || bounds.Width <= 0 || bounds.Height <= 0)
         {
             return;
         }
 
-        double sigma = Math.Max(0.5, depth / 2.0);
-        double offset = Math.Max(1.0, Math.Round(depth / 3.0));
-        Color color = solid.Color;
-        double strength = color.A / 255.0 * solid.Opacity;
-        int rings = Math.Clamp((int)Math.Ceiling(sigma * 2.4), 2, 16);
-        for (int ring = rings; ring >= 1; ring--)
+        // Skia rechnet den Weichzeichner selbst und lässt die Fläche darunter frei.
+        drawingContext.Target.DrawRectangle(null, null, new RoundedRect(bounds, radius), new Avalonia.Media.BoxShadows(new Avalonia.Media.BoxShadow
         {
-            // Anteil dieser Schicht: was die Glockenkurve zwischen ihrem inneren und äußeren Rand verliert.
-            double share = strength * (ShadowFalloff((ring - 1) / sigma) - ShadowFalloff(ring / sigma));
-            byte alpha = (byte)Math.Clamp(Math.Round(share * 255.0), 0, 255);
-            if (alpha == 0)
-            {
-                continue;
-            }
-
-            SolidColorBrush layerBrush = new(Color.FromArgb(alpha, color.R, color.G, color.B));
-            layerBrush.Freeze();
-            // Nur der Rand außerhalb der Fläche: Der Schatten liegt so nie über dem Inhalt, gleich in welcher Schicht er gezeichnet wird.
-            Rect rect = new(bounds.X - ring, bounds.Y - ring + offset, bounds.Width + (ring * 2.0), bounds.Height + (ring * 2.0));
-            CombinedGeometry frame = new(GeometryCombineMode.Exclude, new RectangleGeometry(rect, radius + ring, radius + ring), new RectangleGeometry(bounds, radius, radius));
-            frame.Freeze();
-            drawingContext.DrawGeometry(layerBrush, null, frame);
-        }
+            OffsetY = Math.Max(1.0, Math.Round(depth / 3.0)),
+            Blur = depth,
+            Color = Color.FromArgb((byte)Math.Clamp(Math.Round(solid.Color.A * solid.Opacity), 0.0, 255.0), solid.Color.R, solid.Color.G, solid.Color.B),
+        }));
     }
-
-    // Rest der Glockenkurve jenseits von x Standardabweichungen (1 − Φ(x)); Näherung nach Abramowitz/Stegun.
-    private static double ShadowFalloff(double x)
-    {
-        double t = 1.0 / (1.0 + (0.2316419 * x));
-        double polynomial = t * (0.319381530 + (t * (-0.356563782 + (t * (1.781477937 + (t * (-1.821255978 + (t * 1.330274429))))))));
-        return Math.Exp(-x * x / 2.0) / Math.Sqrt(2.0 * Math.PI) * polynomial;
-    }
-
-    /// <inheritdoc />
-    protected override Visual GetVisualChild(int index) =>
-        index == 0 ? _underlay : index == base.VisualChildrenCount + 1 ? _overlay : base.GetVisualChild(index - 1);
 
     /// <inheritdoc />
     protected override Size MeasureOverride(Size constraint)
@@ -198,7 +167,7 @@ public class Plate : Border
     /// Schicht mit dem Schatten. Sie nimmt keine Maus an: Der Schatten ragt über die Fläche hinaus und läge sonst über
     /// Nachbarn – etwa über den Trennern, mit denen man Bereiche in der Größe zieht.
     /// </summary>
-    private sealed class Underlay : FrameworkElement
+    private sealed class Underlay : WpfElement
     {
         private readonly Plate _plate;
 
@@ -216,7 +185,7 @@ public class Plate : Border
     }
 
     /// <summary>Schicht über dem Inhalt; nimmt keine Maus an.</summary>
-    private sealed class Overlay : FrameworkElement
+    private sealed class Overlay : WpfElement
     {
         private readonly Plate _plate;
 
@@ -246,7 +215,6 @@ public class Plate : Border
             {
                 // Halber Pixel: die Linie liegt genau auf der obersten Pixelreihe.
                 Pen pen = new(highlight, 1.0);
-                pen.Freeze();
                 drawingContext.DrawLine(pen, new Point(Math.Min(radius, width / 2.0), 0.5), new Point(Math.Max(width - radius, width / 2.0), 0.5));
             }
         }

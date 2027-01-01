@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Threading;
 using AF.Mixer.ViewModels;
 
 namespace AF.Mixer.App.Controls;
@@ -13,35 +12,35 @@ namespace AF.Mixer.App.Controls;
 /// Rahmen ziehen blättert, ein Rand des Rahmens zoomt, ein Klick daneben springt dorthin, Doppelklick zeigt alles.
 /// Das Fenster folgt dem Farbschema der Displays (dunkel bzw. „Papier“).
 /// </summary>
-public sealed class ArrangementOverviewView : FrameworkElement
+public sealed class ArrangementOverviewView : WpfElement
 {
     /// <summary>Das Arrangement (liefert die Momentaufnahme und nimmt Blättern und Zoomen entgegen).</summary>
-    public static readonly DependencyProperty ArrangementProperty = DependencyProperty.Register(
-        nameof(Arrangement), typeof(ArrangementViewModel), typeof(ArrangementOverviewView), new FrameworkPropertyMetadata(null, (target, _) => ((ArrangementOverviewView)target).RefreshSnapshot(force: true)));
+    public static readonly StyledProperty<ArrangementViewModel?> ArrangementProperty = DependencyProperty.Register<ArrangementOverviewView, ArrangementViewModel?>(
+        nameof(Arrangement), new FrameworkPropertyMetadata(null, (target, _) => ((ArrangementOverviewView)target).RefreshSnapshot(force: true)));
 
     /// <summary>Linker Rand des sichtbaren Ausschnitts in Schlägen.</summary>
-    public static readonly DependencyProperty HorizontalOffsetBeatsProperty = RegisterDouble(nameof(HorizontalOffsetBeats));
+    public static readonly StyledProperty<double> HorizontalOffsetBeatsProperty = RegisterDouble(nameof(HorizontalOffsetBeats));
 
     /// <summary>Sichtbare Breite in Schlägen.</summary>
-    public static readonly DependencyProperty VisibleBeatsProperty = RegisterDouble(nameof(VisibleBeats));
+    public static readonly StyledProperty<double> VisibleBeatsProperty = RegisterDouble(nameof(VisibleBeats));
 
     /// <summary>Länge der Zeitleiste in Schlägen.</summary>
-    public static readonly DependencyProperty TimelineLengthBeatsProperty = RegisterDouble(nameof(TimelineLengthBeats));
+    public static readonly StyledProperty<double> TimelineLengthBeatsProperty = RegisterDouble(nameof(TimelineLengthBeats));
 
     /// <summary>Abspielposition in Schlägen.</summary>
-    public static readonly DependencyProperty PlayheadBeatProperty = RegisterDouble(nameof(PlayheadBeat));
+    public static readonly StyledProperty<double> PlayheadBeatProperty = RegisterDouble(nameof(PlayheadBeat));
 
     /// <summary>Fenster.</summary>
-    public static readonly DependencyProperty WindowBrushProperty = RegisterBrush(nameof(WindowBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> WindowBrushProperty = RegisterBrush(nameof(WindowBrush), Brushes.Black);
 
     /// <summary>Rahmen des sichtbaren Ausschnitts (Akzentfarbe).</summary>
-    public static readonly DependencyProperty FrameBrushProperty = RegisterBrush(nameof(FrameBrush), Brushes.Orange);
+    public static readonly StyledProperty<Brush> FrameBrushProperty = RegisterBrush(nameof(FrameBrush), Brushes.Orange);
 
     /// <summary>Beschriftung der Abschnitte.</summary>
-    public static readonly DependencyProperty LabelBrushProperty = RegisterBrush(nameof(LabelBrush), Brushes.Gray);
+    public static readonly StyledProperty<Brush> LabelBrushProperty = RegisterBrush(nameof(LabelBrush), Brushes.Gray);
 
     /// <summary>Abspielposition.</summary>
-    public static readonly DependencyProperty PlayheadBrushProperty = RegisterBrush(nameof(PlayheadBrush), Brushes.White);
+    public static readonly StyledProperty<Brush> PlayheadBrushProperty = RegisterBrush(nameof(PlayheadBrush), Brushes.White);
 
     private const double EdgeGrip = 5.0;
     private const double LabelHeight = 13.0;
@@ -58,14 +57,13 @@ public sealed class ArrangementOverviewView : FrameworkElement
     public ArrangementOverviewView()
     {
         Focusable = false;
-        SnapsToDevicePixels = true;
         SetResourceReference(WindowBrushProperty, "Brush.Display.Background");
         SetResourceReference(FrameBrushProperty, "Brush.Accent");
         SetResourceReference(LabelBrushProperty, "Brush.Display.Label");
         SetResourceReference(PlayheadBrushProperty, "Brush.Display.Text");
         // Clips ändern sich an vielen Stellen; ein ruhiger Takt genügt und kostet fast nichts (nur bei Änderung wird gezeichnet).
         _refreshTimer.Tick += (_, _) => RefreshSnapshot(force: false);
-        IsVisibleChanged += (_, _) => UpdateTimer();
+        this.AddIsVisibleChangedHandler((_, _) => UpdateTimer());
         Loaded += (_, _) => UpdateTimer();
         Unloaded += (_, _) => _refreshTimer.Stop();
     }
@@ -227,22 +225,21 @@ public sealed class ArrangementOverviewView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         _dragMode = DragMode.None;
         base.OnLostMouseCapture(e);
     }
 
-    private static DependencyProperty RegisterDouble(string name) => DependencyProperty.Register(
-        name, typeof(double), typeof(ArrangementOverviewView), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<double> RegisterDouble(string name) => DependencyProperty.Register<ArrangementOverviewView, double>(
+        name, new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static DependencyProperty RegisterBrush(string name, Brush fallback) => DependencyProperty.Register(
-        name, typeof(Brush), typeof(ArrangementOverviewView), new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<Brush> RegisterBrush(string name, Brush fallback) => DependencyProperty.Register<ArrangementOverviewView, Brush>(
+        name, new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private static Brush Frozen(Color color)
     {
         SolidColorBrush brush = new(color);
-        brush.Freeze();
         return brush;
     }
 
@@ -257,7 +254,7 @@ public sealed class ArrangementOverviewView : FrameworkElement
 
     private void UpdateTimer()
     {
-        if (IsVisible && IsLoaded)
+        if (IsVisibleInTree && IsLoaded)
         {
             RefreshSnapshot(force: true);
             _refreshTimer.Start();

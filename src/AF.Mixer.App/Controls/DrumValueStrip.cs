@@ -13,14 +13,12 @@ namespace AF.Mixer.App.Controls;
 public sealed class DrumValueStrip : TimelineElementBase
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(DrumEditorViewModel), typeof(DrumValueStrip),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEditorChanged));
+    public static readonly StyledProperty<DrumEditorViewModel?> EditorProperty = DependencyProperty.Register<DrumValueStrip, DrumEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEditorChanged));
 
     /// <summary>Balkenfarbe (Farbe der gewählten Zeile).</summary>
-    public static readonly DependencyProperty ValueBrushProperty = DependencyProperty.Register(
-        nameof(ValueBrush), typeof(Brush), typeof(DrumValueStrip),
-        new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> ValueBrushProperty = DependencyProperty.Register<DrumValueStrip, Brush>(
+        nameof(ValueBrush), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double VerticalPadding = 8.0;
     private const double BarWidthFraction = 0.55;
@@ -132,7 +130,7 @@ public sealed class DrumValueStrip : TimelineElementBase
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs mouseEventArguments)
+    protected override void OnLostMouseCapture(RoutedEventArgs mouseEventArguments)
     {
         base.OnLostMouseCapture(mouseEventArguments);
         EndPainting();

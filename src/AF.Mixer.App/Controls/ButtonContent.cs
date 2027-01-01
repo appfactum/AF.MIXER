@@ -10,8 +10,8 @@ namespace AF.Mixer.App.Controls;
 public static class ButtonContent
 {
     /// <summary>Der Inhalt füllt die Schaltfläche.</summary>
-    public static readonly DependencyProperty FillsProperty = DependencyProperty.RegisterAttached(
-        "Fills", typeof(bool), typeof(ButtonContent), new FrameworkPropertyMetadata(false));
+    public static readonly AttachedProperty<bool> FillsProperty = DependencyProperty.RegisterAttached<bool>(
+        "Fills", typeof(ButtonContent), new FrameworkPropertyMetadata(false));
 
     /// <summary>Liest <see cref="FillsProperty"/>.</summary>
     public static bool GetFills(DependencyObject element)

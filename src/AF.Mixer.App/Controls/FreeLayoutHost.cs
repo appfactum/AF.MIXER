@@ -13,17 +13,16 @@ namespace AF.Mixer.App.Controls;
 public static class FreeLayout
 {
     /// <summary>Das Element ist ein frei anordenbarer Kasten (in den Stilen Border.FmSection und Border.EditorSection gesetzt).</summary>
-    public static readonly DependencyProperty IsItemProperty = DependencyProperty.RegisterAttached(
-        "IsItem", typeof(bool), typeof(FreeLayout), new FrameworkPropertyMetadata(false));
+    public static readonly AttachedProperty<bool> IsItemProperty = DependencyProperty.RegisterAttached<bool>(
+        "IsItem", typeof(FreeLayout), new FrameworkPropertyMetadata(false));
 
     /// <summary>Feste Kennung des Kastens (sonst ergibt sie sich aus seiner Lage im Fenster).</summary>
-    public static readonly DependencyProperty IdProperty = DependencyProperty.RegisterAttached(
-        "Id", typeof(string), typeof(FreeLayout), new FrameworkPropertyMetadata(null));
+    public static readonly AttachedProperty<string?> IdProperty = DependencyProperty.RegisterAttached<string?>(
+        "Id", typeof(FreeLayout), new FrameworkPropertyMetadata(null));
 
     /// <summary>Kästen darunter runden ihre Größe auf das Raster (setzt der <see cref="FreeLayoutHost"/>, vererbt sich).</summary>
-    public static readonly DependencyProperty SnapsSizesProperty = DependencyProperty.RegisterAttached(
-        "SnapsSizes", typeof(bool), typeof(FreeLayout),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure));
+    public static readonly AttachedProperty<bool> SnapsSizesProperty = DependencyProperty.RegisterAttached<bool>(
+        "SnapsSizes", typeof(FreeLayout), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     /// <summary>Liest <see cref="IsItemProperty"/>.</summary>
     public static bool GetIsItem(DependencyObject element) => (bool)element.GetValue(IsItemProperty);
@@ -53,25 +52,25 @@ public static class FreeLayout
 /// bekommen einen gestrichelten Rand in Akzentfarbe und lassen sich verschieben und an Ecken und Seiten in der Größe
 /// ändern; alles rastet am Raster ein. Beim Verlassen des Modus wird die Anordnung gespeichert.
 /// </summary>
-public sealed class FreeLayoutHost : AdornerDecorator
+public sealed class FreeLayoutHost : WpfDecorator
 {
     /// <summary>Layout-Modus und Speicher.</summary>
-    public static readonly DependencyProperty LayoutProperty = DependencyProperty.Register(
-        nameof(Layout), typeof(EditorLayoutViewModel), typeof(FreeLayoutHost), new FrameworkPropertyMetadata(null, OnLayoutChanged));
+    public static readonly StyledProperty<EditorLayoutViewModel?> LayoutProperty = DependencyProperty.Register<FreeLayoutHost, EditorLayoutViewModel?>(
+        nameof(Layout), new FrameworkPropertyMetadata(null, OnLayoutChanged));
 
     /// <summary>Bereich der Anordnung (Instrument, Reiter, Stufe).</summary>
-    public static readonly DependencyProperty ScopeProperty = DependencyProperty.Register(
-        nameof(Scope), typeof(string), typeof(FreeLayoutHost), new FrameworkPropertyMetadata(string.Empty, OnScopeChanged));
+    public static readonly StyledProperty<string> ScopeProperty = DependencyProperty.Register<FreeLayoutHost, string>(
+        nameof(Scope), new FrameworkPropertyMetadata(string.Empty, OnScopeChanged));
 
     /// <summary>Akzentfarbe für Rahmen und Raster.</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(FreeLayoutHost), new FrameworkPropertyMetadata(Brushes.Orange));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<FreeLayoutHost, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.Orange));
 
     private const double Grid = EditorLayoutViewModel.GridSize;
     private const double MinimumItemSize = 40.0;
 
-    private static readonly DependencyProperty SavedStateProperty = DependencyProperty.RegisterAttached(
-        "SavedState", typeof(ItemState), typeof(FreeLayoutHost), new FrameworkPropertyMetadata(null));
+    private static readonly AttachedProperty<ItemState?> SavedStateProperty = DependencyProperty.RegisterAttached<ItemState?>(
+        "SavedState", typeof(FreeLayoutHost), new FrameworkPropertyMetadata(null));
 
     private readonly List<(FrameworkElement Element, string Id)> _items = [];
     private readonly Dictionary<FrameworkElement, FreeLayoutItemAdorner> _adorners = [];
@@ -96,12 +95,12 @@ public sealed class FreeLayoutHost : AdornerDecorator
             InvalidateArrange();
         };
         Unloaded += (_, _) => Subscribe(null);
-        IsVisibleChanged += (_, _) =>
+        this.AddIsVisibleChangedHandler((_, _) =>
         {
             _areItemsDirty = true;
             UpdateEditing();
             InvalidateArrange();
-        };
+        });
     }
 
     /// <summary>Layout-Modus und Speicher.</summary>
@@ -125,7 +124,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
         set => SetValue(AccentProperty, value);
     }
 
-    private bool IsEditing => IsVisible && Layout?.IsLayoutMode == true;
+    private bool IsEditing => IsVisibleInTree && Layout?.IsLayoutMode == true;
 
     /// <summary>Aktuelles Rechteck eines Kastens (für das Ziehen).</summary>
     internal Rect RectOf(FrameworkElement element)
@@ -243,7 +242,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
     // Modus wird verlassen: Anordnung des sichtbaren Reiters speichern.
     private void OnLayoutModeEnding(object? sender, EventArgs e)
     {
-        if (!IsVisible)
+        if (!IsVisibleInTree)
         {
             return;
         }
@@ -262,7 +261,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
 
     private void OnResetRequested(object? sender, EventArgs e)
     {
-        if (!IsVisible || Layout is not { } layout)
+        if (!IsVisibleInTree || Layout is not { } layout)
         {
             return;
         }
@@ -335,8 +334,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
 
     private void RefreshAdorners()
     {
-        AdornerLayer? layer = AdornerLayer;
-        if (layer is null)
+        if (AdornerLayer.GetAdornerLayer(this) is not { } layer)
         {
             return;
         }
@@ -362,7 +360,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
         layer.Add(_gridAdorner);
         foreach ((FrameworkElement element, string _) in _items)
         {
-            if (element.IsVisible)
+            if (element.IsVisibleInTree)
             {
                 FreeLayoutItemAdorner adorner = new(element, this, Accent);
                 _adorners[element] = adorner;
@@ -373,7 +371,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
 
     private void ApplyLayout()
     {
-        if (Layout is null || !IsVisible || Child is null)
+        if (Layout is null || !IsVisibleInTree || Child is null)
         {
             return;
         }
@@ -389,7 +387,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
             _mustCheckStoredIds = false;
             // Ebenso eine Anordnung, die Kästen noch über ihre Lage im Fenster kennt („0/1/2“), die es so nicht mehr gibt –
             // etwa nachdem eine Seite umgebaut wurde: Sonst lägen alte und neue Kästen durcheinander.
-            if (_working is not null && (!_items.Any(item => item.Element.IsVisible && _working.ContainsKey(item.Id)) || HasOrphanedPathIds(_working)))
+            if (_working is not null && (!_items.Any(item => item.Element.IsVisibleInTree && _working.ContainsKey(item.Id)) || HasOrphanedPathIds(_working)))
             {
                 _working = ToDictionary(Layout.DefaultFor(_activeScope));
                 _needsCapture = IsEditing && _working is null;
@@ -414,7 +412,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
         double maxRight = 0;
         foreach ((FrameworkElement element, string id) in _items)
         {
-            if (element.IsVisible && _working.TryGetValue(id, out Rect stored))
+            if (element.IsVisibleInTree && _working.TryGetValue(id, out Rect stored))
             {
                 maxBottom = Math.Max(maxBottom, stored.Bottom);
                 maxRight = Math.Max(maxRight, stored.Right);
@@ -428,7 +426,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
         double availableWidth = Math.Max(ActualWidth, 400);
         foreach ((FrameworkElement element, string id) in _items)
         {
-            if (!element.IsVisible)
+            if (!element.IsVisibleInTree)
             {
                 continue;
             }
@@ -471,56 +469,32 @@ public sealed class FreeLayoutHost : AdornerDecorator
             MinWidth = minimumWidth;
         }
 
-        AdornerLayer?.Update();
+        AdornerLayer.GetAdornerLayer(this)?.Update();
     }
 
     // Kasten an seinen Platz: feste Größe, im Fluss ohne Platzbedarf (negative Ränder), verschoben an die Stelle.
     private void Place(FrameworkElement element, Rect rect)
     {
-        if (element.GetValue(SavedStateProperty) is not ItemState)
+        if (element.GetValue(SavedStateProperty) is not { } state)
         {
-            element.SetValue(SavedStateProperty, new ItemState(
-                element.ReadLocalValue(WidthProperty), element.ReadLocalValue(HeightProperty), element.ReadLocalValue(MarginProperty),
-                element.ReadLocalValue(RenderTransformProperty), element.ReadLocalValue(HorizontalAlignmentProperty),
-                element.ReadLocalValue(VerticalAlignmentProperty), element.ReadLocalValue(ClipToBoundsProperty), new TranslateTransform(),
-                element.ReadLocalValue(MinWidthProperty), element.ReadLocalValue(MaxWidthProperty),
-                element.ReadLocalValue(MinHeightProperty), element.ReadLocalValue(MaxHeightProperty)));
+            state = new ItemState(new PropertyOverrides(element), new TranslateTransform());
+            element.SetValue(SavedStateProperty, state);
         }
 
-        ItemState state = (ItemState)element.GetValue(SavedStateProperty);
 
         // Frei einstellbar: Grenzen der Ansicht (MinWidth/MaxWidth …) gelten in der eigenen Anordnung nicht.
-        SetIfDifferent(element, MinWidthProperty, 0.0);
-        SetIfDifferent(element, MinHeightProperty, 0.0);
-        SetIfDifferent(element, MaxWidthProperty, double.PositiveInfinity);
-        SetIfDifferent(element, MaxHeightProperty, double.PositiveInfinity);
-        SetIfDifferent(element, WidthProperty, rect.Width);
-        SetIfDifferent(element, HeightProperty, rect.Height);
-        Thickness collapsed = new(0, 0, -rect.Width, -rect.Height);
-        if (element.Margin != collapsed)
-        {
-            element.Margin = collapsed;
-        }
-
-        if (element.HorizontalAlignment != HorizontalAlignment.Left)
-        {
-            element.HorizontalAlignment = HorizontalAlignment.Left;
-        }
-
-        if (element.VerticalAlignment != VerticalAlignment.Top)
-        {
-            element.VerticalAlignment = VerticalAlignment.Top;
-        }
-
-        if (!element.ClipToBounds)
-        {
-            element.ClipToBounds = true;
-        }
-
-        if (!ReferenceEquals(element.RenderTransform, state.Translate))
-        {
-            element.RenderTransform = state.Translate;
-        }
+        PropertyOverrides overrides = state.Overrides;
+        overrides.Set(MinWidthProperty, 0.0);
+        overrides.Set(MinHeightProperty, 0.0);
+        overrides.Set(MaxWidthProperty, double.PositiveInfinity);
+        overrides.Set(MaxHeightProperty, double.PositiveInfinity);
+        overrides.Set(WidthProperty, rect.Width);
+        overrides.Set(HeightProperty, rect.Height);
+        overrides.Set(MarginProperty, new Thickness(0, 0, -rect.Width, -rect.Height));
+        overrides.Set(HorizontalAlignmentProperty, HorizontalAlignment.Left);
+        overrides.Set(VerticalAlignmentProperty, VerticalAlignment.Top);
+        overrides.Set(ClipToBoundsProperty, true);
+        overrides.Set(RenderTransformProperty, state.Translate);
 
         // Natürliche Lage = heutige Lage ohne die eigene Verschiebung.
         Point current = element.TransformToAncestor(this).Transform(new Point(0, 0));
@@ -546,44 +520,12 @@ public sealed class FreeLayoutHost : AdornerDecorator
     internal static bool IsPathId(string id)
         => id.Length > 0 && id[0] == '0' && id.All(character => character == '/' || char.IsAsciiDigit(character));
 
-    private static void SetIfDifferent(FrameworkElement element, DependencyProperty property, double value)
-    {
-        if (element.GetValue(property) is not double current || double.IsNaN(current) || (double.IsInfinity(value) ? !double.IsInfinity(current) : Math.Abs(current - value) > 0.01))
-        {
-            element.SetValue(property, value);
-        }
-    }
-
     private static void Restore(FrameworkElement element)
     {
-        if (element.GetValue(SavedStateProperty) is not ItemState state)
+        if (element.GetValue(SavedStateProperty) is { } state)
         {
-            return;
-        }
-
-        RestoreValue(element, WidthProperty, state.Width);
-        RestoreValue(element, HeightProperty, state.Height);
-        RestoreValue(element, MarginProperty, state.Margin);
-        RestoreValue(element, RenderTransformProperty, state.RenderTransform);
-        RestoreValue(element, HorizontalAlignmentProperty, state.HorizontalAlignment);
-        RestoreValue(element, VerticalAlignmentProperty, state.VerticalAlignment);
-        RestoreValue(element, ClipToBoundsProperty, state.ClipToBounds);
-        RestoreValue(element, MinWidthProperty, state.MinWidth);
-        RestoreValue(element, MaxWidthProperty, state.MaxWidth);
-        RestoreValue(element, MinHeightProperty, state.MinHeight);
-        RestoreValue(element, MaxHeightProperty, state.MaxHeight);
-        element.ClearValue(SavedStateProperty);
-    }
-
-    private static void RestoreValue(FrameworkElement element, DependencyProperty property, object localValue)
-    {
-        if (localValue == DependencyProperty.UnsetValue)
-        {
-            element.ClearValue(property);
-        }
-        else
-        {
-            element.SetValue(property, localValue);
+            state.Overrides.Clear();
+            element.ClearValue(SavedStateProperty);
         }
     }
 
@@ -604,7 +546,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
         Dictionary<string, Rect> captured = new(StringComparer.Ordinal);
         foreach ((FrameworkElement element, string id) in _items)
         {
-            if (!element.IsVisible)
+            if (!element.IsVisibleInTree)
             {
                 continue;
             }
@@ -659,9 +601,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
         }
     }
 
-    private sealed record ItemState(object Width, object Height, object Margin, object RenderTransform, object HorizontalAlignment,
-        object VerticalAlignment, object ClipToBounds, TranslateTransform Translate, object MinWidth, object MaxWidth, object MinHeight,
-        object MaxHeight);
+    private sealed record ItemState(PropertyOverrides Overrides, TranslateTransform Translate);
 }
 
 /// <summary>Raster 10 × 10 px über dem Reiter im Layout-Modus; jede fünfte Linie ist kräftiger.</summary>
@@ -682,11 +622,8 @@ internal sealed class FreeLayoutGridAdorner : Adorner
 
     private static Pen createPen(Brush accent, double opacity)
     {
-        Brush brush = accent.CloneCurrentValue();
-        brush.Opacity = opacity;
-        brush.Freeze();
+        Brush brush = accent.WithOpacity(opacity);
         Pen pen = new(brush, 1.0);
-        pen.Freeze();
         return pen;
     }
 
@@ -738,11 +675,7 @@ internal sealed class FreeLayoutItemAdorner : Adorner
         _host = host;
         _accent = accent;
         _dashed = new Pen(accent, 1.5) { DashStyle = new DashStyle([4.0, 3.0], 0) };
-        _dashed.Freeze();
-        Brush fill = accent.CloneCurrentValue();
-        fill.Opacity = 0.06;
-        fill.Freeze();
-        _fill = fill;
+        _fill = accent is Avalonia.Media.ISolidColorBrush solid ? new SolidColorBrush(solid.Color, 0.06) : accent;
         Cursor = Cursors.SizeAll;
     }
 
@@ -784,7 +717,7 @@ internal sealed class FreeLayoutItemAdorner : Adorner
         Rect rect = _startRect;
         if (_dragEdges == Edges.None)
         {
-            rect.Offset(delta);
+            rect = rect.Translate(delta);
         }
         else
         {
@@ -851,7 +784,7 @@ internal sealed class FreeLayoutItemAdorner : Adorner
         }
     }
 
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         _isDragging = false;

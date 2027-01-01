@@ -1,8 +1,5 @@
 using System.Globalization;
 using System.Windows;
-using System.Windows.Automation.Peers;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using AF.Mixer.ViewModels;
@@ -17,28 +14,28 @@ namespace AF.Mixer.App.Controls;
 /// Bedienung: Kappe ziehen (Umschalt = fein), Klick in die Bahn = ein großer Schritt, Doppelklick = Ausgangswert,
 /// Pfeiltasten, Bild auf/ab, Pos1/Ende.
 /// </summary>
-public sealed class ChannelFader : RangeBase
+public sealed class ChannelFader : WpfRangeBase
 {
     /// <summary>Spurfarbe: Mittellinie der Kappe und der Schlitz unter ihr.</summary>
-    public static readonly DependencyProperty TrackBrushProperty = RegisterBrush(nameof(TrackBrush), Brushes.Orange);
+    public static readonly StyledProperty<Brush> TrackBrushProperty = RegisterBrush(nameof(TrackBrush), Brushes.Orange);
 
     /// <summary>Kleine Bauform für die Detailansicht (schmaler, weniger Zahlen).</summary>
-    public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
-        nameof(IsCompact), typeof(bool), typeof(ChannelFader), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsCompactProperty = DependencyProperty.Register<ChannelFader, bool>(
+        nameof(IsCompact), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Wert nach einem Doppelklick.</summary>
-    public static readonly DependencyProperty DefaultValueProperty = DependencyProperty.Register(
-        nameof(DefaultValue), typeof(double), typeof(ChannelFader), new PropertyMetadata(0.0));
+    public static readonly StyledProperty<double> DefaultValueProperty = DependencyProperty.Register<ChannelFader, double>(
+        nameof(DefaultValue), new PropertyMetadata(0.0));
 
     /// <summary>
     /// Pegel in dB, den ein LFO gerade spielt (NaN: keiner). Der Fader zeigt ihn als Marke am Schlitz mit einer feinen
     /// Spur zur Kappe; die Kappe selbst bleibt auf dem eingestellten Wert.
     /// </summary>
-    public static readonly DependencyProperty LiveValueProperty = DependencyProperty.Register(
-        nameof(LiveValue), typeof(double), typeof(ChannelFader), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> LiveValueProperty = DependencyProperty.Register<ChannelFader, double>(
+        nameof(LiveValue), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der LFO-Marke.</summary>
-    public static readonly DependencyProperty LiveBrushProperty = RegisterBrush(nameof(LiveBrush), Brushes.MediumPurple);
+    public static readonly StyledProperty<Brush> LiveBrushProperty = RegisterBrush(nameof(LiveBrush), Brushes.MediumPurple);
 
     /// <summary>Pegel in dB, den ein LFO gerade spielt (NaN: keiner).</summary>
     public double LiveValue
@@ -55,40 +52,40 @@ public sealed class ChannelFader : RangeBase
     }
 
     /// <summary>Fläche der Mulde.</summary>
-    public static readonly DependencyProperty WellBrushProperty = RegisterBrush(nameof(WellBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> WellBrushProperty = RegisterBrush(nameof(WellBrush), Brushes.Black);
 
     /// <summary>Dunkle Kante der Mulde.</summary>
-    public static readonly DependencyProperty WellEdgeBrushProperty = RegisterBrush(nameof(WellEdgeBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> WellEdgeBrushProperty = RegisterBrush(nameof(WellEdgeBrush), Brushes.Black);
 
     /// <summary>Schlitz.</summary>
-    public static readonly DependencyProperty SlotBrushProperty = RegisterBrush(nameof(SlotBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> SlotBrushProperty = RegisterBrush(nameof(SlotBrush), Brushes.Black);
 
     /// <summary>Lange Skalenstriche.</summary>
-    public static readonly DependencyProperty TickBrushProperty = RegisterBrush(nameof(TickBrush), Brushes.Gray);
+    public static readonly StyledProperty<Brush> TickBrushProperty = RegisterBrush(nameof(TickBrush), Brushes.Gray);
 
     /// <summary>Kurze Skalenstriche.</summary>
-    public static readonly DependencyProperty MinorTickBrushProperty = RegisterBrush(nameof(MinorTickBrush), Brushes.DimGray);
+    public static readonly StyledProperty<Brush> MinorTickBrushProperty = RegisterBrush(nameof(MinorTickBrush), Brushes.DimGray);
 
     /// <summary>0-dB-Marke und ihre Zahl.</summary>
-    public static readonly DependencyProperty UnityBrushProperty = RegisterBrush(nameof(UnityBrush), Brushes.White);
+    public static readonly StyledProperty<Brush> UnityBrushProperty = RegisterBrush(nameof(UnityBrush), Brushes.White);
 
     /// <summary>Kerben der 0-dB-Marke und Rahmen der angefassten Kappe.</summary>
-    public static readonly DependencyProperty AccentBrushProperty = RegisterBrush(nameof(AccentBrush), Brushes.Orange);
+    public static readonly StyledProperty<Brush> AccentBrushProperty = RegisterBrush(nameof(AccentBrush), Brushes.Orange);
 
     /// <summary>Fläche der Kappe (Verlauf).</summary>
-    public static readonly DependencyProperty CapBrushProperty = RegisterBrush(nameof(CapBrush), Brushes.LightGray);
+    public static readonly StyledProperty<Brush> CapBrushProperty = RegisterBrush(nameof(CapBrush), Brushes.LightGray);
 
     /// <summary>Kante der Kappe.</summary>
-    public static readonly DependencyProperty CapEdgeBrushProperty = RegisterBrush(nameof(CapEdgeBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> CapEdgeBrushProperty = RegisterBrush(nameof(CapEdgeBrush), Brushes.Black);
 
     /// <summary>Lichtkante oben auf der Kappe und helle Seite der Griffrillen.</summary>
-    public static readonly DependencyProperty CapHighlightBrushProperty = RegisterBrush(nameof(CapHighlightBrush), Brushes.White);
+    public static readonly StyledProperty<Brush> CapHighlightBrushProperty = RegisterBrush(nameof(CapHighlightBrush), Brushes.White);
 
     /// <summary>Dunkle Seite der Griffrillen.</summary>
-    public static readonly DependencyProperty GrooveBrushProperty = RegisterBrush(nameof(GrooveBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> GrooveBrushProperty = RegisterBrush(nameof(GrooveBrush), Brushes.Black);
 
     /// <summary>Schatten unter der Kappe.</summary>
-    public static readonly DependencyProperty ShadowBrushProperty = RegisterBrush(nameof(ShadowBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> ShadowBrushProperty = RegisterBrush(nameof(ShadowBrush), Brushes.Black);
 
     private const double Step = 0.1;
     private bool _isDragging;
@@ -99,11 +96,11 @@ public sealed class ChannelFader : RangeBase
 
     static ChannelFader()
     {
-        MinimumProperty.OverrideMetadata(typeof(ChannelFader), new FrameworkPropertyMetadata(FaderLaw.MinimumDecibels));
-        MaximumProperty.OverrideMetadata(typeof(ChannelFader), new FrameworkPropertyMetadata(FaderLaw.MaximumDecibels));
-        SmallChangeProperty.OverrideMetadata(typeof(ChannelFader), new FrameworkPropertyMetadata(0.5));
-        LargeChangeProperty.OverrideMetadata(typeof(ChannelFader), new FrameworkPropertyMetadata(3.0));
-        FocusableProperty.OverrideMetadata(typeof(ChannelFader), new FrameworkPropertyMetadata(true));
+        MinimumProperty.OverrideDefaultValue<ChannelFader>(FaderLaw.MinimumDecibels);
+        MaximumProperty.OverrideDefaultValue<ChannelFader>(FaderLaw.MaximumDecibels);
+        SmallChangeProperty.OverrideDefaultValue<ChannelFader>(0.5);
+        LargeChangeProperty.OverrideDefaultValue<ChannelFader>(3.0);
+        FocusableProperty.OverrideDefaultValue<ChannelFader>(true);
     }
 
     /// <summary>Spurfarbe.</summary>
@@ -211,9 +208,9 @@ public sealed class ChannelFader : RangeBase
             Color rim = edgeBrush.Color;
             Color faint = Color.FromArgb((byte)(rim.A * 0.45), rim.R, rim.G, rim.B);
             Color none = Color.FromArgb(0, rim.R, rim.G, rim.B);
-            LinearGradientBrush innerShadow = new(Color.FromArgb((byte)(rim.A * 0.6), rim.R, rim.G, rim.B), none, new Point(0, 0), new Point(0, 6)) { MappingMode = BrushMappingMode.Absolute };
+            LinearGradientBrush innerShadow = Gradients.LinearAbsolute(Color.FromArgb((byte)(rim.A * 0.6), rim.R, rim.G, rim.B), none, new Point(0, 0), new Point(0, 6));
             drawingContext.DrawRoundedRectangle(innerShadow, null, new Rect(well.X, 0, well.Width, Math.Min(10.0, height)), 4, 4);
-            LinearGradientBrush frame = new(rim, faint, new Point(0.5, 0), new Point(0.5, 1));
+            LinearGradientBrush frame = Gradients.Linear(rim, faint, new Point(0.5, 0), new Point(0.5, 1));
             drawingContext.DrawRoundedRectangle(null, new Pen(frame, 1.0), new Rect(well.X + 0.5, 0.5, well.Width - 1.0, height - 1.0), 4, 4);
         }
 
@@ -315,7 +312,6 @@ public sealed class ChannelFader : RangeBase
         if (double.IsFinite(liveY))
         {
             Pen liveOutline = new(WellBrush, 1.5);
-            liveOutline.Freeze();
             drawingContext.DrawEllipse(LiveBrush, liveOutline, new Point(centerX, liveY), compact ? 3.5 : 4.5, compact ? 3.5 : 4.5);
         }
     }
@@ -379,7 +375,7 @@ public sealed class ChannelFader : RangeBase
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         EndDrag();
@@ -408,11 +404,10 @@ public sealed class ChannelFader : RangeBase
     }
 
     /// <inheritdoc />
-    protected override void OnIsKeyboardFocusedChanged(DependencyPropertyChangedEventArgs e)
-    {
-        base.OnIsKeyboardFocusedChanged(e);
-        InvalidateVisual();
-    }
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e) => InvalidateVisual();
+
+    /// <inheritdoc />
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e) => InvalidateVisual();
 
     private static readonly double[] MajorMarks = [6, 0, -6, -12, -18, -24, -36, -48, -60];
     private static readonly double[] MinorMarks = [3, -3, -9, -15, -21, -30, -42, -54];
@@ -420,8 +415,8 @@ public sealed class ChannelFader : RangeBase
     private static readonly double[] CompactMinorMarks = [3, -3, -9, -18, -36, -48];
     private static readonly int[] Signs = [-1, 1];
 
-    private static DependencyProperty RegisterBrush(string name, Brush fallback) => DependencyProperty.Register(
-        name, typeof(Brush), typeof(ChannelFader), new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<Brush> RegisterBrush(string name, Brush fallback) => DependencyProperty.Register<ChannelFader, Brush>(
+        name, new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private static StreamGeometry Triangle(Point first, Point second, Point third)
     {
@@ -433,7 +428,6 @@ public sealed class ChannelFader : RangeBase
             context.LineTo(third, isStroked: false, isSmoothJoin: false);
         }
 
-        geometry.Freeze();
         return geometry;
     }
 
@@ -472,12 +466,13 @@ public sealed class ChannelFader : RangeBase
         if (_bubble is null)
         {
             _bubbleText = new TextBlock { FontSize = 11.0, FontWeight = FontWeights.SemiBold, FontFamily = FontFamily, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            Border frame = new() { MinWidth = 46.0, Height = 20.0, Padding = new Thickness(6, 0, 6, 0), CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), Child = _bubbleText, SnapsToDevicePixels = true };
+            Border frame = new() { MinWidth = 46.0, Height = 20.0, Padding = new Thickness(6, 0, 6, 0), CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), Child = _bubbleText };
             DisplayScope.Apply(frame);
             frame.SetResourceReference(Border.BackgroundProperty, "Brush.Display.Deep");
             frame.SetResourceReference(Border.BorderBrushProperty, "Brush.Accent");
             _bubbleText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent.Text");
-            _bubble = new Popup { PlacementTarget = this, Placement = PlacementMode.Relative, AllowsTransparency = true, IsHitTestVisible = false, Child = frame };
+            _bubble = new Popup { IsHitTestVisible = false, Child = frame };
+            _bubble.PlaceRelativeTo(this);
         }
 
         _bubbleText!.Text = DisplayFormat.Decibels(Value, CultureInfo.CurrentCulture);

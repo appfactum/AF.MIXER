@@ -1,0 +1,213 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:converters="using:AF.Mixer.App.Converters" xmlns:viewModels="clr-namespace:AF.Mixer.ViewModels;assembly=AF.Mixer.ViewModels"
+             xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf" x:Class="AF.Mixer.App.Views.FirstRunView">
+  <!-- DataContext: FirstRunViewModel. Ersteinrichtung: Audio prüfen, Arbeitsordner, Zweck (Vorlage), Erfahrung (Bedienstufe), loslegen. -->
+  <UserControl.Resources>
+    <converters:EnumEqualsConverter x:Key="EnumEquals" />
+  </UserControl.Resources>
+  <Grid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <Border Width="580" MaxHeight="720" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28,24" CornerRadius="{StaticResource Radius.2xl}"
+            Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding StepText}" Theme="{StaticResource Text.Caption}" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,20,0,0" LastChildFill="False">
+          <Button DockPanel.Dock="Left" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc FirstRun_Skip}" Command="{Binding SkipCommand}"
+                  loc:ContextHelp.Key="Help_FirstRunSkip" />
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" Content="{Binding NextText}" Command="{Binding NextCommand}" MinWidth="120"
+                  IsDefault="True" loc:ContextHelp.Key="Help_WizardNext" />
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc FirstRun_Back}" Command="{Binding BackCommand}" Margin="0,0,8,0"
+                  loc:ContextHelp.Key="Help_WizardBack" />
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <Grid Margin="0,8,0,0">
+            <!-- Schritt 1: Audio -->
+            <StackPanel IsVisible="{Binding IsAudioStep}">
+              <TextBlock Text="{loc:Loc FirstRun_WelcomeTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
+              <TextBlock Text="{loc:Loc FirstRun_WelcomeBody}" TextWrapping="Wrap" Margin="0,8,0,16" />
+              <TextBlock Text="{loc:Loc FirstRun_AudioTitle}" Theme="{StaticResource Text.BodyStrong}" />
+              <TextBlock Text="{Binding DataContext.AudioDeviceText, RelativeSource={RelativeSource AncestorType=Window}}" TextWrapping="Wrap" Margin="0,4,0,0" />
+              <TextBlock Text="{Binding AudioFormatText}" Theme="{StaticResource Text.Small}" Margin="0,2,0,10" />
+              <StackPanel Orientation="Horizontal">
+                <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Settings_TestTone}" Command="{Binding TestToneCommand}" Padding="12,0"
+                        loc:ContextHelp.Key="Help_TestTone" />
+                <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Settings_ChangeAudioDevice}" Margin="8,0,0,0" Padding="12,0"
+                        Command="{Binding DataContext.ShowAudioSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        loc:ContextHelp.Key="Help_ChangeAudioDevice" />
+              </StackPanel>
+              <TextBlock Text="{loc:Loc FirstRun_AudioHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,10,0,0" />
+              <!-- Kopfhörer-Hinweis und Latenzmessung per Kabel -->
+              <Border Margin="0,10,0,0" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" loc:ContextHelp.Key="Help_HeadphoneHint"
+                      IsVisible="{Binding DataContext.HasHeadphoneHint, RelativeSource={RelativeSource AncestorType=Window}}">
+                <Border.Theme>
+                  <ControlTheme TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource Brush.Status.Ok.Soft}" />
+                    <Setter Property="wpf:Triggers.Style">
+                      <wpf:TriggerCollection>
+                        <wpf:DataTrigger Binding="{Binding DataContext.IsSpeakerOutput, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                          <wpf:Setter Property="Background" Value="{DynamicResource Brush.Status.Warn.Soft}" />
+                        </wpf:DataTrigger>
+                      </wpf:TriggerCollection>
+                    </Setter>
+                  </ControlTheme>
+                </Border.Theme>
+                <TextBlock Text="{Binding DataContext.HeadphoneHintText, RelativeSource={RelativeSource AncestorType=Window}}" Theme="{StaticResource Text.Small}"
+                           TextWrapping="Wrap" />
+              </Border>
+              <StackPanel Margin="0,10,0,0" DataContext="{Binding DataContext.LatencyMeasurement, RelativeSource={RelativeSource AncestorType=Window}}"
+                          loc:ContextHelp.Key="Help_LatencyMeasure">
+                <TextBlock Text="{loc:Loc Latency_Title}" Theme="{StaticResource Text.BodyStrong}" />
+                <TextBlock Text="{loc:Loc Latency_Hint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,2,0,6" />
+                <DockPanel>
+                  <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Latency_Start}" Command="{Binding StartCommand}"
+                          Padding="12,0" />
+                  <ProgressBar Margin="10,0,0,0" Height="6" VerticalAlignment="Center" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
+                               IsVisible="{Binding IsRunning}" />
+                </DockPanel>
+                <TextBlock Text="{Binding ResultText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" />
+              </StackPanel>
+            </StackPanel>
+            <!-- Schritt 2: Arbeitsordner -->
+            <StackPanel IsVisible="{Binding IsWorkFolderStep}" loc:ContextHelp.Key="Help_ProjectsFolder">
+              <TextBlock Text="{loc:Loc FirstRun_WorkFolderTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
+              <TextBlock Text="{loc:Loc FirstRun_WorkFolderBody}" TextWrapping="Wrap" Margin="0,8,0,16" />
+              <TextBlock Text="{loc:Loc Settings_ProjectsFolder}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,4" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc ProjectSettings_Browse}" Click="ChooseWorkFolder_Click"
+                        Margin="8,0,0,0" Padding="12,0" />
+                <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding WorkFolder, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="{loc:Loc Settings_ProjectsFolder}" />
+              </DockPanel>
+              <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc FirstRun_WorkFolderDefault}" Command="{Binding UseDefaultWorkFolderCommand}"
+                      HorizontalAlignment="Left" Margin="0,6,0,0" />
+              <TextBlock Text="{loc:Loc FirstRun_WorkFolderHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,10,0,0" />
+            </StackPanel>
+            <!-- Schritt 3: Zweck -->
+            <StackPanel IsVisible="{Binding IsPurposeStep}">
+              <TextBlock Text="{loc:Loc FirstRun_PurposeTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" Margin="0,0,0,12" />
+              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Purpose"
+                           IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Beats}}"
+                           loc:ContextHelp.Key="Help_PurposeChoice">
+                <StackPanel>
+                  <TextBlock Text="{loc:Loc Purpose_Beats}" Theme="{StaticResource Text.BodyStrong}" />
+                  <TextBlock Text="{loc:Loc Purpose_BeatsHint}" Theme="{StaticResource Text.Small}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Purpose"
+                           IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Songwriting}}"
+                           loc:ContextHelp.Key="Help_PurposeChoice">
+                <StackPanel>
+                  <TextBlock Text="{loc:Loc Purpose_Songwriting}" Theme="{StaticResource Text.BodyStrong}" />
+                  <TextBlock Text="{loc:Loc Purpose_SongwritingHint}" Theme="{StaticResource Text.Small}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Purpose"
+                           IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Electronic}}"
+                           loc:ContextHelp.Key="Help_PurposeChoice">
+                <StackPanel>
+                  <TextBlock Text="{loc:Loc Purpose_Electronic}" Theme="{StaticResource Text.BodyStrong}" />
+                  <TextBlock Text="{loc:Loc Purpose_ElectronicHint}" Theme="{StaticResource Text.Small}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Purpose"
+                           IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Empty}}"
+                           loc:ContextHelp.Key="Help_PurposeChoice">
+                <StackPanel>
+                  <TextBlock Text="{loc:Loc Purpose_Empty}" Theme="{StaticResource Text.BodyStrong}" />
+                  <TextBlock Text="{loc:Loc Purpose_EmptyHint}" Theme="{StaticResource Text.Small}" />
+                </StackPanel>
+              </RadioButton>
+            </StackPanel>
+            <!-- Schritt 4: Erfahrung -->
+            <StackPanel IsVisible="{Binding IsExperienceStep}">
+              <TextBlock Text="{loc:Loc FirstRun_ExperienceTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}"
+                         Margin="0,0,0,12" />
+              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Experience"
+                           IsChecked="{Binding Experience, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ComplexityLevel.Beginner}}"
+                           loc:ContextHelp.Key="Help_ExperienceChoice">
+                <StackPanel>
+                  <TextBlock Text="{loc:Loc Experience_New}" Theme="{StaticResource Text.BodyStrong}" />
+                  <TextBlock Text="{loc:Loc Experience_NewHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Experience"
+                           IsChecked="{Binding Experience, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ComplexityLevel.Standard}}"
+                           loc:ContextHelp.Key="Help_ExperienceChoice">
+                <StackPanel>
+                  <TextBlock Text="{loc:Loc Experience_Some}" Theme="{StaticResource Text.BodyStrong}" />
+                  <TextBlock Text="{loc:Loc Experience_SomeHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Experience"
+                           IsChecked="{Binding Experience, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ComplexityLevel.Expert}}"
+                           loc:ContextHelp.Key="Help_ExperienceChoice">
+                <StackPanel>
+                  <TextBlock Text="{loc:Loc Experience_Pro}" Theme="{StaticResource Text.BodyStrong}" />
+                  <TextBlock Text="{loc:Loc Experience_ProHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+                </StackPanel>
+              </RadioButton>
+              <TextBlock Text="{loc:Loc FirstRun_ExperienceHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" />
+            </StackPanel>
+            <!-- Schritt 5: Klänge aus der Sample-Bibliothek (VCSL) laden – läuft im Hintergrund weiter -->
+            <StackPanel IsVisible="{Binding IsSamplesStep}">
+              <TextBlock Text="{loc:Loc FirstRun_SamplesTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" Margin="0,0,0,8" />
+              <TextBlock Text="{loc:Loc FirstRun_SamplesBody}" TextWrapping="Wrap" Margin="0,0,0,10" />
+              <ItemsControl ItemsSource="{Binding SampleLibrary.Rows}" Focusable="False" loc:ContextHelp.Key="Help_SampleLibrary">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,4">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="80" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" />
+                        <TextBlock Text="{Binding Description}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding StateText}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <ProgressBar Height="6" Margin="0,3,0,0" Minimum="0" Maximum="1" Value="{Binding Fraction, Mode=OneWay}"
+                                     Foreground="{DynamicResource Brush.Accent}" Background="{DynamicResource Brush.Surface.Lane}" BorderThickness="0"
+                                     IsVisible="{Binding IsDownloading}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                      <Button Grid.Column="2" Theme="{StaticResource Button.Secondary}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" MinWidth="96"
+                              VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc SampleLibrary_DownloadAll}"
+                        Command="{Binding SampleLibrary.DownloadAllCommand}" MinWidth="96" />
+                <TextBlock Text="{Binding SampleLibrary.UsedSpaceText}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" />
+              </DockPanel>
+              <TextBlock Text="{loc:Loc FirstRun_SamplesHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,8,0,0" />
+            </StackPanel>
+            <!-- Schritt 6: Loslegen -->
+            <StackPanel IsVisible="{Binding IsStartStep}">
+              <TextBlock Text="{loc:Loc FirstRun_StartTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
+              <TextBlock Text="{loc:Loc FirstRun_StartBody}" TextWrapping="Wrap" Margin="0,8,0,0" />
+              <!-- Beispielprojekte zum Anhören (Etappe 9) -->
+              <TextBlock Text="{loc:Loc FirstRun_ExamplesTitle}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,2" />
+              <TextBlock Text="{loc:Loc FirstRun_ExamplesHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,0,0,8" />
+              <ItemsControl ItemsSource="{Binding Examples}" Focusable="False" loc:ContextHelp.Key="Help_Examples">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Theme="{StaticResource Button.Secondary}" Command="{Binding OpenCommand}" Margin="0,0,0,6" Padding="12,6" Height="NaN"
+                            HorizontalContentAlignment="Left" AutomationProperties.Name="{Binding Title}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" />
+                        <TextBlock Text="{Binding Description}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

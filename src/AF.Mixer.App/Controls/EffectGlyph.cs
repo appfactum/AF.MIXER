@@ -8,21 +8,21 @@ namespace AF.Mixer.App.Controls;
 /// Effekt tut – Kennlinie, Welle, Echos. Gezeichnet in einem Raster von 24 × 24 und auf die Größe des Elements skaliert.
 /// Jedes Symbol hat einen ruhigen Teil (<see cref="Stroke"/>) und einen hervorgehobenen (<see cref="Accent"/>).
 /// </summary>
-public sealed class EffectGlyph : FrameworkElement
+public sealed class EffectGlyph : WpfElement
 {
     private const double GridSize = 24;
 
     /// <summary>Kennung des Effekts (z. B. „compressor“, „reverb“, „midifx“, „arp“, „modulator“).</summary>
-    public static readonly DependencyProperty KindProperty = DependencyProperty.Register(
-        nameof(Kind), typeof(string), typeof(EffectGlyph), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string?> KindProperty = DependencyProperty.Register<EffectGlyph, string?>(
+        nameof(Kind), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der ruhigen Striche.</summary>
-    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(EffectGlyph), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> StrokeProperty = DependencyProperty.Register<EffectGlyph, Brush>(
+        nameof(Stroke), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der hervorgehobenen Striche (Akzentfarbe).</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(EffectGlyph), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<EffectGlyph, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private static readonly Dictionary<string, (Geometry Quiet, Geometry Accent)> Cache = new(StringComparer.OrdinalIgnoreCase);
 
@@ -85,7 +85,7 @@ public sealed class EffectGlyph : FrameworkElement
 
     static EffectGlyph()
     {
-        IsHitTestVisibleProperty.OverrideMetadata(typeof(EffectGlyph), new FrameworkPropertyMetadata(false));
+        IsHitTestVisibleProperty.OverrideDefaultValue<EffectGlyph>(false);
     }
 
     /// <summary>Kennung des Effekts.</summary>
@@ -147,12 +147,7 @@ public sealed class EffectGlyph : FrameworkElement
 
     private static Pen MakePen(Brush brush, double thickness)
     {
-        var pen = new Pen(brush, thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
-        if (brush.IsFrozen)
-        {
-            pen.Freeze();
-        }
-
+        var pen = new Pen(brush, thickness) { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
         return pen;
     }
 
@@ -168,8 +163,6 @@ public sealed class EffectGlyph : FrameworkElement
         var (quietPath, accentPath) = key.Length == 0 ? ("M4 12H9 M15 12H20", Dot(12, 12, 2.5)) : Shapes[key];
         var quiet = Geometry.Parse(quietPath);
         var accent = Geometry.Parse(accentPath);
-        quiet.Freeze();
-        accent.Freeze();
         return Cache[key] = (quiet, accent);
     }
 

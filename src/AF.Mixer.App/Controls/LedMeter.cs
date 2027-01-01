@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace AF.Mixer.App.Controls;
@@ -9,51 +8,51 @@ namespace AF.Mixer.App.Controls;
 /// rot; unbeleuchtete Segmente bleiben sichtbar. Die eine Pegelanzeige des Programms – Spurköpfe, Kanalzüge, Summe,
 /// Eingang, Aufnahme und Auslastung verwenden sie alle (über den Stil ProgressBar.Meter oder direkt).
 /// </summary>
-public sealed class LedMeter : FrameworkElement
+public sealed class LedMeter : WpfElement
 {
     /// <summary>Pegel 0 … 1 entlang der Kette.</summary>
-    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
-        nameof(Value), typeof(double), typeof(LedMeter), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> ValueProperty = DependencyProperty.Register<LedMeter, double>(
+        nameof(Value), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Gehaltene Spitze 0 … 1 (NaN: keine): ein einzelnes leuchtendes Segment.</summary>
-    public static readonly DependencyProperty HoldValueProperty = DependencyProperty.Register(
-        nameof(HoldValue), typeof(double), typeof(LedMeter), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> HoldValueProperty = DependencyProperty.Register<LedMeter, double>(
+        nameof(HoldValue), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Richtung der Kette: waagerecht von links, senkrecht von unten.</summary>
-    public static readonly DependencyProperty OrientationProperty = DependencyProperty.Register(
-        nameof(Orientation), typeof(Orientation), typeof(LedMeter), new FrameworkPropertyMetadata(Orientation.Horizontal, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Orientation> OrientationProperty = DependencyProperty.Register<LedMeter, Orientation>(
+        nameof(Orientation), new FrameworkPropertyMetadata(Orientation.Horizontal, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Stelle 0 … 1, ab der die Segmente gelb sind.</summary>
-    public static readonly DependencyProperty HotStartProperty = DependencyProperty.Register(
-        nameof(HotStart), typeof(double), typeof(LedMeter), new FrameworkPropertyMetadata(0.72, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> HotStartProperty = DependencyProperty.Register<LedMeter, double>(
+        nameof(HotStart), new FrameworkPropertyMetadata(0.72, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Stelle 0 … 1, ab der die Segmente rot sind.</summary>
-    public static readonly DependencyProperty ClipStartProperty = DependencyProperty.Register(
-        nameof(ClipStart), typeof(double), typeof(LedMeter), new FrameworkPropertyMetadata(0.86, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> ClipStartProperty = DependencyProperty.Register<LedMeter, double>(
+        nameof(ClipStart), new FrameworkPropertyMetadata(0.86, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Länge eines Segments in Pixeln.</summary>
-    public static readonly DependencyProperty SegmentLengthProperty = DependencyProperty.Register(
-        nameof(SegmentLength), typeof(double), typeof(LedMeter), new FrameworkPropertyMetadata(3.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> SegmentLengthProperty = DependencyProperty.Register<LedMeter, double>(
+        nameof(SegmentLength), new FrameworkPropertyMetadata(3.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Lücke zwischen zwei Segmenten in Pixeln.</summary>
-    public static readonly DependencyProperty SegmentGapProperty = DependencyProperty.Register(
-        nameof(SegmentGap), typeof(double), typeof(LedMeter), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> SegmentGapProperty = DependencyProperty.Register<LedMeter, double>(
+        nameof(SegmentGap), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Eine Farbe für alle leuchtenden Segmente (null: grün/gelb/rot nach der Stelle) – für Anzeigen ohne Übersteuerung.</summary>
-    public static readonly DependencyProperty LitBrushProperty = DependencyProperty.Register(
-        nameof(LitBrush), typeof(Brush), typeof(LedMeter), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush?> LitBrushProperty = DependencyProperty.Register<LedMeter, Brush?>(
+        nameof(LitBrush), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Segmente im sicheren Bereich.</summary>
-    public static readonly DependencyProperty SafeBrushProperty = RegisterBrush(nameof(SafeBrush), Brushes.LimeGreen);
+    public static readonly StyledProperty<Brush> SafeBrushProperty = RegisterBrush(nameof(SafeBrush), Brushes.LimeGreen);
 
     /// <summary>Farbe der Segmente kurz vor der Übersteuerung.</summary>
-    public static readonly DependencyProperty HotBrushProperty = RegisterBrush(nameof(HotBrush), Brushes.Gold);
+    public static readonly StyledProperty<Brush> HotBrushProperty = RegisterBrush(nameof(HotBrush), Brushes.Gold);
 
     /// <summary>Farbe der Segmente in der Übersteuerung.</summary>
-    public static readonly DependencyProperty ClipBrushProperty = RegisterBrush(nameof(ClipBrush), Brushes.Red);
+    public static readonly StyledProperty<Brush> ClipBrushProperty = RegisterBrush(nameof(ClipBrush), Brushes.Red);
 
     /// <summary>Farbe der unbeleuchteten Segmente.</summary>
-    public static readonly DependencyProperty OffBrushProperty = RegisterBrush(nameof(OffBrush), Brushes.DimGray);
+    public static readonly StyledProperty<Brush> OffBrushProperty = RegisterBrush(nameof(OffBrush), Brushes.DimGray);
 
     /// <summary>Erzeugt die Anzeige mit den Farben des Themas.</summary>
     public LedMeter()
@@ -62,7 +61,6 @@ public sealed class LedMeter : FrameworkElement
         SetResourceReference(HotBrushProperty, "Brush.Meter.Hot");
         SetResourceReference(ClipBrushProperty, "Brush.Meter.Clip");
         SetResourceReference(OffBrushProperty, "Brush.Meter.Off");
-        SnapsToDevicePixels = true;
         IsHitTestVisible = false;
     }
 
@@ -197,6 +195,6 @@ public sealed class LedMeter : FrameworkElement
         }
     }
 
-    private static DependencyProperty RegisterBrush(string name, Brush defaultValue)
-        => DependencyProperty.Register(name, typeof(Brush), typeof(LedMeter), new FrameworkPropertyMetadata(defaultValue, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<Brush> RegisterBrush(string name, Brush defaultValue)
+        => DependencyProperty.Register<LedMeter, Brush>(name, new FrameworkPropertyMetadata(defaultValue, FrameworkPropertyMetadataOptions.AffectsRender));
 }

@@ -1,6 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using AF.Mixer.ViewModels.Menus;
 
@@ -10,17 +8,21 @@ namespace AF.Mixer.App.Services;
 /// <param name="window">Fenster, das die Kürzel bekommt.</param>
 internal sealed class WindowShortcuts(Window window)
 {
-    private readonly List<InputBinding> _keyBindings = [];
+    private readonly List<ShortcutBinding> _keyBindings = [];
+    private static readonly ConditionalWeakTable<Window, WindowShortcuts> s_shortcutsByWindow = [];
+    private bool _isAttached;
 
     /// <summary>True, solange in ein Textfeld getippt wird.</summary>
-    internal static bool IsTextInputFocused => Keyboard.FocusedElement is TextBoxBase or PasswordBox or ComboBox { IsEditable: true };
+    internal static bool IsTextInputFocused => Keyboard.FocusedElement is TextBoxBase or ComboBox { IsEditable: true };
 
     /// <summary>Ersetzt die bisherige Belegung.</summary>
     internal void Bind(IReadOnlyList<KeyboardShortcutBinding> shortcutBindings)
     {
-        foreach (InputBinding previousKeyBinding in _keyBindings)
+        if (!_isAttached)
         {
-            window.InputBindings.Remove(previousKeyBinding);
+            _isAttached = true;
+            s_shortcutsByWindow.Add(window, this);
+            window.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, onKeyDown);
         }
 
         _keyBindings.Clear();
@@ -34,9 +36,7 @@ internal sealed class WindowShortcuts(Window window)
             // Kürzel ohne Strg/Alt (Leertaste, R, Entf …) dürfen beim Tippen in Textfeldern nicht auslösen.
             // Strg+C/X/V gehören im Textfeld immer dem Text, auch wenn dort nichts markiert ist.
             bool isSuppressedWhileTyping = shortcutBinding.Shortcut.IsPlainKey || isClipboardShortcut(shortcutBinding.Shortcut);
-            InputBinding keyBinding = new(shortcutBinding.Command, new ShortcutGesture(key, toModifierKeys(shortcutBinding.Shortcut.Modifiers), isSuppressedWhileTyping));
-            window.InputBindings.Add(keyBinding);
-            _keyBindings.Add(keyBinding);
+            _keyBindings.Add(new ShortcutBinding(key, toModifierKeys(shortcutBinding.Shortcut.Modifiers), isSuppressedWhileTyping, shortcutBinding.Command));
         }
     }
 
@@ -54,11 +54,30 @@ internal sealed class WindowShortcuts(Window window)
             return false;
         }
 
-        foreach (InputBinding keyBinding in shortcutWindow.InputBindings)
+        return s_shortcutsByWindow.TryGetValue(shortcutWindow, out WindowShortcuts? shortcuts) && shortcuts.execute(pressedKey, modifiers);
+    }
+
+    // Wie in WPF: Passt ein Kürzel, ist die Taste verbraucht, auch wenn sein Befehl gerade nicht ausführbar ist.
+    private void onKeyDown(object? sender, KeyEventArgs keyEventArguments)
+    {
+        foreach (ShortcutBinding keyBinding in _keyBindings)
         {
-            if (keyBinding.Gesture is ShortcutGesture gesture && gesture.IsFor(pressedKey, modifiers) && keyBinding.Command?.CanExecute(keyBinding.CommandParameter) == true)
+            if (keyBinding.IsFor(keyEventArguments.Key, keyEventArguments.KeyModifiers))
             {
-                keyBinding.Command.Execute(keyBinding.CommandParameter);
+                _ = execute(keyEventArguments.Key, keyEventArguments.KeyModifiers);
+                keyEventArguments.Handled = true;
+                return;
+            }
+        }
+    }
+
+    private bool execute(Key pressedKey, ModifierKeys modifiers)
+    {
+        foreach (ShortcutBinding keyBinding in _keyBindings)
+        {
+            if (keyBinding.IsFor(pressedKey, modifiers) && keyBinding.Command.CanExecute(null))
+            {
+                keyBinding.Command.Execute(null);
                 return true;
             }
         }
@@ -90,22 +109,15 @@ internal sealed class WindowShortcuts(Window window)
         return modifierKeys;
     }
 
-    /// <summary>
-    /// Ein Kürzel, das beim Tippen in Textfeldern gar nicht erst passt. Den Befehl zu sperren genügt nicht: WPF verschluckt
-    /// eine Taste, sobald ihr Kürzel passt, auch wenn der Befehl nicht ausführbar ist – der Buchstabe käme nie im Textfeld an.
-    /// </summary>
-    /// <param name="key">Taste.</param>
-    /// <param name="modifiers">Zusatztasten.</param>
-    /// <param name="isSuppressedWhileTyping">True: gilt nicht, solange ein Textfeld den Fokus hat.</param>
-    private sealed class ShortcutGesture(Key key, ModifierKeys modifiers, bool isSuppressedWhileTyping) : InputGesture
+    /// <summary>Ein Kürzel; beim Tippen in Textfeldern passt es gar nicht erst, sonst käme der Buchstabe nie im Textfeld an.</summary>
+    /// <param name="Key">Taste.</param>
+    /// <param name="Modifiers">Zusatztasten.</param>
+    /// <param name="IsSuppressedWhileTyping">True: gilt nicht, solange ein Textfeld den Fokus hat.</param>
+    /// <param name="Command">Befehl.</param>
+    private sealed record ShortcutBinding(Key Key, ModifierKeys Modifiers, bool IsSuppressedWhileTyping, ICommand Command)
     {
-        /// <inheritdoc />
-        public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
-            => inputEventArgs is KeyEventArgs keyEventArguments
-                && IsFor(keyEventArguments.Key == Key.System ? keyEventArguments.SystemKey : keyEventArguments.Key, Keyboard.Modifiers);
-
         /// <summary>True, wenn die Taste gerade dieses Kürzel auslöst.</summary>
         public bool IsFor(Key pressedKey, ModifierKeys pressedModifiers)
-            => pressedKey == key && pressedModifiers == modifiers && !(isSuppressedWhileTyping && IsTextInputFocused);
+            => pressedKey == Key && pressedModifiers == Modifiers && !(IsSuppressedWhileTyping && IsTextInputFocused);
     }
 }

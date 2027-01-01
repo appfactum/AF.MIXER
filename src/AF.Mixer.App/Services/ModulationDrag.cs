@@ -16,22 +16,22 @@ public static class ModulationDrag
     public const string Format = "AF.Mixer.WaveModulationSource";
 
     /// <summary>Das Element ist eine Quelle (DataContext = <see cref="IModulationDragSource"/>: Chip, LFO, Hüllkurve).</summary>
-    public static readonly DependencyProperty IsSourceProperty = DependencyProperty.RegisterAttached(
-        "IsSource", typeof(bool), typeof(ModulationDrag), new PropertyMetadata(false, OnIsSourceChanged));
+    public static readonly AttachedProperty<bool> IsSourceProperty = DependencyProperty.RegisterAttached<bool>(
+        "IsSource", typeof(ModulationDrag), new PropertyMetadata(false, OnIsSourceChanged));
 
     /// <summary>Das Element nimmt Quellen an (DataContext = <see cref="IModulationDropTarget"/>).</summary>
-    public static readonly DependencyProperty IsTargetProperty = DependencyProperty.RegisterAttached(
-        "IsTarget", typeof(bool), typeof(ModulationDrag), new PropertyMetadata(false, OnIsTargetChanged));
+    public static readonly AttachedProperty<bool> IsTargetProperty = DependencyProperty.RegisterAttached<bool>(
+        "IsTarget", typeof(ModulationDrag), new PropertyMetadata(false, OnIsTargetChanged));
 
     /// <summary>
     /// Das Element ist eine Gruppe von Zielen (DataContext = <see cref="IModulationDropGroup"/>: Feld der Signalweg-Leiste,
     /// Gruppe im Detailfeld). Beim Ziehen zeigt es die Zahl seiner Ziele und öffnet sich, wenn man darüber verweilt.
     /// </summary>
-    public static readonly DependencyProperty IsDropGroupProperty = DependencyProperty.RegisterAttached(
-        "IsDropGroup", typeof(bool), typeof(ModulationDrag), new PropertyMetadata(false));
+    public static readonly AttachedProperty<bool> IsDropGroupProperty = DependencyProperty.RegisterAttached<bool>(
+        "IsDropGroup", typeof(ModulationDrag), new PropertyMetadata(false));
 
-    private static readonly DependencyProperty DragStartProperty = DependencyProperty.RegisterAttached(
-        "DragStart", typeof(Point?), typeof(ModulationDrag), new PropertyMetadata(null));
+    private static readonly AttachedProperty<Point?> DragStartProperty = DependencyProperty.RegisterAttached<Point?>(
+        "DragStart", typeof(ModulationDrag), new PropertyMetadata(null));
 
     /// <summary>Liest, ob das Element eine Quelle ist.</summary>
     public static bool GetIsSource(DependencyObject element) => element is not null && (bool)element.GetValue(IsSourceProperty);
@@ -58,9 +58,9 @@ public static class ModulationDrag
             return;
         }
 
-        source.PreviewMouseLeftButtonDown += (_, mouse) => source.SetValue(DragStartProperty, mouse.GetPosition(source));
-        source.PreviewMouseLeftButtonUp += (_, _) => source.SetValue(DragStartProperty, null);
-        source.PreviewMouseMove += (_, mouse) =>
+        source.AddPreviewMouseLeftButtonDownHandler((_, mouse) => source.SetValue(DragStartProperty, mouse.GetPosition(source)));
+        source.AddPreviewMouseLeftButtonUpHandler((_, _) => source.SetValue(DragStartProperty, null));
+        source.AddPreviewMouseMoveHandler((_, mouse) =>
         {
             if (mouse.LeftButton != MouseButtonState.Pressed || source.GetValue(DragStartProperty) is not Point start
                 || source is not FrameworkElement { DataContext: IModulationDragSource chip })
@@ -85,7 +85,7 @@ public static class ModulationDrag
                     session?.End();
                 }
             }
-        };
+        });
     }
 
     private static void OnIsTargetChanged(DependencyObject element, DependencyPropertyChangedEventArgs eventArguments)
@@ -96,19 +96,19 @@ public static class ModulationDrag
         }
 
         target.AllowDrop = true;
-        target.DragOver += (_, drag) =>
+        DragDrop.AddDragOverHandler(target, (_, drag) =>
         {
             drag.Effects = CanDrop(target, drag) ? DragDropEffects.Link : DragDropEffects.None;
             drag.Handled = true;
-        };
-        target.Drop += (_, drag) =>
+        });
+        DragDrop.AddDropHandler(target, (_, drag) =>
         {
             if (CanDrop(target, drag) && target is FrameworkElement { DataContext: IModulationDropTarget dropTarget })
             {
                 dropTarget.AcceptModulation(drag.Data.GetData(Format)!);
                 drag.Handled = true;
             }
-        };
+        });
     }
 
     // Ein Ziel nimmt die Quelle an, wenn das Ablegen eine Verbindung anlegt (nicht: schon verbunden, unpassende Quelle).

@@ -8,11 +8,11 @@ using AF.Mixer.Visuals.Instruments;
 namespace AF.Mixer.App.Controls;
 
 /// <summary>Bild im Detailfeld von AF Prisma: Spektrum, Morph, Brechung, Ausklang oder Fächer. Zeichnet nur nach Änderungen neu.</summary>
-public sealed class PrismaPicture : FrameworkElement
+public sealed class PrismaPicture : WpfElement
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(PrismaEditorViewModel), typeof(PrismaPicture), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (picture, _) => ((PrismaPicture)picture).updateHook()));
+    public static readonly StyledProperty<PrismaEditorViewModel?> EditorProperty = DependencyProperty.Register<PrismaPicture, PrismaEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (picture, _) => ((PrismaPicture)picture).updateHook()));
 
     private PrismaEditorViewModel? _followed;
 
@@ -22,7 +22,7 @@ public sealed class PrismaPicture : FrameworkElement
         IsHitTestVisible = false;
         Loaded += (_, _) => updateHook();
         Unloaded += (_, _) => follow(null);
-        IsVisibleChanged += (_, _) => updateHook();
+        this.AddIsVisibleChangedHandler((_, _) => updateHook());
     }
 
     /// <summary>Der Editor.</summary>
@@ -46,14 +46,13 @@ public sealed class PrismaPicture : FrameworkElement
         int height = Math.Clamp((int)(ActualHeight * dpi.DpiScaleY), 1, 2_048);
         uint[] pixels = PrismaDetailPainter.Draw(picture, editor.Sound, editor.Spectra, editor.SelectedSource, editor.Text("Prisma_Before"), editor.Text("Prisma_After"), width, height);
         BitmapSource bitmap = BitmapSource.Create(width, height, 96.0, 96.0, PixelFormats.Pbgra32, null, pixels, width * sizeof(uint));
-        bitmap.Freeze();
         drawingContext.DrawImage(bitmap, new Rect(RenderSize));
     }
 
     // Hört nur zu, solange das Bild zu sehen ist: Der Editor lebt länger als seine Ansicht.
     private void updateHook()
     {
-        follow(IsLoaded && IsVisible ? Editor : null);
+        follow(IsLoaded && IsVisibleInTree ? Editor : null);
         InvalidateVisual();
     }
 

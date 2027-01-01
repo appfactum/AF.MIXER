@@ -1,0 +1,27 @@
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+                       xmlns:controls="using:AF.Mixer.App.Controls" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+                       x:Class="AF.Mixer.App.Views.MultiChoiceWindow" Theme="{DynamicResource Window.Chrome.Dialog}" Width="420" SizeToContent="Height"
+                       ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Brush.Surface.Panel}"
+                       Foreground="{DynamicResource Brush.Text.Primary}" FontFamily="{StaticResource FontFamily.Sans}" FontSize="{DynamicResource FontSize.Body}"
+                       UseLayoutRounding="True">
+  <!-- Mehrfachauswahl mit Kästchen (z. B. „In Chops zerlegen“: Gesang, Melodie, Bass, Drums) -->
+  <StackPanel Margin="20">
+    <TextBlock x:Name="MessageText" TextWrapping="Wrap" Margin="0,0,0,14" />
+    <ItemsControl x:Name="ChoiceList" Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <CheckBox Content="{Binding Text}" IsChecked="{Binding IsChecked}" Margin="0,0,0,8" AutomationProperties.Name="{Binding Text}"
+                    loc:ContextHelp.Title="{Binding Text}" loc:ContextHelp.Key="Help_MultiChoiceItem" wpf:InputEvents.Checked="Choice_Changed"
+                    wpf:InputEvents.Unchecked="Choice_Changed" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock x:Name="NoneHint" Text="{loc:Loc MultiChoice_NoneChosen}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+               IsVisible="False" Margin="0,2,0,0" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Dialog_Cancel}" IsCancel="True" MinWidth="96" loc:ContextHelp.Key="Help_DialogCancel" />
+      <Button x:Name="OkButton" Theme="{StaticResource Button.Primary}" Content="{loc:Loc Dialog_Ok}" IsDefault="True" MinWidth="96" Margin="8,0,0,0"
+              Click="OkButton_Click" loc:ContextHelp.Key="Help_DialogOk" />
+    </StackPanel>
+  </StackPanel>
+</controls:ChromeWindow>

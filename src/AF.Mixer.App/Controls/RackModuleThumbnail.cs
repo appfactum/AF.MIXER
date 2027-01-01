@@ -9,12 +9,11 @@ namespace AF.Mixer.App.Controls;
 /// Tasten, Buchsen und Ausgangsfeld an ihren Plätzen – in den Farben des Racks, nur verkleinert. Die Höhe gibt der
 /// Aufrufer vor, die Breite folgt daraus.
 /// </summary>
-public sealed class RackModuleThumbnail : FrameworkElement
+public sealed class RackModuleThumbnail : WpfElement
 {
     /// <summary>Der Modultyp.</summary>
-    public static readonly DependencyProperty DescriptorProperty = DependencyProperty.Register(
-        nameof(Descriptor), typeof(RackModuleDescriptor), typeof(RackModuleThumbnail),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<RackModuleDescriptor?> DescriptorProperty = DependencyProperty.Register<RackModuleThumbnail, RackModuleDescriptor?>(
+        nameof(Descriptor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     private static readonly Brush JackBrush = frozen("#b7bec9");
     private static readonly Brush JackHoleBrush = frozen("#07080a");
@@ -132,12 +131,11 @@ public sealed class RackModuleThumbnail : FrameworkElement
 
     // Farbe der Displays (wie die LCDs des Racks).
     private static Brush displayBrush(string colorKey, string fallback)
-        => new SolidColorBrush(DisplayScope.Palette.Contains(colorKey) && DisplayScope.Palette[colorKey] is Color color ? color : (Color)ColorConverter.ConvertFromString(fallback));
+        => new SolidColorBrush(DisplayScope.Palette.ContainsKey(colorKey) && DisplayScope.Palette[colorKey] is Color color ? color : Color.Parse(fallback));
 
     private static SolidColorBrush frozen(string color)
     {
-        SolidColorBrush brush = new((Color)ColorConverter.ConvertFromString(color));
-        brush.Freeze();
+        SolidColorBrush brush = new(Color.Parse(color));
         return brush;
     }
 }

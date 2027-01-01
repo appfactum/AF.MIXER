@@ -9,31 +9,31 @@ namespace AF.Mixer.App.Controls;
 /// Spielen wandert ein Punkt mit hellem Rand dorthin, wo der Regler gerade klingt (Automation und Modulation), mit
 /// einer feinen Spur vom eingestellten Wert aus.
 /// </summary>
-public sealed class ModulationRing : FrameworkElement
+public sealed class ModulationRing : WpfElement
 {
     /// <summary>Reglerstellung 0 … 1.</summary>
-    public static readonly DependencyProperty PositionProperty = DependencyProperty.Register(
-        nameof(Position), typeof(double), typeof(ModulationRing), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> PositionProperty = DependencyProperty.Register<ModulationRing, double>(
+        nameof(Position), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Stärke −1 … +1 (Anteil des Reglerwegs).</summary>
-    public static readonly DependencyProperty AmountProperty = DependencyProperty.Register(
-        nameof(Amount), typeof(double), typeof(ModulationRing), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> AmountProperty = DependencyProperty.Register<ModulationRing, double>(
+        nameof(Amount), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe.</summary>
-    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(ModulationRing), new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> StrokeProperty = DependencyProperty.Register<ModulationRing, Brush>(
+        nameof(Stroke), new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hervorgehoben (die gewählte Quelle moduliert diesen Regler).</summary>
-    public static readonly DependencyProperty IsHighlightedProperty = DependencyProperty.Register(
-        nameof(IsHighlighted), typeof(bool), typeof(ModulationRing), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsHighlightedProperty = DependencyProperty.Register<ModulationRing, bool>(
+        nameof(IsHighlighted), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Stellung, die gerade klingt (0 … 1); NaN = keine Bewegung.</summary>
-    public static readonly DependencyProperty LivePositionProperty = DependencyProperty.Register(
-        nameof(LivePosition), typeof(double), typeof(ModulationRing), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> LivePositionProperty = DependencyProperty.Register<ModulationRing, double>(
+        nameof(LivePosition), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Rand des wandernden Punkts (Fläche dahinter, damit er sich vom Ring abhebt).</summary>
-    public static readonly DependencyProperty LiveOutlineProperty = DependencyProperty.Register(
-        nameof(LiveOutline), typeof(Brush), typeof(ModulationRing), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> LiveOutlineProperty = DependencyProperty.Register<ModulationRing, Brush>(
+        nameof(LiveOutline), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double StartAngle = -135.0;
     private const double SweepAngle = 270.0;
@@ -124,7 +124,6 @@ public sealed class ModulationRing : FrameworkElement
         }
 
         Pen outline = new(LiveOutline, 1.5);
-        outline.Freeze();
         drawingContext.DrawEllipse(Stroke, outline, PointAt(center, radius, live), thickness * 1.25, thickness * 1.25);
     }
 
@@ -139,9 +138,7 @@ public sealed class ModulationRing : FrameworkElement
             context.ArcTo(PointAt(center, radius, last), new Size(radius, radius), 0.0, (last - first) * SweepAngle > 180.0, SweepDirection.Clockwise, true, false);
         }
 
-        arc.Freeze();
-        Pen pen = new(Stroke, thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        pen.Freeze();
+        Pen pen = new(Stroke, thickness) { LineCap = PenLineCap.Round };
         drawingContext.DrawGeometry(null, pen, arc);
     }
 

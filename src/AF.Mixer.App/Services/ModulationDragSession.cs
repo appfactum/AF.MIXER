@@ -1,10 +1,7 @@
 using System.Globalization;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
-using System.Windows.Threading;
 using AF.Mixer.ViewModels.Instruments;
 
 namespace AF.Mixer.App.Services;
@@ -42,7 +39,7 @@ internal sealed class ModulationDragSession
     private readonly Dictionary<FrameworkElement, (IModulationDropGroup Group, int Count)> _groups = [];
     private readonly DispatcherTimer _dwell;
     private readonly HashSet<DependencyObject> _keep = [];
-    private readonly object? _previousAllowDrop;
+    private readonly bool _previousAllowDrop;
     private OverlayAdorner? _overlay;
     private FrameworkElement? _hovered;
     private FrameworkElement? _hoveredGroup;
@@ -54,7 +51,7 @@ internal sealed class ModulationDragSession
         _root = root;
         _sourceElement = sourceElement;
         _source = source;
-        _previousAllowDrop = root.ReadLocalValue(UIElement.AllowDropProperty);
+        _previousAllowDrop = root.AllowDrop;
         _dwell = new DispatcherTimer(DispatcherPriority.Input) { Interval = DwellTime };
         _dwell.Tick += OnDwell;
     }
@@ -83,10 +80,10 @@ internal sealed class ModulationDragSession
         // Das ganze Fenster nimmt das Ziehen entgegen: so kommen Zeigerstellung und Verlassen an, und außerhalb der Ziele
         // zeigt der Zeiger „nicht ablegen“.
         root.AllowDrop = true;
-        root.AddHandler(UIElement.DragOverEvent, new DragEventHandler(session.OnRootDragOver), true);
-        root.AddHandler(UIElement.DragEnterEvent, new DragEventHandler(session.OnRootDragEnter), true);
-        root.AddHandler(UIElement.DragLeaveEvent, new DragEventHandler(session.OnRootDragLeave), true);
-        root.AddHandler(UIElement.DropEvent, new DragEventHandler(session.OnRootDrop), false);
+        root.AddHandler(DragDrop.DragOverEvent, session.OnRootDragOver, handledEventsToo: true);
+        root.AddHandler(DragDrop.DragEnterEvent, session.OnRootDragEnter, handledEventsToo: true);
+        root.AddHandler(DragDrop.DragLeaveEvent, session.OnRootDragLeave, handledEventsToo: true);
+        root.AddHandler(DragDrop.DropEvent, session.OnRootDrop);
         session.Apply();
         return session;
     }
@@ -96,18 +93,11 @@ internal sealed class ModulationDragSession
     {
         _dwell.Stop();
         Restore();
-        _root.RemoveHandler(UIElement.DragOverEvent, new DragEventHandler(OnRootDragOver));
-        _root.RemoveHandler(UIElement.DragEnterEvent, new DragEventHandler(OnRootDragEnter));
-        _root.RemoveHandler(UIElement.DragLeaveEvent, new DragEventHandler(OnRootDragLeave));
-        _root.RemoveHandler(UIElement.DropEvent, new DragEventHandler(OnRootDrop));
-        if (_previousAllowDrop == DependencyProperty.UnsetValue)
-        {
-            _root.ClearValue(UIElement.AllowDropProperty);
-        }
-        else
-        {
-            _root.SetValue(UIElement.AllowDropProperty, _previousAllowDrop);
-        }
+        _root.RemoveHandler(DragDrop.DragOverEvent, OnRootDragOver);
+        _root.RemoveHandler(DragDrop.DragEnterEvent, OnRootDragEnter);
+        _root.RemoveHandler(DragDrop.DragLeaveEvent, OnRootDragLeave);
+        _root.RemoveHandler(DragDrop.DropEvent, OnRootDrop);
+        _root.AllowDrop = _previousAllowDrop;
 
         if (ReferenceEquals(Current, this))
         {
@@ -157,9 +147,9 @@ internal sealed class ModulationDragSession
             element.BeginAnimation(UIElement.OpacityProperty, null);
         }
 
-        foreach ((FrameworkElement element, TargetState state) in _targets)
+        foreach ((FrameworkElement _, TargetState state) in _targets)
         {
-            state.RestoreBackground(element);
+            state.RestoreBackground();
         }
 
         if (_overlay is not null)
@@ -179,7 +169,7 @@ internal sealed class ModulationDragSession
     // Ziele und die Quelle finden; ihre Vorfahren bleiben stehen (nur deren übriger Inhalt tritt zurück).
     private void Collect(DependencyObject node)
     {
-        if (node is UIElement { IsVisible: false })
+        if (node is UIElement { IsVisibleInTree: false })
         {
             return;
         }
@@ -227,7 +217,7 @@ internal sealed class ModulationDragSession
 
     private void Visit(DependencyObject node)
     {
-        if (node is UIElement { IsVisible: false })
+        if (node is UIElement { IsVisibleInTree: false })
         {
             return;
         }
@@ -410,15 +400,14 @@ internal sealed class ModulationDragSession
     }
 
     private static DependencyObject? ParentOf(DependencyObject node)
-        => node is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node);
+        => node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node);
 
     // ===== Zeichnen über dem Fenster =====
 
     // Eine eingefrorene Kopie: die Pinsel des Themas selbst bleiben unberührt (Akzentfarbe, Themenwechsel).
     internal Brush ResourceBrush(string key, Color fallback)
     {
-        Brush brush = (_root.TryFindResource(key) as Brush)?.CloneCurrentValue() ?? new SolidColorBrush(fallback);
-        brush.Freeze();
+        Brush brush = _root.TryFindResource(key) as Brush ?? new SolidColorBrush(fallback);
         return brush;
     }
 
@@ -471,18 +460,18 @@ internal sealed class ModulationDragSession
 
     private Rect? BoundsOf(FrameworkElement element)
     {
-        if (!element.IsVisible || !_root.IsAncestorOf(element))
+        if (!element.IsVisibleInTree || !_root.IsAncestorOf(element))
         {
             return null;
         }
 
-        Point topLeft = element.TranslatePoint(new Point(0.0, 0.0), _root);
+        Point topLeft = element.PointIn(new Point(0.0, 0.0), _root);
         return new Rect(topLeft, new Size(element.ActualWidth, element.ActualHeight));
     }
 
     private static Rect Inflate(Rect rect, double amount)
     {
-        rect.Inflate(amount, amount);
+        rect.Inflate(new Thickness(amount, amount));
         return rect;
     }
 
@@ -522,13 +511,13 @@ internal sealed class ModulationDragSession
     // Startstärke gestrichelt auf dem 270°-Weg des Reglers, wie der Modulationsring sie zeigen wird.
     private void DrawRingPreview(DrawingContext drawingContext, FrameworkElement target, double travel, Brush modulation)
     {
-        if (FindDescendant<Controls.RotaryKnob>(target) is not { } knob || !knob.IsVisible || !_root.IsAncestorOf(knob)
+        if (FindDescendant<Controls.RotaryKnob>(target) is not { } knob || !knob.IsVisibleInTree || !_root.IsAncestorOf(knob)
             || knob.Maximum <= knob.Minimum || Math.Abs(travel) < 0.005)
         {
             return;
         }
 
-        Point center = knob.TranslatePoint(new Point(knob.ActualWidth / 2.0, knob.ActualHeight / 2.0), _root);
+        Point center = knob.PointIn(new Point(knob.ActualWidth / 2.0, knob.ActualHeight / 2.0), _root);
         // Dort, wo der Modulationsring liegt: einige Pixel außerhalb des Reglers.
         double radius = (Math.Min(knob.ActualWidth, knob.ActualHeight) / 2.0) + 2.75;
         double from = Math.Clamp((knob.Value - knob.Minimum) / (knob.Maximum - knob.Minimum), 0.0, 1.0);
@@ -547,8 +536,7 @@ internal sealed class ModulationDragSession
             context.ArcTo(PointAt(center, radius, last), new Size(radius, radius), 0.0, (last - first) * 270.0 > 180.0, SweepDirection.Clockwise, true, false);
         }
 
-        arc.Freeze();
-        Pen pen = new(modulation, 2.5) { DashStyle = new DashStyle([1.2, 0.8], 0.0), DashCap = PenLineCap.Flat };
+        Pen pen = new(modulation, 2.5) { DashStyle = new DashStyle([1.2, 0.8], 0.0) };
         drawingContext.DrawGeometry(null, pen, arc);
         drawingContext.DrawEllipse(modulation, null, PointAt(center, radius, to), 2.6, 2.6);
     }
@@ -622,9 +610,8 @@ internal sealed class ModulationDragSession
     /// <summary>Ein Ziel während des Ziehens: Vorschau und sein Hintergrund vorher.</summary>
     private sealed class TargetState(ModulationDropPreview preview)
     {
-        private object? _previousBackground;
-        private object? _previousBorderBrush;
-        private bool _hasBackground;
+        private IDisposable? _background;
+        private IDisposable? _borderBrush;
 
         internal ModulationDropPreview Preview { get; } = preview;
 
@@ -632,61 +619,36 @@ internal sealed class ModulationDragSession
         // Schon verbundene Ziele bekommen keine Fläche.
         internal void ApplyBackground(FrameworkElement element, ModulationDragSession session, bool isHovered)
         {
-            DependencyProperty? property = BackgroundPropertyOf(element);
+            StyledProperty<Brush?>? property = BackgroundPropertyOf(element);
             if (property is null || !Preview.CanDrop || element.ActualWidth < 4.0 || element.ActualHeight < 4.0)
             {
                 return;
             }
 
-            if (!_hasBackground)
-            {
-                _previousBackground = element.ReadLocalValue(property);
-                _previousBorderBrush = element is Border ? element.ReadLocalValue(Border.BorderBrushProperty) : null;
-                _hasBackground = true;
-            }
-
             // Ein Rahmen (AF Organ: Zugriegel-Gruppen) hat seine eigene Kante – sie wird violett, die Fläche kommt ohne Strich.
             bool hasOwnEdge = element is Border { BorderThickness.Left: > 0.0 };
-            element.SetValue(property, Plate(element.ActualWidth, element.ActualHeight, session, isHovered, drawsEdge: !hasOwnEdge));
+            IDisposable? previousBackground = _background;
+            _background = element.SetValue(property, Plate(element.ActualWidth, element.ActualHeight, session, isHovered, drawsEdge: !hasOwnEdge), Avalonia.Data.BindingPriority.Animation);
+            previousBackground?.Dispose();
             if (hasOwnEdge)
             {
-                element.SetValue(Border.BorderBrushProperty, session.ResourceBrush("Brush.Modulation", FallbackModulation));
+                _borderBrush ??= element.SetValue(Border.BorderBrushProperty, session.ResourceBrush("Brush.Modulation", FallbackModulation), Avalonia.Data.BindingPriority.Animation);
             }
         }
 
-        internal void RestoreBackground(FrameworkElement element)
+        internal void RestoreBackground()
         {
-            if (!_hasBackground || BackgroundPropertyOf(element) is not { } property)
-            {
-                return;
-            }
-
-            Reset(element, property, _previousBackground);
-            if (element is Border)
-            {
-                Reset(element, Border.BorderBrushProperty, _previousBorderBrush);
-            }
-
-            _hasBackground = false;
+            _background?.Dispose();
+            _background = null;
+            _borderBrush?.Dispose();
+            _borderBrush = null;
         }
 
-        private static void Reset(FrameworkElement element, DependencyProperty property, object? previous)
-        {
-            if (previous is null || previous == DependencyProperty.UnsetValue)
-            {
-                element.ClearValue(property);
-            }
-            else
-            {
-                element.SetValue(property, previous);
-            }
-        }
-
-        private static DependencyProperty? BackgroundPropertyOf(FrameworkElement element) => element switch
+        private static StyledProperty<Brush?>? BackgroundPropertyOf(FrameworkElement element) => element switch
         {
             Panel => Panel.BackgroundProperty,
             Border => Border.BackgroundProperty,
-            Control => Control.BackgroundProperty,
+            Avalonia.Controls.Primitives.TemplatedControl => Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty,
             _ => null,
         };
 
@@ -704,18 +666,15 @@ internal sealed class ModulationDragSession
 
             double radius = Math.Min(8.0, Math.Min(width, height) / 4.0);
             Rect rect = new(thickness / 2.0, thickness / 2.0, Math.Max(0.0, width - thickness), Math.Max(0.0, height - thickness));
-            GeometryDrawing drawing = new(fill, drawsEdge ? pen : null, new RectangleGeometry(rect, radius, radius));
+            Avalonia.Media.GeometryDrawing drawing = new() { Brush = fill, Pen = drawsEdge ? pen : null, Geometry = new RectangleGeometry(rect, radius, radius) };
             DrawingBrush brush = new(drawing)
             {
                 Stretch = Stretch.None,
-                AlignmentX = AlignmentX.Left,
-                AlignmentY = AlignmentY.Top,
-                ViewboxUnits = BrushMappingMode.Absolute,
-                Viewbox = new Rect(0.0, 0.0, width, height),
-                ViewportUnits = BrushMappingMode.Absolute,
-                Viewport = new Rect(0.0, 0.0, width, height),
+                AlignmentX = Avalonia.Media.AlignmentX.Left,
+                AlignmentY = Avalonia.Media.AlignmentY.Top,
+                SourceRect = new RelativeRect(0.0, 0.0, width, height, RelativeUnit.Absolute),
+                DestinationRect = new RelativeRect(0.0, 0.0, width, height, RelativeUnit.Absolute),
             };
-            brush.Freeze();
             return brush;
         }
     }

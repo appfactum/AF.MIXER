@@ -52,7 +52,7 @@ public readonly record struct BrandPalette(Color Accent, Color OnAccent, Color S
 /// Zeichnet alles selbst und braucht keine Ressourcen der Anwendung – deshalb läuft es auch in einem eigenen Thread.
 /// Folgt Farbschema und Akzentfarbe über <see cref="Palette"/>.
 /// </summary>
-public sealed class BrandHero : FrameworkElement
+public sealed class BrandHero : WpfElement
 {
     private static readonly double[] BarHeights = [0.14, 0.50, 1.0, 0.42, 0.18];
     private static readonly double[] BarPhases = [0.0, 0.25, 0.5, 0.15, 0.4];
@@ -68,10 +68,9 @@ public sealed class BrandHero : FrameworkElement
     {
         Focusable = false;
         ClipToBounds = true;
-        SnapsToDevicePixels = true;
         Loaded += (_, _) => UpdateAnimation();
         Unloaded += (_, _) => StopAnimation();
-        IsVisibleChanged += (_, _) => UpdateAnimation();
+        this.AddIsVisibleChangedHandler((_, _) => UpdateAnimation());
     }
 
     /// <summary>Farben (Farbschema und Akzent).</summary>
@@ -113,13 +112,7 @@ public sealed class BrandHero : FrameworkElement
         BrandPalette palette = _palette;
 
         // Grund: Lichtschein oben links, zum Rand hin die Grundfläche.
-        RadialGradientBrush ground = new(palette.SurfaceRaised, palette.Surface)
-        {
-            GradientOrigin = new Point(0.18, 0.2),
-            Center = new Point(0.18, 0.2),
-            RadiusX = 1.1,
-            RadiusY = 0.95,
-        };
+        RadialGradientBrush ground = Gradients.Radial(palette.SurfaceRaised, palette.Surface, new Point(0.18, 0.2), 1.1, 0.95);
         drawingContext.DrawRectangle(ground, null, new Rect(0, 0, width, height));
         DrawWaves(drawingContext, palette, width, height, time);
 
@@ -186,7 +179,6 @@ public sealed class BrandHero : FrameworkElement
                 }
             }
 
-            geometry.Freeze();
             drawingContext.DrawGeometry(null, new Pen(new SolidColorBrush(WithAlpha(palette.Accent, opacity)), 1.5), geometry);
         }
     }
@@ -196,10 +188,10 @@ public sealed class BrandHero : FrameworkElement
         // Leuchten hinter der Kachel, langsam pulsierend.
         double glow = 0.35 + (0.25 * (0.5 + (0.5 * Math.Sin(time * 2.0 * Math.PI / 3.2))));
         Rect halo = Rect.Inflate(tile, tile.Width * 0.22, tile.Height * 0.22);
-        RadialGradientBrush haloBrush = new(WithAlpha(palette.Accent, glow), WithAlpha(palette.Accent, 0.0));
+        RadialGradientBrush haloBrush = Gradients.Radial(WithAlpha(palette.Accent, glow), WithAlpha(palette.Accent, 0.0));
         drawingContext.DrawEllipse(haloBrush, null, new Point(halo.X + (halo.Width / 2.0), halo.Y + (halo.Height / 2.0)), halo.Width / 2.0, halo.Height / 2.0);
 
-        LinearGradientBrush face = new(Blend(palette.Accent, Colors.White, 0.28), Blend(palette.Accent, Colors.Black, 0.12), new Point(0.2, 0.0), new Point(0.8, 1.0));
+        LinearGradientBrush face = Gradients.Linear(Blend(palette.Accent, Colors.White, 0.28), Blend(palette.Accent, Colors.Black, 0.12), new Point(0.2, 0.0), new Point(0.8, 1.0));
         double radius = tile.Width * 0.2;
         drawingContext.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(0x66, 0, 0, 0)), null, new Rect(tile.X, tile.Y + 5.0, tile.Width, tile.Height), radius, radius);
         drawingContext.DrawRoundedRectangle(face, null, tile, radius, radius);
@@ -243,14 +235,14 @@ public sealed class BrandHero : FrameworkElement
         double to = Math.Min(track.Right, start + segment);
         if (to > from)
         {
-            LinearGradientBrush run = new(WithAlpha(palette.Accent, 0.25), palette.Accent, 0.0);
+            LinearGradientBrush run = Gradients.Linear(WithAlpha(palette.Accent, 0.25), palette.Accent, 0.0);
             drawingContext.DrawRoundedRectangle(run, null, new Rect(from, track.Y, to - from, track.Height), 1.5, 1.5);
         }
     }
 
     private void UpdateAnimation()
     {
-        if (IsAnimated && IsLoaded && IsVisible)
+        if (IsAnimated && IsLoaded && IsVisibleInTree)
         {
             if (!_isAnimating)
             {

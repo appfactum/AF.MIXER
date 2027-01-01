@@ -1,0 +1,1292 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters" xmlns:views="using:AF.Mixer.App.Views"
+             xmlns:playground="clr-namespace:AF.Mixer.ViewModels.Playground;assembly=AF.Mixer.ViewModels"
+             xmlns:model="clr-namespace:AF.Mixer.Model;assembly=AF.Mixer.Model" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.PlaygroundView">
+  <!--
+       DataContext: PlaygroundViewModel. Aufbau wie im Entwurf „Spielplatz – Hauptansicht“: oben die Szenen als Pfad, Tempo,
+       Takt, Rückblick und Mitschnitt; in der Mitte die Bühne mit der Leiste „Auf die Bühne ziehen“ und rechts die Energie;
+       darunter (in der Höhe ziehbar) die Reiter Spielen · Loops · Sequenz; ganz rechts der Browser mit Klängen und Loops (in der Breite ziehbar).
+       -->
+  <UserControl.Resources>
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:EnumEqualsConverter x:Key="EnumEquals" />
+    <converters:EnumEqualsToVisibilityConverter x:Key="EnumEqualsToVisibility" />
+    <converters:IntEqualsConverter x:Key="IntEquals" />
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <converters:PixelsToGridLengthConverter x:Key="PixelsToGridLength" />
+    <!-- Szenen-Karte oben: läuft = gefüllt mit Akzentrand, als Nächstes = gestrichelt und pulsierend -->
+    <ControlTheme x:Key="Border.SceneCard" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="MaxWidth" Value="176" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding IsNext}" Value="True">
+            <wpf:Setter Property="BorderBrush" Value="Transparent" />
+          </wpf:DataTrigger>
+          <wpf:DataTrigger Binding="{Binding IsCurrent}" Value="True">
+            <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+            <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Taste der Spielfläche: Akkordtöne mit Verlauf in der Farbe des Körpers -->
+    <ControlTheme x:Key="Border.SurfaceKey" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Margin" Value="2,0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding IsChordTone}" Value="True">
+            <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+          </wpf:DataTrigger>
+          <wpf:DataTrigger Binding="{Binding IsRoot}" Value="True">
+            <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+          </wpf:DataTrigger>
+          <wpf:DataTrigger Binding="{Binding IsPressed}" Value="True">
+            <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Karte eines Platzes (Entwurf „Reiter Loops“): leer gestrichelt, läuft = Akzent, wartet = Akzent gerahmt -->
+    <!-- Runder Knopf mitten im kleinen Ring einer Loop-Karte: startet bzw. stoppt den Loop. -->
+    <ControlTheme x:Key="Button.SlotPlay" TargetType="Button">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Face" CornerRadius="12" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="Border.SlotCard" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="DragDrop.AllowDrop" Value="True" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding IsEmpty}" Value="True">
+            <wpf:Setter Property="Background" Value="Transparent" />
+          </wpf:DataTrigger>
+          <wpf:DataTrigger Binding="{Binding IsQueued}" Value="True">
+            <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+            <wpf:Setter Property="BorderThickness" Value="2" />
+          </wpf:DataTrigger>
+          <wpf:DataTrigger Binding="{Binding IsPlaying}" Value="True">
+            <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+            <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+            <wpf:Setter Property="BorderThickness" Value="2" />
+          </wpf:DataTrigger>
+          <wpf:DataTrigger Binding="{Binding IsEditing}" Value="True">
+            <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Text.Primary}" />
+            <wpf:Setter Property="BorderThickness" Value="2" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Kleine Segmentwahl wie im Entwurf -->
+    <ControlTheme x:Key="RadioButton.Small" TargetType="RadioButton" BasedOn="{StaticResource RadioButton.Segment}">
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+    </ControlTheme>
+    <!-- Record des Mikrofon-Loopers (DataContext: Mikrofon-Looper): bereit = rot gefüllt und pulsierend, Aufnahme = rot mit
+         Schein, Stopp-Quadrat und „Stop“, fertig (Aufnahme da, Record aus) = nur rot umrandet. Beschriftung „Record“ bzw. „Stop“. -->
+    <ControlTheme x:Key="ToggleButton.MicRecord" TargetType="ToggleButton">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="Pill" Height="44" CornerRadius="22" Padding="16,0,22,0" BorderThickness="2" Background="{DynamicResource Brush.Record}"
+                  BorderBrush="{DynamicResource Brush.Record}">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <!-- Fertig: Aufnahme da, Record aus – nur umrandet -->
+                <wpf:MultiTrigger>
+                  <wpf:MultiTrigger.Conditions>
+                    <wpf:Condition Binding="{Binding HasAudio}" Value="True" />
+                    <wpf:Condition Binding="{Binding IsArmed}" Value="False" />
+                  </wpf:MultiTrigger.Conditions>
+                  <wpf:Setter TargetName="Pill" Property="Background" Value="Transparent" />
+                  <wpf:Setter TargetName="Dot" Property="Background" Value="{DynamicResource Brush.Record}" />
+                  <wpf:Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Brush.Record}" />
+                </wpf:MultiTrigger>
+                <!-- Bereit: pulsiert, damit klar ist, wo es losgeht -->
+                <wpf:DataTrigger Binding="{Binding IsReady}" Value="True">
+                  <wpf:DataTrigger.Pulses>
+                    <wpf:Pulse TargetName="Pill" Property="Opacity" From="1" To="0.6" Duration="0:0:0.6" AutoReverse="True" />
+                  </wpf:DataTrigger.Pulses>
+                </wpf:DataTrigger>
+                <!-- Aufnahme: Stopp-Quadrat pulsiert, roter Schein -->
+                <wpf:Trigger Property="IsChecked" Value="True">
+                  <wpf:Setter TargetName="Dot" Property="CornerRadius" Value="3" />
+                  <wpf:Setter TargetName="Label" Property="Text" Value="{loc:Loc Play_MicStop}" />
+                  <wpf:Setter TargetName="Pill" Property="Effect">
+                    <DropShadowEffect BlurRadius="16" Opacity="0.8" Color="{StaticResource Color.Record}" OffsetX="0" OffsetY="0" />
+                  </wpf:Setter>
+                  <wpf:Trigger.Pulses>
+                    <wpf:Pulse TargetName="Dot" Property="Opacity" From="1" To="0.45" Duration="0:0:0.5" AutoReverse="True" />
+                  </wpf:Trigger.Pulses>
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsFocused" Value="True">
+                  <wpf:Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Brush.Text.Primary}" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsEffectivelyEnabled" Value="False">
+                  <wpf:Setter TargetName="Pill" Property="Opacity" Value="0.4" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Border x:Name="Dot" Width="14" Height="14" CornerRadius="7" Margin="0,0,10,0" VerticalAlignment="Center" Background="{DynamicResource Brush.On.Color}" />
+              <TextBlock x:Name="Label" Text="{loc:Loc Play_MicRecord}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"
+                         Foreground="{DynamicResource Brush.On.Color}" />
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- SPEICHERN des Mikrofon-Loopers: pulsiert, wenn eine Aufnahme da ist und Record aus ist -->
+    <ControlTheme x:Key="Button.MicSave" TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Padding" Value="18,0" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection BasedOn="{StaticResource Button.Primary}">
+          <wpf:DataTrigger Binding="{Binding IsSaveHighlighted}" Value="True">
+            <wpf:DataTrigger.Pulses>
+              <wpf:Pulse Property="Opacity" From="1" To="0.65" Duration="0:0:0.6" AutoReverse="True" />
+            </wpf:DataTrigger.Pulses>
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Takt des Mikrofon-Loopers: Wellenform; der Takt, der gerade aufgenommen wird, rot umrandet mit „● wird aufgenommen“,
+         gerade ersetzt = „neu“; leer = gestrichelte Fläche (im ersten Takt mit Hinweis, solange noch nichts da ist) -->
+    <DataTemplate x:Key="MicBarTemplate" DataType="{x:Type playground:PlaygroundLoopBarViewModel}">
+      <Border Margin="0,0,8,0" CornerRadius="8" ClipToBounds="True">
+        <Border.Theme>
+          <ControlTheme TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Brush.Surface.Base}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="wpf:Triggers.Style">
+              <wpf:TriggerCollection>
+                <wpf:DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                  <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                  <wpf:Setter Property="BorderThickness" Value="2" />
+                </wpf:DataTrigger>
+                <wpf:DataTrigger Binding="{Binding IsRecordingNow}" Value="True">
+                  <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Record}" />
+                  <wpf:Setter Property="BorderThickness" Value="2" />
+                </wpf:DataTrigger>
+              </wpf:TriggerCollection>
+            </Setter>
+          </ControlTheme>
+        </Border.Theme>
+        <DockPanel Margin="8,4,6,6">
+          <DockPanel DockPanel.Dock="Top">
+            <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Padding="3,0" MinHeight="18" ToolTip.Tip="{loc:Loc Play_LoopClearBar}"
+                    Command="{Binding DataContext.AudioLooper.ClearBarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                    IsVisible="{Binding HasNotes}" loc:ContextHelp.Key="Help_PlayLoopClearBar">
+              <TextBlock Theme="{StaticResource Text.Icon}" FontSize="10" Text="&#xE711;" />
+            </Button>
+            <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Padding="3,0" MinHeight="18" ToolTip.Tip="{loc:Loc Play_LoopLockBar}"
+                    Command="{Binding DataContext.AudioLooper.ToggleBarLockCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding}" loc:ContextHelp.Key="Help_PlayLoopLock">
+              <TextBlock FontSize="11" Text="&#xE72E;">
+                <TextBlock.Theme>
+                  <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                    <Setter Property="Opacity" Value="0.45" />
+                    <Setter Property="wpf:Triggers.Style">
+                      <wpf:TriggerCollection BasedOn="{StaticResource Text.Icon}">
+                        <wpf:DataTrigger Binding="{Binding IsLocked}" Value="True">
+                          <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                          <wpf:Setter Property="Opacity" Value="1" />
+                        </wpf:DataTrigger>
+                      </wpf:TriggerCollection>
+                    </Setter>
+                  </ControlTheme>
+                </TextBlock.Theme>
+              </TextBlock>
+            </Button>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" VerticalAlignment="Center">
+                <TextBlock.Theme>
+                  <ControlTheme TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                    <Setter Property="wpf:Triggers.Style">
+                      <wpf:TriggerCollection>
+                        <wpf:DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                          <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+                        </wpf:DataTrigger>
+                      </wpf:TriggerCollection>
+                    </Setter>
+                  </ControlTheme>
+                </TextBlock.Theme>
+                <Run Text="{loc:Loc Play_LoopBar}" />
+                <Run Text=" " />
+                <Run Text="{Binding Number, Mode=OneWay}" />
+              </TextBlock>
+              <TextBlock Text="{loc:Loc Play_MicRecordingNow}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Record}" Margin="8,0,0,0"
+                         VerticalAlignment="Center" IsVisible="{Binding IsRecordingNow}" />
+              <TextBlock Text="{loc:Loc Play_MicFresh}" FontSize="11" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"
+                         Foreground="{Binding DataContext.SelectedBody.ColorResourceKey, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ResourceKeyToBrush}}">
+                <TextBlock.Theme>
+                  <ControlTheme TargetType="TextBlock">
+                    <Setter Property="IsVisible" Value="False" />
+                    <Setter Property="wpf:Triggers.Style">
+                      <wpf:TriggerCollection>
+                        <wpf:DataTrigger Binding="{Binding IsFreshAudio}" Value="True">
+                          <wpf:Setter Property="IsVisible" Value="True" />
+                        </wpf:DataTrigger>
+                        <wpf:DataTrigger Binding="{Binding IsRecordingNow}" Value="True">
+                          <wpf:Setter Property="IsVisible" Value="False" />
+                        </wpf:DataTrigger>
+                      </wpf:TriggerCollection>
+                    </Setter>
+                  </ControlTheme>
+                </TextBlock.Theme>
+              </TextBlock>
+            </StackPanel>
+          </DockPanel>
+          <Grid Margin="0,4,0,0">
+            <controls:PlaygroundLoopBar Bar="{Binding}"
+                                        NoteBrush="{Binding DataContext.SelectedBody.ColorResourceKey, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ResourceKeyToBrush}}"
+                                        PlayheadBrush="{DynamicResource Brush.Text.Primary}" GridBrush="{DynamicResource Brush.Lane.Line}"
+                                        RecordBrush="{DynamicResource Brush.Record}" />
+            <Rectangle RadiusX="6" RadiusY="6" Stroke="{DynamicResource Brush.Border}" StrokeThickness="1" StrokeDashArray="4,3" IsHitTestVisible="False"
+                       IsVisible="{Binding IsEmpty}" />
+            <TextBlock Text="{loc:Loc Play_MicEmptyBar}" FontSize="12" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" TextAlignment="Center"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8" IsHitTestVisible="False">
+              <TextBlock.Theme>
+                <ControlTheme TargetType="TextBlock">
+                  <Setter Property="IsVisible" Value="False" />
+                  <Setter Property="wpf:Triggers.Style">
+                    <wpf:TriggerCollection>
+                      <wpf:MultiTrigger>
+                        <wpf:MultiTrigger.Conditions>
+                          <wpf:Condition Binding="{Binding Index}" Value="0" />
+                          <wpf:Condition Binding="{Binding IsEmpty}" Value="True" />
+                          <wpf:Condition Binding="{Binding DataContext.AudioLooper.IsReady, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True" />
+                        </wpf:MultiTrigger.Conditions>
+                        <wpf:Setter Property="IsVisible" Value="True" />
+                      </wpf:MultiTrigger>
+                    </wpf:TriggerCollection>
+                  </Setter>
+                </ControlTheme>
+              </TextBlock.Theme>
+            </TextBlock>
+          </Grid>
+        </DockPanel>
+      </Border>
+    </DataTemplate>
+    <!-- Platz in der Ziel-Reihe der Looper: belegt = Farbe des Körpers, Ziel = Akzentrahmen (pulsiert), frei = gestrichelt -->
+    <DataTemplate x:Key="LoopTargetTemplate" DataType="{x:Type playground:PlaygroundLoopTargetViewModel}">
+      <Grid Width="24" Height="24" Margin="0,0,4,0" Cursor="Hand" Background="Transparent">
+        <wpf:InputBindings.Items>
+          <wpf:InputBindingCollection>
+            <wpf:MouseBinding Gesture="LeftClick"
+                              Command="{Binding DataContext.ActiveLooper.SelectTargetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              CommandParameter="{Binding}" />
+          </wpf:InputBindingCollection>
+        </wpf:InputBindings.Items>
+        <!-- Belegt: Farbe des Klangkörpers; Ziel: Akzentrahmen, pulsiert; frei: gestrichelt -->
+        <Border CornerRadius="5" IsVisible="{Binding IsFilled}"
+                Background="{Binding DataContext.SelectedBody.ColorResourceKey, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ResourceKeyToBrush}}" />
+        <Border CornerRadius="5" BorderThickness="2" BorderBrush="{DynamicResource Brush.Accent}" Background="{DynamicResource Brush.Accent.Soft}"
+                IsVisible="{Binding IsTarget}">
+          <Border.Theme>
+            <ControlTheme TargetType="Border">
+              <Setter Property="wpf:Triggers.Style">
+                <wpf:TriggerCollection>
+                  <wpf:DataTrigger Binding="{Binding IsTarget}" Value="True">
+                    <wpf:DataTrigger.Pulses>
+                      <wpf:Pulse Property="Opacity" From="1" To="0.5" Duration="0:0:0.6" AutoReverse="True" />
+                    </wpf:DataTrigger.Pulses>
+                  </wpf:DataTrigger>
+                </wpf:TriggerCollection>
+              </Setter>
+            </ControlTheme>
+          </Border.Theme>
+        </Border>
+        <Rectangle RadiusX="5" RadiusY="5" Stroke="{DynamicResource Brush.Border}" StrokeThickness="1" StrokeDashArray="3,2">
+          <Rectangle.Theme>
+            <ControlTheme TargetType="Rectangle">
+              <Setter Property="wpf:Triggers.Style">
+                <wpf:TriggerCollection>
+                  <wpf:DataTrigger Binding="{Binding IsFilled}" Value="True">
+                    <wpf:Setter Property="IsVisible" Value="False" />
+                  </wpf:DataTrigger>
+                  <wpf:DataTrigger Binding="{Binding IsTarget}" Value="True">
+                    <wpf:Setter Property="IsVisible" Value="False" />
+                  </wpf:DataTrigger>
+                </wpf:TriggerCollection>
+              </Setter>
+            </ControlTheme>
+          </Rectangle.Theme>
+        </Rectangle>
+        <TextBlock Text="{Binding Number}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock.Theme>
+            <ControlTheme TargetType="TextBlock">
+              <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+              <Setter Property="wpf:Triggers.Style">
+                <wpf:TriggerCollection>
+                  <wpf:DataTrigger Binding="{Binding IsTarget}" Value="True">
+                    <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+                  </wpf:DataTrigger>
+                  <wpf:DataTrigger Binding="{Binding IsFilled}" Value="True">
+                    <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.On.Color}" />
+                  </wpf:DataTrigger>
+                </wpf:TriggerCollection>
+              </Setter>
+            </ControlTheme>
+          </TextBlock.Theme>
+        </TextBlock>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <!-- ===== Kopf: Szenen-Karten links, Transport-Block (Tempo, Akkorde, Schläge), Rückblick und Mitschnitt rechts ===== -->
+    <Border Grid.Row="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="20,12">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+          <!-- Transport-Block: Tempo groß, Tonart und Takt, Akkordfolge als Chips, Schläge als Balken -->
+          <Border Height="44" Padding="12,0" Margin="0,0,8,0" CornerRadius="8" Background="{DynamicResource Brush.Surface.Base}"
+                  BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <StackPanel Orientation="Vertical" Margin="0,0,14,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayClock">
+                <!-- Tempo wie im Hauptfenster: Klick öffnet die Auswahl, Mausrad ändert (Umschalt = 0,1) -->
+                <Button Theme="{StaticResource Button.MenuText}" Padding="2,0" MinHeight="0" HorizontalAlignment="Right" Cursor="Hand"
+                        DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}" loc:DropDownMenu.OpensOnClick="True"
+                        wpf:InputEvents.PreviewMouseWheel="Tempo_PreviewMouseWheel" AutomationProperties.Name="{loc:Loc Transport_TempoCaption}"
+                        loc:ContextHelp.Title="{loc:Loc Transport_TempoCaption}" loc:ContextHelp.Key="Help_PlayTempo">
+                  <Button.ContextMenu>
+                    <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding TempoMenu}" />
+                  </Button.ContextMenu>
+                  <TextBlock FontFamily="{StaticResource FontFamily.Mono}" FontSize="15" FontWeight="SemiBold">
+                    <Run Text="{Binding DataContext.TempoText, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
+                    <Run Text=" ▾" FontSize="10" />
+                  </TextBlock>
+                </Button>
+                <TextBlock Theme="{StaticResource Text.Caption}" HorizontalAlignment="Right">
+                  <Run Text="{Binding KeyText, Mode=OneWay}" />
+                  <Run Text=" · " />
+                  <Run Text="{Binding BarText, Mode=OneWay}" />
+                </TextBlock>
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Chords}" VerticalAlignment="Center" Margin="0,0,14,0" IsHitTestVisible="False" loc:ContextHelp.Key="Help_PlayChords">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type playground:PlaygroundChordViewModel}">
+                    <Border Padding="6,1" Margin="0,0,3,0" CornerRadius="8">
+                      <Border.Theme>
+                        <ControlTheme TargetType="Border">
+                          <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                          <Setter Property="wpf:Triggers.Style">
+                            <wpf:TriggerCollection>
+                              <wpf:DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                              </wpf:DataTrigger>
+                            </wpf:TriggerCollection>
+                          </Setter>
+                        </ControlTheme>
+                      </Border.Theme>
+                      <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="SemiBold">
+                        <TextBlock.Theme>
+                          <ControlTheme TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                            <Setter Property="wpf:Triggers.Style">
+                              <wpf:TriggerCollection>
+                                <wpf:DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                  <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.On.Color}" />
+                                </wpf:DataTrigger>
+                              </wpf:TriggerCollection>
+                            </Setter>
+                          </ControlTheme>
+                        </TextBlock.Theme>
+                      </TextBlock>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl VerticalAlignment="Center" IsHitTestVisible="False" ItemsSource="{Binding BeatDots}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type playground:PlaygroundBeatDot}">
+                    <Rectangle Width="6" Height="22" Margin="2,0" RadiusX="2" RadiusY="2">
+                      <Rectangle.Theme>
+                        <ControlTheme TargetType="Rectangle">
+                          <Setter Property="Fill" Value="{DynamicResource Brush.Border}" />
+                          <Setter Property="wpf:Triggers.Style">
+                            <wpf:TriggerCollection>
+                              <wpf:DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                <wpf:Setter Property="Fill" Value="{DynamicResource Brush.Accent}" />
+                              </wpf:DataTrigger>
+                            </wpf:TriggerCollection>
+                          </Setter>
+                        </ControlTheme>
+                      </Rectangle.Theme>
+                    </Rectangle>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <!-- Alle starten / alle stoppen (zum nächsten Takt) -->
+          <Button Theme="{StaticResource Button.Secondary}" Command="{Binding StartAllCommand}" Width="44" Height="44" Margin="0,0,4,0"
+                  ToolTip.Tip="{loc:Loc Play_StartAll}" AutomationProperties.Name="{loc:Loc Play_StartAll}" loc:ContextHelp.Title="{loc:Loc Play_StartAll}"
+                  loc:ContextHelp.Key="Help_PlayStartAll">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE768;" FontSize="16" />
+          </Button>
+          <Button Theme="{StaticResource Button.Secondary}" Command="{Binding StopAllCommand}" Width="44" Height="44" Margin="0,0,8,0"
+                  ToolTip.Tip="{loc:Loc Play_StopAll}" AutomationProperties.Name="{loc:Loc Play_StopAll}" loc:ContextHelp.Title="{loc:Loc Play_StopAll}"
+                  loc:ContextHelp.Key="Help_PlayStopAll">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE71A;" FontSize="16" />
+          </Button>
+          <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Play_SaveRetro}" Command="{Binding SaveRetroCommand}" Height="44" Margin="0,0,8,0"
+                  loc:ContextHelp.Key="Help_PlaySaveRetro" />
+          <Button Theme="{StaticResource Button.Base}" Command="{Binding ToggleRecordingCommand}" Height="44" Padding="16,0" Background="{DynamicResource Brush.Record}"
+                  Foreground="{DynamicResource Brush.On.Color}" loc:ContextHelp.Key="Help_PlayRecord">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{DynamicResource Brush.On.Color}" />
+              <TextBlock Text="{loc:Loc Play_Record}" FontWeight="SemiBold" VerticalAlignment="Center"
+                         IsVisible="{Binding IsRecording, Converter={StaticResource InverseBooleanToVisibility}}" />
+              <TextBlock Text="{loc:Loc Play_RecordStop}" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{Binding IsRecording}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <!-- Szenen als Karten: Nummer (Taste), Name, Zustand, Besetzung in den Farben der Klangkörper, Fortschritt -->
+        <!-- Links ausgerichtet: die Karten nehmen nur so viel Breite, wie sie brauchen; der Knopf folgt direkt dahinter -->
+        <Grid VerticalAlignment="Center" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_PlayScenes">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Button Grid.Column="1" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Play_SaveScene}" Command="{Binding SaveSceneCommand}" Height="44"
+                  loc:ContextHelp.Key="Help_PlaySaveScene" />
+          <ItemsControl Grid.Column="0" ItemsSource="{Binding Scenes}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <!-- Gleich breite Karten; reicht der Platz nicht, werden alle gleichmäßig schmaler -->
+                <UniformGrid Rows="1" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type playground:PlaygroundSceneViewModel}">
+                <Border Theme="{StaticResource Border.SceneCard}" wpf:InputEvents.MouseLeftButtonUp="Scene_MouseLeftButtonUp">
+                  <Grid>
+                    <StackPanel Margin="10,5,10,0">
+                      <!-- Wunschbreite der Karte; ist weniger Platz da, wird der Inhalt gekürzt -->
+                      <Rectangle Width="150" Height="0" HorizontalAlignment="Left" />
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="11"
+                                   Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding HintText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}"
+                                   VerticalAlignment="Center" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="90" />
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                      <ItemsControl ItemsSource="{Binding Members}" Margin="0,5,0,0" IsHitTestVisible="False" HorizontalAlignment="Left">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate DataType="{x:Type playground:PlaygroundSceneMember}">
+                            <Rectangle Width="14" Height="4" Margin="0,0,3,0" RadiusX="2" RadiusY="2">
+                              <Rectangle.Theme>
+                                <ControlTheme TargetType="Rectangle">
+                                  <Setter Property="Fill" Value="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+                                  <Setter Property="wpf:Triggers.Style">
+                                    <wpf:TriggerCollection>
+                                      <wpf:DataTrigger Binding="{Binding IsPlaying}" Value="False">
+                                        <wpf:Setter Property="Fill" Value="{DynamicResource Brush.Border}" />
+                                      </wpf:DataTrigger>
+                                    </wpf:TriggerCollection>
+                                  </Setter>
+                                </ControlTheme>
+                              </Rectangle.Theme>
+                            </Rectangle>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                    <!-- Fortschritt der laufenden Szene am unteren Rand -->
+                    <Rectangle VerticalAlignment="Bottom" Height="3" Fill="{DynamicResource Brush.Accent}" IsHitTestVisible="False" RenderTransformOrigin="0%,50%"
+                               IsVisible="{Binding IsCurrent}">
+                      <Rectangle.RenderTransform>
+                        <ScaleTransform ScaleX="{Binding Progress, Mode=OneWay}" />
+                      </Rectangle.RenderTransform>
+                    </Rectangle>
+                    <!-- Vorgemerkte Szene: gestrichelter, pulsierender Rahmen bis zum Wechsel -->
+                    <Rectangle RadiusX="8" RadiusY="8" StrokeThickness="1.5" StrokeDashArray="4,3" Stroke="{DynamicResource Brush.Accent.Text}" IsHitTestVisible="False"
+                               IsVisible="{Binding IsNext}">
+                      <Rectangle.Theme>
+                        <ControlTheme TargetType="Rectangle">
+                          <Setter Property="wpf:Triggers.Style">
+                            <wpf:TriggerCollection>
+                              <wpf:DataTrigger Binding="{Binding IsNext}" Value="True">
+                                <wpf:DataTrigger.Pulses>
+                                  <wpf:Pulse Property="Opacity" From="1" To="0.35" Duration="0:0:0.5" AutoReverse="True" />
+                                </wpf:DataTrigger.Pulses>
+                              </wpf:DataTrigger>
+                            </wpf:TriggerCollection>
+                          </Setter>
+                        </ControlTheme>
+                      </Rectangle.Theme>
+                    </Rectangle>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="480" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="{Binding BrowserColumnWidth, Mode=TwoWay, Converter={StaticResource PixelsToGridLength}}" MaxWidth="640" />
+      </Grid.ColumnDefinitions>
+      <Grid Grid.Column="0">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" MinHeight="220" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="{Binding PanelHeight, Mode=TwoWay, Converter={StaticResource PixelsToGridLength}}" MinHeight="160" />
+        </Grid.RowDefinitions>
+        <!-- ===== Bühne und Energie ===== -->
+        <Grid Grid.Row="0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="132" />
+          </Grid.ColumnDefinitions>
+          <Grid Grid.Column="0">
+            <controls:PlaygroundStage x:Name="Stage" Playground="{Binding}" loc:ContextHelp.Key="Help_PlayStage" loc:BrowserDropTarget.Kinds="Sound, Loop"
+                                      BodyMenuRequested="Stage_BodyMenuRequested" Background="{DynamicResource Brush.Surface.Base}"
+                                      FloorLight="{DynamicResource Brush.Surface.Raised}" BodyFill="{DynamicResource Brush.Surface.Raised}"
+                                      LineBrush="{DynamicResource Brush.Lane.Line}" TextBrush="{DynamicResource Brush.Text.Primary}"
+                                      SecondaryTextBrush="{DynamicResource Brush.Text.Secondary}" AccentBrush="{DynamicResource Brush.Accent}"
+                                      BackLabel="{loc:Loc Play_StageBack}" FrontLabel="{loc:Loc Play_StageFront}" StereoLabel="{loc:Loc Play_StageStereo}"
+                                      EmptyLabel="{loc:Loc Play_StageEmpty}" />
+            <!-- Hinweis unten: Klänge aus dem Browser auf die Bühne ziehen -->
+            <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Padding="14,8" CornerRadius="20"
+                    Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                    loc:ContextHelp.Key="Help_PlayDock">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE8B0;" FontSize="13" Foreground="{DynamicResource Brush.Accent.Text}" VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <TextBlock Text="{loc:Loc Play_DockHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+            <!-- Instrument eines Körpers (Kontextmenü „Instrument zeigen“) -->
+            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,16,0" Width="290" Padding="14,12" CornerRadius="14"
+                    Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                    DataContext="{Binding InstrumentPanelBody}" loc:ContextHelp.Key="Help_PlayInstrument"
+                    IsVisible="{Binding DataContext.IsInstrumentPanelOpen, RelativeSource={RelativeSource AncestorType=UserControl}}">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                  <Ellipse DockPanel.Dock="Left" Width="12" Height="12" Margin="0,0,8,0" VerticalAlignment="Center"
+                           Fill="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+                  <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Content="✕"
+                          Command="{Binding DataContext.CloseInstrumentPanelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                  <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="{Binding SoundText}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,8" />
+                <TextBlock Text="{loc:Loc Play_Sound}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,3" />
+                <ComboBox Theme="{StaticResource ComboBox.Compact}" DisplayMemberBinding="{Binding Name}" SelectedValueBinding="{Binding Identifier}"
+                          ItemsSource="{Binding DataContext.Presets, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          SelectedValue="{Binding DataContext.SelectedPresetIdentifier, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <TextBlock Text="{loc:Loc Play_Volume}" Theme="{StaticResource Text.Overline}" Margin="0,10,0,0" />
+                <Slider Minimum="0" Maximum="1" Value="{Binding Volume}" />
+                <TextBlock Text="{loc:Loc Play_Pan}" Theme="{StaticResource Text.Overline}" Margin="0,6,0,0" />
+                <Slider Minimum="-1" Maximum="1" Value="{Binding Pan}" />
+                <TextBlock Text="{loc:Loc Play_Depth}" Theme="{StaticResource Text.Overline}" Margin="0,6,0,0" />
+                <Slider Minimum="0" Maximum="1" Value="{Binding Depth}" />
+                <TextBlock Text="{loc:Loc Play_InstrumentHint}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                           TextWrapping="Wrap" Margin="0,8,0,0" />
+              </StackPanel>
+            </Border>
+          </Grid>
+          <!-- Energie (Entwurf): Wert, Säule, −/+; „+“ halten = Aufbau, loslassen = Drop -->
+          <Border Grid.Column="1" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
+                  Padding="12,16" loc:ContextHelp.Key="Help_PlayEnergy">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center">
+                <TextBlock Text="{loc:Loc Play_Energy}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock FontFamily="{StaticResource FontFamily.Mono}" FontSize="22" Foreground="{DynamicResource Brush.Accent.Text}" HorizontalAlignment="Center"
+                           Margin="0,8,0,0">
+                  <Run Text="{Binding EnergyPercent, Mode=OneWay}" />
+                  <Run Text=" %" />
+                </TextBlock>
+                <TextBlock Text="{loc:Loc Play_EnergyFull}" FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" HorizontalAlignment="Center"
+                           Margin="0,8,0,8" />
+              </StackPanel>
+              <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center">
+                <TextBlock Text="{loc:Loc Play_EnergyCalm}" FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" HorizontalAlignment="Center"
+                           Margin="0,8,0,12" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                  <Button Theme="{StaticResource Button.Secondary}" Width="44" Height="44" Padding="0" Content="−" FontSize="18" Command="{Binding EnergyDownCommand}"
+                          Margin="0,0,6,0" />
+                  <Button x:Name="EnergyUpButton" Theme="{StaticResource Button.Secondary}" Width="44" Height="44" Padding="0" Content="+" FontSize="18"
+                          wpf:InputEvents.PreviewMouseLeftButtonDown="EnergyUp_MouseDown" wpf:InputEvents.PreviewMouseLeftButtonUp="EnergyUp_MouseUp"
+                          wpf:InputEvents.LostMouseCapture="EnergyUp_LostMouseCapture" loc:ContextHelp.Key="Help_PlayBuildUp" />
+                </StackPanel>
+                <TextBlock FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,12,0,0"
+                           LineHeight="16">
+                  <Run Text="{loc:Loc Play_BuildUpHold}" />
+                  <LineBreak />
+                  <Run Text="{loc:Loc Play_BuildUpRelease}" />
+                </TextBlock>
+                <ProgressBar Theme="{StaticResource ProgressBar.Progress}" Minimum="0" Maximum="1" Value="{Binding BuildUp, Mode=OneWay}" Height="4" Width="88"
+                             Margin="0,6,0,0" IsVisible="{Binding IsBuildingUp}" />
+              </StackPanel>
+              <controls:PlaygroundEnergyBar Width="56" MinHeight="120" HorizontalAlignment="Center" Value="{Binding Energy}"
+                                            TrackBrush="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}"
+                                            FillBrush="{DynamicResource Brush.Accent}" FillSoftBrush="{DynamicResource Brush.Accent.Soft}"
+                                            CapBrush="{DynamicResource Brush.Text.Primary}" />
+            </DockPanel>
+          </Border>
+        </Grid>
+        <!-- Höhe des unteren Bereichs ziehen -->
+        <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+                      Background="{DynamicResource Brush.Border}" Cursor="SizeNorthSouth" Focusable="False" loc:ContextHelp.Key="Help_PlayPanelResize" />
+        <!-- ===== Bereich des gewählten Klangkörpers ===== -->
+        <Border Grid.Row="2" Background="{DynamicResource Brush.Surface.Panel}" Padding="20,10,20,16">
+          <DockPanel>
+            <!-- Reiterzeile: Reiter links, rechts das, was zum Reiter gehört -->
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+              <Border DockPanel.Dock="Left" Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PlaygroundTab" Content="{loc:Loc Play_TabPlay}"
+                               loc:ContextHelp.Key="Help_PlayTabPlay"
+                               IsChecked="{Binding SelectedTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static playground:PlaygroundTab.Play}}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PlaygroundTab" Content="{loc:Loc Play_TabSequence}" Margin="4,0,0,0"
+                               loc:ContextHelp.Key="Help_PlayTabSequence"
+                               IsChecked="{Binding SelectedTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static playground:PlaygroundTab.Sequence}}" />
+                </StackPanel>
+              </Border>
+              <Grid VerticalAlignment="Center">
+                <!-- Spielen -->
+                <TextBlock Text="{loc:Loc Play_TabHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding SelectedTab, Converter={StaticResource EnumEqualsToVisibility}, ConverterParameter={x:Static playground:PlaygroundTab.Play}}" />
+                <!-- Sequenz: Titel, Zustand, Länge, Swing -->
+                <DockPanel DataContext="{Binding Sequence}"
+                           IsVisible="{Binding DataContext.SelectedTab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumEqualsToVisibility}, ConverterParameter={x:Static playground:PlaygroundTab.Sequence}}">
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsVisible="{Binding HasSlot}">
+                    <TextBlock Text="{loc:Loc Play_SeqLength}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
+                      <StackPanel Orientation="Horizontal">
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="SequenceBars" Content="1"
+                                     IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="SequenceBars" Content="2" Margin="4,0,0,0"
+                                     IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="SequenceBars" Content="4" Margin="4,0,0,0"
+                                     IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=4}" />
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="SequenceBars" Content="{loc:Loc Play_SeqEightBars}" Margin="4,0,0,0"
+                                     IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=8}" />
+                      </StackPanel>
+                    </Border>
+                    <!-- Werkzeuge der Sequenz direkt hinter der Länge -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0" loc:ContextHelp.Key="Help_PlaySequenceTools"
+                                IsVisible="{Binding ShowsNoteTools}">
+                      <Button Theme="{StaticResource Button.Chip}" Content="{loc:Loc Play_SeqRandomize}" Command="{Binding RandomizeCommand}" Margin="0,0,4,0" />
+                      <Button Theme="{StaticResource Button.Chip}" Content="{loc:Loc Play_SeqShift}" Command="{Binding ShiftRightCommand}" Margin="0,0,4,0" />
+                      <Button Theme="{StaticResource Button.Chip}" Content="{loc:Loc Play_SeqHalfTime}" Command="{Binding HalfTimeCommand}" Margin="0,0,4,0" />
+                      <Button Theme="{StaticResource Button.Chip}" Content="{loc:Loc Play_SeqDoubleTime}" Command="{Binding DoubleTimeCommand}" />
+                    </StackPanel>
+                    <!-- Melodie: Swing und Akkorde hier; beim Schlagzeug sitzt der Swing im Drum-Editor -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsVisible="{Binding ShowsMelodyOptions}">
+                      <TextBlock Text="{loc:Loc Play_SeqSwing}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                      <Slider Width="80" Minimum="0" Maximum="0.5" Value="{Binding Swing}" VerticalAlignment="Center" Margin="0,0,8,0"
+                              loc:ContextHelp.Key="Help_PlaySwing" />
+                      <Border Background="{DynamicResource Brush.Surface.Raised}" CornerRadius="10" Padding="10,4" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock FontFamily="{StaticResource FontFamily.Mono}">
+                          <Run Text="{Binding SwingPercent, Mode=OneWay}" />
+                          <Run Text=" %" />
+                        </TextBlock>
+                      </Border>
+                      <CheckBox Content="{loc:Loc Play_SeqFollowChords}" IsChecked="{Binding FollowsChords}" VerticalAlignment="Center" VerticalContentAlignment="Center"
+                                loc:ContextHelp.Key="Help_PlayFollowChords" />
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="12" Height="12" Margin="0,0,10,0" VerticalAlignment="Center"
+                             Fill="{Binding Body.ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" IsVisible="{Binding HasSlot}" />
+                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{loc:Loc Play_SeqPlayingHint}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}"
+                               VerticalAlignment="Center" IsVisible="{Binding Slot.IsPlaying, FallbackValue=False}" />
+                  </StackPanel>
+                </DockPanel>
+              </Grid>
+            </DockPanel>
+            <!-- Inhalt des gewählten Reiters über die ganze Breite (immer nur einer sichtbar) -->
+            <Grid>
+              <!-- ===== Inhalt Spielen: Loop-Aufnahme (Ziel, Länge, Takt-Kacheln, Speichern) über der Spielfläche ===== -->
+              <Grid IsVisible="{Binding SelectedTab, Converter={StaticResource EnumEqualsToVisibility}, ConverterParameter={x:Static playground:PlaygroundTab.Play}}">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="1.1*" MinHeight="64" />
+                  <RowDefinition Height="*" MinHeight="56" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0" Margin="0,0,0,8" loc:ContextHelp.Key="Help_PlayChords"
+                           IsVisible="{Binding SelectedBody.IsAudio, Converter={StaticResource InverseBooleanToVisibility}, FallbackValue=True}">
+                  <Ellipse DockPanel.Dock="Left" Width="12" Height="12" Margin="0,0,10,0" VerticalAlignment="Center"
+                           Fill="{Binding SelectedBody.ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+                  <TextBlock DockPanel.Dock="Left" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Run Text="{loc:Loc Play_YouPlay}" />
+                    <Run Text=" " />
+                    <Run Text="{Binding SelectedBody.Name, Mode=OneWay}" />
+                  </TextBlock>
+                  <TextBlock DockPanel.Dock="Left" Text="{Binding SelectedBody.SoundText}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+                  <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Chip}" Content="{loc:Loc Play_NextChords}" Command="{Binding NextChordsCommand}"
+                          Margin="8,0,0,0" />
+                  <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Chords}" VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="{x:Type playground:PlaygroundChordViewModel}">
+                        <Border CornerRadius="12" Padding="10,4" Margin="4,0,0,0">
+                          <Border.Theme>
+                            <ControlTheme TargetType="Border">
+                              <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                              <Setter Property="wpf:Triggers.Style">
+                                <wpf:TriggerCollection>
+                                  <wpf:DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                    <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                  </wpf:DataTrigger>
+                                </wpf:TriggerCollection>
+                              </Setter>
+                            </ControlTheme>
+                          </Border.Theme>
+                          <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" />
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Play_Chords}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                  <Rectangle />
+                </DockPanel>
+                <!-- Ziel-Platz (erster freier pulsiert; Klick wählt einen anderen freien), Länge, Leeren und Speichern -->
+                <DockPanel Grid.Row="1" Margin="0,0,0,8" DataContext="{Binding Looper}"
+                           IsVisible="{Binding DataContext.SelectedBody.IsAudio, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}, FallbackValue=True}">
+                  <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" MinHeight="24" Padding="12,0" FontSize="{DynamicResource FontSize.Small}"
+                          Content="{loc:Loc Play_Save}" Command="{Binding SaveCommand}" Margin="6,0,0,0" loc:ContextHelp.Key="Help_PlaySave" />
+                  <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Play_LoopClear}" Command="{Binding ClearCommand}"
+                          Padding="8,0" loc:ContextHelp.Key="Help_PlayLoopClear" />
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Play_LoopTarget}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Targets}" ItemTemplate="{StaticResource LoopTargetTemplate}" VerticalAlignment="Center"
+                                loc:ContextHelp.Key="Help_PlayLoopTarget">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                  <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Play_LoopLength}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="16,0,8,0" />
+                  <Border DockPanel.Dock="Left" Theme="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center"
+                          loc:ContextHelp.Key="Help_PlayLoopLength">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LoopBars" Content="1" MinWidth="28"
+                                   IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
+                      <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LoopBars" Content="2" MinWidth="28" Margin="3,0,0,0"
+                                   IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
+                      <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LoopBars" Content="4" MinWidth="28" Margin="3,0,0,0"
+                                   IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=4}" />
+                      <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LoopBars" Content="8" MinWidth="28" Margin="3,0,0,0"
+                                   IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=8}" />
+                    </StackPanel>
+                  </Border>
+                  <TextBlock Text="{loc:Loc Play_LoopBarsUnit}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                </DockPanel>
+                <!-- Takt-Kacheln: der laufende Takt ist umrandet, darin wandert der Abspielkopf; Schloss schützt, ✕ leert -->
+                <ItemsControl Grid.Row="2" ItemsSource="{Binding Looper.Bars}" Margin="0,0,0,8" loc:ContextHelp.Key="Help_PlayLoopBars"
+                              IsVisible="{Binding SelectedBody.IsAudio, Converter={StaticResource InverseBooleanToVisibility}, FallbackValue=True}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type playground:PlaygroundLoopBarViewModel}">
+                      <Border Margin="0,0,6,0" CornerRadius="8" ClipToBounds="True">
+                        <Border.Theme>
+                          <ControlTheme TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource Brush.Surface.Base}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Setter Property="wpf:Triggers.Style">
+                              <wpf:TriggerCollection>
+                                <wpf:DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                  <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                  <wpf:Setter Property="BorderThickness" Value="2" />
+                                </wpf:DataTrigger>
+                              </wpf:TriggerCollection>
+                            </Setter>
+                          </ControlTheme>
+                        </Border.Theme>
+                        <DockPanel Margin="8,4,6,6">
+                          <DockPanel DockPanel.Dock="Top">
+                            <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Padding="3,0" MinHeight="18" ToolTip.Tip="{loc:Loc Play_LoopClearBar}"
+                                    Command="{Binding DataContext.ActiveLooper.ClearBarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" IsVisible="{Binding HasNotes}" loc:ContextHelp.Key="Help_PlayLoopClearBar">
+                              <TextBlock Theme="{StaticResource Text.Icon}" FontSize="10" Text="&#xE711;" />
+                            </Button>
+                            <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Padding="3,0" MinHeight="18" ToolTip.Tip="{loc:Loc Play_LoopLockBar}"
+                                    Command="{Binding DataContext.ActiveLooper.ToggleBarLockCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" loc:ContextHelp.Key="Help_PlayLoopLock">
+                              <TextBlock FontSize="11" Text="&#xE72E;">
+                                <TextBlock.Theme>
+                                  <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                                    <Setter Property="Opacity" Value="0.45" />
+                                    <Setter Property="wpf:Triggers.Style">
+                                      <wpf:TriggerCollection BasedOn="{StaticResource Text.Icon}">
+                                        <wpf:DataTrigger Binding="{Binding IsLocked}" Value="True">
+                                          <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                                          <wpf:Setter Property="Opacity" Value="1" />
+                                        </wpf:DataTrigger>
+                                      </wpf:TriggerCollection>
+                                    </Setter>
+                                  </ControlTheme>
+                                </TextBlock.Theme>
+                              </TextBlock>
+                            </Button>
+                            <TextBlock FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" VerticalAlignment="Center">
+                              <TextBlock.Theme>
+                                <ControlTheme TargetType="TextBlock">
+                                  <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                                  <Setter Property="wpf:Triggers.Style">
+                                    <wpf:TriggerCollection>
+                                      <wpf:DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                        <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+                                      </wpf:DataTrigger>
+                                    </wpf:TriggerCollection>
+                                  </Setter>
+                                </ControlTheme>
+                              </TextBlock.Theme>
+                              <Run Text="{loc:Loc Play_LoopBar}" />
+                              <Run Text=" " />
+                              <Run Text="{Binding Number, Mode=OneWay}" />
+                            </TextBlock>
+                          </DockPanel>
+                          <controls:PlaygroundLoopBar Bar="{Binding}" Margin="0,4,0,0"
+                                                      NoteBrush="{Binding DataContext.SelectedBody.ColorResourceKey, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ResourceKeyToBrush}}"
+                                                      PlayheadBrush="{DynamicResource Brush.Text.Primary}" GridBrush="{DynamicResource Brush.Lane.Line}"
+                                                      RecordBrush="{DynamicResource Brush.Record}" />
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Grid.Row="4" Text="{loc:Loc Play_SurfaceHint}" FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,8,0,0"
+                           TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding SelectedBody.IsAudio, Converter={StaticResource InverseBooleanToVisibility}, FallbackValue=True}" />
+                <!-- ===== Audio-Körper: Mikrofon-Looper (Entwurf „Play-Bereich Audio“) – Record, Pegel mit Schwelle, Takte mit Wellenform, SPEICHERN ===== -->
+                <Grid Grid.RowSpan="5" DataContext="{Binding AudioLooper}"
+                      IsVisible="{Binding DataContext.SelectedBody.IsAudio, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=False}">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" MinHeight="90" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <!-- Kopf: wer → Ziel-Platz, Länge, Runde und Position -->
+                  <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding PositionText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="12" MinWidth="150"
+                               TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Play_LoopBarsUnit}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center"
+                               Margin="6,0,16,0" />
+                    <Border DockPanel.Dock="Right" Theme="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center"
+                            loc:ContextHelp.Key="Help_PlayLoopLength">
+                      <StackPanel Orientation="Horizontal">
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicBars" Content="1" MinWidth="28"
+                                     IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicBars" Content="2" MinWidth="28" Margin="3,0,0,0"
+                                     IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicBars" Content="4" MinWidth="28" Margin="3,0,0,0"
+                                     IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=4}" />
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicBars" Content="8" MinWidth="28" Margin="3,0,0,0"
+                                     IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=8}" />
+                      </StackPanel>
+                    </Border>
+                    <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Play_LoopLength}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Margin="0,0,10,0" VerticalAlignment="Center"
+                             Fill="{Binding DataContext.SelectedBody.ColorResourceKey, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ResourceKeyToBrush}}" />
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding DataContext.SelectedBody.Name, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                               FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding DataContext.SelectedBody.SoundText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                               Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+                    <TextBlock DockPanel.Dock="Left" Text="→" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="16,0" />
+                    <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Play_LoopTarget}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Targets}" ItemTemplate="{StaticResource LoopTargetTemplate}" VerticalAlignment="Center"
+                                  loc:ContextHelp.Key="Help_PlayLoopTarget">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <Rectangle />
+                  </DockPanel>
+                  <!-- Aktionen: Record groß links, Pegel mit ziehbarer Schwelle; rechts klein Ersetzen/Dazu, Mithören, Zahnrad -->
+                  <DockPanel Grid.Row="1" Margin="0,0,0,12">
+                    <ToggleButton DockPanel.Dock="Left" Theme="{StaticResource ToggleButton.MicRecord}" IsChecked="{Binding IsArmed}" VerticalAlignment="Center"
+                                  AutomationProperties.Name="{loc:Loc Play_MicRecord}" loc:ContextHelp.Key="Help_PlayMicArm" />
+                    <StackPanel DockPanel.Dock="Left" Width="360" Margin="20,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayMicLevel">
+                      <DockPanel Margin="0,0,0,1">
+                        <TextBlock DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource Brush.Text.Secondary}">
+                          <Run Text="{loc:Loc Play_MicThresholdShort}" />
+                          <Run Text=" " />
+                          <Run Text="{Binding ThresholdText, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding InputName}" FontSize="11" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                      <controls:PlaygroundInputMeter Height="26" Level="{Binding InputLevel, Mode=OneWay}" Threshold="{Binding ThresholdLevel}"
+                                                     IsClipping="{Binding IsClipping}" LevelBrush="{DynamicResource Brush.Status.Ok}"
+                                                     ClipBrush="{DynamicResource Brush.Record}" ThresholdBrush="{DynamicResource Brush.Text.Primary}"
+                                                     TrackBrush="{DynamicResource Brush.Surface.Base}" TrackBorderBrush="{DynamicResource Brush.Border}"
+                                                     AutomationProperties.Name="{loc:Loc Play_MicThresholdShort}" />
+                    </StackPanel>
+                    <!-- Zahnrad: Eingang und Latenz – einmal einstellen -->
+                    <Grid DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0">
+                      <ToggleButton x:Name="MicSettingsButton" Width="32" Height="28" Padding="0" ToolTip.Tip="{loc:Loc Play_MicSettings}"
+                                    AutomationProperties.Name="{loc:Loc Play_MicSettings}" loc:ContextHelp.Key="Help_PlayMicSettings">
+                        <!-- Solange das Fenster offen ist, schließt ein Klick daneben es; der Knopf selbst öffnet es dann nicht gleich wieder. -->
+                        <ToggleButton.Theme>
+                          <ControlTheme TargetType="ToggleButton" BasedOn="{StaticResource ToggleButton.Option}">
+                            <Setter Property="wpf:Triggers.Style">
+                              <wpf:TriggerCollection BasedOn="{StaticResource ToggleButton.Option}">
+                                <wpf:DataTrigger Binding="{Binding IsOpen, ElementName=MicSettingsPopup}" Value="True">
+                                  <wpf:Setter Property="IsHitTestVisible" Value="False" />
+                                </wpf:DataTrigger>
+                              </wpf:TriggerCollection>
+                            </Setter>
+                          </ControlTheme>
+                        </ToggleButton.Theme>
+                        <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE713;" FontSize="14" />
+                      </ToggleButton>
+                      <Popup x:Name="MicSettingsPopup" IsOpen="{Binding IsChecked, ElementName=MicSettingsButton, Mode=TwoWay}" IsLightDismissEnabled="True"
+                             PlacementTarget="{Binding ElementName=MicSettingsButton}" Placement="BottomEdgeAlignedLeft" HorizontalOffset="-290" VerticalOffset="6">
+                        <Border Theme="{StaticResource Border.MenuPopup}" Width="320" Padding="16,14" Margin="8">
+                          <StackPanel>
+                            <TextBlock Text="{loc:Loc Play_MicSettings}" FontWeight="SemiBold" Margin="0,0,0,12" />
+                            <TextBlock Text="{loc:Loc Play_MicInput}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,5" />
+                            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Inputs}" SelectedItem="{Binding SelectedInput}"
+                                      DisplayMemberBinding="{Binding Name}" IsEnabled="{Binding HasInputs}" loc:ContextHelp.Key="Help_PlayMicInput" />
+                            <TextBlock Text="{loc:Loc Play_MicDeviceHint}" FontSize="11" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
+                                       Margin="0,5,0,14" />
+                            <TextBlock Text="{loc:Loc Play_MicLatencyLabel}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,5" />
+                            <StackPanel Orientation="Horizontal" loc:ContextHelp.Key="Help_PlayMicLatency">
+                              <TextBlock Text="{Binding LatencyText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="12" VerticalAlignment="Center"
+                                         Margin="0,0,12,0" />
+                              <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Play_MicMeasure}" Padding="10,0" MinHeight="26"
+                                      Command="{Binding MeasureLatencyCommand}" />
+                            </StackPanel>
+                          </StackPanel>
+                        </Border>
+                      </Popup>
+                    </Grid>
+                    <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Option}" IsChecked="{Binding IsMonitoring}" Height="28" Padding="10,0"
+                                  Margin="8,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PlayMicMonitor">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE7F6;" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Loc Play_MicMonitor}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </ToggleButton>
+                    <Border DockPanel.Dock="Right" Theme="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center"
+                            loc:ContextHelp.Key="Help_PlayMicMode">
+                      <StackPanel Orientation="Horizontal">
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicMode" IsChecked="{Binding IsReplace}">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE8AB;" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Loc Play_MicReplace}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </RadioButton>
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicMode" Margin="3,0,0,0" IsChecked="{Binding IsOverdub}">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE81E;" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Loc Play_MicOverdub}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </RadioButton>
+                      </StackPanel>
+                    </Border>
+                    <Rectangle />
+                  </DockPanel>
+                  <!-- Takte mit der Wellenform der Aufnahme -->
+                  <ItemsControl Grid.Row="2" ItemsSource="{Binding Bars}" ItemTemplate="{StaticResource MicBarTemplate}" loc:ContextHelp.Key="Help_PlayLoopBars">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                  <!-- Fuß: was als Nächstes zu tun ist; Leeren und SPEICHERN → Platz -->
+                  <DockPanel Grid.Row="3" Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MicSave}" Command="{Binding SaveCommand}" Margin="8,0,0,0"
+                            loc:ContextHelp.Key="Help_PlaySave">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE74E;" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        <TextBlock Text="{loc:Loc Play_Save}" FontWeight="Bold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding SaveTargetText}" Opacity="0.85" Margin="8,0,0,0" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Play_LoopClear}" Command="{Binding ClearCommand}"
+                            Padding="10,0" loc:ContextHelp.Key="Help_PlayLoopClear" />
+                    <TextBlock Text="{Binding HintText}" FontSize="12.5" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
+                               TextWrapping="Wrap" Margin="0,0,12,0" />
+                  </DockPanel>
+                </Grid>
+                <ItemsControl Grid.Row="3" ItemsSource="{Binding Keys}" loc:ContextHelp.Key="Help_PlaySurface"
+                              IsVisible="{Binding SelectedBody.IsAudio, Converter={StaticResource InverseBooleanToVisibility}, FallbackValue=True}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type playground:PlaygroundKeyViewModel}">
+                      <Border Theme="{StaticResource Border.SurfaceKey}" wpf:InputEvents.MouseLeftButtonDown="SurfaceKey_MouseDown"
+                              wpf:InputEvents.MouseLeftButtonUp="SurfaceKey_MouseUp" wpf:InputEvents.MouseEnter="SurfaceKey_MouseEnter"
+                              wpf:InputEvents.MouseLeave="SurfaceKey_MouseLeave">
+                        <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,8">
+                          <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                          <TextBlock Text="{Binding ComputerKey}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="11"
+                                     Foreground="{DynamicResource Brush.Text.Secondary}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+              <!-- ===== Inhalt Sequenz: Piano-Roll bzw. Drum-Editor wie im Arrangement ===== -->
+              <DockPanel DataContext="{Binding Sequence}"
+                         IsVisible="{Binding DataContext.SelectedTab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumEqualsToVisibility}, ConverterParameter={x:Static playground:PlaygroundTab.Sequence}}">
+                <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc Play_SeqHint}" FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,8,0,0"
+                           TextTrimming="CharacterEllipsis" />
+                <!-- Rechts: die 8 Loops des Klangkörpers; Klick öffnet einen im Editor, ▶ startet und stoppt ihn. -->
+                <DockPanel DockPanel.Dock="Right" Width="250" Margin="12,0,0,0"
+                           DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6" loc:ContextHelp.Key="Help_PlayLaunchMode">
+                    <TextBlock Text="{loc:Loc Play_LaunchMode}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Right">
+                      <StackPanel Orientation="Horizontal">
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LaunchMode" Content="{loc:Loc Play_LaunchNextBar}"
+                                     IsChecked="{Binding LaunchMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static model:PlaygroundLaunchMode.NextBar}}" />
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LaunchMode" Content="{loc:Loc Play_LaunchTwoBars}" Margin="4,0"
+                                     IsChecked="{Binding LaunchMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static model:PlaygroundLaunchMode.TwoBars}}" />
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LaunchMode" Content="{loc:Loc Play_LaunchLoopEnd}"
+                                     IsChecked="{Binding LaunchMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static model:PlaygroundLaunchMode.LoopEnd}}" />
+                      </StackPanel>
+                    </Border>
+                  </DockPanel>
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding SelectedBody.Slots}" loc:ContextHelp.Key="Help_PlaySlots" Focusable="False">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type playground:PlaygroundSlotViewModel}">
+                          <Border Theme="{StaticResource Border.SlotCard}" loc:BrowserDropTarget.Kinds="Loop"
+                                  wpf:InputEvents.MouseLeftButtonDown="SlotCard_MouseLeftButtonDown" wpf:InputEvents.MouseMove="SlotCard_MouseMove"
+                                  wpf:InputEvents.MouseLeftButtonUp="SlotCard_MouseLeftButtonUp" wpf:InputEvents.MouseRightButtonUp="SlotCard_MouseRightButtonUp"
+                                  DragDrop.DragOver="SlotCard_DragOver" DragDrop.Drop="SlotCard_Drop">
+                            <wpf:Triggers.Data>
+                              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                                <wpf:DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                  <wpf:Setter TargetName="PlayGlyph" Property="Text" Value="&#xE71A;" />
+                                </wpf:DataTrigger>
+                              </wpf:TriggerCollection>
+                            </wpf:Triggers.Data>
+                            <DockPanel>
+                              <!-- Starten/Stoppen; der kleine Ring zeigt, wo der Loop gerade ist. -->
+                              <Grid DockPanel.Dock="Left" Width="44" Height="44" Margin="0,0,10,0" VerticalAlignment="Center" IsVisible="{Binding HasLoop}">
+                                <controls:PlaygroundRingView Slot="{Binding}" DotBrush="{DynamicResource Brush.Text.Secondary}"
+                                                             PlayheadBrush="{DynamicResource Brush.Text.Primary}" CountdownBrush="{DynamicResource Brush.Accent.Text}"
+                                                             IsHitTestVisible="False" />
+                                <Button Theme="{StaticResource Button.SlotPlay}"
+                                        Command="{Binding DataContext.ToggleSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" AutomationProperties.Name="{loc:Loc Play_SlotToggle}" loc:ContextHelp.Key="Help_PlaySlotToggle">
+                                  <TextBlock x:Name="PlayGlyph" Text="&#xE768;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="10" />
+                                </Button>
+                              </Grid>
+                              <DockPanel DockPanel.Dock="Top">
+                                <Border DockPanel.Dock="Left" Background="{DynamicResource Brush.Surface.Panel}" CornerRadius="3" Padding="5,1" Margin="0,0,6,0"
+                                        VerticalAlignment="Center">
+                                  <TextBlock Text="{Binding KeyText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="10.5"
+                                             Foreground="{DynamicResource Brush.Text.Secondary}" />
+                                </Border>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding StateText}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                                           Margin="6,0,0,0">
+                                  <TextBlock.Theme>
+                                    <ControlTheme TargetType="TextBlock">
+                                      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                                      <Setter Property="wpf:Triggers.Style">
+                                        <wpf:TriggerCollection>
+                                          <wpf:DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                            <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                                          </wpf:DataTrigger>
+                                          <wpf:DataTrigger Binding="{Binding IsQueued}" Value="True">
+                                            <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                                          </wpf:DataTrigger>
+                                          <wpf:DataTrigger Binding="{Binding IsEmpty}" Value="True">
+                                            <wpf:Setter Property="IsVisible" Value="False" />
+                                          </wpf:DataTrigger>
+                                        </wpf:TriggerCollection>
+                                      </Setter>
+                                    </ControlTheme>
+                                  </TextBlock.Theme>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                              </DockPanel>
+                              <!-- Belegt: Länge, Herkunft, Energie -->
+                              <StackPanel Margin="0,3,0,0" IsVisible="{Binding HasLoop}">
+                                <TextBlock FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis">
+                                  <Run Text="{Binding LengthText, Mode=OneWay}" />
+                                  <Run Text=" · " />
+                                  <Run Text="{Binding SourceText, Mode=OneWay}" />
+                                </TextBlock>
+                                <!-- Audio-Loop mit geschätztem Tempo oder unsicherer Länge -->
+                                <TextBlock Text="{Binding AudioHint}" FontSize="11" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap"
+                                           Margin="0,2,0,0">
+                                  <TextBlock.Theme>
+                                    <ControlTheme TargetType="TextBlock">
+                                      <Setter Property="wpf:Triggers.Style">
+                                        <wpf:TriggerCollection>
+                                          <wpf:DataTrigger Binding="{Binding AudioHint}" Value="">
+                                            <wpf:Setter Property="IsVisible" Value="False" />
+                                          </wpf:DataTrigger>
+                                        </wpf:TriggerCollection>
+                                      </Setter>
+                                    </ControlTheme>
+                                  </TextBlock.Theme>
+                                </TextBlock>
+                                <Border Background="{DynamicResource Brush.Surface.Panel}" CornerRadius="3" Padding="6,1" Margin="0,3,0,0" HorizontalAlignment="Left">
+                                  <TextBlock Text="{Binding EnergyText}" FontSize="11" />
+                                </Border>
+                              </StackPanel>
+                              <!-- Leer -->
+                              <TextBlock Text="{loc:Loc Play_SlotEmptyShort}" FontSize="11.5" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,3,0,0"
+                                         TextWrapping="Wrap" IsVisible="{Binding IsEmpty}" />
+                            </DockPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </DockPanel>
+                <Grid>
+                  <!-- Dieselbe Piano-Roll wie im Arrangement (mit Akkord-Helfer); beim Schlagzeug der Drum-Editor -->
+                  <Border CornerRadius="10" ClipToBounds="True" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" IsVisible="{Binding HasSlot}"
+                          loc:ContextHelp.Key="Help_PlaySequenceGrid">
+                    <Grid>
+                      <views:PianoRollView DataContext="{Binding PianoRoll}"
+                                           IsVisible="{Binding DataContext.DrumEditor.IsActive, RelativeSource={RelativeSource AncestorType=Border}, Converter={StaticResource InverseBooleanToVisibility}}" />
+                      <views:DrumEditorView DataContext="{Binding DrumEditor}" IsVisible="{Binding IsActive}" />
+                      <!-- Audio-Körper: Wellenform der Datei mit dem Ausschnitt des Loops und seine Einstellungen -->
+                      <DockPanel Background="{DynamicResource Brush.Surface.Panel}" DataContext="{Binding Audio}" IsVisible="{Binding HasAudio}">
+                        <WrapPanel DockPanel.Dock="Bottom" Margin="12,8,12,10">
+                          <StackPanel Orientation="Horizontal" Margin="0,4,20,4" loc:ContextHelp.Key="Help_PlayAudioStart">
+                            <TextBlock Text="{loc:Loc Play_AudioStart}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Slider Width="160" Minimum="0" Maximum="{Binding FileBeats}" SmallChange="0.25" LargeChange="4" Value="{Binding StartOffsetBeats}"
+                                    VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding RegionText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
+                          </StackPanel>
+                          <StackPanel Orientation="Horizontal" Margin="0,4,20,4" loc:ContextHelp.Key="Help_PlayAudioGain">
+                            <TextBlock Text="{loc:Loc Play_AudioGain}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Slider Width="120" Minimum="-24" Maximum="12" SmallChange="0.5" LargeChange="3" Value="{Binding GainDecibels}" VerticalAlignment="Center" />
+                            <TextBlock FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" MinWidth="48">
+                              <Run Text="{Binding GainDecibels, Mode=OneWay, StringFormat={}{0:+0.0;-0.0;0.0}}" />
+                              <Run Text=" dB" />
+                            </TextBlock>
+                          </StackPanel>
+                          <StackPanel Orientation="Horizontal" Margin="0,4,20,4" loc:ContextHelp.Key="Help_PlayAudioTempo">
+                            <TextBlock Text="{loc:Loc Play_AudioTempo}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Slider Width="120" Minimum="40" Maximum="240" SmallChange="0.1" LargeChange="1" Value="{Binding SourceTempo}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding SourceTempoText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" VerticalAlignment="Center"
+                                       Margin="8,0,0,0" MinWidth="64" />
+                          </StackPanel>
+                          <StackPanel Orientation="Horizontal" Margin="0,4,20,4" loc:ContextHelp.Key="Help_PlayAudioKey">
+                            <CheckBox Content="{loc:Loc Play_AudioFollowsKey}" IsChecked="{Binding FollowsKey}" IsEnabled="{Binding HasKey}" VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center" />
+                            <TextBlock Text="{Binding KeyText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                          </StackPanel>
+                          <StackPanel Orientation="Horizontal" Margin="0,4,0,4" loc:ContextHelp.Key="Help_PlayAudioStretch">
+                            <TextBlock Text="{loc:Loc Play_AudioStretch}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox Theme="{StaticResource ComboBox.Compact}" MinWidth="140" ItemsSource="{Binding StretchModes}"
+                                      SelectedItem="{Binding SelectedStretchMode}" DisplayMemberBinding="{Binding Name}" />
+                          </StackPanel>
+                        </WrapPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding FileName}" Theme="{StaticResource Text.Caption}" Margin="12,8,12,0"
+                                   TextTrimming="CharacterEllipsis" />
+                        <controls:PlaygroundAudioWaveform Margin="12,6,12,0" Peaks="{Binding Peaks}" RegionStart="{Binding RegionStart}"
+                                                          RegionLength="{Binding RegionLength}"
+                                                          WaveBrush="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
+                                                          RegionBrush="{DynamicResource Brush.Accent}" BackgroundBrush="{DynamicResource Brush.Surface.Base}"
+                                                          loc:ContextHelp.Key="Help_PlayAudioWave" />
+                      </DockPanel>
+                    </Grid>
+                  </Border>
+                  <TextBlock Text="{loc:Loc Play_SeqEmpty}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             TextWrapping="Wrap" IsVisible="{Binding HasSlot, Converter={StaticResource InverseBooleanToVisibility}}" />
+                </Grid>
+              </DockPanel>
+            </Grid>
+          </DockPanel>
+        </Border>
+      </Grid>
+      <!-- ===== Browser rechts: Klänge (auf die Bühne ziehen = neuer Klangkörper) und Loops (auf einen Klangkörper oder eine Platz-Karte) ===== -->
+      <!-- Breite des Browsers ziehen -->
+      <GridSplitter Grid.Column="1" Width="6" VerticalAlignment="Stretch" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                    Background="{DynamicResource Brush.Border}" Cursor="SizeWestEast" Focusable="False" loc:ContextHelp.Key="Help_PlayBrowserResize"
+                    IsVisible="{Binding IsBrowserVisible}" />
+      <Border Grid.Column="2" IsVisible="{Binding IsBrowserVisible}">
+        <views:BrowserView IsPlaygroundMode="True" DataContext="{Binding DataContext.Browser, RelativeSource={RelativeSource AncestorType=Window}}" />
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

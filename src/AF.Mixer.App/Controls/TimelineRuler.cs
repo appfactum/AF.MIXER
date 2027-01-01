@@ -14,59 +14,56 @@ namespace AF.Mixer.App.Controls;
 public sealed class TimelineRuler : TimelineElementBase
 {
     /// <summary>Song-Abschnitte (<see cref="SectionViewModel"/>).</summary>
-    public static readonly DependencyProperty SectionsProperty = DependencyProperty.Register(
-        nameof(Sections), typeof(IEnumerable), typeof(TimelineRuler),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnSectionsChanged));
+    public static readonly StyledProperty<IEnumerable?> SectionsProperty = DependencyProperty.Register<TimelineRuler, IEnumerable?>(
+        nameof(Sections), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnSectionsChanged));
 
     /// <summary>Befehl zum Springen; Parameter: Position in Schlägen.</summary>
-    public static readonly DependencyProperty SeekCommandProperty = DependencyProperty.Register(
-        nameof(SeekCommand), typeof(ICommand), typeof(TimelineRuler), new PropertyMetadata(null));
+    public static readonly StyledProperty<ICommand?> SeekCommandProperty = DependencyProperty.Register<TimelineRuler, ICommand?>(
+        nameof(SeekCommand), new PropertyMetadata(null));
 
     /// <summary>Doppelklick auf einen Song-Abschnitt; Parameter: Position in Schlägen.</summary>
-    public static readonly DependencyProperty SectionDoubleClickCommandProperty = DependencyProperty.Register(
-        nameof(SectionDoubleClickCommand), typeof(ICommand), typeof(TimelineRuler), new PropertyMetadata(null));
+    public static readonly StyledProperty<ICommand?> SectionDoubleClickCommandProperty = DependencyProperty.Register<TimelineRuler, ICommand?>(
+        nameof(SectionDoubleClickCommand), new PropertyMetadata(null));
 
     /// <summary>Schleife anzeigen.</summary>
-    public static readonly DependencyProperty IsLoopEnabledProperty = DependencyProperty.Register(
-        nameof(IsLoopEnabled), typeof(bool), typeof(TimelineRuler), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsLoopEnabledProperty = DependencyProperty.Register<TimelineRuler, bool>(
+        nameof(IsLoopEnabled), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Beginn der Schleife in Schlägen.</summary>
-    public static readonly DependencyProperty LoopStartBeatProperty = DependencyProperty.Register(
-        nameof(LoopStartBeat), typeof(double), typeof(TimelineRuler), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> LoopStartBeatProperty = DependencyProperty.Register<TimelineRuler, double>(
+        nameof(LoopStartBeat), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Ende der Schleife in Schlägen.</summary>
-    public static readonly DependencyProperty LoopEndBeatProperty = DependencyProperty.Register(
-        nameof(LoopEndBeat), typeof(double), typeof(TimelineRuler), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> LoopEndBeatProperty = DependencyProperty.Register<TimelineRuler, double>(
+        nameof(LoopEndBeat), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Befehl für eine neue Schleife (Parameter: <see cref="LoopRange"/>), gezogen mit der Maus.</summary>
-    public static readonly DependencyProperty LoopRangeCommandProperty = DependencyProperty.Register(
-        nameof(LoopRangeCommand), typeof(ICommand), typeof(TimelineRuler), new PropertyMetadata(null));
+    public static readonly StyledProperty<ICommand?> LoopRangeCommandProperty = DependencyProperty.Register<TimelineRuler, ICommand?>(
+        nameof(LoopRangeCommand), new PropertyMetadata(null));
 
     /// <summary>Raster in Schlägen für Schleifengrenzen.</summary>
-    public static readonly DependencyProperty LoopSnapBeatsProperty = DependencyProperty.Register(
-        nameof(LoopSnapBeats), typeof(double), typeof(TimelineRuler), new PropertyMetadata(1.0));
+    public static readonly StyledProperty<double> LoopSnapBeatsProperty = DependencyProperty.Register<TimelineRuler, double>(
+        nameof(LoopSnapBeats), new PropertyMetadata(1.0));
 
     /// <summary>Höhe des Abschnittsbands.</summary>
-    public static readonly DependencyProperty SectionBandHeightProperty = DependencyProperty.Register(
-        nameof(SectionBandHeight), typeof(double), typeof(TimelineRuler),
-        new FrameworkPropertyMetadata(22.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> SectionBandHeightProperty = DependencyProperty.Register<TimelineRuler, double>(
+        nameof(SectionBandHeight), new FrameworkPropertyMetadata(22.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Punch-Bereich sichtbar.</summary>
-    public static readonly DependencyProperty IsPunchEnabledProperty = DependencyProperty.Register(
-        nameof(IsPunchEnabled), typeof(bool), typeof(TimelineRuler), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsPunchEnabledProperty = DependencyProperty.Register<TimelineRuler, bool>(
+        nameof(IsPunchEnabled), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Punch-In in Schlägen.</summary>
-    public static readonly DependencyProperty PunchStartBeatProperty = DependencyProperty.Register(
-        nameof(PunchStartBeat), typeof(double), typeof(TimelineRuler), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> PunchStartBeatProperty = DependencyProperty.Register<TimelineRuler, double>(
+        nameof(PunchStartBeat), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Punch-Out in Schlägen.</summary>
-    public static readonly DependencyProperty PunchEndBeatProperty = DependencyProperty.Register(
-        nameof(PunchEndBeat), typeof(double), typeof(TimelineRuler), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> PunchEndBeatProperty = DependencyProperty.Register<TimelineRuler, double>(
+        nameof(PunchEndBeat), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Taktartangaben bei Taktartwechseln.</summary>
-    public static readonly DependencyProperty SignatureBrushProperty = DependencyProperty.Register(
-        nameof(SignatureBrush), typeof(Brush), typeof(TimelineRuler),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush?> SignatureBrushProperty = DependencyProperty.Register<TimelineRuler, Brush?>(
+        nameof(SignatureBrush), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double SectionBandTop = 5.0;
     private const double SectionAccentWidth = 3.0;
@@ -91,7 +88,7 @@ public sealed class TimelineRuler : TimelineElementBase
 
     static TimelineRuler()
     {
-        CursorProperty.OverrideMetadata(typeof(TimelineRuler), new FrameworkPropertyMetadata(Cursors.Hand));
+        CursorProperty.OverrideDefaultValue<TimelineRuler>(Cursors.Hand);
     }
 
     /// <summary>Song-Abschnitte.</summary>
@@ -294,7 +291,7 @@ public sealed class TimelineRuler : TimelineElementBase
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs mouseEventArguments)
+    protected override void OnLostMouseCapture(RoutedEventArgs mouseEventArguments)
     {
         base.OnLostMouseCapture(mouseEventArguments);
         _loopDragMode = LoopDragMode.None;

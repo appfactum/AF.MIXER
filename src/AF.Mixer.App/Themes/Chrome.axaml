@@ -1,0 +1,466 @@
+<!--
+  Fensterrahmen, Titelzeile, Hauptmenü, Dreifach-Schalter und Super-Tooltips.
+  Regel wie überall: keine festen Farben – Farben aus Colors.*.xaml (DynamicResource), Maße aus Metrics.xaml.
+  Wird in App.xaml nach Controls.xaml eingebunden und nutzt dessen Stile.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:AF.Mixer.App.Controls"
+                    xmlns:services="using:AF.Mixer.App.Services" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf">
+  <!-- ===== Symbole (Segoe Fluent Icons / Segoe MDL2 Assets, Teil von Windows) ===== -->
+  <ControlTheme x:Key="Text.Icon" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource FontFamily.Icons}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </ControlTheme>
+  <!-- ===== Fensterknöpfe ===== -->
+  <ControlTheme x:Key="Button.Caption" TargetType="Button">
+    <Setter Property="Width" Value="{StaticResource Size.CaptionButton}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Button">
+        <Border x:Name="CaptionButtonBorder" Background="{TemplateBinding Background}">
+          <wpf:Triggers.Template>
+            <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+              <wpf:Trigger Property="IsPointerOver" Value="True">
+                <wpf:Setter TargetName="CaptionButtonBorder" Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="IsPressed" Value="True">
+                <wpf:Setter TargetName="CaptionButtonBorder" Property="Background" Value="{DynamicResource Brush.Border}" />
+              </wpf:Trigger>
+            </wpf:TriggerCollection>
+          </wpf:Triggers.Template>
+          <TextBlock Theme="{StaticResource Text.Icon}" FontSize="10" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                     Foreground="{TemplateBinding Foreground}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="Button.Caption.Close" TargetType="Button" BasedOn="{StaticResource Button.Caption}">
+    <Setter Property="wpf:Triggers.Style">
+      <wpf:TriggerCollection BasedOn="{StaticResource Button.Caption}">
+        <wpf:Trigger Property="IsPointerOver" Value="True">
+          <wpf:Setter Property="Background" Value="{DynamicResource Brush.Status.Error}" />
+          <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.On.Scrim}" />
+        </wpf:Trigger>
+      </wpf:TriggerCollection>
+    </Setter>
+  </ControlTheme>
+  <!-- ===== Symbolknöpfe in der Titelzeile (Einstellungen, Hilfe, Sprache) ===== -->
+  <ControlTheme x:Key="Button.TitleBarIcon" TargetType="Button">
+    <Setter Property="MinWidth" Value="{StaticResource Size.TitleBar.Icon}" />
+    <Setter Property="Height" Value="{StaticResource Size.TitleBar.Icon}" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="Margin" Value="2,0" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Button">
+        <Border x:Name="IconButtonBorder" Background="{TemplateBinding Background}" CornerRadius="{StaticResource Radius.Md}" BorderBrush="Transparent"
+                BorderThickness="1" Padding="{TemplateBinding Padding}">
+          <wpf:Triggers.Template>
+            <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+              <wpf:Trigger Property="IsPointerOver" Value="True">
+                <wpf:Setter TargetName="IconButtonBorder" Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="IsFocused" Value="True">
+                <wpf:Setter TargetName="IconButtonBorder" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="IsPressed" Value="True">
+                <wpf:Setter TargetName="IconButtonBorder" Property="Background" Value="{DynamicResource Brush.Border}" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="IsEffectivelyEnabled" Value="False">
+                <wpf:Setter Property="Opacity" Value="0.45" />
+              </wpf:Trigger>
+            </wpf:TriggerCollection>
+          </wpf:Triggers.Template>
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <!-- ===== Fenster mit eigenem Rahmen ===== -->
+  <ControlTheme x:Key="Window.Chrome" TargetType="controls:ChromeWindow">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Base}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="FontFamily" Value="{StaticResource FontFamily.Sans}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="controls:ChromeWindow">
+        <Border Padding="{TemplateBinding FramePadding}" Background="{TemplateBinding Background}">
+          <wpf:Triggers.Template>
+            <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+              <wpf:Trigger Property="WindowState" Value="Maximized">
+                <wpf:Setter TargetName="PART_MaximizeButton" Property="IsVisible" Value="False" />
+                <wpf:Setter TargetName="PART_RestoreButton" Property="IsVisible" Value="True" />
+                <wpf:Setter TargetName="WindowFrame" Property="BorderThickness" Value="0" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="ResizeMode" Value="NoResize">
+                <wpf:Setter TargetName="PART_MaximizeButton" Property="IsVisible" Value="False" />
+                <wpf:Setter TargetName="PART_RestoreButton" Property="IsVisible" Value="False" />
+                <wpf:Setter TargetName="PART_MinimizeButton" Property="IsVisible" Value="False" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="ResizeMode" Value="CanMinimize">
+                <wpf:Setter TargetName="PART_MaximizeButton" Property="IsVisible" Value="False" />
+                <wpf:Setter TargetName="PART_RestoreButton" Property="IsVisible" Value="False" />
+              </wpf:Trigger>
+              <!-- Dialoge (nicht in der Taskleiste) lassen sich nicht einzeln minimieren. -->
+              <wpf:Trigger Property="ShowInTaskbar" Value="False">
+                <wpf:Setter TargetName="PART_MinimizeButton" Property="IsVisible" Value="False" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="ShowsTitle" Value="False">
+                <wpf:Setter TargetName="TitleText" Property="{x:Static wpf:HiddenState.IsHiddenProperty}" Value="True" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="ShowsLogo" Value="False">
+                <wpf:Setter TargetName="Logo" Property="IsVisible" Value="False" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="IsActive" Value="False">
+                <wpf:Setter TargetName="TitleText" Property="Opacity" Value="0.6" />
+                <wpf:Setter TargetName="PART_CaptionButtons" Property="Opacity" Value="0.6" />
+              </wpf:Trigger>
+            </wpf:TriggerCollection>
+          </wpf:Triggers.Template>
+          <Border x:Name="WindowFrame" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+            <DockPanel>
+              <!-- Titelzeile -->
+              <!-- Atelier: die Titelzeile liegt auf dem Grund des Fensters, die Inseln darunter heben sich davon ab. -->
+              <Border x:Name="PART_TitleBar" DockPanel.Dock="Top" Height="{StaticResource Size.TitleBar}" Background="{DynamicResource Brush.Surface.Base}">
+                <DockPanel LastChildFill="True">
+                  <!-- Fensterknöpfe -->
+                  <StackPanel x:Name="PART_CaptionButtons" DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="PART_MinimizeButton" Theme="{StaticResource Button.Caption}" Content="&#xE921;"
+                            AutomationProperties.Name="{services:Loc Window_Minimize}" services:ContextHelp.Title="{services:Loc Window_Minimize}"
+                            services:ContextHelp.Key="Help_WindowMinimize" />
+                    <Button x:Name="PART_MaximizeButton" Theme="{StaticResource Button.Caption}" Content="&#xE922;"
+                            AutomationProperties.Name="{services:Loc Window_Maximize}" services:ContextHelp.Title="{services:Loc Window_Maximize}"
+                            services:ContextHelp.Key="Help_WindowMaximize" />
+                    <Button x:Name="PART_RestoreButton" Theme="{StaticResource Button.Caption}" Content="&#xE923;" IsVisible="False"
+                            AutomationProperties.Name="{services:Loc Window_Restore}" services:ContextHelp.Title="{services:Loc Window_Restore}"
+                            services:ContextHelp.Key="Help_WindowRestore" />
+                    <Button x:Name="PART_CloseButton" Theme="{StaticResource Button.Caption.Close}" Content="&#xE8BB;"
+                            AutomationProperties.Name="{services:Loc Window_Close}" services:ContextHelp.Title="{services:Loc Window_Close}"
+                            services:ContextHelp.Key="Help_WindowClose" />
+                  </StackPanel>
+                  <!-- Rechts: Symbole des Fensters -->
+                  <ContentPresenter x:Name="PART_TitleBarTrailingContent" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,6,0"
+                                    Content="{TemplateBinding TitleBarTrailingContent}" />
+                  <!-- Links: Logo und Menü -->
+                  <Border x:Name="Logo" DockPanel.Dock="Left" Width="22" Height="22" Margin="12,0,6,0" VerticalAlignment="Center"
+                          CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Accent}">
+                    <Path Data="M3,11 L4.5,11 M7.5,8 L7.5,14 M11,5 L11,17 M14.5,8.5 L14.5,13.5 M18,10 L18,12" Stroke="{DynamicResource Brush.On.Accent}"
+                          StrokeThickness="1.7" StrokeLineCap="Round" Width="22" Height="22" Stretch="None" />
+                  </Border>
+                  <ContentPresenter x:Name="PART_TitleBarContent" DockPanel.Dock="Left" VerticalAlignment="Center" Content="{TemplateBinding TitleBarContent}" />
+                  <!-- Mitte: Titel (Ziehbereich) -->
+                  <TextBlock x:Name="TitleText" Text="{TemplateBinding Title}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,0"
+                             TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                             IsHitTestVisible="False" />
+                </DockPanel>
+              </Border>
+              <VisualLayerManager>
+                <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+              </VisualLayerManager>
+            </DockPanel>
+          </Border>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <!--
+       Aufnahme-Fenster (Entwurf A): Titelzeile 52 px auf der Panel-Fläche, links der Inhalt des Fensters (Symbol, Titel,
+       Spur), rechts Stufe und „Scharf“ und als Letztes ein runder Schließen-Knopf 32 × 32 statt der Windows-Fensterknöpfe.
+       -->
+  <ControlTheme x:Key="Window.Chrome.Recording" TargetType="controls:ChromeWindow" BasedOn="{StaticResource Window.Chrome}">
+    <Setter Property="ShowsLogo" Value="False" />
+    <Setter Property="ShowsTitle" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="controls:ChromeWindow">
+        <Border Padding="{TemplateBinding FramePadding}" Background="{TemplateBinding Background}">
+          <wpf:Triggers.Template>
+            <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+              <wpf:Trigger Property="WindowState" Value="Maximized">
+                <wpf:Setter TargetName="WindowFrame" Property="BorderThickness" Value="0" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="IsActive" Value="False">
+                <wpf:Setter TargetName="PART_CloseButton" Property="Opacity" Value="0.6" />
+              </wpf:Trigger>
+            </wpf:TriggerCollection>
+          </wpf:Triggers.Template>
+          <Border x:Name="WindowFrame" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+            <DockPanel>
+              <Border DockPanel.Dock="Top" Height="52" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}"
+                      BorderThickness="0,0,0,1" x:Name="PART_TitleBar">
+                <DockPanel Margin="16,0">
+                  <Button x:Name="PART_CloseButton" DockPanel.Dock="Right" Width="32" Height="32" Padding="0" Margin="0" Theme="{StaticResource Button.TitleBarIcon}"
+                          AutomationProperties.Name="{services:Loc Window_Close}" services:ContextHelp.Title="{services:Loc Window_Close}"
+                          services:ContextHelp.Key="Help_WindowClose">
+                    <Viewbox Width="16" Height="16">
+                      <Canvas Width="16" Height="16">
+                        <Path Data="M 4 4 l 8 8 M 12 4 l -8 8" Stroke="{DynamicResource Brush.Text.Secondary}" StrokeThickness="1.6" StrokeLineCap="Round" />
+                      </Canvas>
+                    </Viewbox>
+                  </Button>
+                  <ContentPresenter x:Name="PART_TitleBarTrailingContent" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                                    Content="{TemplateBinding TitleBarTrailingContent}" />
+                  <ContentPresenter x:Name="PART_TitleBarContent" VerticalAlignment="Center" HorizontalAlignment="Left" Content="{TemplateBinding TitleBarContent}" />
+                </DockPanel>
+              </Border>
+              <VisualLayerManager>
+                <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+              </VisualLayerManager>
+            </DockPanel>
+          </Border>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <!-- Dialoge: etwas niedrigere Titelzeile, Hintergrund wie Panels. -->
+  <ControlTheme x:Key="Window.Chrome.Dialog" TargetType="controls:ChromeWindow" BasedOn="{StaticResource Window.Chrome}">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Panel}" />
+    <Setter Property="ShowsLogo" Value="False" />
+  </ControlTheme>
+  <!-- ===== Hauptmenü in der Titelzeile ===== -->
+  <ControlTemplate x:Key="MenuItem.TopLevelTemplate" TargetType="MenuItem">
+    <Grid>
+      <wpf:Triggers.Template>
+        <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+          <wpf:Trigger Property="IsSelected" Value="True">
+            <wpf:Setter TargetName="TopLevelBorder" Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+          </wpf:Trigger>
+          <wpf:Trigger Property="IsSubMenuOpen" Value="True">
+            <wpf:Setter TargetName="TopLevelBorder" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+            <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+          </wpf:Trigger>
+        </wpf:TriggerCollection>
+      </wpf:Triggers.Template>
+      <Border x:Name="TopLevelBorder" Background="Transparent" CornerRadius="{StaticResource Radius.Md}" Padding="10,0" Height="28">
+        <ContentPresenter RecognizesAccessKey="True" VerticalAlignment="Center" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                          x:Name="PART_HeaderPresenter" />
+      </Border>
+      <Popup x:Name="PART_Popup" Placement="BottomEdgeAlignedLeft" VerticalOffset="4" IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}" Focusable="False">
+        <Border Theme="{StaticResource Border.Menu}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="720">
+            <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+          </ScrollViewer>
+        </Border>
+      </Popup>
+    </Grid>
+  </ControlTemplate>
+  <ControlTheme x:Key="MenuItem.Main" TargetType="MenuItem" BasedOn="{StaticResource MenuItem.Bound}">
+    <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItem.Bound}" />
+    <Setter Property="Template" Value="{StaticResource MenuItem.TopLevelTemplate}" />
+    <Setter Property="services:ContextHelp.Key" Value="" />
+  </ControlTheme>
+  <ControlTheme x:Key="Menu.TitleBar" TargetType="Menu">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="FontFamily" Value="{StaticResource FontFamily.Sans}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="ItemContainerTheme" Value="{StaticResource MenuItem.Main}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Menu">
+        <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </ControlTheme>
+  <!-- ===== Dreifach-Schalter (Hell · System · Dunkel) ===== -->
+  <ControlTheme x:Key="TriStateSwitch" TargetType="controls:TriStateSwitch">
+    <Setter Property="Width" Value="84" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Margin" Value="4,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="controls:TriStateSwitch">
+        <Border x:Name="PART_Track" Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                services:PillShape.IsPill="True">
+          <wpf:Triggers.Template>
+            <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+              <wpf:Trigger Property="SelectedIndex" Value="0">
+                <wpf:Setter TargetName="FirstGlyphText" Property="Foreground" Value="{DynamicResource Brush.On.Accent}" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="SelectedIndex" Value="1">
+                <wpf:Setter TargetName="SecondGlyphText" Property="Foreground" Value="{DynamicResource Brush.On.Accent}" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="SelectedIndex" Value="2">
+                <wpf:Setter TargetName="ThirdGlyphText" Property="Foreground" Value="{DynamicResource Brush.On.Accent}" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="IsPointerOver" Value="True">
+                <wpf:Setter TargetName="PART_Track" Property="BorderBrush" Value="{DynamicResource Brush.Text.Secondary}" />
+              </wpf:Trigger>
+              <wpf:Trigger Property="IsFocused" Value="True">
+                <wpf:Setter TargetName="PART_Track" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+              </wpf:Trigger>
+            </wpf:TriggerCollection>
+          </wpf:Triggers.Template>
+          <Grid>
+            <!-- 3D-Stil E: Bahn eingelassen (Innenschatten oben, helle Unterkante). -->
+            <Border services:PillShape.IsPill="True" Background="{DynamicResource Brush.Relief.Groove}" BorderBrush="{DynamicResource Brush.Relief.Groove.Lip}"
+                    BorderThickness="0,0,0,1" />
+            <!-- Knopf: wird vom Control waagerecht verschoben; Verlauf und Lichtkante wie die farbigen Knöpfe statt eines Schattens. -->
+            <Border x:Name="PART_Thumb" Width="22" Height="20" HorizontalAlignment="Left" VerticalAlignment="Center" services:PillShape.IsPill="True"
+                    Background="{DynamicResource Brush.Accent}">
+              <Border services:PillShape.IsPill="True" BorderThickness="0,1,0,1" Background="{DynamicResource Brush.Relief.Sheen.Filled}"
+                      BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" />
+            </Border>
+            <UniformGrid Columns="3" IsHitTestVisible="False">
+              <TextBlock x:Name="FirstGlyphText" Theme="{StaticResource Text.Icon}" FontSize="12" Text="{TemplateBinding FirstGlyph}"
+                         Foreground="{TemplateBinding Foreground}" />
+              <TextBlock x:Name="SecondGlyphText" Theme="{StaticResource Text.Icon}" FontSize="12" Text="{TemplateBinding SecondGlyph}"
+                         Foreground="{TemplateBinding Foreground}" />
+              <TextBlock x:Name="ThirdGlyphText" Theme="{StaticResource Text.Icon}" FontSize="12" Text="{TemplateBinding ThirdGlyph}"
+                         Foreground="{TemplateBinding Foreground}" />
+            </UniformGrid>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <!-- ===== Tooltips ===== -->
+  <!-- Einfache Tooltips (ohne Hilfetext) im Stil des Design-Systems. -->
+  <ControlTheme TargetType="ToolTip" x:Key="{x:Type ToolTip}">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="FontFamily" Value="{StaticResource FontFamily.Sans}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
+    <Setter Property="Placement" Value="BottomEdgeAlignedLeft" />
+    <Setter Property="VerticalOffset" Value="6" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ToolTip">
+        <Border Theme="{StaticResource Border.MenuPopup}" Padding="8,5" Margin="0,0,14,14" MaxWidth="{StaticResource Size.ToolTip.MaxWidth}">
+          <ContentPresenter TextElement.Foreground="{DynamicResource Brush.Text.Primary}" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}">
+            <ContentPresenter.Resources>
+              <ControlTheme TargetType="TextBlock" x:Key="{x:Type TextBlock}">
+                <Setter Property="TextWrapping" Value="Wrap" />
+              </ControlTheme>
+            </ContentPresenter.Resources>
+          </ContentPresenter>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <!-- Super-Tooltip: Titel, Tastenkürzel als Plakette, Beschreibung. Inhalt: services:SuperToolTipContent. -->
+  <ControlTheme x:Key="ToolTip.Super" TargetType="ToolTip">
+    <Setter Property="FontFamily" Value="{StaticResource FontFamily.Sans}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ToolTip">
+        <Border Theme="{StaticResource Border.MenuPopup}" Padding="12,9,12,10" Margin="0,0,14,14" MaxWidth="{StaticResource Size.ToolTip.MaxWidth}"
+                DataContext="{TemplateBinding Content}">
+          <wpf:Triggers.Template>
+            <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+              <wpf:DataTrigger Binding="{Binding Content.HasShortcut, RelativeSource={RelativeSource Self}}" Value="False">
+                <wpf:Setter TargetName="ShortcutBadge" Property="IsVisible" Value="False" />
+              </wpf:DataTrigger>
+              <wpf:DataTrigger Binding="{Binding Content.HasTitle, RelativeSource={RelativeSource Self}}" Value="False">
+                <wpf:Setter TargetName="TitleLine" Property="IsVisible" Value="False" />
+              </wpf:DataTrigger>
+              <wpf:DataTrigger Binding="{Binding Content.HasDescription, RelativeSource={RelativeSource Self}}" Value="False">
+                <wpf:Setter TargetName="DescriptionLine" Property="IsVisible" Value="False" />
+              </wpf:DataTrigger>
+              <wpf:DataTrigger Binding="{Binding Content.HasNote, RelativeSource={RelativeSource Self}}" Value="False">
+                <wpf:Setter TargetName="NoteLine" Property="IsVisible" Value="False" />
+              </wpf:DataTrigger>
+              <wpf:MultiTrigger>
+                <wpf:MultiTrigger.Conditions>
+                  <wpf:Condition Binding="{Binding Content.HasTitle, RelativeSource={RelativeSource Self}}" Value="False" />
+                  <wpf:Condition Binding="{Binding Content.HasShortcut, RelativeSource={RelativeSource Self}}" Value="False" />
+                </wpf:MultiTrigger.Conditions>
+                <wpf:Setter TargetName="HeaderLine" Property="IsVisible" Value="False" />
+                <wpf:Setter TargetName="DescriptionLine" Property="Margin" Value="0" />
+              </wpf:MultiTrigger>
+            </wpf:TriggerCollection>
+          </wpf:Triggers.Template>
+          <StackPanel>
+            <DockPanel x:Name="HeaderLine">
+              <Border x:Name="ShortcutBadge" DockPanel.Dock="Right" Margin="14,0,0,0" Padding="6,1" VerticalAlignment="Center" CornerRadius="{StaticResource Radius.Sm}"
+                      Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                <TextBlock Text="{Binding ShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}"
+                           Foreground="{DynamicResource Brush.Text.Secondary}" />
+              </Border>
+              <TextBlock x:Name="TitleLine" Text="{Binding Title}" FontWeight="SemiBold" FontSize="{DynamicResource FontSize.Body}"
+                         Foreground="{DynamicResource Brush.Text.Primary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock x:Name="DescriptionLine" Text="{Binding Description}" Margin="0,5,0,0" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Small}"
+                       Foreground="{DynamicResource Brush.Text.Secondary}" />
+            <!-- Hinweis zum Zustand: warum ein Regler gerade gesperrt ist oder was ihn bewegt -->
+            <DockPanel x:Name="NoteLine" Margin="0,7,0,0">
+              <TextBlock DockPanel.Dock="Left" Text="&#xE946;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,1,6,0" VerticalAlignment="Top"
+                         Foreground="{DynamicResource Brush.Accent.Text}" />
+              <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Primary}" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <!-- Derselbe Super-Tooltip als Inhalt eines eigenen Popups (ContextHelp zeigt ihn selbst, nicht über den ToolTipService). -->
+  <ControlTheme x:Key="ContentControl.SuperToolTip" TargetType="ContentControl">
+    <Setter Property="FontFamily" Value="{StaticResource FontFamily.Sans}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ContentControl">
+        <Border Theme="{StaticResource Border.MenuPopup}" Padding="12,9,12,10" Margin="0,0,14,14" MaxWidth="{StaticResource Size.ToolTip.MaxWidth}"
+                DataContext="{TemplateBinding Content}">
+          <wpf:Triggers.Template>
+            <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+              <wpf:DataTrigger Binding="{Binding Content.HasShortcut, RelativeSource={RelativeSource Self}}" Value="False">
+                <wpf:Setter TargetName="ShortcutBadge" Property="IsVisible" Value="False" />
+              </wpf:DataTrigger>
+              <wpf:DataTrigger Binding="{Binding Content.HasTitle, RelativeSource={RelativeSource Self}}" Value="False">
+                <wpf:Setter TargetName="TitleLine" Property="IsVisible" Value="False" />
+              </wpf:DataTrigger>
+              <wpf:DataTrigger Binding="{Binding Content.HasDescription, RelativeSource={RelativeSource Self}}" Value="False">
+                <wpf:Setter TargetName="DescriptionLine" Property="IsVisible" Value="False" />
+              </wpf:DataTrigger>
+              <wpf:DataTrigger Binding="{Binding Content.HasNote, RelativeSource={RelativeSource Self}}" Value="False">
+                <wpf:Setter TargetName="NoteLine" Property="IsVisible" Value="False" />
+              </wpf:DataTrigger>
+              <wpf:MultiTrigger>
+                <wpf:MultiTrigger.Conditions>
+                  <wpf:Condition Binding="{Binding Content.HasTitle, RelativeSource={RelativeSource Self}}" Value="False" />
+                  <wpf:Condition Binding="{Binding Content.HasShortcut, RelativeSource={RelativeSource Self}}" Value="False" />
+                </wpf:MultiTrigger.Conditions>
+                <wpf:Setter TargetName="HeaderLine" Property="IsVisible" Value="False" />
+                <wpf:Setter TargetName="DescriptionLine" Property="Margin" Value="0" />
+              </wpf:MultiTrigger>
+            </wpf:TriggerCollection>
+          </wpf:Triggers.Template>
+          <StackPanel>
+            <DockPanel x:Name="HeaderLine">
+              <Border x:Name="ShortcutBadge" DockPanel.Dock="Right" Margin="14,0,0,0" Padding="6,1" VerticalAlignment="Center" CornerRadius="{StaticResource Radius.Sm}"
+                      Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                <TextBlock Text="{Binding ShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}"
+                           Foreground="{DynamicResource Brush.Text.Secondary}" />
+              </Border>
+              <TextBlock x:Name="TitleLine" Text="{Binding Title}" FontWeight="SemiBold" FontSize="{DynamicResource FontSize.Body}"
+                         Foreground="{DynamicResource Brush.Text.Primary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock x:Name="DescriptionLine" Text="{Binding Description}" Margin="0,5,0,0" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Small}"
+                       Foreground="{DynamicResource Brush.Text.Secondary}" />
+            <!-- Hinweis zum Zustand: warum ein Regler gerade gesperrt ist oder was ihn bewegt -->
+            <DockPanel x:Name="NoteLine" Margin="0,7,0,0">
+              <TextBlock DockPanel.Dock="Left" Text="&#xE946;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,1,6,0" VerticalAlignment="Top"
+                         Foreground="{DynamicResource Brush.Accent.Text}" />
+              <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Primary}" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

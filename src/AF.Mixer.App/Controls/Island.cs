@@ -11,8 +11,8 @@ namespace AF.Mixer.App.Controls;
 public static class Island
 {
     /// <summary>Eckenradius der Insel in Pixeln (0 = nicht beschneiden).</summary>
-    public static readonly DependencyProperty RadiusProperty = DependencyProperty.RegisterAttached(
-        "Radius", typeof(double), typeof(Island), new PropertyMetadata(0.0, OnRadiusChanged));
+    public static readonly AttachedProperty<double> RadiusProperty = DependencyProperty.RegisterAttached<double>(
+        "Radius", typeof(Island), new PropertyMetadata(0.0, OnRadiusChanged));
 
     /// <summary>Liest <see cref="RadiusProperty"/>.</summary>
     public static double GetRadius(DependencyObject element)
@@ -58,7 +58,6 @@ public static class Island
         }
 
         RectangleGeometry clip = new(new Rect(0, 0, element.ActualWidth, element.ActualHeight), radius, radius);
-        clip.Freeze();
         element.Clip = clip;
     }
 }

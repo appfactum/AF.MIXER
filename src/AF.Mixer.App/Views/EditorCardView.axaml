@@ -1,0 +1,126 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:controls="using:AF.Mixer.App.Controls" xmlns:cards="clr-namespace:AF.Mixer.ViewModels.Cards;assembly=AF.Mixer.ViewModels"
+             xmlns:menus="clr-namespace:AF.Mixer.ViewModels.Menus;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.EditorCardView" Focusable="True" FocusAdorner="{x:Null}" FontFamily="{StaticResource FontFamily.Sans}"
+             Foreground="{DynamicResource Brush.Text.Primary}" wpf:InputEvents.PreviewKeyDown="Card_PreviewKeyDown">
+  <!-- DataContext: EditorCardViewModel -->
+  <UserControl.Resources>
+    <DataTemplate x:Key="CardButtonTemplate" DataType="{x:Type cards:CardButtonViewModel}">
+      <Button Command="{Binding Command}" Click="CardButton_Click" Width="38" Height="32" MinHeight="32" Padding="0" Margin="0,0,6,0"
+              loc:ContextHelp.Title="{Binding Title}" AutomationProperties.Name="{Binding Title}">
+        <Button.Theme>
+          <ControlTheme TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+            <Setter Property="wpf:Triggers.Style">
+              <wpf:TriggerCollection BasedOn="{StaticResource Button.Secondary}">
+                <wpf:DataTrigger Binding="{Binding IsActive}" Value="True">
+                  <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                  <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                  <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                </wpf:DataTrigger>
+              </wpf:TriggerCollection>
+            </Setter>
+          </ControlTheme>
+        </Button.Theme>
+        <TextBlock Text="{Binding Glyph}">
+          <TextBlock.Theme>
+            <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+              <Setter Property="wpf:Triggers.Style">
+                <wpf:TriggerCollection BasedOn="{StaticResource Text.Icon}">
+                  <wpf:DataTrigger Binding="{Binding IsTextGlyph}" Value="True">
+                    <wpf:Setter Property="FontFamily" Value="{StaticResource FontFamily.Sans}" />
+                    <wpf:Setter Property="FontWeight" Value="SemiBold" />
+                  </wpf:DataTrigger>
+                </wpf:TriggerCollection>
+              </Setter>
+            </ControlTheme>
+          </TextBlock.Theme>
+        </TextBlock>
+      </Button>
+    </DataTemplate>
+    <DataTemplate x:Key="CardSliderTemplate" DataType="{x:Type cards:CardSliderViewModel}">
+      <Grid Height="30" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="112" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="82" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Slider Grid.Column="1" Theme="{StaticResource Slider.Volume}" VerticalAlignment="Center" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
+                SmallChange="{Binding Step}" LargeChange="{Binding Step}" Value="{Binding Value, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}"
+                loc:SliderChange.BeginCommand="{Binding BeginCommand}" loc:SliderChange.EndCommand="{Binding EndCommand}" />
+        <TextBlock Grid.Column="2" Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" TextAlignment="Right" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="CardStepperTemplate" DataType="{x:Type cards:CardStepperViewModel}">
+      <Grid Height="32" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="112" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Theme="{StaticResource Button.Secondary}" Content="−" Width="34" Height="26" MinHeight="26" Padding="0"
+                Command="{Binding DecreaseCommand}" AutomationProperties.Name="{Binding Title, StringFormat={}{0} −}" />
+        <TextBlock Grid.Column="2" Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" TextAlignment="Center" VerticalAlignment="Center" />
+        <Button Grid.Column="3" Theme="{StaticResource Button.Secondary}" Content="+" Width="34" Height="26" MinHeight="26" Padding="0"
+                Command="{Binding IncreaseCommand}" AutomationProperties.Name="{Binding Title, StringFormat={}{0} +}" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="CardChoiceTemplate" DataType="{x:Type cards:CardChoiceViewModel}">
+      <Grid Height="34" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="112" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" />
+        <Border Grid.Column="1" Theme="{StaticResource Border.RaisedGroup}" Padding="2" VerticalAlignment="Center">
+          <ItemsControl ItemsSource="{Binding Options}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Rows="1" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type cards:CardOptionViewModel}">
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                             Command="{Binding SelectCommand}" MinWidth="0" Padding="0" AutomationProperties.Name="{Binding Label}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </Grid>
+    </DataTemplate>
+    <!-- Ein weiterer Befehl; mit ▸ öffnet er sein Untermenü daneben. -->
+    <DataTemplate x:Key="CardEntryTemplate" DataType="{x:Type menus:MenuEntryViewModel}">
+      <Button Theme="{StaticResource Button.MenuText}" controls:ButtonContent.Fills="True" Height="28" Padding="8,0" Margin="-8,0" Command="{Binding Command}"
+              Click="CardEntry_Click" loc:ContextHelp.Key="{Binding HelpKey}" AutomationProperties.Name="{Binding Title}">
+        <DockPanel>
+          <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Theme="{StaticResource Text.Icon}" Text="&#xE76C;" FontSize="10" Margin="8,0,0,0"
+                     IsVisible="{Binding HasChildren}" />
+          <TextBlock DockPanel.Dock="Right" Text="{Binding ShortcutText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+          <TextBlock DockPanel.Dock="Right" Theme="{StaticResource Text.Icon}" Text="&#xE73E;" FontSize="12" Margin="8,0,0,0" IsVisible="{Binding IsChecked}" />
+          <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Primary}" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Border Theme="{StaticResource Border.MenuPopup}" Width="340" Padding="16,12,16,10" Margin="10">
+    <StackPanel>
+      <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" Margin="0,0,0,10" />
+      <ItemsControl ItemsSource="{Binding Buttons}" ItemTemplate="{StaticResource CardButtonTemplate}" Focusable="False" Margin="0,0,0,8">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding Sliders}" ItemTemplate="{StaticResource CardSliderTemplate}" Focusable="False" />
+      <ItemsControl ItemsSource="{Binding Steppers}" ItemTemplate="{StaticResource CardStepperTemplate}" Focusable="False" />
+      <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource CardChoiceTemplate}" Focusable="False" />
+      <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8,0,6" />
+      <ItemsControl ItemsSource="{Binding Entries}" ItemTemplate="{StaticResource CardEntryTemplate}" Focusable="False" />
+    </StackPanel>
+  </Border>
+</UserControl>

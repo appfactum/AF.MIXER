@@ -6,15 +6,15 @@ using AF.Mixer.Visuals;
 namespace AF.Mixer.App.Controls;
 
 /// <summary>Kleines Standbild eines Stils in der gewählten Farbwelt; im Hintergrund gezeichnet und behalten.</summary>
-public sealed class VisualizerThumbnail : FrameworkElement
+public sealed class VisualizerThumbnail : WpfElement
 {
     /// <summary>Der Stil.</summary>
-    public static readonly DependencyProperty VisualStyleSourceProperty = DependencyProperty.Register(
-        nameof(VisualStyleSource), typeof(VisualStyle), typeof(VisualizerThumbnail), new FrameworkPropertyMetadata(null, (thumbnail, _) => ((VisualizerThumbnail)thumbnail).request()));
+    public static readonly StyledProperty<VisualStyle?> VisualStyleSourceProperty = DependencyProperty.Register<VisualizerThumbnail, VisualStyle?>(
+        nameof(VisualStyleSource), new FrameworkPropertyMetadata(null, (thumbnail, _) => ((VisualizerThumbnail)thumbnail).request()));
 
     /// <summary>Die Farbwelt.</summary>
-    public static readonly DependencyProperty PaletteProperty = DependencyProperty.Register(
-        nameof(Palette), typeof(VisualPalette), typeof(VisualizerThumbnail), new FrameworkPropertyMetadata(null, (thumbnail, _) => ((VisualizerThumbnail)thumbnail).request()));
+    public static readonly StyledProperty<VisualPalette?> PaletteProperty = DependencyProperty.Register<VisualizerThumbnail, VisualPalette?>(
+        nameof(Palette), new FrameworkPropertyMetadata(null, (thumbnail, _) => ((VisualizerThumbnail)thumbnail).request()));
 
     private const int PixelWidth = 320;
     private const int PixelHeight = 180;
@@ -27,7 +27,7 @@ public sealed class VisualizerThumbnail : FrameworkElement
     private BitmapSource? _picture;
 
     /// <summary>Erzeugt das Standbild; gezeichnet wird es erst, wenn es zu sehen ist.</summary>
-    public VisualizerThumbnail() => IsVisibleChanged += (_, _) => request();
+    public VisualizerThumbnail() => this.AddIsVisibleChangedHandler((_, _) => request());
 
     /// <summary>Der Stil.</summary>
     public VisualStyle? VisualStyleSource
@@ -70,7 +70,7 @@ public sealed class VisualizerThumbnail : FrameworkElement
 
     private async void request()
     {
-        if (!IsVisible || VisualStyleSource is not VisualStyle style || Palette is not VisualPalette palette)
+        if (!IsVisibleInTree || VisualStyleSource is not VisualStyle style || Palette is not VisualPalette palette)
         {
             return;
         }
@@ -87,7 +87,6 @@ public sealed class VisualizerThumbnail : FrameworkElement
             if (ReferenceEquals(style, VisualStyleSource) && ReferenceEquals(palette, Palette))
             {
                 BitmapSource picture = BitmapSource.Create(PixelWidth, PixelHeight, 96.0, 96.0, PixelFormats.Bgr32, null, pixels, PixelWidth * 4);
-                picture.Freeze();
                 _picture = picture;
                 InvalidateVisual();
             }

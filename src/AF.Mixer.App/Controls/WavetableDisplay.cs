@@ -10,69 +10,67 @@ namespace AF.Mixer.App.Controls;
 /// Tabelle, ein Doppelklick öffnet den Wellen-Editor. Im Leisten-Modus (<see cref="IsStrip"/>) stehen die Wellen
 /// nebeneinander; ein Klick wählt eine.
 /// </summary>
-public sealed class WavetableDisplay : FrameworkElement
+public sealed class WavetableDisplay : WpfElement
 {
     /// <summary>Wellen des Stapels (je ein Punkte-Array, Werte −1 … 1).</summary>
-    public static readonly DependencyProperty FramesProperty = DependencyProperty.Register(
-        nameof(Frames), typeof(IReadOnlyList<float[]>), typeof(WavetableDisplay), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<float[]>?> FramesProperty = DependencyProperty.Register<WavetableDisplay, IReadOnlyList<float[]>?>(
+        nameof(Frames), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Die gespielte Welle (hervorgehoben).</summary>
-    public static readonly DependencyProperty CurrentWaveProperty = DependencyProperty.Register(
-        nameof(CurrentWave), typeof(IReadOnlyList<float>), typeof(WavetableDisplay), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<float>?> CurrentWaveProperty = DependencyProperty.Register<WavetableDisplay, IReadOnlyList<float>?>(
+        nameof(CurrentWave), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Position 0 … 1 zum Ziehen (schreibbar).</summary>
-    public static readonly DependencyProperty PositionProperty = DependencyProperty.Register(
-        nameof(Position), typeof(double), typeof(WavetableDisplay),
-        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> PositionProperty = DependencyProperty.Register<WavetableDisplay, double>(
+        nameof(Position), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Gezeigte Position 0 … 1 (mit Modulation, für die hervorgehobene Lage im Stapel).</summary>
-    public static readonly DependencyProperty DisplayPositionProperty = DependencyProperty.Register(
-        nameof(DisplayPosition), typeof(double), typeof(WavetableDisplay), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> DisplayPositionProperty = DependencyProperty.Register<WavetableDisplay, double>(
+        nameof(DisplayPosition), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Leiste statt Stapel (Wellen-Editor).</summary>
-    public static readonly DependencyProperty IsStripProperty = DependencyProperty.Register(
-        nameof(IsStrip), typeof(bool), typeof(WavetableDisplay), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsStripProperty = DependencyProperty.Register<WavetableDisplay, bool>(
+        nameof(IsStrip), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Gewählte Welle der Leiste (schreibbar).</summary>
-    public static readonly DependencyProperty SelectedIndexProperty = DependencyProperty.Register(
-        nameof(SelectedIndex), typeof(int), typeof(WavetableDisplay),
-        new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> SelectedIndexProperty = DependencyProperty.Register<WavetableDisplay, int>(
+        nameof(SelectedIndex), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Mausrad nach oben.</summary>
-    public static readonly DependencyProperty NextCommandProperty = DependencyProperty.Register(
-        nameof(NextCommand), typeof(ICommand), typeof(WavetableDisplay), new PropertyMetadata(null));
+    public static readonly StyledProperty<ICommand?> NextCommandProperty = DependencyProperty.Register<WavetableDisplay, ICommand?>(
+        nameof(NextCommand), new PropertyMetadata(null));
 
     /// <summary>Mausrad nach unten.</summary>
-    public static readonly DependencyProperty PreviousCommandProperty = DependencyProperty.Register(
-        nameof(PreviousCommand), typeof(ICommand), typeof(WavetableDisplay), new PropertyMetadata(null));
+    public static readonly StyledProperty<ICommand?> PreviousCommandProperty = DependencyProperty.Register<WavetableDisplay, ICommand?>(
+        nameof(PreviousCommand), new PropertyMetadata(null));
 
     /// <summary>Doppelklick.</summary>
-    public static readonly DependencyProperty OpenCommandProperty = DependencyProperty.Register(
-        nameof(OpenCommand), typeof(ICommand), typeof(WavetableDisplay), new PropertyMetadata(null));
+    public static readonly StyledProperty<ICommand?> OpenCommandProperty = DependencyProperty.Register<WavetableDisplay, ICommand?>(
+        nameof(OpenCommand), new PropertyMetadata(null));
 
     /// <summary>Fläche.</summary>
-    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
-        nameof(Background), typeof(Brush), typeof(WavetableDisplay), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BackgroundProperty = DependencyProperty.Register<WavetableDisplay, Brush>(
+        nameof(Background), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Gespielte Welle.</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(WavetableDisplay), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<WavetableDisplay, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Übrige Wellen.</summary>
-    public static readonly DependencyProperty GuideBrushProperty = DependencyProperty.Register(
-        nameof(GuideBrush), typeof(Brush), typeof(WavetableDisplay), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> GuideBrushProperty = DependencyProperty.Register<WavetableDisplay, Brush>(
+        nameof(GuideBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Anfang der Positions-Bahn (eingestellte Position, 0 … 1); NaN ohne Bahn.</summary>
-    public static readonly DependencyProperty BandFromProperty = DependencyProperty.Register(
-        nameof(BandFrom), typeof(double), typeof(WavetableDisplay), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> BandFromProperty = DependencyProperty.Register<WavetableDisplay, double>(
+        nameof(BandFrom), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Ende der Positions-Bahn (Position plus volle Modulation); NaN ohne Bahn.</summary>
-    public static readonly DependencyProperty BandToProperty = DependencyProperty.Register(
-        nameof(BandTo), typeof(double), typeof(WavetableDisplay), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> BandToProperty = DependencyProperty.Register<WavetableDisplay, double>(
+        nameof(BandTo), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Positions-Bahn (die der Quelle).</summary>
-    public static readonly DependencyProperty BandBrushProperty = DependencyProperty.Register(
-        nameof(BandBrush), typeof(Brush), typeof(WavetableDisplay), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush?> BandBrushProperty = DependencyProperty.Register<WavetableDisplay, Brush?>(
+        nameof(BandBrush), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double Inset = 8.0;
     private const double DepthX = 0.28;
@@ -85,7 +83,6 @@ public sealed class WavetableDisplay : FrameworkElement
     public WavetableDisplay()
     {
         Focusable = true;
-        FocusVisualStyle = null;
         Cursor = Cursors.SizeWE;
     }
 
@@ -325,14 +322,14 @@ public sealed class WavetableDisplay : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         InvalidateVisual();
@@ -354,7 +351,6 @@ public sealed class WavetableDisplay : FrameworkElement
             double middle = Inset + height - waveHeight - (depth * height * DepthY);
             double nearness = 1.0 - Math.Min(1.0, Math.Abs(index - current) / 3.0);
             Pen pen = new(GuideBrush, 1.0);
-            pen.Freeze();
             drawingContext.PushOpacity(0.18 + (0.25 * (1.0 - depth)) + (0.35 * nearness));
             drawingContext.DrawGeometry(null, pen, WaveGeometry(frames[index], left, middle, waveWidth, waveHeight));
             drawingContext.Pop();
@@ -371,12 +367,10 @@ public sealed class WavetableDisplay : FrameworkElement
             }
 
             Pen axis = new(GuideBrush, 1.0);
-            axis.Freeze();
             drawingContext.PushOpacity(0.5);
             drawingContext.DrawLine(axis, AxisAt(0.0), AxisAt(1.0));
             drawingContext.Pop();
-            Pen band = new(bandBrush, 4.0) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-            band.Freeze();
+            Pen band = new(bandBrush, 4.0) { LineCap = PenLineCap.Round };
             drawingContext.PushOpacity(0.85);
             drawingContext.DrawLine(band, AxisAt(BandFrom), AxisAt(BandTo));
             drawingContext.Pop();
@@ -391,12 +385,10 @@ public sealed class WavetableDisplay : FrameworkElement
             double middle = Inset + height - waveHeight - (depth * height * DepthY);
             Geometry geometry = WaveGeometry(wave, left, middle, waveWidth, waveHeight);
             Pen glow = new(Accent, 6.0) { LineJoin = PenLineJoin.Round };
-            glow.Freeze();
             drawingContext.PushOpacity(0.18);
             drawingContext.DrawGeometry(null, glow, geometry);
             drawingContext.Pop();
             Pen line = new(Accent, 2.0) { LineJoin = PenLineJoin.Round };
-            line.Freeze();
             drawingContext.DrawGeometry(null, line, geometry);
         }
     }
@@ -414,7 +406,6 @@ public sealed class WavetableDisplay : FrameworkElement
         for (int index = 0; index < frames.Count; index++)
         {
             Pen pen = new(index == selected ? Accent : GuideBrush, index == selected ? 1.5 : 1.0);
-            pen.Freeze();
             drawingContext.DrawGeometry(null, pen, WaveGeometry(frames[index], Inset + (index * cellWidth) + 1.0, Inset + (height / 2.0), Math.Max(1.0, cellWidth - 2.0), height * 0.42));
         }
     }
@@ -444,7 +435,6 @@ public sealed class WavetableDisplay : FrameworkElement
             }
         }
 
-        geometry.Freeze();
         return geometry;
     }
 }

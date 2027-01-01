@@ -11,33 +11,31 @@ namespace AF.Mixer.App.Controls;
 /// senkrecht = Pegel, waagerecht = Rate (weiter rechts = langsamer). Umschalttaste = fein, Doppelklick = Rate 99.
 /// Die Zeitachse ist gestaucht (Wurzel), damit kurze und lange Stufen gleichzeitig lesbar sind.
 /// </summary>
-public sealed class FmEnvelopeEditor : FrameworkElement
+public sealed class FmEnvelopeEditor : WpfElement
 {
     /// <summary>Die vier Stufen (Rate und Pegel, schreibbar).</summary>
-    public static readonly DependencyProperty StagesProperty = DependencyProperty.Register(
-        nameof(Stages), typeof(IReadOnlyList<FmEnvelopeStageViewModel>), typeof(FmEnvelopeEditor),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<FmEnvelopeStageViewModel>?> StagesProperty = DependencyProperty.Register<FmEnvelopeEditor, IReadOnlyList<FmEnvelopeStageViewModel>?>(
+        nameof(Stages), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Kennung des Zustands (z. B. der Vorschau-Pfad): ändert er sich, wird neu gezeichnet.</summary>
-    public static readonly DependencyProperty SignatureProperty = DependencyProperty.Register(
-        nameof(Signature), typeof(string), typeof(FmEnvelopeEditor),
-        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string> SignatureProperty = DependencyProperty.Register<FmEnvelopeEditor, string>(
+        nameof(Signature), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Linie.</summary>
-    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(FmEnvelopeEditor), new FrameworkPropertyMetadata(Brushes.RoyalBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> StrokeProperty = DependencyProperty.Register<FmEnvelopeEditor, Brush>(
+        nameof(Stroke), new FrameworkPropertyMetadata(Brushes.RoyalBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Fläche unter der Linie.</summary>
-    public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
-        nameof(Fill), typeof(Brush), typeof(FmEnvelopeEditor), new FrameworkPropertyMetadata(Brushes.AliceBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> FillProperty = DependencyProperty.Register<FmEnvelopeEditor, Brush>(
+        nameof(Fill), new FrameworkPropertyMetadata(Brushes.AliceBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Füllung der Griffe.</summary>
-    public static readonly DependencyProperty HandleFillProperty = DependencyProperty.Register(
-        nameof(HandleFill), typeof(Brush), typeof(FmEnvelopeEditor), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> HandleFillProperty = DependencyProperty.Register<FmEnvelopeEditor, Brush>(
+        nameof(HandleFill), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hilfslinien und Beschriftung.</summary>
-    public static readonly DependencyProperty GuideBrushProperty = DependencyProperty.Register(
-        nameof(GuideBrush), typeof(Brush), typeof(FmEnvelopeEditor), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> GuideBrushProperty = DependencyProperty.Register<FmEnvelopeEditor, Brush>(
+        nameof(GuideBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double HoldSeconds = 0.6;
     private const double PaddingX = 10.0;
@@ -101,7 +99,6 @@ public sealed class FmEnvelopeEditor : FrameworkElement
         }
 
         Pen guidePen = new(GuideBrush, 1) { DashStyle = DashStyles.Dash };
-        guidePen.Freeze();
         double releaseX = points[4].X;
         drawingContext.DrawLine(guidePen, new Point(releaseX, PaddingY / 2), new Point(releaseX, ActualHeight - (PaddingY / 2)));
         Typeface typeface = new("Segoe UI");
@@ -122,9 +119,7 @@ public sealed class FmEnvelopeEditor : FrameworkElement
             context.LineTo(new Point(points[^1].X, bottom), isStroked: false, isSmoothJoin: false);
         }
 
-        area.Freeze();
         Pen linePen = new(Stroke, 2);
-        linePen.Freeze();
         drawingContext.PushOpacity(0.35);
         drawingContext.DrawGeometry(Fill, null, area);
         drawingContext.Pop();

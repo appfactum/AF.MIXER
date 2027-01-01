@@ -1,0 +1,17 @@
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+                       xmlns:controls="using:AF.Mixer.App.Controls" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+                       x:Class="AF.Mixer.App.Views.PromptWindow" Theme="{DynamicResource Window.Chrome.Dialog}" Width="420" SizeToContent="Height" ResizeMode="NoResize"
+                       WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- Kurze Texteingabe (z. B. Name eines Song-Abschnitts) im Stil der Anwendung. -->
+  <StackPanel Margin="24,20,24,20">
+    <TextBlock x:Name="LabelText" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+    <TextBox x:Name="InputBox" Theme="{StaticResource TextBox.Field}" loc:ContextHelp.Key="Help_PromptInput" />
+    <!-- Auswahlfelder unter dem Text (z. B. Art und Stil eines Loops); ohne Felder leer. -->
+    <StackPanel x:Name="ChoicesHost" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+      <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Dialog_Cancel}" IsCancel="True" MinWidth="96" loc:ContextHelp.Key="Help_DialogCancel" />
+      <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Dialog_Ok}" IsDefault="True" MinWidth="96" Margin="8,0,0,0" Click="OkButton_Click"
+              loc:ContextHelp.Key="Help_DialogOk" />
+    </StackPanel>
+  </StackPanel>
+</controls:ChromeWindow>

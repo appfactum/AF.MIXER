@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Media;
 using AF.Mixer.ViewModels.Menus;
@@ -11,15 +10,15 @@ namespace AF.Mixer.App.Controls;
 /// Bühne von AF Rondo: zeichnet <see cref="RondoStageRenderer"/> und reicht Maus und Tastatur an das Fenster-Modell. Sie
 /// gibt auch den Takt für das ganze Fenster vor (einmal je Bildschirmbild); steht alles still, wird nichts gezeichnet.
 /// </summary>
-public sealed class RondoStageView : FrameworkElement
+public sealed class RondoStageView : WpfElement
 {
     /// <summary>Das Fenster-Modell.</summary>
-    public static readonly DependencyProperty RondoProperty = DependencyProperty.Register(
-        nameof(Rondo), typeof(RondoViewModel), typeof(RondoStageView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onRondoChanged));
+    public static readonly StyledProperty<RondoViewModel?> RondoProperty = DependencyProperty.Register<RondoStageView, RondoViewModel?>(
+        nameof(Rondo), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onRondoChanged));
 
     /// <summary>Weniger Bewegung.</summary>
-    public static readonly DependencyProperty ReducesMotionProperty = DependencyProperty.Register(
-        nameof(ReducesMotion), typeof(bool), typeof(RondoStageView), new FrameworkPropertyMetadata(false));
+    public static readonly StyledProperty<bool> ReducesMotionProperty = DependencyProperty.Register<RondoStageView, bool>(
+        nameof(ReducesMotion), new FrameworkPropertyMetadata(false));
 
     private static readonly SolidColorBrush s_groundBrush = createGround();
 
@@ -32,12 +31,17 @@ public sealed class RondoStageView : FrameworkElement
     public RondoStageView()
     {
         _canvas = new RondoDrawingCanvas(this);
+        this.WhenDpiChanges(() =>
+        {
+            _canvas.ForgetTexts();
+            InvalidateVisual();
+        });
         ClipToBounds = true;
         Focusable = true;
         Cursor = Cursors.Hand;
         Loaded += (_, _) => updateHook();
         Unloaded += (_, _) => updateHook();
-        IsVisibleChanged += (_, _) => updateHook();
+        this.AddIsVisibleChangedHandler((_, _) => updateHook());
     }
 
     /// <summary>Das Fenster-Modell.</summary>
@@ -73,18 +77,10 @@ public sealed class RondoStageView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    protected override void OnRenderSizeChanged(SizeChangedEventArgs sizeInfo)
     {
         base.OnRenderSizeChanged(sizeInfo);
         Rondo?.ResizeStage(ActualWidth, ActualHeight);
-        InvalidateVisual();
-    }
-
-    /// <inheritdoc />
-    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
-    {
-        base.OnDpiChanged(oldDpi, newDpi);
-        _canvas.ForgetTexts();
         InvalidateVisual();
     }
 
@@ -127,7 +123,7 @@ public sealed class RondoStageView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         endDrag();
@@ -152,13 +148,13 @@ public sealed class RondoStageView : FrameworkElement
             return;
         }
 
-        System.Windows.Controls.ContextMenu menu = new() { ItemsSource = entries, PlacementTarget = this, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
+        ContextMenu menu = new() { ItemsSource = entries, PlacementTarget = this, Placement = PlacementMode.Pointer };
         if (TryFindResource("ContextMenu.Bound") is Style menuStyle)
         {
-            menu.Style = menuStyle;
+            menu.Theme = menuStyle;
         }
 
-        menu.IsOpen = true;
+        menu.OpenAtTarget();
         e.Handled = true;
     }
 
@@ -203,21 +199,21 @@ public sealed class RondoStageView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new System.Windows.Automation.Peers.FrameworkElementAutomationPeer(this);
+    protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
 
     private void endDrag()
     {
@@ -266,7 +262,7 @@ public sealed class RondoStageView : FrameworkElement
 
     private void updateHook()
     {
-        bool shouldRun = IsVisible && IsLoaded;
+        bool shouldRun = IsVisibleInTree && IsLoaded;
         if (shouldRun == _isHooked)
         {
             return;
@@ -287,17 +283,16 @@ public sealed class RondoStageView : FrameworkElement
     private static SolidColorBrush createGround()
     {
         SolidColorBrush brush = new(Color.FromRgb(0x10, 0x13, 0x18));
-        brush.Freeze();
         return brush;
     }
 }
 
 /// <summary>Vorschau von AF Rondo: Die kommenden Töne laufen auf die Jetzt-Linie zu.</summary>
-public sealed class RondoPreviewView : FrameworkElement
+public sealed class RondoPreviewView : WpfElement
 {
     /// <summary>Das Fenster-Modell.</summary>
-    public static readonly DependencyProperty RondoProperty = DependencyProperty.Register(
-        nameof(Rondo), typeof(RondoViewModel), typeof(RondoPreviewView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onRondoChanged));
+    public static readonly StyledProperty<RondoViewModel?> RondoProperty = DependencyProperty.Register<RondoPreviewView, RondoViewModel?>(
+        nameof(Rondo), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onRondoChanged));
 
     private static readonly SolidColorBrush s_groundBrush = new(Color.FromRgb(0x10, 0x13, 0x18));
 
@@ -309,10 +304,15 @@ public sealed class RondoPreviewView : FrameworkElement
     public RondoPreviewView()
     {
         _canvas = new RondoDrawingCanvas(this);
+        this.WhenDpiChanges(() =>
+        {
+            _canvas.ForgetTexts();
+            InvalidateVisual();
+        });
         ClipToBounds = true;
         Loaded += (_, _) => updateHook();
         Unloaded += (_, _) => updateHook();
-        IsVisibleChanged += (_, _) => updateHook();
+        this.AddIsVisibleChangedHandler((_, _) => updateHook());
     }
 
     /// <summary>Das Fenster-Modell.</summary>
@@ -338,14 +338,6 @@ public sealed class RondoPreviewView : FrameworkElement
         _canvas.Begin(drawingContext);
         rondo.Preview.Draw(_canvas, _drawnBeat);
         _canvas.End();
-    }
-
-    /// <inheritdoc />
-    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
-    {
-        base.OnDpiChanged(oldDpi, newDpi);
-        _canvas.ForgetTexts();
-        InvalidateVisual();
     }
 
     private static void onRondoChanged(DependencyObject element, DependencyPropertyChangedEventArgs changeArguments)
@@ -375,7 +367,7 @@ public sealed class RondoPreviewView : FrameworkElement
 
     private void updateHook()
     {
-        bool shouldRun = IsVisible && IsLoaded;
+        bool shouldRun = IsVisibleInTree && IsLoaded;
         if (shouldRun == _isHooked)
         {
             return;
@@ -394,11 +386,11 @@ public sealed class RondoPreviewView : FrameworkElement
 }
 
 /// <summary>Kleines Bild eines Musters (Variationen, Stammbaum).</summary>
-public sealed class RondoThumbnailView : FrameworkElement
+public sealed class RondoThumbnailView : WpfElement
 {
     /// <summary>Das Muster.</summary>
-    public static readonly DependencyProperty PatternProperty = DependencyProperty.Register(
-        nameof(Pattern), typeof(AF.Mixer.Model.RondoPattern), typeof(RondoThumbnailView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<AF.Mixer.Model.RondoPattern?> PatternProperty = DependencyProperty.Register<RondoThumbnailView, AF.Mixer.Model.RondoPattern?>(
+        nameof(Pattern), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private readonly RondoDrawingCanvas _canvas;
 

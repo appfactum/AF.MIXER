@@ -11,54 +11,54 @@ namespace AF.Mixer.App.Controls;
 /// das ViewModel rastet sie im Nulldurchgang ein), Grenzen der Stücke und vorgeschlagene Ausschnitte. Ein Klick ohne
 /// Ziehen meldet die Stelle (manuelles Zerlegen).
 /// </summary>
-public sealed class PadWaveformView : FrameworkElement
+public sealed class PadWaveformView : WpfElement
 {
     /// <summary>Minimum/Maximum-Paare (−1 … +1).</summary>
-    public static readonly DependencyProperty PeaksProperty = DependencyProperty.Register(
-        nameof(Peaks), typeof(IReadOnlyList<double>), typeof(PadWaveformView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<double>?> PeaksProperty = DependencyProperty.Register<PadWaveformView, IReadOnlyList<double>?>(
+        nameof(Peaks), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Beginn des Ausschnitts 0 … 1.</summary>
-    public static readonly DependencyProperty StartProperty = DependencyProperty.Register(
-        nameof(Start), typeof(double), typeof(PadWaveformView), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly StyledProperty<double> StartProperty = DependencyProperty.Register<PadWaveformView, double>(
+        nameof(Start), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Ende des Ausschnitts 0 … 1.</summary>
-    public static readonly DependencyProperty EndProperty = DependencyProperty.Register(
-        nameof(End), typeof(double), typeof(PadWaveformView), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly StyledProperty<double> EndProperty = DependencyProperty.Register<PadWaveformView, double>(
+        nameof(End), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Grenzen der Stücke 0 … 1 (Seite „Zerlegen“).</summary>
-    public static readonly DependencyProperty MarkersProperty = DependencyProperty.Register(
-        nameof(Markers), typeof(IReadOnlyList<double>), typeof(PadWaveformView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<double>?> MarkersProperty = DependencyProperty.Register<PadWaveformView, IReadOnlyList<double>?>(
+        nameof(Markers), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Vorgeschlagene Ausschnitte (Beginn, Ende) 0 … 1.</summary>
-    public static readonly DependencyProperty RegionsProperty = DependencyProperty.Register(
-        nameof(Regions), typeof(IReadOnlyList<(double Start, double End)>), typeof(PadWaveformView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<(double Start, double End)>?> RegionsProperty = DependencyProperty.Register<PadWaveformView, IReadOnlyList<(double Start, double End)>?>(
+        nameof(Regions), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Start und Ende zeigen und ziehen lassen.</summary>
-    public static readonly DependencyProperty ShowsRangeProperty = DependencyProperty.Register(
-        nameof(ShowsRange), typeof(bool), typeof(PadWaveformView), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> ShowsRangeProperty = DependencyProperty.Register<PadWaveformView, bool>(
+        nameof(ShowsRange), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Wird bei einem Klick ohne Ziehen mit der Stelle 0 … 1 aufgerufen.</summary>
-    public static readonly DependencyProperty ClickedProperty = DependencyProperty.Register(
-        nameof(Clicked), typeof(Action<double>), typeof(PadWaveformView), new PropertyMetadata(null));
+    public static readonly StyledProperty<Action<double>?> ClickedProperty = DependencyProperty.Register<PadWaveformView, Action<double>?>(
+        nameof(Clicked), new PropertyMetadata(null));
 
     /// <summary>Ein Stück lässt sich aus der Wellenform ziehen (Daten: Nummer des Stücks, ab 0).</summary>
-    public static readonly DependencyProperty DragsSegmentsProperty = DependencyProperty.Register(
-        nameof(DragsSegments), typeof(bool), typeof(PadWaveformView), new FrameworkPropertyMetadata(false));
+    public static readonly StyledProperty<bool> DragsSegmentsProperty = DependencyProperty.Register<PadWaveformView, bool>(
+        nameof(DragsSegments), new FrameworkPropertyMetadata(false));
 
     /// <summary>Nummern der Stücke oben an ihren Grenzen.</summary>
-    public static readonly DependencyProperty ShowsSegmentNumbersProperty = DependencyProperty.Register(
-        nameof(ShowsSegmentNumbers), typeof(bool), typeof(PadWaveformView), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> ShowsSegmentNumbersProperty = DependencyProperty.Register<PadWaveformView, bool>(
+        nameof(ShowsSegmentNumbers), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Format beim Ziehen eines Stücks (auch aus den Nummern unter der Wellenform).</summary>
     public const string SliceDragFormat = "AF.Mixer.PadsSlice";
 
     /// <summary>Gezogene Grenze (Nummer in <see cref="Markers"/>, neue Stelle 0 … 1); null = Grenzen fest.</summary>
-    public static readonly DependencyProperty MarkerMovedProperty = DependencyProperty.Register(
-        nameof(MarkerMoved), typeof(Action<int, double>), typeof(PadWaveformView), new PropertyMetadata(null));
+    public static readonly StyledProperty<Action<int, double>?> MarkerMovedProperty = DependencyProperty.Register<PadWaveformView, Action<int, double>?>(
+        nameof(MarkerMoved), new PropertyMetadata(null));
 
     /// <summary>Grenzen fest (z. B. Stücke einer Bibliothek): kein Ziehen, keine Griffe.</summary>
-    public static readonly DependencyProperty AreMarkersFixedProperty = DependencyProperty.Register(
-        nameof(AreMarkersFixed), typeof(bool), typeof(PadWaveformView), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> AreMarkersFixedProperty = DependencyProperty.Register<PadWaveformView, bool>(
+        nameof(AreMarkersFixed), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double MarkerGrabPixels = 6.0;
 
@@ -227,7 +227,6 @@ public sealed class PadWaveformView : FrameworkElement
                 }
             }
 
-            geometry.Freeze();
             drawingContext.DrawGeometry(null, new Pen(wave, Math.Max(1.0, width / columns)), geometry);
         }
 
@@ -376,7 +375,7 @@ public sealed class PadWaveformView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         if (_draggingMarker >= 0)
@@ -392,20 +391,19 @@ public sealed class PadWaveformView : FrameworkElement
 /// Klangkarte: jeder Klang ein Punkt (Farbe und Form je Art). Überstreichen meldet den nächsten Punkt (spielt ihn an),
 /// Klick legt ihn auf das gewählte Pad, Ziehen auf ein Pad legt ihn dort ab.
 /// </summary>
-public sealed class SoundMapView : FrameworkElement
+public sealed class SoundMapView : WpfElement
 {
     /// <summary>Die Punkte.</summary>
-    public static readonly DependencyProperty PointsProperty = DependencyProperty.Register(
-        nameof(Points), typeof(IReadOnlyList<PadsMapPointViewModel>), typeof(SoundMapView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<PadsMapPointViewModel>?> PointsProperty = DependencyProperty.Register<SoundMapView, IReadOnlyList<PadsMapPointViewModel>?>(
+        nameof(Points), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Überstrichener Punkt.</summary>
-    public static readonly DependencyProperty HoveredProperty = DependencyProperty.Register(
-        nameof(Hovered), typeof(PadsMapPointViewModel), typeof(SoundMapView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly StyledProperty<PadsMapPointViewModel?> HoveredProperty = DependencyProperty.Register<SoundMapView, PadsMapPointViewModel?>(
+        nameof(Hovered), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Vergrößerung (1 = ganze Karte, bis 12-fach); Mausrad zoomt um den Mauszeiger.</summary>
-    public static readonly DependencyProperty ZoomProperty = DependencyProperty.Register(
-        nameof(Zoom), typeof(double), typeof(SoundMapView),
-        new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+    public static readonly StyledProperty<double> ZoomProperty = DependencyProperty.Register<SoundMapView, double>(
+        nameof(Zoom), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
             (dependencyObject, _) => ((SoundMapView)dependencyObject).ClampCenter(), (_, value) => Math.Clamp((double)value, MinimumZoom, MaximumZoom)));
 
     /// <summary>Kleinste Vergrößerung (ganze Karte).</summary>
@@ -560,7 +558,7 @@ public sealed class SoundMapView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         _isPanning = false;
@@ -635,33 +633,31 @@ public sealed class SoundMapView : FrameworkElement
 /// Ausklingen als Punkte. Waagerecht die Zeit (Wurzel-Achse, damit kurze und lange Zeiten zugleich lesbar sind), beim ADSR
 /// senkrecht der Haltepegel. Dahinter grau das Sample, wie es ohne Hüllkurve ausklingt. Umschalttaste = fein.
 /// </summary>
-public sealed class PadsEnvelopeEditor : FrameworkElement
+public sealed class PadsEnvelopeEditor : WpfElement
 {
     /// <summary>Die Hüllkurve des gewählten Pads.</summary>
-    public static readonly DependencyProperty DisplayProperty = DependencyProperty.Register(
-        nameof(Display), typeof(PadsEnvelopeDisplayViewModel), typeof(PadsEnvelopeEditor),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<PadsEnvelopeDisplayViewModel?> DisplayProperty = DependencyProperty.Register<PadsEnvelopeEditor, PadsEnvelopeDisplayViewModel?>(
+        nameof(Display), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Kennung des Zustands: ändert sie sich, wird neu gezeichnet.</summary>
-    public static readonly DependencyProperty SignatureProperty = DependencyProperty.Register(
-        nameof(Signature), typeof(string), typeof(PadsEnvelopeEditor),
-        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string> SignatureProperty = DependencyProperty.Register<PadsEnvelopeEditor, string>(
+        nameof(Signature), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Linie.</summary>
-    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(PadsEnvelopeEditor), new FrameworkPropertyMetadata(Brushes.RoyalBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> StrokeProperty = DependencyProperty.Register<PadsEnvelopeEditor, Brush>(
+        nameof(Stroke), new FrameworkPropertyMetadata(Brushes.RoyalBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Fläche unter der Linie.</summary>
-    public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
-        nameof(Fill), typeof(Brush), typeof(PadsEnvelopeEditor), new FrameworkPropertyMetadata(Brushes.AliceBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> FillProperty = DependencyProperty.Register<PadsEnvelopeEditor, Brush>(
+        nameof(Fill), new FrameworkPropertyMetadata(Brushes.AliceBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Füllung der Griffe.</summary>
-    public static readonly DependencyProperty HandleFillProperty = DependencyProperty.Register(
-        nameof(HandleFill), typeof(Brush), typeof(PadsEnvelopeEditor), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> HandleFillProperty = DependencyProperty.Register<PadsEnvelopeEditor, Brush>(
+        nameof(HandleFill), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hilfslinien, Beschriftung und das Sample dahinter.</summary>
-    public static readonly DependencyProperty GuideBrushProperty = DependencyProperty.Register(
-        nameof(GuideBrush), typeof(Brush), typeof(PadsEnvelopeEditor), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> GuideBrushProperty = DependencyProperty.Register<PadsEnvelopeEditor, Brush>(
+        nameof(GuideBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double PaddingX = 12.0;
     private const double PaddingY = 14.0;
@@ -724,7 +720,6 @@ public sealed class PadsEnvelopeEditor : FrameworkElement
 
         // Das Sample dahinter (Spitzen über die ganze Breite).
         Pen samplePen = new(GuideBrush, 1);
-        samplePen.Freeze();
         IReadOnlyList<double> peaks = display.Waveform;
         double middle = ActualHeight / 2.0;
         double half = (ActualHeight / 2.0) - PaddingY;
@@ -756,9 +751,7 @@ public sealed class PadsEnvelopeEditor : FrameworkElement
             context.LineTo(new Point(points[^1].Point.X, bottom), isStroked: false, isSmoothJoin: false);
         }
 
-        area.Freeze();
         Pen linePen = new(Stroke, 2);
-        linePen.Freeze();
         drawingContext.PushOpacity(0.25);
         drawingContext.DrawGeometry(Fill, null, area);
         drawingContext.Pop();
@@ -910,19 +903,19 @@ public sealed class PadsEnvelopeEditor : FrameworkElement
 /// Legt Kinder nach Anteilen aus (Anschlagskarte, Zeitstrahl der Spielweise): links und Breite als Anteil der Breite, Höhe
 /// als Anteil der Höhe (unten bündig).
 /// </summary>
-public sealed class FractionPanel : System.Windows.Controls.Panel
+public sealed class FractionPanel : WpfPanel
 {
     /// <summary>Linke Kante 0 … 1.</summary>
-    public static readonly DependencyProperty LeftProperty = DependencyProperty.RegisterAttached(
-        "Left", typeof(double), typeof(FractionPanel), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsParentArrange));
+    public static readonly AttachedProperty<double> LeftProperty = DependencyProperty.RegisterAttached<double>(
+        "Left", typeof(FractionPanel), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsParentArrange));
 
     /// <summary>Breite 0 … 1.</summary>
-    public static readonly DependencyProperty WidthProperty = DependencyProperty.RegisterAttached(
-        "Width", typeof(double), typeof(FractionPanel), new FrameworkPropertyMetadata(0.1, FrameworkPropertyMetadataOptions.AffectsParentArrange));
+    public static readonly AttachedProperty<double> WidthProperty = DependencyProperty.RegisterAttached<double>(
+        "Width", typeof(FractionPanel), new FrameworkPropertyMetadata(0.1, FrameworkPropertyMetadataOptions.AffectsParentArrange));
 
     /// <summary>Höhe 0 … 1 (unten bündig).</summary>
-    public static readonly DependencyProperty HeightProperty = DependencyProperty.RegisterAttached(
-        "Height", typeof(double), typeof(FractionPanel), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsParentArrange));
+    public static readonly AttachedProperty<double> HeightProperty = DependencyProperty.RegisterAttached<double>(
+        "Height", typeof(FractionPanel), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsParentArrange));
 
     /// <summary>Linke Kante lesen.</summary>
     public static double GetLeft(UIElement element) => (double)element.GetValue(LeftProperty);
@@ -946,7 +939,7 @@ public sealed class FractionPanel : System.Windows.Controls.Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         Size bounded = new(double.IsInfinity(availableSize.Width) ? 200 : availableSize.Width, double.IsInfinity(availableSize.Height) ? 40 : availableSize.Height);
-        foreach (UIElement child in InternalChildren)
+        foreach (UIElement child in Children)
         {
             child.Measure(new Size(bounded.Width * Math.Clamp(GetWidth(child), 0.0, 1.0), bounded.Height * Math.Clamp(GetHeight(child), 0.0, 1.0)));
         }
@@ -957,7 +950,7 @@ public sealed class FractionPanel : System.Windows.Controls.Panel
     /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
     {
-        foreach (UIElement child in InternalChildren)
+        foreach (UIElement child in Children)
         {
             double width = finalSize.Width * Math.Clamp(GetWidth(child), 0.0, 1.0);
             double height = finalSize.Height * Math.Clamp(GetHeight(child), 0.0, 1.0);

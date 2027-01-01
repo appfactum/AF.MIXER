@@ -24,34 +24,28 @@ namespace AF.Mixer.App.Controls;
 public sealed class DrumStepGrid : TimelineElementBase
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(DrumEditorViewModel), typeof(DrumStepGrid),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEditorChanged));
+    public static readonly StyledProperty<DrumEditorViewModel?> EditorProperty = DependencyProperty.Register<DrumStepGrid, DrumEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEditorChanged));
 
     /// <summary>Leeres Feld.</summary>
-    public static readonly DependencyProperty EmptyCellBrushProperty = DependencyProperty.Register(
-        nameof(EmptyCellBrush), typeof(Brush), typeof(DrumStepGrid),
-        new FrameworkPropertyMetadata(Brushes.Gainsboro, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> EmptyCellBrushProperty = DependencyProperty.Register<DrumStepGrid, Brush>(
+        nameof(EmptyCellBrush), new FrameworkPropertyMetadata(Brushes.Gainsboro, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Leeres Feld auf jedem zweiten Schlag (Gruppierung der Viertel).</summary>
-    public static readonly DependencyProperty AlternateEmptyCellBrushProperty = DependencyProperty.Register(
-        nameof(AlternateEmptyCellBrush), typeof(Brush), typeof(DrumStepGrid),
-        new FrameworkPropertyMetadata(Brushes.LightGray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AlternateEmptyCellBrushProperty = DependencyProperty.Register<DrumStepGrid, Brush>(
+        nameof(AlternateEmptyCellBrush), new FrameworkPropertyMetadata(Brushes.LightGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hintergrund der gewählten Zeile.</summary>
-    public static readonly DependencyProperty SelectedRowBrushProperty = DependencyProperty.Register(
-        nameof(SelectedRowBrush), typeof(Brush), typeof(DrumStepGrid),
-        new FrameworkPropertyMetadata(Brushes.AliceBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SelectedRowBrushProperty = DependencyProperty.Register<DrumStepGrid, Brush>(
+        nameof(SelectedRowBrush), new FrameworkPropertyMetadata(Brushes.AliceBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Rahmen der Tastatur-Markierung.</summary>
-    public static readonly DependencyProperty CursorBrushProperty = DependencyProperty.Register(
-        nameof(CursorBrush), typeof(Brush), typeof(DrumStepGrid),
-        new FrameworkPropertyMetadata(Brushes.DodgerBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> CursorBrushProperty = DependencyProperty.Register<DrumStepGrid, Brush>(
+        nameof(CursorBrush), new FrameworkPropertyMetadata(Brushes.DodgerBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Rahmen ausgewählter Schläge.</summary>
-    public static readonly DependencyProperty SelectionBrushProperty = DependencyProperty.Register(
-        nameof(SelectionBrush), typeof(Brush), typeof(DrumStepGrid),
-        new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SelectionBrushProperty = DependencyProperty.Register<DrumStepGrid, Brush>(
+        nameof(SelectionBrush), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double CellInset = 1.5;
     private const double CellVerticalInset = 4.0;
@@ -91,7 +85,6 @@ public sealed class DrumStepGrid : TimelineElementBase
     public DrumStepGrid()
     {
         Focusable = true;
-        FocusVisualStyle = null;
         Cursor = Cursors.Hand;
     }
 
@@ -179,7 +172,6 @@ public sealed class DrumStepGrid : TimelineElementBase
             int lastStep = Math.Min(editor.RowStepCount(rowIndex) - 1, (int)Math.Ceiling(lastVisibleBeat / stepBeats));
             Brush rowBrush = TryFindResource(row.ColorResourceKey) as Brush ?? CursorBrush;
             Pen probabilityPen = new(rowBrush, 1.5) { DashStyle = DashStyles.Dash };
-            probabilityPen.Freeze();
             Pen solidPen = CreateFrozenPen(rowBrush, 1.0);
             Pen rollPen = CreateFrozenPen(Background, 1.5);
             double? ownLength = editor.RowLengthBeats(rowIndex);
@@ -197,7 +189,7 @@ public sealed class DrumStepGrid : TimelineElementBase
                     if (ownLength is not null && editor.IsSilentCell(rowIndex, step))
                     {
                         Rect silentRect = cellRect;
-                        silentRect.Inflate(-1.0, -1.0);
+                        silentRect.Inflate(new Thickness(-1.0, -1.0));
                         drawingContext.DrawRoundedRectangle(null, silentPen, silentRect, CellCornerRadius, CellCornerRadius);
                     }
                 }
@@ -213,7 +205,7 @@ public sealed class DrumStepGrid : TimelineElementBase
                     if (hit.IsSelected)
                     {
                         Rect selectionRect = cellRect;
-                        selectionRect.Inflate(-1.0, -1.0);
+                        selectionRect.Inflate(new Thickness(-1.0, -1.0));
                         drawingContext.DrawRoundedRectangle(null, selectionPen, selectionRect, CellCornerRadius, CellCornerRadius);
                     }
                 }
@@ -429,7 +421,7 @@ public sealed class DrumStepGrid : TimelineElementBase
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs mouseEventArguments)
+    protected override void OnLostMouseCapture(RoutedEventArgs mouseEventArguments)
     {
         base.OnLostMouseCapture(mouseEventArguments);
         _rightPressCell = null;
@@ -439,14 +431,14 @@ public sealed class DrumStepGrid : TimelineElementBase
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs keyboardFocusChangedEventArguments)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs keyboardFocusChangedEventArguments)
     {
         base.OnGotKeyboardFocus(keyboardFocusChangedEventArguments);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs keyboardFocusChangedEventArguments)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs keyboardFocusChangedEventArguments)
     {
         base.OnLostKeyboardFocus(keyboardFocusChangedEventArguments);
         InvalidateVisual();
@@ -747,7 +739,6 @@ public sealed class DrumStepGrid : TimelineElementBase
 
         double rowHeight = DrumEditorViewModel.RowHeight;
         Pen dashedPen = new(CursorBrush, 1.5) { DashStyle = DashStyles.Dash };
-        dashedPen.Freeze();
         if (_dragKind == DragKind.Band)
         {
             (int pressRow, int pressStep) = _pressCell;

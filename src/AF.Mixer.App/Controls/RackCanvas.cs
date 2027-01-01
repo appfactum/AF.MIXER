@@ -1,9 +1,7 @@
 using System.Globalization;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Threading;
 using AF.Mixer.Dsp.Instruments.Rack;
 using AF.Mixer.ViewModels.Instruments;
 
@@ -17,7 +15,7 @@ namespace AF.Mixer.App.Controls;
 /// <see cref="RackEditorViewModel"/> aus. Etwa 30-mal je Sekunde liest es LEDs, LCDs und Oszilloskop aus der Engine und
 /// zeichnet nur neu, wenn sich etwas geändert hat.
 /// </summary>
-public sealed partial class RackCanvas : FrameworkElement
+public sealed partial class RackCanvas : WpfElement
 {
     /// <summary>Datenformat beim Ziehen eines Moduls aus dem Browser (Inhalt: Typname).</summary>
     public const string ModuleDragFormat = "AF.Rack.Module";
@@ -39,12 +37,12 @@ public sealed partial class RackCanvas : FrameworkElement
     private const double DragThreshold = 3.0;
 
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(RackEditorViewModel), typeof(RackCanvas), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, onEditorChanged));
+    public static readonly StyledProperty<RackEditorViewModel?> EditorProperty = DependencyProperty.Register<RackCanvas, RackEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, onEditorChanged));
 
     /// <summary>Sichtbarer Bereich (ohne Rollbalken): Das Rack füllt ihn und ist mindestens so groß wie seine Module.</summary>
-    public static readonly DependencyProperty ViewportSizeProperty = DependencyProperty.Register(
-        nameof(ViewportSize), typeof(Size), typeof(RackCanvas), new FrameworkPropertyMetadata(Size.Empty, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, onViewportChanged));
+    public static readonly StyledProperty<Size> ViewportSizeProperty = DependencyProperty.Register<RackCanvas, Size>(
+        nameof(ViewportSize), new FrameworkPropertyMetadata(Size.Empty, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, onViewportChanged));
 
     private readonly DispatcherTimer _liveTimer;
     private readonly Dictionary<int, (string Text, long Tick)> _lastMoved = [];
@@ -64,7 +62,7 @@ public sealed partial class RackCanvas : FrameworkElement
 
     static RackCanvas()
     {
-        FocusableProperty.OverrideMetadata(typeof(RackCanvas), new FrameworkPropertyMetadata(true));
+        FocusableProperty.OverrideDefaultValue<RackCanvas>(true);
     }
 
     /// <summary>Legt das Rack an.</summary>
@@ -189,7 +187,7 @@ public sealed partial class RackCanvas : FrameworkElement
     private void refreshLive()
     {
         RackEditorViewModel? editor = Editor;
-        if (editor is null || !IsVisible)
+        if (editor is null || !IsVisibleInTree)
         {
             return;
         }
@@ -721,7 +719,7 @@ public sealed partial class RackCanvas : FrameworkElement
             _ => addMenu(editor, point),
         };
         menu.PlacementTarget = this;
-        menu.IsOpen = true;
+        menu.OpenAtTarget();
         e.Handled = true;
     }
 
@@ -865,9 +863,9 @@ public sealed partial class RackCanvas : FrameworkElement
             MenuItem item = new()
             {
                 Header = editor.Text(names[color]),
-                IsCheckable = true,
+                ToggleType = Avalonia.Controls.MenuItemToggleType.CheckBox,
                 IsChecked = cable.Color == color,
-                Icon = new System.Windows.Shapes.Ellipse { Width = 10, Height = 10, Fill = CableBrushes[color] },
+                Icon = new Ellipse { Width = 10, Height = 10, Fill = CableBrushes[color] },
             };
             item.Click += (_, _) => editor.SetCableColor(cable.ToModule, cable.ToPort, chosen);
             menu.Items.Add(item);

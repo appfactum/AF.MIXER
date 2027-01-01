@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:assist="clr-namespace:AF.Mixer.ViewModels.Assist;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.AccompanistView">
+  <!--
+       DataContext: AccompanistViewModel. Begleitmusiker als Dialog über dem Fenster: Stil (alle Stufen), Mitspieler (alle
+       Stufen), Intensität je Abschnitt (ab Standard), Akkorde aus der Akkordspur oder als Vorschlag. Einspielen, Neu würfeln,
+       Entfernen – jeweils ein Rückgängig-Schritt.
+       -->
+  <UserControl.Resources>
+    <ControlTheme x:Key="Button.StyleChip" TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection BasedOn="{StaticResource Button.Secondary}">
+          <wpf:DataTrigger Binding="{Binding IsSelected}" Value="True">
+            <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+            <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+            <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+  </UserControl.Resources>
+  <Grid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <Border Width="560" MaxHeight="680" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24,20" CornerRadius="{StaticResource Radius.2xl}"
+            Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top">
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕" Command="{Binding CloseCommand}" IsCancel="True"
+                  AutomationProperties.Name="{loc:Loc Accompanist_Close}" loc:ContextHelp.Title="{loc:Loc Accompanist_Close}" loc:ContextHelp.Key="Help_AccompanistClose" />
+          <StackPanel>
+            <TextBlock Text="{loc:Loc Accompanist_Title}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
+            <TextBlock Text="{Binding IntroText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
+          </StackPanel>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0" LastChildFill="False">
+          <Button DockPanel.Dock="Left" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Accompanist_Remove}" Command="{Binding RemoveCommand}"
+                  loc:ContextHelp.Key="Help_AccompanistRemove" />
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" Content="{loc:Loc Accompanist_Apply}" Command="{Binding ApplyCommand}" MinWidth="120"
+                  IsDefault="True" loc:ContextHelp.Key="Help_AccompanistApply" />
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Accompanist_Reroll}" Command="{Binding RerollCommand}"
+                  Margin="0,0,8,0" Padding="12,0" loc:ContextHelp.Key="Help_AccompanistReroll" />
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,12,0,0">
+          <StackPanel>
+            <TextBlock Text="{loc:Loc Accompanist_Style}" Theme="{StaticResource Text.BodyStrong}" />
+            <ItemsControl ItemsSource="{Binding Styles}" Margin="0,6,0,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type assist:AccompanimentStyleChoice}">
+                  <Button Theme="{StaticResource Button.StyleChip}" Content="{Binding Title}" loc:ContextHelp.Title="{Binding Description}"
+                          loc:ContextHelp.Key="Help_AccompanistStyle"
+                          Command="{Binding DataContext.SelectStyleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding SelectedStyle.Description}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Loc Accompanist_Players}" Theme="{StaticResource Text.BodyStrong}" Margin="0,14,0,6" />
+            <ItemsControl ItemsSource="{Binding Parts}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="4" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type assist:AccompanistPartChoice}">
+                  <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{Binding Title}" IsChecked="{Binding IsEnabled}"
+                            Foreground="{DynamicResource Brush.Text.Primary}" loc:ContextHelp.Key="Help_AccompanistPlayers" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{loc:Loc Accompanist_Chords}" Theme="{StaticResource Text.BodyStrong}" Margin="0,14,0,2" />
+            <TextBlock Text="{Binding ChordSourceText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+            <Border HorizontalAlignment="Left" Margin="0,6,0,0" Padding="10,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Accent.Soft}"
+                    loc:ContextHelp.Key="Help_AccompanistChords">
+              <TextBlock Text="{Binding ChordPreviewText}" Foreground="{DynamicResource Brush.Accent.Text}" FontWeight="SemiBold" />
+            </Border>
+            <!-- Intensität je Abschnitt (ab Standard) -->
+            <StackPanel IsVisible="{Binding DataContext.Complexity.Arrangement.IsAtLeastStandard, RelativeSource={RelativeSource AncestorType=Window}}">
+              <TextBlock Text="{loc:Loc Accompanist_Intensity}" Theme="{StaticResource Text.BodyStrong}" Margin="0,14,0,6" />
+              <ItemsControl ItemsSource="{Binding Sections}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type assist:AccompanimentSectionViewModel}">
+                    <DockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_AccompanistIntensity">
+                      <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Width="110" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock DockPanel.Dock="Right" Text="{Binding IntensityText}" Theme="{StaticResource Text.Value}" Width="64" TextAlignment="Right"
+                                 VerticalAlignment="Center" />
+                      <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.25" Value="{Binding Intensity}"
+                              AutomationProperties.Name="{Binding Name}" VerticalAlignment="Center" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <TextBlock Text="{loc:Loc Accompanist_ReplaceHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,10,0,0"
+                       IsVisible="{Binding HasAccompaniment}" />
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

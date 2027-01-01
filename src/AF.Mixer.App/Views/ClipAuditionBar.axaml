@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf" x:Class="AF.Mixer.App.Views.ClipAuditionBar" Focusable="False" VerticalAlignment="Center">
+  <!-- DataContext: ClipAuditionViewModel. Abspielen/Stopp und Schleife für den Clip im Editor. -->
+  <StackPanel Orientation="Horizontal">
+    <Button Command="{Binding ToggleCommand}" loc:ContextHelp.Key="Help_ClipPlay">
+      <Button.Theme>
+        <ControlTheme TargetType="Button" BasedOn="{StaticResource Button.EditorTool}">
+          <Setter Property="loc:ContextHelp.Title" Value="{loc:Loc Editor_PlayClip}" />
+          <Setter Property="AutomationProperties.Name" Value="{loc:Loc Editor_PlayClip}" />
+          <Setter Property="wpf:Triggers.Style">
+            <wpf:TriggerCollection BasedOn="{StaticResource Button.EditorTool}">
+              <wpf:DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                <wpf:Setter Property="{x:Static loc:ContextHelp.TitleProperty}" Value="{loc:Loc Editor_StopClip}" />
+                <wpf:Setter Property="{x:Static AutomationProperties.NameProperty}" Value="{loc:Loc Editor_StopClip}" />
+              </wpf:DataTrigger>
+            </wpf:TriggerCollection>
+          </Setter>
+        </ControlTheme>
+      </Button.Theme>
+      <TextBlock>
+        <TextBlock.Theme>
+          <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+            <Setter Property="Text" Value="&#xE768;" />
+            <Setter Property="wpf:Triggers.Style">
+              <wpf:TriggerCollection BasedOn="{StaticResource Text.Icon}">
+                <wpf:DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                  <wpf:Setter Property="Text" Value="&#xE71A;" />
+                </wpf:DataTrigger>
+              </wpf:TriggerCollection>
+            </Setter>
+          </ControlTheme>
+        </TextBlock.Theme>
+      </TextBlock>
+    </Button>
+    <ToggleButton Theme="{StaticResource ToggleButton.EditorTool}" Margin="4,0,0,0" IsChecked="{Binding IsLooping}" loc:ContextHelp.Title="{loc:Loc Editor_LoopClip}"
+                  AutomationProperties.Name="{loc:Loc Editor_LoopClip}" loc:ContextHelp.Key="Help_ClipLoop">
+      <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE8EE;" />
+    </ToggleButton>
+  </StackPanel>
+</UserControl>

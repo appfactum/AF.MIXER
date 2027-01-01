@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Media;
 using AF.Mixer.ViewModels.Launcher;
 
@@ -19,7 +19,7 @@ public static class LauncherDropZone
         }
 
         for (DependencyObject? current = window.InputHitTest(position) as DependencyObject; current is not null;
-             current = current is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current))
+             current = current is Visual ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current))
         {
             if (current is FrameworkElement { DataContext: LauncherSlotViewModel slot })
             {

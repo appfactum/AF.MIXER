@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 
 namespace AF.Mixer.App.Controls;
 
@@ -7,23 +6,23 @@ namespace AF.Mixer.App.Controls;
 /// Legt Karten in Spalten (UI-Richtlinien: Einstellungen in zwei Spalten): jede Karte kommt in die gerade kürzeste
 /// Spalte, die Zahl der Spalten richtet sich nach der Breite (mindestens <see cref="MinimumColumnWidth"/> je Spalte).
 /// </summary>
-public sealed class MasonryPanel : Panel
+public sealed class MasonryPanel : WpfPanel
 {
     /// <summary>Kleinste Breite einer Spalte.</summary>
-    public static readonly DependencyProperty MinimumColumnWidthProperty = DependencyProperty.Register(
-        nameof(MinimumColumnWidth), typeof(double), typeof(MasonryPanel), new FrameworkPropertyMetadata(420.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
+    public static readonly StyledProperty<double> MinimumColumnWidthProperty = DependencyProperty.Register<MasonryPanel, double>(
+        nameof(MinimumColumnWidth), new FrameworkPropertyMetadata(420.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     /// <summary>Höchstzahl der Spalten.</summary>
-    public static readonly DependencyProperty MaximumColumnsProperty = DependencyProperty.Register(
-        nameof(MaximumColumns), typeof(int), typeof(MasonryPanel), new FrameworkPropertyMetadata(2, FrameworkPropertyMetadataOptions.AffectsMeasure));
+    public static readonly StyledProperty<int> MaximumColumnsProperty = DependencyProperty.Register<MasonryPanel, int>(
+        nameof(MaximumColumns), new FrameworkPropertyMetadata(2, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     /// <summary>Abstand zwischen Karten (waagerecht und senkrecht).</summary>
-    public static readonly DependencyProperty SpacingProperty = DependencyProperty.Register(
-        nameof(Spacing), typeof(double), typeof(MasonryPanel), new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
+    public static readonly StyledProperty<double> SpacingProperty = DependencyProperty.Register<MasonryPanel, double>(
+        nameof(Spacing), new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     /// <summary>Die Spaltenbreite ist immer ein Vielfaches davon (Raster der Instrument-Fenster); 0 = beliebig.</summary>
-    public static readonly DependencyProperty WidthStepProperty = DependencyProperty.Register(
-        nameof(WidthStep), typeof(double), typeof(MasonryPanel), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
+    public static readonly StyledProperty<double> WidthStepProperty = DependencyProperty.Register<MasonryPanel, double>(
+        nameof(WidthStep), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     private readonly List<(int Column, double Top)> _placements = [];
     private int _measuredColumns = 1;
@@ -65,7 +64,7 @@ public sealed class MasonryPanel : Panel
         double columnWidth = ColumnWidth(width, columns);
         double[] heights = new double[columns];
         _placements.Clear();
-        foreach (UIElement child in InternalChildren)
+        foreach (UIElement child in Children)
         {
             child.Measure(new Size(columnWidth, double.PositiveInfinity));
             if (child.Visibility == Visibility.Collapsed)
@@ -87,9 +86,9 @@ public sealed class MasonryPanel : Panel
     {
         // Spalten wie beim Messen (die Platzierung hängt daran); die Breite folgt dem endgültigen Platz.
         double columnWidth = ColumnWidth(finalSize.Width, _measuredColumns);
-        for (int index = 0; index < InternalChildren.Count && index < _placements.Count; index++)
+        for (int index = 0; index < Children.Count && index < _placements.Count; index++)
         {
-            UIElement child = InternalChildren[index];
+            UIElement child = Children[index];
             (int column, double top) = _placements[index];
             child.Arrange(new Rect(column * (columnWidth + Spacing), top, columnWidth, child.DesiredSize.Height));
         }

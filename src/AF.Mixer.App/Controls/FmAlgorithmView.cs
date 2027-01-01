@@ -9,41 +9,39 @@ namespace AF.Mixer.App.Controls;
 /// Algorithmus-Diagramm des FM-Editors: Operatoren als Kästchen (Träger unten, Akzentrahmen), Verbindungen als Linien
 /// (gestrichelt: Wert aus dem vorigen Sample), die Rückkopplung als Schleife. Klick auf einen Operator wählt ihn.
 /// </summary>
-public sealed class FmAlgorithmView : FrameworkElement
+public sealed class FmAlgorithmView : WpfElement
 {
     /// <summary>Knoten.</summary>
-    public static readonly DependencyProperty NodesProperty = DependencyProperty.Register(
-        nameof(Nodes), typeof(IReadOnlyList<FmDiagramNode>), typeof(FmAlgorithmView),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<FmDiagramNode>?> NodesProperty = DependencyProperty.Register<FmAlgorithmView, IReadOnlyList<FmDiagramNode>?>(
+        nameof(Nodes), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Verbindungen.</summary>
-    public static readonly DependencyProperty EdgesProperty = DependencyProperty.Register(
-        nameof(Edges), typeof(IReadOnlyList<FmDiagramEdge>), typeof(FmAlgorithmView),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<FmDiagramEdge>?> EdgesProperty = DependencyProperty.Register<FmAlgorithmView, IReadOnlyList<FmDiagramEdge>?>(
+        nameof(Edges), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Befehl beim Klick auf einen Operator (Parameter: Nummer).</summary>
-    public static readonly DependencyProperty SelectCommandProperty = DependencyProperty.Register(
-        nameof(SelectCommand), typeof(ICommand), typeof(FmAlgorithmView), new PropertyMetadata(null));
+    public static readonly StyledProperty<ICommand?> SelectCommandProperty = DependencyProperty.Register<FmAlgorithmView, ICommand?>(
+        nameof(SelectCommand), new PropertyMetadata(null));
 
     /// <summary>Farbe der Linien und Modulator-Rahmen.</summary>
-    public static readonly DependencyProperty LineBrushProperty = DependencyProperty.Register(
-        nameof(LineBrush), typeof(Brush), typeof(FmAlgorithmView), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> LineBrushProperty = DependencyProperty.Register<FmAlgorithmView, Brush>(
+        nameof(LineBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Akzentfarbe (Träger, Auswahl, Rückkopplung).</summary>
-    public static readonly DependencyProperty AccentBrushProperty = DependencyProperty.Register(
-        nameof(AccentBrush), typeof(Brush), typeof(FmAlgorithmView), new FrameworkPropertyMetadata(Brushes.RoyalBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentBrushProperty = DependencyProperty.Register<FmAlgorithmView, Brush>(
+        nameof(AccentBrush), new FrameworkPropertyMetadata(Brushes.RoyalBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Füllung der Kästchen.</summary>
-    public static readonly DependencyProperty NodeFillProperty = DependencyProperty.Register(
-        nameof(NodeFill), typeof(Brush), typeof(FmAlgorithmView), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> NodeFillProperty = DependencyProperty.Register<FmAlgorithmView, Brush>(
+        nameof(NodeFill), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Füllung des gewählten Kästchens.</summary>
-    public static readonly DependencyProperty SelectedFillProperty = DependencyProperty.Register(
-        nameof(SelectedFill), typeof(Brush), typeof(FmAlgorithmView), new FrameworkPropertyMetadata(Brushes.AliceBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SelectedFillProperty = DependencyProperty.Register<FmAlgorithmView, Brush>(
+        nameof(SelectedFill), new FrameworkPropertyMetadata(Brushes.AliceBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Schriftfarbe.</summary>
-    public static readonly DependencyProperty TextBrushProperty = DependencyProperty.Register(
-        nameof(TextBrush), typeof(Brush), typeof(FmAlgorithmView), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> TextBrushProperty = DependencyProperty.Register<FmAlgorithmView, Brush>(
+        nameof(TextBrush), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double NodeWidth = 34.0;
     private const double NodeHeight = 24.0;
@@ -202,7 +200,6 @@ public sealed class FmAlgorithmView : FrameworkElement
 
     private static Pen Frozen(Pen pen)
     {
-        pen.Freeze();
         return pen;
     }
 
@@ -219,7 +216,6 @@ public sealed class FmAlgorithmView : FrameworkElement
             context.LineTo(back - (side * 3.5), isStroked: true, isSmoothJoin: false);
         }
 
-        geometry.Freeze();
         drawingContext.DrawGeometry(brush, null, geometry);
     }
 

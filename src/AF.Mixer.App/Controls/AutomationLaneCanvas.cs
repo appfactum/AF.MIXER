@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using AF.Mixer.Engine.Automation;
@@ -17,43 +16,36 @@ namespace AF.Mixer.App.Controls;
 public sealed class AutomationLaneCanvas : TimelineElementBase
 {
     /// <summary>Spur.</summary>
-    public static readonly DependencyProperty LaneProperty = DependencyProperty.Register(
-        nameof(Lane), typeof(AutomationLaneViewModel), typeof(AutomationLaneCanvas),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnLaneChanged));
+    public static readonly StyledProperty<AutomationLaneViewModel?> LaneProperty = DependencyProperty.Register<AutomationLaneCanvas, AutomationLaneViewModel?>(
+        nameof(Lane), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnLaneChanged));
 
     /// <summary>Farbe der Kurve.</summary>
-    public static readonly DependencyProperty CurveBrushProperty = DependencyProperty.Register(
-        nameof(CurveBrush), typeof(Brush), typeof(AutomationLaneCanvas),
-        new FrameworkPropertyMetadata(Brushes.DodgerBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> CurveBrushProperty = DependencyProperty.Register<AutomationLaneCanvas, Brush>(
+        nameof(CurveBrush), new FrameworkPropertyMetadata(Brushes.DodgerBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Modulation (Band).</summary>
-    public static readonly DependencyProperty ModulationBrushProperty = DependencyProperty.Register(
-        nameof(ModulationBrush), typeof(Brush), typeof(AutomationLaneCanvas),
-        new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> ModulationBrushProperty = DependencyProperty.Register<AutomationLaneCanvas, Brush>(
+        nameof(ModulationBrush), new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hintergrund der Punkte und der Wertanzeige.</summary>
-    public static readonly DependencyProperty PointFillProperty = DependencyProperty.Register(
-        nameof(PointFill), typeof(Brush), typeof(AutomationLaneCanvas),
-        new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> PointFillProperty = DependencyProperty.Register<AutomationLaneCanvas, Brush>(
+        nameof(PointFill), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Radius der Punkte.</summary>
-    public static readonly DependencyProperty PointRadiusProperty = DependencyProperty.Register(
-        nameof(PointRadius), typeof(double), typeof(AutomationLaneCanvas),
-        new FrameworkPropertyMetadata(4.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> PointRadiusProperty = DependencyProperty.Register<AutomationLaneCanvas, double>(
+        nameof(PointRadius), new FrameworkPropertyMetadata(4.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Deckkraft der Fläche unter der Kurve.</summary>
-    public static readonly DependencyProperty AreaOpacityProperty = DependencyProperty.Register(
-        nameof(AreaOpacity), typeof(double), typeof(AutomationLaneCanvas),
-        new FrameworkPropertyMetadata(0.16, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> AreaOpacityProperty = DependencyProperty.Register<AutomationLaneCanvas, double>(
+        nameof(AreaOpacity), new FrameworkPropertyMetadata(0.16, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Deckkraft des Modulationsbands.</summary>
-    public static readonly DependencyProperty ModulationOpacityProperty = DependencyProperty.Register(
-        nameof(ModulationOpacity), typeof(double), typeof(AutomationLaneCanvas),
-        new FrameworkPropertyMetadata(0.22, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> ModulationOpacityProperty = DependencyProperty.Register<AutomationLaneCanvas, double>(
+        nameof(ModulationOpacity), new FrameworkPropertyMetadata(0.22, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Werkzeuge und Raster.</summary>
-    public static readonly DependencyProperty OwnerViewProperty = DependencyProperty.Register(
-        nameof(OwnerView), typeof(AutomationViewModel), typeof(AutomationLaneCanvas), new PropertyMetadata(null));
+    public static readonly StyledProperty<AutomationViewModel?> OwnerViewProperty = DependencyProperty.Register<AutomationLaneCanvas, AutomationViewModel?>(
+        nameof(OwnerView), new PropertyMetadata(null));
 
     private const double VerticalInset = 6.0;
     private const double HitRadius = 7.0;
@@ -72,7 +64,6 @@ public sealed class AutomationLaneCanvas : TimelineElementBase
     public AutomationLaneCanvas()
     {
         Focusable = true;
-        FocusVisualStyle = null;
         ClipToBounds = true;
     }
 
@@ -169,7 +160,6 @@ public sealed class AutomationLaneCanvas : TimelineElementBase
                 context.PolyLineTo(lower, isStroked: false, isSmoothJoin: false);
             }
 
-            band.Freeze();
             drawingContext.DrawGeometry(bandBrush, null, band);
             FormattedText modulationLabel = CreateLabel(lane.ModulationText, ModulationBrush, LabelFontSize, FontWeights.SemiBold);
             drawingContext.DrawText(modulationLabel, new Point(6, 2));
@@ -190,7 +180,6 @@ public sealed class AutomationLaneCanvas : TimelineElementBase
             context.LineTo(new Point(curvePoints[^1].X, height), isStroked: false, isSmoothJoin: false);
         }
 
-        area.Freeze();
         drawingContext.DrawGeometry(WithOpacity(CurveBrush, AreaOpacity), null, area);
         StreamGeometry line = new();
         using (StreamGeometryContext context = line.Open())
@@ -199,7 +188,6 @@ public sealed class AutomationLaneCanvas : TimelineElementBase
             context.PolyLineTo(curvePoints, isStroked: true, isSmoothJoin: true);
         }
 
-        line.Freeze();
         Pen curvePen = CreateFrozenPen(lane.Definition.Points.Count == 0 ? WithOpacity(CurveBrush, 0.45) : CurveBrush, 2.0);
         drawingContext.DrawGeometry(null, curvePen, line);
 
@@ -221,7 +209,6 @@ public sealed class AutomationLaneCanvas : TimelineElementBase
         if (_isDrawing && _hasMoved)
         {
             Pen previewPen = new(ModulationBrush, 1.5) { DashStyle = DashStyles.Dash };
-            previewPen.Freeze();
             drawingContext.DrawLine(previewPen, _dragStart, _drawCurrent);
         }
 
@@ -384,12 +371,12 @@ public sealed class AutomationLaneCanvas : TimelineElementBase
 
         ContextMenu menu = new()
         {
-            Style = (Style)FindResource("ContextMenu.Bound"),
+            Theme = (Style)FindResource("ContextMenu.Bound"),
             ItemsSource = hitPoint is null ? lane.ContextMenu : lane.ShapeMenu(hitPoint),
             PlacementTarget = this,
-            Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint,
+            Placement = PlacementMode.Pointer,
         };
-        menu.IsOpen = true;
+        menu.OpenAtTarget();
         e.Handled = true;
     }
 

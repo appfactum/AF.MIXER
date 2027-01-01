@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -11,19 +11,19 @@ namespace AF.Mixer.App.Controls;
 /// auf der Taste, desto kräftiger –, Ziehen gleitet über die Tasten (Glissando). Klingende Tasten leuchten, die
 /// Tasten im Bereich der Computer-Tastatur tragen ihren Buchstaben, jedes C seinen Namen.
 /// </summary>
-public sealed class VirtualPianoKeys : FrameworkElement
+public sealed class VirtualPianoKeys : WpfElement
 {
     /// <summary>Das virtuelle Keyboard.</summary>
-    public static readonly DependencyProperty KeyboardProperty = DependencyProperty.Register(
-        nameof(Keyboard), typeof(VirtualKeyboardViewModel), typeof(VirtualPianoKeys), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnKeyboardChanged));
+    public static readonly StyledProperty<VirtualKeyboardViewModel?> KeyboardProperty = DependencyProperty.Register<VirtualPianoKeys, VirtualKeyboardViewModel?>(
+        nameof(Keyboard), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnKeyboardChanged));
 
     /// <summary>Klingende Tasten.</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(VirtualPianoKeys), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<VirtualPianoKeys, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Markierung des Bereichs der Computer-Tastatur.</summary>
-    public static readonly DependencyProperty RangeBrushProperty = DependencyProperty.Register(
-        nameof(RangeBrush), typeof(Brush), typeof(VirtualPianoKeys), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> RangeBrushProperty = DependencyProperty.Register<VirtualPianoKeys, Brush>(
+        nameof(RangeBrush), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const int WhiteKeyCount = 52;
     private const double BlackKeyWidthShare = 0.62;
@@ -40,7 +40,6 @@ public sealed class VirtualPianoKeys : FrameworkElement
     private static SolidColorBrush FrozenSolid(Color color)
     {
         SolidColorBrush brush = new(color);
-        brush.Freeze();
         return brush;
     }
 
@@ -182,7 +181,7 @@ public sealed class VirtualPianoKeys : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         Keyboard?.ReleaseMouse();
@@ -223,15 +222,13 @@ public sealed class VirtualPianoKeys : FrameworkElement
 
     private static Brush Frozen(Color top, Color bottom)
     {
-        LinearGradientBrush brush = new(top, bottom, 90.0);
-        brush.Freeze();
+        LinearGradientBrush brush = Gradients.Linear(top, bottom, 90.0);
         return brush;
     }
 
     private static Pen FrozenPen(Color color, double thickness)
     {
         Pen pen = new(new SolidColorBrush(color), thickness);
-        pen.Freeze();
         return pen;
     }
 

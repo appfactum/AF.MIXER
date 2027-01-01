@@ -1,0 +1,226 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters"
+             xmlns:visualizer="clr-namespace:AF.Mixer.ViewModels.Visualizer;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.VisualizerView">
+  <!-- DataContext: VisualizerViewModel. Links die Bühne (immer 16:9, wie das spätere Video) und die Stile, rechts die Einstellungen. -->
+  <UserControl.Resources>
+    <converters:EnumEqualsConverter x:Key="EnumEquals" />
+    <!-- Auswahl mit Rahmen in der Akzentfarbe (Stile und Farbwelten) -->
+    <ControlTheme x:Key="RadioButton.VisualChoice" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="ChoiceBorder" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Border}"
+                  Background="{DynamicResource Brush.Surface.Raised}" Padding="3">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="ChoiceBorder" Property="BorderBrush" Value="{DynamicResource Brush.Text.Secondary}" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsChecked" Value="True">
+                  <wpf:Setter TargetName="ChoiceBorder" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                  <wpf:Setter TargetName="ChoiceBorder" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </UserControl.Resources>
+  <Grid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MinWidth="240" />
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="300" MinWidth="240" MaxWidth="640" wpf:PartName.Is="PanelColumn" />
+    </Grid.ColumnDefinitions>
+    <DockPanel Margin="12">
+      <!-- Stile -->
+      <ScrollViewer x:Name="StyleStrip" DockPanel.Dock="Bottom" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False"
+                    Margin="0,10,0,0">
+        <ItemsControl ItemsSource="{Binding Styles}" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <RadioButton Theme="{StaticResource RadioButton.VisualChoice}" Margin="0,0,8,4" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}"
+                           loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Description="{Binding Description}">
+                <StackPanel Width="144">
+                  <controls:VisualizerThumbnail Palette="{Binding Palette}" Height="81" />
+                  <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Small}" Margin="4,4,4,3" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </RadioButton>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <!-- Bühne -->
+      <Grid>
+        <controls:VisualizerStage x:Name="Stage" Source="{Binding}" IsPaused="{Binding IsFullScreen}" AutomationProperties.Name="{loc:Loc View_Visualizer}" />
+      </Grid>
+    </DockPanel>
+    <GridSplitter Grid.Column="1" Width="5" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch" Background="Transparent"
+                  Cursor="SizeWestEast" Focusable="False" DragCompleted="PanelSplitter_DragCompleted" wpf:InputEvents.MouseDoubleClick="PanelSplitter_MouseDoubleClick"
+                  loc:ContextHelp.Title="{loc:Loc AudioEditor_SidePanelWidth}" loc:ContextHelp.Key="Help_VisualizerPanelWidth" />
+    <!-- Einstellungen: Stil, Texte, Video -->
+    <Border Grid.Column="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="10,10,10,0">
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Command="{Binding ShowFullScreenCommand}" Margin="6,0,0,0" VerticalAlignment="Center"
+                  AutomationProperties.Name="{loc:Loc Visualizer_FullScreen}" loc:ContextHelp.Title="{loc:Loc Visualizer_FullScreen}"
+                  loc:ContextHelp.Key="Help_VisualizerFullScreen">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE740;" />
+          </Button>
+          <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3">
+            <UniformGrid Rows="1">
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Visualizer_TabStyle}"
+                           IsChecked="{Binding PanelTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static visualizer:VisualizerPanelTab.Style}}" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Visualizer_TabText}"
+                           IsChecked="{Binding PanelTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static visualizer:VisualizerPanelTab.Text}}" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Visualizer_TabVideo}"
+                           IsChecked="{Binding PanelTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static visualizer:VisualizerPanelTab.Video}}" />
+            </UniformGrid>
+          </Border>
+        </DockPanel>
+        <Grid>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14,12" Focusable="False" IsVisible="{Binding IsStyleTabOpen}">
+            <StackPanel>
+              <TextBlock Text="{Binding StyleName}" Theme="{StaticResource Text.Heading}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding StyleDescription}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
+                         Margin="0,4,0,18" />
+              <TextBlock Text="{loc:Loc Visualizer_Colors}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,6" />
+              <ItemsControl ItemsSource="{Binding Palettes}" Focusable="False" Margin="0,0,0,18">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <controls:MasonryPanel MinimumColumnWidth="104" MaximumColumns="4" Spacing="6" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <RadioButton Theme="{StaticResource RadioButton.VisualChoice}" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}">
+                      <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Colors}" Focusable="False">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Rectangle Height="12" Fill="{Binding}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Small}" Margin="3,4,3,2" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </RadioButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <DockPanel Margin="0,0,0,4">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding StrengthText}" Theme="{StaticResource Text.Value}" />
+                <TextBlock Text="{loc:Loc Visualizer_Strength}" Theme="{StaticResource Text.Caption}" />
+              </DockPanel>
+              <Slider Theme="{StaticResource Slider.Volume}" Minimum="0.4" Maximum="1.6" SmallChange="0.05" LargeChange="0.2" Value="{Binding Strength}"
+                      AutomationProperties.Name="{loc:Loc Visualizer_Strength}" loc:ContextHelp.Title="{loc:Loc Visualizer_Strength}"
+                      loc:ContextHelp.Key="Help_VisualizerStrength" />
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14,12" Focusable="False" IsVisible="{Binding IsTextTabOpen}">
+            <StackPanel>
+              <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Visualizer_Text}" IsChecked="{Binding TextOptions.IsEnabled}" Margin="0,0,0,10"
+                        loc:ContextHelp.Title="{loc:Loc Visualizer_Text}" loc:ContextHelp.Key="Help_VisualizerText" />
+              <StackPanel DataContext="{Binding TextOptions}" IsEnabled="{Binding IsEnabled}">
+                <controls:MasonryPanel MinimumColumnWidth="116" MaximumColumns="2" Spacing="10" Margin="0,0,0,10">
+                  <StackPanel>
+                    <TextBlock Text="{loc:Loc Visualizer_TextTitle}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                    <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"
+                             AutomationProperties.Name="{loc:Loc Visualizer_TextTitle}" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Text="{loc:Loc Visualizer_TextArtist}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                    <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding Artist, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"
+                             AutomationProperties.Name="{loc:Loc Visualizer_TextArtist}" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Text="{loc:Loc Visualizer_TextAlbum}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                    <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding Album, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"
+                             AutomationProperties.Name="{loc:Loc Visualizer_TextAlbum}" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Text="{loc:Loc Visualizer_TextExtra}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                    <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding Extra, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"
+                             AutomationProperties.Name="{loc:Loc Visualizer_TextExtra}" />
+                  </StackPanel>
+                </controls:MasonryPanel>
+                <controls:MasonryPanel MinimumColumnWidth="116" MaximumColumns="4" Spacing="10" Margin="0,0,0,10">
+                  <StackPanel>
+                    <TextBlock Text="{loc:Loc Visualizer_TextAnimation}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                    <ComboBox ItemsSource="{Binding Animations}" SelectedItem="{Binding Animation}" DisplayMemberBinding="{Binding Name}"
+                              AutomationProperties.Name="{loc:Loc Visualizer_TextAnimation}" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Text="{loc:Loc Visualizer_TextFont}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                    <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding Font}" DisplayMemberBinding="{Binding Name}"
+                              AutomationProperties.Name="{loc:Loc Visualizer_TextFont}" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Text="{loc:Loc Visualizer_TextPlace}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                    <ComboBox ItemsSource="{Binding Places}" SelectedItem="{Binding Place}" DisplayMemberBinding="{Binding Name}"
+                              AutomationProperties.Name="{loc:Loc Visualizer_TextPlace}" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Text="{loc:Loc Visualizer_TextMoment}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                    <ComboBox ItemsSource="{Binding Moments}" SelectedItem="{Binding Moment}" DisplayMemberBinding="{Binding Name}"
+                              AutomationProperties.Name="{loc:Loc Visualizer_TextMoment}" />
+                  </StackPanel>
+                </controls:MasonryPanel>
+                <TextBlock Text="{loc:Loc Visualizer_TextColor}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+                <ItemsControl ItemsSource="{Binding Colors}" Focusable="False" Margin="0,0,-4,0">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <RadioButton Theme="{StaticResource RadioButton.VisualChoice}" Margin="0,0,4,0" IsChecked="{Binding IsSelected}"
+                                   AutomationProperties.Name="{Binding Color}">
+                        <Rectangle Height="18" Fill="{Binding Color}" />
+                      </RadioButton>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Visualizer_TextPanel}" IsChecked="{Binding HasPanel}" Margin="0,10,0,0" />
+                <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Visualizer_TextPreview}" Command="{Binding PreviewCommand}" Margin="0,10,0,0"
+                        loc:ContextHelp.Title="{loc:Loc Visualizer_TextPreview}" loc:ContextHelp.Key="Help_VisualizerTextPreview" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14,12" Focusable="False" IsVisible="{Binding IsVideoTabOpen}">
+            <StackPanel>
+              <TextBlock Text="{loc:Loc Visualizer_VideoFormat}" Theme="{StaticResource Text.Heading}" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Loc Visualizer_VideoInfo}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
+                         Margin="0,4,0,18" />
+              <TextBlock Text="{loc:Loc Export_Range}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
+              <ComboBox ItemsSource="{Binding VideoRanges}" SelectedItem="{Binding VideoRange}" DisplayMemberBinding="{Binding DisplayName}"
+                        AutomationProperties.Name="{loc:Loc Export_Range}" />
+              <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Visualizer_SmoothVideo}" IsChecked="{Binding IsSmoothVideo}" Margin="0,14,0,0"
+                        loc:ContextHelp.Title="{loc:Loc Visualizer_SmoothVideo}" loc:ContextHelp.Key="Help_VisualizerSmoothVideo" />
+              <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Visualizer_VideoFade}" IsChecked="{Binding FadesOutVideo}" Margin="0,4,0,0"
+                        loc:ContextHelp.Title="{loc:Loc Visualizer_VideoFade}" loc:ContextHelp.Key="Help_VisualizerVideoFade" />
+              <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Visualizer_ExportVideo}" Command="{Binding ExportVideoCommand}" Margin="0,14,0,0"
+                      loc:ContextHelp.Title="{loc:Loc Visualizer_ExportVideo}" loc:ContextHelp.Key="Help_ExportVideo" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

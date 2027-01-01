@@ -11,57 +11,47 @@ namespace AF.Mixer.App.Controls;
 /// Senkrechte Klaviatur links neben dem Piano-Roll. Zeilen passen exakt zu den Notenzeilen;
 /// jedes C ist beschriftet, Töne der Tonart sind markiert. Klicken und Ziehen spielt die Töne an.
 /// </summary>
-public sealed class PianoKeyboard : FrameworkElement
+public sealed class PianoKeyboard : WpfElement
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(PianoRollViewModel), typeof(PianoKeyboard),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEditorChanged));
+    public static readonly StyledProperty<PianoRollViewModel?> EditorProperty = DependencyProperty.Register<PianoKeyboard, PianoRollViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEditorChanged));
 
     /// <summary>Hervorhebung der Töne des aktuellen Akkords (wie im Akkord-Helfer).</summary>
-    public static readonly DependencyProperty ChordToneBrushProperty = DependencyProperty.Register(
-        nameof(ChordToneBrush), typeof(Brush), typeof(PianoKeyboard),
-        new FrameworkPropertyMetadata(Brushes.LightBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> ChordToneBrushProperty = DependencyProperty.Register<PianoKeyboard, Brush>(
+        nameof(ChordToneBrush), new FrameworkPropertyMetadata(Brushes.LightBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Zeilenhöhe (gebunden).</summary>
-    public static readonly DependencyProperty RowHeightProperty = DependencyProperty.Register(
-        nameof(RowHeight), typeof(double), typeof(PianoKeyboard),
-        new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> RowHeightProperty = DependencyProperty.Register<PianoKeyboard, double>(
+        nameof(RowHeight), new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Oberste sichtbare Note (gebunden).</summary>
-    public static readonly DependencyProperty TopNoteNumberProperty = DependencyProperty.Register(
-        nameof(TopNoteNumber), typeof(double), typeof(PianoKeyboard),
-        new FrameworkPropertyMetadata(84.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> TopNoteNumberProperty = DependencyProperty.Register<PianoKeyboard, double>(
+        nameof(TopNoteNumber), new FrameworkPropertyMetadata(84.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der weißen Tasten.</summary>
-    public static readonly DependencyProperty WhiteKeyBrushProperty = DependencyProperty.Register(
-        nameof(WhiteKeyBrush), typeof(Brush), typeof(PianoKeyboard),
-        new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> WhiteKeyBrushProperty = DependencyProperty.Register<PianoKeyboard, Brush>(
+        nameof(WhiteKeyBrush), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der schwarzen Tasten.</summary>
-    public static readonly DependencyProperty BlackKeyBrushProperty = DependencyProperty.Register(
-        nameof(BlackKeyBrush), typeof(Brush), typeof(PianoKeyboard),
-        new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BlackKeyBrushProperty = DependencyProperty.Register<PianoKeyboard, Brush>(
+        nameof(BlackKeyBrush), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Trennlinien.</summary>
-    public static readonly DependencyProperty KeyBorderBrushProperty = DependencyProperty.Register(
-        nameof(KeyBorderBrush), typeof(Brush), typeof(PianoKeyboard),
-        new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> KeyBorderBrushProperty = DependencyProperty.Register<PianoKeyboard, Brush>(
+        nameof(KeyBorderBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Beschriftung.</summary>
-    public static readonly DependencyProperty LabelBrushProperty = DependencyProperty.Register(
-        nameof(LabelBrush), typeof(Brush), typeof(PianoKeyboard),
-        new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> LabelBrushProperty = DependencyProperty.Register<PianoKeyboard, Brush>(
+        nameof(LabelBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Markierung der Töne der Tonart (schmaler Streifen am rechten Rand).</summary>
-    public static readonly DependencyProperty ScaleMarkerBrushProperty = DependencyProperty.Register(
-        nameof(ScaleMarkerBrush), typeof(Brush), typeof(PianoKeyboard),
-        new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> ScaleMarkerBrushProperty = DependencyProperty.Register<PianoKeyboard, Brush>(
+        nameof(ScaleMarkerBrush), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Schriftgröße der Beschriftung.</summary>
-    public static readonly DependencyProperty LabelFontSizeProperty = DependencyProperty.Register(
-        nameof(LabelFontSize), typeof(double), typeof(PianoKeyboard),
-        new FrameworkPropertyMetadata(10.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> LabelFontSizeProperty = DependencyProperty.Register<PianoKeyboard, double>(
+        nameof(LabelFontSize), new FrameworkPropertyMetadata(10.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double BlackKeyWidthFraction = 0.62;
     private const double ScaleMarkerWidth = 3.0;
@@ -154,7 +144,6 @@ public sealed class PianoKeyboard : FrameworkElement
 
         double rowHeight = RowHeight;
         Pen keyBorderPen = new(KeyBorderBrush, 1.0);
-        keyBorderPen.Freeze();
         int highestVisibleNote = Math.Min(127, (int)Math.Ceiling(TopNoteNumber));
         int lowestVisibleNote = Math.Max(0, (int)Math.Floor(TopNoteNumber - (keyboardHeight / rowHeight)));
         Typeface labelTypeface = new(TextElement.GetFontFamily(this), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
@@ -246,7 +235,7 @@ public sealed class PianoKeyboard : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs mouseEventArguments)
+    protected override void OnLostMouseCapture(RoutedEventArgs mouseEventArguments)
     {
         base.OnLostMouseCapture(mouseEventArguments);
         _isPlaying = false;

@@ -6,15 +6,15 @@ using AF.Mixer.ViewModels.Devices;
 namespace AF.Mixer.App.Controls;
 
 /// <summary>Wellenform-Vorschau (Werte −1 … +1) der Instrument-Karte.</summary>
-public sealed class WaveformView : FrameworkElement
+public sealed class WaveformView : WpfElement
 {
     /// <summary>Werte.</summary>
-    public static readonly DependencyProperty SamplesProperty = DependencyProperty.Register(
-        nameof(Samples), typeof(IReadOnlyList<double>), typeof(WaveformView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<double>?> SamplesProperty = DependencyProperty.Register<WaveformView, IReadOnlyList<double>?>(
+        nameof(Samples), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Linienfarbe.</summary>
-    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(WaveformView), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> StrokeProperty = DependencyProperty.Register<WaveformView, Brush>(
+        nameof(Stroke), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Werte.</summary>
     public IReadOnlyList<double>? Samples
@@ -61,21 +61,20 @@ public sealed class WaveformView : FrameworkElement
             }
         }
 
-        geometry.Freeze();
         drawingContext.DrawGeometry(null, new Pen(Stroke, 1.5), geometry);
     }
 }
 
 /// <summary>Spektrum als Balken (Werte 0 … 1), z. B. im Mix-Check.</summary>
-public sealed class SpectrumBarsView : FrameworkElement
+public sealed class SpectrumBarsView : WpfElement
 {
     /// <summary>Pegel je Band 0 … 1.</summary>
-    public static readonly DependencyProperty LevelsProperty = DependencyProperty.Register(
-        nameof(Levels), typeof(IReadOnlyList<double>), typeof(SpectrumBarsView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<double>?> LevelsProperty = DependencyProperty.Register<SpectrumBarsView, IReadOnlyList<double>?>(
+        nameof(Levels), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Balkenfarbe.</summary>
-    public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
-        nameof(Fill), typeof(Brush), typeof(SpectrumBarsView), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> FillProperty = DependencyProperty.Register<SpectrumBarsView, Brush>(
+        nameof(Fill), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Pegel.</summary>
     public IReadOnlyList<double>? Levels
@@ -113,19 +112,19 @@ public sealed class SpectrumBarsView : FrameworkElement
 /// EQ-Kurve mit Spektrum dahinter und ziehbaren Punkten (Tiefensperre, Tiefen, Mitten, Höhen, Höhensperre).
 /// Senkrecht ±15 dB, waagerecht 20 Hz … 20 kHz logarithmisch. Ziehen ist ein Rückgängig-Schritt je Punkt.
 /// </summary>
-public sealed class EqCurveView : FrameworkElement
+public sealed class EqCurveView : WpfElement
 {
     /// <summary>Equalizer der Karte.</summary>
-    public static readonly DependencyProperty EffectProperty = DependencyProperty.Register(
-        nameof(Effect), typeof(EffectViewModel), typeof(EqCurveView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEffectChanged));
+    public static readonly StyledProperty<EffectViewModel?> EffectProperty = DependencyProperty.Register<EqCurveView, EffectViewModel?>(
+        nameof(Effect), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEffectChanged));
 
     /// <summary>Frequenzgang (für die Neuzeichnung gebunden).</summary>
-    public static readonly DependencyProperty ResponseProperty = DependencyProperty.Register(
-        nameof(Response), typeof(IReadOnlyList<double>), typeof(EqCurveView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<double>?> ResponseProperty = DependencyProperty.Register<EqCurveView, IReadOnlyList<double>?>(
+        nameof(Response), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Spektrum (für die Neuzeichnung gebunden).</summary>
-    public static readonly DependencyProperty SpectrumProperty = DependencyProperty.Register(
-        nameof(Spectrum), typeof(IReadOnlyList<double>), typeof(EqCurveView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<double>?> SpectrumProperty = DependencyProperty.Register<EqCurveView, IReadOnlyList<double>?>(
+        nameof(Spectrum), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double MinimumFrequency = 20.0;
     private const double MaximumFrequency = 20_000.0;
@@ -190,7 +189,6 @@ public sealed class EqCurveView : FrameworkElement
                 context.LineTo(new Point(width, height), isStroked: false, isSmoothJoin: false);
             }
 
-            spectrumGeometry.Freeze();
             drawingContext.DrawGeometry(spectrumBrush, null, spectrumGeometry);
         }
 
@@ -213,7 +211,6 @@ public sealed class EqCurveView : FrameworkElement
                 }
             }
 
-            curveGeometry.Freeze();
             drawingContext.DrawGeometry(null, new Pen(accentBrush, 2), curveGeometry);
         }
 
@@ -296,35 +293,35 @@ public sealed class EqCurveView : FrameworkElement
 /// <summary>
 /// Zwei Spektren übereinander (Mix-Check „Überlagerung“): je eine Kurve in der Spurfarbe, der betroffene Bereich hinterlegt.
 /// </summary>
-public sealed class OverlapSpectrumView : FrameworkElement
+public sealed class OverlapSpectrumView : WpfElement
 {
     /// <summary>Erstes Spektrum (0 … 1 je Band).</summary>
-    public static readonly DependencyProperty FirstLevelsProperty = DependencyProperty.Register(
-        nameof(FirstLevels), typeof(IReadOnlyList<double>), typeof(OverlapSpectrumView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<double>?> FirstLevelsProperty = DependencyProperty.Register<OverlapSpectrumView, IReadOnlyList<double>?>(
+        nameof(FirstLevels), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Zweites Spektrum.</summary>
-    public static readonly DependencyProperty SecondLevelsProperty = DependencyProperty.Register(
-        nameof(SecondLevels), typeof(IReadOnlyList<double>), typeof(OverlapSpectrumView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<double>?> SecondLevelsProperty = DependencyProperty.Register<OverlapSpectrumView, IReadOnlyList<double>?>(
+        nameof(SecondLevels), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der ersten Kurve.</summary>
-    public static readonly DependencyProperty FirstBrushProperty = DependencyProperty.Register(
-        nameof(FirstBrush), typeof(Brush), typeof(OverlapSpectrumView), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> FirstBrushProperty = DependencyProperty.Register<OverlapSpectrumView, Brush>(
+        nameof(FirstBrush), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der zweiten Kurve.</summary>
-    public static readonly DependencyProperty SecondBrushProperty = DependencyProperty.Register(
-        nameof(SecondBrush), typeof(Brush), typeof(OverlapSpectrumView), new FrameworkPropertyMetadata(Brushes.Green, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SecondBrushProperty = DependencyProperty.Register<OverlapSpectrumView, Brush>(
+        nameof(SecondBrush), new FrameworkPropertyMetadata(Brushes.Green, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des hinterlegten Bereichs.</summary>
-    public static readonly DependencyProperty HighlightBrushProperty = DependencyProperty.Register(
-        nameof(HighlightBrush), typeof(Brush), typeof(OverlapSpectrumView), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> HighlightBrushProperty = DependencyProperty.Register<OverlapSpectrumView, Brush>(
+        nameof(HighlightBrush), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Erstes Band des Bereichs.</summary>
-    public static readonly DependencyProperty HighlightFirstBandProperty = DependencyProperty.Register(
-        nameof(HighlightFirstBand), typeof(int), typeof(OverlapSpectrumView), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> HighlightFirstBandProperty = DependencyProperty.Register<OverlapSpectrumView, int>(
+        nameof(HighlightFirstBand), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Letztes Band des Bereichs.</summary>
-    public static readonly DependencyProperty HighlightLastBandProperty = DependencyProperty.Register(
-        nameof(HighlightLastBand), typeof(int), typeof(OverlapSpectrumView), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> HighlightLastBandProperty = DependencyProperty.Register<OverlapSpectrumView, int>(
+        nameof(HighlightLastBand), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Erstes Spektrum.</summary>
     public IReadOnlyList<double>? FirstLevels
@@ -388,9 +385,7 @@ public sealed class OverlapSpectrumView : FrameworkElement
         double width = ActualWidth;
         double height = ActualHeight;
         double step = width / (bandCount - 1);
-        Brush highlight = HighlightBrush.Clone();
-        highlight.Opacity = 0.15;
-        highlight.Freeze();
+        Brush highlight = HighlightBrush.WithOpacity(0.15);
         double left = Math.Max(0, (HighlightFirstBand - 0.5) * step);
         double right = Math.Min(width, (HighlightLastBand + 0.5) * step);
         drawingContext.DrawRectangle(highlight, null, new Rect(left, 0, Math.Max(1, right - left), height));
@@ -415,9 +410,7 @@ public sealed class OverlapSpectrumView : FrameworkElement
             }
         }
 
-        geometry.Freeze();
         Pen pen = new(brush, 2.0);
-        pen.Freeze();
         drawingContext.DrawGeometry(null, pen, geometry);
     }
 }

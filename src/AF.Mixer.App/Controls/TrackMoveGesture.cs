@@ -1,6 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using AF.Mixer.ViewModels;
@@ -129,7 +127,7 @@ internal sealed class TrackMoveGesture
     // Knöpfe, Regler und Textfelder behalten ihre eigene Mausbedienung.
     private static bool StartsOnControl(DependencyObject? source, DependencyObject boundary)
     {
-        for (DependencyObject? current = source; current is not null && !ReferenceEquals(current, boundary); current = current is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current))
+        for (DependencyObject? current = source; current is not null && !ReferenceEquals(current, boundary); current = current is Visual ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current))
         {
             if (current is ButtonBase or TextBoxBase or RangeBase or Thumb or RotaryKnob or MeterBridge or ComboBox)
             {
@@ -148,7 +146,7 @@ internal sealed class TrackMoveGesture
         }
 
         AutoScroll(position);
-        Point inRows = _owner.TranslatePoint(position, rows);
+        Point inRows = _owner.PointIn(position, rows);
         double along = _isVertical ? inRows.Y : inRows.X;
         object? targetRow = null;
         TrackDropPlacement placement = TrackDropPlacement.After;
@@ -156,12 +154,12 @@ internal sealed class TrackMoveGesture
         bool found = false;
         foreach (object item in rows.Items)
         {
-            if (rows.ItemContainerGenerator.ContainerFromItem(item) is not FrameworkElement container || !container.IsVisible)
+            if (rows.ContainerFromItem(item) is not FrameworkElement container || !container.IsVisibleInTree)
             {
                 continue;
             }
 
-            Point origin = container.TranslatePoint(default, rows);
+            Point origin = container.PointIn(default, rows);
             double start = _isVertical ? origin.Y : origin.X;
             double size = _isVertical ? container.ActualHeight : container.ActualWidth;
             lastEnd = start + size;
@@ -209,7 +207,7 @@ internal sealed class TrackMoveGesture
             return;
         }
 
-        Point inScroller = _owner.TranslatePoint(position, scroller);
+        Point inScroller = _owner.PointIn(position, scroller);
         const double edge = 28.0;
         const double step = 14.0;
         if (_isVertical)
@@ -296,7 +294,8 @@ internal sealed class TrackMoveGesture
             plate.SetResourceReference(Border.BorderBrushProperty, "Brush.Accent");
             plate.SetResourceReference(Plate.ShadowBrushProperty, "Brush.Depth.Shadow");
             Plate.SetShadowDepth(plate, 6.0);
-            _ghost = new Popup { PlacementTarget = _owner, Placement = PlacementMode.Relative, AllowsTransparency = true, IsHitTestVisible = false, Child = plate };
+            _ghost = new Popup { IsHitTestVisible = false, Child = plate };
+            _ghost.PlaceRelativeTo(_owner);
         }
 
         _ghostName!.Text = track.Name;

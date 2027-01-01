@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace AF.Mixer.App.Controls;
@@ -12,8 +11,8 @@ namespace AF.Mixer.App.Controls;
 /// </summary>
 public static class DisplayScope
 {
-    private static readonly Uri DarkPaletteUri = new("pack://application:,,,/AF.Mixer;component/Themes/Display.xaml", UriKind.Absolute);
-    private static readonly Uri LightPaletteUri = new("pack://application:,,,/AF.Mixer;component/Themes/Display.Light.xaml", UriKind.Absolute);
+    private static readonly Uri DarkPaletteUri = new("avares://AF.Mixer/Themes/Display.axaml", UriKind.Absolute);
+    private static readonly Uri LightPaletteUri = new("avares://AF.Mixer/Themes/Display.Light.axaml", UriKind.Absolute);
     private static ResourceDictionary? _palette;
     private static ResourceDictionary? _darkColors;
     private static ResourceDictionary? _lightColors;
@@ -21,13 +20,18 @@ public static class DisplayScope
     static DisplayScope()
     {
         // Menüs und Tooltips, die sich aus einem Display öffnen, gehören nicht zum Display: Sie bekommen die Farben des Themas.
-        EventManager.RegisterClassHandler(typeof(ContextMenu), ContextMenu.OpenedEvent, new RoutedEventHandler(OnPopupOpened));
-        EventManager.RegisterClassHandler(typeof(ToolTip), ToolTip.OpenedEvent, new RoutedEventHandler(OnPopupOpened));
+        Avalonia.Controls.MenuBase.IsOpenProperty.Changed.AddClassHandler<ContextMenu>((menu, change) =>
+        {
+            if (change.NewValue is true)
+            {
+                OnPopupOpened(menu);
+            }
+        });
     }
 
     /// <summary>True: Das Element ist ein Display.</summary>
-    public static readonly DependencyProperty IsScreenProperty = DependencyProperty.RegisterAttached(
-        "IsScreen", typeof(bool), typeof(DisplayScope), new PropertyMetadata(false, OnIsScreenChanged));
+    public static readonly AttachedProperty<bool> IsScreenProperty = DependencyProperty.RegisterAttached<bool>(
+        "IsScreen", typeof(DisplayScope), new PropertyMetadata(false, OnIsScreenChanged));
 
     /// <summary>
     /// Die gemeinsame Farbtafel aller Displays: ein Rahmen, in dem die dunkle oder die helle Farbdatei liegt
@@ -41,7 +45,7 @@ public static class DisplayScope
             if (_palette is null)
             {
                 _palette = new ResourceDictionary();
-                _palette.MergedDictionaries.Add(_darkColors ??= new ResourceDictionary { Source = DarkPaletteUri });
+                _palette.MergedDictionaries.Add(_darkColors ??= new SourcedDictionary { Source = DarkPaletteUri });
             }
 
             return _palette;
@@ -57,8 +61,8 @@ public static class DisplayScope
     {
         ResourceDictionary palette = Palette;
         ResourceDictionary wanted = isLight
-            ? _lightColors ??= new ResourceDictionary { Source = LightPaletteUri }
-            : _darkColors ??= new ResourceDictionary { Source = DarkPaletteUri };
+            ? _lightColors ??= new SourcedDictionary { Source = LightPaletteUri }
+            : _darkColors ??= new SourcedDictionary { Source = DarkPaletteUri };
         IsLight = isLight;
         if (palette.MergedDictionaries.Count == 1 && ReferenceEquals(palette.MergedDictionaries[0], wanted))
         {
@@ -71,6 +75,8 @@ public static class DisplayScope
         {
             palette.MergedDictionaries.RemoveAt(0);
         }
+
+        SharedResources.NotifyChanged(palette);
     }
 
     /// <summary>Liest <see cref="IsScreenProperty"/>.</summary>
@@ -109,18 +115,12 @@ public static class DisplayScope
     }
 
     private static DependencyObject? Parent(DependencyObject element)
-        => LogicalTreeHelper.GetParent(element) ?? (element is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(element) : null);
+        => LogicalTreeHelper.GetParent(element) ?? (element is Visual ? VisualTreeHelper.GetParent(element) : null);
 
-    private static void OnPopupOpened(object sender, RoutedEventArgs eventArguments)
+    private static void OnPopupOpened(ContextMenu popup)
     {
-        FrameworkElement popup = (FrameworkElement)sender;
-        UIElement? target = popup switch
-        {
-            ContextMenu menu => menu.PlacementTarget,
-            ToolTip toolTip => toolTip.PlacementTarget,
-            _ => null,
-        };
-        ResourceDictionary? theme = ThemeColors();
+        UIElement? target = popup.PlacementTarget ?? popup.Parent as UIElement;
+        Avalonia.Controls.IResourceProvider? theme = ThemeColors();
         for (int index = popup.Resources.MergedDictionaries.Count - 1; index >= 0; index--)
         {
             // Farbtafeln früherer Öffnungen entfernen (das Thema kann inzwischen gewechselt haben).
@@ -132,13 +132,13 @@ public static class DisplayScope
 
         if (theme is not null && IsInsideScreen(target))
         {
-            popup.Resources.MergedDictionaries.Add(theme);
+            popup.Resources.MergedDictionaries.Add(new SharedResources(theme));
         }
     }
 
-    private static ResourceDictionary? ThemeColors()
+    private static Avalonia.Controls.IResourceProvider? ThemeColors()
     {
-        foreach (ResourceDictionary dictionary in Application.Current.Resources.MergedDictionaries)
+        foreach (Avalonia.Controls.IResourceProvider dictionary in Application.Current!.Resources.MergedDictionaries)
         {
             if (IsThemeColors(dictionary))
             {
@@ -149,29 +149,35 @@ public static class DisplayScope
         return null;
     }
 
-    private static bool IsThemeColors(ResourceDictionary dictionary)
+    private static bool IsThemeColors(Avalonia.Controls.IResourceProvider dictionary)
     {
-        string? source = dictionary.Source?.OriginalString;
+        string? source = ((dictionary as SharedResources)?.Source as SourcedDictionary ?? dictionary as SourcedDictionary)?.Source?.OriginalString;
         return source is not null && source[(source.LastIndexOf('/') + 1)..].StartsWith("Colors.", StringComparison.OrdinalIgnoreCase);
     }
 
     private static void OnIsScreenChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs eventArguments)
     {
-        if (dependencyObject is not FrameworkElement element || System.ComponentModel.DesignerProperties.GetIsInDesignMode(element))
+        if (dependencyObject is not FrameworkElement element || Avalonia.Controls.Design.IsDesignMode)
         {
             return;
         }
 
-        if ((bool)eventArguments.NewValue)
+        if (eventArguments.NewValue is true)
         {
-            if (!element.Resources.MergedDictionaries.Contains(Palette))
+            if (viewOn(element, Palette) is null)
             {
-                element.Resources.MergedDictionaries.Add(Palette);
+                element.Resources.MergedDictionaries.Add(new SharedResources(Palette));
             }
         }
         else
         {
-            element.Resources.MergedDictionaries.Remove(Palette);
+            if (viewOn(element, Palette) is { } view)
+            {
+                element.Resources.MergedDictionaries.Remove(view);
+            }
         }
     }
+
+    private static SharedResources? viewOn(FrameworkElement element, Avalonia.Controls.IResourceProvider source)
+        => element.Resources.MergedDictionaries.OfType<SharedResources>().FirstOrDefault(view => ReferenceEquals(view.Source, source));
 }

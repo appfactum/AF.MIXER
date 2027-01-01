@@ -1,11 +1,6 @@
 using System.Windows;
-using System.Windows.Automation;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Threading;
 using AF.Mixer.ViewModels;
 
 namespace AF.Mixer.App.Services;
@@ -53,28 +48,28 @@ public sealed record SuperToolTipContent(string Title, string ShortcutText, stri
 public static class ContextHelp
 {
     /// <summary>Ressourcenschlüssel des Hilfetexts.</summary>
-    public static readonly DependencyProperty KeyProperty = DependencyProperty.RegisterAttached(
-        "Key", typeof(string), typeof(ContextHelp), new PropertyMetadata(string.Empty));
+    public static readonly AttachedProperty<string> KeyProperty = DependencyProperty.RegisterAttached<string>(
+        "Key", typeof(ContextHelp), new PropertyMetadata(string.Empty));
 
     /// <summary>Titel des Tooltips (übersetzt, z. B. <c>{loc:Loc Transport_Play}</c>).</summary>
-    public static readonly DependencyProperty TitleProperty = DependencyProperty.RegisterAttached(
-        "Title", typeof(string), typeof(ContextHelp), new PropertyMetadata(string.Empty));
+    public static readonly AttachedProperty<string> TitleProperty = DependencyProperty.RegisterAttached<string>(
+        "Title", typeof(ContextHelp), new PropertyMetadata(string.Empty));
 
     /// <summary>Eigene Beschreibung (z. B. die Erklärung eines Eintrags aus dem ViewModel); hat Vorrang vor dem Hilfeschlüssel.</summary>
-    public static readonly DependencyProperty DescriptionProperty = DependencyProperty.RegisterAttached(
-        "Description", typeof(string), typeof(ContextHelp), new PropertyMetadata(string.Empty));
+    public static readonly AttachedProperty<string> DescriptionProperty = DependencyProperty.RegisterAttached<string>(
+        "Description", typeof(ContextHelp), new PropertyMetadata(string.Empty));
 
     /// <summary>Kennung eines Befehls, dessen Tastenkürzel angezeigt wird („transport.metronome“).</summary>
-    public static readonly DependencyProperty CommandIdProperty = DependencyProperty.RegisterAttached(
-        "CommandId", typeof(string), typeof(ContextHelp), new PropertyMetadata(string.Empty));
+    public static readonly AttachedProperty<string> CommandIdProperty = DependencyProperty.RegisterAttached<string>(
+        "CommandId", typeof(ContextHelp), new PropertyMetadata(string.Empty));
 
     /// <summary>Hinweis zum Zustand unter der Beschreibung (z. B. „Gerade ohne Wirkung: …“ bei gesperrten Reglern).</summary>
-    public static readonly DependencyProperty NoteProperty = DependencyProperty.RegisterAttached(
-        "Note", typeof(string), typeof(ContextHelp), new PropertyMetadata(string.Empty));
+    public static readonly AttachedProperty<string> NoteProperty = DependencyProperty.RegisterAttached<string>(
+        "Note", typeof(ContextHelp), new PropertyMetadata(string.Empty));
 
     /// <summary>Kein Tooltip für dieses Element und seinen Inhalt (z. B. große Zeichenflächen mit eigener Anzeige).</summary>
-    public static readonly DependencyProperty IsSuppressedProperty = DependencyProperty.RegisterAttached(
-        "IsSuppressed", typeof(bool), typeof(ContextHelp), new PropertyMetadata(false));
+    public static readonly AttachedProperty<bool> IsSuppressedProperty = DependencyProperty.RegisterAttached<bool>(
+        "IsSuppressed", typeof(ContextHelp), new PropertyMetadata(false));
 
     // Höhe, ab der ein Element als „groß“ gilt und der Tooltip an der Maus statt darunter erscheint.
     private const double LargeElementHeight = 72.0;
@@ -103,8 +98,8 @@ public static class ContextHelp
     private static bool s_isInitialized;
 
     /// <summary>Text eines Text-Tooltips aus XAML (Titel, wenn es keinen gibt; sonst Hinweis).</summary>
-    private static readonly DependencyProperty NativeTextProperty = DependencyProperty.RegisterAttached(
-        "NativeText", typeof(string), typeof(ContextHelp), new PropertyMetadata(string.Empty));
+    private static readonly AttachedProperty<string> NativeTextProperty = DependencyProperty.RegisterAttached<string>(
+        "NativeText", typeof(ContextHelp), new PropertyMetadata(string.Empty));
 
     /// <summary>Tooltips anzeigen (Einstellungen → Hinweise).</summary>
     public static bool IsEnabled { get; set; } = true;
@@ -164,13 +159,12 @@ public static class ContextHelp
         s_pollTimer.Start();
         // Klick und Taste schließen den Tipp sofort (vor dem Klick-Befehl): öffnet der Befehl einen Dialog oder baut er das
         // Fenster um, steht kein Tipp mehr an einem Element, das es danach nicht mehr gibt.
-        EventManager.RegisterClassHandler(typeof(UIElement), UIElement.PreviewMouseDownEvent,
-            new MouseButtonEventHandler((_, _) => Guarded(() => Hide(suppressCurrent: true))), handledEventsToo: true);
-        EventManager.RegisterClassHandler(typeof(UIElement), UIElement.PreviewKeyDownEvent,
-            new KeyEventHandler((_, _) => Guarded(() => Hide(suppressCurrent: true))), handledEventsToo: true);
-        // Die Tooltips von WPF zeigt diese Steuerung selbst (Text-Tooltips aus XAML werden Titel oder Hinweis).
-        EventManager.RegisterClassHandler(typeof(FrameworkElement), FrameworkElement.ToolTipOpeningEvent,
-            new ToolTipEventHandler((_, toolTipArguments) => toolTipArguments.Handled = true), handledEventsToo: true);
+        Avalonia.Input.InputElement.PointerPressedEvent.AddClassHandler<Avalonia.Controls.TopLevel>(
+            (_, _) => Guarded(() => Hide(suppressCurrent: true)), RoutingStrategies.Tunnel, handledEventsToo: true);
+        Avalonia.Input.InputElement.KeyDownEvent.AddClassHandler<Avalonia.Controls.TopLevel>(
+            (_, _) => Guarded(() => Hide(suppressCurrent: true)), RoutingStrategies.Tunnel, handledEventsToo: true);
+        // Die Tooltips von Avalonia zeigt diese Steuerung selbst (Text-Tooltips aus XAML werden Titel oder Hinweis).
+        ToolTip.ServiceEnabledProperty.OverrideDefaultValue<Control>(false);
         DiagnosticsLog("tooltips: controller started");
     }
 
@@ -245,7 +239,7 @@ public static class ContextHelp
 
         bool hasPressChanged = isPressed != s_wasPressed;
         s_wasPressed = isPressed;
-        if (s_current is { } shown && (!shown.IsVisible || PresentationSource.FromVisual(shown) is null))
+        if (s_current is { } shown && (!shown.IsVisibleInTree || PresentationSource.FromVisual(shown) is null))
         {
             Hide(suppressCurrent: false);
         }
@@ -293,7 +287,7 @@ public static class ContextHelp
         s_showTimer.Stop();
         FrameworkElement? target = s_pending;
         s_pending = null;
-        if (target is null || !IsEnabled || !target.IsVisible || IsMouseButtonPressed)
+        if (target is null || !IsEnabled || !target.IsVisibleInTree || IsMouseButtonPressed)
         {
             return;
         }
@@ -320,22 +314,22 @@ public static class ContextHelp
         Popup popup = s_popup ??= CreatePopup();
         popup.IsOpen = false;
         s_popupContent!.Content = content;
-        popup.PlacementTarget = target;
+        popup.AttachTo(target);
         if (target is MenuItem)
         {
-            popup.Placement = PlacementMode.Right;
+            popup.Placement = PlacementMode.RightEdgeAlignedTop;
             popup.HorizontalOffset = 8;
             popup.VerticalOffset = 0;
         }
         else if (target.ActualHeight > LargeElementHeight || target.ActualWidth > 600)
         {
-            popup.Placement = PlacementMode.Mouse;
+            popup.Placement = PlacementMode.Pointer;
             popup.HorizontalOffset = 0;
             popup.VerticalOffset = 4;
         }
         else
         {
-            popup.Placement = PlacementMode.Bottom;
+            popup.Placement = PlacementMode.BottomEdgeAlignedLeft;
             popup.HorizontalOffset = 0;
             popup.VerticalOffset = 6;
         }
@@ -419,20 +413,18 @@ public static class ContextHelp
     private static void DiagnosticsLog(string text) => AF.Mixer.Model.DiagnosticsLog.Write(text);
 
     private static string Describe(FrameworkElement? element)
-        => element is null ? "-" : element.GetType().Name + (element.Name.Length > 0 ? "#" + element.Name : string.Empty)
+        => element is null ? "-" : element.GetType().Name + (element.Name is { Length: > 0 } ? "#" + element.Name : string.Empty)
                                    + (GetKey(element).Length > 0 ? "[" + GetKey(element) + "]" : string.Empty);
 
     private static Popup CreatePopup()
     {
         s_popupContent = new ContentControl { Focusable = false, IsHitTestVisible = false };
-        s_popupContent.SetResourceReference(FrameworkElement.StyleProperty, "ContentControl.SuperToolTip");
+        s_popupContent.SetResourceReference(StyledElement.ThemeProperty, "ContentControl.SuperToolTip");
         Popup popup = new()
         {
-            AllowsTransparency = true,
-            StaysOpen = true,
+            IsLightDismissEnabled = false,
             Focusable = false,
             IsHitTestVisible = false,
-            PopupAnimation = PopupAnimation.None,
             Child = s_popupContent,
         };
         popup.Opened += (_, _) => MakeClickThrough(popup);
@@ -442,7 +434,7 @@ public static class ContextHelp
     // Das Fenster des Popups lässt Maus-Eingaben zum Fenster darunter durch.
     private static void MakeClickThrough(Popup popup)
     {
-        if (popup.Child is not Visual child || PresentationSource.FromVisual(child) is not System.Windows.Interop.HwndSource source)
+        if (popup.Child is not Visual child || PresentationSource.FromVisual(child) is not { Handle: not 0 } source)
         {
             return;
         }
@@ -476,10 +468,9 @@ public static class ContextHelp
         }
 
         FrameworkElement? fromInput = TargetFrom(over);
-        if (PresentationSource.FromDependencyObject(over)?.RootVisual is UIElement root)
+        if (PresentationSource.FromDependencyObject(over)?.RootVisual is { } root)
         {
-            HitTestResult? hit = VisualTreeHelper.HitTest(root, Mouse.GetPosition(root));
-            if (hit?.VisualHit is DependencyObject visualHit && TargetFrom(visualHit) is FrameworkElement fromVisual
+            if (root.InputHitTest(Mouse.GetPosition(root), enabledElementsOnly: false) is DependencyObject visualHit && TargetFrom(visualHit) is FrameworkElement fromVisual
                 && !fromVisual.IsEnabled && (fromInput is null || fromVisual.IsDescendantOf(fromInput)))
             {
                 return fromVisual;
@@ -514,16 +505,16 @@ public static class ContextHelp
 
     private static bool IsTarget(FrameworkElement element)
         => GetKey(element).Length > 0 || GetDescription(element).Length > 0 || IsInteractive(element) || element.ToolTip is string { Length: > 0 }
-           || BindingOperations.IsDataBound(element, FrameworkElement.ToolTipProperty);
+           || element.GetBindingExpression(ToolTip.TipProperty) is not null;
 
     // Bedienelemente: Knöpfe, Schalter, Regler (nicht Bildlaufleisten), Eingabefelder, Auswahlen, Einträge und die
     // eigenen Steuerelemente, die Eingaben annehmen.
     private static bool IsInteractive(FrameworkElement element) => element switch
     {
-        ScrollBar or ProgressBar => false,
+        ScrollBar or Avalonia.Controls.ProgressBar => false,
         // Trennlinien in Menüs sind Menüeinträge ohne Fokus.
         MenuItem { Focusable: false } => false,
-        ButtonBase or RangeBase or TextBoxBase or PasswordBox or ComboBox or ListBoxItem or MenuItem or TabItem or TreeViewItem or Thumb => true,
+        ButtonBase or RangeBase or TextBoxBase or ComboBox or ListBoxItem or MenuItem or Avalonia.Controls.TabItem or Avalonia.Controls.TreeViewItem or Thumb => true,
         _ => element.Focusable && element.GetType().Namespace == "AF.Mixer.App.Controls",
     };
 
@@ -532,7 +523,7 @@ public static class ContextHelp
     {
         FrameworkElement owner = element;
         while (owner.TemplatedParent is FrameworkElement templatedParent && !GetIsSuppressed(templatedParent)
-               && templatedParent is not ScrollBar && (IsTarget(templatedParent) || templatedParent is Control))
+               && templatedParent is not ScrollBar && (IsTarget(templatedParent) || templatedParent is Avalonia.Controls.Primitives.TemplatedControl))
         {
             owner = templatedParent;
         }
@@ -541,7 +532,7 @@ public static class ContextHelp
     }
 
     private static DependencyObject? ParentOf(DependencyObject element)
-        => (element is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(element) : null)
+        => (element is Visual ? VisualTreeHelper.GetParent(element) : null)
            ?? LogicalTreeHelper.GetParent(element)
            ?? (element as FrameworkElement)?.TemplatedParent;
 
@@ -560,7 +551,7 @@ public static class ContextHelp
         if (helpKey.Length == 0 && mainViewModel is not null)
         {
             helpKey = commandIdentifier.Length > 0 ? mainViewModel.HelpKeyForIdentifier(commandIdentifier)
-                : target is ICommandSource { Command: { } command } ? mainViewModel.HelpKeyFor(command) : string.Empty;
+                : target is Avalonia.Input.ICommandSource { Command: { } command } ? mainViewModel.HelpKeyFor(command) : string.Empty;
         }
 
         string description = ownDescription;
@@ -666,7 +657,7 @@ public static class ContextHelp
             title = contentText;
         }
 
-        if (title.Length == 0 && element is HeaderedItemsControl { Header: string itemsHeader } && itemsHeader.Length < MaximumTitleLength * 2)
+        if (title.Length == 0 && element is Avalonia.Controls.Primitives.HeaderedItemsControl { Header: string itemsHeader } && itemsHeader.Length < MaximumTitleLength * 2)
         {
             title = itemsHeader;
         }
@@ -726,9 +717,9 @@ public static class ContextHelp
         ToggleButton => "Tip_Generic_Toggle",
         ButtonBase => "Tip_Generic_Button",
         RangeBase => "Tip_Generic_Range",
-        TextBoxBase or PasswordBox => "Tip_Generic_Text",
+        TextBoxBase => "Tip_Generic_Text",
         ComboBox => "Tip_Generic_ComboBox",
-        ListBoxItem or TreeViewItem => "Tip_Generic_Item",
+        ListBoxItem or Avalonia.Controls.TreeViewItem => "Tip_Generic_Item",
         MenuItem => "Tip_Generic_MenuItem",
         TabItem => "Tip_Generic_Tab",
         Thumb => "Tip_Generic_Drag",
@@ -741,7 +732,7 @@ public static class ContextHelp
         ToggleButton => "Tip_Name_Toggle",
         ButtonBase => "Tip_Name_Button",
         RangeBase => "Tip_Name_Range",
-        TextBoxBase or PasswordBox => "Tip_Name_Text",
+        TextBoxBase => "Tip_Name_Text",
         ComboBox => "Tip_Name_ComboBox",
         _ => "Tip_Name_Control",
     };
@@ -765,6 +756,6 @@ public static class ContextHelp
             return mainViewModel.ShortcutTextForIdentifier(commandIdentifier);
         }
 
-        return element is ICommandSource commandSource ? mainViewModel.ShortcutTextFor(commandSource.Command) : string.Empty;
+        return element is Avalonia.Input.ICommandSource commandSource ? mainViewModel.ShortcutTextFor(commandSource.Command) : string.Empty;
     }
 }

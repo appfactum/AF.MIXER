@@ -8,16 +8,16 @@ namespace AF.Mixer.App.Controls;
 /// Klangbalance im Master-Assistenten: Pegel je Oktave über die Frequenz (30 Hz – 16 kHz, ±15 dB) für Mix (grau), Ziel
 /// (Akzent, gestrichelt) und mit Vorschlag (grün). Rosa Rauschen wäre die Nulllinie (nur Anzeige).
 /// </summary>
-public sealed class TonalBalanceDisplay : FrameworkElement
+public sealed class TonalBalanceDisplay : WpfElement
 {
     /// <summary>Kurve des Mixes (32 Werte in dB).</summary>
-    public static readonly DependencyProperty MixCurveProperty = Register(nameof(MixCurve));
+    public static readonly StyledProperty<IReadOnlyList<double>> MixCurveProperty = Register(nameof(MixCurve));
 
     /// <summary>Kurve des Ziels.</summary>
-    public static readonly DependencyProperty TargetCurveProperty = Register(nameof(TargetCurve));
+    public static readonly StyledProperty<IReadOnlyList<double>> TargetCurveProperty = Register(nameof(TargetCurve));
 
     /// <summary>Kurve mit Vorschlag.</summary>
-    public static readonly DependencyProperty ResultCurveProperty = Register(nameof(ResultCurve));
+    public static readonly StyledProperty<IReadOnlyList<double>> ResultCurveProperty = Register(nameof(ResultCurve));
 
     private static readonly double[] Dashes = [3.0, 2.0];
     private static readonly double[] GridDecibels = [-12.0, -6.0, 0.0, 6.0, 12.0];
@@ -62,7 +62,6 @@ public sealed class TonalBalanceDisplay : FrameworkElement
 
         Brush textBrush = TryFindResource("Brush.Text.Secondary") as Brush ?? Brushes.Gray;
         Pen gridPen = new(TryFindResource("Brush.Lane.Line") as Brush ?? Brushes.LightGray, 1);
-        gridPen.Freeze();
         Typeface typeface = new("Segoe UI");
         double pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         double Y(double decibels) => 4 + (height / 2) - (Math.Clamp(decibels, -RangeDecibels, RangeDecibels) / RangeDecibels * (height / 2));
@@ -88,8 +87,8 @@ public sealed class TonalBalanceDisplay : FrameworkElement
         DrawCurve(drawingContext, ResultCurve, TryFindResource("Brush.Status.Ok") as Brush ?? Brushes.SeaGreen, 2.0, isDashed: false, X, Y);
     }
 
-    private static DependencyProperty Register(string name) => DependencyProperty.Register(
-        name, typeof(IReadOnlyList<double>), typeof(TonalBalanceDisplay), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<IReadOnlyList<double>> Register(string name) => DependencyProperty.Register<TonalBalanceDisplay, IReadOnlyList<double>>(
+        name, new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private static void DrawCurve(DrawingContext drawingContext, IReadOnlyList<double>? curve, Brush brush, double thickness, bool isDashed, Func<double, double> x, Func<double, double> y)
     {
@@ -104,7 +103,6 @@ public sealed class TonalBalanceDisplay : FrameworkElement
             pen.DashStyle = new DashStyle(Dashes, 0);
         }
 
-        pen.Freeze();
         StreamGeometry geometry = new();
         using (StreamGeometryContext context = geometry.Open())
         {
@@ -122,7 +120,6 @@ public sealed class TonalBalanceDisplay : FrameworkElement
             }
         }
 
-        geometry.Freeze();
         drawingContext.DrawGeometry(null, pen, geometry);
     }
 }

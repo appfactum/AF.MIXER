@@ -1,6 +1,4 @@
 using System.Windows;
-using System.Windows.Automation.Peers;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -11,47 +9,39 @@ namespace AF.Mixer.App.Controls;
 /// die Vorlage dreht ihren Zeiger über <see cref="RotationAngle"/> (−135° bis +135°).
 /// Bedienung: senkrecht ziehen, Umschalttaste = fein, Doppelklick = Standardwert, Mausrad und Pfeiltasten in Schritten.
 /// </summary>
-public class RotaryKnob : RangeBase
+public class RotaryKnob : WpfRangeBase
 {
     /// <summary>Wert, auf den ein Doppelklick zurücksetzt.</summary>
-    public static readonly DependencyProperty DefaultValueProperty = DependencyProperty.Register(
-        nameof(DefaultValue), typeof(double), typeof(RotaryKnob), new PropertyMetadata(0.0));
+    public static readonly StyledProperty<double> DefaultValueProperty = DependencyProperty.Register<RotaryKnob, double>(
+        nameof(DefaultValue), new PropertyMetadata(0.0));
 
     /// <summary>Pixel Mausweg für den gesamten Wertebereich.</summary>
-    public static readonly DependencyProperty DragDistancePixelsProperty = DependencyProperty.Register(
-        nameof(DragDistancePixels), typeof(double), typeof(RotaryKnob), new PropertyMetadata(180.0));
-
-    private static readonly DependencyPropertyKey RotationAnglePropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(RotationAngle), typeof(double), typeof(RotaryKnob), new PropertyMetadata(-135.0));
+    public static readonly StyledProperty<double> DragDistancePixelsProperty = DependencyProperty.Register<RotaryKnob, double>(
+        nameof(DragDistancePixels), new PropertyMetadata(180.0));
 
     /// <summary>Drehwinkel des Zeigers in Grad, aus dem Wert berechnet.</summary>
-    public static readonly DependencyProperty RotationAngleProperty = RotationAnglePropertyKey.DependencyProperty;
+    public static readonly StyledProperty<double> RotationAngleProperty = DependencyProperty.Register<RotaryKnob, double>(
+        nameof(RotationAngle), new PropertyMetadata(-135.0));
 
     /// <summary>Wertebogen ab der Mitte statt ab dem Minimum (Panorama, ± Werte).</summary>
-    public static readonly DependencyProperty IsBipolarProperty = DependencyProperty.Register(
-        nameof(IsBipolar), typeof(bool), typeof(RotaryKnob), new PropertyMetadata(false, (knob, _) => ((RotaryKnob)knob).UpdateRotationAngle()));
+    public static readonly StyledProperty<bool> IsBipolarProperty = DependencyProperty.Register<RotaryKnob, bool>(
+        nameof(IsBipolar), new PropertyMetadata(false, (knob, _) => ((RotaryKnob)knob).UpdateRotationAngle()));
 
     /// <summary>Stärke des Rings (Rand), auf dem der Wertebogen liegt.</summary>
-    public static readonly DependencyProperty RingThicknessProperty = DependencyProperty.Register(
-        nameof(RingThickness), typeof(double), typeof(RotaryKnob), new PropertyMetadata(3.0, (knob, _) => ((RotaryKnob)knob).UpdateRotationAngle()));
-
-    private static readonly DependencyPropertyKey ValueArcPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(ValueArc), typeof(Geometry), typeof(RotaryKnob), new PropertyMetadata(Geometry.Empty));
+    public static readonly StyledProperty<double> RingThicknessProperty = DependencyProperty.Register<RotaryKnob, double>(
+        nameof(RingThickness), new PropertyMetadata(3.0, (knob, _) => ((RotaryKnob)knob).UpdateRotationAngle()));
 
     /// <summary>Bogen des aktuellen Werts auf dem Ring (die Vorlage zeichnet ihn in der Akzentfarbe).</summary>
-    public static readonly DependencyProperty ValueArcProperty = ValueArcPropertyKey.DependencyProperty;
-
-    private static readonly DependencyPropertyKey TrackArcPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(TrackArc), typeof(Geometry), typeof(RotaryKnob), new PropertyMetadata(Geometry.Empty));
+    public static readonly StyledProperty<Geometry> ValueArcProperty = DependencyProperty.Register<RotaryKnob, Geometry>(
+        nameof(ValueArc), new PropertyMetadata(Geometry.Empty));
 
     /// <summary>Ganzer Stellweg (270°) als Bogen: die Spur, auf der der Wertebogen liegt.</summary>
-    public static readonly DependencyProperty TrackArcProperty = TrackArcPropertyKey.DependencyProperty;
-
-    private static readonly DependencyPropertyKey IsCompactPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(IsCompact), typeof(bool), typeof(RotaryKnob), new PropertyMetadata(false));
+    public static readonly StyledProperty<Geometry> TrackArcProperty = DependencyProperty.Register<RotaryKnob, Geometry>(
+        nameof(TrackArc), new PropertyMetadata(Geometry.Empty));
 
     /// <summary>Kleiner Regler (unter 26 px): die Vorlage lässt dort den hellen Innenring der Fase weg, er wäre nur noch ein Fleck.</summary>
-    public static readonly DependencyProperty IsCompactProperty = IsCompactPropertyKey.DependencyProperty;
+    public static readonly StyledProperty<bool> IsCompactProperty = DependencyProperty.Register<RotaryKnob, bool>(
+        nameof(IsCompact), new PropertyMetadata(false));
 
     private const double FineDragFactor = 0.2;
     private const double SweepAngleDegrees = 270.0;
@@ -62,7 +52,7 @@ public class RotaryKnob : RangeBase
 
     static RotaryKnob()
     {
-        FocusableProperty.OverrideMetadata(typeof(RotaryKnob), new FrameworkPropertyMetadata(true));
+        FocusableProperty.OverrideDefaultValue<RotaryKnob>(true);
     }
 
     /// <summary>Wert, auf den ein Doppelklick zurücksetzt.</summary>
@@ -106,10 +96,10 @@ public class RotaryKnob : RangeBase
     public bool IsCompact => (bool)GetValue(IsCompactProperty);
 
     /// <inheritdoc />
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    protected override void OnRenderSizeChanged(SizeChangedEventArgs sizeInfo)
     {
         base.OnRenderSizeChanged(sizeInfo);
-        SetValue(IsCompactPropertyKey, Math.Min(ActualWidth, ActualHeight) < CompactSizePixels);
+        SetValue(IsCompactProperty, Math.Min(ActualWidth, ActualHeight) < CompactSizePixels);
         UpdateRotationAngle();
     }
 
@@ -211,10 +201,10 @@ public class RotaryKnob : RangeBase
         double valueRange = Maximum - Minimum;
         double normalizedValue = valueRange <= 0.0 ? 0.0 : (Value - Minimum) / valueRange;
         double angle = (normalizedValue * SweepAngleDegrees) - (SweepAngleDegrees / 2.0);
-        SetValue(RotationAnglePropertyKey, angle);
+        SetValue(RotationAngleProperty, angle);
         double startAngle = IsBipolar ? 0.0 : -SweepAngleDegrees / 2.0;
-        SetValue(ValueArcPropertyKey, Arc(Math.Min(startAngle, angle), Math.Max(startAngle, angle)));
-        SetValue(TrackArcPropertyKey, Arc(-SweepAngleDegrees / 2.0, SweepAngleDegrees / 2.0));
+        SetValue(ValueArcProperty, Arc(Math.Min(startAngle, angle), Math.Max(startAngle, angle)));
+        SetValue(TrackArcProperty, Arc(-SweepAngleDegrees / 2.0, SweepAngleDegrees / 2.0));
     }
 
     // Bogen auf dem Ring (Mitte der Ringstärke); 0° = oben, im Uhrzeigersinn.
@@ -241,7 +231,6 @@ public class RotaryKnob : RangeBase
             context.ArcTo(PointAt(toDegrees), new Size(radius, radius), 0.0, toDegrees - fromDegrees > 180.0, SweepDirection.Clockwise, isStroked: true, isSmoothJoin: false);
         }
 
-        geometry.Freeze();
         return geometry;
     }
 

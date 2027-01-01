@@ -1,0 +1,282 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:converters="using:AF.Mixer.App.Converters" xmlns:start="clr-namespace:AF.Mixer.ViewModels.Start;assembly=AF.Mixer.ViewModels"
+             xmlns:viewModels="clr-namespace:AF.Mixer.ViewModels;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.StartPageView" Focusable="True" KeyboardNavigation.TabNavigation="Cycle">
+  <!-- DataContext: StartPageViewModel. Startseite „Was möchtest du machen?“ (Etappe 17, A5).
+       Einstieg: sechs große Kacheln (Zeilen 64 px) und „Weiterarbeiten“; Standard: Kacheln, Zuletzt geöffnet und Beispiele
+       (56 px); Experte: kompakte Liste der Ziele (44 px), Zuletzt und Beispiele, Option „letztes Projekt direkt öffnen“. -->
+  <UserControl.Resources>
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:IntEqualsConverter x:Key="IntEquals" />
+    <!-- Kachel eines Ziels -->
+    <ControlTheme x:Key="Button.GoalTile" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="0,0,14,14" />
+      <Setter Property="MinHeight" Value="150" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="TileBorder" CornerRadius="{StaticResource Radius.Xl}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Border}"
+                  Background="{DynamicResource Brush.Surface.Raised}" Padding="18,16">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="TileBorder" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                  <wpf:Setter TargetName="TileBorder" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsFocused" Value="True">
+                  <wpf:Setter TargetName="TileBorder" Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsPressed" Value="True">
+                  <wpf:Setter TargetName="TileBorder" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                  <wpf:Setter TargetName="TileBorder" Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsEffectivelyEnabled" Value="False">
+                  <wpf:Setter TargetName="TileBorder" Property="Opacity" Value="0.5" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- Zeile einer Liste (Ziele im Experten, Zuletzt geöffnet, Beispiele) -->
+    <ControlTheme x:Key="Button.StartRow" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="MinHeight" Value="56" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="RowBorder" CornerRadius="{StaticResource Radius.Md}" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" Padding="10,6">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                  <wpf:Setter TargetName="RowBorder" Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsFocused" Value="True">
+                  <wpf:Setter TargetName="RowBorder" Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsPressed" Value="True">
+                  <wpf:Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsEffectivelyEnabled" Value="False">
+                  <wpf:Setter TargetName="RowBorder" Property="Opacity" Value="0.45" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" x:Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding DataContext.Level.IsExpert, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+            <wpf:Setter Property="MinHeight" Value="44" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="Text.SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource Text.Overline}">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+      <Setter Property="Margin" Value="10,0,0,8" />
+    </ControlTheme>
+  </UserControl.Resources>
+  <Grid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <Border MaxWidth="1180" MaxHeight="820" Margin="40" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="32,26" CornerRadius="{StaticResource Radius.2xl}"
+            Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+      <DockPanel>
+        <!-- Kopf -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" VerticalAlignment="Top" Command="{Binding CloseCommand}"
+                  AutomationProperties.Name="{loc:Loc Start_Close}" loc:ContextHelp.Title="{loc:Loc Start_Close}" loc:ContextHelp.Key="Help_StartPageClose">
+            <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE711;" />
+          </Button>
+          <!-- Stufe der Oberfläche schon hier wählen: derselbe Schalter wie oben rechts im Hauptfenster. Die Startseite zeigt
+               sich sofort in der gewählten Stufe (Kacheln, Listen, Optionen). -->
+          <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top" Margin="16,0,12,0" loc:ContextHelp.Title="{loc:Loc Complexity_Label}"
+                      loc:ContextHelp.Key="Help_StartPageLevel">
+            <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Right" AutomationProperties.Name="{loc:Loc Complexity_Label}">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="StartPageComplexity" Content="{loc:Loc Complexity_Beginner}"
+                             IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" loc:ContextHelp.Key="Help_StartPageLevel" />
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="StartPageComplexity" Content="{loc:Loc Complexity_Standard}"
+                             IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" loc:ContextHelp.Key="Help_StartPageLevel" />
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="StartPageComplexity" Content="{loc:Loc Complexity_Expert}"
+                             IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" loc:ContextHelp.Key="Help_StartPageLevel" />
+              </StackPanel>
+            </Border>
+            <TextBlock Text="{loc:Loc Start_LevelHint}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                       HorizontalAlignment="Right" Margin="0,4,2,0" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="{loc:Loc Start_Title}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
+            <TextBlock Text="{loc:Loc Start_Subtitle}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
+                       Margin="0,4,0,0" />
+          </StackPanel>
+        </DockPanel>
+        <!-- Fuß: Einstellungen links, Knöpfe rechts -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,18,0,0" LastChildFill="False">
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Start_Close}" Command="{Binding CloseCommand}" IsCancel="True"
+                  MinWidth="110" loc:ContextHelp.Key="Help_StartPageClose" />
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Start_Open}" Command="{Binding OpenFileCommand}" Margin="0,0,8,0"
+                  MinWidth="110" loc:ContextHelp.Key="Help_StartPageOpen" />
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Start_Custom}" Command="{Binding CustomProjectCommand}"
+                  Margin="0,0,8,0" loc:ContextHelp.Key="Help_StartPageCustom" />
+          <CheckBox DockPanel.Dock="Left" Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Start_ShowOnStartup}" IsChecked="{Binding ShowOnStartup}"
+                    VerticalAlignment="Center" loc:ContextHelp.Key="Help_StartPageShowOnStartup" />
+          <CheckBox DockPanel.Dock="Left" Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Start_OpenLastOnStart}" IsChecked="{Binding OpenLastProjectOnStart}"
+                    VerticalAlignment="Center" Margin="20,0,0,0" loc:ContextHelp.Key="Help_StartPageOpenLast" IsVisible="{Binding Level.IsExpert}" />
+        </DockPanel>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <!-- Ziele -->
+          <DockPanel Grid.Column="0" IsEnabled="{Binding IsIdle}">
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0" LastChildFill="False">
+              <CheckBox DockPanel.Dock="Left" Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Start_WithLearningPath}" IsChecked="{Binding WithLearningPath}"
+                        VerticalAlignment="Center" loc:ContextHelp.Key="Help_StartPageLearningPath" IsVisible="{Binding IsLearningPathOptionVisible}" />
+              <!-- Einstieg: Weiterarbeiten statt Seitenleiste -->
+              <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" MaxWidth="360"
+                      loc:ContextHelp.Key="Help_StartPageRecent" IsVisible="{Binding IsContinueVisible}" />
+            </DockPanel>
+            <Grid>
+              <!-- Einstieg und Standard: Kacheln -->
+              <ItemsControl ItemsSource="{Binding Goals}" Focusable="False" loc:ContextHelp.Key="Help_StartPageGoals" IsVisible="{Binding Level.IsAtMostStandard}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Columns="3" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type start:StartGoalItemViewModel}">
+                    <Button x:Name="GoalTile" Theme="{StaticResource Button.GoalTile}" Command="{Binding ChooseCommand}" AutomationProperties.Name="{Binding Title}"
+                            loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_StartPageGoals">
+                      <wpf:Triggers.Data>
+                        <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                          <wpf:DataTrigger Binding="{Binding DataContext.Level.IsBeginner, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                            <wpf:Setter TargetName="GoalTile" Property="MinHeight" Value="190" />
+                          </wpf:DataTrigger>
+                        </wpf:TriggerCollection>
+                      </wpf:Triggers.Data>
+                      <DockPanel>
+                        <!-- Lernpfad und Hilfe -->
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="False">
+                          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Command="{Binding OpenHelpCommand}" Padding="6,2"
+                                  AutomationProperties.Name="{Binding HelpText}" loc:ContextHelp.Title="{Binding HelpText}" loc:ContextHelp.Key="Help_StartPageHelp">
+                            <StackPanel Orientation="Horizontal">
+                              <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE897;" Margin="0,0,5,0" />
+                              <TextBlock Text="{Binding HelpText}" Theme="{StaticResource Text.Caption}" />
+                            </StackPanel>
+                          </Button>
+                          <TextBlock DockPanel.Dock="Left" Text="{Binding LearningPathText}" Theme="{StaticResource Text.Caption}"
+                                     Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <StackPanel>
+                          <Border Width="44" Height="44" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Accent.Soft}"
+                                  HorizontalAlignment="Left">
+                            <TextBlock Theme="{StaticResource Text.Icon}" FontSize="22" Text="{Binding Glyph}" Foreground="{DynamicResource Brush.Accent.Text}" />
+                          </Border>
+                          <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Title}" Margin="0,12,0,0" />
+                          <TextBlock Text="{Binding Hint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                          <TextBlock Text="{Binding Detail}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
+                                     Margin="0,6,0,0" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <!-- Experte: kompakte Liste -->
+              <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" IsVisible="{Binding Level.IsExpert}">
+                <StackPanel>
+                  <TextBlock Text="{loc:Loc Start_GoalsTitle}" Theme="{StaticResource Text.SectionTitle}" />
+                  <ItemsControl ItemsSource="{Binding Goals}" Focusable="False" loc:ContextHelp.Key="Help_StartPageGoals">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="{x:Type start:StartGoalItemViewModel}">
+                        <Button Theme="{StaticResource Button.StartRow}" Command="{Binding ChooseCommand}" AutomationProperties.Name="{Binding Title}"
+                                loc:ContextHelp.Title="{Binding Hint}" loc:ContextHelp.Key="Help_StartPageGoals">
+                          <DockPanel>
+                            <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Command="{Binding OpenHelpCommand}"
+                                    AutomationProperties.Name="{Binding HelpText}" loc:ContextHelp.Title="{Binding HelpText}" loc:ContextHelp.Key="Help_StartPageHelp">
+                              <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE897;" />
+                            </Button>
+                            <TextBlock DockPanel.Dock="Left" Theme="{StaticResource Text.Icon}" FontSize="16" Text="{Binding Glyph}"
+                                       Foreground="{DynamicResource Brush.Accent.Text}" Width="28" />
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" Width="190" VerticalAlignment="Center"
+                                       Margin="6,0,0,0" />
+                            <TextBlock Text="{Binding Detail}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          </DockPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </DockPanel>
+          <!-- Seitenleiste: Zuletzt geöffnet und Beispiele (Standard, Experte) -->
+          <Border Grid.Column="1" Width="330" Margin="10,0,0,0" Padding="0,0,0,0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
+                  IsVisible="{Binding Level.IsAtLeastStandard}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Padding="16,0,0,0">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,0">
+                  <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Menu_RecentClear}" Command="{Binding ClearRecentCommand}"
+                          Padding="6,2" VerticalAlignment="Top" loc:ContextHelp.Key="Help_StartPageRecent" IsVisible="{Binding HasRecentProjects}" />
+                  <TextBlock Text="{loc:Loc Start_Recent}" Theme="{StaticResource Text.SectionTitle}" />
+                </DockPanel>
+                <TextBlock Text="{loc:Loc Start_RecentEmpty}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
+                           Margin="10,0,0,12" IsVisible="{Binding HasRecentProjects, Converter={StaticResource InverseBooleanToVisibility}}" />
+                <ItemsControl ItemsSource="{Binding RecentProjects}" Focusable="False" loc:ContextHelp.Key="Help_StartPageRecent">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type start:RecentProjectItemViewModel}">
+                      <Grid>
+                        <Button Theme="{StaticResource Button.StartRow}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}" Padding="0"
+                                loc:ContextHelp.Title="{Binding FilePath}" loc:ContextHelp.Key="Help_StartPageRecent">
+                          <StackPanel Margin="0,0,28,0">
+                            <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding StateText}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                          </StackPanel>
+                        </Button>
+                        <Button Theme="{StaticResource Button.Icon}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,4"
+                                Command="{Binding RemoveCommand}" AutomationProperties.Name="{loc:Loc Start_RecentRemove}"
+                                loc:ContextHelp.Title="{loc:Loc Start_RecentRemove}" loc:ContextHelp.Key="Help_StartPageRecentRemove">
+                          <TextBlock Theme="{StaticResource Text.Icon}" FontSize="10" Text="&#xE711;" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{loc:Loc Start_Examples}" Theme="{StaticResource Text.SectionTitle}" Margin="10,16,0,8" />
+                <ItemsControl ItemsSource="{Binding Examples}" Focusable="False" loc:ContextHelp.Key="Help_Examples">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type viewModels:ExampleProjectItemViewModel}">
+                      <Button Theme="{StaticResource Button.StartRow}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Title}"
+                              loc:ContextHelp.Title="{Binding Description}" loc:ContextHelp.Key="Help_Examples">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Description}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                                     TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

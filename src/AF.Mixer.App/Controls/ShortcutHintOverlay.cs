@@ -9,13 +9,13 @@ namespace AF.Mixer.App.Controls;
 /// liegt über allem, nimmt keine Maus an und zeichnet nur kleine Schilder in der Akzentfarbe. Die Kürzel stammen aus der
 /// Befehlstabelle – umbelegte Tasten erscheinen sofort richtig.
 /// </summary>
-public sealed class ShortcutHintOverlay : FrameworkElement
+public sealed class ShortcutHintOverlay : WpfElement
 {
     /// <summary>Fläche der Schilder (Akzentfarbe).</summary>
-    public static readonly DependencyProperty BadgeBrushProperty = RegisterBrush(nameof(BadgeBrush), Brushes.Orange);
+    public static readonly StyledProperty<Brush> BadgeBrushProperty = RegisterBrush(nameof(BadgeBrush), Brushes.Orange);
 
     /// <summary>Schrift der Schilder.</summary>
-    public static readonly DependencyProperty BadgeTextBrushProperty = RegisterBrush(nameof(BadgeTextBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> BadgeTextBrushProperty = RegisterBrush(nameof(BadgeTextBrush), Brushes.Black);
 
     private const int MaximumBadges = 120;
     private const double BadgeHeight = 18.0;
@@ -104,21 +104,20 @@ public sealed class ShortcutHintOverlay : FrameworkElement
     private static Brush CreateShadowBrush()
     {
         SolidColorBrush brush = new(Color.FromArgb(0x99, 0, 0, 0));
-        brush.Freeze();
         return brush;
     }
 
-    private static DependencyProperty RegisterBrush(string name, Brush fallback) => DependencyProperty.Register(
-        name, typeof(Brush), typeof(ShortcutHintOverlay), new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<Brush> RegisterBrush(string name, Brush fallback) => DependencyProperty.Register<ShortcutHintOverlay, Brush>(
+        name, new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private void Collect(DependencyObject node, Func<FrameworkElement, string> shortcutTextFor, List<(FrameworkElement Element, string Text)> candidates)
     {
-        if (candidates.Count >= MaximumBadges || ReferenceEquals(node, this) || node is UIElement { IsVisible: false })
+        if (candidates.Count >= MaximumBadges || ReferenceEquals(node, this) || node is UIElement { IsVisibleInTree: false })
         {
             return;
         }
 
-        if (node is FrameworkElement { ActualWidth: > 0.0, ActualHeight: > 0.0 } element and not System.Windows.Controls.MenuItem)
+        if (node is FrameworkElement { ActualWidth: > 0.0, ActualHeight: > 0.0 } element and not MenuItem)
         {
             string text = shortcutTextFor(element);
             if (text.Length > 0)
@@ -139,7 +138,7 @@ public sealed class ShortcutHintOverlay : FrameworkElement
         Rect target;
         try
         {
-            target = element.TransformToVisual(this).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+            target = element.TransformTo(this).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
         }
         catch (InvalidOperationException)
         {
@@ -182,19 +181,8 @@ public sealed class ShortcutHintOverlay : FrameworkElement
     // Liste gerollt. Schmuckschichten, die keine Maus annehmen (Glanz, Schatten), zählen dabei nicht als Verdeckung.
     private bool IsOnTop(Visual root, FrameworkElement element, Point centerInOverlay)
     {
-        Point centerInRoot = TransformToVisual(root).Transform(centerInOverlay);
-        DependencyObject? topmost = null;
-        VisualTreeHelper.HitTest(
-            root,
-            candidate => candidate is UIElement { IsHitTestVisible: false } or UIElement { IsVisible: false }
-                ? HitTestFilterBehavior.ContinueSkipSelfAndChildren
-                : HitTestFilterBehavior.Continue,
-            result =>
-            {
-                topmost = result.VisualHit;
-                return HitTestResultBehavior.Stop;
-            },
-            new PointHitTestParameters(centerInRoot));
+        Point centerInRoot = this.PointIn(centerInOverlay, root);
+        object? topmost = root is Avalonia.Input.IInputElement inputRoot ? Avalonia.Input.InputExtensions.InputHitTest(inputRoot, centerInRoot, enabledElementsOnly: false) : null;
         return topmost is not null && (ReferenceEquals(topmost, element) || (topmost is Visual visual && visual.IsDescendantOf(element)));
     }
 }

@@ -13,71 +13,71 @@ namespace AF.Mixer.App.Controls;
 /// Punkt – je nach Klang – zur Mitte oder zum Startpunkt zurück. Im Morph-Modus stehen die Namen der vier Klang-Ecken in den
 /// Ecken. Im Physik-Modus wird der Punkt zur rollenden Kugel: Höhenlinien zeigen Hügel oder Mulde, Schnippen stößt sie an.
 /// </summary>
-public sealed class XyPad : FrameworkElement
+public sealed class XyPad : WpfElement
 {
     /// <summary>Modell des Pads.</summary>
-    public static readonly DependencyProperty PadProperty = DependencyProperty.Register(
-        nameof(Pad), typeof(SoundPadViewModel), typeof(XyPad), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<SoundPadViewModel?> PadProperty = DependencyProperty.Register<XyPad, SoundPadViewModel?>(
+        nameof(Pad), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>X 0 … 1 (zum Neuzeichnen gebunden).</summary>
-    public static readonly DependencyProperty XProperty = DependencyProperty.Register(
-        nameof(X), typeof(double), typeof(XyPad), new FrameworkPropertyMetadata(0.5, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> XProperty = DependencyProperty.Register<XyPad, double>(
+        nameof(X), new FrameworkPropertyMetadata(0.5, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Y 0 … 1.</summary>
-    public static readonly DependencyProperty YProperty = DependencyProperty.Register(
-        nameof(Y), typeof(double), typeof(XyPad), new FrameworkPropertyMetadata(0.5, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> YProperty = DependencyProperty.Register<XyPad, double>(
+        nameof(Y), new FrameworkPropertyMetadata(0.5, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Z 0 … 1.</summary>
-    public static readonly DependencyProperty ZProperty = DependencyProperty.Register(
-        nameof(Z), typeof(double), typeof(XyPad), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> ZProperty = DependencyProperty.Register<XyPad, double>(
+        nameof(Z), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Namen der Ecken (links unten, rechts unten, links oben, rechts oben); leer = keine Beschriftung.</summary>
-    public static readonly DependencyProperty CornerNamesProperty = DependencyProperty.Register(
-        nameof(CornerNames), typeof(IReadOnlyList<string>), typeof(XyPad), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<string>?> CornerNamesProperty = DependencyProperty.Register<XyPad, IReadOnlyList<string>?>(
+        nameof(CornerNames), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Ecken beschriften (Morph-Modus).</summary>
-    public static readonly DependencyProperty ShowsCornersProperty = DependencyProperty.Register(
-        nameof(ShowsCorners), typeof(bool), typeof(XyPad), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> ShowsCornersProperty = DependencyProperty.Register<XyPad, bool>(
+        nameof(ShowsCorners), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Beschriftung der X-Achse (unten rechts).</summary>
-    public static readonly DependencyProperty XLabelProperty = DependencyProperty.Register(
-        nameof(XLabel), typeof(string), typeof(XyPad), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string> XLabelProperty = DependencyProperty.Register<XyPad, string>(
+        nameof(XLabel), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Beschriftung der Y-Achse (oben links).</summary>
-    public static readonly DependencyProperty YLabelProperty = DependencyProperty.Register(
-        nameof(YLabel), typeof(string), typeof(XyPad), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string> YLabelProperty = DependencyProperty.Register<XyPad, string>(
+        nameof(YLabel), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hinweis in der Mitte, solange die Maus nicht über dem Pad ist.</summary>
-    public static readonly DependencyProperty HintTextProperty = DependencyProperty.Register(
-        nameof(HintText), typeof(string), typeof(XyPad), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string> HintTextProperty = DependencyProperty.Register<XyPad, string>(
+        nameof(HintText), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Tonleiter-Felder (true = Grundton); leer = normales Raster.</summary>
-    public static readonly DependencyProperty ScaleZonesProperty = DependencyProperty.Register(
-        nameof(ScaleZones), typeof(IReadOnlyList<bool>), typeof(XyPad), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<bool>?> ScaleZonesProperty = DependencyProperty.Register<XyPad, IReadOnlyList<bool>?>(
+        nameof(ScaleZones), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Punkt zeigen (ohne HOLD nur beim Drücken).</summary>
-    public static readonly DependencyProperty ShowsPointProperty = DependencyProperty.Register(
-        nameof(ShowsPoint), typeof(bool), typeof(XyPad), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> ShowsPointProperty = DependencyProperty.Register<XyPad, bool>(
+        nameof(ShowsPoint), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hügel oder Mulde des Physik-Modus (Höhe 0 = nichts zeichnen).</summary>
-    public static readonly DependencyProperty SurfaceProperty = DependencyProperty.Register(
-        nameof(Surface), typeof(PadSurface), typeof(XyPad), new FrameworkPropertyMetadata(default(PadSurface), FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<PadSurface> SurfaceProperty = DependencyProperty.Register<XyPad, PadSurface>(
+        nameof(Surface), new FrameworkPropertyMetadata(default(PadSurface), FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Physik-Modus: das Pad rechnet die rollende Kugel in jedem Bild weiter.</summary>
-    public static readonly DependencyProperty IsPhysicsProperty = DependencyProperty.Register(
-        nameof(IsPhysics), typeof(bool), typeof(XyPad), new FrameworkPropertyMetadata(false, OnIsPhysicsChanged));
+    public static readonly StyledProperty<bool> IsPhysicsProperty = DependencyProperty.Register<XyPad, bool>(
+        nameof(IsPhysics), new FrameworkPropertyMetadata(false, OnIsPhysicsChanged));
 
     /// <summary>Fläche.</summary>
-    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
-        nameof(Background), typeof(Brush), typeof(XyPad), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BackgroundProperty = DependencyProperty.Register<XyPad, Brush>(
+        nameof(Background), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Punkt, Ring und Spur.</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(XyPad), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<XyPad, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Raster und Beschriftung.</summary>
-    public static readonly DependencyProperty GuideBrushProperty = DependencyProperty.Register(
-        nameof(GuideBrush), typeof(Brush), typeof(XyPad), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> GuideBrushProperty = DependencyProperty.Register<XyPad, Brush>(
+        nameof(GuideBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double Inset = 10.0;
     private const double DotRadius = 7.0;
@@ -102,7 +102,6 @@ public sealed class XyPad : FrameworkElement
     public XyPad()
     {
         Focusable = true;
-        FocusVisualStyle = null;
         Cursor = Cursors.Cross;
         Unloaded += (_, _) => StopRendering();
         Loaded += (_, _) =>
@@ -241,7 +240,7 @@ public sealed class XyPad : FrameworkElement
         drawingContext.PushClip(new RectangleGeometry(bounds, 8, 8));
 
         // Raster: Achtel, Mitte gestrichelt. Im Tonleiter-Modus senkrecht ein Feld je Ton, Grundtöne getönt.
-        Pen gridPen = new(GuideBrush, 1) { DashStyle = DashStyles.Solid };
+        Pen gridPen = new(GuideBrush, 1) { DashStyle = null };
         Pen centerPen = new(GuideBrush, 1) { DashStyle = DashStyles.Dash };
         drawingContext.PushOpacity(0.35);
         for (int line = 1; line < 8; line++)
@@ -395,7 +394,7 @@ public sealed class XyPad : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         if (_isDragging)
@@ -465,14 +464,14 @@ public sealed class XyPad : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         InvalidateVisual();
@@ -561,10 +560,9 @@ public sealed class XyPad : FrameworkElement
                     context.QuadraticBezierTo(control, end, true, true);
                 }
 
-                segment.Freeze();
                 double eased = freshness * freshness;
                 double width = isGlow ? TrailWidth * 3.0 * (0.4 + (0.6 * freshness)) : TrailWidth * (0.2 + (0.8 * freshness));
-                Pen pen = new(Accent, width) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+                Pen pen = new(Accent, width) { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
                 drawingContext.PushOpacity(isGlow ? 0.12 * eased : 0.85 * eased);
                 drawingContext.DrawGeometry(null, pen, segment);
                 drawingContext.Pop();
@@ -588,7 +586,7 @@ public sealed class XyPad : FrameworkElement
         if (Accent is SolidColorBrush accent)
         {
             Color color = accent.Color;
-            RadialGradientBrush glow = new(Color.FromArgb((byte)(70 * strength), color.R, color.G, color.B), Color.FromArgb(0, color.R, color.G, color.B));
+            RadialGradientBrush glow = Gradients.Radial(Color.FromArgb((byte)(70 * strength), color.R, color.G, color.B), Color.FromArgb(0, color.R, color.G, color.B));
             if (surface.Height < 0.0)
             {
                 // Mulde: innen dunkel, der Schein liegt am Rand.
@@ -597,12 +595,10 @@ public sealed class XyPad : FrameworkElement
                 glow.GradientStops[1].Color = Color.FromArgb((byte)(45 * strength), color.R, color.G, color.B);
             }
 
-            glow.Freeze();
             drawingContext.DrawEllipse(glow, null, center, radiusX, radiusY);
         }
 
-        Pen contour = new(Accent, 1.0) { DashStyle = surface.Height < 0.0 ? DashStyles.Dash : DashStyles.Solid };
-        contour.Freeze();
+        Pen contour = new(Accent, 1.0) { DashStyle = surface.Height < 0.0 ? DashStyles.Dash : null };
         for (int ring = 1; ring <= 3; ring++)
         {
             double fraction = ring / 3.0;

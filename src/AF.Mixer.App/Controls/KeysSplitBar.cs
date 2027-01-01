@@ -9,39 +9,38 @@ namespace AF.Mixer.App.Controls;
 /// liegt B links vom Splitpunkt (eingefärbt), eine gestrichelte Linie markiert ihn; Klicken oder Ziehen setzt ihn,
 /// das Mausrad verschiebt ihn um Halbtöne. Beim Layer-Modus ist die ganze Klaviatur eingefärbt.
 /// </summary>
-public sealed class KeysSplitBar : FrameworkElement
+public sealed class KeysSplitBar : WpfElement
 {
     private const int FirstNote = 21;
     private const int LastNote = 108;
 
     /// <summary>Splitpunkt (erste Note von Schicht A).</summary>
-    public static readonly DependencyProperty SplitNoteProperty = DependencyProperty.Register(
-        nameof(SplitNote), typeof(int), typeof(KeysSplitBar),
-        new FrameworkPropertyMetadata(60, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly StyledProperty<int> SplitNoteProperty = DependencyProperty.Register<KeysSplitBar, int>(
+        nameof(SplitNote), new FrameworkPropertyMetadata(60, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Split-Modus (Splitpunkt zu sehen und einstellbar).</summary>
-    public static readonly DependencyProperty IsSplitProperty = DependencyProperty.Register(
-        nameof(IsSplit), typeof(bool), typeof(KeysSplitBar), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsSplitProperty = DependencyProperty.Register<KeysSplitBar, bool>(
+        nameof(IsSplit), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Layer-Modus (beide Schichten auf der ganzen Klaviatur).</summary>
-    public static readonly DependencyProperty IsLayeredProperty = DependencyProperty.Register(
-        nameof(IsLayered), typeof(bool), typeof(KeysSplitBar), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsLayeredProperty = DependencyProperty.Register<KeysSplitBar, bool>(
+        nameof(IsLayered), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Akzentfarbe (Bereich von B, Splitlinie).</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(KeysSplitBar), new FrameworkPropertyMetadata(Brushes.DodgerBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<KeysSplitBar, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.DodgerBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Weiße Tasten.</summary>
-    public static readonly DependencyProperty KeyBrushProperty = DependencyProperty.Register(
-        nameof(KeyBrush), typeof(Brush), typeof(KeysSplitBar), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> KeyBrushProperty = DependencyProperty.Register<KeysSplitBar, Brush>(
+        nameof(KeyBrush), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Schwarze Tasten und Linien.</summary>
-    public static readonly DependencyProperty LineBrushProperty = DependencyProperty.Register(
-        nameof(LineBrush), typeof(Brush), typeof(KeysSplitBar), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> LineBrushProperty = DependencyProperty.Register<KeysSplitBar, Brush>(
+        nameof(LineBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     static KeysSplitBar()
     {
-        FocusableProperty.OverrideMetadata(typeof(KeysSplitBar), new FrameworkPropertyMetadata(true));
+        FocusableProperty.OverrideDefaultValue<KeysSplitBar>(true);
     }
 
     /// <summary>Splitpunkt.</summary>
@@ -117,9 +116,7 @@ public sealed class KeysSplitBar : FrameworkElement
         int whiteCount = WhiteKeyCount;
         double whiteWidth = width / whiteCount;
         Pen line = new(LineBrush, 0.6);
-        Brush shade = Accent.CloneCurrentValue();
-        shade.Opacity = 0.28;
-        shade.Freeze();
+        Brush shade = Accent.WithOpacity(0.28);
 
         // Weiße Tasten, die von Schicht B gespielten eingefärbt.
         int whiteIndex = 0;
@@ -245,14 +242,14 @@ public sealed class KeysSplitBar : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         InvalidateVisual();

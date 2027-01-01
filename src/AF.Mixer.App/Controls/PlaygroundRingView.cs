@@ -54,28 +54,27 @@ internal static class PlaygroundRingSteps
 /// Klangkörpers, der weiße Punkt läuft im Takt herum, ein wartender Loop zeigt den Countdown als Bogen. In der Vorschau
 /// des Sequenz-Editors liegen höhere Töne weiter außen, größere Perlen sind kräftiger, und in der Mitte sitzt der Kern.
 /// </summary>
-public sealed class PlaygroundRingView : FrameworkElement
+public sealed class PlaygroundRingView : WpfElement
 {
     /// <summary>Der Platz.</summary>
-    public static readonly DependencyProperty SlotProperty = DependencyProperty.Register(
-        nameof(Slot), typeof(PlaygroundSlotViewModel), typeof(PlaygroundRingView),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onSlotChanged));
+    public static readonly StyledProperty<PlaygroundSlotViewModel?> SlotProperty = DependencyProperty.Register<PlaygroundRingView, PlaygroundSlotViewModel?>(
+        nameof(Slot), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, onSlotChanged));
 
     /// <summary>Vorschau-Darstellung (Tonhöhe nach außen, Kern in der Mitte).</summary>
-    public static readonly DependencyProperty IsPreviewProperty = DependencyProperty.Register(
-        nameof(IsPreview), typeof(bool), typeof(PlaygroundRingView), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsPreviewProperty = DependencyProperty.Register<PlaygroundRingView, bool>(
+        nameof(IsPreview), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Leere Perlen.</summary>
-    public static readonly DependencyProperty DotBrushProperty = DependencyProperty.Register(
-        nameof(DotBrush), typeof(Brush), typeof(PlaygroundRingView), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> DotBrushProperty = DependencyProperty.Register<PlaygroundRingView, Brush>(
+        nameof(DotBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Laufender Punkt.</summary>
-    public static readonly DependencyProperty PlayheadBrushProperty = DependencyProperty.Register(
-        nameof(PlayheadBrush), typeof(Brush), typeof(PlaygroundRingView), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> PlayheadBrushProperty = DependencyProperty.Register<PlaygroundRingView, Brush>(
+        nameof(PlayheadBrush), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Countdown eines wartenden Loops.</summary>
-    public static readonly DependencyProperty CountdownBrushProperty = DependencyProperty.Register(
-        nameof(CountdownBrush), typeof(Brush), typeof(PlaygroundRingView), new FrameworkPropertyMetadata(Brushes.LightBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> CountdownBrushProperty = DependencyProperty.Register<PlaygroundRingView, Brush>(
+        nameof(CountdownBrush), new FrameworkPropertyMetadata(Brushes.LightBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private bool _isRenderingHooked;
     private bool _wasMoving;
@@ -86,7 +85,7 @@ public sealed class PlaygroundRingView : FrameworkElement
         IsHitTestVisible = false;
         Loaded += (_, _) => updateRenderingHook();
         Unloaded += (_, _) => unhookRendering();
-        IsVisibleChanged += (_, _) => updateRenderingHook();
+        this.AddIsVisibleChangedHandler((_, _) => updateRenderingHook());
     }
 
     /// <summary>Der Platz.</summary>
@@ -205,7 +204,6 @@ public sealed class PlaygroundRingView : FrameworkElement
             context.ArcTo(end, new Size(radius, radius), 0, fraction > 0.5, SweepDirection.Clockwise, true, false);
         }
 
-        geometry.Freeze();
         drawingContext.DrawGeometry(null, pen, geometry);
     }
 
@@ -227,7 +225,7 @@ public sealed class PlaygroundRingView : FrameworkElement
 
     private void updateRenderingHook()
     {
-        if (IsVisible && IsLoaded)
+        if (IsVisibleInTree && IsLoaded)
         {
             if (!_isRenderingHooked)
             {

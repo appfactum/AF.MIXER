@@ -1,0 +1,247 @@
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+                       xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters"
+                       xmlns:assist="clr-namespace:AF.Mixer.ViewModels.Assist;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+                       x:Class="AF.Mixer.App.Views.MasterAssistantWindow" Theme="{DynamicResource Window.Chrome.Dialog}" Title="{loc:Loc Master_Title}" Width="880"
+                       Height="680" MinWidth="760" MinHeight="560" ResizeMode="CanResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+                       Background="{DynamicResource Brush.Surface.Panel}" Foreground="{DynamicResource Brush.Text.Primary}" FontFamily="{StaticResource FontFamily.Sans}"
+                       FontSize="{DynamicResource FontSize.Body}" UseLayoutRounding="True">
+  <!--
+       DataContext: MasterAssistantViewModel. Vier Schritte: Ziel (Plattform-Kacheln oder Referenztrack), Charakter (vier Kacheln),
+       Analyse (Fortschritt), Vorschlag (Geräte mit Begründung, Klangbalance, Lautheit vorher → nachher, Stärke, Vergleich bei
+       gleicher Lautheit, Experte: Messwerte). Unten Zurück, Abbrechen, Weiter bzw. Übernehmen. Leertaste spielt im Fenster ab.
+       -->
+  <controls:ChromeWindow.Resources>
+    <converters:EnumEqualsConverter x:Key="EnumEquals" />
+    <converters:ValuesEqualConverter x:Key="ValuesEqual" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+  </controls:ChromeWindow.Resources>
+  <wpf:InputBindings.Items>
+    <wpf:InputBindingCollection>
+      <wpf:KeyBinding Key="Space" Command="{Binding TogglePlaybackCommand}" />
+    </wpf:InputBindingCollection>
+  </wpf:InputBindings.Items>
+  <DockPanel Margin="24,18,24,18">
+    <!-- Kopf -->
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+      <TextBlock DockPanel.Dock="Right" Text="{Binding StepText}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:Loc Master_Title}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Title}" />
+    </DockPanel>
+    <!-- Fuß -->
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+      <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Master_Back}" Command="{Binding BackCommand}" Padding="16,0"
+              loc:ContextHelp.Key="Help_WizardBack" />
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Master_Cancel}" Command="{Binding CancelCommand}" Padding="16,0" IsCancel="True"
+                loc:ContextHelp.Key="Help_MasterCancel" />
+        <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Master_Next}" Command="{Binding NextCommand}" Padding="20,0" Margin="8,0,0,0"
+                IsVisible="{Binding IsSuggestionStep, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_WizardNext" />
+        <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Master_Apply}" Command="{Binding ApplyCommand}" Padding="20,0" Margin="8,0,0,0"
+                IsVisible="{Binding IsSuggestionStep}" loc:ContextHelp.Key="Help_MasterApply" />
+      </StackPanel>
+      <TextBlock Text="{Binding ErrorText}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0"
+                 IsVisible="{Binding HasError}" />
+    </DockPanel>
+    <Grid>
+      <!-- ===== 1 Ziel ===== -->
+      <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsTargetStep}">
+        <StackPanel>
+          <TextBlock Text="{loc:Loc Master_TargetHeading}" Theme="{StaticResource Text.BodyStrong}" FontSize="{DynamicResource FontSize.Heading}" />
+          <TextBlock Text="{loc:Loc Master_TargetIntro}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,4,0,12" />
+          <ItemsControl ItemsSource="{Binding Targets}" loc:ContextHelp.Key="Help_MasterTarget">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="3" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type assist:MasterTargetChoice}">
+                <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="MasterTarget" Margin="0,0,8,8"
+                             Command="{Binding DataContext.SelectTargetCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding Key}">
+                  <RadioButton.IsChecked>
+                    <MultiBinding Converter="{StaticResource ValuesEqual}" Mode="OneWay">
+                      <Binding Path="Key" />
+                      <Binding Path="DataContext.SelectedTargetKey" RelativeSource="{RelativeSource AncestorType=Window}" />
+                    </MultiBinding>
+                  </RadioButton.IsChecked>
+                  <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Detail}" Theme="{StaticResource Text.Small}" />
+                  </StackPanel>
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="MasterTarget" Margin="0,4,8,0" IsChecked="{Binding IsReferenceTarget, Mode=OneWay}"
+                       Command="{Binding SelectTargetCommand}" CommandParameter="reference" loc:ContextHelp.Key="Help_MasterReference">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Master_ChooseReferenceButton}"
+                      Command="{Binding ChooseReferenceCommand}" Padding="14,0" VerticalAlignment="Center" />
+              <StackPanel>
+                <TextBlock Text="{loc:Loc Master_ReferenceTile}" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Loc Master_ReferenceDetail}" Theme="{StaticResource Text.Small}" />
+                <TextBlock Text="{Binding ReferenceName}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </DockPanel>
+          </RadioButton>
+        </StackPanel>
+      </ScrollViewer>
+      <!-- ===== 2 Charakter ===== -->
+      <StackPanel IsVisible="{Binding IsCharacterStep}">
+        <TextBlock Text="{loc:Loc Master_CharacterHeading}" Theme="{StaticResource Text.BodyStrong}" FontSize="{DynamicResource FontSize.Heading}" Margin="0,0,0,12" />
+        <ItemsControl ItemsSource="{Binding Characters}" loc:ContextHelp.Key="Help_MasterCharacter">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="2" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type assist:MasterCharacterChoice}">
+              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="MasterCharacter" Margin="0,0,8,8" MinHeight="72"
+                           Command="{Binding DataContext.SelectCharacterCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                           CommandParameter="{Binding Character}">
+                <RadioButton.IsChecked>
+                  <MultiBinding Converter="{StaticResource ValuesEqual}" Mode="OneWay">
+                    <Binding Path="Character" />
+                    <Binding Path="DataContext.Character" RelativeSource="{RelativeSource AncestorType=Window}" />
+                  </MultiBinding>
+                </RadioButton.IsChecked>
+                <StackPanel>
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{DynamicResource FontSize.Heading}" />
+                  <TextBlock Text="{Binding Description}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+                </StackPanel>
+              </RadioButton>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+      <!-- ===== 3 Analyse ===== -->
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="460" IsVisible="{Binding IsAnalysisStep}">
+        <TextBlock Text="{loc:Loc Master_AnalysisHeading}" Theme="{StaticResource Text.BodyStrong}" FontSize="{DynamicResource FontSize.Heading}"
+                   HorizontalAlignment="Center" />
+        <TextBlock Text="{loc:Loc Master_AnalysisIntro}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,14" />
+        <ProgressBar Height="8" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Foreground="{DynamicResource Brush.Accent}"
+                     Background="{DynamicResource Brush.Surface.Lane}" BorderThickness="0" />
+        <TextBlock Text="{Binding ProgressText}" Theme="{StaticResource Text.Small}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+      </StackPanel>
+      <!-- ===== 4 Vorschlag ===== -->
+      <Grid IsVisible="{Binding IsSuggestionStep}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <!-- Links: Geräte mit Begründung, Warnungen, Ergebnis -->
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock Text="{loc:Loc Master_Devices}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,6" />
+            <ItemsControl ItemsSource="{Binding Devices}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type assist:MasterDeviceRow}">
+                  <Border Margin="0,0,0,6" Padding="12,8" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Reason}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding Warnings}" Margin="0,4,0,0" IsVisible="{Binding HasWarnings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Margin="0,0,0,6" Padding="12,8" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Status.Warn.Soft}">
+                    <TextBlock Text="{Binding}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Master_BypassExisting}" IsChecked="{Binding BypassesExisting}" Margin="0,8,0,0"
+                      IsVisible="{Binding HasExistingDevices}" loc:ContextHelp.Key="Help_MasterBypass" />
+            <!-- Messwerte (Experte) -->
+            <StackPanel Margin="0,12,0,0" IsVisible="{Binding Level.IsExpert}">
+              <TextBlock Text="{loc:Loc Master_Metrics}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,6" />
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="2*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="1" Text="{loc:Loc Master_Metric_Before}" Theme="{StaticResource Text.Small}" />
+                <TextBlock Grid.Column="2" Text="{loc:Loc Master_Metric_After}" Theme="{StaticResource Text.Small}" />
+                <TextBlock Grid.Column="3" Text="{loc:Loc Master_Metric_Target}" Theme="{StaticResource Text.Small}" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Metrics}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type assist:MasterMetricRow}">
+                    <Grid Margin="0,3,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Label}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Before}" Theme="{StaticResource Text.Value}" />
+                      <TextBlock Grid.Column="2" Text="{Binding After}" Theme="{StaticResource Text.Value}" />
+                      <TextBlock Grid.Column="3" Text="{Binding Target}" Theme="{StaticResource Text.Value}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+        <!-- Rechts: Klangbalance, Lautheit, Stärke, Vergleich -->
+        <StackPanel Grid.Column="2">
+          <controls:TonalBalanceDisplay controls:DisplayScope.IsScreen="True" Height="190" MixCurve="{Binding MixCurve}" TargetCurve="{Binding TargetCurve}"
+                                        ResultCurve="{Binding ResultCurve}" loc:ContextHelp.Key="Help_MasterCurves" />
+          <WrapPanel Margin="0,6,0,0">
+            <TextBlock Text="{loc:Loc Master_CurveMix}" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,0,12,0" />
+            <TextBlock Text="{loc:Loc Master_CurveTarget}" Foreground="{DynamicResource Brush.Accent.Text}" Margin="0,0,12,0" />
+            <TextBlock Text="{loc:Loc Master_CurveResult}" Foreground="{DynamicResource Brush.Status.Ok.Text}" />
+          </WrapPanel>
+          <TextBlock Text="{Binding LoudnessText}" FontSize="{DynamicResource FontSize.Heading}" FontWeight="Bold" Margin="0,14,0,0" />
+          <TextBlock Text="{Binding ResultText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+          <DockPanel Margin="0,16,0,0" loc:ContextHelp.Key="Help_MasterIntensity">
+            <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Master_Intensity}" Width="90" VerticalAlignment="Center" />
+            <TextBlock DockPanel.Dock="Right" Text="{Binding IntensityText}" Theme="{StaticResource Text.Value}" Width="48" TextAlignment="Right"
+                       VerticalAlignment="Center" />
+            <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.25" Value="{Binding Intensity}"
+                    AutomationProperties.Name="{loc:Loc Master_Intensity}" />
+          </DockPanel>
+          <TextBlock Text="{loc:Loc Master_Compare}" Theme="{StaticResource Text.Overline}" Margin="0,16,0,6" />
+          <DockPanel loc:ContextHelp.Key="Help_MasterCompare">
+            <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Content="▶ ⏸" Command="{Binding TogglePlaybackCommand}" Width="56" Margin="0,0,8,0"
+                    AutomationProperties.Name="{loc:Loc Master_Play}" loc:ContextHelp.Title="{loc:Loc Master_Play}" loc:ContextHelp.CommandId="transport.toggle" />
+            <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3">
+              <UniformGrid Rows="1">
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MasterCompare" Content="{loc:Loc Master_Compare_Original}"
+                             IsChecked="{Binding CompareMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static assist:MasterCompareMode.Original}}" />
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MasterCompare" Content="{loc:Loc Master_Compare_Mastered}"
+                             IsChecked="{Binding CompareMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static assist:MasterCompareMode.Mastered}}" />
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MasterCompare" Content="{loc:Loc Master_Compare_Reference}"
+                             IsEnabled="{Binding CanCompareReference}"
+                             IsChecked="{Binding CompareMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static assist:MasterCompareMode.Reference}}" />
+              </UniformGrid>
+            </Border>
+          </DockPanel>
+          <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Master_LoudnessCompensation}" IsChecked="{Binding IsLoudnessCompensated}" Margin="0,8,0,0"
+                    loc:ContextHelp.Key="Help_MasterCompensation" />
+          <!-- Ziel und Charakter lassen sich hier noch ändern -->
+          <Grid Margin="0,16,0,0" IsVisible="{Binding Level.IsAtLeastStandard}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="8" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ComboBox Grid.Column="0" ItemsSource="{Binding Targets}" DisplayMemberBinding="{Binding Title}" SelectedValueBinding="{Binding Key}"
+                      SelectedValue="{Binding SelectedTargetKey}" AutomationProperties.Name="{loc:Loc Master_TargetHeading}" loc:ContextHelp.Key="Help_MasterTarget" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding Characters}" DisplayMemberBinding="{Binding Title}" SelectedValueBinding="{Binding Character}"
+                      SelectedValue="{Binding Character}" AutomationProperties.Name="{loc:Loc Master_CharacterHeading}" loc:ContextHelp.Key="Help_MasterCharacter" />
+          </Grid>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</controls:ChromeWindow>

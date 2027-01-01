@@ -82,7 +82,6 @@ internal sealed class RondoDrawingCanvas(Visual owner) : IRondoCanvas
             }
         }
 
-        geometry.Freeze();
         _context!.DrawGeometry(fillColor == 0 ? null : brushFor(fillColor), penFor(lineColor, lineWidth, isDashed: false), geometry);
     }
 
@@ -93,8 +92,7 @@ internal sealed class RondoDrawingCanvas(Visual owner) : IRondoCanvas
         if (!_glows.TryGetValue(quantized, out RadialGradientBrush? brush))
         {
             Color inner = toColor(quantized);
-            brush = new RadialGradientBrush(inner, Color.FromArgb(0, inner.R, inner.G, inner.B));
-            brush.Freeze();
+            brush = Gradients.Radial(inner, Color.FromArgb(0, inner.R, inner.G, inner.B));
             _glows[quantized] = brush;
         }
 
@@ -139,7 +137,6 @@ internal sealed class RondoDrawingCanvas(Visual owner) : IRondoCanvas
         if (!_brushes.TryGetValue(quantized, out SolidColorBrush? brush))
         {
             brush = new SolidColorBrush(toColor(quantized));
-            brush.Freeze();
             _brushes[quantized] = brush;
         }
 
@@ -151,14 +148,13 @@ internal sealed class RondoDrawingCanvas(Visual owner) : IRondoCanvas
         (uint, int, bool) key = (quantize(color), (int)Math.Round(width * 4.0), isDashed);
         if (!_pens.TryGetValue(key, out Pen? pen))
         {
-            pen = new Pen(brushFor(color), Math.Max(0.25, key.Item2 / 4.0)) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+            pen = new Pen(brushFor(color), Math.Max(0.25, key.Item2 / 4.0)) { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
             if (isDashed)
             {
                 pen.DashStyle = new DashStyle([3.0, 2.5], 0.0);
-                pen.DashCap = PenLineCap.Flat;
+                pen.LineCap = PenLineCap.Flat;
             }
 
-            pen.Freeze();
             _pens[key] = pen;
         }
 

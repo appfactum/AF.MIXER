@@ -1,0 +1,336 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:controls="using:AF.Mixer.App.Controls" xmlns:views="using:AF.Mixer.App.Views" xmlns:converters="using:AF.Mixer.App.Converters"
+             xmlns:automation="clr-namespace:AF.Mixer.ViewModels.Automation;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.AutomationView">
+  <!--
+       DataContext: MainViewModel. Automation: oben Modus, Zeichenwerkzeuge, „Automation folgt Clips“ und Raster; darunter das
+       Lineal des Arrangements (gleicher Ausschnitt), je Kanal eine Zeile mit Clips und darunter seine Automationsspuren.
+       Rechts die Parameter des gewählten Kanals und die Erklärung der Modi. Stufe: Bereich „Automation“
+       (Einstieg: Lesen/Touch, Linie/Rampe; Experte: Zahlenfelder für den gewählten Punkt, flachere Spuren).
+       -->
+  <UserControl.Resources>
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:NotNullToVisibilityConverter x:Key="NotNullToVisibility" />
+    <ControlTheme x:Key="Border.HeaderColumn" TargetType="Border">
+      <Setter Property="Width" Value="{Binding DataContext.TrackHeaderWidth, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="0,0,1,1" />
+    </ControlTheme>
+    <ControlTheme x:Key="Grid.LaneRow" TargetType="Grid">
+      <Setter Property="Height" Value="{StaticResource Size.Automation.Lane}" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding DataContext.Complexity.Automation.IsExpert, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+            <wpf:Setter Property="Height" Value="{StaticResource Size.Automation.Lane.Expert}" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Modus-Kennzeichen an der Spur: Touch, Latch, Schreiben, Trim in Akzentfarbe -->
+    <ControlTheme x:Key="Border.ModeBadge" TargetType="Border">
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Xs}" />
+      <Setter Property="Padding" Value="5,0" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding IsModeHighlighted}" Value="True">
+            <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+            <wpf:Setter Property="{x:Static TextElement.ForegroundProperty}" Value="{DynamicResource Brush.On.Accent}" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Segment (Modus, Werkzeug) -->
+    <DataTemplate x:Key="ModeChoiceTemplate">
+      <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{Binding Name}" IsChecked="{Binding IsSelected}" Margin="0,0,2,0"
+                   loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_AutomationMode" />
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="{StaticResource GridLength.Automation.Panel}" />
+    </Grid.ColumnDefinitions>
+    <!-- ===== Spuren ===== -->
+    <Grid Grid.Column="0" wpf:InputEvents.PreviewMouseWheel="Root_PreviewMouseWheel">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="{StaticResource GridLength.Toolbar}" />
+        <RowDefinition Height="{StaticResource GridLength.Ruler}" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <!-- Werkzeugleiste -->
+      <Border Grid.Row="0" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
+              Padding="12,0" DataContext="{Binding AutomationView}">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="{loc:Loc Automation_ModeLabel}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Key="Help_AutomationMode">
+            <ItemsControl ItemsSource="{Binding ModeChoices}" ItemTemplate="{StaticResource ModeChoiceTemplate}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+          </Border>
+          <TextBlock Text="{loc:Loc Automation_DrawLabel}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="16,0,8,0" />
+          <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" loc:ContextHelp.Key="Help_AutomationTool">
+            <ItemsControl ItemsSource="{Binding ToolChoices}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{Binding Name}" IsChecked="{Binding IsSelected}" Margin="0,0,2,0"
+                               loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_AutomationTool" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+          <ToggleButton Theme="{StaticResource ToggleButton.Small}" Width="NaN" Height="30" Padding="10,0" Margin="16,0,0,0" Content="{loc:Loc Automation_FollowClips}"
+                        IsChecked="{Binding IsFollowingClips}" loc:ContextHelp.Key="Help_AutomationFollowClips" />
+          <Button Theme="{StaticResource Button.Dropdown}" Margin="8,0,0,0" loc:DropDownMenu.OpensOnClick="True" loc:ContextHelp.Key="Help_AutomationGrid">
+            <Button.ContextMenu>
+              <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding GridMenu}" />
+            </Button.ContextMenu>
+            <TextBlock TextTrimming="CharacterEllipsis">
+              <Run Text="{Binding GridText, Mode=OneWay}" />
+            </TextBlock>
+          </Button>
+        </StackPanel>
+      </Border>
+      <!-- Lineal (gleicher Ausschnitt wie im Arrangement) -->
+      <Border Grid.Row="1" Grid.Column="0" Theme="{StaticResource Border.HeaderColumn}" Padding="8,0" DataContext="{Binding Arrangement}">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Theme="{StaticResource Button.Secondary}" Content="−" Width="30" Padding="0" Command="{Binding ZoomOutCommand}"
+                  loc:ContextHelp.Title="{loc:Loc Arrangement_ZoomOut}" AutomationProperties.Name="{loc:Loc Arrangement_ZoomOut}" loc:ContextHelp.Key="Help_Zoom" />
+          <Button Theme="{StaticResource Button.Secondary}" Content="+" Width="30" Padding="0" Margin="4,0,0,0" Command="{Binding ZoomInCommand}"
+                  loc:ContextHelp.Title="{loc:Loc Arrangement_ZoomIn}" AutomationProperties.Name="{loc:Loc Arrangement_ZoomIn}" loc:ContextHelp.Key="Help_Zoom" />
+          <Button Theme="{StaticResource Button.Secondary}" Content="↔" Width="30" Padding="0" Margin="4,0,0,0" Command="{Binding ZoomToFitCommand}"
+                  loc:ContextHelp.Title="{loc:Loc Arrangement_ZoomToFit}" AutomationProperties.Name="{loc:Loc Arrangement_ZoomToFit}" loc:ContextHelp.Key="Help_Zoom" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Row="1" Grid.Column="1" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" DataContext="{Binding Arrangement}">
+        <controls:TimelineRuler Sections="{Binding Sections}" PixelsPerBeat="{Binding PixelsPerBeat}" HorizontalOffsetBeats="{Binding HorizontalOffsetBeats}"
+                                BeatsPerBar="{Binding BeatsPerBar}" Meter="{Binding Meter}" SeekCommand="{Binding SeekCommand}" IsLoopEnabled="{Binding IsLoopEnabled}"
+                                LoopStartBeat="{Binding LoopStartBeat}" LoopEndBeat="{Binding LoopEndBeat}" LoopRangeCommand="{Binding SetLoopRangeCommand}"
+                                LoopSnapBeats="{Binding ClipSnapBeats}" loc:ContextHelp.Key="Help_Ruler" />
+      </Border>
+      <!-- Kanäle mit ihren Spuren -->
+      <ScrollViewer Grid.Row="2" Grid.ColumnSpan="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel>
+          <ItemsControl>
+            <!-- Vollbild: alle Kanäle; in den Details der Spur nur die gewählte Spur -->
+            <ItemsControl.Theme>
+              <ControlTheme TargetType="ItemsControl">
+                <Setter Property="ItemsSource" Value="{Binding AutomationView.Rows}" />
+                <Setter Property="wpf:Triggers.Style">
+                  <wpf:TriggerCollection>
+                    <wpf:DataTrigger Binding="{Binding ShowsSelectedTrackOnly, RelativeSource={RelativeSource AncestorType=views:AutomationView}}" Value="True">
+                      <wpf:Setter Property="ItemsSource" Value="{Binding AutomationView.SelectedRows}" />
+                    </wpf:DataTrigger>
+                  </wpf:TriggerCollection>
+                </Setter>
+              </ControlTheme>
+            </ItemsControl.Theme>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type automation:AutomationChannelRowViewModel}">
+                <StackPanel>
+                  <!-- Kanalzeile: Farbe, Name, Untertitel, Aufklappen; rechts die Clips -->
+                  <Grid Height="{StaticResource Size.Automation.ChannelRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Padding="10,6" Cursor="Hand" loc:ContextHelp.Key="Help_AutomationChannel">
+                      <Border.Theme>
+                        <ControlTheme TargetType="Border" BasedOn="{StaticResource Border.HeaderColumn}">
+                          <Setter Property="wpf:Triggers.Style">
+                            <wpf:TriggerCollection BasedOn="{StaticResource Border.HeaderColumn}">
+                              <wpf:DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                              </wpf:DataTrigger>
+                            </wpf:TriggerCollection>
+                          </Setter>
+                        </ControlTheme>
+                      </Border.Theme>
+                      <wpf:InputBindings.Items>
+                        <wpf:InputBindingCollection>
+                          <wpf:MouseBinding Gesture="LeftClick" Command="{Binding SelectCommand}" />
+                        </wpf:InputBindingCollection>
+                      </wpf:InputBindings.Items>
+                      <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="4" CornerRadius="2" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+                        <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{Binding ExpandGlyph}" Command="{Binding ToggleExpandedCommand}"
+                                VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Automation_Expand}" AutomationProperties.Name="{loc:Loc Automation_Expand}"
+                                loc:ContextHelp.Key="Help_AutomationExpand" />
+                        <StackPanel Margin="10,0,4,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Subtitle}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                    <Border Grid.Column="1" Background="{DynamicResource Brush.Surface.Lane}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
+                      <controls:TrackLaneView Clips="{Binding Track.Clips}" IsHitTestVisible="False" ClipVerticalInset="6"
+                                              IsVisible="{Binding Track, Converter={StaticResource NotNullToVisibility}}"
+                                              Arrangement="{Binding DataContext.Arrangement, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              TrackBrush="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
+                                              PixelsPerBeat="{Binding DataContext.Arrangement.PixelsPerBeat, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              HorizontalOffsetBeats="{Binding DataContext.Arrangement.HorizontalOffsetBeats, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              BeatsPerBar="{Binding DataContext.Arrangement.BeatsPerBar, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              Meter="{Binding DataContext.Arrangement.Meter, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              loc:ContextHelp.Key="Help_AutomationClips" />
+                    </Border>
+                  </Grid>
+                  <!-- Automationsspuren -->
+                  <ItemsControl ItemsSource="{Binding Lanes}" IsVisible="{Binding IsExpanded}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="{x:Type automation:AutomationLaneViewModel}">
+                        <Grid Theme="{StaticResource Grid.LaneRow}">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                          </Grid.ColumnDefinitions>
+                          <Border Grid.Column="0" Theme="{StaticResource Border.HeaderColumn}" Padding="24,6,10,6" loc:ContextHelp.Key="Help_AutomationLane">
+                            <Border.ContextMenu>
+                              <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
+                            </Border.ContextMenu>
+                            <StackPanel VerticalAlignment="Center">
+                              <DockPanel>
+                                <Border DockPanel.Dock="Right" Theme="{StaticResource Border.ModeBadge}" Margin="6,0,0,0" VerticalAlignment="Center">
+                                  <TextBlock Text="{Binding ModeText}" FontSize="{DynamicResource FontSize.Caption}" />
+                                </Border>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding ValueText}" Theme="{StaticResource Text.Value}"
+                                           FontFamily="{StaticResource FontFamily.Mono}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                              </DockPanel>
+                              <TextBlock Text="{Binding Subtitle}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                              <TextBlock Text="{Binding ModulationText}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Modulation.Text}"
+                                         IsVisible="{Binding HasModulation}" />
+                              <!-- Experte: gewählter Punkt als Zahlen -->
+                              <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                <StackPanel.Theme>
+                                  <ControlTheme TargetType="StackPanel">
+                                    <Setter Property="IsVisible" Value="False" />
+                                    <Setter Property="wpf:Triggers.Style">
+                                      <wpf:TriggerCollection>
+                                        <wpf:MultiTrigger>
+                                          <wpf:MultiTrigger.Conditions>
+                                            <wpf:Condition Binding="{Binding HasSelectedPoint}" Value="True" />
+                                            <wpf:Condition Binding="{Binding DataContext.Complexity.Automation.IsExpert, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                           Value="True" />
+                                          </wpf:MultiTrigger.Conditions>
+                                          <wpf:Setter Property="IsVisible" Value="True" />
+                                        </wpf:MultiTrigger>
+                                      </wpf:TriggerCollection>
+                                    </Setter>
+                                  </ControlTheme>
+                                </StackPanel.Theme>
+                                <TextBox Width="76" Text="{Binding SelectedPointBeatText, UpdateSourceTrigger=LostFocus}" FontSize="{DynamicResource FontSize.Caption}"
+                                         loc:ContextHelp.Title="{loc:Loc Automation_PointPosition}" AutomationProperties.Name="{loc:Loc Automation_PointPosition}"
+                                         loc:ContextHelp.Key="Help_AutomationPointNumbers" />
+                                <TextBox Width="64" Margin="4,0,0,0" Text="{Binding SelectedPointValueText, UpdateSourceTrigger=LostFocus}"
+                                         FontSize="{DynamicResource FontSize.Caption}" loc:ContextHelp.Title="{loc:Loc Automation_PointValue}"
+                                         AutomationProperties.Name="{loc:Loc Automation_PointValue}" loc:ContextHelp.Key="Help_AutomationPointNumbers" />
+                              </StackPanel>
+                            </StackPanel>
+                          </Border>
+                          <Border Grid.Column="1" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
+                            <controls:AutomationLaneCanvas Lane="{Binding}" loc:ContextHelp.Key="Help_AutomationCanvas"
+                                                           OwnerView="{Binding DataContext.AutomationView, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           Background="{DynamicResource Brush.Surface.Lane}" BarLineBrush="{DynamicResource Brush.Lane.Line}"
+                                                           BeatLineBrush="{DynamicResource Brush.Surface.Lane}" TextBrush="{DynamicResource Brush.Text.Primary}"
+                                                           PointFill="{DynamicResource Brush.Surface.Panel}" CurveBrush="{DynamicResource Brush.Accent}"
+                                                           ModulationBrush="{DynamicResource Brush.Modulation}" LabelFontSize="{DynamicResource FontSize.Caption}"
+                                                           PixelsPerBeat="{Binding DataContext.Arrangement.PixelsPerBeat, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           HorizontalOffsetBeats="{Binding DataContext.Arrangement.HorizontalOffsetBeats, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           BeatsPerBar="{Binding DataContext.Arrangement.BeatsPerBar, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           Meter="{Binding DataContext.Arrangement.Meter, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                          </Border>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+      <!-- Abspiellinie -->
+      <Canvas Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" IsHitTestVisible="False" ClipToBounds="True" DataContext="{Binding Arrangement}">
+        <Rectangle Width="2" Fill="{DynamicResource Brush.Accent}" Height="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=Canvas}}"
+                   Canvas.Left="{Binding PlayheadPixelX}" />
+      </Canvas>
+      <!-- Horizontaler Ausschnitt -->
+      <ScrollBar Grid.Row="3" Grid.Column="1" Theme="{StaticResource ScrollBar.Timeline}" DataContext="{Binding Arrangement}" Minimum="0"
+                 Maximum="{Binding ScrollMaximumBeats}" ViewportSize="{Binding VisibleBeats}" Value="{Binding HorizontalOffsetBeats, Mode=TwoWay}" SmallChange="1"
+                 LargeChange="16" />
+      <!-- Fußzeile -->
+      <Border Grid.Row="4" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0"
+              Padding="12,6">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}">
+            <Run Text="{loc:Loc Automation_SampleAccurate}" />
+            <Run Text=" · " />
+            <Run Text="{Binding AutomationView.AutomationCountText, Mode=OneWay}" />
+          </TextBlock>
+          <TextBlock Text="{loc:Loc Automation_FooterHint}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                     TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </Border>
+    </Grid>
+    <!-- ===== Rechts: Parameter, Modi ===== -->
+    <Border Grid.Column="1" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
+            DataContext="{Binding AutomationView}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,14">
+        <StackPanel>
+          <TextBlock Text="{Binding ParameterPanelTitle}" Theme="{StaticResource Text.Heading}" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Loc Automation_ParametersHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,8" />
+          <ItemsControl ItemsSource="{Binding ParameterOptions}" loc:ContextHelp.Key="Help_AutomationParameters">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type automation:AutomationParameterOptionViewModel}">
+                <DockPanel Margin="0,3">
+                  <Border DockPanel.Dock="Right" CornerRadius="{StaticResource Radius.Xs}" Padding="5,1" Background="{DynamicResource Brush.Accent.Soft}"
+                          IsVisible="{Binding IsAutomated}">
+                    <TextBlock Text="{loc:Loc Automation_Automated}" FontSize="{DynamicResource FontSize.Caption}" Foreground="{DynamicResource Brush.Accent.Text}" />
+                  </Border>
+                  <CheckBox Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsShown}" Foreground="{DynamicResource Brush.Text.Primary}"
+                            VerticalContentAlignment="Center">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  </CheckBox>
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <!-- Plugin-Parameter folgen mit den Plugins (Etappe 9) -->
+          <Grid Margin="0,12,0,0" IsVisible="{Binding Level.IsAtLeastStandard}">
+            <Rectangle RadiusX="8" RadiusY="8" Stroke="{DynamicResource Brush.Text.Secondary}" StrokeThickness="1" StrokeDashArray="4,3" />
+            <TextBlock Text="{loc:Loc Automation_PluginHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="10,8" />
+          </Grid>
+          <TextBlock Text="{loc:Loc Automation_ModesTitle}" Theme="{StaticResource Text.Heading}" Margin="0,20,0,6" />
+          <ItemsControl ItemsSource="{Binding ModeChoices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="0,0,0,8">
+                  <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" />
+                  <TextBlock Text="{Binding Explanation}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

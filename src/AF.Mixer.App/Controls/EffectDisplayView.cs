@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Media;
 using AF.Mixer.ViewModels.Devices;
@@ -12,15 +11,15 @@ namespace AF.Mixer.App.Controls;
 /// Griffe) und lässt die Griffe ziehen. Doppelklick setzt einen Griff auf den Standard. Tastatur: Pfeile verschieben
 /// den gewählten Griff (Umschalt: weiter), Bild auf/ab wählt den Griff, Entf setzt ihn zurück.
 /// </summary>
-public sealed class EffectDisplayView : FrameworkElement
+public sealed class EffectDisplayView : WpfElement
 {
     /// <summary>Das Bild.</summary>
-    public static readonly DependencyProperty SceneProperty = DependencyProperty.Register(
-        nameof(Scene), typeof(DisplayScene), typeof(EffectDisplayView), new FrameworkPropertyMetadata(DisplayScene.Empty, FrameworkPropertyMetadataOptions.AffectsRender, OnSceneChanged));
+    public static readonly StyledProperty<DisplayScene> SceneProperty = DependencyProperty.Register<EffectDisplayView, DisplayScene>(
+        nameof(Scene), new FrameworkPropertyMetadata(DisplayScene.Empty, FrameworkPropertyMetadataOptions.AffectsRender, OnSceneChanged));
 
     /// <summary>Die Effektkarte, an die gezogene Griffe gehen.</summary>
-    public static readonly DependencyProperty EffectProperty = DependencyProperty.Register(
-        nameof(Effect), typeof(EffectViewModel), typeof(EffectDisplayView), new FrameworkPropertyMetadata(null));
+    public static readonly StyledProperty<EffectViewModel?> EffectProperty = DependencyProperty.Register<EffectDisplayView, EffectViewModel?>(
+        nameof(Effect), new FrameworkPropertyMetadata(null));
 
     private const double HandleHitSlop = 5.0;
     private const double CornerRadius = 4.0;
@@ -34,8 +33,6 @@ public sealed class EffectDisplayView : FrameworkElement
     public EffectDisplayView()
     {
         Focusable = true;
-        FocusVisualStyle = null;
-        SnapsToDevicePixels = true;
         ClipToBounds = true;
     }
 
@@ -161,7 +158,7 @@ public sealed class EffectDisplayView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         if (_draggedHandle is not null)
@@ -235,14 +232,14 @@ public sealed class EffectDisplayView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         InvalidateVisual();
@@ -314,12 +311,11 @@ public sealed class EffectDisplayView : FrameworkElement
         switch (shape.Kind)
         {
             case DisplayShapeKind.Line when shape.Points.Count > 1:
-                Pen pen = new(brush, shape.Thickness) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+                Pen pen = new(brush, shape.Thickness) { LineJoin = PenLineJoin.Round, LineCap = PenLineCap.Round };
                 if (shape.IsDashed)
                 {
                     pen.DashStyle = new DashStyle([3.0 / shape.Thickness, 3.0 / shape.Thickness], 0.0);
-                    pen.StartLineCap = PenLineCap.Flat;
-                    pen.EndLineCap = PenLineCap.Flat;
+                    pen.LineCap = PenLineCap.Flat;
                 }
 
                 drawingContext.DrawGeometry(null, pen, Polyline(shape.Points.Select(At), isClosed: false));
@@ -388,7 +384,6 @@ public sealed class EffectDisplayView : FrameworkElement
             }
         }
 
-        geometry.Freeze();
         return geometry;
     }
 

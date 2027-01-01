@@ -1,7 +1,6 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using AF.Mixer.Model;
@@ -18,34 +17,28 @@ namespace AF.Mixer.App.Controls;
 public sealed class TempoLaneView : TimelineElementBase
 {
     /// <summary>Tempospur.</summary>
-    public static readonly DependencyProperty TempoTrackProperty = DependencyProperty.Register(
-        nameof(TempoTrack), typeof(TempoTrackViewModel), typeof(TempoLaneView),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnTempoTrackChanged));
+    public static readonly StyledProperty<TempoTrackViewModel?> TempoTrackProperty = DependencyProperty.Register<TempoLaneView, TempoTrackViewModel?>(
+        nameof(TempoTrack), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnTempoTrackChanged));
 
     /// <summary>Farbe der Kurve.</summary>
-    public static readonly DependencyProperty CurveBrushProperty = DependencyProperty.Register(
-        nameof(CurveBrush), typeof(Brush), typeof(TempoLaneView),
-        new FrameworkPropertyMetadata(Brushes.DarkOrange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> CurveBrushProperty = DependencyProperty.Register<TempoLaneView, Brush>(
+        nameof(CurveBrush), new FrameworkPropertyMetadata(Brushes.DarkOrange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hintergrund der Punkte und Beschriftungen.</summary>
-    public static readonly DependencyProperty PointFillProperty = DependencyProperty.Register(
-        nameof(PointFill), typeof(Brush), typeof(TempoLaneView),
-        new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> PointFillProperty = DependencyProperty.Register<TempoLaneView, Brush>(
+        nameof(PointFill), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Taktartmarken.</summary>
-    public static readonly DependencyProperty SignatureBrushProperty = DependencyProperty.Register(
-        nameof(SignatureBrush), typeof(Brush), typeof(TempoLaneView),
-        new FrameworkPropertyMetadata(Brushes.SlateBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SignatureBrushProperty = DependencyProperty.Register<TempoLaneView, Brush>(
+        nameof(SignatureBrush), new FrameworkPropertyMetadata(Brushes.SlateBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Radius der Punkte.</summary>
-    public static readonly DependencyProperty PointRadiusProperty = DependencyProperty.Register(
-        nameof(PointRadius), typeof(double), typeof(TempoLaneView),
-        new FrameworkPropertyMetadata(4.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> PointRadiusProperty = DependencyProperty.Register<TempoLaneView, double>(
+        nameof(PointRadius), new FrameworkPropertyMetadata(4.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Deckkraft der Fläche unter der Kurve.</summary>
-    public static readonly DependencyProperty AreaOpacityProperty = DependencyProperty.Register(
-        nameof(AreaOpacity), typeof(double), typeof(TempoLaneView),
-        new FrameworkPropertyMetadata(0.14, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> AreaOpacityProperty = DependencyProperty.Register<TempoLaneView, double>(
+        nameof(AreaOpacity), new FrameworkPropertyMetadata(0.14, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double VerticalInset = 8.0;
     private const double HitRadius = 7.0;
@@ -63,7 +56,6 @@ public sealed class TempoLaneView : TimelineElementBase
     public TempoLaneView()
     {
         Focusable = true;
-        FocusVisualStyle = null;
         ClipToBounds = true;
         Cursor = Cursors.Cross;
     }
@@ -125,7 +117,6 @@ public sealed class TempoLaneView : TimelineElementBase
 
         // Taktartwechsel als gestrichelte Marke mit Beschriftung.
         Pen signaturePen = new(SignatureBrush, 1.0) { DashStyle = DashStyles.Dash };
-        signaturePen.Freeze();
         foreach (TimeSignatureMarker marker in tempoTrack.TimeSignatureMarkers)
         {
             double markerX = Math.Round(BeatToPixel(marker.Beat)) + 0.5;
@@ -149,7 +140,6 @@ public sealed class TempoLaneView : TimelineElementBase
             context.LineTo(new Point(curvePoints[^1].X, height), isStroked: false, isSmoothJoin: false);
         }
 
-        area.Freeze();
         drawingContext.DrawGeometry(WithOpacity(CurveBrush, AreaOpacity), null, area);
         StreamGeometry line = new();
         using (StreamGeometryContext context = line.Open())
@@ -158,7 +148,6 @@ public sealed class TempoLaneView : TimelineElementBase
             context.PolyLineTo(curvePoints, isStroked: true, isSmoothJoin: false);
         }
 
-        line.Freeze();
         drawingContext.DrawGeometry(null, CreateFrozenPen(CurveBrush, 2.0), line);
 
         // Punkte mit Tempo daneben (wenn Platz ist).
@@ -297,7 +286,7 @@ public sealed class TempoLaneView : TimelineElementBase
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         if (_draggedPoint is not null && _hasMoved)
@@ -328,12 +317,12 @@ public sealed class TempoLaneView : TimelineElementBase
 
         ContextMenu menu = new()
         {
-            Style = (Style)FindResource("ContextMenu.Bound"),
+            Theme = (Style)FindResource("ContextMenu.Bound"),
             ItemsSource = hitPoint is null ? tempoTrack.LaneMenu(PixelToBeat(position.X)) : tempoTrack.PointMenu(hitPoint),
             PlacementTarget = this,
-            Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint,
+            Placement = PlacementMode.Pointer,
         };
-        menu.IsOpen = true;
+        menu.OpenAtTarget();
         e.Handled = true;
     }
 

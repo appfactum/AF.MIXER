@@ -13,31 +13,31 @@ namespace AF.Mixer.App.Controls;
 /// höher geklickt, desto lauter); Ziehen an einer Kante ändert Tasten- bzw. Anschlagsbereich, Ziehen der Zone verschiebt
 /// sie über die Tasten. Klick auf eine Taste spielt sie. Zonen einer Bibliothek lassen sich nur wählen.
 /// </summary>
-public sealed class SamplerZoneMapView : FrameworkElement
+public sealed class SamplerZoneMapView : WpfElement
 {
     /// <summary>Die Zonen.</summary>
-    public static readonly DependencyProperty ZonesProperty = DependencyProperty.Register(
-        nameof(Zones), typeof(IReadOnlyList<SamplerZoneCellViewModel>), typeof(SamplerZoneMapView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<SamplerZoneCellViewModel>?> ZonesProperty = DependencyProperty.Register<SamplerZoneMapView, IReadOnlyList<SamplerZoneCellViewModel>?>(
+        nameof(Zones), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Tiefste gezeigte Taste.</summary>
-    public static readonly DependencyProperty LowKeyProperty = DependencyProperty.Register(
-        nameof(LowKey), typeof(int), typeof(SamplerZoneMapView), new FrameworkPropertyMetadata(36, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> LowKeyProperty = DependencyProperty.Register<SamplerZoneMapView, int>(
+        nameof(LowKey), new FrameworkPropertyMetadata(36, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Höchste gezeigte Taste.</summary>
-    public static readonly DependencyProperty HighKeyProperty = DependencyProperty.Register(
-        nameof(HighKey), typeof(int), typeof(SamplerZoneMapView), new FrameworkPropertyMetadata(83, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> HighKeyProperty = DependencyProperty.Register<SamplerZoneMapView, int>(
+        nameof(HighKey), new FrameworkPropertyMetadata(83, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Gewählte Zone (Platz in der Liste; −1 = keine).</summary>
-    public static readonly DependencyProperty SelectedIndexProperty = DependencyProperty.Register(
-        nameof(SelectedIndex), typeof(int), typeof(SamplerZoneMapView), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> SelectedIndexProperty = DependencyProperty.Register<SamplerZoneMapView, int>(
+        nameof(SelectedIndex), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Taste, auf die beim Ziehen von Dateien gezeigt wird (−1 = keine).</summary>
-    public static readonly DependencyProperty HighlightedKeyProperty = DependencyProperty.Register(
-        nameof(HighlightedKey), typeof(int), typeof(SamplerZoneMapView), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> HighlightedKeyProperty = DependencyProperty.Register<SamplerZoneMapView, int>(
+        nameof(HighlightedKey), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Der Editor (wählt, ändert und spielt).</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(SamplerEditorViewModel), typeof(SamplerZoneMapView), new PropertyMetadata(null));
+    public static readonly StyledProperty<SamplerEditorViewModel?> EditorProperty = DependencyProperty.Register<SamplerZoneMapView, SamplerEditorViewModel?>(
+        nameof(Editor), new PropertyMetadata(null));
 
     private const double GutterWidth = 34;
     private const double KeyboardHeight = 58;
@@ -178,9 +178,7 @@ public sealed class SamplerZoneMapView : FrameworkElement
             (int lowKey, int highKey, int lowVelocity, int highVelocity) = DisplayedRange(zone);
             Rect rect = ZoneRect(lowKey, highKey, lowVelocity, highVelocity, keyWidth, gridHeight);
             Brush color = TryFindResource(zone.ColorKey) as Brush ?? Brushes.SlateGray;
-            Brush fill = color.Clone();
-            fill.Opacity = 0.35 + (0.55 * highVelocity / 127.0);
-            fill.Freeze();
+            Brush fill = color.WithOpacity(0.35 + (0.55 * highVelocity / 127.0));
             bool isSelected = zone.Index == SelectedIndex;
             Pen? outline = isSelected ? new Pen(primary, 2) : zone.Trigger == SampleTrigger.Release ? new Pen(color, 1) { DashStyle = DashStyles.Dash } : null;
             drawingContext.DrawRoundedRectangle(fill, outline, rect, 2, 2);
@@ -357,7 +355,7 @@ public sealed class SamplerZoneMapView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         if (Editor is { } editor)
@@ -471,35 +469,35 @@ public sealed class SamplerZoneMapView : FrameworkElement
 /// Überblendung am Ende. Start, Ende und die Schleifenpunkte lassen sich ziehen; der Wert geht beim Loslassen ans
 /// ViewModel (ein Rückgängig-Schritt; die Schleifenpunkte rasten dort im Nulldurchgang ein).
 /// </summary>
-public sealed class SamplerWaveformView : FrameworkElement
+public sealed class SamplerWaveformView : WpfElement
 {
     /// <summary>Minimum/Maximum-Paare (−1 … +1).</summary>
-    public static readonly DependencyProperty PeaksProperty = DependencyProperty.Register(
-        nameof(Peaks), typeof(IReadOnlyList<double>), typeof(SamplerWaveformView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<double>?> PeaksProperty = DependencyProperty.Register<SamplerWaveformView, IReadOnlyList<double>?>(
+        nameof(Peaks), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Beginn 0 … 1.</summary>
-    public static readonly DependencyProperty StartProperty = Fraction(nameof(Start), 0.0);
+    public static readonly StyledProperty<double> StartProperty = Fraction(nameof(Start), 0.0);
 
     /// <summary>Ende 0 … 1.</summary>
-    public static readonly DependencyProperty EndProperty = Fraction(nameof(End), 1.0);
+    public static readonly StyledProperty<double> EndProperty = Fraction(nameof(End), 1.0);
 
     /// <summary>Schleifenanfang 0 … 1.</summary>
-    public static readonly DependencyProperty LoopStartProperty = Fraction(nameof(LoopStart), 0.0);
+    public static readonly StyledProperty<double> LoopStartProperty = Fraction(nameof(LoopStart), 0.0);
 
     /// <summary>Schleifenende 0 … 1.</summary>
-    public static readonly DependencyProperty LoopEndProperty = Fraction(nameof(LoopEnd), 1.0);
+    public static readonly StyledProperty<double> LoopEndProperty = Fraction(nameof(LoopEnd), 1.0);
 
     /// <summary>Länge der Überblendung als Anteil.</summary>
-    public static readonly DependencyProperty CrossfadeProperty = DependencyProperty.Register(
-        nameof(Crossfade), typeof(double), typeof(SamplerWaveformView), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> CrossfadeProperty = DependencyProperty.Register<SamplerWaveformView, double>(
+        nameof(Crossfade), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Schleife zeigen.</summary>
-    public static readonly DependencyProperty ShowsLoopProperty = DependencyProperty.Register(
-        nameof(ShowsLoop), typeof(bool), typeof(SamplerWaveformView), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> ShowsLoopProperty = DependencyProperty.Register<SamplerWaveformView, bool>(
+        nameof(ShowsLoop), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Griffe ziehen lassen (aus bei Zonen einer Bibliothek).</summary>
-    public static readonly DependencyProperty IsEditableProperty = DependencyProperty.Register(
-        nameof(IsEditable), typeof(bool), typeof(SamplerWaveformView), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsEditableProperty = DependencyProperty.Register<SamplerWaveformView, bool>(
+        nameof(IsEditable), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double Grip = 7;
     private int _dragging = -1;
@@ -585,9 +583,7 @@ public sealed class SamplerWaveformView : FrameworkElement
 
         if (ShowsLoop)
         {
-            Brush loopFill = loopBrush.Clone();
-            loopFill.Opacity = 0.18;
-            loopFill.Freeze();
+            Brush loopFill = loopBrush.WithOpacity(0.18);
             drawingContext.DrawRectangle(loopFill, null, new Rect(loopStart * width, 0, Math.Max(1, (loopEnd - loopStart) * width), height));
         }
 
@@ -607,7 +603,6 @@ public sealed class SamplerWaveformView : FrameworkElement
                 }
             }
 
-            geometry.Freeze();
             drawingContext.DrawGeometry(null, new Pen(wave, Math.Max(1.0, width / columns)), geometry);
         }
 
@@ -739,8 +734,8 @@ public sealed class SamplerWaveformView : FrameworkElement
         InvalidateVisual();
     }
 
-    private static DependencyProperty Fraction(string name, double defaultValue) => DependencyProperty.Register(
-        name, typeof(double), typeof(SamplerWaveformView), new FrameworkPropertyMetadata(defaultValue, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    private static StyledProperty<double> Fraction(string name, double defaultValue) => DependencyProperty.Register<SamplerWaveformView, double>(
+        name, new FrameworkPropertyMetadata(defaultValue, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     private (double Start, double End, double LoopStart, double LoopEnd) Positions()
     {
@@ -766,46 +761,46 @@ public sealed class SamplerWaveformView : FrameworkElement
 /// und den Chops als farbige Bereiche mit Nummer. Klick auf einen Chop wählt und spielt ihn, Ziehen an seinem Anfang oder
 /// Ende verschiebt die Kante, „von Hand“ legt ein Klick daneben einen neuen Chop. Mausrad: blättern, mit Strg: zoomen.
 /// </summary>
-public sealed class SamplerSongWaveformView : FrameworkElement
+public sealed class SamplerSongWaveformView : WpfElement
 {
     /// <summary>Minimum/Maximum-Paare des Songs.</summary>
-    public static readonly DependencyProperty PeaksProperty = Render(nameof(Peaks), typeof(IReadOnlyList<double>), null);
+    public static readonly StyledProperty<IReadOnlyList<double>?> PeaksProperty = Render<IReadOnlyList<double>?>(nameof(Peaks), null);
 
     /// <summary>Beträge je Spalte für Gesang, Melodie, Bass, Drums (leer ohne Stems).</summary>
-    public static readonly DependencyProperty StemPeaksProperty = Render(nameof(StemPeaks), typeof(IReadOnlyList<IReadOnlyList<double>>), null);
+    public static readonly StyledProperty<IReadOnlyList<IReadOnlyList<double>>?> StemPeaksProperty = Render<IReadOnlyList<IReadOnlyList<double>>?>(nameof(StemPeaks), null);
 
     /// <summary>Eingeschaltete Stems des Songs (Bit je Stem).</summary>
-    public static readonly DependencyProperty StemMaskProperty = Render(nameof(StemMask), typeof(int), 0b1111);
+    public static readonly StyledProperty<int> StemMaskProperty = Render<int>(nameof(StemMask), 0b1111);
 
     /// <summary>Die Chops (Pads mit Chop).</summary>
-    public static readonly DependencyProperty ChopsProperty = Render(nameof(Chops), typeof(IReadOnlyList<SamplerChopPadViewModel>), null);
+    public static readonly StyledProperty<IReadOnlyList<SamplerChopPadViewModel>?> ChopsProperty = Render<IReadOnlyList<SamplerChopPadViewModel>?>(nameof(Chops), null);
 
     /// <summary>Gewählter Chop.</summary>
-    public static readonly DependencyProperty SelectedIndexProperty = Render(nameof(SelectedIndex), typeof(int), -1);
+    public static readonly StyledProperty<int> SelectedIndexProperty = Render<int>(nameof(SelectedIndex), -1);
 
     /// <summary>Beginn des Ausschnitts 0 … 1.</summary>
-    public static readonly DependencyProperty ViewStartProperty = DependencyProperty.Register(
-        nameof(ViewStart), typeof(double), typeof(SamplerSongWaveformView), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly StyledProperty<double> ViewStartProperty = DependencyProperty.Register<SamplerSongWaveformView, double>(
+        nameof(ViewStart), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Länge des Ausschnitts 0 … 1.</summary>
-    public static readonly DependencyProperty ViewLengthProperty = DependencyProperty.Register(
-        nameof(ViewLength), typeof(double), typeof(SamplerSongWaveformView), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly StyledProperty<double> ViewLengthProperty = DependencyProperty.Register<SamplerSongWaveformView, double>(
+        nameof(ViewLength), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Übersicht (ganzer Song, Ausschnitt als Rahmen).</summary>
-    public static readonly DependencyProperty IsOverviewProperty = Render(nameof(IsOverview), typeof(bool), false);
+    public static readonly StyledProperty<bool> IsOverviewProperty = Render<bool>(nameof(IsOverview), false);
 
     /// <summary>Lage der ersten Eins 0 … 1 (negativ: kein Raster).</summary>
-    public static readonly DependencyProperty FirstBeatProperty = Render(nameof(FirstBeat), typeof(double), -1.0);
+    public static readonly StyledProperty<double> FirstBeatProperty = Render<double>(nameof(FirstBeat), -1.0);
 
     /// <summary>Länge eines Schlags 0 … 1 (0: kein Raster).</summary>
-    public static readonly DependencyProperty BeatLengthProperty = Render(nameof(BeatLength), typeof(double), 0.0);
+    public static readonly StyledProperty<double> BeatLengthProperty = Render<double>(nameof(BeatLength), 0.0);
 
     /// <summary>„Von Hand“: Klick neben einen Chop legt einen neuen an.</summary>
-    public static readonly DependencyProperty IsManualProperty = Render(nameof(IsManual), typeof(bool), false);
+    public static readonly StyledProperty<bool> IsManualProperty = Render<bool>(nameof(IsManual), false);
 
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(SamplerEditorViewModel), typeof(SamplerSongWaveformView), new PropertyMetadata(null));
+    public static readonly StyledProperty<SamplerEditorViewModel?> EditorProperty = DependencyProperty.Register<SamplerSongWaveformView, SamplerEditorViewModel?>(
+        nameof(Editor), new PropertyMetadata(null));
 
     private const double Grip = 6;
     private static readonly string[] StemColorKeys = [.. Enumerable.Range(0, 4).Select(stem => SamplerEditorViewModel.StemColorKey((AF.Mixer.Dsp.Instruments.Sampler.SamplerStem)stem))];
@@ -1080,8 +1075,8 @@ public sealed class SamplerSongWaveformView : FrameworkElement
         e.Handled = true;
     }
 
-    private static DependencyProperty Render(string name, Type type, object? defaultValue) => DependencyProperty.Register(
-        name, type, typeof(SamplerSongWaveformView), new FrameworkPropertyMetadata(defaultValue, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<TValue> Render<TValue>(string name, TValue defaultValue) => DependencyProperty.Register<SamplerSongWaveformView, TValue>(
+        name, new FrameworkPropertyMetadata(defaultValue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private static FormattedText SamplerZoneMapViewLabel(string text, Brush brush, double size, double pixelsPerDip)
         => new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), size, brush, pixelsPerDip);
@@ -1141,9 +1136,7 @@ public sealed class SamplerSongWaveformView : FrameworkElement
                     continue;
                 }
 
-                Brush brush = (TryFindResource(StemColorKeys[stem]) as Brush ?? Brushes.Gray).Clone();
-                brush.Opacity = 0.85;
-                brush.Freeze();
+                Brush brush = (TryFindResource(StemColorKeys[stem]) as Brush ?? Brushes.Gray).WithOpacity(0.85);
                 StreamGeometry geometry = new();
                 using (StreamGeometryContext context = geometry.Open())
                 {
@@ -1160,7 +1153,6 @@ public sealed class SamplerSongWaveformView : FrameworkElement
                     }
                 }
 
-                geometry.Freeze();
                 drawingContext.DrawGeometry(null, new Pen(brush, Math.Max(1.0, width / Math.Max(1, last - first + 1))), geometry);
             }
 
@@ -1188,7 +1180,6 @@ public sealed class SamplerSongWaveformView : FrameworkElement
             }
         }
 
-        wave.Freeze();
         drawingContext.DrawGeometry(null, new Pen(accent, Math.Max(1.0, width / Math.Max(1, end - start + 1))), wave);
     }
 
@@ -1215,9 +1206,7 @@ public sealed class SamplerSongWaveformView : FrameworkElement
 
             if (isSelected)
             {
-                Brush fill = color.Clone();
-                fill.Opacity = 0.22;
-                fill.Freeze();
+                Brush fill = color.WithOpacity(0.22);
                 drawingContext.DrawRectangle(fill, null, new Rect(left, 0, Math.Max(1, right - left), height));
                 drawingContext.DrawLine(new Pen(color, 1.2) { DashStyle = DashStyles.Dash }, new Point(right, 0), new Point(right, height));
             }
@@ -1235,35 +1224,35 @@ public sealed class SamplerSongWaveformView : FrameworkElement
 /// Tasten der Art Chops: jeder Chop auf seiner Taste in seiner Farbe (Chop 1 = C1 …), der gewählte mit weißem Rand, der
 /// Bereich des Tastatur-Modus hell hinterlegt. Klick spielt die Taste (je weiter unten, desto lauter).
 /// </summary>
-public sealed class SamplerChopKeysView : FrameworkElement
+public sealed class SamplerChopKeysView : WpfElement
 {
     /// <summary>Alle 32 Pads.</summary>
-    public static readonly DependencyProperty ChopsProperty = DependencyProperty.Register(
-        nameof(Chops), typeof(IReadOnlyList<SamplerChopPadViewModel>), typeof(SamplerChopKeysView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<SamplerChopPadViewModel>?> ChopsProperty = DependencyProperty.Register<SamplerChopKeysView, IReadOnlyList<SamplerChopPadViewModel>?>(
+        nameof(Chops), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Gewählter Chop.</summary>
-    public static readonly DependencyProperty SelectedIndexProperty = DependencyProperty.Register(
-        nameof(SelectedIndex), typeof(int), typeof(SamplerChopKeysView), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> SelectedIndexProperty = DependencyProperty.Register<SamplerChopKeysView, int>(
+        nameof(SelectedIndex), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Taste des ersten Chops.</summary>
-    public static readonly DependencyProperty BaseNoteProperty = DependencyProperty.Register(
-        nameof(BaseNote), typeof(int), typeof(SamplerChopKeysView), new FrameworkPropertyMetadata(24, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> BaseNoteProperty = DependencyProperty.Register<SamplerChopKeysView, int>(
+        nameof(BaseNote), new FrameworkPropertyMetadata(24, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Tastatur-Modus an (Bereich zeigen).</summary>
-    public static readonly DependencyProperty ShowsKeyboardRangeProperty = DependencyProperty.Register(
-        nameof(ShowsKeyboardRange), typeof(bool), typeof(SamplerChopKeysView), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> ShowsKeyboardRangeProperty = DependencyProperty.Register<SamplerChopKeysView, bool>(
+        nameof(ShowsKeyboardRange), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Tiefste Taste des Tastatur-Modus.</summary>
-    public static readonly DependencyProperty KeyboardLowProperty = DependencyProperty.Register(
-        nameof(KeyboardLow), typeof(int), typeof(SamplerChopKeysView), new FrameworkPropertyMetadata(60, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> KeyboardLowProperty = DependencyProperty.Register<SamplerChopKeysView, int>(
+        nameof(KeyboardLow), new FrameworkPropertyMetadata(60, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Höchste Taste des Tastatur-Modus.</summary>
-    public static readonly DependencyProperty KeyboardHighProperty = DependencyProperty.Register(
-        nameof(KeyboardHigh), typeof(int), typeof(SamplerChopKeysView), new FrameworkPropertyMetadata(96, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> KeyboardHighProperty = DependencyProperty.Register<SamplerChopKeysView, int>(
+        nameof(KeyboardHigh), new FrameworkPropertyMetadata(96, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(SamplerEditorViewModel), typeof(SamplerChopKeysView), new PropertyMetadata(null));
+    public static readonly StyledProperty<SamplerEditorViewModel?> EditorProperty = DependencyProperty.Register<SamplerChopKeysView, SamplerEditorViewModel?>(
+        nameof(Editor), new PropertyMetadata(null));
 
     private static readonly bool[] IsBlack = [false, true, false, true, false, false, true, false, true, false, true, false];
     private int _playingKey = -1;
@@ -1435,7 +1424,6 @@ public sealed class SamplerChopKeysView : FrameworkElement
 
         Color color = solid.Color;
         SolidColorBrush shaded = new(Color.FromRgb((byte)(color.R * factor), (byte)(color.G * factor), (byte)(color.B * factor)));
-        shaded.Freeze();
         return shaded;
     }
 
@@ -1487,23 +1475,23 @@ public sealed class SamplerChopKeysView : FrameworkElement
 /// Namen, der Punkt zeigt die Lage. Ziehen setzt die Lage (0 … 1, oben = 1); Pfeiltasten schieben sie fein. Solange
 /// der Morph nicht läuft, ist der Punkt hohl und die Fläche gedimmt.
 /// </summary>
-public sealed class SamplerMorphPadView : FrameworkElement
+public sealed class SamplerMorphPadView : WpfElement
 {
     /// <summary>Lage waagerecht (0 … 1).</summary>
-    public static readonly DependencyProperty XProperty = DependencyProperty.Register(
-        nameof(X), typeof(double), typeof(SamplerMorphPadView), new FrameworkPropertyMetadata(0.5, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly StyledProperty<double> XProperty = DependencyProperty.Register<SamplerMorphPadView, double>(
+        nameof(X), new FrameworkPropertyMetadata(0.5, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Lage senkrecht (0 unten … 1 oben).</summary>
-    public static readonly DependencyProperty YProperty = DependencyProperty.Register(
-        nameof(Y), typeof(double), typeof(SamplerMorphPadView), new FrameworkPropertyMetadata(0.5, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly StyledProperty<double> YProperty = DependencyProperty.Register<SamplerMorphPadView, double>(
+        nameof(Y), new FrameworkPropertyMetadata(0.5, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Namen der vier Ecken.</summary>
-    public static readonly DependencyProperty CornerNamesProperty = DependencyProperty.Register(
-        nameof(CornerNames), typeof(IReadOnlyList<string>), typeof(SamplerMorphPadView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IReadOnlyList<string>?> CornerNamesProperty = DependencyProperty.Register<SamplerMorphPadView, IReadOnlyList<string>?>(
+        nameof(CornerNames), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Der Morph läuft (alle Ecken belegt, eingeschaltet).</summary>
-    public static readonly DependencyProperty IsActiveProperty = DependencyProperty.Register(
-        nameof(IsActive), typeof(bool), typeof(SamplerMorphPadView), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsActiveProperty = DependencyProperty.Register<SamplerMorphPadView, bool>(
+        nameof(IsActive), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private bool _isDragging;
 
@@ -1631,7 +1619,7 @@ public sealed class SamplerMorphPadView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         _isDragging = false;
@@ -1665,14 +1653,14 @@ public sealed class SamplerMorphPadView : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         InvalidateVisual();

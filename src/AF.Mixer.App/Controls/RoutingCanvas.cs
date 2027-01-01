@@ -14,37 +14,36 @@ namespace AF.Mixer.App.Controls;
 /// Knoten ziehen = verschieben, vom rechten Rand ziehen = verbinden, Klick auf eine Linie = wählen, Entf = trennen,
 /// Doppelklick auf einen Knoten = Kanal im Mixer öffnen.
 /// </summary>
-public sealed class RoutingCanvas : FrameworkElement
+public sealed class RoutingCanvas : WpfElement
 {
     /// <summary>Ansicht.</summary>
-    public static readonly DependencyProperty RoutingProperty = DependencyProperty.Register(
-        nameof(Routing), typeof(RoutingViewModel), typeof(RoutingCanvas),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnRoutingChanged));
+    public static readonly StyledProperty<RoutingViewModel?> RoutingProperty = DependencyProperty.Register<RoutingCanvas, RoutingViewModel?>(
+        nameof(Routing), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnRoutingChanged));
 
     /// <summary>Fläche der Knoten.</summary>
-    public static readonly DependencyProperty NodeFillProperty = Register(nameof(NodeFill), Brushes.White);
+    public static readonly StyledProperty<Brush> NodeFillProperty = Register(nameof(NodeFill), Brushes.White);
 
     /// <summary>Rahmen der Knoten.</summary>
-    public static readonly DependencyProperty NodeBorderProperty = Register(nameof(NodeBorder), Brushes.LightGray);
+    public static readonly StyledProperty<Brush> NodeBorderProperty = Register(nameof(NodeBorder), Brushes.LightGray);
 
     /// <summary>Text.</summary>
-    public static readonly DependencyProperty TextBrushProperty = Register(nameof(TextBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> TextBrushProperty = Register(nameof(TextBrush), Brushes.Black);
 
     /// <summary>Zweite Zeile, Spaltenüberschriften, Hauptweg.</summary>
-    public static readonly DependencyProperty SecondaryTextBrushProperty = Register(nameof(SecondaryTextBrush), Brushes.Gray);
+    public static readonly StyledProperty<Brush> SecondaryTextBrushProperty = Register(nameof(SecondaryTextBrush), Brushes.Gray);
 
     /// <summary>Akzent (Auswahl, Send).</summary>
-    public static readonly DependencyProperty AccentBrushProperty = Register(nameof(AccentBrush), Brushes.RoyalBlue);
+    public static readonly StyledProperty<Brush> AccentBrushProperty = Register(nameof(AccentBrush), Brushes.RoyalBlue);
 
     /// <summary>Sidechain.</summary>
-    public static readonly DependencyProperty SidechainBrushProperty = Register(nameof(SidechainBrush), Brushes.DarkOrange);
+    public static readonly StyledProperty<Brush> SidechainBrushProperty = Register(nameof(SidechainBrush), Brushes.DarkOrange);
 
     /// <summary>Hintergrund der Beschriftungen an den Linien.</summary>
-    public static readonly DependencyProperty LabelFillProperty = Register(nameof(LabelFill), Brushes.White);
+    public static readonly StyledProperty<Brush> LabelFillProperty = Register(nameof(LabelFill), Brushes.White);
 
     /// <summary>Schriftgröße.</summary>
-    public static readonly DependencyProperty LabelFontSizeProperty = DependencyProperty.Register(
-        nameof(LabelFontSize), typeof(double), typeof(RoutingCanvas), new FrameworkPropertyMetadata(12.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> LabelFontSizeProperty = DependencyProperty.Register<RoutingCanvas, double>(
+        nameof(LabelFontSize), new FrameworkPropertyMetadata(12.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double HandleRadius = 5.0;
     private const double HandleHitRadius = 9.0;
@@ -64,7 +63,6 @@ public sealed class RoutingCanvas : FrameworkElement
     public RoutingCanvas()
     {
         Focusable = true;
-        FocusVisualStyle = null;
         ClipToBounds = true;
     }
 
@@ -162,7 +160,6 @@ public sealed class RoutingCanvas : FrameworkElement
         if (_connectingNode is not null && _hasMoved)
         {
             Pen previewPen = new(AccentBrush, 2) { DashStyle = DashStyles.Dash };
-            previewPen.Freeze();
             drawingContext.DrawGeometry(null, previewPen, Bezier(OutputPort(_connectingNode), _dragCurrent));
         }
     }
@@ -294,8 +291,8 @@ public sealed class RoutingCanvas : FrameworkElement
         }
     }
 
-    private static DependencyProperty Register(string name, Brush defaultBrush) => DependencyProperty.Register(
-        name, typeof(Brush), typeof(RoutingCanvas), new FrameworkPropertyMetadata(defaultBrush, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<Brush> Register(string name, Brush defaultBrush) => DependencyProperty.Register<RoutingCanvas, Brush>(
+        name, new FrameworkPropertyMetadata(defaultBrush, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private static void OnRoutingChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs changeArguments)
     {
@@ -331,7 +328,6 @@ public sealed class RoutingCanvas : FrameworkElement
             context.BezierTo(new Point(start.X + handle, start.Y), new Point(end.X - handle, end.Y), end, isStroked: true, isSmoothJoin: true);
         }
 
-        geometry.Freeze();
         return geometry;
     }
 
@@ -407,7 +403,6 @@ public sealed class RoutingCanvas : FrameworkElement
             RoutingConnectionKind.Input => new Pen(NodeBorder, thickness + 0.4),
             _ => new Pen(SecondaryTextBrush, thickness),
         };
-        pen.Freeze();
         drawingContext.DrawGeometry(null, pen, Bezier(start, end));
         if (connection.Kind == RoutingConnectionKind.Main)
         {
@@ -419,7 +414,6 @@ public sealed class RoutingCanvas : FrameworkElement
                 context.LineTo(new Point(end.X - 8, end.Y + 4), isStroked: false, isSmoothJoin: false);
             }
 
-            arrow.Freeze();
             drawingContext.DrawGeometry(SecondaryTextBrush, null, arrow);
         }
 
@@ -438,7 +432,6 @@ public sealed class RoutingCanvas : FrameworkElement
     {
         Rect bounds = new(node.X, node.Y, RoutingNodeViewModel.NodeWidth, RoutingNodeViewModel.NodeHeight);
         Pen borderPen = new(node.IsSelected ? AccentBrush : NodeBorder, node.IsSelected ? 2 : 1);
-        borderPen.Freeze();
         drawingContext.DrawRoundedRectangle(NodeFill, borderPen, bounds, 4, 4);
         Brush colorBrush = TryFindResource(node.ColorResourceKey) as Brush ?? SecondaryTextBrush;
         drawingContext.DrawRoundedRectangle(colorBrush, null, new Rect(bounds.X + 8, bounds.Y + 10, 4, bounds.Height - 20), 2, 2);

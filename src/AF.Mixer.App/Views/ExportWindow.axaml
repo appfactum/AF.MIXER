@@ -1,0 +1,110 @@
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+                       xmlns:controls="using:AF.Mixer.App.Controls" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+                       x:Class="AF.Mixer.App.Views.ExportWindow" Theme="{DynamicResource Window.Chrome.Dialog}" Title="{loc:Loc Export_WindowTitle}" Width="860"
+                       SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+                       Background="{DynamicResource Brush.Surface.Panel}" Foreground="{DynamicResource Brush.Text.Primary}" FontFamily="{StaticResource FontFamily.Sans}"
+                       FontSize="{DynamicResource FontSize.Body}" UseLayoutRounding="True">
+  <!--
+       DataContext: ExportViewModel. Links: was (Format, Auflösung, Abtastrate bzw. Bitrate, Bereich, Lautheit),
+       rechts: wohin (Ordner, Dateiname), Stems, Titel und Interpret, Encoder. Unten: was entsteht, Abbrechen, Exportieren.
+       -->
+  <controls:ChromeWindow.Resources />
+  <StackPanel Margin="24">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,12,0">
+        <!-- Format -->
+        <TextBlock Text="{loc:Loc Export_Format}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
+        <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" DisplayMemberBinding="{Binding DisplayName}"
+                  AutomationProperties.Name="{loc:Loc Export_Format}" loc:ContextHelp.Key="Help_ExportFormat" />
+        <!-- Auflösung (WAV, AIFF, FLAC) -->
+        <StackPanel IsVisible="{Binding IsLosslessFormat}">
+          <TextBlock Text="{loc:Loc Export_BitDepth}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
+          <ComboBox ItemsSource="{Binding SampleFormats}" SelectedItem="{Binding SelectedSampleFormat}" DisplayMemberBinding="{Binding DisplayName}"
+                    AutomationProperties.Name="{loc:Loc Export_BitDepth}" loc:ContextHelp.Key="Help_ExportFormat" />
+        </StackPanel>
+        <!-- Abtastrate (nicht bei Opus: immer 48 kHz) -->
+        <StackPanel IsVisible="{Binding IsSampleRateSelectable}">
+          <TextBlock Text="{loc:Loc Export_SampleRate}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
+          <ComboBox ItemsSource="{Binding SampleRates}" SelectedItem="{Binding SelectedSampleRate}" DisplayMemberBinding="{Binding DisplayName}"
+                    AutomationProperties.Name="{loc:Loc Export_SampleRate}" loc:ContextHelp.Key="Help_ExportFormat" />
+        </StackPanel>
+        <!-- Bitrate (MP3, Ogg, Opus) -->
+        <StackPanel IsVisible="{Binding IsCompressedFormat}">
+          <TextBlock Text="{loc:Loc Export_Bitrate}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
+          <ComboBox ItemsSource="{Binding Bitrates}" SelectedItem="{Binding SelectedBitrate}" DisplayMemberBinding="{Binding DisplayName}"
+                    AutomationProperties.Name="{loc:Loc Export_Bitrate}" loc:ContextHelp.Key="Help_ExportFormat" />
+        </StackPanel>
+        <!-- Bereich -->
+        <TextBlock Text="{loc:Loc Export_Range}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
+        <ComboBox ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}" DisplayMemberBinding="{Binding DisplayName}"
+                  AutomationProperties.Name="{loc:Loc Export_Range}" loc:ContextHelp.Key="Help_ExportRange" />
+        <!-- Lautheit je Plattform -->
+        <TextBlock Text="{loc:Loc Export_Normalize}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
+        <ComboBox ItemsSource="{Binding Normalizations}" SelectedItem="{Binding SelectedNormalization}" DisplayMemberBinding="{Binding DisplayName}"
+                  AutomationProperties.Name="{loc:Loc Export_Normalize}" loc:ContextHelp.Key="Help_ExportNormalize" />
+        <TextBlock Text="{Binding NormalizationHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Margin="12,0,0,0">
+        <!-- Ziel -->
+        <TextBlock Text="{loc:Loc Export_Folder}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Export_Browse}" Margin="8,0,0,0"
+                  Command="{Binding BrowseFolderCommand}" AutomationProperties.Name="{loc:Loc Export_ChooseFolder}" loc:ContextHelp.Key="Help_ExportBrowse" />
+          <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="{loc:Loc Export_Folder}" loc:ContextHelp.Key="Help_ExportFolder" />
+        </DockPanel>
+        <TextBlock Text="{loc:Loc Export_FileName}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
+        <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding FileName, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="{loc:Loc Export_FileName}" loc:ContextHelp.Key="Help_ExportFileName" />
+        <!-- Was exportiert wird -->
+        <TextBlock Text="{loc:Loc Export_What}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
+        <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Export_Mix}" IsChecked="{Binding ExportMix}" loc:ContextHelp.Key="Help_ExportMix" />
+        <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Export_Stems}" IsChecked="{Binding ExportStems}" Margin="0,8,0,0"
+                  loc:ContextHelp.Key="Help_ExportStems" />
+        <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Export_StemsMaster}" IsChecked="{Binding StemsIncludeMasterEffects}" Margin="24,8,0,0"
+                  IsVisible="{Binding ExportStems}" loc:ContextHelp.Key="Help_ExportStems" />
+        <!-- Metadaten -->
+        <Grid Margin="0,18,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" Margin="0,0,6,0">
+            <TextBlock Text="{loc:Loc Export_SongTitle}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
+            <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="{loc:Loc Export_SongTitle}" loc:ContextHelp.Key="Help_ExportSongTitle" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="6,0,0,0">
+            <TextBlock Text="{loc:Loc Export_Artist}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
+            <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding Artist, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="{loc:Loc Export_Artist}" loc:ContextHelp.Key="Help_ExportArtist" />
+          </StackPanel>
+        </Grid>
+        <!-- Encoder (MP3, Ogg, Opus) -->
+        <StackPanel IsVisible="{Binding IsCompressedFormat}" Margin="0,18,0,0">
+          <TextBlock Text="{Binding EncoderText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Loc Export_FfmpegPath}" Theme="{StaticResource Text.BodyStrong}" Margin="0,10,0,8" />
+          <DockPanel loc:ContextHelp.Key="Help_ExportFfmpeg">
+            <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Export_Browse}" Margin="8,0,0,0"
+                    Command="{Binding BrowseFfmpegCommand}" AutomationProperties.Name="{loc:Loc Export_ChooseFfmpeg}" />
+            <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding FfmpegPath, UpdateSourceTrigger=LostFocus}"
+                     AutomationProperties.Name="{loc:Loc Export_FfmpegPath}" />
+          </DockPanel>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+    <!-- Was entsteht, Bestätigen -->
+    <DockPanel Margin="0,24,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Dialog_Cancel}" IsCancel="True" MinWidth="96" loc:ContextHelp.Key="Help_DialogCancel" />
+        <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Export_Start}" IsDefault="True" MinWidth="120" Margin="8,0,0,0" IsEnabled="{Binding CanExport}"
+                Click="ExportButton_Click" loc:ContextHelp.Key="Help_ExportStart" />
+      </StackPanel>
+      <TextBlock Text="{Binding SummaryText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+  </StackPanel>
+</controls:ChromeWindow>

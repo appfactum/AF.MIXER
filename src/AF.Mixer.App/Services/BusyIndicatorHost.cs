@@ -1,10 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
-using System.Windows.Shapes;
-using System.Windows.Threading;
 using AF.Mixer.App.Controls;
 
 namespace AF.Mixer.App.Services;
@@ -113,16 +109,16 @@ public static class BusyIndicatorHost
                 window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             }
 
-            System.Windows.Automation.AutomationProperties.SetName(window, title + " – " + detail);
+            AutomationProperties.SetName(window, title + " – " + detail);
             if (isAnimated)
             {
                 // Die Linie läuft von links nach rechts durch und beginnt von vorn.
                 DoubleAnimation run = new(-96.0, LineWidth, new Duration(TimeSpan.FromMilliseconds(1300)))
                 {
-                    RepeatBehavior = RepeatBehavior.Forever,
-                    EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+                    IsEndless = true,
+                    EasesInOut = true,
                 };
-                runner.RenderTransform.BeginAnimation(TranslateTransform.XProperty, run);
+                ((TranslateTransform)runner.RenderTransform!).BeginAnimation(TranslateTransform.XProperty, run);
             }
 
             Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
@@ -141,7 +137,7 @@ public static class BusyIndicatorHost
                 }
             };
             watch.Start();
-            Dispatcher.Run();
+            dispatcher.MainLoop(CancellationToken.None);
         }
 #pragma warning disable CA1031 // Die Anzeige ist Beiwerk: kein Fehler hier darf das Öffnen eines Projekts stören.
         catch (Exception exception)

@@ -1,0 +1,710 @@
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+                       xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters"
+                       xmlns:views="using:AF.Mixer.App.Views" xmlns:viewModels="clr-namespace:AF.Mixer.ViewModels;assembly=AF.Mixer.ViewModels"
+                       xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf" x:Class="AF.Mixer.App.MainWindow"
+                       Title="{Binding ProjectName, StringFormat={}{0} – AF.MIXER}" Width="1440" Height="900" MinWidth="1024" MinHeight="640"
+                       WindowStartupLocation="CenterScreen" wpf:InputEvents.PreviewKeyDown="Window_PreviewKeyDown" wpf:InputEvents.PreviewKeyUp="Window_PreviewKeyUp"
+                       Deactivated="Window_Deactivated">
+  <!--
+       Arbeitsplatz nach Richtung A: Kopfzeile (Transport, Position, Befehlssuche, Stufe, Last), links Inspektor (Experte: Symbolleiste),
+       Mitte Arrangement mit Dock (Mixer · Geräte-Kette · Piano-Roll; Einstieg: einfacher Mix), rechts Browser (Einstieg: Coach; Strg+H: Verlauf),
+       unten Fußzeile. Mixer, Piano-Roll und Einstellungen haben Vollbildansichten mit Ansichtsleiste.
+       Tastenkürzel werden im Code-Behind aus MainViewModel.KeyboardShortcuts erzeugt (eine Tabelle für Menü, Tooltips und Tastatur).
+       -->
+  <controls:ChromeWindow.Resources>
+    <converters:EnumEqualsConverter x:Key="EnumEquals" />
+    <converters:IntEqualsConverter x:Key="IntEquals" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:FractionToLengthConverter x:Key="FractionToLength" />
+    <!-- Kopfzeile: Einstieg 64 px, Standard 56 px, Experte 44 px -->
+    <ControlTheme x:Key="Border.Header" TargetType="Border">
+      <!-- Tiefe wie im Entwurf: Verlauf, Lichtkante oben, weicher Schatten (controls:Plate). -->
+      <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
+      <Setter Property="controls:Plate.ShadowDepth" Value="4" />
+      <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
+      <Setter Property="Height" Value="{StaticResource Size.Header}" />
+      <Setter Property="Padding" Value="{StaticResource Padding.Header}" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Depth.Panel}" />
+      <!-- Atelier: die Kopfzeile ist eine Insel auf dem Grund des Fensters (Abstand statt Trennlinie). -->
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="Margin" Value="6,6,6,0" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection>
+          <wpf:DataTrigger Binding="{Binding Complexity.Arrangement.IsBeginner}" Value="True">
+            <wpf:Setter Property="Height" Value="{StaticResource Size.Header.Beginner}" />
+          </wpf:DataTrigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Schalter (Schleife, Metronom) in der Transportgruppe -->
+    <ControlTheme x:Key="ToggleButton.Transport" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButton.Small}">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Margin" Value="4,0,0,0" />
+    </ControlTheme>
+    <!-- Kleiner Wert mit Beschriftung im Positionsfeld -->
+    <ControlTheme x:Key="Text.HeaderValue" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    </ControlTheme>
+    <!-- Symbolleiste links (Experte) -->
+    <ControlTheme x:Key="Button.Rail" TargetType="Button" BasedOn="{StaticResource Button.TitleBarIcon}">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </ControlTheme>
+  </controls:ChromeWindow.Resources>
+  <!-- ===== Titelzeile links: Hauptmenü (passt sich der Ansicht an) ===== -->
+  <controls:ChromeWindow.TitleBarContent>
+    <Menu x:Name="MainMenuBar" Theme="{StaticResource Menu.TitleBar}" ItemsSource="{Binding MainMenu}" MenuItem.SubmenuOpened="MainMenuBar_SubmenuOpened"
+          AutomationProperties.Name="{loc:Loc Menu_AutomationName}" />
+  </controls:ChromeWindow.TitleBarContent>
+  <!-- ===== Titelzeile rechts: Farbschema, Sprache, Einstellungen, Hilfe ===== -->
+  <controls:ChromeWindow.TitleBarTrailingContent>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <!-- Neue Fassung: bleibt sichtbar, bis sie installiert ist; die Karte öffnet sich von selbst nur einmal -->
+      <Grid DataContext="{Binding Updates}" Margin="0,0,10,0" IsVisible="{Binding IsUpdateAvailable}">
+        <ToggleButton x:Name="UpdateButton" Theme="{StaticResource Button.TitleBarIcon}" Background="{DynamicResource Brush.Accent.Soft}"
+                      Foreground="{DynamicResource Brush.Accent.Text}" IsChecked="{Binding IsButtonPressed, Mode=TwoWay}" AutomationProperties.Name="{Binding ButtonText}"
+                      loc:ContextHelp.Title="{Binding ButtonText}" loc:ContextHelp.Key="Help_UpdateButton">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE896;" />
+            <TextBlock Text="{Binding ButtonText}" Margin="6,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+        </ToggleButton>
+        <Popup IsOpen="{Binding IsCardOpen, Mode=TwoWay}" IsLightDismissEnabled="True" PlacementTarget="{Binding ElementName=UpdateButton}"
+               Placement="BottomEdgeAlignedLeft" VerticalOffset="4">
+          <Border Theme="{StaticResource Border.MenuPopup}" Width="420" Padding="18,16" Margin="10">
+            <StackPanel>
+              <TextBlock Text="{Binding TitleText}" Theme="{StaticResource Text.Heading}" Foreground="{DynamicResource Brush.Text.Primary}" />
+              <TextBlock Text="{Binding DetailText}" Theme="{StaticResource Text.Caption}" Margin="0,4,0,12" />
+              <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <TextBlock Text="{Binding NotesText}" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Body}" Foreground="{DynamicResource Brush.Text.Primary}" />
+              </ScrollViewer>
+              <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Update_CheckOnStart}" IsChecked="{Binding ChecksOnStart}"
+                        Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,14,0,12" loc:ContextHelp.Key="Help_CheckForUpdates" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" Content="{loc:Loc Update_Download}" Command="{Binding DownloadCommand}"
+                        MinWidth="104" loc:ContextHelp.Key="Help_UpdateDownload" />
+                <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Update_ShowChanges}" Command="{Binding ShowChangesCommand}"
+                        Margin="0,0,8,0" loc:ContextHelp.Key="Help_UpdateShowChanges" />
+                <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Update_Later}" Command="{Binding LaterCommand}" HorizontalAlignment="Left"
+                        MinWidth="84" loc:ContextHelp.Key="Help_UpdateLater" />
+              </DockPanel>
+              <TextBlock Text="{loc:Loc Update_Privacy}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,12,0,0" />
+            </StackPanel>
+          </Border>
+        </Popup>
+      </Grid>
+      <controls:TriStateSwitch SelectedIndex="{Binding ThemeModeIndex}" FirstGlyph="&#xE706;" SecondGlyph="&#xE7F4;" ThirdGlyph="&#xE708;"
+                               AutomationProperties.Name="{loc:Loc Theme_SwitchTitle}" AutomationProperties.ItemStatus="{Binding ThemeModeText}"
+                               loc:ContextHelp.Title="{loc:Loc Theme_SwitchTitle}" loc:ContextHelp.Key="Help_ThemeSwitch" loc:ContextHelp.CommandId="options.theme" />
+      <Button Theme="{StaticResource Button.TitleBarIcon}" Command="{Binding ToggleLanguageCommand}" Margin="8,0,2,0"
+              AutomationProperties.Name="{loc:Loc Language_SwitchTooltip}" loc:ContextHelp.Title="{loc:Loc Language_SwitchTooltip}" loc:ContextHelp.Key="Help_Language">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE774;" />
+          <TextBlock Text="{Binding LanguageToggleLabel}" Margin="6,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <Button Theme="{StaticResource Button.TitleBarIcon}" Command="{Binding ShowSettingsCommand}" AutomationProperties.Name="{loc:Loc Menu_Settings}"
+              loc:ContextHelp.Title="{loc:Loc Menu_Settings}" loc:ContextHelp.Key="Help_Settings">
+        <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE713;" />
+      </Button>
+      <Button Theme="{StaticResource Button.TitleBarIcon}" Command="{Binding OpenHelpCommand}" AutomationProperties.Name="{loc:Loc HelpCenter_Title}"
+              loc:ContextHelp.Title="{loc:Loc HelpCenter_Title}" loc:ContextHelp.Key="Help_HelpCenter" loc:ContextHelp.CommandId="help.center">
+        <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE897;" />
+      </Button>
+      <Border Width="1" Height="20" Margin="8,0,2,0" Background="{DynamicResource Brush.Border}" />
+    </StackPanel>
+  </controls:ChromeWindow.TitleBarTrailingContent>
+  <Grid x:Name="ScaledRootGrid">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <!-- ===== Kopfzeile ===== -->
+    <controls:Plate Grid.Row="0" Theme="{StaticResource Border.Header}">
+      <DockPanel LastChildFill="True" VerticalAlignment="Center">
+        <!-- Transport: Anfang, Abspielen, Stopp, Aufnahme, Schleife, Metronom -->
+        <Border DockPanel.Dock="Left" Theme="{StaticResource Border.RaisedGroup}" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
+            <Button Theme="{StaticResource Button.Transport}" Command="{Binding ReturnToStartCommand}" loc:ContextHelp.Title="{loc:Loc Transport_ReturnToStart}"
+                    AutomationProperties.Name="{loc:Loc Transport_ReturnToStart}" loc:ContextHelp.Key="Help_ReturnToStart">
+              <Path Data="M3,3 L3,13 M13,3 L6,8 L13,13 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6"
+                    Width="16" Height="16" />
+            </Button>
+            <Button Theme="{StaticResource Button.Transport.Play}" Command="{Binding PlayCommand}" Margin="4,0" loc:ContextHelp.Title="{loc:Loc Transport_Play}"
+                    AutomationProperties.Name="{loc:Loc Transport_Play}" loc:ContextHelp.Key="Help_Play" loc:ContextHelp.CommandId="transport.toggle">
+              <Path Data="M4,2.5 L4,13.5 L13,8 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="16" Height="16" />
+            </Button>
+            <Button Theme="{StaticResource Button.Transport}" Command="{Binding StopCommand}" loc:ContextHelp.Title="{loc:Loc Transport_Stop}"
+                    AutomationProperties.Name="{loc:Loc Transport_Stop}" loc:ContextHelp.Key="Help_Stop" loc:ContextHelp.CommandId="transport.toggle">
+              <Rectangle Width="12" Height="12" RadiusX="1.5" RadiusY="1.5" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+            </Button>
+            <Button Command="{Binding ToggleRecordCommand}" Margin="4,0,0,0" loc:ContextHelp.Title="{loc:Loc Transport_Record}"
+                    AutomationProperties.Name="{loc:Loc Transport_Record}" loc:ContextHelp.Key="Help_Record" loc:ContextHelp.CommandId="transport.record">
+              <!-- Rechtsklick: Vorzähler, Vorlauf, Punch, Gespieltes übernehmen -->
+              <Button.ContextMenu>
+                <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding RecordOptionsMenu}" />
+              </Button.ContextMenu>
+              <Button.Theme>
+                <ControlTheme TargetType="Button" BasedOn="{StaticResource Button.Transport.Record}">
+                  <Setter Property="wpf:Triggers.Style">
+                    <wpf:TriggerCollection BasedOn="{StaticResource Button.Transport.Record}">
+                      <!-- Einstieg: größere Aufnahmetaste mit Beschriftung -->
+                      <wpf:DataTrigger Binding="{Binding Complexity.Arrangement.IsBeginner}" Value="True">
+                        <wpf:Setter Property="Width" Value="NaN" />
+                        <wpf:Setter Property="Padding" Value="12,0" />
+                      </wpf:DataTrigger>
+                    </wpf:TriggerCollection>
+                  </Setter>
+                </ControlTheme>
+              </Button.Theme>
+              <StackPanel Orientation="Horizontal">
+                <Ellipse Width="12" Height="12" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Loc Transport_RecordLabel}" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding Complexity.Arrangement.IsBeginner}" />
+              </StackPanel>
+            </Button>
+            <ToggleButton Theme="{StaticResource ToggleButton.Transport}" IsChecked="{Binding IsLoopEnabled}" Margin="8,0,0,0"
+                          loc:ContextHelp.Title="{loc:Loc Transport_Loop}" AutomationProperties.Name="{loc:Loc Transport_Loop}" loc:ContextHelp.Key="Help_Loop"
+                          loc:ContextHelp.CommandId="transport.loop">
+              <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE8EE;" />
+            </ToggleButton>
+            <!-- Punch: aufgenommen wird nur im Punch-Bereich (ab Standard) -->
+            <ToggleButton Theme="{StaticResource ToggleButton.Transport}" IsChecked="{Binding IsPunchEnabled}" loc:ContextHelp.Title="{loc:Loc Record_Punch}"
+                          AutomationProperties.Name="{loc:Loc Record_Punch}" loc:ContextHelp.Key="Help_Punch" loc:ContextHelp.CommandId="transport.punch"
+                          IsVisible="{Binding Complexity.Arrangement.IsAtLeastStandard}">
+              <TextBlock Text="P" FontWeight="SemiBold" />
+            </ToggleButton>
+            <ToggleButton Theme="{StaticResource ToggleButton.Transport}" IsChecked="{Binding IsMetronomeEnabled}"
+                          loc:ContextHelp.Title="{loc:Loc Transport_MetronomeTooltip}" AutomationProperties.Name="{loc:Loc Transport_MetronomeTooltip}"
+                          loc:ContextHelp.Key="Help_Metronome" loc:ContextHelp.CommandId="transport.metronome">
+              <Path Data="M6,1 L10,1 L13,15 L3,15 Z M8,12 L12,3" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                    StrokeThickness="1.3" Width="16" Height="16" Stretch="Uniform" />
+            </ToggleButton>
+            <!-- MIDI-Learn (ab Standard): Rechtsklick zeigt die Zuweisungen und „Befehl zuweisen“ -->
+            <ToggleButton Theme="{StaticResource ToggleButton.Transport}" IsChecked="{Binding IsMidiLearnActive}" loc:ContextHelp.Title="{loc:Loc MidiLearn_Title}"
+                          AutomationProperties.Name="{loc:Loc MidiLearn_Title}" loc:ContextHelp.Key="Help_MidiLearn" loc:ContextHelp.CommandId="control.midiLearn"
+                          IsVisible="{Binding Complexity.Arrangement.IsAtLeastStandard}">
+              <ToggleButton.ContextMenu>
+                <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding MidiLearnMenu}" />
+              </ToggleButton.ContextMenu>
+              <TextBlock Text="MIDI" FontWeight="SemiBold" FontSize="{DynamicResource FontSize.Caption}" />
+            </ToggleButton>
+          </StackPanel>
+        </Border>
+        <!-- Position (Takt·Schlag·Teil), Zeit, Länge, BPM, Taktart, Tonart – in allen Stufen gleich -->
+        <!-- Atelier: die Transport-Anzeige ist ein Display – dunkel mit Bernstein-Schrift, in beiden Themen. -->
+        <Border DockPanel.Dock="Left" Theme="{StaticResource Border.Display}" Padding="14,2" Margin="12,0,0,0" VerticalAlignment="Center"
+                loc:ContextHelp.Key="Help_Position">
+          <StackPanel Orientation="Horizontal">
+            <StackPanel>
+              <TextBlock Text="{Binding PositionText}" Theme="{StaticResource Text.TimeDisplay}" />
+              <TextBlock Text="{loc:Loc Transport_PositionCaption}" Theme="{StaticResource Text.Caption}" />
+            </StackPanel>
+            <StackPanel Margin="16,0,0,0">
+              <TextBlock Text="{Binding TimeText}" Theme="{StaticResource Text.TimeDisplay}" />
+              <TextBlock Text="{loc:Loc Transport_TimeCaption}" Theme="{StaticResource Text.Caption}" />
+            </StackPanel>
+            <StackPanel Margin="16,0,0,0" loc:ContextHelp.Title="{loc:Loc Transport_LengthCaption}" loc:ContextHelp.Key="Help_SongLength">
+              <TextBlock Text="{Binding SongLengthText}" Theme="{StaticResource Text.TimeDisplay}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+              <TextBlock Text="{loc:Loc Transport_LengthCaption}" Theme="{StaticResource Text.Caption}" />
+            </StackPanel>
+            <!-- Tempo, Taktart, Tonart: anklicken öffnet die Auswahl (Tempo auch per Mausrad, Umschalt = 0,1) -->
+            <Button Theme="{StaticResource Button.HeaderField}" Margin="10,0,0,0" loc:DropDownMenu.OpensOnClick="True"
+                    wpf:InputEvents.PreviewMouseWheel="Tempo_PreviewMouseWheel" loc:ContextHelp.Title="{loc:Loc Transport_TempoCaption}"
+                    AutomationProperties.Name="{loc:Loc Transport_TempoCaption}" loc:ContextHelp.Key="Help_HeaderTempo">
+              <Button.ContextMenu>
+                <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding TempoMenu}" />
+              </Button.ContextMenu>
+              <StackPanel>
+                <TextBlock Text="{Binding TempoText}" Theme="{StaticResource Text.HeaderValue}" />
+                <TextBlock Theme="{StaticResource Text.Caption}">
+                  <Run Text="{loc:Loc Transport_TempoCaption}" />
+                  <Run Text=" ▾" />
+                </TextBlock>
+              </StackPanel>
+            </Button>
+            <Button Theme="{StaticResource Button.HeaderField}" Margin="4,0,0,0" loc:DropDownMenu.OpensOnClick="True"
+                    loc:ContextHelp.Title="{loc:Loc Transport_TimeSignatureCaption}" AutomationProperties.Name="{loc:Loc Transport_TimeSignatureCaption}"
+                    loc:ContextHelp.Key="Help_HeaderTimeSignature">
+              <Button.ContextMenu>
+                <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding TimeSignatureMenu}" />
+              </Button.ContextMenu>
+              <StackPanel>
+                <TextBlock Text="{Binding TimeSignatureText}" Theme="{StaticResource Text.HeaderValue}" />
+                <TextBlock Theme="{StaticResource Text.Caption}">
+                  <Run Text="{loc:Loc Transport_TimeSignatureCaption}" />
+                  <Run Text=" ▾" />
+                </TextBlock>
+              </StackPanel>
+            </Button>
+            <Button Theme="{StaticResource Button.HeaderField}" Margin="4,0,0,0" loc:DropDownMenu.OpensOnClick="True"
+                    loc:ContextHelp.Title="{loc:Loc Transport_KeyCaption}" AutomationProperties.Name="{loc:Loc Transport_KeyCaption}" loc:ContextHelp.Key="Help_HeaderKey">
+              <Button.ContextMenu>
+                <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding KeyMenu}" />
+              </Button.ContextMenu>
+              <StackPanel>
+                <TextBlock Text="{Binding KeyText}" Theme="{StaticResource Text.HeaderValue}" />
+                <TextBlock Theme="{StaticResource Text.Caption}">
+                  <Run Text="{loc:Loc Transport_KeyCaption}" />
+                  <Run Text=" ▾" />
+                </TextBlock>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+        <!-- Rechts: Rechenlast (Experte: je Kern), Stufenschalter -->
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" loc:ContextHelp.Title="{loc:Loc Status_DspLoad}"
+                    loc:ContextHelp.Key="Help_DspLoad">
+          <TextBlock Text="{loc:Loc Status_CpuShort}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <TextBlock Text="{Binding DspLoadText}" Width="40" VerticalAlignment="Center">
+            <TextBlock.Theme>
+              <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.Value}">
+                <Setter Property="wpf:Triggers.Style">
+                  <wpf:TriggerCollection BasedOn="{StaticResource Text.Value}">
+                    <wpf:DataTrigger Binding="{Binding IsDspLoadHigh}" Value="True">
+                      <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Status.Warn.Text}" />
+                    </wpf:DataTrigger>
+                  </wpf:TriggerCollection>
+                </Setter>
+              </ControlTheme>
+            </TextBlock.Theme>
+          </TextBlock>
+          <ItemsControl ItemsSource="{Binding CoreLoads}" VerticalAlignment="Center" Margin="4,0,0,0" IsVisible="{Binding Complexity.Arrangement.IsExpert}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type viewModels:CoreLoadViewModel}">
+                <Grid Width="5" Height="20" Margin="1,0" Background="Transparent" ToolTip.Tip="{Binding LoadText}">
+                  <controls:LedMeter Orientation="Vertical" Value="{Binding Load}" HotStart="0.7" ClipStart="0.9" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <Grid DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+          <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" AutomationProperties.Name="{loc:Loc Complexity_Label}" loc:ContextHelp.Key="Help_Complexity">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{loc:Loc Complexity_Individual}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,6,0"
+                         IsVisible="{Binding IsIndividualLevel}" loc:ContextHelp.Key="Help_ComplexityIndividual" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Complexity" Content="{loc:Loc Complexity_Beginner}"
+                           IsChecked="{Binding HeaderLevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Complexity" Content="{loc:Loc Complexity_Standard}"
+                           IsChecked="{Binding HeaderLevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Complexity" Content="{loc:Loc Complexity_Expert}"
+                           IsChecked="{Binding HeaderLevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <!-- Mitte: Befehlssuche (Strg+K) -->
+        <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Width="320" Margin="12,0" DataContext="{Binding CommandPalette}">
+          <TextBox x:Name="CommandSearchBox" Theme="{StaticResource TextBox.Search}" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}"
+                   wpf:InputEvents.PreviewKeyDown="CommandSearchBox_PreviewKeyDown" wpf:InputEvents.GotKeyboardFocus="CommandSearchBox_GotKeyboardFocus"
+                   wpf:InputEvents.LostKeyboardFocus="CommandSearchBox_LostKeyboardFocus" AutomationProperties.Name="{loc:Loc Menu_CommandSearch}"
+                   loc:ContextHelp.Title="{loc:Loc Menu_CommandSearch}" loc:ContextHelp.Key="Help_CommandSearch" loc:ContextHelp.CommandId="view.commandPalette" />
+          <TextBlock Text="{loc:Loc CommandSearch_Placeholder}" IsHitTestVisible="False" Margin="34,0,0,0" VerticalAlignment="Center">
+            <TextBlock.Theme>
+              <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                <Setter Property="IsVisible" Value="False" />
+                <Setter Property="wpf:Triggers.Style">
+                  <wpf:TriggerCollection BasedOn="{StaticResource Text.Caption}">
+                    <wpf:DataTrigger Binding="{Binding Text, ElementName=CommandSearchBox}" Value="">
+                      <wpf:Setter Property="IsVisible" Value="True" />
+                    </wpf:DataTrigger>
+                  </wpf:TriggerCollection>
+                </Setter>
+              </ControlTheme>
+            </TextBlock.Theme>
+          </TextBlock>
+          <Popup IsOpen="{Binding IsOpen, Mode=TwoWay}" PlacementTarget="{Binding ElementName=CommandSearchBox}" Placement="BottomEdgeAlignedLeft"
+                 IsLightDismissEnabled="True" Width="420" VerticalOffset="4">
+            <Border Theme="{StaticResource Border.MenuPopup}" Padding="6">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc CommandSearch_NoResults}" Theme="{StaticResource Text.Caption}" Margin="8,6" IsVisible="{Binding HasNoResults}" />
+                <ListBox x:Name="CommandResults" Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Results}" SelectedIndex="{Binding SelectedIndex}"
+                         MaxHeight="360" wpf:InputEvents.PreviewMouseLeftButtonUp="CommandResults_PreviewMouseLeftButtonUp" loc:ContextHelp.Key="Help_CommandResults">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type viewModels:CommandPaletteEntry}">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding ShortcutText}" Theme="{StaticResource Text.Caption}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Group}" Theme="{StaticResource Text.Caption}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </Border>
+          </Popup>
+        </Grid>
+      </DockPanel>
+    </controls:Plate>
+    <!-- ===== Ansichtsleiste: Bereich wählen (über dem Inhalt, in allen Ansichten außer den Einstellungen) ===== -->
+    <Border Grid.Row="1" Height="{StaticResource Size.Viewbar}" Padding="12,0" Background="Transparent" IsVisible="{Binding IsNavigationBarVisible}">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Arrangement}"
+                     loc:ContextHelp.Key="Help_ViewArrangement" loc:ContextHelp.CommandId="view.arrangement"
+                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Arrangement}}" />
+        <!-- Mixer mit Symbol zum Auslagern in ein eigenes Fenster -->
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" AutomationProperties.Name="{loc:Loc View_Mixer}"
+                     loc:ContextHelp.Title="{loc:Loc View_Mixer}" loc:ContextHelp.Key="Help_ViewMixer" loc:ContextHelp.CommandId="view.mixer" Margin="4,0,0,0"
+                     IsVisible="{Binding IsMixerDetached, Converter={StaticResource InverseBooleanToVisibility}}"
+                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Mixer}}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{loc:Loc View_Mixer}" VerticalAlignment="Center" />
+            <Button Theme="{StaticResource Button.TitleBarIcon}" MinWidth="24" Height="24" Padding="4,0" Margin="6,0,-6,0" Command="{Binding ToggleMixerWindowCommand}"
+                    AutomationProperties.Name="{loc:Loc Mixer_Detach}" loc:ContextHelp.Title="{loc:Loc Mixer_Detach}" loc:ContextHelp.Key="Help_MixerDetach"
+                    loc:ContextHelp.CommandId="view.mixerWindow">
+              <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE8A7;" />
+            </Button>
+          </StackPanel>
+        </RadioButton>
+        <!-- Ausgelagert: Klick holt das Mixer-Fenster nach vorn, das Symbol dockt wieder an -->
+        <StackPanel Orientation="Horizontal" Margin="4,0,0,0" IsVisible="{Binding IsMixerDetached}">
+          <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc View_Mixer}" Command="{Binding ShowMixerCommand}" VerticalAlignment="Center"
+                  loc:ContextHelp.Title="{loc:Loc View_MixerWindow}" loc:ContextHelp.Key="Help_MixerWindowShow" loc:ContextHelp.CommandId="view.mixer" />
+          <Button Theme="{StaticResource Button.TitleBarIcon}" MinWidth="24" Height="24" Padding="4,0" Command="{Binding ToggleMixerWindowCommand}"
+                  AutomationProperties.Name="{loc:Loc Mixer_Attach}" loc:ContextHelp.Title="{loc:Loc Mixer_Attach}" loc:ContextHelp.Key="Help_MixerAttach"
+                  loc:ContextHelp.CommandId="view.mixerWindow">
+            <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE73F;" />
+          </Button>
+        </StackPanel>
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Playground}" loc:ContextHelp.Key="Help_ViewPlayground"
+                     loc:ContextHelp.CommandId="view.playground" Margin="4,0,0,0"
+                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Playground}}" />
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{Binding EditorViewTitle}" loc:ContextHelp.Key="Help_ViewPianoRoll"
+                     loc:ContextHelp.CommandId="view.pianoRoll" Margin="4,0,0,0" IsVisible="{Binding IsEditorTabVisible}"
+                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.PianoRoll}}" />
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Automation}" loc:ContextHelp.Key="Help_ViewAutomation"
+                     loc:ContextHelp.CommandId="view.automation" Margin="4,0,0,0"
+                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Automation}}" />
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Routing}" loc:ContextHelp.Key="Help_ViewRouting"
+                     loc:ContextHelp.CommandId="view.routing" Margin="4,0,0,0"
+                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Routing}}" />
+        <!-- Visualizer, wie der Mixer mit Symbol zum Auslagern -->
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" AutomationProperties.Name="{loc:Loc View_Visualizer}"
+                     loc:ContextHelp.Title="{loc:Loc View_Visualizer}" loc:ContextHelp.Key="Help_ViewVisualizer" loc:ContextHelp.CommandId="view.visualizer"
+                     Margin="4,0,0,0" IsVisible="{Binding IsVisualizerDetached, Converter={StaticResource InverseBooleanToVisibility}}"
+                     IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Visualizer}}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{loc:Loc View_Visualizer}" VerticalAlignment="Center" />
+            <Button Theme="{StaticResource Button.TitleBarIcon}" MinWidth="24" Height="24" Padding="4,0" Margin="6,0,-6,0"
+                    Command="{Binding ToggleVisualizerWindowCommand}" AutomationProperties.Name="{loc:Loc Visualizer_Detach}"
+                    loc:ContextHelp.Title="{loc:Loc Visualizer_Detach}" loc:ContextHelp.Key="Help_VisualizerDetach" loc:ContextHelp.CommandId="view.visualizerWindow">
+              <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE8A7;" />
+            </Button>
+          </StackPanel>
+        </RadioButton>
+        <StackPanel Orientation="Horizontal" Margin="4,0,0,0" IsVisible="{Binding IsVisualizerDetached}">
+          <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc View_Visualizer}" Command="{Binding ShowVisualizerCommand}" VerticalAlignment="Center"
+                  loc:ContextHelp.Title="{loc:Loc View_VisualizerWindow}" loc:ContextHelp.Key="Help_VisualizerWindowShow" loc:ContextHelp.CommandId="view.visualizer" />
+          <Button Theme="{StaticResource Button.TitleBarIcon}" MinWidth="24" Height="24" Padding="4,0" Command="{Binding ToggleVisualizerWindowCommand}"
+                  AutomationProperties.Name="{loc:Loc Visualizer_Attach}" loc:ContextHelp.Title="{loc:Loc Visualizer_Attach}" loc:ContextHelp.Key="Help_VisualizerAttach"
+                  loc:ContextHelp.CommandId="view.visualizerWindow">
+            <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE73F;" />
+          </Button>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <!-- ===== Inhalt ===== -->
+    <Grid Grid.Row="2">
+      <!-- Arbeitsplatz -->
+      <Grid x:Name="WorkspaceGrid" Margin="6,6,6,0" IsVisible="{Binding IsArrangementActive}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="240" wpf:PartName.Is="InspectorColumn" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" MinWidth="320" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="280" wpf:PartName.Is="RightPanelColumn" />
+        </Grid.ColumnDefinitions>
+        <!-- Symbolleiste (Experte) -->
+        <controls:Plate Grid.Column="0" Width="{StaticResource Size.Rail}" Background="{DynamicResource Brush.Depth.Panel}" CornerRadius="{StaticResource Radius.Lg}"
+                        Margin="0,0,5,0" controls:Plate.ShadowBrush="{DynamicResource Brush.Depth.Shadow}" controls:Plate.ShadowDepth="5"
+                        controls:Plate.Highlight="{DynamicResource Brush.Depth.Highlight}" Padding="4,8" IsVisible="{Binding Complexity.Arrangement.IsExpert}">
+          <StackPanel>
+            <Button Theme="{StaticResource Button.Rail}" Command="{Binding ToggleInspectorCommand}" loc:ContextHelp.Title="{loc:Loc View_Inspector}"
+                    AutomationProperties.Name="{loc:Loc View_Inspector}" loc:ContextHelp.Key="Help_Inspector" loc:ContextHelp.CommandId="view.inspector">
+              <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE8A0;" />
+            </Button>
+            <Button Theme="{StaticResource Button.Rail}" Command="{Binding ToggleBrowserCommand}" loc:ContextHelp.Title="{loc:Loc View_Browser}"
+                    AutomationProperties.Name="{loc:Loc View_Browser}" loc:ContextHelp.Key="Help_Browser" loc:ContextHelp.CommandId="view.browser">
+              <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE8B7;" />
+            </Button>
+            <Border Height="1" Margin="4,4,4,8" Background="{DynamicResource Brush.Border}" />
+            <Button Theme="{StaticResource Button.Rail}" Command="{Binding ShowDockTabCommand}" CommandParameter="{x:Static viewModels:DockTab.Mixer}"
+                    IsVisible="{Binding AreDockMixerTabsVisible}" loc:ContextHelp.Title="{loc:Loc View_DockMixer}" AutomationProperties.Name="{loc:Loc View_DockMixer}"
+                    loc:ContextHelp.Key="Help_DockMixer" loc:ContextHelp.CommandId="view.dockMixer">
+              <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE9E9;" />
+            </Button>
+            <Button Theme="{StaticResource Button.Rail}" Command="{Binding ShowDockTabCommand}" CommandParameter="{x:Static viewModels:DockTab.DeviceChain}"
+                    IsVisible="{Binding AreDockMixerTabsVisible}" loc:ContextHelp.Title="{loc:Loc View_DeviceChain}"
+                    AutomationProperties.Name="{loc:Loc View_DeviceChain}" loc:ContextHelp.Key="Help_ViewDeviceChain" loc:ContextHelp.CommandId="view.deviceChain">
+              <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE8CB;" />
+            </Button>
+            <Button Theme="{StaticResource Button.Rail}" Command="{Binding ShowDockTabCommand}" CommandParameter="{x:Static viewModels:DockTab.PianoRoll}"
+                    IsVisible="{Binding IsEditorTabVisible}" loc:ContextHelp.Title="{loc:Loc View_DockPianoRoll}" AutomationProperties.Name="{loc:Loc View_DockPianoRoll}"
+                    loc:ContextHelp.Key="Help_DockPianoRoll" loc:ContextHelp.CommandId="view.dockPianoRoll">
+              <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xEC4F;" />
+            </Button>
+            <Button Theme="{StaticResource Button.Rail}" Command="{Binding ShowDockTabCommand}" CommandParameter="{x:Static viewModels:DockTab.Automation}"
+                    IsVisible="{Binding AreDockMixerTabsVisible}" loc:ContextHelp.Title="{loc:Loc View_DockAutomation}"
+                    AutomationProperties.Name="{loc:Loc View_DockAutomation}" loc:ContextHelp.Key="Help_DockAutomation" loc:ContextHelp.CommandId="view.dockAutomation">
+              <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE9D2;" />
+            </Button>
+            <Border Height="1" Margin="4,4,4,8" Background="{DynamicResource Brush.Border}" />
+            <Button Theme="{StaticResource Button.Rail}" Command="{Binding ShowMixerCommand}" loc:ContextHelp.Title="{loc:Loc View_Mixer}"
+                    AutomationProperties.Name="{loc:Loc View_Mixer}" loc:ContextHelp.Key="Help_ViewMixer" loc:ContextHelp.CommandId="view.mixer">
+              <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE740;" />
+            </Button>
+          </StackPanel>
+        </controls:Plate>
+        <!-- Inspektor -->
+        <!-- Inspektor (Breite mit der Maus ziehbar, wird gespeichert) -->
+        <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Column="1" DataContext="{Binding Inspector}"
+                        IsVisible="{Binding DataContext.IsInspectorVisible, RelativeSource={RelativeSource AncestorType=Window}}">
+          <views:InspectorView controls:Island.Radius="5" />
+        </controls:Plate>
+        <GridSplitter x:Name="InspectorSplitter" Grid.Column="2" Width="5" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch"
+                      Background="Transparent" Focusable="False" DragCompleted="InspectorSplitter_DragCompleted" IsVisible="{Binding IsInspectorVisible}"
+                      loc:ContextHelp.Title="{loc:Loc Inspector_Resize}" loc:ContextHelp.Key="Help_InspectorResize" />
+        <!-- Mitte: Arrangement, darunter Dock oder einfacher Mix -->
+        <Grid x:Name="CenterGrid" Grid.Column="3">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" MinHeight="160" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="232" MinHeight="140" wpf:PartName.Is="DockRow" />
+          </Grid.RowDefinitions>
+          <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Row="0">
+            <DockPanel controls:Island.Radius="5">
+              <views:ArrangementView DataContext="{Binding Arrangement}" wpf:InputEvents.PreviewMouseDown="ArrangementArea_PreviewMouseDown" DragDrop.AllowDrop="True"
+                                     DragDrop.Drop="ArrangementArea_Drop" />
+            </DockPanel>
+          </controls:Plate>
+          <!-- Höhe ziehbar: Dock (Standard, Experte) und einfacher Mix (Einstieg) merken sich ihre Höhe getrennt -->
+          <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Background="Transparent"
+                        DragCompleted="DockSplitter_DragCompleted" Focusable="False" IsVisible="{Binding IsDetailAreaVisible}"
+                        loc:ContextHelp.Title="{loc:Loc Dock_Resize}" loc:ContextHelp.Key="Help_DockResize" />
+          <!-- Dock (Standard, Experte) -->
+          <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Row="2" IsVisible="{Binding IsDockVisible}">
+            <DockPanel Background="{DynamicResource Brush.Surface.Lane}" controls:Island.Radius="5">
+              <Border DockPanel.Dock="Top" Height="{StaticResource Size.DockTabs}" Padding="8,0" Background="{DynamicResource Brush.Surface.Panel}"
+                      BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
+                <DockPanel VerticalAlignment="Center" LastChildFill="False">
+                  <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_Mixer}"
+                                 IsVisible="{Binding AreDockMixerTabsVisible}"
+                                 IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.Mixer}}"
+                                 loc:ContextHelp.Key="Help_DockMixer" loc:ContextHelp.CommandId="view.dockMixer" />
+                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_DeviceChain}"
+                                 IsVisible="{Binding AreDockMixerTabsVisible}"
+                                 IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.DeviceChain}}"
+                                 loc:ContextHelp.Key="Help_ViewDeviceChain" loc:ContextHelp.CommandId="view.deviceChain" />
+                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{Binding EditorViewTitle}"
+                                 IsVisible="{Binding IsEditorTabVisible}"
+                                 IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.PianoRoll}}"
+                                 loc:ContextHelp.Key="Help_DockPianoRoll" loc:ContextHelp.CommandId="view.dockPianoRoll" />
+                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_Automation}"
+                                 IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.Automation}}"
+                                 IsVisible="{Binding IsDockAutomationTabVisible}" loc:ContextHelp.Key="Help_DockAutomation"
+                                 loc:ContextHelp.CommandId="view.dockAutomation" />
+                  </StackPanel>
+                  <!-- Rechts: Master-Lautheit und Vollbild -->
+                  <!-- Geräte-Kette: statt „Vollbild“ steht hier „Speichern“ (Kette des gewählten Kanals unter „Eigene Ketten“). -->
+                  <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Margin="12,0,0,0" Content="{loc:Loc Chains_SaveButton}"
+                          Command="{Binding Browser.SaveSelectedChainCommand}" IsVisible="{Binding IsDockDeviceChainActive}"
+                          loc:ContextHelp.Title="{loc:Loc Chains_SaveButton}" AutomationProperties.Name="{loc:Loc Chains_SaveButton}"
+                          loc:ContextHelp.Key="Help_ChainsSave" />
+                  <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Margin="12,0,0,0" Click="DockFullscreen_Click"
+                          IsVisible="{Binding IsDockDeviceChainActive, Converter={StaticResource InverseBooleanToVisibility}}"
+                          loc:ContextHelp.Title="{loc:Loc Dock_Fullscreen}" loc:ContextHelp.Key="Help_DockFullscreen">
+                    <TextBlock>
+                      <Run Text="{loc:Loc Dock_Fullscreen}" />
+                      <Run Text=" ↗" />
+                    </TextBlock>
+                  </Button>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" DataContext="{Binding MasterChannel}" VerticalAlignment="Center"
+                              loc:ContextHelp.Title="{loc:Loc Loudness_Title}" loc:ContextHelp.Key="Help_Loudness">
+                    <TextBlock Text="{loc:Loc Master_Label}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding ShortTermLufsText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" />
+                    <TextBlock Text="·" Theme="{StaticResource Text.Caption}" Margin="6,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding TruePeakText}" VerticalAlignment="Center">
+                      <TextBlock.Theme>
+                        <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.Value}">
+                          <Setter Property="wpf:Triggers.Style">
+                            <wpf:TriggerCollection BasedOn="{StaticResource Text.Value}">
+                              <wpf:DataTrigger Binding="{Binding IsTruePeakTooHigh}" Value="True">
+                                <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Status.Warn.Text}" />
+                              </wpf:DataTrigger>
+                            </wpf:TriggerCollection>
+                          </Setter>
+                        </ControlTheme>
+                      </TextBlock.Theme>
+                    </TextBlock>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Grid>
+                <views:MixerView x:Name="DockMixer" IsCompact="True" wpf:InputEvents.PreviewMouseDown="DockMixer_PreviewMouseDown" IsVisible="{Binding IsDockMixerActive}" />
+                <views:DevicesView DataContext="{Binding Devices}" wpf:InputEvents.PreviewMouseDown="DockDevices_PreviewMouseDown"
+                                   IsVisible="{Binding DataContext.IsDockDeviceChainActive, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <!-- Editor unten: Audio-Editor bei Audio-Clips, Drum-Editor bei Drum-Spuren, sonst Piano-Roll -->
+                <Grid IsVisible="{Binding IsDockPianoRollActive}">
+                  <Grid wpf:InputEvents.PreviewMouseDown="DockPianoRoll_PreviewMouseDown"
+                        IsVisible="{Binding AudioEditor.IsActive, Converter={StaticResource InverseBooleanToVisibility}}">
+                    <views:PianoRollView DataContext="{Binding PianoRoll}"
+                                         IsVisible="{Binding DataContext.DrumEditor.IsActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBooleanToVisibility}}" />
+                    <views:DrumEditorView DataContext="{Binding DrumEditor}" IsVisible="{Binding IsActive}" />
+                  </Grid>
+                  <views:AudioEditorView DataContext="{Binding AudioEditor}" IsVisible="{Binding IsActive}" />
+                </Grid>
+                <views:AutomationView ShowsSelectedTrackOnly="True" IsVisible="{Binding IsDockAutomationActive}" />
+              </Grid>
+            </DockPanel>
+          </controls:Plate>
+          <!-- Einfacher Mix (Einstieg) -->
+          <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Row="2" IsVisible="{Binding IsSimpleMixVisible}">
+            <views:SimpleMixView controls:Island.Radius="5" />
+          </controls:Plate>
+        </Grid>
+        <!-- Rechts: Browser (Breite mit der Maus ziehbar) oder Coach -->
+        <GridSplitter x:Name="RightPanelSplitter" Grid.Column="4" Width="5" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch"
+                      Background="Transparent" Focusable="False" DragCompleted="RightPanelSplitter_DragCompleted" loc:ContextHelp.Title="{loc:Loc Browser_Resize}"
+                      loc:ContextHelp.Key="Help_BrowserResize" />
+        <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Column="5" DataContext="{Binding Browser}"
+                        IsVisible="{Binding DataContext.IsBrowserPanelVisible, RelativeSource={RelativeSource AncestorType=Window}}">
+          <views:BrowserView controls:Island.Radius="5" />
+        </controls:Plate>
+        <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Column="5" IsVisible="{Binding IsCoachPanelVisible}">
+          <views:CoachView controls:Island.Radius="5" />
+        </controls:Plate>
+        <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Column="5" DataContext="{Binding History}"
+                        IsVisible="{Binding DataContext.IsHistoryPanelVisible, RelativeSource={RelativeSource AncestorType=Window}}">
+          <views:HistoryPanelView controls:Island.Radius="5" />
+        </controls:Plate>
+      </Grid>
+      <!-- Vollbildansichten -->
+      <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" IsVisible="{Binding IsMixerActive}">
+        <views:MixerFullView controls:Island.Radius="5" />
+      </controls:Plate>
+      <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" IsVisible="{Binding IsPianoRollActive}">
+        <Grid controls:Island.Radius="5">
+          <Grid wpf:InputEvents.PreviewMouseDown="DockPianoRoll_PreviewMouseDown"
+                IsVisible="{Binding AudioEditor.IsActive, Converter={StaticResource InverseBooleanToVisibility}}">
+            <views:PianoRollView DataContext="{Binding PianoRoll}"
+                                 IsVisible="{Binding DataContext.DrumEditor.IsActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBooleanToVisibility}}" />
+            <views:DrumEditorView DataContext="{Binding DrumEditor}" IsVisible="{Binding IsActive}" />
+          </Grid>
+          <views:AudioEditorView DataContext="{Binding AudioEditor}" IsVisible="{Binding IsActive}" />
+        </Grid>
+      </controls:Plate>
+      <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" IsVisible="{Binding IsAutomationActive}">
+        <views:AutomationView controls:Island.Radius="5" />
+      </controls:Plate>
+      <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" DataContext="{Binding Routing}"
+                      IsVisible="{Binding DataContext.IsRoutingActive, RelativeSource={RelativeSource AncestorType=Window}}">
+        <views:RoutingView controls:Island.Radius="5" />
+      </controls:Plate>
+      <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" IsVisible="{Binding IsPlaygroundActive}">
+        <views:PlaygroundView DataContext="{Binding Playground}" controls:Island.Radius="5" />
+      </controls:Plate>
+      <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" IsVisible="{Binding IsVisualizerActive}">
+        <views:VisualizerView DataContext="{Binding Visualizer}" controls:Island.Radius="5" />
+      </controls:Plate>
+      <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" IsVisible="{Binding IsSettingsActive}">
+        <views:SettingsView controls:Island.Radius="5" />
+      </controls:Plate>
+    </Grid>
+    <!-- ===== Fußzeile ===== -->
+    <!-- Virtuelles Keyboard: eingeblendet, solange es eingeschaltet ist (Menü „Virtuelles Keyboard verwenden“) -->
+    <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Row="3" Margin="6,6,6,0" DataContext="{Binding VirtualKeyboard}" IsVisible="{Binding IsShown}">
+      <views:VirtualKeyboardView controls:Island.Radius="5" />
+    </controls:Plate>
+    <Border Grid.Row="4" Height="{StaticResource Size.Statusbar}" Padding="{StaticResource Padding.Header}" Background="Transparent">
+      <DockPanel VerticalAlignment="Center">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <StackPanel Orientation="Horizontal" Margin="0,0,16,0" VerticalAlignment="Center" IsVisible="{Binding IsExporting}">
+            <TextBlock Text="{loc:Loc Status_Exporting}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ProgressBar Theme="{StaticResource ProgressBar.Progress}" Width="140" Minimum="0" Maximum="1" Value="{Binding ExportProgress, Mode=OneWay}"
+                         Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Status_Exporting}" />
+            <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Export_Cancel}" Command="{Binding CancelExportCommand}" Margin="8,0,0,0"
+                    loc:ContextHelp.Key="Help_CancelExport" />
+          </StackPanel>
+          <!-- Experte: Parameter unter dem Mauszeiger (Piano-Roll), Aussetzer, Threads -->
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsVisible="{Binding ShowExpertDetails}">
+            <TextBlock Text="{Binding PianoRoll.HoverText}" Theme="{StaticResource Text.Small}" Margin="0,0,16,0" loc:ContextHelp.Key="Help_ParameterInfo" />
+            <TextBlock Text="{Binding DropoutText}" Theme="{StaticResource Text.Small}" Margin="0,0,16,0" loc:ContextHelp.Key="Help_Dropouts" />
+            <TextBlock Text="{Binding PrecomputeText}" Theme="{StaticResource Text.Small}" Margin="0,0,16,0" loc:ContextHelp.Key="Help_Precompute" />
+            <TextBlock Theme="{StaticResource Text.Small}" Margin="0,0,16,0">
+              <Run Text="{Binding AudioWorkerThreadCount, Mode=OneWay}" />
+              <Run Text=" " />
+              <Run Text="{loc:Loc Status_WorkerThreads}" />
+            </TextBlock>
+          </StackPanel>
+          <TextBlock Text="{Binding MidiInputSummary}" Theme="{StaticResource Text.Small}" Margin="0,0,16,0" VerticalAlignment="Center"
+                     IsVisible="{Binding ShowAdvancedChannelControls}" />
+          <!-- Ausgabegerät: anklicken wählt ein anderes (Liste wird beim Öffnen neu ermittelt) -->
+          <Button Theme="{StaticResource Button.MenuText}" Margin="0,0,16,0" Height="22" MinHeight="22" Padding="6,0" VerticalAlignment="Center"
+                  loc:DropDownMenu.OpensOnClick="True" loc:ContextHelp.Title="{loc:Loc Status_OutputDevice}" loc:ContextHelp.Key="Help_StatusOutputDevice"
+                  AutomationProperties.Name="{loc:Loc Status_OutputDevice}" AutomationProperties.HelpText="{Binding AudioDeviceText}">
+            <Button.ContextMenu>
+              <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding OutputDeviceMenu}" />
+            </Button.ContextMenu>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE767;" VerticalAlignment="Center" Margin="0,0,6,0" />
+              <TextBlock Text="{Binding AudioDeviceText}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+              <TextBlock Text=" ▾" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <TextBlock Text="{Binding AudioFormatText}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" loc:ContextHelp.Key="Help_AudioFormat" />
+        </StackPanel>
+        <!-- Smart Doctor: Problem, Ort, Lösung mit einem Klick; sonst die Statusmeldung -->
+        <Border DataContext="{Binding SmartDoctor}" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="8,2,6,2" CornerRadius="{StaticResource Radius.Sm}"
+                Background="{DynamicResource Brush.Status.Warn.Soft}" IsVisible="{Binding IsVisible}" loc:ContextHelp.Key="Help_SmartDoctor">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE7BA;" Foreground="{DynamicResource Brush.Status.Warn.Text}" VerticalAlignment="Center"
+                       Margin="0,0,6,0" />
+            <TextBlock Theme="{StaticResource Text.Small}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="560">
+              <Run Text="{loc:Loc Doctor_Label}" FontWeight="SemiBold" />
+              <Run Text=" " />
+              <Run Text="{Binding Message, Mode=OneWay}" />
+            </TextBlock>
+            <Button Content="{Binding ActionText}" Command="{Binding FixCommand}" Margin="8,0,0,0" Height="22" MinHeight="22" Padding="8,0"
+                    IsVisible="{Binding HasAction}" loc:ContextHelp.Key="Help_SmartDoctorFix">
+              <Button.Theme>
+                <ControlTheme TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+                  <Setter Property="Background" Value="{DynamicResource Brush.Status.Warn.Text}" />
+                  <Setter Property="Foreground" Value="{DynamicResource Brush.Surface.Panel}" />
+                  <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
+                </ControlTheme>
+              </Button.Theme>
+            </Button>
+            <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Doctor_Ignore}" Command="{Binding IgnoreCommand}" Margin="4,0,0,0" Height="22"
+                    MinHeight="22" FontSize="{DynamicResource FontSize.Small}" loc:ContextHelp.Key="Help_SmartDoctorIgnore" />
+          </StackPanel>
+        </Border>
+        <TextBlock Text="{Binding StatusText}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                   IsVisible="{Binding IsStatusTextVisible}" />
+      </DockPanel>
+    </Border>
+    <!-- ===== Neues Projekt / Projekt-Einstellungen ===== -->
+    <views:ProjectSettingsView Grid.Row="0" Grid.RowSpan="5" DataContext="{Binding ProjectSettings}" IsVisible="{Binding IsOpen}" />
+    <!-- ===== Startseite „Was möchtest du machen?“ ===== -->
+    <views:StartPageView Grid.Row="0" Grid.RowSpan="5" DataContext="{Binding StartPage}" IsVisible="{Binding IsOpen}" />
+    <!-- ===== Ersteinrichtung ===== -->
+    <views:FirstRunView Grid.Row="0" Grid.RowSpan="5" DataContext="{Binding FirstRun}" IsVisible="{Binding IsOpen}" />
+    <!-- ===== Begleitmusiker ===== -->
+    <views:AccompanistView Grid.Row="0" Grid.RowSpan="5" DataContext="{Binding Accompanist}" IsVisible="{Binding IsOpen}" />
+    <!-- ===== Tastenkürzel einblenden (Alt gedrückt halten): liegt über allem, nimmt keine Maus an ===== -->
+    <controls:ShortcutHintOverlay x:Name="ShortcutHints" Grid.Row="0" Grid.RowSpan="5" ZIndex="1000" />
+  </Grid>
+</controls:ChromeWindow>

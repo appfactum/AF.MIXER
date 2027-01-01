@@ -5,17 +5,15 @@ using AF.Mixer.Model;
 namespace AF.Mixer.App.Controls;
 
 /// <summary>Zeigt die Form eines LFO (zwei Perioden) als Linie.</summary>
-public sealed class ModulatorShapeView : FrameworkElement
+public sealed class ModulatorShapeView : WpfElement
 {
     /// <summary>Form.</summary>
-    public static readonly DependencyProperty ShapeProperty = DependencyProperty.Register(
-        nameof(Shape), typeof(ModulatorShape), typeof(ModulatorShapeView),
-        new FrameworkPropertyMetadata(ModulatorShape.Sine, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<ModulatorShape> ShapeProperty = DependencyProperty.Register<ModulatorShapeView, ModulatorShape>(
+        nameof(Shape), new FrameworkPropertyMetadata(ModulatorShape.Sine, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Linienfarbe.</summary>
-    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(ModulatorShapeView),
-        new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> StrokeProperty = DependencyProperty.Register<ModulatorShapeView, Brush>(
+        nameof(Stroke), new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Form.</summary>
     public ModulatorShape Shape
@@ -69,9 +67,7 @@ public sealed class ModulatorShapeView : FrameworkElement
             }
         }
 
-        geometry.Freeze();
         Pen pen = new(Stroke, 2);
-        pen.Freeze();
         drawingContext.DrawGeometry(null, pen, geometry);
     }
 }

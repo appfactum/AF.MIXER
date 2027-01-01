@@ -1,0 +1,389 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:views="using:AF.Mixer.App.Views" xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters"
+             xmlns:drums="clr-namespace:AF.Mixer.ViewModels.Drums;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.DrumEditorView">
+  <!--
+       DataContext: DrumEditorViewModel. Ersetzt bei Drum-Spuren die Piano-Roll: eine Zeile je Sound, der ganze Clip als
+       Schritt-Raster (waagerecht blättern wie in der Piano-Roll), darunter die Werte der gewählten Zeile, rechts immer
+       der Groove-Helfer. Ausschnitt, Raster und Rückgängig teilt der Editor mit der Piano-Roll (Editor.*).
+       -->
+  <UserControl.Resources>
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <GridLength x:Key="DrumRowHeaderWidth">280</GridLength>
+    <GridLength x:Key="DrumValueLaneHeight">112</GridLength>
+    <GridLength x:Key="GrooveHelperWidth">272</GridLength>
+    <!-- Kopf einer Zeile: Farbe, Name, Anhören, Stumm, Solo -->
+    <DataTemplate x:Key="DrumRowHeaderTemplate" DataType="{x:Type drums:DrumRowViewModel}">
+      <!-- Rechtsklick: Spur-Befehle; Strg+Klick: alle Schläge wählen; Ziehen auf eine andere Zeile: verschieben (Strg: kopieren) -->
+      <Border Height="36" BorderBrush="{DynamicResource Brush.Lane.Line}" BorderThickness="0,0,0,1" DragDrop.AllowDrop="True" loc:ContextHelp.Title="{Binding Name}"
+              loc:ContextHelp.Key="Help_DrumRow" wpf:InputEvents.ContextMenuOpening="RowHeader_ContextMenuOpening"
+              wpf:InputEvents.PreviewMouseLeftButtonDown="RowHeader_PreviewMouseLeftButtonDown" wpf:InputEvents.PreviewMouseMove="RowHeader_PreviewMouseMove"
+              DragDrop.DragOver="RowHeader_DragOver" DragDrop.Drop="RowHeader_Drop">
+        <Border.ContextMenu>
+          <ContextMenu Theme="{StaticResource ContextMenu.Bound}" />
+        </Border.ContextMenu>
+        <Border.Theme>
+          <ControlTheme TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Brush.Surface.Panel}" />
+            <Setter Property="wpf:Triggers.Style">
+              <wpf:TriggerCollection>
+                <wpf:DataTrigger Binding="{Binding IsSelected}" Value="True">
+                  <wpf:Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                </wpf:DataTrigger>
+              </wpf:TriggerCollection>
+            </Setter>
+          </ControlTheme>
+        </Border.Theme>
+        <DockPanel>
+          <Border DockPanel.Dock="Left" Width="4" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+          <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Solo}" Content="S" Margin="3,0,8,0" VerticalAlignment="Center"
+                        IsChecked="{Binding IsSolo, Mode=OneWay}" Command="{Binding ToggleSoloCommand}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Solo}"
+                        AutomationProperties.Name="{loc:Loc DrumEditor_Solo}" loc:ContextHelp.Key="Help_DrumSolo" />
+          <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Small}" Content="M" Margin="3,0,0,0" VerticalAlignment="Center"
+                        IsChecked="{Binding IsMuted, Mode=OneWay}" Command="{Binding ToggleMuteCommand}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Mute}"
+                        AutomationProperties.Name="{loc:Loc DrumEditor_Mute}" loc:ContextHelp.Key="Help_DrumMute" />
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Width="26" Height="26" MinHeight="26" Padding="0" VerticalAlignment="Center"
+                  Command="{Binding AuditionCommand}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Audition}" AutomationProperties.Name="{loc:Loc DrumEditor_Audition}"
+                  loc:ContextHelp.Key="Help_DrumAudition">
+            <TextBlock Theme="{StaticResource Text.Icon}" FontSize="10" Text="&#xE768;" />
+          </Button>
+          <!-- Eigene Länge des Musters: betont, wenn sich die Zeile wiederholt -->
+          <Button DockPanel.Dock="Right" MinWidth="44" Height="26" MinHeight="26" Padding="6,0" Margin="0,0,3,0" VerticalAlignment="Center" Content="{Binding LengthText}"
+                  FontSize="11" loc:DropDownMenu.OpensOnClick="True" loc:ContextHelp.Title="{loc:Loc DrumEditor_LengthMenu}"
+                  AutomationProperties.Name="{loc:Loc DrumEditor_LengthMenu}" loc:ContextHelp.Key="Help_DrumLength">
+            <Button.Theme>
+              <ControlTheme TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                <Setter Property="wpf:Triggers.Style">
+                  <wpf:TriggerCollection BasedOn="{StaticResource Button.Secondary}">
+                    <wpf:DataTrigger Binding="{Binding HasOwnLength}" Value="True">
+                      <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                      <wpf:Setter Property="FontWeight" Value="SemiBold" />
+                    </wpf:DataTrigger>
+                  </wpf:TriggerCollection>
+                </Setter>
+              </ControlTheme>
+            </Button.Theme>
+            <Button.ContextMenu>
+              <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding LengthMenu, Mode=OneWay}" />
+            </Button.ContextMenu>
+          </Button>
+          <Button Command="{Binding SelectCommand}" Background="Transparent" BorderThickness="0" Padding="8,0,4,0" Cursor="Hand" HorizontalContentAlignment="Left"
+                  VerticalContentAlignment="Center" Focusable="False" AutomationProperties.Name="{Binding Name}">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                  <ContentPresenter VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Border>
+              </ControlTemplate>
+            </Button.Template>
+            <StackPanel>
+              <DockPanel>
+                <!-- Gesperrt: Vorlagen und Vorschläge lassen die Zeile stehen -->
+                <TextBlock DockPanel.Dock="Left" Theme="{StaticResource Text.Icon}" Text="&#xE72E;" FontSize="10" Margin="0,0,4,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Brush.Accent.Text}" IsVisible="{Binding IsLocked}" />
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis">
+                  <TextBlock.Theme>
+                    <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.BodyStrong}">
+                      <Setter Property="wpf:Triggers.Style">
+                        <wpf:TriggerCollection BasedOn="{StaticResource Text.BodyStrong}">
+                          <wpf:DataTrigger Binding="{Binding IsMuted}" Value="True">
+                            <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                            <wpf:Setter Property="TextDecorations" Value="Strikethrough" />
+                          </wpf:DataTrigger>
+                        </wpf:TriggerCollection>
+                      </Setter>
+                    </ControlTheme>
+                  </TextBlock.Theme>
+                </TextBlock>
+              </DockPanel>
+              <TextBlock Text="{Binding MetaText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Button>
+        </DockPanel>
+      </Border>
+    </DataTemplate>
+    <!-- Vorlage im Groove-Helfer: Name, wofür sie passt, kleine Vorschau, Anhören und Einsetzen -->
+    <DataTemplate x:Key="DrumTemplateTemplate" DataType="{x:Type drums:DrumTemplateViewModel}">
+      <Border Margin="0,0,0,8" Padding="10" CornerRadius="{StaticResource Radius.Lg}" BorderBrush="{DynamicResource Brush.Border}"
+              BorderThickness="{StaticResource Border.Hairline}" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_GrooveTemplate">
+        <StackPanel>
+          <DockPanel>
+            <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Width="26" Height="26" MinHeight="26" Padding="0" Margin="0,0,8,0"
+                    VerticalAlignment="Center" Command="{Binding DataContext.PreviewTemplateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding}" loc:ContextHelp.Title="{loc:Loc Groove_Preview}" AutomationProperties.Name="{loc:Loc Groove_Preview}"
+                    loc:ContextHelp.Key="Help_GroovePreview">
+              <TextBlock Theme="{StaticResource Text.Icon}" FontSize="10" Text="&#xE768;" />
+            </Button>
+            <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Groove_Insert}" Padding="8,0" MinHeight="26"
+                    VerticalAlignment="Center" Command="{Binding DataContext.InsertTemplateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding}" loc:ContextHelp.Key="Help_GrooveInsert" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Description}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DockPanel>
+          <ItemsControl ItemsSource="{Binding PreviewCells}" Margin="0,8,0,0" IsHitTestVisible="False" AutomationProperties.Name="{Binding Title}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="16" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type drums:DrumPreviewCell}">
+                <Border Height="6" Margin="1" CornerRadius="2">
+                  <Border.Theme>
+                    <ControlTheme TargetType="Border">
+                      <Setter Property="Background" Value="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+                      <Setter Property="wpf:Triggers.Style">
+                        <wpf:TriggerCollection>
+                          <wpf:DataTrigger Binding="{Binding ColorResourceKey}" Value="">
+                            <wpf:Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                          </wpf:DataTrigger>
+                        </wpf:TriggerCollection>
+                      </Setter>
+                    </ControlTheme>
+                  </Border.Theme>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid Background="{DynamicResource Brush.Surface.Base}" wpf:InputEvents.PreviewMouseWheel="Editor_PreviewMouseWheel">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="{StaticResource DrumRowHeaderWidth}" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="{StaticResource GrooveHelperWidth}" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="28" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="{StaticResource DrumValueLaneHeight}" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <!-- ===== Werkzeugleiste ===== -->
+    <Border Grid.Row="0" Grid.ColumnSpan="3" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
+            Padding="12,8">
+      <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+          <Border Width="6" Height="24" CornerRadius="2" Background="{Binding Editor.ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
+          <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="10,0,0,0" />
+          <!-- Launcher-Clip: Kennzeichen, dass dieser Clip im Clip-Launcher liegt (nicht im Arrangement) -->
+          <Border Margin="10,0,0,0" Padding="8,2" loc:PillShape.IsPill="True" Background="{DynamicResource Brush.Accent.Soft}" VerticalAlignment="Center"
+                  IsVisible="{Binding Editor.IsLauncherClip}" loc:ContextHelp.Key="Help_LauncherClipInEditor">
+            <TextBlock Text="{loc:Loc View_ClipLauncher}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Accent.Text}" />
+          </Border>
+        </StackPanel>
+        <!-- Clip abspielen und wiederholen (nicht im Spielplatz) -->
+        <views:ClipAuditionBar DataContext="{Binding Editor.Audition}" Margin="0,0,16,0"
+                               IsVisible="{Binding DataContext.Editor.HasAudition, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        <TextBlock Text="{loc:Loc DrumEditor_Step}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+        <ListBox Theme="{StaticResource ListBox.Segments}" ItemsSource="{Binding StepDivisions}" SelectedItem="{Binding SelectedStepDivision}" VerticalAlignment="Center"
+                 AutomationProperties.Name="{loc:Loc DrumEditor_Step}" loc:ContextHelp.Key="Help_DrumStep" />
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" loc:ContextHelp.Key="Help_DrumSwing" IsVisible="{Binding IsAtLeastStandard}">
+          <TextBlock Text="{loc:Loc DrumEditor_Swing}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <Slider x:Name="SwingSlider" Theme="{StaticResource Slider.Volume}" Width="96" VerticalAlignment="Center" Minimum="50" Maximum="75" SmallChange="1"
+                  LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding SwingPercent}" AutomationProperties.Name="{loc:Loc DrumEditor_Swing}"
+                  Thumb.DragStarted="SwingSlider_DragStarted" Thumb.DragCompleted="SwingSlider_DragCompleted" />
+          <TextBlock Text="{Binding SwingText}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" MinWidth="36" Margin="8,0,0,0" />
+        </StackPanel>
+        <!-- Werkzeug: Malen (B) oder Auswählen (V); Bearbeiten der Auswahl -->
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+          <ToggleButton Theme="{StaticResource ToggleButton.Option}" IsChecked="{Binding IsPaintMode}" VerticalAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc DrumEditor_ToolPaint}" loc:ContextHelp.Title="{loc:Loc DrumEditor_ToolPaint}"
+                        loc:ContextHelp.Key="Help_DrumToolPaint">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE70F;" VerticalAlignment="Center" />
+          </ToggleButton>
+          <ToggleButton Theme="{StaticResource ToggleButton.Option}" IsChecked="{Binding IsSelectMode}" Margin="4,0,0,0" VerticalAlignment="Center"
+                        AutomationProperties.Name="{loc:Loc DrumEditor_ToolSelect}" loc:ContextHelp.Title="{loc:Loc DrumEditor_ToolSelect}"
+                        loc:ContextHelp.Key="Help_DrumToolSelect">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE8B3;" VerticalAlignment="Center" />
+          </ToggleButton>
+          <Button Theme="{StaticResource Button.Secondary}" Width="32" Padding="0" Margin="10,0,0,0" Command="{Binding CopySelectionCommand}"
+                  AutomationProperties.Name="{loc:Loc DrumEditor_Copy}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Copy}" loc:ContextHelp.Key="Help_DrumCopy">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE8C8;" />
+          </Button>
+          <Button Theme="{StaticResource Button.Secondary}" Width="32" Padding="0" Margin="4,0,0,0" Command="{Binding PasteCommand}"
+                  AutomationProperties.Name="{loc:Loc DrumEditor_Paste}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Paste}" loc:ContextHelp.Key="Help_DrumPaste">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE77F;" />
+          </Button>
+          <Button Theme="{StaticResource Button.Secondary}" Width="32" Padding="0" Margin="4,0,0,0" Command="{Binding DuplicateSelectionCommand}"
+                  AutomationProperties.Name="{loc:Loc DrumEditor_Duplicate}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Duplicate}"
+                  loc:ContextHelp.Key="Help_DrumDuplicate">
+            <TextBlock Text="2×" FontWeight="SemiBold" />
+          </Button>
+          <Button Theme="{StaticResource Button.Secondary}" Width="32" Padding="0" Margin="4,0,0,0" Command="{Binding DeleteSelectionCommand}"
+                  AutomationProperties.Name="{loc:Loc DrumEditor_DeleteHits}" loc:ContextHelp.Title="{loc:Loc DrumEditor_DeleteHits}"
+                  loc:ContextHelp.Key="Help_DrumDeleteHits">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE74D;" />
+          </Button>
+          <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc DrumEditor_RepeatBar}" Margin="8,0,0,0" Command="{Binding RepeatBarCommand}"
+                  loc:ContextHelp.Key="Help_DrumRepeatBar" />
+        </StackPanel>
+        <!-- Leuchtende Felder: zeigt, wo ein Schlag als Nächstes passt -->
+        <ToggleButton Theme="{StaticResource ToggleButton.Option}" IsChecked="{Binding ShowsHints}" Margin="8,0,0,0" VerticalAlignment="Center"
+                      AutomationProperties.Name="{loc:Loc DrumEditor_Hints}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Hints}" loc:ContextHelp.Key="Help_DrumHints">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xEA80;" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBlock Text="{loc:Loc DrumEditor_Hints}" VerticalAlignment="Center" />
+          </StackPanel>
+        </ToggleButton>
+        <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Editor_Humanize}" Command="{Binding Editor.HumanizeCommand}" Margin="8,0,0,0"
+                VerticalAlignment="Center" loc:ContextHelp.Key="Help_Humanize" IsVisible="{Binding IsAtLeastStandard}" />
+        <ToggleButton Theme="{StaticResource ToggleButton.Option}" Content="{loc:Loc DrumEditor_OnlyUsed}" IsChecked="{Binding ShowOnlyUsedSounds}" Margin="8,0,0,0"
+                      VerticalAlignment="Center" loc:ContextHelp.Key="Help_DrumOnlyUsed" />
+        <StackPanel Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Zoom">
+          <Button Theme="{StaticResource Button.Secondary}" Content="−" Width="32" Padding="0" Command="{Binding Editor.ZoomOutCommand}" loc:ContextHelp.Key="Help_Zoom"
+                  loc:ContextHelp.Title="{loc:Loc Arrangement_ZoomOut}" AutomationProperties.Name="{loc:Loc Arrangement_ZoomOut}" />
+          <Button Theme="{StaticResource Button.Secondary}" Content="+" Width="32" Padding="0" Margin="4,0,0,0" Command="{Binding Editor.ZoomInCommand}"
+                  loc:ContextHelp.Key="Help_Zoom" loc:ContextHelp.Title="{loc:Loc Arrangement_ZoomIn}" AutomationProperties.Name="{loc:Loc Arrangement_ZoomIn}" />
+          <Button Theme="{StaticResource Button.Secondary}" Content="↔" Width="32" Padding="0" Margin="4,0,0,0" Command="{Binding Editor.ZoomToFitCommand}"
+                  loc:ContextHelp.Key="Help_Zoom" loc:ContextHelp.Title="{loc:Loc Editor_ZoomToFit}" AutomationProperties.Name="{loc:Loc Editor_ZoomToFit}" />
+        </StackPanel>
+        <TextBlock Text="{loc:Loc DrumEditor_MouseHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="16,0,0,0" />
+      </WrapPanel>
+    </Border>
+    <!-- ===== Lineal (Takte des ganzen Clips) ===== -->
+    <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,1">
+      <TextBlock Text="{loc:Loc DrumEditor_Sound}" Theme="{StaticResource Text.Caption}" Margin="14,0" VerticalAlignment="Center" />
+    </Border>
+    <Border Grid.Row="1" Grid.Column="1" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
+      <controls:TimelineRuler PixelsPerBeat="{Binding Editor.PixelsPerBeat}" HorizontalOffsetBeats="{Binding Editor.HorizontalOffsetBeats}"
+                              BeatsPerBar="{Binding Editor.BeatsPerBar}" SeekCommand="{Binding Editor.SeekCommand}"
+                              IsLoopEnabled="{Binding Editor.IsLoopEnabled, Mode=OneWay}" LoopStartBeat="{Binding Editor.LoopStartBeat, Mode=OneWay}"
+                              LoopEndBeat="{Binding Editor.LoopEndBeat, Mode=OneWay}" LoopRangeCommand="{Binding Editor.SetLoopRangeCommand}"
+                              LoopSnapBeats="{Binding Editor.GridBeats}" SectionBandHeight="0" loc:ContextHelp.Key="Help_Ruler" />
+    </Border>
+    <!-- ===== Zeilen und Raster (senkrecht gemeinsam blätternd) ===== -->
+    <ScrollViewer x:Name="RowsScroller" Grid.Row="2" Grid.ColumnSpan="2" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="{StaticResource DrumRowHeaderWidth}" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Grid.Column="0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
+          <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource DrumRowHeaderTemplate}" Focusable="False" />
+        </Border>
+        <controls:DrumStepGrid x:Name="StepGrid" Grid.Row="0" Grid.Column="1" Editor="{Binding}" Height="{Binding RowsHeight}"
+                               PixelsPerBeat="{Binding Editor.PixelsPerBeat}" HorizontalOffsetBeats="{Binding Editor.HorizontalOffsetBeats}"
+                               BeatsPerBar="{Binding Editor.BeatsPerBar}" SizeChanged="StepGrid_SizeChanged" wpf:InputEvents.IsVisibleChanged="StepGrid_IsVisibleChanged"
+                               AutomationProperties.Name="{loc:Loc DrumEditor_GridName}" loc:ContextHelp.Key="Help_DrumGrid" />
+        <!-- Leuchtende Felder über dem Raster (glimmen, ohne dass das Raster neu gezeichnet wird) -->
+        <controls:DrumHintLayer Grid.Row="0" Grid.Column="1" IsHitTestVisible="False" Editor="{Binding}" Height="{Binding RowsHeight}"
+                                PixelsPerBeat="{Binding Editor.PixelsPerBeat}" HorizontalOffsetBeats="{Binding Editor.HorizontalOffsetBeats}" />
+        <!-- Weitere Sounds aus dem Kit -->
+        <Border Grid.Row="1" Grid.Column="0" Padding="10,6" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
+          <Button Theme="{StaticResource Button.MenuText}" HorizontalAlignment="Left" loc:DropDownMenu.OpensOnClick="True" IsEnabled="{Binding CanAddSound}"
+                  loc:ContextHelp.Key="Help_DrumAddSound">
+            <Button.ContextMenu>
+              <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding AddSoundMenu}" />
+            </Button.ContextMenu>
+            <TextBlock Text="{loc:Loc DrumEditor_AddSound}" />
+          </Button>
+        </Border>
+        <DockPanel Grid.Row="1" Grid.Column="1" Margin="12,0">
+          <TextBlock DockPanel.Dock="Right" Text="{Binding CycleHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+          <TextBlock Text="{Binding FreeSoundsText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </Grid>
+    </ScrollViewer>
+    <!-- Abspiellinie über Lineal und Raster -->
+    <Canvas Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" IsHitTestVisible="False" ClipToBounds="True">
+      <Rectangle Width="2" Fill="{DynamicResource Brush.Accent}" Height="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=Canvas}}"
+                 Canvas.Left="{Binding Editor.PlayheadPixelX}" />
+    </Canvas>
+    <!-- ===== Werte der gewählten Zeile ===== -->
+    <Border Grid.Row="3" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,1"
+            Padding="12,4">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding LaneHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                   Margin="12,0,0,0" />
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="{loc:Loc DrumEditor_ValuesFor}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <Border loc:PillShape.IsPill="True" Padding="10,2" VerticalAlignment="Center"
+                  Background="{Binding SelectedRowColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}">
+            <TextBlock Text="{Binding SelectedRowTitle}" Theme="{StaticResource Text.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.On.Color}" />
+          </Border>
+          <ListBox Theme="{StaticResource ListBox.Segments}" ItemsSource="{Binding LaneChoices}" DisplayMemberBinding="{Binding Title}"
+                   SelectedValueBinding="{Binding Lane}" SelectedValue="{Binding ActiveLane}" Margin="12,0,0,0" VerticalAlignment="Center"
+                   AutomationProperties.Name="{loc:Loc DrumEditor_ValuesFor}" loc:ContextHelp.Key="Help_DrumLanes" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Border Grid.Row="4" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0"
+            Padding="12,6">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding LaneTopText}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding LaneBottomText}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+        <TextBlock Text="{Binding LaneMiddleText}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+    <controls:DrumValueStrip Grid.Row="4" Grid.Column="1" Editor="{Binding}" PixelsPerBeat="{Binding Editor.PixelsPerBeat}"
+                             HorizontalOffsetBeats="{Binding Editor.HorizontalOffsetBeats}" BeatsPerBar="{Binding Editor.BeatsPerBar}"
+                             ValueBrush="{Binding SelectedRowColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
+                             AutomationProperties.Name="{loc:Loc DrumEditor_ValuesFor}" loc:ContextHelp.Key="Help_DrumLanes" />
+    <!-- ===== Fußzeile: Ausschnitt, Tastatur, Status ===== -->
+    <Border Grid.Row="5" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}">
+      <TextBlock Text="{Binding StatusText}" Theme="{StaticResource Text.Small}" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </Border>
+    <DockPanel Grid.Row="5" Grid.Column="1" Background="{DynamicResource Brush.Surface.Panel}">
+      <ScrollBar DockPanel.Dock="Top" Theme="{StaticResource ScrollBar.Timeline}" Minimum="0" Maximum="{Binding Editor.HorizontalScrollMaximumBeats}"
+                 ViewportSize="{Binding Editor.VisibleBeats}" Value="{Binding Editor.HorizontalOffsetBeats, Mode=TwoWay}" SmallChange="0.25" LargeChange="4" />
+      <TextBlock Text="{loc:Loc DrumEditor_KeyHint}" Theme="{StaticResource Text.Caption}" Margin="8,2,8,4" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+    <!-- ===== Groove-Helfer (immer sichtbar) ===== -->
+    <Border x:Name="GrooveHelper" Grid.Row="1" Grid.RowSpan="5" Grid.Column="2" Background="{DynamicResource Brush.Surface.Panel}"
+            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0" loc:ContextHelp.Key="Help_GrooveHelper">
+      <DockPanel>
+        <Border DockPanel.Dock="Bottom" Margin="14,8,14,14" Padding="12" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Accent.Soft}">
+          <TextBlock Theme="{StaticResource Text.Small}" TextWrapping="Wrap">
+            <Run Text="{loc:Loc Groove_TipTitle}" FontWeight="SemiBold" />
+            <Run Text=" " />
+            <Run Text="{Binding GrooveTip, Mode=OneWay}" />
+          </TextBlock>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="14,12,14,0">
+          <StackPanel>
+            <TextBlock Text="{loc:Loc Groove_Title}" Theme="{StaticResource Text.Heading}" />
+            <ItemsControl ItemsSource="{Binding Styles}" Margin="0,10,0,6" Focusable="False">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type drums:DrumStyleViewModel}">
+                  <Button Theme="{StaticResource Button.Chip}" Content="{Binding Title}" Command="{Binding SelectCommand}" loc:ContextHelp.Key="Help_GrooveStyle" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding TemplatesTitle}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" />
+            <ItemsControl ItemsSource="{Binding Templates}" ItemTemplate="{StaticResource DrumTemplateTemplate}" Focusable="False" />
+            <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Groove_Variation}" Command="{Binding AddVariationCommand}" HorizontalAlignment="Stretch"
+                    Margin="0,4,0,0" loc:ContextHelp.Key="Help_GrooveVariation" />
+            <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Groove_Fill}" Command="{Binding AddFillCommand}" HorizontalAlignment="Stretch"
+                    Margin="0,6,0,8" loc:ContextHelp.Key="Help_GrooveFill" />
+            <!-- Neuer Vorschlag im gewählten Stil: ersetzt alles außer gesperrten Zeilen -->
+            <TextBlock Text="{loc:Loc Groove_SuggestTitle}" Theme="{StaticResource Text.BodyStrong}" Margin="0,8,0,6" />
+            <ListBox Theme="{StaticResource ListBox.Segments}" ItemsSource="{Binding DensityChoices}" DisplayMemberBinding="{Binding Title}"
+                     SelectedValueBinding="{Binding Density}" SelectedValue="{Binding SuggestionDensity}" HorizontalAlignment="Left"
+                     AutomationProperties.Name="{loc:Loc Groove_SuggestTitle}" loc:ContextHelp.Key="Help_GrooveDensity" />
+            <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Groove_Suggest}" Command="{Binding SuggestCommand}" HorizontalAlignment="Stretch"
+                    Margin="0,6,0,4" loc:ContextHelp.Key="Help_GrooveSuggest" />
+            <TextBlock Text="{loc:Loc Groove_SuggestHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -378,20 +378,19 @@ public sealed class DialogService : IDialogService
         }
 
         IDisposable indicator = BusyIndicatorHost.Show(Controls.BrandPalette.FromResources(Application.Current.TryFindResource), title, detail, isAnimated, bounds);
-        System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+        Mouse.OverrideCursor = Cursors.Wait;
         return new BusyScope(indicator);
     }
 
     // Lage des Fensterinhalts auf dem Bildschirm in geräteunabhängigen Einheiten; leer, wenn das Fenster nicht zu sehen ist.
     private static Rect ScreenBounds(Window? owner)
     {
-        if (owner is not { IsVisible: true } || owner.WindowState == WindowState.Minimized
-            || PresentationSource.FromVisual(owner)?.CompositionTarget is not { } target)
+        if (owner is not { IsVisibleInTree: true } || owner.WindowState == WindowState.Minimized)
         {
             return Rect.Empty;
         }
 
-        Point origin = target.TransformFromDevice.Transform(owner.PointToScreen(new Point(0, 0)));
+        Point origin = owner.PointToScreen(new Point(0, 0)).ToPoint(owner.DesktopScaling);
         return new Rect(origin, new Size(owner.ActualWidth, owner.ActualHeight));
     }
 
@@ -400,7 +399,7 @@ public sealed class DialogService : IDialogService
         public void Dispose()
         {
             indicator.Dispose();
-            System.Windows.Input.Mouse.OverrideCursor = null;
+            Mouse.OverrideCursor = null;
         }
     }
 

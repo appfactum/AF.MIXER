@@ -1,0 +1,1058 @@
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+                       xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters"
+                       xmlns:rec="clr-namespace:AF.Mixer.ViewModels.Recording;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+                       x:Class="AF.Mixer.App.Views.RecordingWindow" Theme="{DynamicResource Window.Chrome.Recording}" Title="{Binding Title}" Width="1200" Height="760"
+                       MinWidth="1100" MinHeight="640" ShowInTaskbar="False">
+  <!--
+       DataContext: RecordingWindowViewModel. Entwurf A („Liste und Einstellungen“), Maße vom Canvas: Titelleiste 52 px,
+       Quellenart links 208 px, Liste 420 px, Einstellungen rechts, Pegelleiste unten 112 px. Farben aus dem Design System.
+       -->
+  <controls:ChromeWindow.Resources>
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <converters:FractionToLengthConverter x:Key="FractionToLength" />
+    <!-- Schriften wie im Entwurf -->
+    <ControlTheme x:Key="Rec.Label" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </ControlTheme>
+    <ControlTheme x:Key="Rec.Note" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </ControlTheme>
+    <ControlTheme x:Key="Rec.Overline" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+    </ControlTheme>
+    <ControlTheme x:Key="Rec.Mono" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource FontFamily.Mono}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </ControlTheme>
+    <!-- Hinweis-Chip -->
+    <ControlTheme TargetType="controls:RecordingChip" x:Key="{x:Type controls:RecordingChip}">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="controls:RecordingChip">
+          <Grid Height="20">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IconName" Value="">
+                  <wpf:Setter TargetName="ChipIcon" Property="IsVisible" Value="False" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <Border CornerRadius="5" Background="{TemplateBinding FillBrush}" />
+            <Border CornerRadius="5" BorderThickness="1" BorderBrush="{TemplateBinding EdgeBrush}" Opacity="{TemplateBinding EdgeOpacity}" />
+            <StackPanel Orientation="Horizontal" Margin="8,0" VerticalAlignment="Center">
+              <controls:RecordingIconView x:Name="ChipIcon" Width="12" Height="12" Margin="0,0,5,0" Icon="{TemplateBinding IconName}" Stroke="{TemplateBinding TextBrush}" />
+              <TextBlock Text="{TemplateBinding Text}" FontSize="10.5" FontWeight="SemiBold" Foreground="{TemplateBinding TextBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- Pegel: Bahn lane, Rand border, Verlauf grün/gelb/rot, Spitze in Schriftfarbe -->
+    <ControlTheme TargetType="controls:RecordingMeterBar" x:Key="{x:Type controls:RecordingMeterBar}">
+      <Setter Property="TrackBrush" Value="{DynamicResource Brush.Surface.Lane}" />
+      <Setter Property="EdgeBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="SafeBrush" Value="{DynamicResource Brush.Status.Ok}" />
+      <Setter Property="HotBrush" Value="{DynamicResource Brush.Status.Warn}" />
+      <Setter Property="ClipBrush" Value="{DynamicResource Brush.Status.Error}" />
+      <Setter Property="MarkBrush" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </ControlTheme>
+    <!-- Segment-Schalter (Entwurf A): Rahmen raised, gewählt accent-soft mit Schrift accent-text -->
+    <ControlTheme x:Key="Rec.Segments" TargetType="ItemsControl">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="Template">
+        <ControlTemplate TargetType="ItemsControl">
+          <Border Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="4" Padding="2,2,0,2">
+            <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Setter Property="ItemTemplate">
+        <DataTemplate DataType="{x:Type rec:RecordingChoice}">
+          <Button Command="{Binding SelectCommand}" IsEnabled="{Binding IsEnabled}" Content="{Binding Name}" AutomationProperties.Name="{Binding Name}"
+                  Theme="{DynamicResource Rec.Segment}" />
+        </DataTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="Rec.Segment" TargetType="Button">
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Margin" Value="0,0,2,0" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:DataTrigger Binding="{Binding IsSelected}" Value="True">
+                  <wpf:Setter TargetName="SegmentFill" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                  <wpf:Setter TargetName="SegmentInset" Property="IsVisible" Value="True" />
+                  <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                  <wpf:Setter Property="FontWeight" Value="SemiBold" />
+                </wpf:DataTrigger>
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="HoverOverlay" Property="Opacity" Value="0.05" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsEffectivelyEnabled" Value="False">
+                  <wpf:Setter Property="Opacity" Value="0.45" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <Border x:Name="SegmentFill" CornerRadius="3" Background="Transparent" />
+            <Border x:Name="SegmentInset" CornerRadius="3" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Relief.Edge.Sunken}" IsVisible="False" />
+            <Border x:Name="HoverOverlay" CornerRadius="3" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- Knopf neutral (Relief), 32 px, Schrift 12 halbfett -->
+    <ControlTheme x:Key="Rec.Button" TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </ControlTheme>
+    <!-- Quellenart links: 40 px, gewählt accent-soft -->
+    <ControlTheme x:Key="Rec.NavItem" TargetType="Button">
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:DataTrigger Binding="{Binding Count}" Value="0">
+                  <wpf:Setter Property="Opacity" Value="0.55" />
+                </wpf:DataTrigger>
+                <wpf:DataTrigger Binding="{Binding IsSelected}" Value="True">
+                  <wpf:Setter TargetName="NavFill" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                  <wpf:Setter TargetName="NavIcon" Property="Stroke" Value="{DynamicResource Brush.Accent.Text}" />
+                  <wpf:Setter TargetName="NavCount" Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                  <wpf:Setter TargetName="NavName" Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+                  <wpf:Setter TargetName="NavName" Property="FontWeight" Value="SemiBold" />
+                  <wpf:Setter Property="Opacity" Value="1" />
+                </wpf:DataTrigger>
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="HoverOverlay" Property="Opacity" Value="0.05" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <Border x:Name="NavFill" CornerRadius="4" Background="Transparent" />
+            <Border x:Name="HoverOverlay" CornerRadius="4" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
+            <DockPanel Margin="12,0">
+              <controls:RecordingIconView x:Name="NavIcon" DockPanel.Dock="Left" Width="18" Height="18" Icon="{Binding Icon}"
+                                          Stroke="{DynamicResource Brush.Text.Secondary}" />
+              <TextBlock x:Name="NavCount" DockPanel.Dock="Right" Text="{Binding Count}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" FontWeight="Medium"
+                         Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+              <TextBlock x:Name="NavName" Text="{Binding Name}" Margin="10,0,8,0" FontSize="13" FontWeight="Medium" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- Zeile der Quellenliste: 52 px, gewählt accent-soft mit Rand accent, nicht verfügbar gedimmt -->
+    <ControlTheme x:Key="Rec.Row" TargetType="Button">
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="MinHeight" Value="52" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:DataTrigger Binding="{Binding IsSelected}" Value="True">
+                  <wpf:Setter TargetName="RowFill" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                  <wpf:Setter TargetName="RowFill" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                </wpf:DataTrigger>
+                <wpf:DataTrigger Binding="{Binding IsAvailable}" Value="False">
+                  <wpf:Setter Property="Opacity" Value="0.45" />
+                  <wpf:Setter Property="Cursor" Value="Arrow" />
+                </wpf:DataTrigger>
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="HoverOverlay" Property="Opacity" Value="0.04" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <Border x:Name="RowFill" CornerRadius="4" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />
+            <Border x:Name="HoverOverlay" CornerRadius="4" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
+            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- Kleiner Schalter 28 × 16 („nur mit Ton“) -->
+    <ControlTheme x:Key="Rec.SmallSwitch" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="CheckBox">
+          <StackPanel Orientation="Horizontal" Background="Transparent">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IsChecked" Value="True">
+                  <wpf:Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                  <wpf:Setter TargetName="SwitchShade" Property="Background" Value="{DynamicResource Brush.Switch.On.Shade}" />
+                  <wpf:Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <Grid Width="28" Height="16" VerticalAlignment="Center">
+              <!-- Wie CheckBox.Switch (Entwurf „Rille mit Knopf“), nur kleiner: Rille 26 × 10, Knopf 14 px. -->
+              <Border Width="26" Height="10" Margin="0,1,0,0" CornerRadius="5" Background="{DynamicResource Brush.Slider.Groove.Lip}" />
+              <Border x:Name="SwitchTrack" Width="26" Height="10" CornerRadius="5" Background="{DynamicResource Brush.Slider.Groove}" />
+              <Border x:Name="SwitchShade" Width="26" Height="10" CornerRadius="5" Background="{DynamicResource Brush.Slider.Groove.Shade}" />
+              <Grid x:Name="SwitchThumb" Width="14" Height="14" HorizontalAlignment="Left">
+                <Ellipse Margin="-2,-1,-2,-4" Fill="{DynamicResource Brush.Slider.Knob.Shadow}" IsHitTestVisible="False" />
+                <Ellipse Fill="{DynamicResource Brush.Slider.Knob}" />
+                <Ellipse Stroke="{DynamicResource Brush.Slider.Knob.Highlight}" StrokeThickness="1" />
+              </Grid>
+            </Grid>
+            <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- „Scharf“: Rand in der Aufnahmefarbe, eingeschaltet eingesunken -->
+    <ControlTheme x:Key="Rec.ArmToggle" TargetType="ToggleButton" BasedOn="{StaticResource Button.Base}">
+      <Setter Property="Height" Value="30" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="controls:Relief.Kind" Value="Raised" />
+      <Setter Property="wpf:Triggers.Style">
+        <wpf:TriggerCollection BasedOn="{StaticResource Button.Base}">
+          <wpf:Trigger Property="IsChecked" Value="True">
+            <wpf:Setter Property="BorderBrush" Value="{DynamicResource Brush.Record}" />
+            <wpf:Setter Property="{x:Static controls:Relief.KindProperty}" Value="Sunken" />
+          </wpf:Trigger>
+        </wpf:TriggerCollection>
+      </Setter>
+    </ControlTheme>
+    <!-- Zeile der Quellenliste -->
+    <!-- Überschrift in der Liste, wahlweise mit Schalter „nur mit Ton“, oder Hinweiszeile -->
+    <!-- Inhalt der Coach-Karte: Symbol (Info oder Warnung) und Text -->
+    <DataTemplate x:Key="Rec.CoachContent" DataType="{x:Type rec:RecordingWindowViewModel}">
+      <DockPanel>
+        <wpf:Triggers.Data>
+          <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+            <wpf:DataTrigger Binding="{Binding CoachTone}" Value="Warn">
+              <wpf:Setter TargetName="CoachIcon" Property="Icon" Value="warn" />
+              <wpf:Setter TargetName="CoachIcon" Property="Stroke" Value="{DynamicResource Brush.Status.Warn.Text}" />
+            </wpf:DataTrigger>
+          </wpf:TriggerCollection>
+        </wpf:Triggers.Data>
+        <controls:RecordingIconView x:Name="CoachIcon" DockPanel.Dock="Left" Width="16" Height="16" Margin="0,1,0,0" VerticalAlignment="Top" Icon="info"
+                                    Stroke="{DynamicResource Brush.Accent.Text}" />
+        <TextBlock Text="{Binding CoachText}" Margin="10,0,0,0" FontSize="12" LineHeight="18" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Primary}" />
+      </DockPanel>
+    </DataTemplate>
+    <!-- Kleiner Symbolknopf 28 × 28 mit Rand (Suche) -->
+    <ControlTheme x:Key="Rec.IconButton" TargetType="Button">
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="IconFill" Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <Border x:Name="IconFill" CornerRadius="4" Background="Transparent" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" />
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- Ankreuzfeld der Titeltabelle 16 × 16: angekreuzt in der Akzentfarbe mit Haken -->
+    <ControlTheme x:Key="Rec.CdCheck" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="CheckBox">
+          <Border x:Name="CheckBox" Width="16" Height="16" CornerRadius="3" Background="Transparent" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:Trigger Property="IsChecked" Value="True">
+                  <wpf:Setter TargetName="CheckBox" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                  <wpf:Setter TargetName="CheckBox" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                  <wpf:Setter TargetName="CheckMark" Property="IsVisible" Value="True" />
+                </wpf:Trigger>
+                <wpf:Trigger Property="IsEffectivelyEnabled" Value="False">
+                  <wpf:Setter Property="Opacity" Value="0.45" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <controls:RecordingIconView x:Name="CheckMark" Width="12" Height="12" Icon="check" Stroke="{DynamicResource Brush.On.Accent}" IsVisible="False" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- Zeile der Titeltabelle: 34 px; gerade gelesen oder gewählt auf raised, in Echtzeit gewählt accent-soft -->
+    <ControlTheme x:Key="Rec.CdRow" TargetType="Button">
+      <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <wpf:Triggers.Template>
+              <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                <wpf:DataTrigger Binding="{Binding IsFocused}" Value="True">
+                  <wpf:Setter TargetName="CdRowFill" Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                </wpf:DataTrigger>
+                <wpf:DataTrigger Binding="{Binding IsReading}" Value="True">
+                  <wpf:Setter TargetName="CdRowFill" Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+                </wpf:DataTrigger>
+                <wpf:MultiTrigger>
+                  <wpf:MultiTrigger.Conditions>
+                    <wpf:Condition Binding="{Binding IsFocused}" Value="True" />
+                    <wpf:Condition Binding="{Binding DataContext.IsCdRealtime, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
+                  </wpf:MultiTrigger.Conditions>
+                  <wpf:Setter TargetName="CdRowFill" Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                </wpf:MultiTrigger>
+                <wpf:Trigger Property="IsPointerOver" Value="True">
+                  <wpf:Setter TargetName="HoverOverlay" Property="Opacity" Value="0.04" />
+                </wpf:Trigger>
+              </wpf:TriggerCollection>
+            </wpf:Triggers.Template>
+            <Border x:Name="CdRowFill" CornerRadius="3" Background="Transparent" />
+            <Border x:Name="HoverOverlay" CornerRadius="3" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
+            <ContentPresenter Margin="10,0" VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- Knopf flach (Abbrechen) und Hauptknopf (Einlesen), 32 px -->
+    <ControlTheme x:Key="Rec.FlatButton" TargetType="Button" BasedOn="{StaticResource Button.Base}">
+      <Setter Property="Height" Value="32" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </ControlTheme>
+    <ControlTheme x:Key="Rec.PrimaryButton" TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+      <Setter Property="Height" Value="32" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="FontSize" Value="12" />
+    </ControlTheme>
+    <!-- Feld rechts: Beschriftung 120 px, Bedienelement und Hinweis -->
+    <ControlTheme x:Key="Rec.FieldRow" TargetType="Grid">
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Margin" Value="0,0,0,14" />
+    </ControlTheme>
+  </controls:ChromeWindow.Resources>
+  <controls:ChromeWindow.DataTemplates>
+    <DataTemplate DataType="{x:Type rec:RecordingSourceItem}">
+      <Button Theme="{StaticResource Rec.Row}" Command="{Binding ChooseCommand}" AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}"
+              loc:ContextHelp.Key="Help_Rec_Source">
+        <wpf:Triggers.Data>
+          <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+            <wpf:DataTrigger Binding="{Binding IsSelected}" Value="True">
+              <wpf:Setter TargetName="RowIcon" Property="Stroke" Value="{DynamicResource Brush.Accent.Text}" />
+            </wpf:DataTrigger>
+            <wpf:DataTrigger Binding="{Binding IsAvailable}" Value="False">
+              <wpf:Setter TargetName="RowMeter" Property="Opacity" Value="0.38" />
+            </wpf:DataTrigger>
+          </wpf:TriggerCollection>
+        </wpf:Triggers.Data>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="18" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <controls:RecordingIconView x:Name="RowIcon" Width="18" Height="18" Icon="{Binding Icon}" Stroke="{DynamicResource Brush.Text.Secondary}" />
+          <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Detail}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <controls:RecordingChip Grid.Column="2" Margin="12,0,0,0" Text="{Binding ChipText}" Tone="{Binding ChipTone}" IsVisible="{Binding HasChip}" />
+          <Grid Grid.Column="3" Width="72" Margin="12,0,0,0" VerticalAlignment="Center">
+            <controls:RecordingMeterBar x:Name="RowMeter" Height="6" Value="{Binding MeterPosition}" IsVisible="{Binding HasMeter}" />
+          </Grid>
+        </Grid>
+      </Button>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type rec:RecordingListHeader}">
+      <Grid>
+        <wpf:Triggers.Data>
+          <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+            <wpf:DataTrigger Binding="{Binding IsNote}" Value="True">
+              <wpf:Setter TargetName="HeaderLine" Property="IsVisible" Value="False" />
+              <wpf:Setter TargetName="NoteLine" Property="IsVisible" Value="True" />
+            </wpf:DataTrigger>
+          </wpf:TriggerCollection>
+        </wpf:Triggers.Data>
+        <DockPanel x:Name="HeaderLine" Margin="0,8,0,8">
+          <CheckBox DockPanel.Dock="Right" Theme="{StaticResource Rec.SmallSwitch}"
+                    IsChecked="{Binding DataContext.ShowsOnlyApplicationsWithSound, RelativeSource={RelativeSource AncestorType=Window}}" IsVisible="{Binding HasSwitch}"
+                    AutomationProperties.Name="{Binding SwitchText}" loc:ContextHelp.Title="{Binding SwitchText}" loc:ContextHelp.Key="Help_Rec_OnlyWithSound">
+            <TextBlock Text="{Binding SwitchText}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Primary}" />
+          </CheckBox>
+          <TextBlock Text="{Binding Text}" Theme="{StaticResource Rec.Overline}" VerticalAlignment="Center" />
+        </DockPanel>
+        <TextBlock x:Name="NoteLine" Text="{Binding Text}" FontSize="12" Margin="12,8" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Secondary}"
+                   IsVisible="False" />
+      </Grid>
+    </DataTemplate>
+  </controls:ChromeWindow.DataTemplates>
+  <!-- Titelleiste links: Symbol, „Aufnahme“, Spur -->
+  <controls:ChromeWindow.TitleBarContent>
+    <StackPanel Orientation="Horizontal">
+      <controls:RecordingIconView Width="18" Height="18" Icon="mic" Stroke="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:Loc Rec_Title}" FontSize="15" FontWeight="Bold" Margin="12,0,0,0" VerticalAlignment="Center" />
+      <Border Height="26" Margin="12,0,0,0" Padding="10,0" CornerRadius="3" Background="{DynamicResource Brush.Surface.Raised}"
+              BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" VerticalAlignment="Center" loc:ContextHelp.Title="{Binding TrackName}"
+              loc:ContextHelp.Key="Help_Rec_Track">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="10" Height="10" CornerRadius="2" Background="{Binding TrackColorKey, Converter={StaticResource ResourceKeyToBrush}}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding TrackName}" FontSize="12" FontWeight="SemiBold" Margin="7,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </controls:ChromeWindow.TitleBarContent>
+  <!-- Titelleiste rechts: Stufe, Scharf -->
+  <controls:ChromeWindow.TitleBarTrailingContent>
+    <StackPanel Orientation="Horizontal">
+      <TextBlock Text="{loc:Loc Rec_Level}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+      <ItemsControl Theme="{StaticResource Rec.Segments}" ItemsSource="{Binding LevelChoices}" Margin="10,0,0,0" VerticalAlignment="Center"
+                    AutomationProperties.Name="{loc:Loc Rec_Level}" loc:ContextHelp.Title="{loc:Loc Rec_Level}" loc:ContextHelp.Key="Help_Rec_Level" />
+      <ToggleButton Theme="{StaticResource Rec.ArmToggle}" IsChecked="{Binding IsArmed}" Margin="10,0,0,0" VerticalAlignment="Center"
+                    AutomationProperties.Name="{loc:Loc Rec_Armed}" loc:ContextHelp.Title="{loc:Loc Rec_Armed}" loc:ContextHelp.Key="Help_Rec_Armed">
+        <StackPanel Orientation="Horizontal">
+          <Ellipse Width="12" Height="12" Fill="{DynamicResource Brush.Record}" VerticalAlignment="Center">
+            <Ellipse.Theme>
+              <ControlTheme TargetType="Ellipse">
+                <Setter Property="Opacity" Value="0.5" />
+                <Setter Property="wpf:Triggers.Style">
+                  <wpf:TriggerCollection>
+                    <wpf:DataTrigger Binding="{Binding IsArmed}" Value="True">
+                      <wpf:Setter Property="Opacity" Value="1" />
+                    </wpf:DataTrigger>
+                  </wpf:TriggerCollection>
+                </Setter>
+              </ControlTheme>
+            </Ellipse.Theme>
+          </Ellipse>
+          <TextBlock Text="{loc:Loc Rec_Armed}" Margin="7,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+      </ToggleButton>
+    </StackPanel>
+  </controls:ChromeWindow.TitleBarTrailingContent>
+  <Grid x:Name="ScaledRootGrid">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="112" />
+    </Grid.RowDefinitions>
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="208" />
+        <ColumnDefinition Width="420" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <!-- ===== Quellenart ===== -->
+      <Border Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0" Padding="12,16">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Rec_SourceKinds}" Theme="{StaticResource Rec.Overline}" Margin="12,0,12,10" />
+          <Button DockPanel.Dock="Bottom" Command="{Binding RestoreLastSourceCommand}" Cursor="Hand" FocusAdorner="{StaticResource FocusVisual.Accent}"
+                  IsVisible="{Binding HasLastSource}" AutomationProperties.Name="{loc:Loc Rec_LastOnTrack}" loc:ContextHelp.Title="{loc:Loc Rec_LastOnTrack}"
+                  loc:ContextHelp.Key="Help_Rec_LastSource">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Grid>
+                  <wpf:Triggers.Template>
+                    <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                      <wpf:Trigger Property="IsPointerOver" Value="True">
+                        <wpf:Setter TargetName="HoverOverlay" Property="Opacity" Value="0.05" />
+                      </wpf:Trigger>
+                    </wpf:TriggerCollection>
+                  </wpf:Triggers.Template>
+                  <Border CornerRadius="5" Background="{DynamicResource Brush.Surface.Raised}" />
+                  <Border x:Name="HoverOverlay" CornerRadius="5" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
+                  <StackPanel Margin="12">
+                    <TextBlock Text="{loc:Loc Rec_LastOnTrack}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                    <TextBlock Text="{Binding LastSourceText}" FontSize="12" FontWeight="Medium" Margin="0,4,0,0" Foreground="{DynamicResource Brush.Text.Primary}"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
+          <ItemsControl ItemsSource="{Binding Pages}" Focusable="False" AutomationProperties.Name="{loc:Loc Rec_SourceKinds}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type rec:RecordingPageItem}">
+                <Button Theme="{StaticResource Rec.NavItem}" Command="{Binding SelectCommand}" AutomationProperties.Name="{Binding Name}"
+                        loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_Rec_SourceKind" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </Border>
+      <!-- ===== Liste der Quellen ===== -->
+      <Border Grid.Column="1" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0" Padding="16,16,8,16">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,8,12" MinHeight="28">
+            <Button DockPanel.Dock="Right" Theme="{StaticResource Rec.IconButton}" Margin="8,0,0,0" Command="{Binding ToggleApplicationSearchCommand}"
+                    IsVisible="{Binding IsApplicationsPage}" AutomationProperties.Name="{loc:Loc Rec_SearchApps}" loc:ContextHelp.Title="{loc:Loc Rec_SearchApps}"
+                    loc:ContextHelp.Key="Help_Rec_SearchApps">
+              <controls:RecordingIconView Width="14" Height="14" Icon="search" Stroke="{DynamicResource Brush.Text.Secondary}" />
+            </Button>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding ListNote}" FontSize="11" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ListTitle}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+          </DockPanel>
+          <TextBox DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Margin="0,0,8,10" Text="{Binding ApplicationFilter, UpdateSourceTrigger=PropertyChanged}"
+                   IsVisible="{Binding IsApplicationSearchOpen}" wpf:InputEvents.IsVisibleChanged="SearchBox_IsVisibleChanged"
+                   AutomationProperties.Name="{loc:Loc Rec_SearchApps}" loc:ContextHelp.Key="Help_Rec_SearchApps" />
+          <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
+              <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" AutomationProperties.Name="{Binding ListTitle}" />
+            </ScrollViewer>
+            <StackPanel Margin="0,4,8,0" VerticalAlignment="Top" IsVisible="{Binding IsListEmpty}">
+              <TextBlock Text="{Binding EmptyText}" FontSize="12" LineHeight="18" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Secondary}" />
+              <Button Theme="{StaticResource Rec.Button}" HorizontalAlignment="Left" Margin="0,12,0,0" Content="{Binding EmptyActionText}"
+                      Command="{Binding EmptyActionCommand}" IsVisible="{Binding HasEmptyAction}" loc:ContextHelp.Key="Help_Rec_EmptyAction" />
+            </StackPanel>
+          </Grid>
+        </DockPanel>
+      </Border>
+      <!-- ===== Einstellungen der gewählten Quelle ===== -->
+      <Grid Grid.Column="2" Margin="24,20">
+        <TextBlock Text="{Binding NoSelectionText}" FontSize="13" LineHeight="20" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Secondary}" MaxWidth="420"
+                   HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding ShowsNoSelection}" />
+        <!-- ===== Audio-CD: Modus, Titeltabelle, Bereich, Ziel ===== -->
+        <Grid IsVisible="{Binding HasCdPanel}">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <StackPanel Orientation="Horizontal" loc:ContextHelp.Title="{loc:Loc Rec_Cd_Mode}" loc:ContextHelp.Key="Help_Rec_CdMode">
+            <ItemsControl Theme="{StaticResource Rec.Segments}" ItemsSource="{Binding CdModeChoices}" Height="28" IsEnabled="{Binding IsCdIdle}"
+                          AutomationProperties.Name="{loc:Loc Rec_Cd_Mode}" />
+            <TextBlock Text="{Binding CdModeNote}" Theme="{StaticResource Rec.Note}" Margin="12,0,0,0" />
+          </StackPanel>
+          <TextBlock Grid.Row="1" Text="{Binding CdAlbumText}" FontSize="12" Margin="0,12,0,0" Foreground="{DynamicResource Brush.Text.Secondary}"
+                     TextTrimming="CharacterEllipsis" IsVisible="{Binding HasCdAlbumText}" />
+          <Border Grid.Row="2" Margin="0,12,0,0" Padding="6" CornerRadius="5" Background="{DynamicResource Brush.Surface.Panel}"
+                  BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" loc:ContextHelp.Title="{loc:Loc Rec_Cd_Tracks}" loc:ContextHelp.Key="Help_Rec_CdTracks">
+            <DockPanel>
+              <Grid DockPanel.Dock="Top" Margin="10,2,10,6">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="36" />
+                  <ColumnDefinition Width="48" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="72" />
+                  <ColumnDefinition Width="138" />
+                </Grid.ColumnDefinitions>
+                <Grid.Resources>
+                  <ControlTheme TargetType="TextBlock" x:Key="{x:Type TextBlock}">
+                    <Setter Property="FontSize" Value="11" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                  </ControlTheme>
+                </Grid.Resources>
+                <TextBlock Grid.Column="1" Text="{loc:Loc Rec_Cd_ColumnNumber}" />
+                <TextBlock Grid.Column="2" Text="{loc:Loc Rec_Cd_ColumnName}" />
+                <TextBlock Grid.Column="3" Text="{loc:Loc Rec_Cd_ColumnLength}" TextAlignment="Right" />
+                <TextBlock Grid.Column="4" Text="{loc:Loc Rec_Cd_ColumnState}" TextAlignment="Right" />
+              </Grid>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding CdTracks}" Focusable="False" AutomationProperties.Name="{loc:Loc Rec_Cd_Tracks}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type rec:CdTrackItem}">
+                      <Button Theme="{StaticResource Rec.CdRow}" Command="{Binding FocusCommand}" AutomationProperties.Name="{Binding Title}">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition Width="48" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="138" />
+                          </Grid.ColumnDefinitions>
+                          <CheckBox Theme="{StaticResource Rec.CdCheck}" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Title}"
+                                    IsEnabled="{Binding DataContext.IsCdIdle, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    IsVisible="{Binding DataContext.IsCdImportMode, RelativeSource={RelativeSource AncestorType=Window}}" />
+                          <TextBlock Grid.Column="1" Text="{Binding NumberText}" Theme="{StaticResource Rec.Mono}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                          <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="3" Text="{Binding LengthText}" Theme="{StaticResource Rec.Mono}" TextAlignment="Right" />
+                          <controls:RecordingChip Grid.Column="4" HorizontalAlignment="Right" Text="{Binding StateText}" Tone="{Binding StateTone}"
+                                                  IsVisible="{Binding HasState}" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+          <!-- Bereich im gewählten Titel (Teilstück) -->
+          <Grid Grid.Row="3" Theme="{StaticResource Rec.FieldRow}" Margin="0,12,0,0" IsVisible="{Binding HasFocusedCdTrack}"
+                loc:ContextHelp.Title="{loc:Loc Rec_Field_CdRange}" loc:ContextHelp.Key="Help_Rec_CdRange">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="120" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{loc:Loc Rec_Field_CdRange}" Theme="{StaticResource Rec.Label}" />
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock Text="{loc:Loc Rec_Cd_RangeFrom}" Theme="{StaticResource Rec.Note}" Margin="0,0,8,0" />
+              <TextBox Theme="{StaticResource TextBox.Field}" Width="72" FontFamily="{StaticResource FontFamily.Mono}"
+                       Text="{Binding CdRangeStartText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Loc Rec_Cd_RangeFrom}" />
+              <TextBlock Text="{loc:Loc Rec_Cd_RangeTo}" Theme="{StaticResource Rec.Note}" Margin="12,0,8,0" />
+              <TextBox Theme="{StaticResource TextBox.Field}" Width="72" FontFamily="{StaticResource FontFamily.Mono}"
+                       Text="{Binding CdRangeEndText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Loc Rec_Cd_RangeTo}" />
+              <TextBlock Text="{Binding FocusedCdTrack.Title}" Theme="{StaticResource Rec.Note}" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="200" />
+            </StackPanel>
+          </Grid>
+          <!-- Ziel (Titel einlesen) -->
+          <Grid Grid.Row="4" Theme="{StaticResource Rec.FieldRow}" IsVisible="{Binding IsCdImportMode}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdTarget}"
+                loc:ContextHelp.Key="Help_Rec_CdTarget">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="120" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{loc:Loc Rec_Field_CdTarget}" Theme="{StaticResource Rec.Label}" />
+            <WrapPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <ItemsControl Theme="{StaticResource Rec.Segments}" ItemsSource="{Binding CdTargetChoices}" Height="28"
+                            AutomationProperties.Name="{loc:Loc Rec_Field_CdTarget}" />
+              <TextBlock Text="{Binding CdTargetNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
+            </WrapPanel>
+          </Grid>
+          <!-- In Echtzeit: wie es geht -->
+          <Border Grid.Row="5" CornerRadius="6" Padding="14,12" Margin="0,0,0,14" Background="{DynamicResource Brush.Accent.Soft}" IsVisible="{Binding IsCdRealtime}">
+            <DockPanel>
+              <controls:RecordingIconView DockPanel.Dock="Left" Width="16" Height="16" Margin="0,1,0,0" VerticalAlignment="Top" Icon="info"
+                                          Stroke="{DynamicResource Brush.Accent.Text}" />
+              <TextBlock Text="{loc:Loc Rec_Coach_CdRealtime}" Margin="10,0,0,0" FontSize="12" LineHeight="18" TextWrapping="Wrap"
+                         Foreground="{DynamicResource Brush.Text.Primary}" />
+            </DockPanel>
+          </Border>
+          <!-- Experte: Leseversatz, Wiederholungen, Lesegeschwindigkeit -->
+          <StackPanel Grid.Row="6" IsVisible="{Binding ShowsCdExpertFields}">
+            <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdOffset}" loc:ContextHelp.Key="Help_Rec_CdOffset">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:Loc Rec_Field_CdOffset}" Theme="{StaticResource Rec.Label}" />
+              <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBox Theme="{StaticResource TextBox.Field}" Width="72" FontFamily="{StaticResource FontFamily.Mono}"
+                         Text="{Binding CdReadOffsetSamples, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Loc Rec_Field_CdOffset}" />
+                <TextBlock Text="{loc:Loc Rec_Cd_OffsetNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
+              </StackPanel>
+            </Grid>
+            <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdRetries}" loc:ContextHelp.Key="Help_Rec_CdRetries">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:Loc Rec_Field_CdRetries}" Theme="{StaticResource Rec.Label}" />
+              <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Slider Width="220" Theme="{StaticResource Slider.Volume}" Minimum="1" Maximum="32" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True"
+                        TickFrequency="1" Value="{Binding CdMaximumRetries}" AutomationProperties.Name="{loc:Loc Rec_Field_CdRetries}" />
+                <TextBlock Text="{Binding CdMaximumRetries}" Theme="{StaticResource Rec.Mono}" Width="40" Margin="10,0,0,0" />
+              </StackPanel>
+            </Grid>
+            <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdSpeed}" loc:ContextHelp.Key="Help_Rec_CdSpeed">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:Loc Rec_Field_CdSpeed}" Theme="{StaticResource Rec.Label}" />
+              <ItemsControl Grid.Column="1" Margin="12,0,0,0" Theme="{StaticResource Rec.Segments}" ItemsSource="{Binding CdSpeedChoices}" Height="28"
+                            AutomationProperties.Name="{loc:Loc Rec_Field_CdSpeed}" />
+            </Grid>
+          </StackPanel>
+          <StackPanel Grid.Row="7" Orientation="Horizontal">
+            <controls:RecordingIconView Width="14" Height="14" Icon="info" Stroke="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Loc Rec_Cd_Info}" FontSize="11" Margin="8,0,0,0" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+        <Grid IsVisible="{Binding HasStandardDetail}">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <!-- Kopf: Symbol, Name, Format, Zustand -->
+          <DockPanel Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="12,0,0,0">
+              <controls:RecordingChip HorizontalAlignment="Right" Text="{Binding StatusText}" Tone="{Binding StatusTone}" IconName="{Binding StatusIcon}"
+                                      loc:ContextHelp.Title="{Binding StatusText}" loc:ContextHelp.Key="Help_Rec_Status" />
+              <Button Theme="{StaticResource Rec.Button}" Height="28" MinHeight="28" Margin="0,8,0,0" HorizontalAlignment="Right" Content="{Binding StatusActionText}"
+                      Command="{Binding StatusActionCommand}" IsVisible="{Binding HasStatusAction}" loc:ContextHelp.Key="Help_Rec_StatusAction" />
+            </StackPanel>
+            <Border DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="5" Background="{DynamicResource Brush.Surface.Raised}" VerticalAlignment="Top">
+              <controls:RecordingIconView Width="26" Height="26" Icon="{Binding DetailIcon}" Stroke="{DynamicResource Brush.Accent.Text}" />
+            </Border>
+            <StackPanel Margin="14,0,0,0" VerticalAlignment="Top">
+              <TextBlock Text="{Binding DetailName}" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding DetailSubtitle}" FontSize="12" Margin="0,4,0,0" Foreground="{DynamicResource Brush.Text.Secondary}"
+                         TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDetailSubtitle}" />
+              <TextBlock Text="{Binding DetailFormat}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="12" Margin="0,4,0,0"
+                         Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DockPanel>
+          <Border Grid.Row="1" Height="1" Background="{DynamicResource Brush.Border}" Margin="0,0,0,14" />
+          <!-- Hinweis oben (Programme) -->
+          <Border Grid.Row="2" x:Name="TopCoach" CornerRadius="6" Padding="14,12" Margin="0,0,0,14" IsVisible="{Binding HasTopCoach}">
+            <Border.Theme>
+              <ControlTheme TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                <Setter Property="wpf:Triggers.Style">
+                  <wpf:TriggerCollection>
+                    <wpf:DataTrigger Binding="{Binding CoachTone}" Value="Warn">
+                      <wpf:Setter Property="Background" Value="{DynamicResource Brush.Status.Warn.Soft}" />
+                    </wpf:DataTrigger>
+                  </wpf:TriggerCollection>
+                </Setter>
+              </ControlTheme>
+            </Border.Theme>
+            <ContentControl Content="{Binding}" ContentTemplate="{DynamicResource Rec.CoachContent}" Focusable="False" />
+          </Border>
+          <!-- Felder -->
+          <StackPanel Grid.Row="3">
+            <StackPanel IsVisible="{Binding ShowsStandardFields}">
+              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Channel}" loc:ContextHelp.Key="Help_Rec_Channel">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Loc Rec_Field_Channel}" Theme="{StaticResource Rec.Label}" />
+                <WrapPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                  <ItemsControl Theme="{StaticResource Rec.Segments}" ItemsSource="{Binding ChannelChoices}" Height="28"
+                                AutomationProperties.Name="{loc:Loc Rec_Field_Channel}" />
+                  <TextBlock Text="{Binding ChannelNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" IsVisible="{Binding HasChannelNote}" />
+                </WrapPanel>
+              </Grid>
+              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Gain}" loc:ContextHelp.Key="Help_Rec_Gain">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Loc Rec_Field_Gain}" Theme="{StaticResource Rec.Label}" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Slider Width="220" Theme="{StaticResource Slider.Volume}" VerticalAlignment="Center" Minimum="{x:Static rec:RecordingWindowViewModel.GainMinimum}"
+                          Maximum="{x:Static rec:RecordingWindowViewModel.GainMaximum}" SmallChange="0.5" LargeChange="3" Value="{Binding GainDecibels}"
+                          AutomationProperties.Name="{loc:Loc Rec_Field_Gain}" />
+                  <TextBlock Text="{Binding GainText}" Theme="{StaticResource Rec.Mono}" Width="64" Margin="10,0,0,0" />
+                  <TextBlock Text="{loc:Loc Rec_Gain_Note}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
+                </StackPanel>
+              </Grid>
+              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Monitor}" loc:ContextHelp.Key="Help_Rec_Monitor">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Loc Rec_Field_Monitor}" Theme="{StaticResource Rec.Label}" />
+                <WrapPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                  <ItemsControl Theme="{StaticResource Rec.Segments}" ItemsSource="{Binding MonitorChoices}" Height="28"
+                                AutomationProperties.Name="{loc:Loc Rec_Field_Monitor}" />
+                  <TextBlock Text="{Binding MonitorNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" IsVisible="{Binding HasMonitorNote}" />
+                </WrapPanel>
+              </Grid>
+              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_ProjectRate}" loc:ContextHelp.Key="Help_Rec_ProjectRate">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Loc Rec_Field_ProjectRate}" Theme="{StaticResource Rec.Label}" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding ProjectRateText}" Theme="{StaticResource Rec.Mono}" />
+                  <TextBlock Text="{Binding ProjectRateNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+            <!-- Experte -->
+            <StackPanel IsVisible="{Binding ShowsExpertFields}">
+              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Phase}" loc:ContextHelp.Key="Help_Rec_Phase">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Loc Rec_Field_Phase}" Theme="{StaticResource Rec.Label}" />
+                <CheckBox Grid.Column="1" Margin="12,0,0,0" Theme="{StaticResource CheckBox.Switch}" HorizontalAlignment="Left" IsChecked="{Binding InvertsPhase}"
+                          AutomationProperties.Name="{loc:Loc Rec_Field_Phase}" />
+              </Grid>
+              <Grid Theme="{StaticResource Rec.FieldRow}" IsVisible="{Binding HasRawSignalField}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Raw}"
+                    loc:ContextHelp.Key="Help_Rec_Raw">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Loc Rec_Field_Raw}" Theme="{StaticResource Rec.Label}" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                  <CheckBox Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding UsesRawSignal}" IsEnabled="{Binding IsRawSignalAvailable}"
+                            AutomationProperties.Name="{loc:Loc Rec_Field_Raw}" />
+                  <TextBlock Text="{Binding RawSignalNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
+                </StackPanel>
+              </Grid>
+              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Latency}" loc:ContextHelp.Key="Help_Rec_Latency">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Loc Rec_Field_Latency}" Theme="{StaticResource Rec.Label}" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Slider Width="220" Theme="{StaticResource Slider.Volume}" VerticalAlignment="Center"
+                          Minimum="{x:Static rec:RecordingWindowViewModel.LatencyOffsetMinimum}" Maximum="{x:Static rec:RecordingWindowViewModel.LatencyOffsetMaximum}"
+                          SmallChange="0.5" LargeChange="5" Value="{Binding LatencyOffsetMilliseconds}" AutomationProperties.Name="{loc:Loc Rec_Field_Latency}" />
+                  <TextBlock Text="{Binding LatencyOffsetText}" Theme="{StaticResource Rec.Mono}" Width="72" Margin="10,0,0,0" />
+                  <TextBlock Text="{loc:Loc Rec_Latency_Note}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
+                </StackPanel>
+              </Grid>
+              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Buffer}" loc:ContextHelp.Key="Help_Rec_Buffer">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Loc Rec_Field_Buffer}" Theme="{StaticResource Rec.Label}" />
+                <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="{Binding BufferText}" Theme="{StaticResource Rec.Mono}" TextTrimming="CharacterEllipsis" />
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+          <!-- Unten: Hinweis des Coaches oder Zeile zum Recht am Wort -->
+          <StackPanel Grid.Row="4">
+            <Border CornerRadius="6" Padding="14,12" IsVisible="{Binding HasBottomCoach}">
+              <Border.Theme>
+                <ControlTheme TargetType="Border">
+                  <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+                  <Setter Property="wpf:Triggers.Style">
+                    <wpf:TriggerCollection>
+                      <wpf:DataTrigger Binding="{Binding CoachTone}" Value="Warn">
+                        <wpf:Setter Property="Background" Value="{DynamicResource Brush.Status.Warn.Soft}" />
+                      </wpf:DataTrigger>
+                    </wpf:TriggerCollection>
+                  </Setter>
+                </ControlTheme>
+              </Border.Theme>
+              <ContentControl Content="{Binding}" ContentTemplate="{DynamicResource Rec.CoachContent}" Focusable="False" />
+            </Border>
+            <StackPanel Orientation="Horizontal" IsVisible="{Binding HasNote}">
+              <controls:RecordingIconView Width="14" Height="14" Icon="info" Stroke="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding NoteText}" FontSize="11" Margin="8,0,0,0" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Grid>
+    <!-- ===== Pegelleiste ===== -->
+    <Border Grid.Row="1" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="16,12">
+      <Grid>
+        <!-- Einlesen einer Audio-CD: Titel, Geschwindigkeit, Fortschritt, Abbrechen und Einlesen -->
+        <DockPanel VerticalAlignment="Center" IsVisible="{Binding IsCdImportFooter}">
+          <StackPanel DockPanel.Dock="Left" Width="150" VerticalAlignment="Center">
+            <TextBlock Text="{loc:Loc Rec_Cd_Import}" Theme="{StaticResource Rec.Overline}" />
+            <TextBlock Text="{Binding CdProgressTitle}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" />
+            <TextBlock Text="{Binding CdSpeedText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="10.5" Margin="0,6,0,0"
+                       Foreground="{DynamicResource Brush.Text.Secondary}" />
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Left" Width="600" Margin="20,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rec_Cd_Import}"
+                      loc:ContextHelp.Key="Help_Rec_CdProgress">
+            <Grid Height="14">
+              <Border CornerRadius="2" Background="{DynamicResource Brush.Surface.Lane}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" />
+              <Border CornerRadius="2" Margin="1" HorizontalAlignment="Left" Background="{DynamicResource Brush.Accent}"
+                      Width="{Binding CdProgress, Converter={StaticResource FractionToLength}, ConverterParameter=598}" />
+            </Grid>
+            <DockPanel Margin="0,6,0,0">
+              <TextBlock DockPanel.Dock="Right" Text="{Binding CdRemainingText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="10.5"
+                         Foreground="{DynamicResource Brush.Text.Secondary}" />
+              <TextBlock Text="{Binding CdTimeText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="10.5" Foreground="{DynamicResource Brush.Text.Secondary}" />
+            </DockPanel>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button Theme="{StaticResource Rec.FlatButton}" Content="{loc:Loc Rec_Cd_Cancel}" Command="{Binding CancelCdImportCommand}"
+                    loc:ContextHelp.Key="Help_Rec_CdCancel" />
+            <Button Theme="{StaticResource Rec.PrimaryButton}" Margin="8,0,0,0" Content="{Binding CdImportButtonText}" Command="{Binding ImportCdCommand}"
+                    loc:ContextHelp.Title="{Binding CdImportButtonText}" loc:ContextHelp.Key="Help_Rec_CdImport" />
+          </StackPanel>
+        </DockPanel>
+        <DockPanel VerticalAlignment="Center" IsVisible="{Binding IsMeterFooter}">
+          <!-- Spitze -->
+          <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rec_Peak}" loc:ContextHelp.Key="Help_Rec_Peak">
+            <TextBlock Text="{loc:Loc Rec_Meter}" Theme="{StaticResource Rec.Overline}" />
+            <Button Command="{Binding ResetPeakCommand}" Margin="0,6,0,0" Cursor="Hand" FocusAdorner="{StaticResource FocusVisual.Accent}"
+                    AutomationProperties.Name="{loc:Loc Rec_Peak}">
+              <Button.Template>
+                <ControlTemplate TargetType="Button">
+                  <TextBlock x:Name="PeakValue" Text="{Binding PeakText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="20" FontWeight="SemiBold"
+                             Foreground="{DynamicResource Brush.Text.Primary}" Background="Transparent">
+                    <wpf:Triggers.Template>
+                      <wpf:TriggerCollection Names="{wpf:CurrentNames}">
+                        <wpf:DataTrigger Binding="{Binding IsPeakClipped}" Value="True">
+                          <wpf:Setter TargetName="PeakValue" Property="Foreground" Value="{DynamicResource Brush.Status.Error}" />
+                        </wpf:DataTrigger>
+                      </wpf:TriggerCollection>
+                    </wpf:Triggers.Template>
+                  </TextBlock>
+                </ControlTemplate>
+              </Button.Template>
+            </Button>
+            <TextBlock Text="{loc:Loc Rec_Peak}" FontSize="10.5" Margin="0,6,0,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
+          </StackPanel>
+          <!-- Großer Pegel 600 px mit Zielbereich (−18 … −6 dBFS) und Skala -->
+          <Grid DockPanel.Dock="Left" Width="600" Margin="20,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rec_Meter_Title}"
+                loc:ContextHelp.Key="Help_Rec_Meter">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="14" />
+              <RowDefinition Height="4" />
+              <RowDefinition Height="14" />
+              <RowDefinition Height="4" />
+              <RowDefinition Height="14" />
+              <RowDefinition Height="4" />
+              <RowDefinition Height="14" />
+            </Grid.RowDefinitions>
+            <Canvas Height="14">
+              <Border Canvas.Left="420" Width="120" Height="14" BorderBrush="{DynamicResource Brush.Status.Ok.Text}" BorderThickness="0,0,0,2">
+                <TextBlock Text="{loc:Loc Rec_Target}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Status.Ok.Text}"
+                           HorizontalAlignment="Center" Margin="0,-2,0,0" />
+              </Border>
+            </Canvas>
+            <controls:RecordingMeterBar Grid.Row="2" Value="{Binding MeterLeft}" HoldValue="{Binding MeterHoldLeft}" />
+            <controls:RecordingMeterBar Grid.Row="4" Value="{Binding MeterRight}" HoldValue="{Binding MeterHoldRight}" />
+            <Canvas Grid.Row="6" Height="14">
+              <Canvas.Resources>
+                <ControlTheme TargetType="TextBlock" x:Key="{x:Type TextBlock}">
+                  <Setter Property="Width" Value="24" />
+                  <Setter Property="TextAlignment" Value="Center" />
+                  <Setter Property="FontFamily" Value="{StaticResource FontFamily.Mono}" />
+                  <Setter Property="FontSize" Value="10.5" />
+                  <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                </ControlTheme>
+              </Canvas.Resources>
+              <TextBlock Canvas.Left="-12" Text="−60" />
+              <TextBlock Canvas.Left="228" Text="−36" />
+              <TextBlock Canvas.Left="348" Text="−24" />
+              <TextBlock Canvas.Left="468" Text="−12" />
+              <TextBlock Canvas.Left="528" Text="−6" />
+              <TextBlock Canvas.Left="558" Text="−3" />
+              <TextBlock Canvas.Left="588" Text="0" />
+            </Canvas>
+          </Grid>
+          <!-- Urteil und Probe -->
+          <StackPanel Margin="20,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" loc:ContextHelp.Title="{loc:Loc Rec_Meter_Title}" loc:ContextHelp.Key="Help_Rec_Verdict">
+              <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                <Ellipse.Theme>
+                  <ControlTheme TargetType="Ellipse">
+                    <Setter Property="Fill" Value="{DynamicResource Brush.Text.Secondary}" />
+                    <Setter Property="wpf:Triggers.Style">
+                      <wpf:TriggerCollection>
+                        <wpf:DataTrigger Binding="{Binding VerdictTone}" Value="Ok">
+                          <wpf:Setter Property="Fill" Value="{DynamicResource Brush.Status.Ok}" />
+                        </wpf:DataTrigger>
+                        <wpf:DataTrigger Binding="{Binding VerdictTone}" Value="Warn">
+                          <wpf:Setter Property="Fill" Value="{DynamicResource Brush.Status.Warn}" />
+                        </wpf:DataTrigger>
+                        <wpf:DataTrigger Binding="{Binding VerdictTone}" Value="Error">
+                          <wpf:Setter Property="Fill" Value="{DynamicResource Brush.Status.Error}" />
+                        </wpf:DataTrigger>
+                      </wpf:TriggerCollection>
+                    </Setter>
+                  </ControlTheme>
+                </Ellipse.Theme>
+              </Ellipse>
+              <TextBlock Text="{Binding VerdictText}" Margin="7,0,0,0" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="300">
+                <TextBlock.Theme>
+                  <ControlTheme TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+                    <Setter Property="wpf:Triggers.Style">
+                      <wpf:TriggerCollection>
+                        <wpf:DataTrigger Binding="{Binding VerdictTone}" Value="Ok">
+                          <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Status.Ok.Text}" />
+                        </wpf:DataTrigger>
+                        <wpf:DataTrigger Binding="{Binding VerdictTone}" Value="Warn">
+                          <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Status.Warn.Text}" />
+                        </wpf:DataTrigger>
+                        <wpf:DataTrigger Binding="{Binding VerdictTone}" Value="Error">
+                          <wpf:Setter Property="Foreground" Value="{DynamicResource Brush.Status.Error.Text}" />
+                        </wpf:DataTrigger>
+                      </wpf:TriggerCollection>
+                    </Setter>
+                  </ControlTheme>
+                </TextBlock.Theme>
+              </TextBlock>
+            </StackPanel>
+            <Button Theme="{StaticResource Rec.Button}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding ProbeCommand}"
+                    AutomationProperties.Name="{Binding ProbeText}" loc:ContextHelp.Title="{loc:Loc Rec_Probe}" loc:ContextHelp.Key="Help_Rec_Probe">
+              <StackPanel Orientation="Horizontal">
+                <Viewbox Width="14" Height="14" VerticalAlignment="Center">
+                  <Canvas Width="16" Height="16">
+                    <Path Data="M 5 3.5 v 9 l 7 -4.5 z" Fill="{DynamicResource Brush.Text.Primary}" Stroke="{DynamicResource Brush.Text.Primary}" StrokeThickness="1.6"
+                          StrokeJoin="Round" />
+                  </Canvas>
+                </Viewbox>
+                <TextBlock Text="{Binding ProbeText}" Margin="7,0,0,0" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </DockPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</controls:ChromeWindow>

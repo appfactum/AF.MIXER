@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using AF.Mixer.ViewModels.Instruments;
 
 namespace AF.Mixer.App.Controls;
@@ -8,7 +7,7 @@ namespace AF.Mixer.App.Controls;
 /// Gleich breite und gleich hohe Kästen nebeneinander auf dem Raster der Instrument-Fenster. Geht die Breite nicht auf,
 /// wird der Abstand dazwischen einen Rasterschritt größer: Außen schließen die Kästen bündig ab.
 /// </summary>
-public sealed class GridColumns : Panel
+public sealed class GridColumns : WpfPanel
 {
     private const double Gap = EditorLayoutViewModel.GridSize;
 
@@ -19,14 +18,14 @@ public sealed class GridColumns : Panel
         double columnWidth = isUnbounded ? double.PositiveInfinity : columnWidthFor(availableSize.Width);
         double widest = 0.0;
         double highest = 0.0;
-        foreach (UIElement child in InternalChildren)
+        foreach (UIElement child in Children)
         {
             child.Measure(new Size(columnWidth, double.PositiveInfinity));
             widest = Math.Max(widest, child.DesiredSize.Width);
             highest = Math.Max(highest, child.DesiredSize.Height);
         }
 
-        double width = isUnbounded ? (InternalChildren.Count * (widest + Gap)) - Gap : availableSize.Width;
+        double width = isUnbounded ? (Children.Count * (widest + Gap)) - Gap : availableSize.Width;
         return new Size(Math.Max(0.0, width), EditorLayoutViewModel.SnapUp(highest));
     }
 
@@ -34,10 +33,10 @@ public sealed class GridColumns : Panel
     protected override Size ArrangeOverride(Size finalSize)
     {
         double columnWidth = columnWidthFor(finalSize.Width);
-        double stride = InternalChildren.Count > 1 ? (finalSize.Width - columnWidth) / (InternalChildren.Count - 1) : 0.0;
-        for (int childIndex = 0; childIndex < InternalChildren.Count; childIndex++)
+        double stride = Children.Count > 1 ? (finalSize.Width - columnWidth) / (Children.Count - 1) : 0.0;
+        for (int childIndex = 0; childIndex < Children.Count; childIndex++)
         {
-            InternalChildren[childIndex].Arrange(new Rect(EditorLayoutViewModel.Snap(childIndex * stride), 0.0, columnWidth, finalSize.Height));
+            Children[childIndex].Arrange(new Rect(EditorLayoutViewModel.Snap(childIndex * stride), 0.0, columnWidth, finalSize.Height));
         }
 
         return finalSize;
@@ -45,7 +44,7 @@ public sealed class GridColumns : Panel
 
     private double columnWidthFor(double width)
     {
-        int count = Math.Max(1, InternalChildren.Count);
+        int count = Math.Max(1, Children.Count);
         return Math.Max(0.0, EditorLayoutViewModel.SnapDown((width - ((count - 1) * Gap)) / count));
     }
 }

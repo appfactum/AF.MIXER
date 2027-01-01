@@ -1,6 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 
 namespace AF.Mixer.App.Services;
 
@@ -11,8 +9,8 @@ namespace AF.Mixer.App.Services;
 public static class DropDownMenu
 {
     /// <summary>Kontextmenü bei Klick öffnen.</summary>
-    public static readonly DependencyProperty OpensOnClickProperty = DependencyProperty.RegisterAttached(
-        "OpensOnClick", typeof(bool), typeof(DropDownMenu), new PropertyMetadata(false, OnOpensOnClickChanged));
+    public static readonly AttachedProperty<bool> OpensOnClickProperty = DependencyProperty.RegisterAttached<bool>(
+        "OpensOnClick", typeof(DropDownMenu), new PropertyMetadata(false, OnOpensOnClickChanged));
 
     /// <summary>Liest den Wert.</summary>
     public static bool GetOpensOnClick(DependencyObject element) => (bool)element.GetValue(OpensOnClickProperty);
@@ -39,11 +37,11 @@ public static class DropDownMenu
         if (sender is ButtonBase { ContextMenu: { } contextMenu } button)
         {
             contextMenu.PlacementTarget = button;
-            contextMenu.Placement = PlacementMode.Bottom;
+            contextMenu.Placement = PlacementMode.BottomEdgeAlignedLeft;
             contextMenu.DataContext = button.DataContext;
             // Inhalt beim Öffnen neu lesen (z. B. Ausgabegeräte, die inzwischen angesteckt wurden).
             contextMenu.GetBindingExpression(ItemsControl.ItemsSourceProperty)?.UpdateTarget();
-            contextMenu.IsOpen = true;
+            contextMenu.OpenAtTarget();
         }
     }
 }

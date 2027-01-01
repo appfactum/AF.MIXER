@@ -11,35 +11,35 @@ namespace AF.Mixer.App.Controls;
 /// Drehschalter mit Rastpositionen und Beschriftung rundherum – wie der Vibrato/Chorus-Schalter V1 … C3 einer
 /// Tonrad-Orgel. Klick auf eine Beschriftung (oder in ihre Richtung) wählt sie, Mausrad und Pfeiltasten schalten weiter.
 /// </summary>
-public sealed class RotarySwitch : FrameworkElement
+public sealed class RotarySwitch : WpfElement
 {
     /// <summary>Die Auswahl.</summary>
-    public static readonly DependencyProperty ChoiceProperty = DependencyProperty.Register(
-        nameof(Choice), typeof(MonoChoiceViewModel), typeof(RotarySwitch), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnChoiceChanged));
+    public static readonly StyledProperty<MonoChoiceViewModel?> ChoiceProperty = DependencyProperty.Register<RotarySwitch, MonoChoiceViewModel?>(
+        nameof(Choice), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnChoiceChanged));
 
     /// <summary>Kurzbeschriftungen der Positionen (sonst die Namen der Auswahl).</summary>
-    public static readonly DependencyProperty ShortLabelsProperty = DependencyProperty.Register(
-        nameof(ShortLabels), typeof(string), typeof(RotarySwitch), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string> ShortLabelsProperty = DependencyProperty.Register<RotarySwitch, string>(
+        nameof(ShortLabels), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Knopf.</summary>
-    public static readonly DependencyProperty KnobBrushProperty = DependencyProperty.Register(
-        nameof(KnobBrush), typeof(Brush), typeof(RotarySwitch), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> KnobBrushProperty = DependencyProperty.Register<RotarySwitch, Brush>(
+        nameof(KnobBrush), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Schrift und Skala.</summary>
-    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(
-        nameof(Foreground), typeof(Brush), typeof(RotarySwitch), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> ForegroundProperty = DependencyProperty.Register<RotarySwitch, Brush>(
+        nameof(Foreground), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Zeiger und gewählte Beschriftung.</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(RotarySwitch), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<RotarySwitch, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Verlauf über dem Knopf (3D-Stil E: Brush.Relief.Knob); ohne Pinsel bleibt der Knopf flach.</summary>
-    public static readonly DependencyProperty KnobReliefBrushProperty = DependencyProperty.Register(
-        nameof(KnobReliefBrush), typeof(Brush), typeof(RotarySwitch), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush?> KnobReliefBrushProperty = DependencyProperty.Register<RotarySwitch, Brush?>(
+        nameof(KnobReliefBrush), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Heller Innenring der Fase (Brush.Relief.Knob.Bevel); ohne Pinsel kein Ring.</summary>
-    public static readonly DependencyProperty KnobBevelBrushProperty = DependencyProperty.Register(
-        nameof(KnobBevelBrush), typeof(Brush), typeof(RotarySwitch), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush?> KnobBevelBrushProperty = DependencyProperty.Register<RotarySwitch, Brush?>(
+        nameof(KnobBevelBrush), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double KnobRadius = 22.0;
     private const double LabelRadius = 40.0;
@@ -48,7 +48,7 @@ public sealed class RotarySwitch : FrameworkElement
 
     static RotarySwitch()
     {
-        FocusableProperty.OverrideMetadata(typeof(RotarySwitch), new FrameworkPropertyMetadata(true));
+        FocusableProperty.OverrideDefaultValue<RotarySwitch>(true);
     }
 
     /// <summary>Erzeugt das Element.</summary>
@@ -156,11 +156,11 @@ public sealed class RotarySwitch : FrameworkElement
             drawingContext.DrawEllipse(null, new Pen(bevel, 1.0), center, KnobRadius - 2.0, KnobRadius - 2.0);
         }
         double pointer = AngleOf(choice.Index, labels.Count);
-        Pen bar = new(Foreground, 7.0) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        Pen bar = new(Foreground, 7.0) { LineCap = PenLineCap.Round };
         drawingContext.PushOpacity(0.35);
         drawingContext.DrawLine(bar, Around(center, KnobRadius - 5, pointer), Around(center, KnobRadius - 5, pointer + 180.0));
         drawingContext.Pop();
-        drawingContext.DrawLine(new Pen(Accent, 3.0) { EndLineCap = PenLineCap.Round }, center, Around(center, KnobRadius - 4, pointer));
+        drawingContext.DrawLine(new Pen(Accent, 3.0) { LineCap = PenLineCap.Round }, center, Around(center, KnobRadius - 4, pointer));
         if (IsKeyboardFocused)
         {
             drawingContext.DrawEllipse(null, new Pen(Accent, 1.5), center, KnobRadius + 2, KnobRadius + 2);
@@ -224,14 +224,14 @@ public sealed class RotarySwitch : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         InvalidateVisual();

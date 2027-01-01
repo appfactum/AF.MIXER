@@ -11,15 +11,15 @@ namespace AF.Mixer.App.Controls;
 /// Bildschirmbild neu, solange sie sichtbar ist. Mit gedrückter Maustaste zieht man den Schwarm; losgelassen fliegt er
 /// zurück zum Akkord.
 /// </summary>
-public sealed class SwarmStage : FrameworkElement
+public sealed class SwarmStage : WpfElement
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(SwarmEditorViewModel), typeof(SwarmStage), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<SwarmEditorViewModel?> EditorProperty = DependencyProperty.Register<SwarmStage, SwarmEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hinweis in der Mitte, solange nichts klingt.</summary>
-    public static readonly DependencyProperty HintProperty = DependencyProperty.Register(
-        nameof(Hint), typeof(string), typeof(SwarmStage), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string> HintProperty = DependencyProperty.Register<SwarmStage, string>(
+        nameof(Hint), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double LabelWidth = 30.0;
     private const int MaximumPixelWidth = 1_600;
@@ -45,7 +45,7 @@ public sealed class SwarmStage : FrameworkElement
             letGo();
             unhookRendering();
         };
-        IsVisibleChanged += (_, _) => updateRenderingHook();
+        this.AddIsVisibleChangedHandler((_, _) => updateRenderingHook());
     }
 
     /// <summary>Der Editor.</summary>
@@ -94,7 +94,7 @@ public sealed class SwarmStage : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    protected override void OnRenderSizeChanged(SizeChangedEventArgs sizeInfo)
     {
         base.OnRenderSizeChanged(sizeInfo);
         resizeBitmap();
@@ -128,7 +128,7 @@ public sealed class SwarmStage : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         letGo();
@@ -193,7 +193,7 @@ public sealed class SwarmStage : FrameworkElement
 
     private void updateRenderingHook()
     {
-        if (IsVisible && IsLoaded)
+        if (IsVisibleInTree && IsLoaded)
         {
             if (!_isRenderingHooked)
             {
@@ -222,7 +222,6 @@ public sealed class SwarmStage : FrameworkElement
     private static SolidColorBrush frozen(Color color)
     {
         SolidColorBrush brush = new(color);
-        brush.Freeze();
         return brush;
     }
 }

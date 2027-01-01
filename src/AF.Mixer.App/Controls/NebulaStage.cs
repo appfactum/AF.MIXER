@@ -13,11 +13,11 @@ namespace AF.Mixer.App.Controls;
 /// Gezeichnet wird in einem Hintergrund-Thread, die Oberfläche übernimmt nur fertige Bilder; ist alles verklungen, steht
 /// die Bühne still. Ziehen verschiebt Ort und Umkreis, ein Klick auf eine andere Stelle hört sie an.
 /// </summary>
-public sealed class NebulaStage : FrameworkElement
+public sealed class NebulaStage : WpfElement
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(NebulaEditorViewModel), typeof(NebulaStage), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (stage, change) => ((NebulaStage)stage).follow(change.OldValue as NebulaEditorViewModel, change.NewValue as NebulaEditorViewModel)));
+    public static readonly StyledProperty<NebulaEditorViewModel?> EditorProperty = DependencyProperty.Register<NebulaStage, NebulaEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (stage, change) => ((NebulaStage)stage).follow(change.OldValue as NebulaEditorViewModel, change.NewValue as NebulaEditorViewModel)));
 
     private const int MaximumPixelWidth = 1_562;
     private const double FrameSeconds = 1.0 / 40.0;
@@ -50,7 +50,7 @@ public sealed class NebulaStage : FrameworkElement
             unhook();
             releasePainter();
         };
-        IsVisibleChanged += (_, _) => updateHook();
+        this.AddIsVisibleChangedHandler((_, _) => updateHook());
     }
 
     /// <summary>Der Editor.</summary>
@@ -72,7 +72,7 @@ public sealed class NebulaStage : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    protected override void OnRenderSizeChanged(SizeChangedEventArgs sizeInfo)
     {
         base.OnRenderSizeChanged(sizeInfo);
 
@@ -117,7 +117,7 @@ public sealed class NebulaStage : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         letGo();
@@ -126,7 +126,6 @@ public sealed class NebulaStage : FrameworkElement
     private static SolidColorBrush createGround()
     {
         SolidColorBrush brush = new(Color.FromRgb(0x0E, 0x0F, 0x13));
-        brush.Freeze();
         return brush;
     }
 
@@ -234,7 +233,7 @@ public sealed class NebulaStage : FrameworkElement
 
     private void updateHook()
     {
-        if (IsVisible && IsLoaded)
+        if (IsVisibleInTree && IsLoaded)
         {
             if (!_isHooked)
             {

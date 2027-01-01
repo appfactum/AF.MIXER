@@ -42,7 +42,7 @@ public static class AppearanceService
 
     private static void ApplyFontScale(double factor)
     {
-        ResourceDictionary resources = Application.Current.Resources;
+        Avalonia.Controls.IResourceDictionary resources = Application.Current.Resources;
         foreach (string key in FontSizeKeys)
         {
             if (!BaseFontSizes.ContainsKey(key) && resources[key] is double baseSize)
@@ -59,5 +59,5 @@ public static class AppearanceService
 
     // Animationen der Oberfläche richten sich nach dieser Ressource (0 = aus).
     private static void SystemParametersReduceMotion(bool isReduced)
-        => Application.Current.Resources["Duration.Motion"] = isReduced ? new Duration(TimeSpan.Zero) : new Duration(TimeSpan.FromMilliseconds(120));
+        => Application.Current!.Resources["Duration.Motion"] = isReduced ? new Duration(TimeSpan.Zero) : new Duration(TimeSpan.FromMilliseconds(120));
 }

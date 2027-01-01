@@ -13,11 +13,11 @@ namespace AF.Mixer.App.Controls;
 /// Gezeichnet wird in einem Hintergrund-Thread, die Oberfläche übernimmt nur fertige Bilder; ist alles verklungen, steht
 /// die Bühne still. Am Prisma ziehen verwandelt A in B, ein Strahl lässt sich allein anhören, rechts zeichnet man das Relief.
 /// </summary>
-public sealed class PrismaStage : FrameworkElement
+public sealed class PrismaStage : WpfElement
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(PrismaEditorViewModel), typeof(PrismaStage), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (stage, change) => ((PrismaStage)stage).follow(change.OldValue as PrismaEditorViewModel, change.NewValue as PrismaEditorViewModel)));
+    public static readonly StyledProperty<PrismaEditorViewModel?> EditorProperty = DependencyProperty.Register<PrismaStage, PrismaEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (stage, change) => ((PrismaStage)stage).follow(change.OldValue as PrismaEditorViewModel, change.NewValue as PrismaEditorViewModel)));
 
     private const int MaximumPixelWidth = 1_562;
     private const double FrameSeconds = 1.0 / 40.0;
@@ -50,7 +50,7 @@ public sealed class PrismaStage : FrameworkElement
             unhook();
             releasePainter();
         };
-        IsVisibleChanged += (_, _) => updateHook();
+        this.AddIsVisibleChangedHandler((_, _) => updateHook());
     }
 
     /// <summary>Der Editor.</summary>
@@ -72,7 +72,7 @@ public sealed class PrismaStage : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    protected override void OnRenderSizeChanged(SizeChangedEventArgs sizeInfo)
     {
         base.OnRenderSizeChanged(sizeInfo);
 
@@ -117,7 +117,7 @@ public sealed class PrismaStage : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         letGo();
@@ -126,7 +126,6 @@ public sealed class PrismaStage : FrameworkElement
     private static SolidColorBrush createGround()
     {
         SolidColorBrush brush = new(Color.FromRgb(0x0E, 0x0F, 0x13));
-        brush.Freeze();
         return brush;
     }
 
@@ -225,7 +224,7 @@ public sealed class PrismaStage : FrameworkElement
 
     private void updateHook()
     {
-        if (IsVisible && IsLoaded)
+        if (IsVisibleInTree && IsLoaded)
         {
             if (!_isHooked)
             {

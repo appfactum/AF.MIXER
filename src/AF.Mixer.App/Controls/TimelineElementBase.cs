@@ -13,62 +13,51 @@ namespace AF.Mixer.App.Controls;
 /// Maßstab, Ausschnitt und alle Farben sind Abhängigkeitseigenschaften – das Aussehen wird im Stil festgelegt,
 /// nicht im Code. Gezeichnet wird direkt (OnRender), weil Hunderte Clips sonst den visuellen Baum überladen.
 /// </summary>
-public abstract class TimelineElementBase : FrameworkElement
+public abstract class TimelineElementBase : WpfElement
 {
     /// <summary>Horizontaler Maßstab.</summary>
-    public static readonly DependencyProperty PixelsPerBeatProperty = DependencyProperty.Register(
-        nameof(PixelsPerBeat), typeof(double), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(28.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> PixelsPerBeatProperty = DependencyProperty.Register<TimelineElementBase, double>(
+        nameof(PixelsPerBeat), new FrameworkPropertyMetadata(28.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Linker Rand des sichtbaren Ausschnitts in Schlägen.</summary>
-    public static readonly DependencyProperty HorizontalOffsetBeatsProperty = DependencyProperty.Register(
-        nameof(HorizontalOffsetBeats), typeof(double), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> HorizontalOffsetBeatsProperty = DependencyProperty.Register<TimelineElementBase, double>(
+        nameof(HorizontalOffsetBeats), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Schläge pro Takt.</summary>
-    public static readonly DependencyProperty BeatsPerBarProperty = DependencyProperty.Register(
-        nameof(BeatsPerBar), typeof(int), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(4, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> BeatsPerBarProperty = DependencyProperty.Register<TimelineElementBase, int>(
+        nameof(BeatsPerBar), new FrameworkPropertyMetadata(4, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Taktartkarte (Taktartwechsel); ohne Karte gilt <see cref="BeatsPerBar"/> durchgehend.</summary>
-    public static readonly DependencyProperty MeterProperty = DependencyProperty.Register(
-        nameof(Meter), typeof(MeterMap), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<MeterMap?> MeterProperty = DependencyProperty.Register<TimelineElementBase, MeterMap?>(
+        nameof(Meter), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hintergrund.</summary>
-    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
-        nameof(Background), typeof(Brush), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(Brushes.Transparent, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BackgroundProperty = DependencyProperty.Register<TimelineElementBase, Brush>(
+        nameof(Background), new FrameworkPropertyMetadata(Brushes.Transparent, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Taktlinien.</summary>
-    public static readonly DependencyProperty BarLineBrushProperty = DependencyProperty.Register(
-        nameof(BarLineBrush), typeof(Brush), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BarLineBrushProperty = DependencyProperty.Register<TimelineElementBase, Brush>(
+        nameof(BarLineBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Schlaglinien.</summary>
-    public static readonly DependencyProperty BeatLineBrushProperty = DependencyProperty.Register(
-        nameof(BeatLineBrush), typeof(Brush), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(Brushes.LightGray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BeatLineBrushProperty = DependencyProperty.Register<TimelineElementBase, Brush>(
+        nameof(BeatLineBrush), new FrameworkPropertyMetadata(Brushes.LightGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Textfarbe.</summary>
-    public static readonly DependencyProperty TextBrushProperty = DependencyProperty.Register(
-        nameof(TextBrush), typeof(Brush), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> TextBrushProperty = DependencyProperty.Register<TimelineElementBase, Brush>(
+        nameof(TextBrush), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Schriftgröße der Beschriftungen.</summary>
-    public static readonly DependencyProperty LabelFontSizeProperty = DependencyProperty.Register(
-        nameof(LabelFontSize), typeof(double), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(11.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> LabelFontSizeProperty = DependencyProperty.Register<TimelineElementBase, double>(
+        nameof(LabelFontSize), new FrameworkPropertyMetadata(11.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Eckenradius von Blöcken (Clips, Abschnitte).</summary>
-    public static readonly DependencyProperty BlockCornerRadiusProperty = DependencyProperty.Register(
-        nameof(BlockCornerRadius), typeof(double), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(3.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> BlockCornerRadiusProperty = DependencyProperty.Register<TimelineElementBase, double>(
+        nameof(BlockCornerRadius), new FrameworkPropertyMetadata(3.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Deckkraft der Blockflächen (Spurfarbe als Fläche).</summary>
-    public static readonly DependencyProperty BlockFillOpacityProperty = DependencyProperty.Register(
-        nameof(BlockFillOpacity), typeof(double), typeof(TimelineElementBase),
-        new FrameworkPropertyMetadata(0.18, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> BlockFillOpacityProperty = DependencyProperty.Register<TimelineElementBase, double>(
+        nameof(BlockFillOpacity), new FrameworkPropertyMetadata(0.18, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private INotifyCollectionChanged? _observedCollection;
     private readonly List<INotifyPropertyChanged> _observedItems = [];
@@ -186,7 +175,6 @@ public abstract class TimelineElementBase : FrameworkElement
         }
 
         SolidColorBrush translucentBrush = new(solidBrush.Color) { Opacity = opacity };
-        translucentBrush.Freeze();
         return translucentBrush;
     }
 
@@ -236,7 +224,6 @@ public abstract class TimelineElementBase : FrameworkElement
     protected static Pen CreateFrozenPen(Brush strokeBrush, double thickness)
     {
         Pen strokePen = new(strokeBrush, thickness);
-        strokePen.Freeze();
         return strokePen;
     }
 

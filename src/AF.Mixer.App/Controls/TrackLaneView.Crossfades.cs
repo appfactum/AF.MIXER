@@ -126,10 +126,6 @@ public sealed partial class TrackLaneView
             inAreaContext.LineTo(new Point(layout.OverlapRight, layout.Bottom), false, false);
         }
 
-        outLine.Freeze();
-        inLine.Freeze();
-        outArea.Freeze();
-        inArea.Freeze();
         drawingContext.DrawGeometry(CrossfadeOutFillBrush, null, outArea);
         drawingContext.DrawGeometry(WithOpacity(accent, 0.28), null, inArea);
         drawingContext.DrawGeometry(null, CreateFrozenPen(CrossfadeOutBrush, 1.5), outLine);
@@ -182,7 +178,6 @@ public sealed partial class TrackLaneView
             }
         }
 
-        glyph.Freeze();
         drawingContext.DrawGeometry(null, CreateFrozenPen(accent, 1.4), glyph);
     }
 
@@ -337,18 +332,18 @@ public sealed partial class TrackLaneView
             return false;
         }
 
-        System.Windows.Controls.ContextMenu menu = new()
+        ContextMenu menu = new()
         {
             ItemsSource = main.BuildCrossfadeMenu(track, crossfade),
             PlacementTarget = this,
-            Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint,
+            Placement = PlacementMode.Pointer,
         };
         if (TryFindResource("ContextMenu.Bound") is Style menuStyle)
         {
-            menu.Style = menuStyle;
+            menu.Theme = menuStyle;
         }
 
-        menu.IsOpen = true;
+        menu.OpenAtTarget();
         mouseButtonEventArguments.Handled = true;
         return true;
     }

@@ -8,31 +8,31 @@ namespace AF.Mixer.App.Controls;
 /// dB-Skala neben einem senkrechten Fader: Striche und Zahlen (+6, 0, −6 … −60) genau auf Höhe der Fader-Kappe.
 /// Die Kappe läuft um ihre halbe Höhe eingerückt (<see cref="ThumbLength"/>), deshalb auch die Skala.
 /// </summary>
-public sealed class FaderScale : FrameworkElement
+public sealed class FaderScale : WpfElement
 {
     /// <summary>Kleinster Wert des Faders.</summary>
-    public static readonly DependencyProperty MinimumProperty = DependencyProperty.Register(
-        nameof(Minimum), typeof(double), typeof(FaderScale), new FrameworkPropertyMetadata(-60.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> MinimumProperty = DependencyProperty.Register<FaderScale, double>(
+        nameof(Minimum), new FrameworkPropertyMetadata(-60.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Größter Wert des Faders.</summary>
-    public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(
-        nameof(Maximum), typeof(double), typeof(FaderScale), new FrameworkPropertyMetadata(6.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> MaximumProperty = DependencyProperty.Register<FaderScale, double>(
+        nameof(Maximum), new FrameworkPropertyMetadata(6.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Höhe der Fader-Kappe (Einrückung oben und unten).</summary>
-    public static readonly DependencyProperty ThumbLengthProperty = DependencyProperty.Register(
-        nameof(ThumbLength), typeof(double), typeof(FaderScale), new FrameworkPropertyMetadata(14.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> ThumbLengthProperty = DependencyProperty.Register<FaderScale, double>(
+        nameof(ThumbLength), new FrameworkPropertyMetadata(14.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Zahlen und Striche.</summary>
-    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(
-        nameof(Foreground), typeof(Brush), typeof(FaderScale), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> ForegroundProperty = DependencyProperty.Register<FaderScale, Brush>(
+        nameof(Foreground), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der 0-dB-Marke.</summary>
-    public static readonly DependencyProperty UnityBrushProperty = DependencyProperty.Register(
-        nameof(UnityBrush), typeof(Brush), typeof(FaderScale), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> UnityBrushProperty = DependencyProperty.Register<FaderScale, Brush>(
+        nameof(UnityBrush), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Schriftgröße der Zahlen.</summary>
-    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.Register(
-        nameof(FontSize), typeof(double), typeof(FaderScale), new FrameworkPropertyMetadata(10.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.AffectsMeasure));
+    public static readonly StyledProperty<double> FontSizeProperty = DependencyProperty.Register<FaderScale, double>(
+        nameof(FontSize), new FrameworkPropertyMetadata(10.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     private static readonly double[] Marks = [6, 0, -6, -12, -18, -24, -36, -48, -60];
 
@@ -92,7 +92,7 @@ public sealed class FaderScale : FrameworkElement
         }
 
         double pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        Typeface typeface = new(SystemFonts.MessageFontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        Typeface typeface = new(FontFamily.Default, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         Pen tickPen = new(Foreground, 1.0);
         Pen unityPen = new(UnityBrush, 1.5);
         double lastLabelY = double.NegativeInfinity;

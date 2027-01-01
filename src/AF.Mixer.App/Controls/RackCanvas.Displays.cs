@@ -343,7 +343,6 @@ public sealed partial class RackCanvas
             }
 
             Pen pen = new(CableBrushes[Math.Clamp(cable.Color, 0, CableBrushes.Length - 1)], 1.6) { LineJoin = PenLineJoin.Round };
-            pen.Freeze();
             drawPolyline(drawingContext, area, points, pen);
         }
     }
@@ -363,7 +362,6 @@ public sealed partial class RackCanvas
             context.PolyLineTo([.. points.Skip(1).Select(point => new Point(area.X + (point.X * area.Width), area.Y + (point.Y * area.Height)))], isStroked: true, isSmoothJoin: true);
         }
 
-        geometry.Freeze();
         drawingContext.DrawGeometry(null, pen ?? penOf(DisplayInk, 1.4), geometry);
     }
 
@@ -462,7 +460,6 @@ public sealed partial class RackCanvas
                     }
                 }
 
-                geometry.Freeze();
                 drawingContext.PushClip(new RectangleGeometry(screen));
                 drawingContext.DrawGeometry(null, penOf(DisplayInk, 1.5), geometry);
                 drawingContext.Pop();

@@ -10,11 +10,11 @@ namespace AF.Mixer.App.Controls;
 /// Mini-Übersicht eines gespeicherten Stands in der Zeitreise: eine Zeile je Spur, die Clips als Balken in der
 /// Spurfarbe über die ganze Songlänge (nur Anzeige).
 /// </summary>
-public sealed class ProjectPreviewDisplay : FrameworkElement
+public sealed class ProjectPreviewDisplay : WpfElement
 {
     /// <summary>Spuren (<see cref="PreviewLane"/>).</summary>
-    public static readonly DependencyProperty LanesProperty = DependencyProperty.Register(
-        nameof(Lanes), typeof(IEnumerable), typeof(ProjectPreviewDisplay), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IEnumerable?> LanesProperty = DependencyProperty.Register<ProjectPreviewDisplay, IEnumerable?>(
+        nameof(Lanes), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double MaximumLaneHeight = 14.0;
 
@@ -41,7 +41,6 @@ public sealed class ProjectPreviewDisplay : FrameworkElement
         double laneHeight = Math.Min(MaximumLaneHeight, (ActualHeight - 8) / lanes.Length);
         double top = 4 + Math.Max(0, (ActualHeight - 8 - (laneHeight * lanes.Length)) / 2);
         Pen? separator = TryFindResource("Brush.Lane.Line") is Brush lineBrush ? new Pen(lineBrush, 1) : null;
-        separator?.Freeze();
         for (int index = 0; index < lanes.Length; index++)
         {
             double laneTop = top + (index * laneHeight);

@@ -8,24 +8,24 @@ namespace AF.Mixer.App.Controls;
 /// Kleines Bild eines Loops in der Liste des Browsers: Noten als Balken oder die Wellenform als Säulen, in einem dunklen
 /// Fenster (in beiden Designs dunkel). Beim Vorhören leuchtet das Bild in der Akzentfarbe.
 /// </summary>
-public sealed class LoopThumbnailView : FrameworkElement
+public sealed class LoopThumbnailView : WpfElement
 {
     /// <summary>Das Bild; null zeichnet nur das leere Fenster mit einer Mittellinie.</summary>
-    public static readonly DependencyProperty ThumbnailProperty = DependencyProperty.Register(
-        nameof(Thumbnail), typeof(LoopThumbnail), typeof(LoopThumbnailView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<LoopThumbnail?> ThumbnailProperty = DependencyProperty.Register<LoopThumbnailView, LoopThumbnail?>(
+        nameof(Thumbnail), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>True, solange der Loop vorgehört wird.</summary>
-    public static readonly DependencyProperty IsActiveProperty = DependencyProperty.Register(
-        nameof(IsActive), typeof(bool), typeof(LoopThumbnailView), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> IsActiveProperty = DependencyProperty.Register<LoopThumbnailView, bool>(
+        nameof(IsActive), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Fenster.</summary>
-    public static readonly DependencyProperty WindowBrushProperty = RegisterBrush(nameof(WindowBrush), Brushes.Black);
+    public static readonly StyledProperty<Brush> WindowBrushProperty = RegisterBrush(nameof(WindowBrush), Brushes.Black);
 
     /// <summary>Noten und Säulen in Ruhe.</summary>
-    public static readonly DependencyProperty MarkBrushProperty = RegisterBrush(nameof(MarkBrush), Brushes.Gray);
+    public static readonly StyledProperty<Brush> MarkBrushProperty = RegisterBrush(nameof(MarkBrush), Brushes.Gray);
 
     /// <summary>Noten und Säulen beim Vorhören (Akzentfarbe).</summary>
-    public static readonly DependencyProperty ActiveBrushProperty = RegisterBrush(nameof(ActiveBrush), Brushes.Orange);
+    public static readonly StyledProperty<Brush> ActiveBrushProperty = RegisterBrush(nameof(ActiveBrush), Brushes.Orange);
 
     private const double Inset = 3.0;
 
@@ -33,7 +33,6 @@ public sealed class LoopThumbnailView : FrameworkElement
     public LoopThumbnailView()
     {
         IsHitTestVisible = false;
-        SnapsToDevicePixels = true;
         SetResourceReference(WindowBrushProperty, "Brush.Display.Background");
         SetResourceReference(MarkBrushProperty, "Brush.Display.Label");
         SetResourceReference(ActiveBrushProperty, "Brush.Accent");
@@ -103,6 +102,6 @@ public sealed class LoopThumbnailView : FrameworkElement
         }
     }
 
-    private static DependencyProperty RegisterBrush(string name, Brush fallback) => DependencyProperty.Register(
-        name, typeof(Brush), typeof(LoopThumbnailView), new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<Brush> RegisterBrush(string name, Brush fallback) => DependencyProperty.Register<LoopThumbnailView, Brush>(
+        name, new FrameworkPropertyMetadata(fallback, FrameworkPropertyMetadataOptions.AffectsRender));
 }

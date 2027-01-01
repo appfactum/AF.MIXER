@@ -7,52 +7,52 @@ namespace AF.Mixer.App.Controls;
 /// Kleines Pad im Reiter „Morph-Ecken“: Raster, die Lage des Pads als blauer Punkt und in jeder Ecke ein violetter Punkt,
 /// dessen Größe zeigt, wie viel die Ecke gerade klingt (leere Ecke: nur Rand). Nur Anzeige; die Maus geht durch.
 /// </summary>
-public sealed class MorphMiniPad : FrameworkElement
+public sealed class MorphMiniPad : WpfElement
 {
     /// <summary>Lage waagerecht (0 … 1).</summary>
-    public static readonly DependencyProperty PadXProperty = Register(nameof(PadX), 0.0);
+    public static readonly StyledProperty<double> PadXProperty = Register(nameof(PadX), 0.0);
 
     /// <summary>Lage senkrecht (0 … 1, unten = 0).</summary>
-    public static readonly DependencyProperty PadYProperty = Register(nameof(PadY), 0.0);
+    public static readonly StyledProperty<double> PadYProperty = Register(nameof(PadY), 0.0);
 
     /// <summary>Anteil links unten (NaN, solange eine Ecke leer ist).</summary>
-    public static readonly DependencyProperty Weight0Property = Register(nameof(Weight0), double.NaN);
+    public static readonly StyledProperty<double> Weight0Property = Register(nameof(Weight0), double.NaN);
 
     /// <summary>Anteil rechts unten.</summary>
-    public static readonly DependencyProperty Weight1Property = Register(nameof(Weight1), double.NaN);
+    public static readonly StyledProperty<double> Weight1Property = Register(nameof(Weight1), double.NaN);
 
     /// <summary>Anteil links oben.</summary>
-    public static readonly DependencyProperty Weight2Property = Register(nameof(Weight2), double.NaN);
+    public static readonly StyledProperty<double> Weight2Property = Register(nameof(Weight2), double.NaN);
 
     /// <summary>Anteil rechts oben.</summary>
-    public static readonly DependencyProperty Weight3Property = Register(nameof(Weight3), double.NaN);
+    public static readonly StyledProperty<double> Weight3Property = Register(nameof(Weight3), double.NaN);
 
     /// <summary>Links unten leer.</summary>
-    public static readonly DependencyProperty IsEmpty0Property = RegisterFlag(nameof(IsEmpty0));
+    public static readonly StyledProperty<bool> IsEmpty0Property = RegisterFlag(nameof(IsEmpty0));
 
     /// <summary>Rechts unten leer.</summary>
-    public static readonly DependencyProperty IsEmpty1Property = RegisterFlag(nameof(IsEmpty1));
+    public static readonly StyledProperty<bool> IsEmpty1Property = RegisterFlag(nameof(IsEmpty1));
 
     /// <summary>Links oben leer.</summary>
-    public static readonly DependencyProperty IsEmpty2Property = RegisterFlag(nameof(IsEmpty2));
+    public static readonly StyledProperty<bool> IsEmpty2Property = RegisterFlag(nameof(IsEmpty2));
 
     /// <summary>Rechts oben leer.</summary>
-    public static readonly DependencyProperty IsEmpty3Property = RegisterFlag(nameof(IsEmpty3));
+    public static readonly StyledProperty<bool> IsEmpty3Property = RegisterFlag(nameof(IsEmpty3));
 
     /// <summary>Fläche.</summary>
-    public static readonly DependencyProperty BackgroundProperty = RegisterBrush(nameof(Background), Brushes.Black);
+    public static readonly StyledProperty<Brush> BackgroundProperty = RegisterBrush(nameof(Background), Brushes.Black);
 
     /// <summary>Rand und Raster.</summary>
-    public static readonly DependencyProperty GridBrushProperty = RegisterBrush(nameof(GridBrush), Brushes.DimGray);
+    public static readonly StyledProperty<Brush> GridBrushProperty = RegisterBrush(nameof(GridBrush), Brushes.DimGray);
 
     /// <summary>Rand der Fläche.</summary>
-    public static readonly DependencyProperty BorderBrushProperty = RegisterBrush(nameof(BorderBrush), Brushes.Gray);
+    public static readonly StyledProperty<Brush> BorderBrushProperty = RegisterBrush(nameof(BorderBrush), Brushes.Gray);
 
     /// <summary>Punkte der Ecken.</summary>
-    public static readonly DependencyProperty CornerBrushProperty = RegisterBrush(nameof(CornerBrush), Brushes.MediumPurple);
+    public static readonly StyledProperty<Brush> CornerBrushProperty = RegisterBrush(nameof(CornerBrush), Brushes.MediumPurple);
 
     /// <summary>Punkt der Pad-Lage.</summary>
-    public static readonly DependencyProperty PositionBrushProperty = RegisterBrush(nameof(PositionBrush), Brushes.RoyalBlue);
+    public static readonly StyledProperty<Brush> PositionBrushProperty = RegisterBrush(nameof(PositionBrush), Brushes.RoyalBlue);
 
     private const double Inset = 10.0;
 
@@ -204,19 +204,17 @@ public sealed class MorphMiniPad : FrameworkElement
 
         // Lage des Pads mit hellem Hof.
         Point position = new(Inset + (Math.Clamp(PadX, 0.0, 1.0) * (width - (2.0 * Inset))), height - Inset - (Math.Clamp(PadY, 0.0, 1.0) * (height - (2.0 * Inset))));
-        Brush halo = PositionBrush.CloneCurrentValue();
-        halo.Opacity = 0.25;
-        halo.Freeze();
+        Brush halo = PositionBrush.WithOpacity(0.25);
         drawingContext.DrawEllipse(halo, null, position, 11.0, 11.0);
         drawingContext.DrawEllipse(PositionBrush, null, position, 7.0, 7.0);
     }
 
-    private static DependencyProperty Register(string name, double defaultValue)
-        => DependencyProperty.Register(name, typeof(double), typeof(MorphMiniPad), new FrameworkPropertyMetadata(defaultValue, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<double> Register(string name, double defaultValue)
+        => DependencyProperty.Register<MorphMiniPad, double>(name, new FrameworkPropertyMetadata(defaultValue, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static DependencyProperty RegisterFlag(string name)
-        => DependencyProperty.Register(name, typeof(bool), typeof(MorphMiniPad), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<bool> RegisterFlag(string name)
+        => DependencyProperty.Register<MorphMiniPad, bool>(name, new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static DependencyProperty RegisterBrush(string name, Brush defaultValue)
-        => DependencyProperty.Register(name, typeof(Brush), typeof(MorphMiniPad), new FrameworkPropertyMetadata(defaultValue, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<Brush> RegisterBrush(string name, Brush defaultValue)
+        => DependencyProperty.Register<MorphMiniPad, Brush>(name, new FrameworkPropertyMetadata(defaultValue, FrameworkPropertyMetadataOptions.AffectsRender));
 }

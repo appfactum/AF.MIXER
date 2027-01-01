@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Media;
 using AF.Mixer.ViewModels.Instruments;
@@ -12,38 +11,38 @@ namespace AF.Mixer.App.Controls;
 /// unten stellt seinen Pegel, Ziehen zur Seite malt über mehrere Schritte. Der laufende Schritt ist hervorgehoben,
 /// ungenutzte Schritte sind blass. Tastatur: Pfeile links/rechts wählen, oben/unten ändern den Pegel, Leertaste schaltet.
 /// </summary>
-public sealed class GateStepsEditor : FrameworkElement
+public sealed class GateStepsEditor : WpfElement
 {
     private const double DragThreshold = 3.0;
     private const double LabelHeight = 14.0;
 
     /// <summary>Die Schritte.</summary>
-    public static readonly DependencyProperty GateProperty = DependencyProperty.Register(
-        nameof(Gate), typeof(SawGateStepsViewModel), typeof(GateStepsEditor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<SawGateStepsViewModel?> GateProperty = DependencyProperty.Register<GateStepsEditor, SawGateStepsViewModel?>(
+        nameof(Gate), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Zähler der Änderungen (löst das Neuzeichnen aus).</summary>
-    public static readonly DependencyProperty VersionProperty = DependencyProperty.Register(
-        nameof(Version), typeof(int), typeof(GateStepsEditor), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> VersionProperty = DependencyProperty.Register<GateStepsEditor, int>(
+        nameof(Version), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Laufender Schritt (löst das Neuzeichnen aus).</summary>
-    public static readonly DependencyProperty CurrentStepProperty = DependencyProperty.Register(
-        nameof(CurrentStep), typeof(int), typeof(GateStepsEditor), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> CurrentStepProperty = DependencyProperty.Register<GateStepsEditor, int>(
+        nameof(CurrentStep), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Balken.</summary>
-    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(GateStepsEditor), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> StrokeProperty = DependencyProperty.Register<GateStepsEditor, Brush>(
+        nameof(Stroke), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des laufenden Schritts.</summary>
-    public static readonly DependencyProperty MarkerBrushProperty = DependencyProperty.Register(
-        nameof(MarkerBrush), typeof(Brush), typeof(GateStepsEditor), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> MarkerBrushProperty = DependencyProperty.Register<GateStepsEditor, Brush>(
+        nameof(MarkerBrush), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der leeren Schächte und der Beschriftung.</summary>
-    public static readonly DependencyProperty GridBrushProperty = DependencyProperty.Register(
-        nameof(GridBrush), typeof(Brush), typeof(GateStepsEditor), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> GridBrushProperty = DependencyProperty.Register<GateStepsEditor, Brush>(
+        nameof(GridBrush), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Zählzeiten unter den Balken.</summary>
-    public static readonly DependencyProperty LabelBrushProperty = DependencyProperty.Register(
-        nameof(LabelBrush), typeof(Brush), typeof(GateStepsEditor), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> LabelBrushProperty = DependencyProperty.Register<GateStepsEditor, Brush>(
+        nameof(LabelBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private bool _isPressed;
     private bool _isDragging;
@@ -53,7 +52,7 @@ public sealed class GateStepsEditor : FrameworkElement
 
     static GateStepsEditor()
     {
-        FocusableProperty.OverrideMetadata(typeof(GateStepsEditor), new FrameworkPropertyMetadata(true));
+        FocusableProperty.OverrideDefaultValue<GateStepsEditor>(true);
     }
 
     /// <summary>Die Schritte.</summary>
@@ -149,7 +148,6 @@ public sealed class GateStepsEditor : FrameworkElement
         {
             double left = area.Left + (slot * _focusedStep) + ((slot - barWidth) / 2.0);
             Pen focus = new(MarkerBrush, 1.0);
-            focus.Freeze();
             drawingContext.DrawRoundedRectangle(null, focus, new Rect(left - 1.5, area.Top - 1.5, barWidth + 3.0, area.Height + 3.0), 3.0, 3.0);
         }
     }
@@ -265,14 +263,14 @@ public sealed class GateStepsEditor : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnGotKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         InvalidateVisual();
     }
 
     /// <inheritdoc />
-    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    protected override void OnLostKeyboardFocus(FocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         InvalidateVisual();

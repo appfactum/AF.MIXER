@@ -1,0 +1,4 @@
+# Zwei Namensbereiche in einer Datei sind hier gewollt (WPF verteilt Zusammengehöriges auf mehrere).
+[*.cs]
+dotnet_diagnostic.IDE0161.severity = none
+dotnet_diagnostic.IDE0044.severity = suggestion

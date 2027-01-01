@@ -1,0 +1,88 @@
+<!--
+  Maße, Radien und Schrift des AF.MIXER Design Systems (aus design/tokens.json).
+  Alle Controls beziehen Größen ausschließlich von hier, damit Anpassungen an einer Stelle wirken.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf">
+  <x:Double x:Key="Space.1">2</x:Double>
+  <x:Double x:Key="Space.2">4</x:Double>
+  <x:Double x:Key="Space.3">6</x:Double>
+  <x:Double x:Key="Space.4">8</x:Double>
+  <x:Double x:Key="Space.5">10</x:Double>
+  <x:Double x:Key="Space.6">12</x:Double>
+  <x:Double x:Key="Space.7">16</x:Double>
+  <x:Double x:Key="Space.8">20</x:Double>
+  <x:Double x:Key="Space.9">24</x:Double>
+  <x:Double x:Key="Space.10">32</x:Double>
+  <x:Double x:Key="Size.TitleBar">40</x:Double>
+  <x:Double x:Key="Size.TitleBar.Dialog">36</x:Double>
+  <x:Double x:Key="Size.CaptionButton">46</x:Double>
+  <x:Double x:Key="Size.TitleBar.Icon">32</x:Double>
+  <x:Double x:Key="Size.ToolTip.MaxWidth">340</x:Double>
+  <x:Double x:Key="Size.Header">56</x:Double>
+  <x:Double x:Key="Size.Statusbar">36</x:Double>
+  <x:Double x:Key="Size.Viewbar">40</x:Double>
+  <x:Double x:Key="Size.Transport.Button">36</x:Double>
+  <x:Double x:Key="Size.Control">32</x:Double>
+  <x:Double x:Key="Size.Control.Sm">26</x:Double>
+  <x:Double x:Key="Size.Touch.Min">44</x:Double>
+  <x:Double x:Key="Size.Track.Row">76</x:Double>
+  <!-- Arbeitsplatz je Stufe (Richtung A): Einstieg größer, Experte dichter -->
+  <x:Double x:Key="Size.Track.Row.Beginner">84</x:Double>
+  <x:Double x:Key="Size.Track.Row.Expert">76</x:Double>
+  <x:Double x:Key="Size.TrackHeader">220</x:Double>
+  <x:Double x:Key="Size.TrackHeader.Beginner">240</x:Double>
+  <x:Double x:Key="Size.TrackHeader.Expert">220</x:Double>
+  <x:Double x:Key="Size.Ruler">52</x:Double>
+  <!-- Tempospur im Arrangement -->
+  <x:Double x:Key="Size.TempoLane">56</x:Double>
+  <x:Double x:Key="Size.Header.Beginner">64</x:Double>
+  <x:Double x:Key="Size.Inspector.Beginner">260</x:Double>
+  <x:Double x:Key="Size.Sidepanel.Expert">260</x:Double>
+  <x:Double x:Key="Size.Coach">300</x:Double>
+  <x:Double x:Key="Size.Rail">44</x:Double>
+  <x:Double x:Key="Size.DockTabs">36</x:Double>
+  <x:Double x:Key="Size.Inspector">240</x:Double>
+  <x:Double x:Key="Size.Sidepanel">280</x:Double>
+  <x:Double x:Key="Size.Toolbar">44</x:Double>
+  <x:Double x:Key="Size.Automation.ChannelRow">54</x:Double>
+  <x:Double x:Key="Size.Automation.Lane">72</x:Double>
+  <x:Double x:Key="Size.Automation.Lane.Expert">64</x:Double>
+  <x:Double x:Key="Size.Automation.Panel">290</x:Double>
+  <x:Double x:Key="Size.Routing.Panel">300</x:Double>
+  <x:Double x:Key="Size.Launcher.Column">320</x:Double>
+  <CornerRadius x:Key="Radius.Xs">2</CornerRadius>
+  <CornerRadius x:Key="Radius.Sm">3</CornerRadius>
+  <CornerRadius x:Key="Radius.Md">4</CornerRadius>
+  <CornerRadius x:Key="Radius.Lg">5</CornerRadius>
+  <CornerRadius x:Key="Radius.Xl">6</CornerRadius>
+  <CornerRadius x:Key="Radius.2xl">7</CornerRadius>
+  <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
+  <Thickness x:Key="Padding.Panel">16</Thickness>
+  <Thickness x:Key="Padding.Header">16,0</Thickness>
+  <Thickness x:Key="Padding.Control">14,0</Thickness>
+  <Thickness x:Key="Padding.Card">12</Thickness>
+  <Thickness x:Key="Border.Hairline">1</Thickness>
+  <FontFamily x:Key="FontFamily.Sans">Inter, Segoe UI</FontFamily>
+  <FontFamily x:Key="FontFamily.Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+  <FontFamily x:Key="FontFamily.Mono">JetBrains Mono, Cascadia Mono, Consolas</FontFamily>
+  <x:Double x:Key="FontSize.Dialog.Title">22</x:Double>
+  <x:Double x:Key="FontSize.Title">18</x:Double>
+  <x:Double x:Key="FontSize.Heading">14</x:Double>
+  <x:Double x:Key="FontSize.Body">13</x:Double>
+  <x:Double x:Key="FontSize.Body.Strong">13</x:Double>
+  <x:Double x:Key="FontSize.Small">12</x:Double>
+  <x:Double x:Key="FontSize.Caption">11</x:Double>
+  <x:Double x:Key="FontSize.Scale">10.5</x:Double>
+  <x:Double x:Key="FontSize.Overline">11</x:Double>
+  <x:Double x:Key="FontSize.Time.Display">18</x:Double>
+  <x:Double x:Key="FontSize.Value">11</x:Double>
+  <!-- Spaltenbreiten (Grid) -->
+  <GridLength x:Key="GridLength.Inspector">240</GridLength>
+  <GridLength x:Key="GridLength.Sidepanel">280</GridLength>
+  <!-- Spalten- und Zeilenbreiten für Grid-Definitionen (GridLength, nicht Double – sonst XamlParseException) -->
+  <GridLength x:Key="GridLength.Toolbar">44</GridLength>
+  <GridLength x:Key="GridLength.Ruler">52</GridLength>
+  <GridLength x:Key="GridLength.Automation.Panel">290</GridLength>
+  <GridLength x:Key="GridLength.Routing.Panel">300</GridLength>
+</ResourceDictionary>

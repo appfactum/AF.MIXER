@@ -13,31 +13,31 @@ namespace AF.Mixer.App.Controls;
 /// Horn und Trommel von oben gesehen. Die Rotoren laufen mit derselben Trägheit wie im Klang hoch und aus – das Horn
 /// schnell, die schwere Trommel langsam. Klick auf den Halbmond schaltet, Leertaste wechselt langsam/schnell.
 /// </summary>
-public sealed class LeslieView : FrameworkElement
+public sealed class LeslieView : WpfElement
 {
     /// <summary>Der Schalter.</summary>
-    public static readonly DependencyProperty SwitchProperty = DependencyProperty.Register(
-        nameof(Switch), typeof(OrganLeslieSwitchViewModel), typeof(LeslieView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnSwitchChanged));
+    public static readonly StyledProperty<OrganLeslieSwitchViewModel?> SwitchProperty = DependencyProperty.Register<LeslieView, OrganLeslieSwitchViewModel?>(
+        nameof(Switch), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnSwitchChanged));
 
     /// <summary>Hintergrund der Flächen.</summary>
-    public static readonly DependencyProperty SurfaceProperty = DependencyProperty.Register(
-        nameof(Surface), typeof(Brush), typeof(LeslieView), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SurfaceProperty = DependencyProperty.Register<LeslieView, Brush>(
+        nameof(Surface), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Linien und Schrift.</summary>
-    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(
-        nameof(Foreground), typeof(Brush), typeof(LeslieView), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> ForegroundProperty = DependencyProperty.Register<LeslieView, Brush>(
+        nameof(Foreground), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Aktive Hälfte und Rotoren.</summary>
-    public static readonly DependencyProperty AccentProperty = DependencyProperty.Register(
-        nameof(Accent), typeof(Brush), typeof(LeslieView), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> AccentProperty = DependencyProperty.Register<LeslieView, Brush>(
+        nameof(Accent), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Beschriftung der linken Hälfte.</summary>
-    public static readonly DependencyProperty SlowTextProperty = DependencyProperty.Register(
-        nameof(SlowText), typeof(string), typeof(LeslieView), new FrameworkPropertyMetadata("SLOW", FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string> SlowTextProperty = DependencyProperty.Register<LeslieView, string>(
+        nameof(SlowText), new FrameworkPropertyMetadata("SLOW", FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Beschriftung der rechten Hälfte.</summary>
-    public static readonly DependencyProperty FastTextProperty = DependencyProperty.Register(
-        nameof(FastText), typeof(string), typeof(LeslieView), new FrameworkPropertyMetadata("FAST", FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<string> FastTextProperty = DependencyProperty.Register<LeslieView, string>(
+        nameof(FastText), new FrameworkPropertyMetadata("FAST", FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double MoonWidth = 112.0;
     private const double MoonHeight = 58.0;
@@ -55,7 +55,7 @@ public sealed class LeslieView : FrameworkElement
 
     static LeslieView()
     {
-        FocusableProperty.OverrideMetadata(typeof(LeslieView), new FrameworkPropertyMetadata(true));
+        FocusableProperty.OverrideDefaultValue<LeslieView>(true);
     }
 
     /// <summary>Erzeugt das Element.</summary>
@@ -73,9 +73,9 @@ public sealed class LeslieView : FrameworkElement
             Subscribe(null);
             StopAnimation();
         };
-        IsVisibleChanged += (_, _) =>
+        this.AddIsVisibleChangedHandler((_, _) =>
         {
-            if (IsVisible)
+            if (IsVisibleInTree)
             {
                 StartAnimation();
             }
@@ -83,7 +83,7 @@ public sealed class LeslieView : FrameworkElement
             {
                 StopAnimation();
             }
-        };
+        });
     }
 
     /// <summary>Der Schalter.</summary>
@@ -212,10 +212,9 @@ public sealed class LeslieView : FrameworkElement
             context.BeginFigure(center, true, true);
             context.LineTo(new Point(center.X + (isLeft ? -radius : radius), center.Y), true, false);
             context.ArcTo(new Point(center.X, center.Y - radius), new Size(radius, radius), 0, false,
-                isLeft ? SweepDirection.Clockwise : SweepDirection.Counterclockwise, true, false);
+                isLeft ? SweepDirection.Clockwise : SweepDirection.CounterClockwise, true, false);
         }
 
-        geometry.Freeze();
         return geometry;
     }
 
@@ -235,7 +234,6 @@ public sealed class LeslieView : FrameworkElement
             context.LineTo(Around(center, RotorRadius - 3, angle + 0.045), true, false);
         }
 
-        mouth.Freeze();
         drawingContext.DrawGeometry(Accent, null, mouth);
         drawingContext.DrawEllipse(Foreground, null, center, 3, 3);
     }
@@ -251,7 +249,6 @@ public sealed class LeslieView : FrameworkElement
             context.ArcTo(Around(center, RotorRadius - 4, angle + 0.5), new Size(RotorRadius - 4, RotorRadius - 4), 0, false, SweepDirection.Clockwise, true, false);
         }
 
-        baffle.Freeze();
         drawingContext.PushOpacity(0.75);
         drawingContext.DrawGeometry(Accent, null, baffle);
         drawingContext.Pop();
@@ -293,7 +290,7 @@ public sealed class LeslieView : FrameworkElement
 
     private void StartAnimation()
     {
-        if (_isAnimating || !IsVisible)
+        if (_isAnimating || !IsVisibleInTree)
         {
             return;
         }

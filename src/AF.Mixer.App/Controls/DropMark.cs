@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace AF.Mixer.App.Controls;
@@ -9,19 +8,19 @@ namespace AF.Mixer.App.Controls;
 /// Punkt am Anfang – sie zeigt die Stelle, an die das Gezogene fällt. Waagerecht zwischen Zeilen, senkrecht zwischen
 /// Kanalzügen. Nimmt keine Maus an.
 /// </summary>
-public sealed class DropMark : FrameworkElement
+public sealed class DropMark : WpfElement
 {
     /// <summary>Farbe der Marke.</summary>
-    public static readonly DependencyProperty BrushProperty = DependencyProperty.Register(
-        nameof(Brush), typeof(Brush), typeof(DropMark), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> BrushProperty = DependencyProperty.Register<DropMark, Brush>(
+        nameof(Brush), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des Rings um den Punkt (Grund, auf dem die Marke liegt).</summary>
-    public static readonly DependencyProperty RingBrushProperty = DependencyProperty.Register(
-        nameof(RingBrush), typeof(Brush), typeof(DropMark), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> RingBrushProperty = DependencyProperty.Register<DropMark, Brush>(
+        nameof(RingBrush), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Waagerecht (zwischen Zeilen) oder senkrecht (zwischen Kanalzügen).</summary>
-    public static readonly DependencyProperty OrientationProperty = DependencyProperty.Register(
-        nameof(Orientation), typeof(Orientation), typeof(DropMark), new FrameworkPropertyMetadata(Orientation.Horizontal, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Orientation> OrientationProperty = DependencyProperty.Register<DropMark, Orientation>(
+        nameof(Orientation), new FrameworkPropertyMetadata(Orientation.Horizontal, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double Thickness = 9.0;
 
@@ -30,7 +29,6 @@ public sealed class DropMark : FrameworkElement
     {
         IsHitTestVisible = false;
         Focusable = false;
-        SnapsToDevicePixels = true;
     }
 
     /// <summary>Farbe der Marke.</summary>

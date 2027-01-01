@@ -31,11 +31,11 @@ namespace AF.Mixer.App.Controls;
 /// Ebene „Spektrum“: Statt der Wellenform das Spektrum als Bild (unten tief, oben hoch, kräftig = laut). Ziehen
 /// markiert einen Rahmen aus Zeit und Tonhöhe für „Abschwächen“.
 /// </summary>
-public sealed class AudioEditorCanvas : FrameworkElement
+public sealed class AudioEditorCanvas : WpfElement
 {
     /// <summary>Der Audio-Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(AudioEditorViewModel), typeof(AudioEditorCanvas), new FrameworkPropertyMetadata(null, OnEditorChanged));
+    public static readonly StyledProperty<AudioEditorViewModel?> EditorProperty = DependencyProperty.Register<AudioEditorCanvas, AudioEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, OnEditorChanged));
 
     private const double RulerHeight = 22.0;
     // Dreieck-Griff einer Blende: Kantenlänge und der Rand, um den die Fläche zum Greifen größer ist als das Bild.
@@ -66,7 +66,6 @@ public sealed class AudioEditorCanvas : FrameworkElement
         DisplayScope.Apply(this);
         Focusable = true;
         ClipToBounds = true;
-        SnapsToDevicePixels = true;
         SizeChanged += (_, _) => UpdateViewport();
     }
 
@@ -168,8 +167,6 @@ public sealed class AudioEditorCanvas : FrameworkElement
             }
         }
 
-        peaks.Freeze();
-        core.Freeze();
         // In der Ebene „Tonhöhe“ tritt die Wellenform zurück.
         bool isPitch = editor.Layer == AudioEditorLayer.Pitch;
         if (isPitch)
@@ -575,7 +572,7 @@ public sealed class AudioEditorCanvas : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         _isCardClick = false;
         EndDrag();
@@ -842,8 +839,6 @@ public sealed class AudioEditorCanvas : FrameworkElement
                 }
             }
 
-            playingShape.Freeze();
-            idleShape.Freeze();
             drawingContext.DrawGeometry(null, new Pen(text, 1.0), playingShape);
             drawingContext.PushOpacity(0.3);
             drawingContext.DrawGeometry(null, new Pen(text, 1.0), idleShape);
@@ -929,7 +924,6 @@ public sealed class AudioEditorCanvas : FrameworkElement
             }
 
             BitmapSource image = BitmapSource.Create(pixelWidth, Rows, 96.0, 96.0, PixelFormats.Bgra32, null, pixels, pixelWidth * 4);
-            image.Freeze();
             drawingContext.DrawImage(image, new Rect(0, bodyTop, pixelWidth, bodyHeight));
         }
 
@@ -954,7 +948,7 @@ public sealed class AudioEditorCanvas : FrameworkElement
         {
             double octaveHeight = bodyHeight / Math.Log2((editor.Spectrum?.MaximumHertz ?? 18_000.0) / Spectrogram.MinimumHertz);
             double thickness = Math.Max(3.0, 2.0 * editor.BrushOctaves * octaveHeight);
-            Pen brushPen = new(accent, thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+            Pen brushPen = new(accent, thickness) { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
             StreamGeometry trail = new();
             using (StreamGeometryContext context = trail.Open())
             {
@@ -978,7 +972,6 @@ public sealed class AudioEditorCanvas : FrameworkElement
                 }
             }
 
-            trail.Freeze();
             drawingContext.PushOpacity(0.45);
             drawingContext.DrawGeometry(null, brushPen, trail);
             drawingContext.Pop();
@@ -1154,7 +1147,6 @@ public sealed class AudioEditorCanvas : FrameworkElement
                     }
                 }
 
-                line.Freeze();
                 drawingContext.DrawGeometry(null, new Pen(text, 1.2), line);
             }
 
@@ -1221,7 +1213,6 @@ public sealed class AudioEditorCanvas : FrameworkElement
                 context.LineTo(new Point(x, bodyTop + 8.0), false, false);
             }
 
-            triangle.Freeze();
             drawingContext.DrawGeometry(label, null, triangle);
         }
 
@@ -1303,7 +1294,6 @@ public sealed class AudioEditorCanvas : FrameworkElement
             context.LineTo(new Point(clipRight, EnvelopeY(clip.EnvelopeDecibelsAt(offset + (clipRight / pixelsPerBeat)))), true, true);
         }
 
-        curve.Freeze();
         Pen curvePen = new(accent, isActive ? 2.0 : 1.0);
         drawingContext.DrawGeometry(null, curvePen, curve);
         if (!isActive)
@@ -1412,7 +1402,6 @@ public sealed class AudioEditorCanvas : FrameworkElement
                     }
                 }
 
-                curve.Freeze();
                 drawingContext.DrawGeometry(null, curvePen, curve);
             }
 
@@ -1428,7 +1417,6 @@ public sealed class AudioEditorCanvas : FrameworkElement
                 context.LineTo(new Point(innerX, top + FadeHandleSize), true, true);
             }
 
-            triangle.Freeze();
             bool isDragged = _dragMode == (isFadeIn ? DragMode.FadeIn : DragMode.FadeOut);
             drawingContext.DrawGeometry(isDragged ? accent : handleFill, curvePen, triangle);
         }

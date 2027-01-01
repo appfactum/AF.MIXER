@@ -1,6 +1,5 @@
 using System.Collections.Specialized;
 using System.Windows;
-using System.Windows.Threading;
 using AF.Mixer.App.Views;
 using AF.Mixer.ViewModels;
 using AF.Mixer.ViewModels.Recording;

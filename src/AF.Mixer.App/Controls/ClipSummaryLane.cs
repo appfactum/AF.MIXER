@@ -9,23 +9,23 @@ namespace AF.Mixer.App.Controls;
 /// Übersicht in der Lane eines Gruppenbusses: die Clips aller enthaltenen Spuren als flache Balken (nur Anzeige).
 /// Folgt Zoom und Bildlauf des Arrangements.
 /// </summary>
-public sealed class ClipSummaryLane : FrameworkElement
+public sealed class ClipSummaryLane : WpfElement
 {
     /// <summary>Clips (MidiClipDefinition).</summary>
-    public static readonly DependencyProperty ClipsProperty = DependencyProperty.Register(
-        nameof(Clips), typeof(IEnumerable), typeof(ClipSummaryLane), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<IEnumerable?> ClipsProperty = DependencyProperty.Register<ClipSummaryLane, IEnumerable?>(
+        nameof(Clips), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Balken (Farbe des Busses).</summary>
-    public static readonly DependencyProperty ClipBrushProperty = DependencyProperty.Register(
-        nameof(ClipBrush), typeof(Brush), typeof(ClipSummaryLane), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> ClipBrushProperty = DependencyProperty.Register<ClipSummaryLane, Brush>(
+        nameof(ClipBrush), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Pixel je Schlag.</summary>
-    public static readonly DependencyProperty PixelsPerBeatProperty = DependencyProperty.Register(
-        nameof(PixelsPerBeat), typeof(double), typeof(ClipSummaryLane), new FrameworkPropertyMetadata(24.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> PixelsPerBeatProperty = DependencyProperty.Register<ClipSummaryLane, double>(
+        nameof(PixelsPerBeat), new FrameworkPropertyMetadata(24.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Linker Rand in Schlägen.</summary>
-    public static readonly DependencyProperty HorizontalOffsetBeatsProperty = DependencyProperty.Register(
-        nameof(HorizontalOffsetBeats), typeof(double), typeof(ClipSummaryLane), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> HorizontalOffsetBeatsProperty = DependencyProperty.Register<ClipSummaryLane, double>(
+        nameof(HorizontalOffsetBeats), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Clips.</summary>
     public IEnumerable? Clips
@@ -64,9 +64,7 @@ public sealed class ClipSummaryLane : FrameworkElement
             return;
         }
 
-        Brush fill = ClipBrush.Clone();
-        fill.Opacity = 0.45;
-        fill.Freeze();
+        Brush fill = ClipBrush.WithOpacity(0.45);
         double top = Math.Round(ActualHeight * 0.3);
         double height = Math.Max(4, Math.Round(ActualHeight * 0.4));
         foreach (MidiClipDefinition clip in Clips.OfType<MidiClipDefinition>())

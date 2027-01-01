@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -9,27 +8,26 @@ namespace AF.Mixer.App.Controls;
 /// Energie-Regler des Spielplatzes (wie im Entwurf): eine breite, runde Säule, von unten in der Akzentfarbe gefüllt, mit
 /// hellem Griff. Klicken oder Ziehen setzt den Wert, das Mausrad ändert ihn in Schritten von 5 %.
 /// </summary>
-public sealed class PlaygroundEnergyBar : FrameworkElement
+public sealed class PlaygroundEnergyBar : WpfElement
 {
     /// <summary>Wert 0 … 1.</summary>
-    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
-        nameof(Value), typeof(double), typeof(PlaygroundEnergyBar),
-        new FrameworkPropertyMetadata(0.5, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, null, coerceValue));
+    public static readonly StyledProperty<double> ValueProperty = DependencyProperty.Register<PlaygroundEnergyBar, double>(
+        nameof(Value), new FrameworkPropertyMetadata(0.5, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, null, coerceValue));
 
     /// <summary>Grund der Säule.</summary>
-    public static readonly DependencyProperty TrackBrushProperty = register(nameof(TrackBrush), Brushes.DimGray);
+    public static readonly StyledProperty<Brush> TrackBrushProperty = register(nameof(TrackBrush), Brushes.DimGray);
 
     /// <summary>Rand der Säule.</summary>
-    public static readonly DependencyProperty BorderBrushProperty = register(nameof(BorderBrush), Brushes.Gray);
+    public static readonly StyledProperty<Brush> BorderBrushProperty = register(nameof(BorderBrush), Brushes.Gray);
 
     /// <summary>Füllung oben (kräftig).</summary>
-    public static readonly DependencyProperty FillBrushProperty = register(nameof(FillBrush), Brushes.DodgerBlue);
+    public static readonly StyledProperty<Brush> FillBrushProperty = register(nameof(FillBrush), Brushes.DodgerBlue);
 
     /// <summary>Füllung unten (zart).</summary>
-    public static readonly DependencyProperty FillSoftBrushProperty = register(nameof(FillSoftBrush), Brushes.DarkBlue);
+    public static readonly StyledProperty<Brush> FillSoftBrushProperty = register(nameof(FillSoftBrush), Brushes.DarkBlue);
 
     /// <summary>Griff.</summary>
-    public static readonly DependencyProperty CapBrushProperty = register(nameof(CapBrush), Brushes.White);
+    public static readonly StyledProperty<Brush> CapBrushProperty = register(nameof(CapBrush), Brushes.White);
 
     /// <summary>Erzeugt den Regler.</summary>
     public PlaygroundEnergyBar()
@@ -98,8 +96,7 @@ public sealed class PlaygroundEnergyBar : FrameworkElement
         double fillHeight = Value * height;
         if (fillHeight > 0 && FillBrush is SolidColorBrush strong && FillSoftBrush is SolidColorBrush soft)
         {
-            LinearGradientBrush fill = new(soft.Color, strong.Color, new Point(0, 1), new Point(0, 0));
-            fill.Freeze();
+            LinearGradientBrush fill = Gradients.Linear(soft.Color, strong.Color, new Point(0, 1), new Point(0, 0));
             drawingContext.DrawRectangle(fill, null, new Rect(0, height - fillHeight, width, fillHeight));
         }
         else if (fillHeight > 0)
@@ -154,11 +151,11 @@ public sealed class PlaygroundEnergyBar : FrameworkElement
     }
 
     // Bei TwoWay-Bindung sofort ins ViewModel schreiben.
-    private void pushValue() => BindingOperations.GetBindingExpression(this, ValueProperty)?.UpdateSource();
+    private void pushValue() => this.GetBindingExpression(ValueProperty)?.UpdateSource();
 
     private static object coerceValue(DependencyObject dependencyObject, object baseValue)
         => baseValue is double value ? Math.Clamp(double.IsFinite(value) ? value : 0.0, 0.0, 1.0) : 0.0;
 
-    private static DependencyProperty register(string name, Brush defaultBrush) => DependencyProperty.Register(
-        name, typeof(Brush), typeof(PlaygroundEnergyBar), new FrameworkPropertyMetadata(defaultBrush, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<Brush> register(string name, Brush defaultBrush) => DependencyProperty.Register<PlaygroundEnergyBar, Brush>(
+        name, new FrameworkPropertyMetadata(defaultBrush, FrameworkPropertyMetadataOptions.AffectsRender));
 }

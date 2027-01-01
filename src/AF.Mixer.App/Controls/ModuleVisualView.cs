@@ -9,43 +9,43 @@ namespace AF.Mixer.App.Controls;
 /// Frequenzgang, Hüllkurve, LFO-Form) oder Balken (Pegel, Stimmen). Klein in der Signalweg-Leiste, groß im
 /// Detailfeld mit Raster. Neu gezeichnet wird, sobald sich <see cref="Version"/> ändert.
 /// </summary>
-public sealed class ModuleVisualView : FrameworkElement
+public sealed class ModuleVisualView : WpfElement
 {
     /// <summary>Bild.</summary>
-    public static readonly DependencyProperty VisualProperty = DependencyProperty.Register(
-        nameof(Visual), typeof(ModuleVisualViewModel), typeof(ModuleVisualView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<ModuleVisualViewModel?> VisualProperty = DependencyProperty.Register<ModuleVisualView, ModuleVisualViewModel?>(
+        nameof(Visual), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Zähler der Neuberechnungen (an <c>Visual.Version</c> binden).</summary>
-    public static readonly DependencyProperty VersionProperty = DependencyProperty.Register(
-        nameof(Version), typeof(int), typeof(ModuleVisualView), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<int> VersionProperty = DependencyProperty.Register<ModuleVisualView, int>(
+        nameof(Version), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe von Linie und Balken.</summary>
-    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
-        nameof(Stroke), typeof(Brush), typeof(ModuleVisualView), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> StrokeProperty = DependencyProperty.Register<ModuleVisualView, Brush>(
+        nameof(Stroke), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Fläche (wird durchscheinend gezeichnet).</summary>
-    public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
-        nameof(Fill), typeof(Brush), typeof(ModuleVisualView), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> FillProperty = DependencyProperty.Register<ModuleVisualView, Brush>(
+        nameof(Fill), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des Griffs.</summary>
-    public static readonly DependencyProperty MarkerBrushProperty = DependencyProperty.Register(
-        nameof(MarkerBrush), typeof(Brush), typeof(ModuleVisualView), new FrameworkPropertyMetadata(Brushes.RoyalBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> MarkerBrushProperty = DependencyProperty.Register<ModuleVisualView, Brush>(
+        nameof(MarkerBrush), new FrameworkPropertyMetadata(Brushes.RoyalBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe des Rings um den Griff (Fläche dahinter, damit er sich abhebt).</summary>
-    public static readonly DependencyProperty RingBrushProperty = DependencyProperty.Register(
-        nameof(RingBrush), typeof(Brush), typeof(ModuleVisualView), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> RingBrushProperty = DependencyProperty.Register<ModuleVisualView, Brush>(
+        nameof(RingBrush), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe von Raster und Mittellinie.</summary>
-    public static readonly DependencyProperty GridBrushProperty = DependencyProperty.Register(
-        nameof(GridBrush), typeof(Brush), typeof(ModuleVisualView), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> GridBrushProperty = DependencyProperty.Register<ModuleVisualView, Brush>(
+        nameof(GridBrush), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Raster zeigen (Detailfeld).</summary>
-    public static readonly DependencyProperty ShowsGridProperty = DependencyProperty.Register(
-        nameof(ShowsGrid), typeof(bool), typeof(ModuleVisualView), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<bool> ShowsGridProperty = DependencyProperty.Register<ModuleVisualView, bool>(
+        nameof(ShowsGrid), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Strichstärke.</summary>
-    public static readonly DependencyProperty StrokeThicknessProperty = DependencyProperty.Register(
-        nameof(StrokeThickness), typeof(double), typeof(ModuleVisualView), new FrameworkPropertyMetadata(1.5, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> StrokeThicknessProperty = DependencyProperty.Register<ModuleVisualView, double>(
+        nameof(StrokeThickness), new FrameworkPropertyMetadata(1.5, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Bild.</summary>
     public ModuleVisualViewModel? Visual
@@ -127,7 +127,6 @@ public sealed class ModuleVisualView : FrameworkElement
         double inset = Math.Max(2.0, StrokeThickness);
         Rect area = new(inset, inset, width - (2.0 * inset), height - (2.0 * inset));
         Pen gridPen = new(GridBrush, 1.0);
-        gridPen.Freeze();
         if (ShowsGrid)
         {
             for (int column = 1; column < 4; column++)
@@ -190,10 +189,7 @@ public sealed class ModuleVisualView : FrameworkElement
                 context.LineTo(new Point(ToScreen(points[^1], area).X, area.Bottom), false, false);
             }
 
-            surface.Freeze();
-            Brush fill = Fill.CloneCurrentValue();
-            fill.Opacity = 0.18;
-            fill.Freeze();
+            Brush fill = Fill.WithOpacity(0.18);
             drawingContext.DrawGeometry(fill, null, surface);
         }
 
@@ -207,16 +203,13 @@ public sealed class ModuleVisualView : FrameworkElement
             }
         }
 
-        line.Freeze();
-        Pen pen = new(Stroke, StrokeThickness) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        pen.Freeze();
+        Pen pen = new(Stroke, StrokeThickness) { LineJoin = PenLineJoin.Round, LineCap = PenLineCap.Round };
         drawingContext.DrawGeometry(null, pen, line);
 
         if (visual.HasMarker)
         {
             double radius = area.Height > 80.0 ? 7.0 : 3.5;
             Pen ring = new(RingBrush, area.Height > 80.0 ? 2.0 : 1.0);
-            ring.Freeze();
             drawingContext.DrawEllipse(MarkerBrush, ring, ToScreen(visual.Marker, area), radius, radius);
         }
     }
@@ -246,10 +239,8 @@ public sealed class ModuleVisualView : FrameworkElement
     {
         double thickness = Math.Max(1.2, StrokeThickness);
         double head = thickness * 1.3;
-        Pen pen = new(Stroke, thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        pen.Freeze();
-        Pen markerPen = new(MarkerBrush, thickness + 0.6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        markerPen.Freeze();
+        Pen pen = new(Stroke, thickness) { LineCap = PenLineCap.Round };
+        Pen markerPen = new(MarkerBrush, thickness + 0.6) { LineCap = PenLineCap.Round };
         double baseline = area.Bottom - 1.0;
         foreach (VisualPoint stem in visual.Points)
         {

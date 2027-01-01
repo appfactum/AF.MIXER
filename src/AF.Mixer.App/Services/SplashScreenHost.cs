@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
-using System.Windows.Threading;
 using AF.Mixer.App.Controls;
 
 namespace AF.Mixer.App.Services;
@@ -112,7 +111,7 @@ public static class SplashScreenHost
                 Background = new SolidColorBrush(palette.Surface),
                 Content = hero,
             };
-            System.Windows.Automation.AutomationProperties.SetName(window, "AF.MIXER – " + statusText);
+            AutomationProperties.SetName(window, "AF.MIXER – " + statusText);
             lock (_gate)
             {
                 if (_isClosed)
@@ -126,7 +125,7 @@ public static class SplashScreenHost
             }
 
             window.Show();
-            Dispatcher.Run();
+            Dispatcher.CurrentDispatcher.MainLoop(CancellationToken.None);
         }
 #pragma warning disable CA1031 // Der Startbildschirm ist Zierde: kein Fehler hier darf den Programmstart verhindern.
         catch (Exception exception)

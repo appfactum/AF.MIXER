@@ -22,8 +22,8 @@ public sealed class ThemeService : IThemeService
     private const string PersonalizeRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     private const string AppsUseLightThemeValueName = "AppsUseLightTheme";
 
-    private static readonly Uri LightThemeUri = new("pack://application:,,,/AF.Mixer;component/Themes/Colors.Light.xaml", UriKind.Absolute);
-    private static readonly Uri DarkThemeUri = new("pack://application:,,,/AF.Mixer;component/Themes/Colors.Dark.xaml", UriKind.Absolute);
+    private static readonly Uri LightThemeUri = new("avares://AF.Mixer/Themes/Colors.Light.axaml", UriKind.Absolute);
+    private static readonly Uri DarkThemeUri = new("avares://AF.Mixer/Themes/Colors.Dark.axaml", UriKind.Absolute);
 
     private bool _isListeningToWindows;
     private AccentColor _accent = AccentColor.Amber;
@@ -50,6 +50,11 @@ public sealed class ThemeService : IThemeService
     /// <summary>Liest, ob Windows für Apps den dunklen Modus eingestellt hat.</summary>
     public static bool IsWindowsAppThemeDark()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            return true;
+        }
+
         using RegistryKey? personalizeKey = Registry.CurrentUser.OpenSubKey(PersonalizeRegistryPath);
         return personalizeKey?.GetValue(AppsUseLightThemeValueName) is int appsUseLightTheme && appsUseLightTheme == 0;
     }
@@ -60,12 +65,12 @@ public sealed class ThemeService : IThemeService
         Mode = mode;
         if (mode == ThemePreference.System && !_isListeningToWindows)
         {
-            SystemEvents.UserPreferenceChanged += OnWindowsPreferenceChanged;
+            Application.Current!.PlatformSettings!.ColorValuesChanged += OnWindowsPreferenceChanged;
             _isListeningToWindows = true;
         }
         else if (mode != ThemePreference.System && _isListeningToWindows)
         {
-            SystemEvents.UserPreferenceChanged -= OnWindowsPreferenceChanged;
+            Application.Current!.PlatformSettings!.ColorValuesChanged -= OnWindowsPreferenceChanged;
             _isListeningToWindows = false;
         }
 
@@ -77,14 +82,8 @@ public sealed class ThemeService : IThemeService
         });
     }
 
-    private void OnWindowsPreferenceChanged(object sender, UserPreferenceChangedEventArgs eventArguments)
+    private void OnWindowsPreferenceChanged(object? sender, Avalonia.Platform.PlatformColorValues colorValues)
     {
-        // Der Wechsel von „App-Modus“ kommt als Kategorie General; SystemEvents ruft in einem eigenen Thread auf.
-        if (eventArguments.Category is not (UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle))
-        {
-            return;
-        }
-
         Application.Current?.Dispatcher.BeginInvoke(() =>
         {
             bool isWindowsDark = IsWindowsAppThemeDark();
@@ -98,8 +97,9 @@ public sealed class ThemeService : IThemeService
 
     private void ApplyColors(bool useDarkTheme)
     {
-        Collection<ResourceDictionary> mergedDictionaries = Application.Current.Resources.MergedDictionaries;
-        ResourceDictionary newColorDictionary = new() { Source = useDarkTheme ? DarkThemeUri : LightThemeUri };
+        IList<Avalonia.Controls.IResourceProvider> mergedDictionaries = Application.Current!.Resources.MergedDictionaries;
+        Application.Current.RequestedThemeVariant = useDarkTheme ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+        SourcedDictionary newColorDictionary = new() { Source = useDarkTheme ? DarkThemeUri : LightThemeUri };
 
         int insertionIndex = 0;
         for (int dictionaryIndex = mergedDictionaries.Count - 1; dictionaryIndex >= 0; dictionaryIndex--)
@@ -140,9 +140,12 @@ public sealed class ThemeService : IThemeService
         colorDictionary["Brush.Display.Text"] = Frozen(displayText);
         colorDictionary["Color.Display.Label"] = displayLabel;
         colorDictionary["Brush.Display.Label"] = Frozen(displayLabel);
-        LinearGradientBrush selectedCard = new(
-            AccentPalette.SelectedCardTopFor(_accent, useDarkTheme), AccentPalette.SelectedCardBottomFor(_accent, useDarkTheme), new Point(0.5, 0), new Point(0.5, 1));
-        selectedCard.Freeze();
+        LinearGradientBrush selectedCard = new()
+        {
+            StartPoint = new RelativePoint(0.5, 0.0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.5, 1.0, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(AccentPalette.SelectedCardTopFor(_accent, useDarkTheme), 0.0), new GradientStop(AccentPalette.SelectedCardBottomFor(_accent, useDarkTheme), 1.0) },
+        };
         colorDictionary["Brush.Depth.Card.Selected"] = selectedCard;
         ApplyAccentToDisplays(accentColor, onAccent, useDarkTheme);
         if (_isHighContrast)
@@ -200,18 +203,18 @@ public sealed class ThemeService : IThemeService
 
         displayPalette["Color.Border"] = displayBorder;
         displayPalette["Brush.Border"] = Frozen(displayBorder);
+        SharedResources.NotifyChanged(displayPalette);
     }
 
     private static SolidColorBrush Frozen(Color color)
     {
         SolidColorBrush brush = new(color);
-        brush.Freeze();
         return brush;
     }
 
-    private static bool IsColorDictionary(ResourceDictionary resourceDictionary)
+    private static bool IsColorDictionary(Avalonia.Controls.IResourceProvider resourceDictionary)
     {
-        string? sourceText = resourceDictionary.Source?.OriginalString;
+        string? sourceText = (resourceDictionary as SourcedDictionary)?.Source?.OriginalString;
         if (sourceText is null)
         {
             return false;

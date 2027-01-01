@@ -20,52 +20,51 @@ namespace AF.Mixer.App.Controls;
 /// Loops aus dem Browser lassen sich auf einen Körper ziehen (nächster freier Platz); Instrumente aus der Leiste auf die
 /// Bühne.
 /// </summary>
-public sealed class PlaygroundStage : FrameworkElement
+public sealed class PlaygroundStage : WpfElement
 {
     /// <summary>Datenformat für ein Instrument aus der Leiste unter der Bühne.</summary>
     public const string DockItemFormat = "AF.Mixer.PlaygroundDockItem";
 
     /// <summary>Der Spielplatz.</summary>
-    public static readonly DependencyProperty PlaygroundProperty = DependencyProperty.Register(
-        nameof(Playground), typeof(PlaygroundViewModel), typeof(PlaygroundStage),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<PlaygroundViewModel?> PlaygroundProperty = DependencyProperty.Register<PlaygroundStage, PlaygroundViewModel?>(
+        nameof(Playground), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Boden der Bühne (außen).</summary>
-    public static readonly DependencyProperty BackgroundProperty = register(nameof(Background), Brushes.Black);
+    public static readonly StyledProperty<Brush> BackgroundProperty = register(nameof(Background), Brushes.Black);
 
     /// <summary>Lichtkegel in der Mitte des Bodens.</summary>
-    public static readonly DependencyProperty FloorLightProperty = register(nameof(FloorLight), Brushes.DimGray);
+    public static readonly StyledProperty<Brush> FloorLightProperty = register(nameof(FloorLight), Brushes.DimGray);
 
     /// <summary>Leerer Kern (es klingt nichts).</summary>
-    public static readonly DependencyProperty BodyFillProperty = register(nameof(BodyFill), Brushes.DimGray);
+    public static readonly StyledProperty<Brush> BodyFillProperty = register(nameof(BodyFill), Brushes.DimGray);
 
     /// <summary>Tiefenlinien.</summary>
-    public static readonly DependencyProperty LineBrushProperty = register(nameof(LineBrush), Brushes.Gray);
+    public static readonly StyledProperty<Brush> LineBrushProperty = register(nameof(LineBrush), Brushes.Gray);
 
     /// <summary>Haupttext, weißer Rand und laufender Punkt.</summary>
-    public static readonly DependencyProperty TextBrushProperty = register(nameof(TextBrush), Brushes.White);
+    public static readonly StyledProperty<Brush> TextBrushProperty = register(nameof(TextBrush), Brushes.White);
 
     /// <summary>Zweittext und leere Perlen.</summary>
-    public static readonly DependencyProperty SecondaryTextBrushProperty = register(nameof(SecondaryTextBrush), Brushes.Gray);
+    public static readonly StyledProperty<Brush> SecondaryTextBrushProperty = register(nameof(SecondaryTextBrush), Brushes.Gray);
 
     /// <summary>Akzent (Ablageziele).</summary>
-    public static readonly DependencyProperty AccentBrushProperty = register(nameof(AccentBrush), Brushes.DodgerBlue);
+    public static readonly StyledProperty<Brush> AccentBrushProperty = register(nameof(AccentBrush), Brushes.DodgerBlue);
 
     /// <summary>Beschriftung oben („hinten · leiser, mehr Hall“).</summary>
-    public static readonly DependencyProperty BackLabelProperty = registerText(nameof(BackLabel));
+    public static readonly StyledProperty<string> BackLabelProperty = registerText(nameof(BackLabel));
 
     /// <summary>Beschriftung unten („vorne · präsent“).</summary>
-    public static readonly DependencyProperty FrontLabelProperty = registerText(nameof(FrontLabel));
+    public static readonly StyledProperty<string> FrontLabelProperty = registerText(nameof(FrontLabel));
 
     /// <summary>Beschriftung der Breite („links ← Stereo → rechts“).</summary>
-    public static readonly DependencyProperty StereoLabelProperty = registerText(nameof(StereoLabel));
+    public static readonly StyledProperty<string> StereoLabelProperty = registerText(nameof(StereoLabel));
 
     /// <summary>Hinweis auf leerer Bühne.</summary>
-    public static readonly DependencyProperty EmptyLabelProperty = registerText(nameof(EmptyLabel));
+    public static readonly StyledProperty<string> EmptyLabelProperty = registerText(nameof(EmptyLabel));
 
     /// <summary>Abstand der unteren Beschriftungen vom Rand (Platz für die Leiste).</summary>
-    public static readonly DependencyProperty BottomInsetProperty = DependencyProperty.Register(
-        nameof(BottomInset), typeof(double), typeof(PlaygroundStage), new FrameworkPropertyMetadata(76.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> BottomInsetProperty = DependencyProperty.Register<PlaygroundStage, double>(
+        nameof(BottomInset), new FrameworkPropertyMetadata(76.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     // Maße in Einheiten eines Körpers (Kasten 240 × 240 wie im Entwurf).
     private const double BoxUnits = 240.0;
@@ -104,7 +103,7 @@ public sealed class PlaygroundStage : FrameworkElement
         AllowDrop = true;
         Loaded += (_, _) => updateRenderingHook();
         Unloaded += (_, _) => unhookRendering();
-        IsVisibleChanged += (_, _) => updateRenderingHook();
+        this.AddIsVisibleChangedHandler((_, _) => updateRenderingHook());
     }
 
     /// <summary>Rechtsklick auf einen Körper: die Ansicht zeigt das Menü (Instrument zeigen, Loops leeren, Entfernen).</summary>
@@ -242,19 +241,11 @@ public sealed class PlaygroundStage : FrameworkElement
         drawingContext.DrawRectangle(Background, null, new Rect(0, 0, width, height));
         if (FloorLight is SolidColorBrush light && Background is SolidColorBrush floor)
         {
-            RadialGradientBrush glow = new(light.Color, floor.Color)
-            {
-                Center = new Point(0.5, 0.7),
-                GradientOrigin = new Point(0.5, 0.7),
-                RadiusX = 0.7,
-                RadiusY = 0.6,
-            };
-            glow.Freeze();
+            RadialGradientBrush glow = Gradients.Radial(light.Color, floor.Color, new Point(0.5, 0.7), 0.7, 0.6);
             drawingContext.DrawRectangle(glow, null, new Rect(0, 0, width, height));
         }
 
         Pen line = new(LineBrush, 1.5);
-        line.Freeze();
         double scaleX = width / 1000.0;
         double scaleY = height / 600.0;
         drawingContext.DrawEllipse(null, line, new Point(500 * scaleX, 430 * scaleY), 470 * scaleX, 150 * scaleY);
@@ -298,7 +289,6 @@ public sealed class PlaygroundStage : FrameworkElement
                 new GradientStop(Color.FromArgb(0, color.R, color.G, color.B), 1.0),
             },
         };
-        halo.Freeze();
         drawingContext.PushOpacity(haloOpacity);
         drawingContext.DrawEllipse(halo, null, center, HaloUnits * unit, HaloUnits * unit);
         drawingContext.Pop();
@@ -407,7 +397,6 @@ public sealed class PlaygroundStage : FrameworkElement
     {
         bool isBlinkOn = (time % 0.5) < 0.3;
         SolidColorBrush filledBrush = new(Color.FromArgb(89, color.R, color.G, color.B));
-        filledBrush.Freeze();
         Brush accentSoft = TryFindResource("Brush.Accent.Soft") as Brush ?? Brushes.Transparent;
         Brush accentText = TryFindResource("Brush.Accent.Text") as Brush ?? AccentBrush;
         Brush onColor = TryFindResource("Brush.Surface.Base") as Brush ?? Brushes.Black;
@@ -488,7 +477,6 @@ public sealed class PlaygroundStage : FrameworkElement
                 context.LineTo(new Point(center.X + (16 * scale), center.Y), true, false);
             }
 
-            triangle.Freeze();
             drawingContext.DrawGeometry(glyphBrush, null, triangle);
         }
 
@@ -507,9 +495,7 @@ public sealed class PlaygroundStage : FrameworkElement
                 }
             }
 
-            wave.Freeze();
             Pen wavePen = new(glyphBrush, Math.Max(1.0, 1.6 * scale));
-            wavePen.Freeze();
             drawingContext.DrawGeometry(null, wavePen, wave);
         }
 
@@ -531,10 +517,9 @@ public sealed class PlaygroundStage : FrameworkElement
             context.BeginFigure(at(center, outer, from), true, true);
             context.ArcTo(at(center, outer, to), new Size(outer, outer), 0, false, SweepDirection.Clockwise, true, false);
             context.LineTo(at(center, inner, to), true, false);
-            context.ArcTo(at(center, inner, from), new Size(inner, inner), 0, false, SweepDirection.Counterclockwise, true, false);
+            context.ArcTo(at(center, inner, from), new Size(inner, inner), 0, false, SweepDirection.CounterClockwise, true, false);
         }
 
-        geometry.Freeze();
         return geometry;
     }
 
@@ -912,7 +897,7 @@ public sealed class PlaygroundStage : FrameworkElement
 
     private void updateRenderingHook()
     {
-        if (IsVisible && IsLoaded)
+        if (IsVisibleInTree && IsLoaded)
         {
             if (!_isRenderingHooked)
             {
@@ -947,9 +932,9 @@ public sealed class PlaygroundStage : FrameworkElement
             new Typeface(TextElement.GetFontFamily(this), FontStyles.Normal, fontWeight, FontStretches.Normal),
             fontSize, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
-    private static DependencyProperty register(string name, Brush defaultBrush) => DependencyProperty.Register(
-        name, typeof(Brush), typeof(PlaygroundStage), new FrameworkPropertyMetadata(defaultBrush, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<Brush> register(string name, Brush defaultBrush) => DependencyProperty.Register<PlaygroundStage, Brush>(
+        name, new FrameworkPropertyMetadata(defaultBrush, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static DependencyProperty registerText(string name) => DependencyProperty.Register(
-        name, typeof(string), typeof(PlaygroundStage), new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    private static StyledProperty<string> registerText(string name) => DependencyProperty.Register<PlaygroundStage, string>(
+        name, new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
 }

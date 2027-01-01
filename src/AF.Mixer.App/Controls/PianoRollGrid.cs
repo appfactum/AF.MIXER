@@ -16,58 +16,48 @@ namespace AF.Mixer.App.Controls;
 public sealed class PianoRollGrid : TimelineElementBase
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(PianoRollViewModel), typeof(PianoRollGrid),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEditorChanged));
+    public static readonly StyledProperty<PianoRollViewModel?> EditorProperty = DependencyProperty.Register<PianoRollGrid, PianoRollViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnEditorChanged));
 
     /// <summary>Höhe einer Notenzeile (gebunden, damit Zoom neu zeichnet).</summary>
-    public static readonly DependencyProperty RowHeightProperty = DependencyProperty.Register(
-        nameof(RowHeight), typeof(double), typeof(PianoRollGrid),
-        new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> RowHeightProperty = DependencyProperty.Register<PianoRollGrid, double>(
+        nameof(RowHeight), new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Oberste sichtbare Note (gebunden, damit Scrollen neu zeichnet).</summary>
-    public static readonly DependencyProperty TopNoteNumberProperty = DependencyProperty.Register(
-        nameof(TopNoteNumber), typeof(double), typeof(PianoRollGrid),
-        new FrameworkPropertyMetadata(84.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> TopNoteNumberProperty = DependencyProperty.Register<PianoRollGrid, double>(
+        nameof(TopNoteNumber), new FrameworkPropertyMetadata(84.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Clip-Länge (gebunden, damit eine Verlängerung neu zeichnet).</summary>
-    public static readonly DependencyProperty ClipLengthBeatsProperty = DependencyProperty.Register(
-        nameof(ClipLengthBeats), typeof(double), typeof(PianoRollGrid),
-        new FrameworkPropertyMetadata(4.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> ClipLengthBeatsProperty = DependencyProperty.Register<PianoRollGrid, double>(
+        nameof(ClipLengthBeats), new FrameworkPropertyMetadata(4.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Rasterlänge in Schlägen (gebunden).</summary>
-    public static readonly DependencyProperty GridBeatsProperty = DependencyProperty.Register(
-        nameof(GridBeats), typeof(double), typeof(PianoRollGrid),
-        new FrameworkPropertyMetadata(0.25, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<double> GridBeatsProperty = DependencyProperty.Register<PianoRollGrid, double>(
+        nameof(GridBeats), new FrameworkPropertyMetadata(0.25, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hintergrund der Zeilen für Töne außerhalb der Tonart.</summary>
-    public static readonly DependencyProperty OutOfScaleRowBrushProperty = DependencyProperty.Register(
-        nameof(OutOfScaleRowBrush), typeof(Brush), typeof(PianoRollGrid),
-        new FrameworkPropertyMetadata(Brushes.LightGray, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> OutOfScaleRowBrushProperty = DependencyProperty.Register<PianoRollGrid, Brush>(
+        nameof(OutOfScaleRowBrush), new FrameworkPropertyMetadata(Brushes.LightGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Farbe der Rasterlinien unterhalb eines Schlags.</summary>
-    public static readonly DependencyProperty SubdivisionLineBrushProperty = DependencyProperty.Register(
-        nameof(SubdivisionLineBrush), typeof(Brush), typeof(PianoRollGrid),
-        new FrameworkPropertyMetadata(Brushes.Gainsboro, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SubdivisionLineBrushProperty = DependencyProperty.Register<PianoRollGrid, Brush>(
+        nameof(SubdivisionLineBrush), new FrameworkPropertyMetadata(Brushes.Gainsboro, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Füllung der Noten (Spurfarbe).</summary>
-    public static readonly DependencyProperty NoteBrushProperty = DependencyProperty.Register(
-        nameof(NoteBrush), typeof(Brush), typeof(PianoRollGrid),
-        new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> NoteBrushProperty = DependencyProperty.Register<PianoRollGrid, Brush>(
+        nameof(NoteBrush), new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Rahmen ausgewählter Noten.</summary>
-    public static readonly DependencyProperty SelectedNoteBorderBrushProperty = DependencyProperty.Register(
-        nameof(SelectedNoteBorderBrush), typeof(Brush), typeof(PianoRollGrid),
-        new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> SelectedNoteBorderBrushProperty = DependencyProperty.Register<PianoRollGrid, Brush>(
+        nameof(SelectedNoteBorderBrush), new FrameworkPropertyMetadata(Brushes.Orange, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Abdunklung des Bereichs hinter dem Clip-Ende.</summary>
-    public static readonly DependencyProperty OutsideClipBrushProperty = DependencyProperty.Register(
-        nameof(OutsideClipBrush), typeof(Brush), typeof(PianoRollGrid),
-        new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly StyledProperty<Brush> OutsideClipBrushProperty = DependencyProperty.Register<PianoRollGrid, Brush>(
+        nameof(OutsideClipBrush), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Breite der Greifzone am rechten Notenrand in Pixeln.</summary>
-    public static readonly DependencyProperty ResizeHandleWidthProperty = DependencyProperty.Register(
-        nameof(ResizeHandleWidth), typeof(double), typeof(PianoRollGrid), new PropertyMetadata(6.0));
+    public static readonly StyledProperty<double> ResizeHandleWidthProperty = DependencyProperty.Register<PianoRollGrid, double>(
+        nameof(ResizeHandleWidth), new PropertyMetadata(6.0));
 
     private const double DragThresholdPixels = 3.0;
     private const double EraseProbePixels = 4.0;
@@ -92,7 +82,6 @@ public sealed class PianoRollGrid : TimelineElementBase
     public PianoRollGrid()
     {
         Focusable = true;
-        FocusVisualStyle = null;
     }
 
     private enum GestureMode
@@ -399,7 +388,7 @@ public sealed class PianoRollGrid : TimelineElementBase
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs mouseEventArguments)
+    protected override void OnLostMouseCapture(RoutedEventArgs mouseEventArguments)
     {
         base.OnLostMouseCapture(mouseEventArguments);
         _isRightPressed = false;

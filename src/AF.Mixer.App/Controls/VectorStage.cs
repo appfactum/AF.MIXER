@@ -14,11 +14,11 @@ namespace AF.Mixer.App.Controls;
 /// die Bühne still. Ziehen verschiebt eine Quelle, ein Klick auf eine freie Stelle spielt dort, „Weg zeichnen“ nimmt den
 /// nächsten Strich als Weg.
 /// </summary>
-public sealed class VectorStage : FrameworkElement
+public sealed class VectorStage : WpfElement
 {
     /// <summary>Der Editor.</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(VectorEditorViewModel), typeof(VectorStage), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (stage, change) => ((VectorStage)stage).follow(change.OldValue as VectorEditorViewModel, change.NewValue as VectorEditorViewModel)));
+    public static readonly StyledProperty<VectorEditorViewModel?> EditorProperty = DependencyProperty.Register<VectorStage, VectorEditorViewModel?>(
+        nameof(Editor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (stage, change) => ((VectorStage)stage).follow(change.OldValue as VectorEditorViewModel, change.NewValue as VectorEditorViewModel)));
 
     private const int MaximumPixelWidth = 1_562;
     private const double FrameSeconds = 1.0 / 40.0;
@@ -51,7 +51,7 @@ public sealed class VectorStage : FrameworkElement
             unhook();
             releasePainter();
         };
-        IsVisibleChanged += (_, _) => updateHook();
+        this.AddIsVisibleChangedHandler((_, _) => updateHook());
     }
 
     /// <summary>Der Editor.</summary>
@@ -73,7 +73,7 @@ public sealed class VectorStage : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    protected override void OnRenderSizeChanged(SizeChangedEventArgs sizeInfo)
     {
         base.OnRenderSizeChanged(sizeInfo);
 
@@ -118,7 +118,7 @@ public sealed class VectorStage : FrameworkElement
     }
 
     /// <inheritdoc />
-    protected override void OnLostMouseCapture(MouseEventArgs e)
+    protected override void OnLostMouseCapture(RoutedEventArgs e)
     {
         base.OnLostMouseCapture(e);
         letGo();
@@ -127,7 +127,6 @@ public sealed class VectorStage : FrameworkElement
     private static SolidColorBrush createGround()
     {
         SolidColorBrush brush = new(Color.FromRgb(0x0E, 0x0F, 0x13));
-        brush.Freeze();
         return brush;
     }
 
@@ -225,7 +224,7 @@ public sealed class VectorStage : FrameworkElement
 
     private void updateHook()
     {
-        if (IsVisible && IsLoaded)
+        if (IsVisibleInTree && IsLoaded)
         {
             if (!_isHooked)
             {

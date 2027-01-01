@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 
 namespace AF.Mixer.App.Services;
 
@@ -10,8 +9,8 @@ namespace AF.Mixer.App.Services;
 public static class PillShape
 {
     /// <summary>Rahmen als Pille (Radius = halbe Höhe).</summary>
-    public static readonly DependencyProperty IsPillProperty = DependencyProperty.RegisterAttached(
-        "IsPill", typeof(bool), typeof(PillShape), new PropertyMetadata(false, OnIsPillChanged));
+    public static readonly AttachedProperty<bool> IsPillProperty = DependencyProperty.RegisterAttached<bool>(
+        "IsPill", typeof(PillShape), new PropertyMetadata(false, OnIsPillChanged));
 
     /// <summary>Liest den Wert.</summary>
     public static bool GetIsPill(DependencyObject element) => (bool)element.GetValue(IsPillProperty);

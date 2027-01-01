@@ -1,0 +1,418 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+             xmlns:controls="using:AF.Mixer.App.Controls" xmlns:converters="using:AF.Mixer.App.Converters"
+             xmlns:viewModels="clr-namespace:AF.Mixer.ViewModels;assembly=AF.Mixer.ViewModels"
+             xmlns:devices="clr-namespace:AF.Mixer.ViewModels.Devices;assembly=AF.Mixer.ViewModels" xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf"
+             x:Class="AF.Mixer.App.Views.InspectorView">
+  <!--
+       DataContext: InspectorViewModel (linke Seite). Standard: Instrument (Klang, MIDI-Eingang, Aufnahme), Lautstärke und Panorama,
+       Effekte kompakt (Klick öffnet die Geräte-Kette), Sends, Tipp. Einstieg: Avatar, Lautstärke, Klang (Hall, Echo, Wärme).
+       -->
+  <UserControl.Resources>
+    <converters:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" />
+    <ControlTheme x:Key="Text.SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,14,0,6" />
+    </ControlTheme>
+    <!-- Waagerechter Regler mit Titel und Wert (Einstieg). -->
+    <ControlTheme x:Key="Slider.Inspector" TargetType="Slider" BasedOn="{StaticResource Slider.Volume}">
+      <Setter Property="Minimum" Value="0" />
+      <Setter Property="Maximum" Value="1" />
+      <Setter Property="SmallChange" Value="0.01" />
+      <Setter Property="LargeChange" Value="0.1" />
+    </ControlTheme>
+  </UserControl.Resources>
+  <Border Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0"
+          TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+    <Grid>
+      <TextBlock Text="{loc:Loc Inspector_NoTrack}" Theme="{StaticResource Text.Caption}" Margin="16" TextWrapping="Wrap"
+                 IsVisible="{Binding HasTrack, Converter={StaticResource InverseBooleanToVisibility}}" />
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14,12" IsVisible="{Binding HasTrack}">
+        <StackPanel DataContext="{Binding}">
+          <!-- ===== Kopf: Spur ===== -->
+          <DockPanel DataContext="{Binding Track}">
+            <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="22" Margin="0,0,10,0"
+                    Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
+                    IsVisible="{Binding DataContext.IsBeginnerLayout, RelativeSource={RelativeSource AncestorType=UserControl}}">
+              <TextBlock Text="{Binding Initials}" Foreground="{DynamicResource Brush.On.Color}" FontWeight="SemiBold" FontSize="{DynamicResource FontSize.Title}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <Border DockPanel.Dock="Left" Width="6" CornerRadius="2" Margin="0,0,10,0"
+                    Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
+                    IsVisible="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Heading}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding InstrumentName}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DockPanel>
+          <!-- ===== Instrument: Klang, MIDI-Eingang, Aufnahmebereit (Instrumentspuren) ===== -->
+          <StackPanel IsVisible="{Binding Track.IsInstrumentTrack}">
+            <TextBlock Text="{loc:Loc Inspector_Instrument}" Theme="{StaticResource Text.SectionTitle}" />
+            <Button Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" DataContext="{Binding Track}"
+                    loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Sound_MenuTooltip}" loc:ContextHelp.Key="Help_SoundMenu">
+              <Button.ContextMenu>
+                <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SoundMenu}" />
+              </Button.ContextMenu>
+              <DockPanel>
+                <TextBlock Text="{Binding PresetName}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Button>
+            <TextBlock DataContext="{Binding Track}" Text="{Binding LoadProblemText}" Theme="{StaticResource Text.Caption}"
+                       Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding HasLoadProblem}" />
+            <DockPanel Margin="0,8,0,0" IsVisible="{Binding IsStandardLayout}">
+              <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_ArmShort}"
+                            IsChecked="{Binding Track.IsRecordArmed}" Margin="6,0,0,0" loc:ContextHelp.Title="{loc:Loc Track_ArmTooltip}"
+                            AutomationProperties.Name="{loc:Loc Track_ArmTooltip}" loc:ContextHelp.Key="Help_RecordArm" />
+              <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                      loc:ContextHelp.Title="{loc:Loc Inspector_MidiInput}" AutomationProperties.Name="{loc:Loc Inspector_MidiInput}" loc:ContextHelp.Key="Help_MidiInput">
+                <Button.ContextMenu>
+                  <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding MidiInputMenu}" />
+                </Button.ContextMenu>
+                <TextBlock TextTrimming="CharacterEllipsis">
+                  <Run Text="{loc:Loc Inspector_MidiInput}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                  <Run Text=": " />
+                  <Run Text="{Binding MidiInputText, Mode=OneWay}" />
+                </TextBlock>
+              </Button>
+            </DockPanel>
+          </StackPanel>
+          <!--
+               ===== Audiospur: Eingang (alle Stufen), Aufnahmebereit und Mithören (ab Standard, wie bei Instrumentspuren;
+               im Einstieg schaltet die Aufnahmetaste die gewählte Audiospur selbst scharf), Eingangspegel zum Einpegeln (alle Stufen) =====
+               -->
+          <StackPanel DataContext="{Binding Track}" IsVisible="{Binding IsAudioTrack}">
+            <TextBlock Text="{loc:Loc Inspector_AudioTrack}" Theme="{StaticResource Text.SectionTitle}" />
+            <DockPanel>
+              <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_ArmShort}" IsChecked="{Binding IsRecordArmed}"
+                            IsVisible="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="6,0,0,0"
+                            loc:ContextHelp.Title="{loc:Loc Track_ArmTooltip}" AutomationProperties.Name="{loc:Loc Track_ArmTooltip}"
+                            loc:ContextHelp.Key="Help_RecordArmAudio" />
+              <!-- Fenster „Aufnahme“: Quelle wählen und einpegeln -->
+              <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Inspector_RecordingSource}"
+                      Command="{Binding OpenRecordingWindowCommand}" Margin="6,0,0,0" Padding="10,0" FontSize="{DynamicResource FontSize.Small}"
+                      loc:ContextHelp.Title="{loc:Loc Menu_RecordingSource}" AutomationProperties.Name="{loc:Loc Menu_RecordingSource}"
+                      loc:ContextHelp.Key="Help_Rec_Open" />
+              <Button Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                      loc:ContextHelp.Title="{loc:Loc Inspector_AudioInput}" AutomationProperties.Name="{loc:Loc Inspector_AudioInput}"
+                      loc:ContextHelp.Key="Help_AudioInput">
+                <Button.ContextMenu>
+                  <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding AudioInputMenu}" />
+                </Button.ContextMenu>
+                <DockPanel>
+                  <TextBlock TextTrimming="CharacterEllipsis">
+                    <Run Text="{loc:Loc Inspector_AudioInput}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                    <Run Text=": " />
+                    <Run Text="{Binding AudioInputText, Mode=OneWay}" />
+                  </TextBlock>
+                </DockPanel>
+              </Button>
+            </DockPanel>
+            <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Inspector_InputMonitoring}" IsChecked="{Binding IsInputMonitoringEnabled}"
+                      Margin="0,8,0,0" Foreground="{DynamicResource Brush.Text.Primary}"
+                      IsVisible="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                      loc:ContextHelp.Key="Help_InputMonitoring" />
+            <StackPanel Margin="0,8,0,0" IsVisible="{Binding IsInputMeterVisible}" loc:ContextHelp.Key="Help_InputMeter">
+              <TextBlock Text="{loc:Loc Inspector_InputLevel}" Theme="{StaticResource Text.Caption}" />
+              <ProgressBar Theme="{StaticResource ProgressBar.Meter}" Margin="0,4,0,0" Value="{Binding InputMeterPosition, Mode=OneWay}" />
+            </StackPanel>
+          </StackPanel>
+          <!-- Ausgang: Master oder Gruppenbus -->
+          <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                  Margin="0,4,0,0" IsVisible="{Binding IsStandardLayout}" loc:ContextHelp.Title="{loc:Loc Mixer_Output}"
+                  AutomationProperties.Name="{loc:Loc Mixer_Output}" loc:ContextHelp.Key="Help_Output">
+            <Button.ContextMenu>
+              <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Track.OutputMenu}" />
+            </Button.ContextMenu>
+            <TextBlock TextTrimming="CharacterEllipsis">
+              <Run Text="{loc:Loc Mixer_Output}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+              <Run Text=": " />
+              <Run Text="{Binding Track.OutputName, Mode=OneWay}" />
+            </TextBlock>
+          </Button>
+          <!-- VCA-Gruppe (ab Standard) -->
+          <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                  Margin="0,2,0,0" IsVisible="{Binding IsStandardLayout}" loc:ContextHelp.Title="{loc:Loc Vca_Label}" AutomationProperties.Name="{loc:Loc Vca_Label}"
+                  loc:ContextHelp.Key="Help_Vca">
+            <Button.ContextMenu>
+              <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Track.VcaMenu}" />
+            </Button.ContextMenu>
+            <TextBlock TextTrimming="CharacterEllipsis">
+              <Run Text="{loc:Loc Vca_Label}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+              <Run Text=": " />
+              <Run Text="{Binding Track.VcaName, Mode=OneWay}" />
+            </TextBlock>
+          </Button>
+          <!--
+               ===== Audio-Clip (ausgewählt): Lautstärke und Takes (alle Stufen), Blenden und Tempo folgen (ab Standard),
+               Tonhöhe, Originaltempo und Datei (Experte) =====
+               -->
+          <StackPanel DataContext="{Binding AudioClip}" IsVisible="{Binding DataContext.HasAudioClip, RelativeSource={RelativeSource AncestorType=UserControl}}">
+            <TextBlock Text="{loc:Loc Inspector_AudioClip}" Theme="{StaticResource Text.SectionTitle}" />
+            <TextBlock Text="{Binding Clip.Name}" TextTrimming="CharacterEllipsis" Margin="0,0,0,6" />
+            <DockPanel loc:ContextHelp.Key="Help_ClipGain" Margin="0,0,0,8">
+              <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_Gain}" Width="64" VerticalAlignment="Center" />
+              <TextBlock DockPanel.Dock="Right" Text="{Binding GainText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right" VerticalAlignment="Center" />
+              <Slider Theme="{StaticResource Slider.Volume}" Minimum="-24" Maximum="12" SmallChange="0.5" LargeChange="3" Value="{Binding GainDecibels}"
+                      loc:SliderChange.BeginCommand="{Binding BeginChangeCommand}" loc:SliderChange.EndCommand="{Binding EndChangeCommand}"
+                      AutomationProperties.Name="{loc:Loc AudioClip_Gain}" VerticalAlignment="Center" />
+            </DockPanel>
+            <DockPanel Margin="0,0,0,8" IsVisible="{Binding HasSeveralTakes}" loc:ContextHelp.Key="Help_ClipTakes">
+              <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_Take}" Width="64" VerticalAlignment="Center" />
+              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Takes}" SelectedIndex="{Binding SelectedTakeIndex}"
+                        AutomationProperties.Name="{loc:Loc AudioClip_Take}" />
+            </DockPanel>
+            <!-- Comp: je Bereich ein Take (mit mehreren Takes, ab Standard) -->
+            <StackPanel Margin="0,0,0,8" loc:ContextHelp.Key="Help_ClipComp">
+              <StackPanel.Theme>
+                <ControlTheme TargetType="StackPanel">
+                  <Setter Property="IsVisible" Value="False" />
+                  <Setter Property="wpf:Triggers.Style">
+                    <wpf:TriggerCollection>
+                      <wpf:MultiTrigger>
+                        <wpf:MultiTrigger.Conditions>
+                          <wpf:Condition Binding="{Binding HasSeveralTakes}" Value="True" />
+                          <wpf:Condition Binding="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True" />
+                        </wpf:MultiTrigger.Conditions>
+                        <wpf:Setter Property="IsVisible" Value="True" />
+                      </wpf:MultiTrigger>
+                    </wpf:TriggerCollection>
+                  </Setter>
+                </ControlTheme>
+              </StackPanel.Theme>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc AudioClip_CompSplit}"
+                        Command="{Binding SplitCompAtPlayheadCommand}" loc:ContextHelp.Title="{loc:Loc AudioClip_CompSplit}"
+                        AutomationProperties.Name="{loc:Loc AudioClip_CompSplit}" />
+                <TextBlock Text="{loc:Loc AudioClip_Comp}" VerticalAlignment="Center" />
+              </DockPanel>
+              <ItemsControl ItemsSource="{Binding CompSegments}" Margin="0,6,0,0" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <DockPanel Margin="0,2">
+                      <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕" Padding="4,0" Command="{Binding RemoveCommand}"
+                              loc:ContextHelp.Title="{loc:Loc AudioClip_CompRemove}" AutomationProperties.Name="{loc:Loc AudioClip_CompRemove}" />
+                      <TextBlock DockPanel.Dock="Left" Text="{Binding RangeText}" Theme="{StaticResource Text.Caption}" Width="104" VerticalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis" />
+                      <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Takes}" SelectedIndex="{Binding TakeIndex}"
+                                AutomationProperties.Name="{loc:Loc AudioClip_Take}" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc AudioClip_CompReset}" Command="{Binding ResetCompCommand}" HorizontalAlignment="Left"
+                      Margin="0,4,0,0" IsVisible="{Binding IsComped}" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}">
+              <DockPanel loc:ContextHelp.Key="Help_ClipFades" Margin="0,0,0,8">
+                <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_FadeIn}" Width="64" VerticalAlignment="Center" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding FadeInText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right"
+                           VerticalAlignment="Center" />
+                <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="{Binding MaximumFadeBeats}" SmallChange="0.25" LargeChange="1"
+                        Value="{Binding FadeInBeats}" loc:SliderChange.BeginCommand="{Binding BeginChangeCommand}"
+                        loc:SliderChange.EndCommand="{Binding EndChangeCommand}" AutomationProperties.Name="{loc:Loc AudioClip_FadeIn}" VerticalAlignment="Center" />
+              </DockPanel>
+              <DockPanel loc:ContextHelp.Key="Help_ClipFades" Margin="0,0,0,8">
+                <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_FadeOut}" Width="64" VerticalAlignment="Center" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding FadeOutText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right"
+                           VerticalAlignment="Center" />
+                <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="{Binding MaximumFadeBeats}" SmallChange="0.25" LargeChange="1"
+                        Value="{Binding FadeOutBeats}" loc:SliderChange.BeginCommand="{Binding BeginChangeCommand}"
+                        loc:SliderChange.EndCommand="{Binding EndChangeCommand}" AutomationProperties.Name="{loc:Loc AudioClip_FadeOut}" VerticalAlignment="Center" />
+              </DockPanel>
+              <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc AudioClip_SoftFades}" IsChecked="{Binding HasSoftFades}"
+                        Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,8" loc:ContextHelp.Key="Help_ClipFades" />
+              <!-- ===== Tempo & Dehnung: Faktor, Länge, Schnellbefehle, Quelltempo, Dehn-Art ===== -->
+              <Border Margin="0,0,0,0" Padding="10,8" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
+                      loc:ContextHelp.Key="Help_ClipStretch">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,6">
+                    <Border DockPanel.Dock="Right" loc:PillShape.IsPill="True" Padding="7,1" Background="{DynamicResource Brush.Accent.Soft}" VerticalAlignment="Center"
+                            IsVisible="{Binding IsStretched}">
+                      <TextBlock Text="{Binding StretchText}" Theme="{StaticResource Text.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}" />
+                    </Border>
+                    <TextBlock Text="{loc:Loc AudioClip_StretchTitle}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc AudioClip_Warp}" IsChecked="{Binding IsWarped}"
+                            Foreground="{DynamicResource Brush.Text.Primary}" loc:ContextHelp.Key="Help_ClipWarp" />
+                  <DockPanel Margin="0,8,0,0" loc:ContextHelp.Key="Help_ClipStretch">
+                    <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_StretchLength}" Width="64" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="+" Width="28" Padding="0" Margin="4,0,0,0"
+                            Command="{Binding LengthenCommand}" AutomationProperties.Name="{loc:Loc AudioClip_StretchLonger}"
+                            loc:ContextHelp.Title="{loc:Loc AudioClip_StretchLonger}" />
+                    <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="−" Width="28" Padding="0" Command="{Binding ShortenCommand}"
+                            AutomationProperties.Name="{loc:Loc AudioClip_StretchShorter}" loc:ContextHelp.Title="{loc:Loc AudioClip_StretchShorter}" />
+                    <TextBlock Text="{Binding StretchLengthText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <DockPanel Margin="0,6,0,0" loc:ContextHelp.Key="Help_ClipStretch">
+                    <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_StretchFactor}" Width="64" VerticalAlignment="Center" />
+                    <TextBlock DockPanel.Dock="Right" Text="%" Theme="{StaticResource Text.Caption}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding StretchPercent, UpdateSourceTrigger=LostFocus}" HorizontalContentAlignment="Right"
+                             AutomationProperties.Name="{loc:Loc AudioClip_StretchFactor}" />
+                  </DockPanel>
+                  <WrapPanel Margin="0,8,0,0">
+                    <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Stretch_FitToBarsShort}" Command="{Binding FitToBarsCommand}" Margin="0,0,4,4"
+                            loc:ContextHelp.Key="Help_ClipStretchFitBars" />
+                    <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Stretch_HalfSpeedShort}" Command="{Binding HalfSpeedCommand}" Margin="0,0,4,4"
+                            loc:ContextHelp.Key="Help_ClipStretch" loc:ContextHelp.Title="{loc:Loc Stretch_HalfSpeed}"
+                            AutomationProperties.Name="{loc:Loc Stretch_HalfSpeed}" />
+                    <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Stretch_DoubleSpeedShort}" Command="{Binding DoubleSpeedCommand}" Margin="0,0,4,4"
+                            loc:ContextHelp.Key="Help_ClipStretch" loc:ContextHelp.Title="{loc:Loc Stretch_DoubleSpeed}"
+                            AutomationProperties.Name="{loc:Loc Stretch_DoubleSpeed}" />
+                    <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Stretch_Reset}" Command="{Binding ResetStretchCommand}" Margin="0,0,0,4"
+                            loc:ContextHelp.Key="Help_ClipStretch" />
+                  </WrapPanel>
+                  <TextBlock Text="{loc:Loc Stretch_QualityHint}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Status.Warn.Text}"
+                             TextWrapping="Wrap" Margin="0,0,0,4" IsVisible="{Binding IsStretchExtreme}" />
+                  <DockPanel Margin="0,4,0,0" loc:ContextHelp.Key="Help_ClipDetectTempo">
+                    <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc AudioClip_DetectTempo}"
+                            Command="{Binding DetectTempoCommand}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding SourceTempoText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding HeardTempoText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DockPanel>
+                  <StackPanel Margin="0,8,0,0" loc:ContextHelp.Key="Help_ClipStretchMode">
+                    <TextBlock Text="{loc:Loc AudioEditor_StretchMode}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,3" />
+                    <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding StretchModeNames}" SelectedIndex="{Binding StretchModeIndex}"
+                              AutomationProperties.Name="{loc:Loc AudioEditor_StretchMode}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <!-- Warp-Marker (nur mit Tempo folgen) -->
+              <DockPanel Margin="0,8,0,0" IsVisible="{Binding IsWarped}" loc:ContextHelp.Key="Help_ClipWarpMarkers">
+                <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc AudioClip_WarpMarkerClear}"
+                        Command="{Binding ClearWarpMarkersCommand}" Margin="6,0,0,0" />
+                <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc AudioClip_WarpMarkerAdd}"
+                        Command="{Binding AddWarpMarkerCommand}" loc:ContextHelp.Title="{loc:Loc AudioClip_WarpMarkerAdd}"
+                        AutomationProperties.Name="{loc:Loc AudioClip_WarpMarkerAdd}" />
+                <TextBlock Text="{Binding WarpMarkerText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+              <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc AudioClip_Reverse}" IsChecked="{Binding IsReversed}"
+                        Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,8,0,0" loc:ContextHelp.Key="Help_ClipReverse" />
+              <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc AudioClip_Normalize}" Command="{Binding NormalizeCommand}" HorizontalAlignment="Left"
+                      Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc AudioClip_Normalize}" AutomationProperties.Name="{loc:Loc AudioClip_Normalize}"
+                      loc:ContextHelp.Key="Help_ClipNormalize" />
+            </StackPanel>
+            <StackPanel Margin="0,8,0,0" IsVisible="{Binding DataContext.IsExpertLayout, RelativeSource={RelativeSource AncestorType=UserControl}}">
+              <DockPanel loc:ContextHelp.Key="Help_ClipTranspose" Margin="0,0,0,8">
+                <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_Transpose}" Width="64" VerticalAlignment="Center" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding TransposeText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right"
+                           VerticalAlignment="Center" />
+                <Slider Theme="{StaticResource Slider.Volume}" Minimum="-12" Maximum="12" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" TickFrequency="1"
+                        Value="{Binding TransposeSemitones}" AutomationProperties.Name="{loc:Loc AudioClip_Transpose}" VerticalAlignment="Center" />
+              </DockPanel>
+              <TextBlock Text="{Binding FileName}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FileName}" />
+            </StackPanel>
+          </StackPanel>
+          <!-- ===== Lautstärke (alle Stufen), Panorama (ab Standard) ===== -->
+          <TextBlock Text="{loc:Loc Inspector_Volume}" Theme="{StaticResource Text.SectionTitle}" />
+          <DockPanel DataContext="{Binding Track}" loc:ContextHelp.Key="Help_Fader">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding VolumeText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right" VerticalAlignment="Center" />
+            <Slider Theme="{StaticResource Slider.Volume}" Minimum="-60" Maximum="6" SmallChange="0.5" LargeChange="3" Value="{Binding VolumeDecibels}"
+                    AutomationProperties.Name="{loc:Loc Track_VolumeLabel}" VerticalAlignment="Center" />
+          </DockPanel>
+          <ProgressBar DataContext="{Binding Track}" Theme="{StaticResource ProgressBar.Meter}" Margin="0,6,0,0" Value="{Binding MeterPosition, Mode=OneWay}" />
+          <DockPanel Margin="0,10,0,0" DataContext="{Binding Track}" loc:ContextHelp.Key="Help_Pan"
+                     IsVisible="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}">
+            <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Track_PanLabel}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
+            <TextBlock DockPanel.Dock="Right" Text="{Binding PanText}" Theme="{StaticResource Text.Value}" Width="40" TextAlignment="Right" VerticalAlignment="Center" />
+            <Slider Theme="{StaticResource Slider.Volume}" Minimum="-1" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding Pan}"
+                    AutomationProperties.Name="{loc:Loc Track_PanLabel}" VerticalAlignment="Center" />
+          </DockPanel>
+          <!-- Anteil im eigenen Kopfhörer-Mix (ab Standard, wenn eingeschaltet) -->
+          <DockPanel Margin="0,10,0,0" DataContext="{Binding Track}" loc:ContextHelp.Key="Help_CueLevel"
+                     IsVisible="{Binding DataContext.IsCueLevelVisible, RelativeSource={RelativeSource AncestorType=UserControl}}">
+            <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Cue_TrackLevel}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
+            <TextBlock DockPanel.Dock="Right" Text="{Binding CueLevelText}" Theme="{StaticResource Text.Value}" Width="40" TextAlignment="Right"
+                       VerticalAlignment="Center" />
+            <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding CueLevel}"
+                    AutomationProperties.Name="{loc:Loc Cue_TrackLevel}" VerticalAlignment="Center" />
+          </DockPanel>
+          <!-- ===== Einstieg: Klang (Hall, Echo, Wärme) ===== -->
+          <StackPanel IsVisible="{Binding IsBeginnerLayout}">
+            <TextBlock Text="{loc:Loc Inspector_Sound}" Theme="{StaticResource Text.SectionTitle}" />
+            <DockPanel loc:ContextHelp.Key="Help_SimpleReverb" Margin="0,0,0,8">
+              <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Inspector_Reverb}" Width="64" VerticalAlignment="Center" />
+              <TextBlock DockPanel.Dock="Right" Text="{Binding ReverbText}" Theme="{StaticResource Text.Value}" Width="40" TextAlignment="Right"
+                         VerticalAlignment="Center" />
+              <Slider Theme="{StaticResource Slider.Inspector}" Value="{Binding ReverbAmount}" AutomationProperties.Name="{loc:Loc Inspector_Reverb}"
+                      VerticalAlignment="Center" />
+            </DockPanel>
+            <DockPanel loc:ContextHelp.Key="Help_SimpleEcho" Margin="0,0,0,8">
+              <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Inspector_Echo}" Width="64" VerticalAlignment="Center" />
+              <TextBlock DockPanel.Dock="Right" Text="{Binding EchoText}" Theme="{StaticResource Text.Value}" Width="40" TextAlignment="Right" VerticalAlignment="Center" />
+              <Slider Theme="{StaticResource Slider.Inspector}" Value="{Binding EchoAmount}" AutomationProperties.Name="{loc:Loc Inspector_Echo}"
+                      VerticalAlignment="Center" />
+            </DockPanel>
+            <DockPanel loc:ContextHelp.Key="Help_SimpleWarmth">
+              <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Inspector_Warmth}" Width="64" VerticalAlignment="Center" />
+              <TextBlock DockPanel.Dock="Right" Text="{Binding WarmthText}" Theme="{StaticResource Text.Value}" Width="40" TextAlignment="Right"
+                         VerticalAlignment="Center" />
+              <Slider Theme="{StaticResource Slider.Inspector}" Value="{Binding WarmthAmount}" AutomationProperties.Name="{loc:Loc Inspector_Warmth}"
+                      VerticalAlignment="Center" />
+            </DockPanel>
+          </StackPanel>
+          <!-- ===== Standard: Effekte kompakt, Sends ===== -->
+          <StackPanel IsVisible="{Binding IsStandardLayout}">
+            <DockPanel Margin="0,14,0,6">
+              <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="+" loc:DropDownMenu.OpensOnClick="True"
+                      loc:ContextHelp.Title="{loc:Loc Effect_Add}" AutomationProperties.Name="{loc:Loc Effect_Add}" loc:ContextHelp.Key="Help_AddEffect">
+                <Button.ContextMenu>
+                  <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding AddEffectMenu}" />
+                </Button.ContextMenu>
+              </Button>
+              <TextBlock Text="{loc:Loc Inspector_Effects}" Theme="{StaticResource Text.Caption}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="{loc:Loc Mixer_AddEffects}" Theme="{StaticResource Text.Caption}"
+                       IsVisible="{Binding HasEffects, Converter={StaticResource InverseBooleanToVisibility}}" />
+            <ItemsControl ItemsSource="{Binding Effects}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type devices:EffectViewModel}">
+                  <Border CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}" Margin="0,0,0,4" Padding="6,4">
+                    <DockPanel>
+                      <ToggleButton DockPanel.Dock="Left" Theme="{StaticResource ToggleButton.Small}" Width="22" Height="22" Content="⏻" IsChecked="{Binding IsActive}"
+                                    loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" AutomationProperties.Name="{loc:Loc Effect_PowerTooltip}"
+                                    loc:ContextHelp.Key="Help_EffectPower" />
+                      <Button Theme="{StaticResource Button.MenuText}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="6,0,0,0"
+                              Command="{Binding DataContext.OpenEffectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                              loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_InspectorEffect">
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      </Button>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Theme="{StaticResource Button.MenuText}" HorizontalAlignment="Left" Command="{Binding OpenDeviceChainCommand}" Margin="0,2,0,0"
+                    loc:ContextHelp.Key="Help_ViewDeviceChain" loc:ContextHelp.CommandId="view.deviceChain">
+              <TextBlock>
+                <Run Text="{loc:Loc Inspector_OpenDeviceChain}" />
+                <Run Text=" →" />
+              </TextBlock>
+            </Button>
+            <TextBlock Text="{loc:Loc Inspector_Sends}" Theme="{StaticResource Text.SectionTitle}" />
+            <ItemsControl ItemsSource="{Binding Track.Sends}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type viewModels:SendViewModel}">
+                  <DockPanel Margin="0,0,0,6" loc:ContextHelp.Key="{Binding HelpKey}" loc:ContextHelp.Title="{Binding ToolTipTitle}">
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding BusName}" Width="64" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Level}"
+                            AutomationProperties.Name="{Binding BusName}" VerticalAlignment="Center" />
+                  </DockPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <!-- ===== Tipp ===== -->
+          <Border Margin="0,16,0,0" Padding="10,8" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Accent.Soft}"
+                  IsVisible="{Binding IsTipVisible}" loc:ContextHelp.Key="Help_Tip">
+            <StackPanel>
+              <TextBlock Text="{loc:Loc Inspector_Tip}" Theme="{StaticResource Text.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}" />
+              <TextBlock Text="{Binding TipText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,2,0,0" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Border>
+</UserControl>

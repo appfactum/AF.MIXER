@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
 using AF.Mixer.ViewModels.Recording;
 
 namespace AF.Mixer.App.Controls;
@@ -10,15 +9,15 @@ namespace AF.Mixer.App.Controls;
 /// sein Editor-Fenster als Kind einhängt. Das Editor-Fenster gehört weiter dem Plugin-Prozess (stürzt er ab, bleibt
 /// AF.MIXER stehen); hier wird nur sein Platz und seine Größe nachgeführt.
 /// </summary>
-public sealed partial class PluginWindowHost : HwndHost
+public sealed partial class PluginWindowHost : Avalonia.Controls.NativeControlHost
 {
     /// <summary>Der Audio-Editor (liefert das Fenster des Plugins und bettet es ein).</summary>
-    public static readonly DependencyProperty EditorProperty = DependencyProperty.Register(
-        nameof(Editor), typeof(AudioEditorViewModel), typeof(PluginWindowHost), new PropertyMetadata(null, (dependencyObject, _) => ((PluginWindowHost)dependencyObject).TryEmbed()));
+    public static readonly StyledProperty<AudioEditorViewModel?> EditorProperty = DependencyProperty.Register<PluginWindowHost, AudioEditorViewModel?>(
+        nameof(Editor), new PropertyMetadata(null, (dependencyObject, _) => ((PluginWindowHost)dependencyObject).TryEmbed()));
 
     /// <summary>Fenster-Handle des Plugin-Editors (0 = zu).</summary>
-    public static readonly DependencyProperty PluginWindowProperty = DependencyProperty.Register(
-        nameof(PluginWindow), typeof(IntPtr), typeof(PluginWindowHost), new PropertyMetadata(IntPtr.Zero, (dependencyObject, _) => ((PluginWindowHost)dependencyObject).OnPluginWindowChanged()));
+    public static readonly StyledProperty<IntPtr> PluginWindowProperty = DependencyProperty.Register<PluginWindowHost, IntPtr>(
+        nameof(PluginWindow), new PropertyMetadata(IntPtr.Zero, (dependencyObject, _) => ((PluginWindowHost)dependencyObject).OnPluginWindowChanged()));
 
     private const int WsChild = 0x40000000;
     private const int WsVisible = 0x10000000;
@@ -37,15 +36,15 @@ public sealed partial class PluginWindowHost : HwndHost
     /// <summary>Erzeugt den Platzhalter.</summary>
     public PluginWindowHost()
     {
-        IsVisibleChanged += (_, _) =>
+        this.AddIsVisibleChangedHandler((_, _) =>
         {
-            if (IsVisible)
+            if (this.IsVisibleInTree)
             {
                 // Es gibt die Ansicht zweimal (Dock und Vollbild): Die sichtbare holt sich das Fenster.
                 _embedded = IntPtr.Zero;
                 TryEmbed();
             }
-        };
+        });
     }
 
     /// <summary>Der Audio-Editor.</summary>
@@ -63,16 +62,27 @@ public sealed partial class PluginWindowHost : HwndHost
     }
 
     /// <inheritdoc />
-    protected override HandleRef BuildWindowCore(HandleRef hwndParent)
+    protected override Avalonia.Platform.IPlatformHandle CreateNativeControlCore(Avalonia.Platform.IPlatformHandle parent)
     {
-        _container = CreateWindowExW(0, "STATIC", string.Empty, WsChild | WsVisible | WsClipChildren, 0, 0, 16, 16, hwndParent.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        if (!OperatingSystem.IsWindows())
+        {
+            return base.CreateNativeControlCore(parent);
+        }
+
+        _container = CreateWindowExW(0, "STATIC", string.Empty, WsChild | WsVisible | WsClipChildren, 0, 0, 16, 16, parent.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
         Dispatcher.BeginInvoke(new Action(TryEmbed));
-        return new HandleRef(this, _container);
+        return new Avalonia.Platform.PlatformHandle(_container, "HWND");
     }
 
     /// <inheritdoc />
-    protected override void DestroyWindowCore(HandleRef hwnd)
+    protected override void DestroyNativeControlCore(Avalonia.Platform.IPlatformHandle control)
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            base.DestroyNativeControlCore(control);
+            return;
+        }
+
         // Das Fenster des Plugins darf nicht mit dem Platzhalter zerstört werden: vorher aushängen und verstecken.
         if (_embedded != IntPtr.Zero && IsWindow(_embedded) && GetParent(_embedded) == _container)
         {
@@ -83,16 +93,19 @@ public sealed partial class PluginWindowHost : HwndHost
         }
 
         _embedded = IntPtr.Zero;
-        DestroyWindow(hwnd.Handle);
+        DestroyWindow(control.Handle);
         _container = IntPtr.Zero;
     }
 
     /// <inheritdoc />
-    protected override void OnWindowPositionChanged(Rect rcBoundingBox)
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
-        base.OnWindowPositionChanged(rcBoundingBox);
-        int width = Math.Max(16, (int)rcBoundingBox.Width);
-        int height = Math.Max(16, (int)rcBoundingBox.Height);
+        base.OnSizeChanged(e);
+
+        // In Gerätepixeln, wie Windows die Fenster misst.
+        double pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        int width = Math.Max(16, (int)(e.NewSize.Width * pixelsPerDip));
+        int height = Math.Max(16, (int)(e.NewSize.Height * pixelsPerDip));
         if (_embedded != IntPtr.Zero && IsWindow(_embedded))
         {
             // Größe des Plugin-Editors nachführen (Gerätepixel) – nur wenn sie sich geändert hat (diese Methode läuft bei
@@ -121,7 +134,7 @@ public sealed partial class PluginWindowHost : HwndHost
     private void TryEmbed()
     {
         IntPtr pluginWindow = PluginWindow;
-        if (_container == IntPtr.Zero || pluginWindow == IntPtr.Zero || _embedded == pluginWindow || !IsVisible || Editor is not { } editor)
+        if (_container == IntPtr.Zero || pluginWindow == IntPtr.Zero || _embedded == pluginWindow || !this.IsVisibleInTree || Editor is not { } editor)
         {
             return;
         }
