@@ -341,6 +341,33 @@ internal unsafe struct ClapHostGui
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct ClapHostTimerSupport
+{
+    public delegate* unmanaged<ClapHost*, uint, uint*, byte> RegisterTimer;
+    public delegate* unmanaged<ClapHost*, uint, byte> UnregisterTimer;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct ClapPluginTimerSupport
+{
+    public delegate* unmanaged<ClapPlugin*, uint, void> OnTimer;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct ClapHostFileSupport
+{
+    public delegate* unmanaged<ClapHost*, int, uint, byte> RegisterFile;
+    public delegate* unmanaged<ClapHost*, int, uint, byte> ModifyFile;
+    public delegate* unmanaged<ClapHost*, int, byte> UnregisterFile;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct ClapPluginFileSupport
+{
+    public delegate* unmanaged<ClapPlugin*, int, uint, void> OnFile;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct ClapHostState
 {
     public delegate* unmanaged<ClapHost*, void> MarkDirty;

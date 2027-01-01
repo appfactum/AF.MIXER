@@ -287,7 +287,7 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
     private const int MaximumChannels = 8;
 
     private static readonly byte* EditorViewType = NativeText.Permanent("editor");
-    private static readonly byte* PlatformHwnd = NativeText.Permanent("HWND");
+    private static readonly byte* PlatformType = NativeText.Permanent(OperatingSystem.IsWindows() ? "HWND" : "X11EmbedWindowID");
 
     private readonly HostThreads _threads;
     private readonly PluginDescription _description;
@@ -480,7 +480,7 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
         ReadParameters();
         // Nie zur Probe eine Oberfläche erzeugen: JUCE-Plugins bauen dabei ihr ganzes Fenster (dauert, und solange
         // es besteht, liefert createView keine zweite). Ob es klappt, zeigt sich beim ersten „Editor öffnen“.
-        _description.HasEditor = OperatingSystem.IsWindows() && _controller != IntPtr.Zero;
+        _description.HasEditor = (OperatingSystem.IsWindows() || OperatingSystem.IsLinux()) && _controller != IntPtr.Zero;
         _isReady = true;
     }
 
@@ -656,7 +656,7 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
         width = 0;
         height = 0;
         EditorError = string.Empty;
-        if (_controller == IntPtr.Zero || !OperatingSystem.IsWindows())
+        if (_controller == IntPtr.Zero)
         {
             EditorError = "no edit controller";
             return false;
@@ -671,17 +671,17 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
             return false;
         }
 
-        if (((delegate* unmanaged<IntPtr, byte*, int>)Com.Method(view, 3))(view, PlatformHwnd) != Vst3Result.Ok)
+        if (((delegate* unmanaged<IntPtr, byte*, int>)Com.Method(view, 3))(view, PlatformType) != Vst3Result.Ok)
         {
             Com.Release(view);
-            EditorError = "HWND not supported";
+            EditorError = NativeText.FromUtf8(PlatformType) + " not supported";
             return false;
         }
 
         Com.CallPointer(view, 12, _frame.Pointer);
         ViewRect rect = new() { Right = 640, Bottom = 400 };
         ((delegate* unmanaged<IntPtr, ViewRect*, int>)Com.Method(view, 9))(view, &rect);
-        int attachResult = ((delegate* unmanaged<IntPtr, IntPtr, byte*, int>)Com.Method(view, 4))(view, parentWindow, PlatformHwnd);
+        int attachResult = ((delegate* unmanaged<IntPtr, IntPtr, byte*, int>)Com.Method(view, 4))(view, parentWindow, PlatformType);
         if (attachResult != Vst3Result.Ok)
         {
             Com.CallPointer(view, 12, IntPtr.Zero);

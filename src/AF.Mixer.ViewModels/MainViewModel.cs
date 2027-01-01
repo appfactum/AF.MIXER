@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using AF.Mixer.Dsp;
 using AF.Mixer.Dsp.Instruments.Fm;
 using AF.Mixer.Dsp.Sampling;
@@ -2581,7 +2581,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         string exportFolder = Projects.ProjectFolders.ExportFolder(_project, _projectFilePath)
-                              ?? Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+                              ?? (Environment.GetFolderPath(Environment.SpecialFolder.MyMusic) is { Length: > 0 } musicFolder ? musicFolder : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
         ExportViewModel exportDialog = new(_project, _settings.Export, exportFolder, _localizationService, _fileDialogService, _systemAudioEncoder);
         if (!_dialogService.ShowExport(exportDialog))
         {

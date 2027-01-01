@@ -5,10 +5,10 @@ namespace AF.Mixer.Visuals;
 
 /// <summary>
 /// OpenGL unter Windows ohne sichtbares Fenster: Skia zeichnet damit über die Grafikkarte. Gehört dem Thread, der es
-/// anlegt. Fehlt ein brauchbarer Treiber, liefert <see cref="TryCreate"/> null, und Skia rechnet auf dem Prozessor.
+/// anlegt. Fehlt ein brauchbarer Treiber, liefert <see cref="TryCreateForWindows"/> null, und Skia rechnet auf dem Prozessor.
 /// </summary>
 [SupportedOSPlatform("windows")]
-internal sealed partial class OpenGlContext : IDisposable
+internal sealed partial class OpenGlContext : GraphicsCardContext
 {
     private const uint PopupWindow = 0x80000000;
     private const uint DrawToWindow = 0x4;
@@ -24,14 +24,8 @@ internal sealed partial class OpenGlContext : IDisposable
     {
     }
 
-    /// <summary>Skia-Zugang zur Grafikkarte.</summary>
-    public GRContext Graphics { get; private set; } = null!;
-
-    /// <summary>Name der Grafikkarte laut Treiber (für das Protokoll).</summary>
-    public string Renderer { get; private set; } = string.Empty;
-
     /// <summary>Legt den Zugang an; null, wenn es keinen brauchbaren gibt.</summary>
-    public static OpenGlContext? TryCreate()
+    public static OpenGlContext? TryCreateForWindows()
     {
         OpenGlContext context = new();
         try
@@ -62,7 +56,7 @@ internal sealed partial class OpenGlContext : IDisposable
     }
 
     /// <inheritdoc />
-    public void Dispose()
+    public override void Dispose()
     {
         Graphics?.Dispose();
         if (_renderingContext != IntPtr.Zero)
@@ -117,7 +111,7 @@ internal sealed partial class OpenGlContext : IDisposable
 
         // „GDI Generic“ ist der Notbehelf von Windows ohne Treiber (OpenGL 1.1): Skia ist auf dem Prozessor schneller.
         Renderer = Marshal.PtrToStringAnsi(glGetString(RendererName)) ?? string.Empty;
-        if (Renderer.Contains("GDI Generic", StringComparison.OrdinalIgnoreCase))
+        if (!IsGraphicsCard(Renderer))
         {
             return false;
         }

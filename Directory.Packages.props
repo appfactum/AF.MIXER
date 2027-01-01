@@ -16,6 +16,8 @@
     <PackageVersion Include="NVorbis" Version="0.10.5" />
     <!-- MIT; ONNX Runtime mit DirectML für die Stem-Trennung (Helfer-Prozess AF.Mixer.StemsHost) -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.24.4" />
+    <!-- MIT; dieselbe Laufzeit für Linux (Prozessor) -->
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.24.4" />
     <!-- MIT (Skia selbst: BSD-3-Clause); Zeichnen des Visualizers, über die Grafikkarte oder ohne -->
     <PackageVersion Include="SkiaSharp" Version="4.148.0" />
     <!-- MIT; Oberfläche (Zweig „avalonia“) -->

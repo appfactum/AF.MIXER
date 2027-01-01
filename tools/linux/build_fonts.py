@@ -27,10 +27,10 @@ from fontTools.varLib import instancer
 # Nummer in Segoe Fluent Icons → Name in Fluent UI System Icons („*“ = gefüllte Fassung)
 SYMBOLS = {
     0xE706: "weather_sunny", 0xE708: "weather_moon", 0xE70D: "chevron_down", 0xE70E: "chevron_up", 0xE70F: "edit", 0xE710: "add",
-    0xE711: "dismiss", 0xE713: "settings", 0xE716: "people", 0xE71A: "stop*", 0xE720: "mic", 0xE72C: "arrow_clockwise", 0xE72E: "lock_closed",
+    0xE711: "dismiss", 0xE713: "settings", 0xE716: "people", 0xE71A: "stop", 0xE720: "mic", 0xE72C: "arrow_clockwise", 0xE72E: "lock_closed",
     0xE734: "star", 0xE735: "star*", 0xE738: "subtract", 0xE73E: "checkmark", 0xE73F: "arrow_minimize", 0xE740: "arrow_maximize",
     0xE74A: "arrow_up", 0xE74D: "delete", 0xE74E: "save", 0xE74F: "speaker_mute", 0xE75C: "eraser", 0xE765: "keyboard", 0xE767: "speaker_2",
-    0xE768: "play*", 0xE76B: "chevron_left", 0xE76C: "chevron_right", 0xE774: "globe", 0xE776: "accessibility", 0xE77F: "clipboard_paste",
+    0xE768: "play", 0xE76B: "chevron_left", 0xE76C: "chevron_right", 0xE774: "globe", 0xE776: "accessibility", 0xE77F: "clipboard_paste",
     0xE790: "color", 0xE7BA: "warning", 0xE7F4: "desktop", 0xE7F6: "headphones", 0xE80A: "grid", 0xE81E: "layer", 0xE896: "arrow_download",
     0xE897: "question", 0xE8A0: "panel_right", 0xE8A5: "document", 0xE8A7: "open", 0xE8AB: "arrow_swap", 0xE8B0: "cursor", 0xE8B3: "select_all_on",
     0xE8B7: "folder", 0xE8BB: "dismiss", 0xE8C6: "cut", 0xE8C8: "copy", 0xE8CB: "arrow_sort", 0xE8D6: "music_note_2", 0xE8EE: "arrow_repeat_all",
@@ -39,6 +39,9 @@ SYMBOLS = {
     0xEC4F: "music_note_1", 0xED63: "edit",
 }
 UNITS = 2048
+
+# Diese Zeichen füllen in Segoe Fluent Icons das ganze Feld (Fensterknöpfe, Schließen-Kreuze), hier haben sie Rand.
+ENLARGED = {0xE711: 1.4, 0xE8BB: 1.45, 0xE921: 1.3, 0xE922: 1.4, 0xE923: 1.25}
 
 # Zeichen der Oberfläche, die Selawik nicht hat: aus DejaVu Sans, drei aus den Symbolen.
 EXTRA_CHARACTERS = "′⅓⅔⅗←↑→↓↔↗↶↺↻−∞∧∿⋯⌨─┄■□▦▴▶▷▸▾◂◆○●★♪♭♯⚠✎✓✕✦❄⟳⠿"
@@ -63,7 +66,9 @@ def build_symbols(source: pathlib.Path, target: pathlib.Path) -> None:
         scale = UNITS / glyph_set[source_name].width
         bottom = font["hhea"].descent * UNITS / font["head"].unitsPerEm
         pen = TTGlyphPen(None)
-        recording.replay(TransformPen(pen, (scale, 0, 0, scale, 0, -bottom)))
+        enlarged = ENLARGED.get(code, 1.0)
+        inset = UNITS * (1.0 - enlarged) / 2
+        recording.replay(TransformPen(pen, (scale * enlarged, 0, 0, scale * enlarged, inset, inset - (bottom * enlarged))))
         glyph_name = f"uni{code:04X}"
         glyphs[glyph_name] = pen.glyph()
         character_map[code] = glyph_name
@@ -130,7 +135,8 @@ def add_characters(path: pathlib.Path, source: pathlib.Path, is_bold: bool) -> N
         scale = plus_width / donor["hmtx"][donor_name][0] if character == "−" else EXTRA_SCALE
         add(ord(character), donor, donor_name, scale, 0)
     for code, icon in EXTRA_SYMBOLS.items():
-        add(code, icons, icons.getBestCmap()[icon_codes[f"ic_fluent_{icon}_20_regular"]], UNITS * 0.84 / icons["head"].unitsPerEm, -UNITS * 0.1)
+        size = 0.64 if icon == "search" else 0.84
+        add(code, icons, icons.getBestCmap()[icon_codes[f"ic_fluent_{icon}_20_regular"]], UNITS * size / icons["head"].unitsPerEm, UNITS * (0.37 - (size / 2)))
     font.save(path)
 
 

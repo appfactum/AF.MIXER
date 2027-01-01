@@ -17,7 +17,9 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- MIT; enthält den Prozessor- und den DirectML-Ausführungsanbieter. -->
-    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Condition="'$(AfMixerSystem)' == 'windows'" />
+    <!-- MIT; unter Linux nur der Prozessor. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Condition="'$(AfMixerSystem)' == 'linux'" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AF.Mixer.Engine\AF.Mixer.Engine.csproj" />

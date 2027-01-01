@@ -52,6 +52,8 @@ public static class PluginScanner
         {
             folders.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "." + folderName.ToLowerInvariant()));
             folders.Add(Path.Combine("/usr/lib", folderName.ToLowerInvariant()));
+            folders.Add(Path.Combine("/usr/lib64", folderName.ToLowerInvariant()));
+            folders.Add(Path.Combine("/usr/local/lib", folderName.ToLowerInvariant()));
         }
 
         return folders;

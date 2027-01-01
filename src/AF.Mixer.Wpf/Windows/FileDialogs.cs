@@ -38,7 +38,14 @@ public abstract class FileDialog
         List<FilePickerFileType> types = [];
         for (int partIndex = 0; partIndex + 1 < parts.Length; partIndex += 2)
         {
-            types.Add(new FilePickerFileType(parts[partIndex]) { Patterns = parts[partIndex + 1].Split(';') });
+            string[] patterns = parts[partIndex + 1].Split(';');
+            if (!OperatingSystem.IsWindows())
+            {
+                // Dort zählt die Schreibweise („SONG.WAV“), und „*.*“ verlangt einen Punkt im Namen.
+                patterns = [.. patterns.Select(pattern => pattern == "*.*" ? "*" : pattern).SelectMany(pattern => new[] { pattern, pattern.ToUpperInvariant() }).Distinct()];
+            }
+
+            types.Add(new FilePickerFileType(parts[partIndex]) { Patterns = patterns });
         }
 
         return types;

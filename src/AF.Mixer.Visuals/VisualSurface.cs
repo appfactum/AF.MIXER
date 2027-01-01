@@ -4,14 +4,14 @@ namespace AF.Mixer.Visuals;
 
 /// <summary>
 /// Zeichenfläche eines Bildes: über die Grafikkarte, wenn es geht, sonst auf dem Prozessor. Das fertige Bild liegt immer
-/// im Hauptspeicher (BGRA) – für die Anzeige in WPF wie für die Videodatei. Gehört dem Thread, der sie anlegt.
+/// im Hauptspeicher (BGRA) – für die Anzeige wie für die Videodatei. Gehört dem Thread, der sie anlegt.
 /// </summary>
 public sealed class VisualSurface : IDisposable
 {
     private const int MaximumProcessorCount = 8;
     private const int StripsPerProcessor = 5;
 
-    private readonly OpenGlContext? _openGl;
+    private readonly GraphicsCardContext? _openGl;
     private readonly VisualPainter[] _painters;
     private SKSurface? _surface;
     private SKImageInfo _imageInfo;
@@ -24,9 +24,9 @@ public sealed class VisualSurface : IDisposable
     /// </param>
     public VisualSurface(bool usesGraphicsCard, int processorCount = 0)
     {
-        if (usesGraphicsCard && OperatingSystem.IsWindows())
+        if (usesGraphicsCard)
         {
-            _openGl = OpenGlContext.TryCreate();
+            _openGl = GraphicsCardContext.TryCreate();
         }
 
         int painterCount = _openGl is not null ? 1
@@ -42,7 +42,7 @@ public sealed class VisualSurface : IDisposable
     public bool IsOnGraphicsCard => _openGl is not null;
 
     /// <summary>Womit gezeichnet wird (für das Protokoll).</summary>
-    public string Description => OperatingSystem.IsWindows() && _openGl is not null ? "OpenGL, " + _openGl.Renderer : "CPU";
+    public string Description => _openGl is not null ? "OpenGL, " + _openGl.Renderer : "CPU";
 
     /// <summary>Arbeitet Nachrichten des verborgenen Fensters der Grafikkarte ab; zwischen zwei Bildern aufrufen.</summary>
     public void PumpMessages()
@@ -72,7 +72,7 @@ public sealed class VisualSurface : IDisposable
                 return true;
             }
 
-            if (!OperatingSystem.IsWindows() || !ensureSurface(pixelWidth, pixelHeight))
+            if (!ensureSurface(pixelWidth, pixelHeight))
             {
                 return false;
             }
@@ -92,10 +92,7 @@ public sealed class VisualSurface : IDisposable
         }
 
         _surface?.Dispose();
-        if (OperatingSystem.IsWindows())
-        {
-            _openGl?.Dispose();
-        }
+        _openGl?.Dispose();
     }
 
     // Die Kerne zeichnen waagerechte Streifen direkt in den Zielpuffer; was außerhalb liegt, übergeht Skia. Mehr Streifen
@@ -136,7 +133,6 @@ public sealed class VisualSurface : IDisposable
         }
     }
 
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private bool ensureSurface(int pixelWidth, int pixelHeight)
     {
         if (_surface is not null && _imageInfo.Width == pixelWidth && _imageInfo.Height == pixelHeight)
