@@ -199,7 +199,9 @@ public partial class BrowserView : WpfUserControl
         BrowserDragOverlay? overlay = BrowserDragOverlay.Begin(this, BrowserDragOverlay.KindOf(data));
         try
         {
-            DragDrop.DoDragDrop(source, data, DragDropEffects.Copy);
+            AF.Mixer.Model.DiagnosticsLog.Write("browser drag: start");
+            DragDropEffects effects = DragDrop.DoDragDrop(source, data, DragDropEffects.Copy);
+            AF.Mixer.Model.DiagnosticsLog.Write("browser drag: " + effects);
         }
         finally
         {

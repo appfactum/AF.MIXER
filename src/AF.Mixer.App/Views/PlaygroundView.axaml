@@ -742,10 +742,7 @@
                       <Slider Width="80" Minimum="0" Maximum="0.5" Value="{Binding Swing}" VerticalAlignment="Center" Margin="0,0,8,0"
                               loc:ContextHelp.Key="Help_PlaySwing" />
                       <Border Background="{DynamicResource Brush.Surface.Raised}" CornerRadius="10" Padding="10,4" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock FontFamily="{StaticResource FontFamily.Mono}">
-                          <Run Text="{Binding SwingPercent, Mode=OneWay}" />
-                          <Run Text=" %" />
-                        </TextBlock>
+                        <TextBlock FontFamily="{StaticResource FontFamily.Mono}"><Run Text="{Binding SwingPercent, Mode=OneWay}" /><Run Text=" %" /></TextBlock>
                       </Border>
                       <CheckBox Content="{loc:Loc Play_SeqFollowChords}" IsChecked="{Binding FollowsChords}" VerticalAlignment="Center" VerticalContentAlignment="Center"
                                 loc:ContextHelp.Key="Help_PlayFollowChords" />

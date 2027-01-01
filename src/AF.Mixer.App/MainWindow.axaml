@@ -224,10 +224,7 @@
               </Button.ContextMenu>
               <StackPanel>
                 <TextBlock Text="{Binding TempoText}" Theme="{StaticResource Text.HeaderValue}" />
-                <TextBlock Theme="{StaticResource Text.Caption}">
-                  <Run Text="{loc:Loc Transport_TempoCaption}" />
-                  <Run Text=" ▾" />
-                </TextBlock>
+                <TextBlock Theme="{StaticResource Text.Caption}"><Run Text="{loc:Loc Transport_TempoCaption}" /><Run Text=" ▾" /></TextBlock>
               </StackPanel>
             </Button>
             <Button Theme="{StaticResource Button.HeaderField}" Margin="4,0,0,0" loc:DropDownMenu.OpensOnClick="True"
@@ -238,10 +235,7 @@
               </Button.ContextMenu>
               <StackPanel>
                 <TextBlock Text="{Binding TimeSignatureText}" Theme="{StaticResource Text.HeaderValue}" />
-                <TextBlock Theme="{StaticResource Text.Caption}">
-                  <Run Text="{loc:Loc Transport_TimeSignatureCaption}" />
-                  <Run Text=" ▾" />
-                </TextBlock>
+                <TextBlock Theme="{StaticResource Text.Caption}"><Run Text="{loc:Loc Transport_TimeSignatureCaption}" /><Run Text=" ▾" /></TextBlock>
               </StackPanel>
             </Button>
             <Button Theme="{StaticResource Button.HeaderField}" Margin="4,0,0,0" loc:DropDownMenu.OpensOnClick="True"
@@ -251,10 +245,7 @@
               </Button.ContextMenu>
               <StackPanel>
                 <TextBlock Text="{Binding KeyText}" Theme="{StaticResource Text.HeaderValue}" />
-                <TextBlock Theme="{StaticResource Text.Caption}">
-                  <Run Text="{loc:Loc Transport_KeyCaption}" />
-                  <Run Text=" ▾" />
-                </TextBlock>
+                <TextBlock Theme="{StaticResource Text.Caption}"><Run Text="{loc:Loc Transport_KeyCaption}" /><Run Text=" ▾" /></TextBlock>
               </StackPanel>
             </Button>
           </StackPanel>
@@ -527,10 +518,7 @@
                   <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Margin="12,0,0,0" Click="DockFullscreen_Click"
                           IsVisible="{Binding IsDockDeviceChainActive, Converter={StaticResource InverseBooleanToVisibility}}"
                           loc:ContextHelp.Title="{loc:Loc Dock_Fullscreen}" loc:ContextHelp.Key="Help_DockFullscreen">
-                    <TextBlock>
-                      <Run Text="{loc:Loc Dock_Fullscreen}" />
-                      <Run Text=" ↗" />
-                    </TextBlock>
+                    <TextBlock><Run Text="{loc:Loc Dock_Fullscreen}" /><Run Text=" ↗" /></TextBlock>
                   </Button>
                   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" DataContext="{Binding MasterChannel}" VerticalAlignment="Center"
                               loc:ContextHelp.Title="{loc:Loc Loudness_Title}" loc:ContextHelp.Key="Help_Loudness">

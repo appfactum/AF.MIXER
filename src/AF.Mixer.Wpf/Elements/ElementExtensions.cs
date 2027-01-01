@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
@@ -52,6 +53,13 @@ public static class ElementExtensions
             get => !visual.IsVisible ? Visibility.Collapsed : AF.Mixer.Wpf.HiddenState.GetIsHidden(visual) ? Visibility.Hidden : Visibility.Visible;
             set
             {
+                // Ein fest gesetzter Wert löst in WPF die Bindung ab; in Avalonia schriebe sie beim nächsten Mal darüber.
+                if (BindingOperations.GetBindingExpressionBase(visual, Visual.IsVisibleProperty) is { } binding
+                    && visual.GetDiagnostic(Visual.IsVisibleProperty).Priority is BindingPriority.LocalValue or BindingPriority.Unset)
+                {
+                    binding.Dispose();
+                }
+
                 visual.IsVisible = value != Visibility.Collapsed;
                 if (value == Visibility.Hidden || AF.Mixer.Wpf.HiddenState.GetIsHidden(visual))
                 {

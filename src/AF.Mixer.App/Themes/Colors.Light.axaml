@@ -206,12 +206,12 @@
     <GradientStop Offset="1" Color="#00000000" />
   </LinearGradientBrush>
   <!-- relief-groove: Eingelassene Bahn (Schalter, Schieber, Segment-Schalter): Innenschatten 2 px von oben, unabhängig von der Höhe. -->
-  <LinearGradientBrush x:Key="Brush.Relief.Groove" StartPoint="0%,0%" EndPoint="0%,200%">
+  <LinearGradientBrush x:Key="Brush.Relief.Groove" StartPoint="0,0" EndPoint="0,2">
     <GradientStop Offset="0" Color="#4C3C2D14" />
     <GradientStop Offset="1" Color="#003C2D14" />
   </LinearGradientBrush>
   <!-- relief-groove-side: Eingelassene senkrechte Bahn (Fader): Innenschatten 2 px von links. -->
-  <LinearGradientBrush x:Key="Brush.Relief.Groove.Side" StartPoint="0%,0%" EndPoint="200%,0%">
+  <LinearGradientBrush x:Key="Brush.Relief.Groove.Side" StartPoint="0,0" EndPoint="2,0">
     <GradientStop Offset="0" Color="#4C3C2D14" />
     <GradientStop Offset="1" Color="#003C2D14" />
   </LinearGradientBrush>
@@ -255,7 +255,7 @@
   </LinearGradientBrush>
   <!-- Eingelassen: Mulde (Felder, Reiter-Leisten, Fader-Bahn) mit Innenschatten von oben und heller Unterkante. -->
   <SolidColorBrush x:Key="Brush.Depth.Well" Color="#FFD9D5CC" />
-  <LinearGradientBrush x:Key="Brush.Depth.Inset" StartPoint="0%,0%" EndPoint="0%,400%">
+  <LinearGradientBrush x:Key="Brush.Depth.Inset" StartPoint="0,0" EndPoint="0,4">
     <GradientStop Offset="0" Color="#573C2D14" />
     <GradientStop Offset="1" Color="#003C2D14" />
   </LinearGradientBrush>

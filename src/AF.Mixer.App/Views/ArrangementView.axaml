@@ -277,10 +277,7 @@
                   <wpf:WpfDockPanel>
                     <Border DockPanel.Dock="Left" Width="4" Height="14" CornerRadius="2" Margin="0,0,5,0" VerticalAlignment="Center"
                             Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" IsVisible="{Binding HasColor}" />
-                    <TextBlock Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis">
-                      <Run Text="▶ " />
-                      <Run Text="{Binding Name, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis"><Run Text="▶ " /><Run Text="{Binding Name, Mode=OneWay}" /></TextBlock>
                   </wpf:WpfDockPanel>
                 </Button>
                 <TextBox Theme="{StaticResource TextBox.Field}" MinHeight="22" Margin="1,0" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}"

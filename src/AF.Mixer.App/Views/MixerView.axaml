@@ -125,7 +125,7 @@
                 </wpf:DataTrigger>
               </wpf:TriggerCollection>
             </wpf:Triggers.Template>
-            <TextBlock x:Name="PeakText" Theme="{StaticResource Text.Readout}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Primary}"
+            <TextBlock x:Name="PeakText" Theme="{StaticResource Text.Readout}" FontSize="10.5" FontWeight="Normal" Foreground="{DynamicResource Brush.Text.Primary}"
                        Text="{Binding Peak.Text}" />
           </Border>
         </ControlTemplate>
@@ -560,9 +560,7 @@
                     <Button.ContextMenu>
                       <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding OutputMenu}" />
                     </Button.ContextMenu>
-                    <TextBlock TextTrimming="CharacterEllipsis">
-                      <Run Text="{Binding OutputName, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding OutputName, Mode=OneWay}" /></TextBlock>
                   </Button>
                 </StackPanel>
                 <Border Theme="{StaticResource Border.Engrave}" />
@@ -576,7 +574,7 @@
                     <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
                       <TextBlock Text="{loc:Loc Strip_Pan}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,3" />
                       <Border Theme="{StaticResource Border.Readout}" Width="42" Height="18">
-                        <TextBlock Theme="{StaticResource Text.Readout}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Primary}"
+                        <TextBlock Theme="{StaticResource Text.Readout}" FontSize="10.5" FontWeight="Normal" Foreground="{DynamicResource Brush.Text.Primary}"
                                    Text="{Binding PanText}" />
                       </Border>
                     </StackPanel>
@@ -682,20 +680,14 @@
                         <Button.ContextMenu>
                           <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding OutputMenu}" />
                         </Button.ContextMenu>
-                        <TextBlock TextTrimming="CharacterEllipsis">
-                          <Run Text="{Binding OutputName, Mode=OneWay}" />
-                        </TextBlock>
+                        <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding OutputName, Mode=OneWay}" /></TextBlock>
                       </Button>
                       <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch"
                               loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Vca_Label}" Margin="0,4,0,0" loc:ContextHelp.Key="Help_Vca">
                         <Button.ContextMenu>
                           <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding VcaMenu}" />
                         </Button.ContextMenu>
-                        <TextBlock TextTrimming="CharacterEllipsis">
-                          <Run Text="{loc:Loc Vca_Short}" Foreground="{DynamicResource Brush.Text.Secondary}" />
-                          <Run Text=" " />
-                          <Run Text="{Binding VcaName, Mode=OneWay}" />
-                        </TextBlock>
+                        <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{loc:Loc Vca_Short}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text=" " /><Run Text="{Binding VcaName, Mode=OneWay}" /></TextBlock>
                       </Button>
                     </StackPanel>
                     <Border Theme="{StaticResource Border.Engrave}" />
@@ -716,7 +708,7 @@
                         <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
                           <TextBlock Text="{loc:Loc Strip_Pan}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,3" />
                           <Border Theme="{StaticResource Border.Readout}" Width="42" Height="18">
-                            <TextBlock Theme="{StaticResource Text.Readout}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Primary}"
+                            <TextBlock Theme="{StaticResource Text.Readout}" FontSize="10.5" FontWeight="Normal" Foreground="{DynamicResource Brush.Text.Primary}"
                                        Text="{Binding PanText}" />
                           </Border>
                         </StackPanel>

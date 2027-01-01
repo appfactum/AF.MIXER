@@ -51,7 +51,7 @@ function Load($name) { $process.Refresh(); $before = $process.TotalProcessorTime
 
 $folder = Join-Path $env:APPDATA 'AF.MIXER'
 New-Item -ItemType Directory -Force $folder | Out-Null
-'{"IsFirstRunCompleted":true,"ShowStartPage":false,"ScanPluginsOnStart":false,"DesignGeneration":1,"PerformanceGeneration":1,"Language":"de","Theme":"Dark","IsPrecomputeEnabled":false,"CheckForUpdates":false}' | Set-Content "$folder\settings.json"
+'{"IsFirstRunCompleted":true,"ShowStartPage":false,"ScanPluginsOnStart":false,"DesignGeneration":1,"PerformanceGeneration":1,"Language":"de","Theme":"Dark","IsPrecomputeEnabled":false,"CheckForUpdates":false,"IsDiagnosticsLogEnabled":true}' | Set-Content "$folder\settings.json"
 Remove-Item "$env:LOCALAPPDATA\AF.MIXER\diagnose.txt" -ErrorAction SilentlyContinue
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $process = Start-Process $Program -PassThru

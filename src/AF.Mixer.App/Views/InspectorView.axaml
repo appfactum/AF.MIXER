@@ -68,11 +68,7 @@
                 <Button.ContextMenu>
                   <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding MidiInputMenu}" />
                 </Button.ContextMenu>
-                <TextBlock TextTrimming="CharacterEllipsis">
-                  <Run Text="{loc:Loc Inspector_MidiInput}" Foreground="{DynamicResource Brush.Text.Secondary}" />
-                  <Run Text=": " />
-                  <Run Text="{Binding MidiInputText, Mode=OneWay}" />
-                </TextBlock>
+                <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{loc:Loc Inspector_MidiInput}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text=": " /><Run Text="{Binding MidiInputText, Mode=OneWay}" /></TextBlock>
               </Button>
             </wpf:WpfDockPanel>
           </StackPanel>
@@ -99,11 +95,7 @@
                   <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding AudioInputMenu}" />
                 </Button.ContextMenu>
                 <wpf:WpfDockPanel>
-                  <TextBlock TextTrimming="CharacterEllipsis">
-                    <Run Text="{loc:Loc Inspector_AudioInput}" Foreground="{DynamicResource Brush.Text.Secondary}" />
-                    <Run Text=": " />
-                    <Run Text="{Binding AudioInputText, Mode=OneWay}" />
-                  </TextBlock>
+                  <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{loc:Loc Inspector_AudioInput}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text=": " /><Run Text="{Binding AudioInputText, Mode=OneWay}" /></TextBlock>
                 </wpf:WpfDockPanel>
               </Button>
             </wpf:WpfDockPanel>
@@ -123,11 +115,7 @@
             <Button.ContextMenu>
               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Track.OutputMenu}" />
             </Button.ContextMenu>
-            <TextBlock TextTrimming="CharacterEllipsis">
-              <Run Text="{loc:Loc Mixer_Output}" Foreground="{DynamicResource Brush.Text.Secondary}" />
-              <Run Text=": " />
-              <Run Text="{Binding Track.OutputName, Mode=OneWay}" />
-            </TextBlock>
+            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{loc:Loc Mixer_Output}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text=": " /><Run Text="{Binding Track.OutputName, Mode=OneWay}" /></TextBlock>
           </Button>
           <!-- VCA-Gruppe (ab Standard) -->
           <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
@@ -136,11 +124,7 @@
             <Button.ContextMenu>
               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Track.VcaMenu}" />
             </Button.ContextMenu>
-            <TextBlock TextTrimming="CharacterEllipsis">
-              <Run Text="{loc:Loc Vca_Label}" Foreground="{DynamicResource Brush.Text.Secondary}" />
-              <Run Text=": " />
-              <Run Text="{Binding Track.VcaName, Mode=OneWay}" />
-            </TextBlock>
+            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{loc:Loc Vca_Label}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text=": " /><Run Text="{Binding Track.VcaName, Mode=OneWay}" /></TextBlock>
           </Button>
           <!--
                ===== Audio-Clip (ausgewählt): Lautstärke und Takes (alle Stufen), Blenden und Tempo folgen (ab Standard),
@@ -385,10 +369,7 @@
             </ItemsControl>
             <Button Theme="{StaticResource Button.MenuText}" HorizontalAlignment="Left" Command="{Binding OpenDeviceChainCommand}" Margin="0,2,0,0"
                     loc:ContextHelp.Key="Help_ViewDeviceChain" loc:ContextHelp.CommandId="view.deviceChain">
-              <TextBlock>
-                <Run Text="{loc:Loc Inspector_OpenDeviceChain}" />
-                <Run Text=" →" />
-              </TextBlock>
+              <TextBlock><Run Text="{loc:Loc Inspector_OpenDeviceChain}" /><Run Text=" →" /></TextBlock>
             </Button>
             <TextBlock Text="{loc:Loc Inspector_Sends}" Theme="{StaticResource Text.SectionTitle}" />
             <ItemsControl ItemsSource="{Binding Track.Sends}">

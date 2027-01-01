@@ -17,9 +17,7 @@
       <Button.ContextMenu>
         <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SourceMenu}" />
       </Button.ContextMenu>
-      <TextBlock TextTrimming="CharacterEllipsis">
-        <Run Text="{Binding SourceText, Mode=OneWay}" />
-      </TextBlock>
+      <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding SourceText, Mode=OneWay}" /></TextBlock>
     </Button>
     <!-- Optionen der gewählten Art -->
     <StackPanel Orientation="Horizontal" Margin="0,6,0,0" IsVisible="{Binding IsRecording}">

@@ -31,8 +31,8 @@ namespace System.Windows
         /// <summary>Normal.</summary>
         public static FontWeight Normal => FontWeight.Normal;
 
-        /// <summary>Mittel.</summary>
-        public static FontWeight Medium => FontWeight.Medium;
+        /// <summary>Mittel. Segoe UI hat diesen Schnitt nicht: WPF nimmt dann den normalen, Avalonia nähme den halbfetten.</summary>
+        public static FontWeight Medium => FontWeight.Normal;
 
         /// <summary>Halbfett.</summary>
         public static FontWeight SemiBold => FontWeight.SemiBold;

@@ -393,27 +393,15 @@
               <UniformGrid Rows="1">
                 <RadioButton Theme="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
                              IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.All}}">
-                  <TextBlock>
-                    <Run Text="{loc:Loc Browser_All}" />
-                    <Run Text=" " />
-                    <Run Text="{Binding AllSoundsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" />
-                  </TextBlock>
+                  <TextBlock><Run Text="{loc:Loc Browser_All}" /><Run Text=" " /><Run Text="{Binding AllSoundsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
                 </RadioButton>
                 <RadioButton Theme="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
                              IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.Favorites}}">
-                  <TextBlock>
-                    <Run Text="{loc:Loc Browser_Favorites}" />
-                    <Run Text=" " />
-                    <Run Text="{Binding FavoriteSoundsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" />
-                  </TextBlock>
+                  <TextBlock><Run Text="{loc:Loc Browser_Favorites}" /><Run Text=" " /><Run Text="{Binding FavoriteSoundsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
                 </RadioButton>
                 <RadioButton Theme="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
                              IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.Own}}">
-                  <TextBlock>
-                    <Run Text="{loc:Loc Browser_OwnSounds}" />
-                    <Run Text=" " />
-                    <Run Text="{Binding OwnSoundsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" />
-                  </TextBlock>
+                  <TextBlock><Run Text="{loc:Loc Browser_OwnSounds}" /><Run Text=" " /><Run Text="{Binding OwnSoundsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
                 </RadioButton>
               </UniformGrid>
             </Border>
@@ -480,27 +468,15 @@
               <UniformGrid Rows="1">
                 <RadioButton Theme="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
                              IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.All}}">
-                  <TextBlock>
-                    <Run Text="{loc:Loc Browser_All}" />
-                    <Run Text=" " />
-                    <Run Text="{Binding AllLoopsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" />
-                  </TextBlock>
+                  <TextBlock><Run Text="{loc:Loc Browser_All}" /><Run Text=" " /><Run Text="{Binding AllLoopsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
                 </RadioButton>
                 <RadioButton Theme="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
                              IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.Favorites}}">
-                  <TextBlock>
-                    <Run Text="{loc:Loc Browser_Favorites}" />
-                    <Run Text=" " />
-                    <Run Text="{Binding FavoriteLoopsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" />
-                  </TextBlock>
+                  <TextBlock><Run Text="{loc:Loc Browser_Favorites}" /><Run Text=" " /><Run Text="{Binding FavoriteLoopsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
                 </RadioButton>
                 <RadioButton Theme="{StaticResource RadioButton.Segment}" loc:ContextHelp.Key="Help_BrowserSource"
                              IsChecked="{Binding Source, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserSource.Own}}">
-                  <TextBlock>
-                    <Run Text="{loc:Loc Browser_OwnSounds}" />
-                    <Run Text=" " />
-                    <Run Text="{Binding OwnLoopsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" />
-                  </TextBlock>
+                  <TextBlock><Run Text="{loc:Loc Browser_OwnSounds}" /><Run Text=" " /><Run Text="{Binding OwnLoopsCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
                 </RadioButton>
               </UniformGrid>
             </Border>
@@ -554,10 +530,7 @@
                           IsVisible="{Binding CanFilterByKey}" IsChecked="{Binding IsKeyFilterActive}" loc:ContextHelp.Title="{Binding KeyChipText}"
                           loc:ContextHelp.Key="Help_LoopKeyFilter" AutomationProperties.Name="{Binding KeyChipText}">
               <TextBlock Theme="{StaticResource Text.Small}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
-                         TextTrimming="CharacterEllipsis">
-                <Run Text="♪ " />
-                <Run Text="{Binding KeyChipText, Mode=OneWay}" />
-              </TextBlock>
+                         TextTrimming="CharacterEllipsis"><Run Text="♪ " /><Run Text="{Binding KeyChipText, Mode=OneWay}" /></TextBlock>
             </ToggleButton>
             <!-- Trefferzahl und „Filter zurücksetzen“ -->
             <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,6,0,2" MinHeight="24">
@@ -613,18 +586,10 @@
                     loc:ContextHelp.Key="Help_PluginSource">
               <UniformGrid Rows="1">
                 <RadioButton Theme="{StaticResource RadioButton.Segment}" IsChecked="{Binding IsPluginsSource}" loc:ContextHelp.Key="Help_PluginSource">
-                  <TextBlock>
-                    <Run Text="{loc:Loc Browser_Plugins}" />
-                    <Run Text=" " />
-                    <Run Text="{Binding PluginCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" />
-                  </TextBlock>
+                  <TextBlock><Run Text="{loc:Loc Browser_Plugins}" /><Run Text=" " /><Run Text="{Binding PluginCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
                 </RadioButton>
                 <RadioButton Theme="{StaticResource RadioButton.Segment}" IsChecked="{Binding IsChainsSource}" loc:ContextHelp.Key="Help_ChainsFilter">
-                  <TextBlock>
-                    <Run Text="{loc:Loc Chains_Filter}" />
-                    <Run Text=" " />
-                    <Run Text="{Binding ChainCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" />
-                  </TextBlock>
+                  <TextBlock><Run Text="{loc:Loc Chains_Filter}" /><Run Text=" " /><Run Text="{Binding ChainCount, Mode=OneWay}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}" /></TextBlock>
                 </RadioButton>
               </UniformGrid>
             </Border>

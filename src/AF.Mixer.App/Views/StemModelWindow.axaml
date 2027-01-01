@@ -11,7 +11,7 @@
     <TextBlock Text="{loc:Loc Stems_DialogIntro}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,6,0,14" />
     <ItemsControl ItemsSource="{Binding Options}" Focusable="False">
       <ItemsControl.Theme>
-        <ControlTheme TargetType="ItemsControl">
+        <ControlTheme TargetType="ItemsControl" BasedOn="{StaticResource {x:Type ItemsControl}}">
           <Setter Property="wpf:Triggers.Style">
             <wpf:TriggerCollection>
               <wpf:DataTrigger Binding="{Binding IsDownloading}" Value="True">

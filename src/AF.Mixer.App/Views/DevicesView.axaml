@@ -140,9 +140,7 @@
           <Button.ContextMenu>
             <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ChoiceMenu}" />
           </Button.ContextMenu>
-          <TextBlock TextTrimming="CharacterEllipsis">
-            <Run Text="{Binding ValueText, Mode=OneWay}" />
-          </TextBlock>
+          <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ValueText, Mode=OneWay}" /></TextBlock>
         </Button>
       </wpf:WpfDockPanel>
     </DataTemplate>
@@ -158,10 +156,7 @@
         </Button.ContextMenu>
         <StackPanel Orientation="Horizontal" DataContext="{Binding SelectedTarget}">
           <Border Width="4" Height="16" CornerRadius="2" Margin="0,0,8,0" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
-          <TextBlock Theme="{StaticResource Text.BodyStrong}">
-            <Run Text="{Binding Name, Mode=OneWay}" />
-            <Run Text=" ▾" />
-          </TextBlock>
+          <TextBlock Theme="{StaticResource Text.BodyStrong}"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" ▾" /></TextBlock>
         </StackPanel>
       </Button>
       <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Devices_SignalFlowHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0"
@@ -211,9 +206,7 @@
                     <Button.ContextMenu>
                       <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ChordMenu}" />
                     </Button.ContextMenu>
-                    <TextBlock TextTrimming="CharacterEllipsis">
-                      <Run Text="{Binding ChordText, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ChordText, Mode=OneWay}" /></TextBlock>
                   </Button>
                 </wpf:WpfDockPanel>
                 <!-- Strumming: den Akkord anschlagen statt alle Töne gleichzeitig -->
@@ -231,9 +224,7 @@
                     <Button.ContextMenu>
                       <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding StrumDirectionMenu}" />
                     </Button.ContextMenu>
-                    <TextBlock TextTrimming="CharacterEllipsis">
-                      <Run Text="{Binding StrumDirectionText, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding StrumDirectionText, Mode=OneWay}" /></TextBlock>
                   </Button>
                 </wpf:WpfDockPanel>
                 <wpf:WpfDockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_MidiFxScaleLock">
@@ -380,9 +371,7 @@
                     <Button.ContextMenu>
                       <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding TemplateMenu}" />
                     </Button.ContextMenu>
-                    <TextBlock TextTrimming="CharacterEllipsis">
-                      <Run Text="{Binding TemplateText, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding TemplateText, Mode=OneWay}" /></TextBlock>
                   </Button>
                 </wpf:WpfDockPanel>
                 <StackPanel Orientation="Horizontal">
@@ -442,9 +431,7 @@
                     <Button.ContextMenu>
                       <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ModeMenu}" />
                     </Button.ContextMenu>
-                    <TextBlock TextTrimming="CharacterEllipsis">
-                      <Run Text="{Binding ModeText, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ModeText, Mode=OneWay}" /></TextBlock>
                   </Button>
                 </wpf:WpfDockPanel>
                 <wpf:WpfDockPanel Margin="0,0,0,6">
@@ -454,9 +441,7 @@
                     <Button.ContextMenu>
                       <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding RateMenu}" />
                     </Button.ContextMenu>
-                    <TextBlock TextTrimming="CharacterEllipsis">
-                      <Run Text="{Binding RateText, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding RateText, Mode=OneWay}" /></TextBlock>
                   </Button>
                 </wpf:WpfDockPanel>
                 <StackPanel Orientation="Horizontal">
@@ -501,10 +486,7 @@
                     <Button.ContextMenu>
                       <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SoundMenu}" />
                     </Button.ContextMenu>
-                    <TextBlock Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis">
-                      <Run Text="{Binding PresetName, Mode=OneWay}" />
-                      <Run Text=" ▾" />
-                    </TextBlock>
+                    <TextBlock Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis"><Run Text="{Binding PresetName, Mode=OneWay}" /><Run Text=" ▾" /></TextBlock>
                   </Button>
                 </StackPanel>
               </wpf:WpfDockPanel>
@@ -624,9 +606,7 @@
                             <Button.ContextMenu>
                               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding PeriodMenu}" />
                             </Button.ContextMenu>
-                            <TextBlock TextTrimming="CharacterEllipsis">
-                              <Run Text="{Binding RateText, Mode=OneWay}" />
-                            </TextBlock>
+                            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding RateText, Mode=OneWay}" /></TextBlock>
                           </Button>
                         </wpf:WpfDockPanel>
                         <Slider DockPanel.Dock="Top" Minimum="0" Maximum="1" Value="{Binding RatePosition}" Margin="48,0,0,4"
@@ -650,9 +630,7 @@
                             <Button.ContextMenu>
                               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ShapeMenu}" />
                             </Button.ContextMenu>
-                            <TextBlock TextTrimming="CharacterEllipsis">
-                              <Run Text="{Binding ShapeText, Mode=OneWay}" />
-                            </TextBlock>
+                            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ShapeText, Mode=OneWay}" /></TextBlock>
                           </Button>
                         </wpf:WpfDockPanel>
                         <!-- Ziele mit Tiefe -->
@@ -678,10 +656,7 @@
                                               AutomationProperties.Name="{loc:Loc Modulator_RemoveTarget}" />
                                       <TextBlock DockPanel.Dock="Right" Text="{Binding DepthText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center"
                                                  Margin="4,0" />
-                                      <TextBlock Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
-                                        <Run Text="→ " />
-                                        <Run Text="{Binding Name, Mode=OneWay}" />
-                                      </TextBlock>
+                                      <TextBlock Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"><Run Text="→ " /><Run Text="{Binding Name, Mode=OneWay}" /></TextBlock>
                                     </wpf:WpfDockPanel>
                                     <!-- Abstand zur Zeile darüber: Knopf und Schatten des Schiebers ragen sonst in den Namen des Ziels. -->
                                     <Slider Theme="{StaticResource Slider.Volume}" Margin="0,4,0,0" Minimum="0" Maximum="1" Value="{Binding Depth}"
@@ -768,10 +743,7 @@
                             <Button.ContextMenu>
                               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding PresetMenu}" />
                             </Button.ContextMenu>
-                            <TextBlock Theme="{StaticResource Text.Small}">
-                              <Run Text="{loc:Loc Effect_Presets}" />
-                              <Run Text="  ▾" />
-                            </TextBlock>
+                            <TextBlock Theme="{StaticResource Text.Small}"><Run Text="{loc:Loc Effect_Presets}" /><Run Text="  ▾" /></TextBlock>
                           </Button>
                         </wpf:WpfDockPanel>
                       </StackPanel>
@@ -838,9 +810,7 @@
                                 <Button.ContextMenu>
                                   <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding FullMenu}" />
                                 </Button.ContextMenu>
-                                <TextBlock TextTrimming="CharacterEllipsis" MaxWidth="180" HorizontalAlignment="Left">
-                                  <Run Text="{Binding SummaryText, Mode=OneWay}" />
-                                </TextBlock>
+                                <TextBlock TextTrimming="CharacterEllipsis" MaxWidth="180" HorizontalAlignment="Left"><Run Text="{Binding SummaryText, Mode=OneWay}" /></TextBlock>
                               </Button>
                             </wpf:WpfDockPanel>
                             <ProgressBar Theme="{StaticResource ProgressBar.Meter}" Margin="52,6,0,0" Value="{Binding VoiceSource.Level, Mode=OneWay}"
@@ -863,7 +833,7 @@
                               </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.Theme>
-                              <ControlTheme TargetType="ItemsControl">
+                              <ControlTheme TargetType="ItemsControl" BasedOn="{StaticResource {x:Type ItemsControl}}">
                                 <Setter Property="wpf:Triggers.Style">
                                   <wpf:TriggerCollection>
                                     <!-- Equalizer im Standard: nur die Kurve; Experte zusätzlich die Zahlenregler. -->
@@ -890,9 +860,7 @@
                                 <Button.ContextMenu>
                                   <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SidechainSourceMenu}" />
                                 </Button.ContextMenu>
-                                <TextBlock TextTrimming="CharacterEllipsis">
-                                  <Run Text="{Binding SidechainSourceText, Mode=OneWay}" />
-                                </TextBlock>
+                                <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding SidechainSourceText, Mode=OneWay}" /></TextBlock>
                               </Button>
                             </wpf:WpfDockPanel>
                             <StackPanel Orientation="Horizontal" Margin="72,2,0,0" IsVisible="{Binding IsSidechainActive}">
@@ -904,9 +872,7 @@
                                 <Button.ContextMenu>
                                   <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SidechainFilterMenu}" />
                                 </Button.ContextMenu>
-                                <TextBlock TextTrimming="CharacterEllipsis">
-                                  <Run Text="{Binding SidechainFilterText, Mode=OneWay}" />
-                                </TextBlock>
+                                <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding SidechainFilterText, Mode=OneWay}" /></TextBlock>
                               </Button>
                             </StackPanel>
                           </StackPanel>

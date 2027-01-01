@@ -14,7 +14,7 @@
     <!-- Schriften wie im Entwurf -->
     <ControlTheme x:Key="Rec.Label" TargetType="TextBlock">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontWeight" Value="Normal" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </ControlTheme>
@@ -32,7 +32,7 @@
     <ControlTheme x:Key="Rec.Mono" TargetType="TextBlock">
       <Setter Property="FontFamily" Value="{StaticResource FontFamily.Mono}" />
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontWeight" Value="Normal" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </ControlTheme>
@@ -99,7 +99,7 @@
       <Setter Property="Margin" Value="0,0,2,0" />
       <Setter Property="Padding" Value="12,0" />
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontWeight" Value="Normal" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
@@ -173,9 +173,9 @@
             <wpf:WpfDockPanel Margin="12,0">
               <controls:RecordingIconView x:Name="NavIcon" DockPanel.Dock="Left" Width="18" Height="18" Icon="{Binding Icon}"
                                           Stroke="{DynamicResource Brush.Text.Secondary}" />
-              <TextBlock x:Name="NavCount" DockPanel.Dock="Right" Text="{Binding Count}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" FontWeight="Medium"
+              <TextBlock x:Name="NavCount" DockPanel.Dock="Right" Text="{Binding Count}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" FontWeight="Normal"
                          Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
-              <TextBlock x:Name="NavName" Text="{Binding Name}" Margin="10,0,8,0" FontSize="13" FontWeight="Medium" VerticalAlignment="Center"
+              <TextBlock x:Name="NavName" Text="{Binding Name}" Margin="10,0,8,0" FontSize="13" FontWeight="Normal" VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis" />
             </wpf:WpfDockPanel>
           </wpf:WpfGrid>
@@ -444,7 +444,7 @@
           <CheckBox DockPanel.Dock="Right" Theme="{StaticResource Rec.SmallSwitch}"
                     IsChecked="{Binding DataContext.ShowsOnlyApplicationsWithSound, RelativeSource={RelativeSource AncestorType=Window}}" IsVisible="{Binding HasSwitch}"
                     AutomationProperties.Name="{Binding SwitchText}" loc:ContextHelp.Title="{Binding SwitchText}" loc:ContextHelp.Key="Help_Rec_OnlyWithSound">
-            <TextBlock Text="{Binding SwitchText}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Primary}" />
+            <TextBlock Text="{Binding SwitchText}" FontSize="11" FontWeight="Normal" Foreground="{DynamicResource Brush.Text.Primary}" />
           </CheckBox>
           <TextBlock Text="{Binding Text}" Theme="{StaticResource Rec.Overline}" VerticalAlignment="Center" />
         </wpf:WpfDockPanel>
@@ -471,7 +471,7 @@
   <!-- Titelleiste rechts: Stufe, Scharf -->
   <controls:ChromeWindow.TitleBarTrailingContent>
     <StackPanel Orientation="Horizontal">
-      <TextBlock Text="{loc:Loc Rec_Level}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:Loc Rec_Level}" FontSize="11" FontWeight="Normal" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
       <ItemsControl Theme="{StaticResource Rec.Segments}" ItemsSource="{Binding LevelChoices}" Margin="10,0,0,0" VerticalAlignment="Center"
                     AutomationProperties.Name="{loc:Loc Rec_Level}" loc:ContextHelp.Title="{loc:Loc Rec_Level}" loc:ContextHelp.Key="Help_Rec_Level" />
       <ToggleButton Theme="{StaticResource Rec.ArmToggle}" IsChecked="{Binding IsArmed}" Margin="10,0,0,0" VerticalAlignment="Center"
@@ -528,7 +528,7 @@
                   <Border x:Name="HoverOverlay" CornerRadius="5" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
                   <StackPanel Margin="12">
                     <TextBlock Text="{loc:Loc Rec_LastOnTrack}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Secondary}" />
-                    <TextBlock Text="{Binding LastSourceText}" FontSize="12" FontWeight="Medium" Margin="0,4,0,0" Foreground="{DynamicResource Brush.Text.Primary}"
+                    <TextBlock Text="{Binding LastSourceText}" FontSize="12" FontWeight="Normal" Margin="0,4,0,0" Foreground="{DynamicResource Brush.Text.Primary}"
                                TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                 </wpf:WpfGrid>
@@ -635,7 +635,7 @@
                                     IsEnabled="{Binding DataContext.IsCdIdle, RelativeSource={RelativeSource AncestorType=Window}}"
                                     IsVisible="{Binding DataContext.IsCdImportMode, RelativeSource={RelativeSource AncestorType=Window}}" />
                           <TextBlock Grid.Column="1" Text="{Binding NumberText}" Theme="{StaticResource Rec.Mono}" Foreground="{DynamicResource Brush.Text.Secondary}" />
-                          <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                           <TextBlock Grid.Column="3" Text="{Binding LengthText}" Theme="{StaticResource Rec.Mono}" TextAlignment="Right" />
                           <controls:RecordingChip Grid.Column="4" HorizontalAlignment="Right" Text="{Binding StateText}" Tone="{Binding StateTone}"
                                                   IsVisible="{Binding HasState}" />

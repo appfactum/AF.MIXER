@@ -140,7 +140,10 @@ class Converter:
         if name in ("Viewport", "Viewbox"):
             return [(None, {"Viewport": "DestinationRect", "Viewbox": "SourceRect"}[name], value)]
         if name == "MappingMode":
-            return []
+            return [(None, name, value)]
+        if name == "FontWeight" and value == "Medium":
+            # Segoe UI hat keinen mittleren Schnitt: WPF nimmt dann den normalen, Avalonia den halbfetten.
+            return [(None, name, "Normal")]
         if name in ("HorizontalScrollBarVisibility", "VerticalScrollBarVisibility") and type_name in ("TextBox", "ListBox"):
             return [(None, "ScrollViewer." + name, value)]
         if name == "BaselineAlignment":
@@ -208,6 +211,10 @@ class Converter:
                 style.remove(child)
             style.append(border)
             return
+        has_template = any(setter.get("Property") == "Template" for setter in style.iter() if isinstance(setter.tag, str))
+        if target in ("ItemsControl", "ScrollViewer") and not style.get("BasedOn") and X + "Key" not in style.attrib and not has_template:
+            # In WPF bleibt die Standardvorlage auch bei einem eigenen Stil erhalten, in Avalonia ersetzt er sie.
+            style.set("BasedOn", "{StaticResource {x:Type %s}}" % target)
         for child in list(style):
             # Einträge der Menüzeile stehen immer ganz oben: Ihre Werte gelten ohne Bedingung.
             if local(child) == "Style.Triggers" and len(child) == 1 and child[0].get("Property") == "Role":
@@ -217,7 +224,7 @@ class Converter:
         for child in list(style):
             if local(child) == "Style.Triggers":
                 collection = self.collection(child, None)
-                if style.get("BasedOn"):
+                if style.get("BasedOn") and "{x:Type ItemsControl}" not in style.get("BasedOn") and "{x:Type ScrollViewer}" not in style.get("BasedOn"):
                     collection.set("BasedOn", style.get("BasedOn"))
                 setter = etree.Element(W + "Setter", Property="wpf:Triggers.Style")
                 setter.tail, setter.text = child.tail, child.text
@@ -539,6 +546,8 @@ class Converter:
         self.remove(node)
 
     def node_LinearGradientBrush(self, brush):
+        if brush.attrib.pop("MappingMode", None) == "Absolute":
+            return
         for key in ("StartPoint", "EndPoint"):
             value = brush.get(key)
             if value and "%" not in value:
@@ -735,6 +744,15 @@ def serialize(root, prefixes):
         else:
             head[-1] += ">" + (escape(text, False) if text else "")
             lines.extend(head)
+            if inline and not node.text and not any(child.tail for child in children):
+                # Leerraum zwischen den Textstücken wäre sichtbar: ohne Umbruch schreiben, wenn im Original keiner steht.
+                start = len(lines)
+                for child in children:
+                    write(child, 1)
+                pieces = lines[start:]
+                del lines[start:]
+                lines[-1] += "".join(piece.strip() if piece.strip().startswith("<") else " " + piece.strip() for piece in pieces) + f"</{tag}>"
+                return
             for child in children:
                 write(child, depth + 1)
                 if (child.tail or "").strip():

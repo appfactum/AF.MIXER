@@ -109,10 +109,7 @@
                   <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Track.SoundMenu}" />
                 </Button.ContextMenu>
                 <StackPanel>
-                  <TextBlock Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" MaxWidth="260">
-                    <Run Text="{Binding Card.PresetName, Mode=OneWay}" />
-                    <Run Text=" ▾" />
-                  </TextBlock>
+                  <TextBlock Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" MaxWidth="260"><Run Text="{Binding Card.PresetName, Mode=OneWay}" /><Run Text=" ▾" /></TextBlock>
                   <TextBlock Text="{Binding PresetPositionText}" Theme="{StaticResource Text.Caption}" />
                 </StackPanel>
               </Button>
@@ -128,11 +125,7 @@
           <Button DockPanel.Dock="Left" Theme="{StaticResource Button.MenuText}" Margin="6,0,0,0" VerticalAlignment="Center" Command="{Binding ResetCommand}"
                   IsVisible="{Binding IsBuiltInInstrument}" AutomationProperties.Name="{loc:Loc Devices_ResetMacros}"
                   loc:ContextHelp.Title="{loc:Loc Devices_ResetMacros}" loc:ContextHelp.Key="Help_ResetMacros">
-            <TextBlock VerticalAlignment="Center">
-              <Run Text="↺" FontSize="17" BaselineAlignment="Center" />
-              <Run Text=" " />
-              <Run Text="{loc:Loc InstrumentEditor_Reset}" BaselineAlignment="Center" />
-            </TextBlock>
+            <TextBlock VerticalAlignment="Center"><Run Text="↺" FontSize="17" BaselineAlignment="Center" /><Run Text=" " /><Run Text="{loc:Loc InstrumentEditor_Reset}" BaselineAlignment="Center" /></TextBlock>
           </Button>
           <!--
                Klangbeispiele: drei kurze Phrasen, passend zum Instrument. Klick spielt eines in Schleife (mit den aktuellen
@@ -207,7 +200,7 @@
              kein senkrechtes Scrollen außen – die Seite bekommt die Fensterhöhe, die Listen scrollen selbst. -->
         <ScrollViewer x:Name="FmScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsFmEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -230,7 +223,7 @@
         <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
         <ScrollViewer x:Name="MonoScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsMonoEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -253,7 +246,7 @@
         <!-- Seite Klang mit fester Mindestbreite wie bei AF Mono: in schmalen Fenstern waagerecht scrollen. -->
         <ScrollViewer x:Name="OrganScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsOrganEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -276,7 +269,7 @@
         <!-- Seite Klang mit fester Mindestbreite wie bei AF Organ: in schmalen Fenstern waagerecht scrollen. -->
         <ScrollViewer x:Name="KeysScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsKeysEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -299,7 +292,7 @@
         <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
         <ScrollViewer x:Name="WaveScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsWaveEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -322,7 +315,7 @@
         <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
         <ScrollViewer x:Name="PolyScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsPolyEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -345,7 +338,7 @@
         <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
         <ScrollViewer x:Name="SawScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsSawEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -368,7 +361,7 @@
         <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
         <ScrollViewer x:Name="MateriaScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsMateriaEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -391,7 +384,7 @@
         <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
         <ScrollViewer x:Name="VectorScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsVectorEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -414,7 +407,7 @@
         <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
         <ScrollViewer x:Name="NebulaScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsNebulaEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -437,7 +430,7 @@
         <!-- Seite Klang mit fester Mindestbreite: in schmalen Fenstern waagerecht scrollen statt zusammenschieben. -->
         <ScrollViewer x:Name="PrismaScroller" Padding="16,14,16,10" IsVisible="{Binding ShowsPrismaEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
               <Setter Property="wpf:Triggers.Style">
@@ -459,7 +452,7 @@
         <!-- AF Pads: eigener Editor auf allen Stufen (Einsteiger: Bank A, vier große Regler, Kits) -->
         <ScrollViewer x:Name="PadsScroller" HorizontalScrollBarVisibility="Disabled" Padding="16,14,16,10" IsVisible="{Binding ShowsPadsEditor}">
           <ScrollViewer.Theme>
-            <ControlTheme TargetType="ScrollViewer">
+            <ControlTheme TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
               <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
               <Setter Property="wpf:Triggers.Style">
                 <wpf:TriggerCollection>

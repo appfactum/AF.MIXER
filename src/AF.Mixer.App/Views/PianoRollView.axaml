@@ -124,11 +124,7 @@
             <Button.ContextMenu>
               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ChordStampMenu}" />
             </Button.ContextMenu>
-            <TextBlock TextTrimming="CharacterEllipsis">
-              <Run Text="{loc:Loc Editor_ChordStamp}" Foreground="{DynamicResource Brush.Text.Secondary}" />
-              <Run Text=": " />
-              <Run Text="{Binding ChordStampText, Mode=OneWay}" />
-            </TextBlock>
+            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{loc:Loc Editor_ChordStamp}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text=": " /><Run Text="{Binding ChordStampText, Mode=OneWay}" /></TextBlock>
           </Button>
           <Button Theme="{StaticResource Button.Dropdown}" Margin="8,0,0,0" VerticalAlignment="Center" loc:DropDownMenu.OpensOnClick="True"
                   loc:ContextHelp.Title="{loc:Loc Editor_ViewMenu}" loc:ContextHelp.Key="Help_EditorViewMenu" AutomationProperties.Name="{loc:Loc Editor_ViewMenu}">
@@ -423,11 +419,7 @@
               <!-- Alle Akkorde der Tonart (zum Nachschlagen, eingeklappt) -->
               <ToggleButton x:Name="KeyChordsToggle" Theme="{StaticResource ToggleButton.Option}" Margin="0,12,0,6" HorizontalAlignment="Left"
                             loc:ContextHelp.Key="Help_ChordChoice">
-                <TextBlock>
-                  <Run Text="{loc:Loc ChordHelper_InKey}" />
-                  <Run Text=" " />
-                  <Run Text="{Binding ScaleText, Mode=OneWay}" />
-                </TextBlock>
+                <TextBlock><Run Text="{loc:Loc ChordHelper_InKey}" /><Run Text=" " /><Run Text="{Binding ScaleText, Mode=OneWay}" /></TextBlock>
               </ToggleButton>
               <ItemsControl ItemsSource="{Binding DiatonicChords}" ItemTemplate="{StaticResource ChordChoiceTemplate}" Margin="0,0,0,8"
                             IsVisible="{Binding IsChecked, ElementName=KeyChordsToggle}">

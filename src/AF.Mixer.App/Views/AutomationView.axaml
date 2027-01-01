@@ -103,9 +103,7 @@
             <Button.ContextMenu>
               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding GridMenu}" />
             </Button.ContextMenu>
-            <TextBlock TextTrimming="CharacterEllipsis">
-              <Run Text="{Binding GridText, Mode=OneWay}" />
-            </TextBlock>
+            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding GridText, Mode=OneWay}" /></TextBlock>
           </Button>
         </StackPanel>
       </Border>
@@ -132,7 +130,7 @@
           <ItemsControl>
             <!-- Vollbild: alle Kanäle; in den Details der Spur nur die gewählte Spur -->
             <ItemsControl.Theme>
-              <ControlTheme TargetType="ItemsControl">
+              <ControlTheme TargetType="ItemsControl" BasedOn="{StaticResource {x:Type ItemsControl}}">
                 <Setter Property="ItemsSource" Value="{Binding AutomationView.Rows}" />
                 <Setter Property="wpf:Triggers.Style">
                   <wpf:TriggerCollection>

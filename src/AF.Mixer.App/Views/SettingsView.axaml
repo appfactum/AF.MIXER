@@ -95,10 +95,7 @@
         <Button DockPanel.Dock="Top" Theme="{StaticResource Button.MenuText}" Foreground="{DynamicResource Brush.Accent.Text}" HorizontalAlignment="Left"
                 Margin="0,0,0,10" Command="{Binding DataContext.CloseSettingsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                 loc:ContextHelp.Key="Help_CloseSettings">
-          <TextBlock>
-            <Run Text="‹ " />
-            <Run Text="{loc:Loc Settings_Back}" />
-          </TextBlock>
+          <TextBlock><Run Text="‹ " /><Run Text="{loc:Loc Settings_Back}" /></TextBlock>
         </Button>
         <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Menu_Settings}" Theme="{StaticResource Text.SettingsHeading}" Margin="4,0,0,10" />
         <!-- Einstellung suchen: zeigt nur Bereiche, in denen der Begriff vorkommt -->
@@ -555,9 +552,7 @@
                     <Button.ContextMenu>
                       <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding MackieInputMenu}" />
                     </Button.ContextMenu>
-                    <TextBlock TextTrimming="CharacterEllipsis">
-                      <Run Text="{Binding MackieInputText, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding MackieInputText, Mode=OneWay}" /></TextBlock>
                   </Button>
                 </wpf:WpfDockPanel>
                 <wpf:WpfDockPanel Margin="0,0,0,6">
@@ -567,9 +562,7 @@
                     <Button.ContextMenu>
                       <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding MackieOutputMenu}" />
                     </Button.ContextMenu>
-                    <TextBlock TextTrimming="CharacterEllipsis">
-                      <Run Text="{Binding MackieOutputText, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding MackieOutputText, Mode=OneWay}" /></TextBlock>
                   </Button>
                 </wpf:WpfDockPanel>
                 <TextBlock Text="{Binding MackieStatusText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
@@ -600,9 +593,7 @@
                     <Button.ContextMenu>
                       <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding KeymapTemplateMenu}" />
                     </Button.ContextMenu>
-                    <TextBlock TextTrimming="CharacterEllipsis">
-                      <Run Text="{Binding KeymapTemplateName, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding KeymapTemplateName, Mode=OneWay}" /></TextBlock>
                   </Button>
                 </wpf:WpfDockPanel>
                 <TextBox Theme="{StaticResource TextBox.Search}" Text="{Binding ShortcutFilter, UpdateSourceTrigger=PropertyChanged}" Width="320"

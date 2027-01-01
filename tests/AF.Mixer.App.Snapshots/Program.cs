@@ -36,6 +36,7 @@ internal static class Program
         System.Diagnostics.Trace.AutoFlush = true;
         Mouse.Initialize();
         AF.Mixer.Wpf.MenuOptions.Initialize();
+        AF.Mixer.Wpf.TextLines.Initialize();
         AF.Mixer.Wpf.ThumbState.Initialize();
         LocalizationService.Instance.SetCulture(CultureInfo.GetCultureInfo("de"));
         ThemeService themeService = new();
@@ -49,6 +50,30 @@ internal static class Program
         {
             MainWindow window = new() { DataContext = s_main };
             capture(window, "main", 1600, 950);
+        }
+
+        // Bedienschritte am Hauptfenster: view:Name, click:x,y, double:x,y, right:x,y, hover:x,y, drag:x1,y1,x2,y2, type:Text
+        if (scenes.Any(scene => scene.Contains(':')))
+        {
+            MainWindow window = new() { DataContext = s_main, Width = 1600, Height = 950 };
+            WindowExtensions.TestWindows.Add(window);
+            window.Show();
+            settle();
+            int step = 0;
+            foreach (string scene in arguments.Skip(1).Where(candidate => candidate.Contains(':')))
+            {
+                perform(window, scene);
+                settle();
+                using WriteableBitmap? frame = window.CaptureRenderedFrame();
+                frame?.Save(Path.Combine(s_folder, $"step{++step:00}-{scene.Split(':')[0]}.png"), PngBitmapEncoderOptions.Default);
+            }
+
+            if (Environment.GetEnvironmentVariable("TREE") is { } stepDepth)
+            {
+                dump(window, 0, int.Parse(stepDepth, CultureInfo.InvariantCulture));
+            }
+
+            Environment.Exit(0);
         }
 
         foreach (InstrumentKind kind in Enum.GetValues<InstrumentKind>())
@@ -79,6 +104,59 @@ internal static class Program
         }
 
         Environment.Exit(0);
+    }
+
+    private static void settle()
+    {
+        for (int round = 0; round < 12; round++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+    }
+
+    private static void perform(MainWindow window, string scene)
+    {
+        string[] parts = scene.Split(':', 2);
+        if (parts[0] == "view")
+        {
+            s_main.ActiveView = Enum.Parse<WorkspaceView>(parts[1]);
+            return;
+        }
+
+        if (parts[0] == "type")
+        {
+            window.KeyTextInput(parts[1]);
+            return;
+        }
+
+        double[] numbers = [.. parts[1].Split(',').Select(number => double.Parse(number, CultureInfo.InvariantCulture))];
+        Avalonia.Point start = new(numbers[0], numbers[1]);
+        Avalonia.Input.MouseButton button = parts[0] == "right" ? Avalonia.Input.MouseButton.Right : Avalonia.Input.MouseButton.Left;
+        window.MouseMove(start);
+        if (parts[0] == "hover")
+        {
+            return;
+        }
+
+        window.MouseDown(start, button);
+        if (parts[0] == "drag")
+        {
+            for (int part = 1; part <= 10; part++)
+            {
+                window.MouseMove(new Avalonia.Point(start.X + ((numbers[2] - start.X) * part / 10.0), start.Y + ((numbers[3] - start.Y) * part / 10.0)), Avalonia.Input.RawInputModifiers.LeftMouseButton);
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            start = new(numbers[2], numbers[3]);
+        }
+
+        window.MouseUp(start, button);
+        if (parts[0] == "double")
+        {
+            window.MouseDown(start, button);
+            window.MouseUp(start, button);
+        }
     }
 
     private static void dump(Visual visual, int level, int depth)

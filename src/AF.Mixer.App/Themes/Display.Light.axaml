@@ -203,12 +203,12 @@
     <GradientStop Offset="1" Color="#00000000" />
   </LinearGradientBrush>
   <!-- relief-groove: Eingelassene Bahn (Schalter, Schieber, Segment-Schalter): Innenschatten 2 px von oben, unabhängig von der Höhe. -->
-  <LinearGradientBrush x:Key="Brush.Relief.Groove" StartPoint="0%,0%" EndPoint="0%,200%">
+  <LinearGradientBrush x:Key="Brush.Relief.Groove" StartPoint="0,0" EndPoint="0,2">
     <GradientStop Offset="0" Color="#B2000000" />
     <GradientStop Offset="1" Color="#00000000" />
   </LinearGradientBrush>
   <!-- relief-groove-side: Eingelassene senkrechte Bahn (Fader): Innenschatten 2 px von links. -->
-  <LinearGradientBrush x:Key="Brush.Relief.Groove.Side" StartPoint="0%,0%" EndPoint="200%,0%">
+  <LinearGradientBrush x:Key="Brush.Relief.Groove.Side" StartPoint="0,0" EndPoint="2,0">
     <GradientStop Offset="0" Color="#B2000000" />
     <GradientStop Offset="1" Color="#00000000" />
   </LinearGradientBrush>

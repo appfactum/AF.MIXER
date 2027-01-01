@@ -114,9 +114,7 @@
           <Button.ContextMenu>
             <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Menu}" />
           </Button.ContextMenu>
-          <TextBlock TextTrimming="CharacterEllipsis">
-            <Run Text="{Binding ValueText, Mode=OneWay}" />
-          </TextBlock>
+          <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ValueText, Mode=OneWay}" /></TextBlock>
         </Button>
       </StackPanel>
       <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource LockOverlayTemplate}" />
@@ -388,10 +386,7 @@
             <Button.ContextMenu>
               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Destination.Menu}" />
             </Button.ContextMenu>
-            <TextBlock Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis">
-              <Run Text="{Binding Destination.ValueText, Mode=OneWay}" />
-              <Run Text=" ▾" />
-            </TextBlock>
+            <TextBlock Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Destination.ValueText, Mode=OneWay}" /><Run Text=" ▾" /></TextBlock>
           </Button>
           <controls:RotaryKnob Grid.Column="1" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="18" Height="18" RingThickness="2" IsBipolar="True"
                                HorizontalAlignment="Center" VerticalAlignment="Center" DefaultValue="{Binding Amount.DefaultPosition, Mode=OneWay}"

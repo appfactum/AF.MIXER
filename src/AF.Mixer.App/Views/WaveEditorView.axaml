@@ -369,9 +369,7 @@
                           <Button.ContextMenu>
                             <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Menu}" />
                           </Button.ContextMenu>
-                          <TextBlock TextTrimming="CharacterEllipsis">
-                            <Run Text="{Binding ValueText, Mode=OneWay}" />
-                          </TextBlock>
+                          <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ValueText, Mode=OneWay}" /></TextBlock>
                         </Button>
                       </StackPanel>
                       <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource LockOverlayTemplate}" />

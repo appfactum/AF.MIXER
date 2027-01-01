@@ -1201,7 +1201,7 @@
     <Setter Property="BorderThickness" Value="{StaticResource Border.Hairline}" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize.Caption}" />
-    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="Height" Value="{StaticResource Size.Control.Sm}" />
     <Setter Property="MinWidth" Value="48" />
     <Setter Property="Padding" Value="8,0" />
@@ -1532,7 +1532,7 @@
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="Height" Value="{StaticResource Size.Control.Sm}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize.Caption}" />
-    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="ItemContainerTheme" Value="{StaticResource ComboBoxItem.Compact}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ComboBox">

@@ -44,11 +44,7 @@
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Command="{Binding ToggleRegistrationCommand}" MinWidth="40" Margin="8,0,0,0"
                       IsVisible="{Binding HasRegistrations}" AutomationProperties.Name="{loc:Loc Organ_Registration}" loc:ContextHelp.Title="{loc:Loc Organ_Registration}"
                       loc:ContextHelp.Key="Help_Organ_Registration">
-                <TextBlock>
-                  <Run Text="{loc:Loc Organ_RegistrationShort}" />
-                  <Run Text=" " />
-                  <Run Text="{Binding RegistrationText, Mode=OneWay}" FontWeight="Bold" />
-                </TextBlock>
+                <TextBlock><Run Text="{loc:Loc Organ_RegistrationShort}" /><Run Text=" " /><Run Text="{Binding RegistrationText, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
               </Button>
               <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
             </wpf:WpfDockPanel>
@@ -294,11 +290,7 @@
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Command="{Binding ToggleRegistrationCommand}" MinWidth="40" MinHeight="24"
                       Padding="8,0" IsVisible="{Binding HasRegistrations}" AutomationProperties.Name="{loc:Loc Organ_Registration}"
                       loc:ContextHelp.Title="{loc:Loc Organ_Registration}" loc:ContextHelp.Key="Help_Organ_Registration">
-                <TextBlock>
-                  <Run Text="{loc:Loc Organ_RegistrationShort}" />
-                  <Run Text=" " />
-                  <Run Text="{Binding RegistrationText, Mode=OneWay}" FontWeight="Bold" />
-                </TextBlock>
+                <TextBlock><Run Text="{loc:Loc Organ_RegistrationShort}" /><Run Text=" " /><Run Text="{Binding RegistrationText, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
               </Button>
               <TextBlock Text="{Binding Readout}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="15" VerticalAlignment="Center" />
             </wpf:WpfDockPanel>
@@ -539,9 +531,7 @@
                           <Button.ContextMenu>
                             <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Menu}" />
                           </Button.ContextMenu>
-                          <TextBlock TextTrimming="CharacterEllipsis">
-                            <Run Text="{Binding ValueText, Mode=OneWay}" />
-                          </TextBlock>
+                          <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding ValueText, Mode=OneWay}" /></TextBlock>
                         </Button>
                       </StackPanel>
                       <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource LockOverlayTemplate}" />
@@ -849,11 +839,7 @@
                       <Border Width="{Binding Width}" Height="14" Padding="1,0" CornerRadius="2"
                               Background="{Binding ColorKey, Converter={StaticResource ResourceKeyToBrush}}" ToolTip.Tip="{Binding Range}">
                         <TextBlock FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.On.Color}" HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                          <Run Text="{Binding Name, Mode=OneWay}" />
-                          <Run Text="  " />
-                          <Run Text="{Binding Range, Mode=OneWay}" />
-                        </TextBlock>
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Range, Mode=OneWay}" /></TextBlock>
                       </Border>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>

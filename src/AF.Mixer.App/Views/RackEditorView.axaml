@@ -74,9 +74,7 @@
           <Button.ContextMenu>
             <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding FullMenu}" />
           </Button.ContextMenu>
-          <TextBlock TextTrimming="CharacterEllipsis">
-            <Run Text="{Binding SummaryText, Mode=OneWay}" />
-          </TextBlock>
+          <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding SummaryText, Mode=OneWay}" /></TextBlock>
         </Button>
         <TextBlock Text="{Binding VoiceSource.Hint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,0,0" MaxWidth="260"
                    TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding VoiceSource.Hint}" />

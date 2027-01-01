@@ -88,11 +88,7 @@
             <wpf:WpfDockPanel Margin="0,0,0,6">
               <wpf:WpfLine DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Track.Orange}" StrokeThickness="2"
                            StrokeDashArray="1,1.5" />
-              <TextBlock Margin="8,0,0,0">
-                <Run Text="{loc:Loc Routing_KindSidechain}" />
-                <Run Text=" · " />
-                <Run Text="{loc:Loc Routing_KindVoice}" />
-              </TextBlock>
+              <TextBlock Margin="8,0,0,0"><Run Text="{loc:Loc Routing_KindSidechain}" /><Run Text=" · " /><Run Text="{loc:Loc Routing_KindVoice}" /></TextBlock>
             </wpf:WpfDockPanel>
             <wpf:WpfDockPanel>
               <wpf:WpfLine DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Border}" StrokeThickness="2" />
