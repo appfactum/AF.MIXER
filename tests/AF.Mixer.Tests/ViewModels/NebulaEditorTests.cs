@@ -210,7 +210,7 @@ public sealed class NebulaEditorTests
         // Texte aus dem Quelltext (Beschreibungen, Gründe, Lösungen) und aus der Oberfläche.
         string folder = repositoryFolder();
         IEnumerable<string> sources = Directory.EnumerateFiles(Path.Combine(folder, "src", "AF.Mixer.ViewModels", "Instruments"), "Nebula*.cs")
-            .Append(Path.Combine(folder, "src", "AF.Mixer.App", "Views", "NebulaEditorView.xaml"));
+            .Append(Path.Combine(folder, "src", "AF.Mixer.App", "Views", "NebulaEditorView.axaml"));
         foreach (string source in sources)
         {
             needed.AddRange(System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(source), "\"((?:Help_)?Nebula_[A-Za-z0-9_]*[A-Za-z0-9])\"|Loc (?<key>[A-Za-z0-9_]+)")

@@ -14,20 +14,20 @@ public sealed partial class XamlResourceTests
     public void EveryStaticResource_ExistsWhereItIsUsed()
     {
         string appFolder = Path.GetFullPath(Path.Combine(sourceFolder(), "..", "..", "..", "src", "AF.Mixer.App"));
-        string[] files = [.. Directory.EnumerateFiles(appFolder, "*.xaml", SearchOption.AllDirectories)
+        string[] files = [.. Directory.EnumerateFiles(appFolder, "*.axaml", SearchOption.AllDirectories)
             .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal) && !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal))];
         Assert.NotEmpty(files);
 
-        // Überall gilt, was in den Themen und in App.xaml steht; Ansichten binden außerdem eigene Wörterbücher ein.
+        // Überall gilt, was in den Themen und in App.axaml steht; Ansichten binden außerdem eigene Wörterbücher ein.
         HashSet<string> sharedKeys = [.. files
-            .Where(path => path.Contains(Path.DirectorySeparatorChar + "Themes" + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.GetFileName(path) == "App.xaml")
+            .Where(path => path.Contains(Path.DirectorySeparatorChar + "Themes" + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.GetFileName(path) == "App.axaml")
             .SelectMany(keysOf)];
         List<string> missing = [];
         foreach (string file in files)
         {
             string text = File.ReadAllText(file);
             HashSet<string> localKeys = [.. sharedKeys, .. keysWithMerged(appFolder, file)];
-            missing.AddRange(StaticReference().Matches(text).Select(match => match.Groups[1].Value).Distinct().Where(key => !localKeys.Contains(key)).Select(key => Path.GetFileName(file) + ": " + key));
+            missing.AddRange(StaticReference().Matches(text).Select(match => match.Groups[1].Value).Distinct().Where(key => !key.StartsWith("x:", StringComparison.Ordinal) && !localKeys.Contains(key)).Select(key => Path.GetFileName(file) + ": " + key));
         }
 
         Assert.True(missing.Count == 0, string.Join(Environment.NewLine, missing));
@@ -50,6 +50,6 @@ public sealed partial class XamlResourceTests
     [GeneratedRegex(@"\{StaticResource\s+(?:ResourceKey=)?([A-Za-z0-9_.]+)\s*\}")]
     private static partial Regex StaticReference();
 
-    [GeneratedRegex("Source=\"([^\"]+\\.xaml)\"")]
+    [GeneratedRegex("Source=\"([^\"]+\\.axaml)\"")]
     private static partial Regex MergedDictionary();
 }

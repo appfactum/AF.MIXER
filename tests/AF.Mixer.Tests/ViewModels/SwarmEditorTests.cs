@@ -150,7 +150,7 @@ public sealed class SwarmEditorTests
     public void Texts_ExistInBothLanguages()
     {
         string folder = RepositoryFolder();
-        string view = File.ReadAllText(Path.Combine(folder, "src", "AF.Mixer.App", "Views", "SwarmEditorView.xaml"));
+        string view = File.ReadAllText(Path.Combine(folder, "src", "AF.Mixer.App", "Views", "SwarmEditorView.axaml"));
         List<string> needed =
         [
             .. System.Text.RegularExpressions.Regex.Matches(view, "loc:Loc ([A-Za-z_]+)").Select(match => match.Groups[1].Value),

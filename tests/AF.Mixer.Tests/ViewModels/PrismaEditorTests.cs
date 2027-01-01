@@ -210,7 +210,7 @@ public sealed class PrismaEditorTests
         // Texte aus dem Quelltext (Beschreibungen, Gründe, Lösungen) und aus der Oberfläche.
         string folder = repositoryFolder();
         IEnumerable<string> sources = Directory.EnumerateFiles(Path.Combine(folder, "src", "AF.Mixer.ViewModels", "Instruments"), "Prisma*.cs")
-            .Append(Path.Combine(folder, "src", "AF.Mixer.App", "Views", "PrismaEditorView.xaml"));
+            .Append(Path.Combine(folder, "src", "AF.Mixer.App", "Views", "PrismaEditorView.axaml"));
         foreach (string source in sources)
         {
             needed.AddRange(System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(source), "\"((?:Help_)?Prisma_[A-Za-z0-9_]*[A-Za-z0-9])\"|Loc (?<key>[A-Za-z0-9_]+)")
