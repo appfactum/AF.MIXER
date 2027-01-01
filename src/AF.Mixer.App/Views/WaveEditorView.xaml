@@ -698,7 +698,7 @@
       <!-- Pad neben dem Detailfeld: Feld, Halten, „Pad spielt“, Grundton, Skala, Oktave. Ziele der Achsen, Federn und Physik
            stehen im Reiter „Pad-Ziele“ der Modulationsleiste. Feste Größe. -->
       <DataTemplate x:Key="CompactPadTemplate" DataType="{x:Type instruments:SoundPadViewModel}">
-        <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" Width="288" Height="300" Padding="12,8,12,10"
+        <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" Width="290" Height="300" Padding="12,8,12,10"
                 loc:ContextHelp.Title="{loc:Loc Mono_Pad}" loc:ContextHelp.Key="Help_Mono_Pad">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
@@ -774,20 +774,22 @@
 
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Seiten (ab Standard): Klang, Effekte, Klänge, Wellen (Experte) -->
-    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding ShowsPages, Converter={StaticResource BooleanToVisibility}}">
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Wave_Pages">
-        <StackPanel Orientation="Horizontal">
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Wave_PageTables}" IsChecked="{Binding IsTablesPage}"
-                       Visibility="{Binding IsExpert, Converter={StaticResource BooleanToVisibility}}" />
-        </StackPanel>
-      </Border>
-      <TextBlock Text="{loc:Loc Mono_MorphHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
-                 Foreground="{DynamicResource Brush.Status.Warn.Text}"
-                 Visibility="{Binding IsMorphActive, Converter={StaticResource BooleanToVisibility}}" />
-    </DockPanel>
+    <controls:GridHeight DockPanel.Dock="Top">
+      <DockPanel Margin="0,0,0,4" Visibility="{Binding ShowsPages, Converter={StaticResource BooleanToVisibility}}">
+        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Wave_Pages">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Wave_PageTables}" IsChecked="{Binding IsTablesPage}"
+                         Visibility="{Binding IsExpert, Converter={StaticResource BooleanToVisibility}}" />
+          </StackPanel>
+        </Border>
+        <TextBlock Text="{loc:Loc Mono_MorphHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
+                   Foreground="{DynamicResource Brush.Status.Warn.Text}"
+                   Visibility="{Binding IsMorphActive, Converter={StaticResource BooleanToVisibility}}" />
+      </DockPanel>
+    </controls:GridHeight>
 
     <!-- Seite Effekte: Quellen zum Ziehen auf einen Effekt-Regler (auf der Seite Klang liegt die Modulationsleiste). -->
     <Border DockPanel.Dock="Bottom" Style="{StaticResource Border.RaisedGroup}" Padding="6,4" Margin="0,10,0,0"
@@ -812,8 +814,12 @@
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <StackPanel Margin="0,0,12,0">
-          <controls:Plate Style="{StaticResource Border.FmSection}" VerticalAlignment="Top" loc:ContextHelp.Key="Help_Wave_BeginnerMacros">
+        <Grid Margin="0,0,10,0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <controls:Plate Style="{StaticResource Border.FmSection}" loc:ContextHelp.Key="Help_Wave_BeginnerMacros">
             <ItemsControl ItemsSource="{Binding BeginnerMacros}" ItemTemplate="{StaticResource BigMacroTemplate}" Focusable="False">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -822,7 +828,7 @@
               </ItemsControl.ItemsPanel>
             </ItemsControl>
           </controls:Plate>
-          <controls:Plate Style="{StaticResource Border.FmSection}" Margin="0,8,0,0" DataContext="{Binding OscillatorA}"
+          <controls:Plate Grid.Row="1" Style="{StaticResource Border.FmSection}" Margin="0,10,0,0" DataContext="{Binding OscillatorA}"
                   loc:ContextHelp.Title="{loc:Loc Wave_WaveDisplay}" loc:ContextHelp.Key="Help_Wave_WaveDisplay">
             <StackPanel>
               <TextBlock Text="{Binding TableName}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" />
@@ -833,8 +839,8 @@
                                          AutomationProperties.Name="{loc:Loc Wave_WaveDisplay}" />
             </StackPanel>
           </controls:Plate>
-        </StackPanel>
-        <ContentControl Grid.Column="1" Content="{Binding Pad}" ContentTemplate="{StaticResource PadTemplate}" VerticalAlignment="Top" Focusable="False" />
+        </Grid>
+        <ContentControl Grid.Column="1" Content="{Binding Pad}" ContentTemplate="{StaticResource PadTemplate}" Focusable="False" />
       </Grid>
 
       <!-- Klang: Signalweg oben, Detailfeld und Pad, Modulationsleiste unten. Vier feste Kästen für den Layout-Modus. -->
@@ -849,7 +855,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <controls:Plate Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Wave_SignalPath" Padding="6,8" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Wave_SignalPath" Padding="6,8" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_SignalPathTitle}" loc:ContextHelp.Key="Help_Wave_SignalPath">
           <Grid>
             <!-- Linie des Signals hinter den Feldern -->
@@ -864,15 +870,15 @@
           </Grid>
         </controls:Plate>
 
-        <controls:Plate Grid.Row="1" Grid.Column="0" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Wave_Detail" Height="300" Padding="14,10" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="1" Grid.Column="0" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Wave_Detail" Height="300" Padding="14,10" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{Binding SignalPath.SelectedModule.Title}" loc:ContextHelp.Key="Help_Wave_Detail">
           <ContentControl Content="{Binding SignalPath.SelectedModule}" ContentTemplate="{StaticResource ModuleDetailTemplate}" Focusable="False" />
         </controls:Plate>
 
         <ContentControl Grid.Row="1" Grid.Column="1" Content="{Binding Pad}" ContentTemplate="{StaticResource CompactPadTemplate}" VerticalAlignment="Top"
-                        Margin="8,0,0,8" Focusable="False" />
+                        Margin="10,0,0,10" Focusable="False" />
 
-        <controls:Plate Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Wave_ModulationStrip" Height="214"
+        <controls:Plate Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Wave_ModulationStrip" Height="220"
                 Padding="12,6,12,10" VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_ModulationTitle}" loc:ContextHelp.Key="Help_Wave_ModulationStrip">
           <DockPanel>
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,0,0,6" Margin="0,0,0,8">
@@ -901,29 +907,46 @@
 
       <!-- Wellen-Editor (Experte) -->
       <StackPanel DataContext="{Binding Tables}" Visibility="{Binding DataContext.ShowsTablesPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibility}}">
-        <DockPanel Margin="0,0,0,8">
-          <Border DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
-            <StackPanel Orientation="Horizontal">
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="A" IsChecked="{Binding IsOscillatorA}" AutomationProperties.Name="{loc:Loc Wave_OscillatorA}" loc:ContextHelp.Key="Help_Wave_OscillatorA" />
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="B" IsChecked="{Binding IsOscillatorB}" AutomationProperties.Name="{loc:Loc Wave_OscillatorB}" loc:ContextHelp.Key="Help_Wave_OscillatorB" />
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="C" IsChecked="{Binding IsOscillatorC}" AutomationProperties.Name="{loc:Loc Wave_OscillatorC}" loc:ContextHelp.Key="Help_Wave_OscillatorC" />
-            </StackPanel>
-          </Border>
-          <TextBlock DockPanel.Dock="Left" Text="{Binding TableName}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="0,0,12,0" />
-          <TextBlock Text="{Binding SelectedFrameText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
-        </DockPanel>
+        <!-- Alles ohne eigenen Kasten steht über den Kästen: Im Layout-Modus bleibt es so an seinem Platz. -->
+        <controls:GridHeight>
+          <StackPanel>
+            <DockPanel Margin="0,0,0,8">
+              <Border DockPanel.Dock="Left" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="A" IsChecked="{Binding IsOscillatorA}" AutomationProperties.Name="{loc:Loc Wave_OscillatorA}" loc:ContextHelp.Key="Help_Wave_OscillatorA" />
+                  <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="B" IsChecked="{Binding IsOscillatorB}" AutomationProperties.Name="{loc:Loc Wave_OscillatorB}" loc:ContextHelp.Key="Help_Wave_OscillatorB" />
+                  <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="C" IsChecked="{Binding IsOscillatorC}" AutomationProperties.Name="{loc:Loc Wave_OscillatorC}" loc:ContextHelp.Key="Help_Wave_OscillatorC" />
+                </StackPanel>
+              </Border>
+              <TextBlock DockPanel.Dock="Left" Text="{Binding TableName}" Style="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <TextBlock Text="{Binding SelectedFrameText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+            </DockPanel>
 
-        <controls:WavetableDisplay controls:DisplayScope.IsScreen="True" Height="70" IsStrip="True" Frames="{Binding Frames}" SelectedIndex="{Binding SelectedFrame}"
-                                   Background="{DynamicResource Brush.Surface.Lane}" Accent="{DynamicResource Brush.Accent}" GuideBrush="{DynamicResource Brush.Text.Secondary}"
-                                   AutomationProperties.Name="{loc:Loc Wave_FrameStrip}" loc:ContextHelp.Title="{loc:Loc Wave_FrameStrip}" loc:ContextHelp.Key="Help_Wave_FrameStrip" />
+            <controls:WavetableDisplay controls:DisplayScope.IsScreen="True" Height="70" IsStrip="True" Frames="{Binding Frames}" SelectedIndex="{Binding SelectedFrame}"
+                                       Background="{DynamicResource Brush.Surface.Lane}" Accent="{DynamicResource Brush.Accent}" GuideBrush="{DynamicResource Brush.Text.Secondary}"
+                                       AutomationProperties.Name="{loc:Loc Wave_FrameStrip}" loc:ContextHelp.Title="{loc:Loc Wave_FrameStrip}" loc:ContextHelp.Key="Help_Wave_FrameStrip" />
 
-        <Grid Margin="0,8,0,0">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="12" />
-            <ColumnDefinition Width="*" />
-          </Grid.ColumnDefinitions>
-          <controls:Plate Style="{StaticResource Border.FmSection}" loc:ContextHelp.Title="{loc:Loc Wave_FrameView}" loc:ContextHelp.Key="Help_Wave_FrameView">
+            <WrapPanel Orientation="Horizontal" Margin="0,8,0,0">
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_ImportWave}" Command="{Binding ImportWaveCommand}" Margin="0,0,6,6"
+                      AutomationProperties.Name="{loc:Loc Wave_ImportWave}" loc:ContextHelp.Title="{loc:Loc Wave_ImportWave}" loc:ContextHelp.Key="Help_Wave_ImportWave" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_FromAudio}" Command="{Binding FromAudioCommand}" Margin="0,0,6,6"
+                      AutomationProperties.Name="{loc:Loc Wave_FromAudio}" loc:ContextHelp.Title="{loc:Loc Wave_FromAudio}" loc:ContextHelp.Key="Help_Wave_FromAudio" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_Interpolate}" Command="{Binding InterpolateCommand}" Margin="0,0,6,6"
+                      AutomationProperties.Name="{loc:Loc Wave_Interpolate}" loc:ContextHelp.Title="{loc:Loc Wave_Interpolate}" loc:ContextHelp.Key="Help_Wave_Interpolate" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_AddFrame}" Command="{Binding AddFrameCommand}" Margin="0,0,6,6"
+                      AutomationProperties.Name="{loc:Loc Wave_AddFrame}" loc:ContextHelp.Title="{loc:Loc Wave_AddFrame}" loc:ContextHelp.Key="Help_Wave_AddFrame" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_RemoveFrame}" Command="{Binding RemoveFrameCommand}" Margin="0,0,6,6"
+                      AutomationProperties.Name="{loc:Loc Wave_RemoveFrame}" loc:ContextHelp.Title="{loc:Loc Wave_RemoveFrame}" loc:ContextHelp.Key="Help_Wave_RemoveFrame" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_Normalize}" Command="{Binding NormalizeCommand}" Margin="0,0,6,6"
+                      AutomationProperties.Name="{loc:Loc Wave_Normalize}" loc:ContextHelp.Title="{loc:Loc Wave_Normalize}" loc:ContextHelp.Key="Help_Wave_Normalize" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_RevertTable}" Command="{Binding RevertCommand}" Margin="0,0,6,6"
+                      AutomationProperties.Name="{loc:Loc Wave_RevertTable}" loc:ContextHelp.Title="{loc:Loc Wave_RevertTable}" loc:ContextHelp.Key="Help_Wave_RevertTable" />
+            </WrapPanel>
+          </StackPanel>
+        </controls:GridHeight>
+
+        <controls:GridColumns>
+          <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Wave_FrameView" loc:ContextHelp.Title="{loc:Loc Wave_FrameView}" loc:ContextHelp.Key="Help_Wave_FrameView">
             <StackPanel>
               <TextBlock Text="{loc:Loc Wave_FrameView}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" />
               <!-- Dreidimensional wie das große Bild des Oszillators: alle Wellen der Tabelle als Stapel, die gewählte in der
@@ -935,7 +958,7 @@
                                          AutomationProperties.Name="{loc:Loc Wave_FrameView}" loc:ContextHelp.Title="{loc:Loc Wave_FrameView}" loc:ContextHelp.Key="Help_Wave_FrameView" />
             </StackPanel>
           </controls:Plate>
-          <controls:Plate Grid.Column="2" Style="{StaticResource Border.FmSection}" loc:ContextHelp.Title="{loc:Loc Wave_Harmonics}" loc:ContextHelp.Key="Help_Wave_Harmonics">
+          <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Wave_Harmonics" loc:ContextHelp.Title="{loc:Loc Wave_Harmonics}" loc:ContextHelp.Key="Help_Wave_Harmonics">
             <StackPanel>
               <TextBlock Text="{loc:Loc Wave_Harmonics}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" />
               <controls:BarEditor controls:DisplayScope.IsScreen="True" Height="180" Editor="{Binding}" Values="{Binding Values}"
@@ -943,24 +966,7 @@
                                   AutomationProperties.Name="{loc:Loc Wave_Harmonics}" />
             </StackPanel>
           </controls:Plate>
-        </Grid>
-
-        <WrapPanel Orientation="Horizontal" Margin="0,8,0,0">
-          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_ImportWave}" Command="{Binding ImportWaveCommand}" Margin="0,0,6,6"
-                  AutomationProperties.Name="{loc:Loc Wave_ImportWave}" loc:ContextHelp.Title="{loc:Loc Wave_ImportWave}" loc:ContextHelp.Key="Help_Wave_ImportWave" />
-          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_FromAudio}" Command="{Binding FromAudioCommand}" Margin="0,0,6,6"
-                  AutomationProperties.Name="{loc:Loc Wave_FromAudio}" loc:ContextHelp.Title="{loc:Loc Wave_FromAudio}" loc:ContextHelp.Key="Help_Wave_FromAudio" />
-          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_Interpolate}" Command="{Binding InterpolateCommand}" Margin="0,0,6,6"
-                  AutomationProperties.Name="{loc:Loc Wave_Interpolate}" loc:ContextHelp.Title="{loc:Loc Wave_Interpolate}" loc:ContextHelp.Key="Help_Wave_Interpolate" />
-          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_AddFrame}" Command="{Binding AddFrameCommand}" Margin="0,0,6,6"
-                  AutomationProperties.Name="{loc:Loc Wave_AddFrame}" loc:ContextHelp.Title="{loc:Loc Wave_AddFrame}" loc:ContextHelp.Key="Help_Wave_AddFrame" />
-          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_RemoveFrame}" Command="{Binding RemoveFrameCommand}" Margin="0,0,6,6"
-                  AutomationProperties.Name="{loc:Loc Wave_RemoveFrame}" loc:ContextHelp.Title="{loc:Loc Wave_RemoveFrame}" loc:ContextHelp.Key="Help_Wave_RemoveFrame" />
-          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_Normalize}" Command="{Binding NormalizeCommand}" Margin="0,0,6,6"
-                  AutomationProperties.Name="{loc:Loc Wave_Normalize}" loc:ContextHelp.Title="{loc:Loc Wave_Normalize}" loc:ContextHelp.Key="Help_Wave_Normalize" />
-          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Wave_RevertTable}" Command="{Binding RevertCommand}" Margin="0,0,6,6"
-                  AutomationProperties.Name="{loc:Loc Wave_RevertTable}" loc:ContextHelp.Title="{loc:Loc Wave_RevertTable}" loc:ContextHelp.Key="Help_Wave_RevertTable" />
-        </WrapPanel>
+        </controls:GridColumns>
       </StackPanel>
     </Grid>
   </DockPanel>

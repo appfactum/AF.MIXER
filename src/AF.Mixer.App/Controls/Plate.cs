@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using AF.Mixer.ViewModels.Instruments;
 
 namespace AF.Mixer.App.Controls;
 
@@ -155,6 +156,14 @@ public class Plate : Border
     protected override Size MeasureOverride(Size constraint)
     {
         Size size = base.MeasureOverride(constraint);
+        if (FreeLayout.GetIsItem(this) && FreeLayout.GetSnapsSizes(this))
+        {
+            // Kasten in einem Instrument-Fenster: Breite und Höhe sind immer ganze Rasterschritte.
+            size = new Size(
+                Math.Min(constraint.Width, EditorLayoutViewModel.SnapUp(size.Width)),
+                Math.Min(constraint.Height, EditorLayoutViewModel.SnapUp(size.Height)));
+        }
+
         _underlay.Measure(size);
         _overlay.Measure(size);
         return size;

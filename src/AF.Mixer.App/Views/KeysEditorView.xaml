@@ -693,7 +693,7 @@
       <!-- Pad neben dem Detailfeld: Feld, Halten, „Pad spielt“, Grundton, Skala, Oktave. Ziele der Achsen, Federn, Physik und
            die Morph-Ecken stehen in den Reitern der Leiste. Feste Größe. -->
       <DataTemplate x:Key="CompactPadTemplate" DataType="{x:Type instruments:SoundPadViewModel}">
-        <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" Width="288" Height="300" Padding="12,8,12,10"
+        <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" Width="290" Height="300" Padding="12,8,12,10"
                 loc:ContextHelp.Title="{loc:Loc Mono_Pad}" loc:ContextHelp.Key="Help_Mono_Pad">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
@@ -769,31 +769,33 @@
 
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopf (ab Standard): Seiten Klang · Klänge, auf der Seite Klang die Schicht und die Spielweise -->
-    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding ShowsPages, Converter={StaticResource BooleanToVisibility}}">
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Keys_Pages">
-        <StackPanel Orientation="Horizontal">
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="KeysEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="KeysEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
-        </StackPanel>
-      </Border>
-      <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}"
-                  loc:ContextHelp.Title="{loc:Loc Keys_LayerHead}" loc:ContextHelp.Key="Help_Keys_LayerTabs">
-        <TextBlock Text="{loc:Loc Keys_LayerHead}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="2">
-          <ItemsControl ItemsSource="{Binding LayerTabs}" ItemTemplate="{StaticResource LayerSegmentTemplate}" Focusable="False">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-          </ItemsControl>
+    <controls:GridHeight DockPanel.Dock="Top">
+      <DockPanel Margin="0,0,0,4" Visibility="{Binding ShowsPages, Converter={StaticResource BooleanToVisibility}}">
+        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Keys_Pages">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="KeysEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="KeysEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
+          </StackPanel>
         </Border>
-        <TextBlock Text="{Binding ModeText}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" />
-      </StackPanel>
-      <TextBlock Text="{loc:Loc Keys_MorphHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
-                 Foreground="{DynamicResource Brush.Status.Warn.Text}"
-                 Visibility="{Binding IsMorphActive, Converter={StaticResource BooleanToVisibility}}" />
-    </DockPanel>
+        <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}"
+                    loc:ContextHelp.Title="{loc:Loc Keys_LayerHead}" loc:ContextHelp.Key="Help_Keys_LayerTabs">
+          <TextBlock Text="{loc:Loc Keys_LayerHead}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <Border Style="{StaticResource Border.RaisedGroup}" Padding="2">
+            <ItemsControl ItemsSource="{Binding LayerTabs}" ItemTemplate="{StaticResource LayerSegmentTemplate}" Focusable="False">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+          </Border>
+          <TextBlock Text="{Binding ModeText}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" />
+        </StackPanel>
+        <TextBlock Text="{loc:Loc Keys_MorphHint}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
+                   Foreground="{DynamicResource Brush.Status.Warn.Text}"
+                   Visibility="{Binding IsMorphActive, Converter={StaticResource BooleanToVisibility}}" />
+      </DockPanel>
+    </controls:GridHeight>
 
     <Grid>
       <!-- Einsteiger: alle Modelle (Schicht A), drei große Regler und das Pad -->
@@ -803,14 +805,14 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <WrapPanel Orientation="Horizontal" VerticalAlignment="Top">
-          <controls:Plate Style="{StaticResource Border.FmSection}" Margin="0,0,8,8" VerticalAlignment="Top" MaxWidth="600"
+          <controls:Plate Style="{StaticResource Border.FmSection}" Margin="0,0,10,10" MaxWidth="600"
                   loc:ContextHelp.Title="{loc:Loc Keys_Model}" loc:ContextHelp.Key="Help_Keys_Model">
             <StackPanel>
               <TextBlock Text="{loc:Loc Keys_Model}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
               <ItemsControl ItemsSource="{Binding BeginnerTiles}" ItemTemplate="{StaticResource ModelTileTemplate}" ItemsPanel="{StaticResource TabRow}" Focusable="False" />
             </StackPanel>
           </controls:Plate>
-          <controls:Plate Style="{StaticResource Border.FmSection}" Margin="0,0,8,8" VerticalAlignment="Top"
+          <controls:Plate Style="{StaticResource Border.FmSection}" Margin="0,0,10,10"
                   loc:ContextHelp.Title="{loc:Loc Keys_BeginnerSound}" loc:ContextHelp.Key="Help_Keys_BeginnerSound">
             <StackPanel>
               <TextBlock Text="{loc:Loc Keys_BeginnerSound}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,4" />
@@ -824,7 +826,7 @@
             </StackPanel>
           </controls:Plate>
         </WrapPanel>
-        <ContentControl Grid.Column="1" Content="{Binding Pad}" ContentTemplate="{StaticResource PadTemplate}" VerticalAlignment="Top" Margin="8,0,0,0" Focusable="False" />
+        <ContentControl Grid.Column="1" Content="{Binding Pad}" ContentTemplate="{StaticResource PadTemplate}" VerticalAlignment="Top" Margin="10,0,0,0" Focusable="False" />
       </Grid>
 
       <!-- Klang: Signalweg oben, Detailfeld und Pad, Leiste unten. Vier feste Kästen für den Layout-Modus. -->
@@ -839,7 +841,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <controls:Plate Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Keys_SignalPath" Padding="6,8" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Keys_SignalPath" Padding="6,8" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_SignalPathTitle}" loc:ContextHelp.Key="Help_Keys_SignalPath">
           <Grid>
             <!-- Linie des Signals hinter den Feldern -->
@@ -854,15 +856,15 @@
           </Grid>
         </controls:Plate>
 
-        <controls:Plate Grid.Row="1" Grid.Column="0" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Keys_Detail" Height="300" Padding="14,10" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="1" Grid.Column="0" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Keys_Detail" Height="300" Padding="14,10" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{Binding SignalPath.SelectedModule.Title}" loc:ContextHelp.Key="Help_Keys_Detail">
           <ContentControl Content="{Binding SignalPath.SelectedModule}" ContentTemplate="{StaticResource ModuleDetailTemplate}" Focusable="False" />
         </controls:Plate>
 
         <ContentControl Grid.Row="1" Grid.Column="1" Content="{Binding Pad}" ContentTemplate="{StaticResource CompactPadTemplate}" VerticalAlignment="Top"
-                        Margin="8,0,0,8" Focusable="False" />
+                        Margin="10,0,0,10" Focusable="False" />
 
-        <controls:Plate Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Keys_ModulationStrip" Height="214"
+        <controls:Plate Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Keys_ModulationStrip" Height="220"
                 Padding="12,6,12,10" VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Keys_StripTitle}" loc:ContextHelp.Key="Help_Keys_Strip">
           <DockPanel>
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,0,0,6" Margin="0,0,0,8">

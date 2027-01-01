@@ -57,7 +57,7 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
       <Setter Property="Padding" Value="14,12" />
-      <Setter Property="Margin" Value="0,0,0,12" />
+      <Setter Property="Margin" Value="0,0,0,10" />
     </Style>
   </controls:ChromeWindow.Resources>
 

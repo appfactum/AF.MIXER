@@ -21,7 +21,7 @@
     </Grid.ColumnDefinitions>
 
     <!-- Kategorien -->
-    <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_Categories" Margin="0,0,8,0" loc:ContextHelp.Key="{Binding CategoriesHelpKey}">
+    <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_Categories" Margin="0,0,10,0" loc:ContextHelp.Key="{Binding CategoriesHelpKey}">
       <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{loc:Loc FmPresets_Categories}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" />
         <ListBox Style="{StaticResource ListBox.Plain}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
@@ -49,7 +49,7 @@
     </controls:Plate>
 
     <!-- Suche und Liste -->
-    <controls:Plate Grid.Column="1" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_List" Margin="0,0,8,0" loc:ContextHelp.Key="Help_FmPresetList">
+    <controls:Plate Grid.Column="1" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_List" Margin="0,0,10,0" loc:ContextHelp.Key="Help_FmPresetList">
       <DockPanel>
         <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
           <TextBox Style="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -85,7 +85,7 @@
     <!-- Speichern, Import, Meldung und Ordner: EIN Kasten. Im Layout-Modus lässt er sich als Ganzes verschieben und in der
          Größe ändern – Meldung und Ordner-Anzeige gehören dazu und bleiben an ihrem Platz. Der Rollbalken liegt im Kasten
          (ein Rollbereich um frei anordenbare Kästen würde sie beim Verschieben abschneiden). -->
-    <controls:Plate Grid.Column="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_Save" VerticalAlignment="Top" loc:ContextHelp.Key="Help_FmPresetSave">
+    <controls:Plate Grid.Column="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_Save" loc:ContextHelp.Key="Help_FmPresetSave">
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <StackPanel>
           <StackPanel IsEnabled="{Binding HasLibrary}">
