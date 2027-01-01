@@ -31,7 +31,10 @@ public class ChromeWindow : Window
     public static readonly StyledProperty<Thickness> FramePaddingProperty = DependencyProperty.Register<ChromeWindow, Thickness>(
         nameof(FramePadding), new PropertyMetadata(default(Thickness)));
 
-    private static readonly Avalonia.Styling.ControlTheme s_noDecorations = new(typeof(Avalonia.Controls.Chrome.WindowDrawnDecorations));
+    private static readonly Avalonia.Styling.ControlTheme s_noDecorations = new(typeof(Avalonia.Controls.Chrome.WindowDrawnDecorations))
+    {
+        Setters = { new Avalonia.Styling.Setter(Avalonia.Controls.Chrome.WindowDrawnDecorations.TemplateProperty, new EmptyDecorations()) },
+    };
 
     private const int DwmWindowCornerPreferenceAttribute = 33;
     private const int DwmWindowCornerPreferenceRound = 2;
@@ -136,6 +139,17 @@ public class ChromeWindow : Window
         {
             Avalonia.Controls.Chrome.WindowDecorationProperties.SetElementRole(part, role);
         }
+    }
+
+    /// <summary>Leere Titelzeile von Avalonia: gezeichnet wird sie von der Vorlage des Fensters.</summary>
+    private sealed class EmptyDecorations : Avalonia.Controls.Chrome.IWindowDrawnDecorationsTemplate
+    {
+        /// <inheritdoc />
+        public Avalonia.Controls.Templates.TemplateResult<Avalonia.Controls.Chrome.WindowDrawnDecorationsContent> Build()
+            => new(new Avalonia.Controls.Chrome.WindowDrawnDecorationsContent(), new Avalonia.Controls.NameScope());
+
+        /// <inheritdoc />
+        object? Avalonia.Styling.ITemplate.Build() => Build();
     }
 
     private void UpdateFramePadding()

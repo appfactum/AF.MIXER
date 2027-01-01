@@ -62,6 +62,11 @@ is not distributed: AF.MIXER only reads it from the Windows folder of the user's
 AF Nebula also renders its factory recordings of real instruments from this bundled bank.
 SoundFont is a registered trademark of Creative Technology Ltd.
 
+User interface:
+Avalonia (AvaloniaUI OÜ and contributors, https://github.com/AvaloniaUI/Avalonia, MIT) draws the windows and controls. It
+brings SkiaSharp and HarfBuzzSharp (https://github.com/mono/SkiaSharp, MIT), HarfBuzz (https://github.com/harfbuzz/harfbuzz,
+MIT-style "Old MIT") and ANGLE (The ANGLE Project Authors, https://chromium.googlesource.com/angle/angle, BSD-3-Clause).
+
 Visualizer:
 SkiaSharp (.NET Foundation and contributors, https://github.com/mono/SkiaSharp, MIT) draws the pictures; it contains Skia
 (Google LLC, https://skia.org, BSD-3-Clause). The style "Type poster" uses the typeface Anton (Copyright 2020 The Anton

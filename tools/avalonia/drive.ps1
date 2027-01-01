@@ -105,6 +105,16 @@ if ($window) {
   Click 760 21 2; Start-Sleep -Seconds 2; Shot 'maximiert'; Click 760 21 2; Start-Sleep -Seconds 2; Shot 'wiederhergestellt'
   Drag 760 21 800 60; Shot 'fenster-verschoben'; MoveMouse 800 60; Drag 800 60 760 21; MoveMouse 1420 21; Start-Sleep -Milliseconds 800; MoveMouse 1535 21; Start-Sleep -Seconds 2; Shot 'maximieren-auswahl'; MoveMouse 800 500; Start-Sleep -Seconds 1; Drag 1599 500 1500 500; Shot 'schmaler'; Drag 1499 500 1599 500
   Click 1232 21; Start-Sleep -Seconds 2; Shot 'hell'; Click 145 123; Start-Sleep -Seconds 1; Shot 'hell-mixer'; Click 1355 21; Start-Sleep -Seconds 2; Shot 'englisch'; Click 1517 75; Start-Sleep -Seconds 1; Click 62 123; Start-Sleep -Seconds 1; Shot 'experte'
+  Click 1232 21
+  # Textfeld: Tippen, Markieren, Löschen; danach die Seiten der Einstellungen
+  Key 0x1B; Key 0x11, 0xBC; Start-Sleep -Seconds 1
+  $row = 181; foreach ($page in 1..12) { Click 110 $row; Shot "einstellung-$page"; $row += 35 }
+  Click 30 140; Click 62 123; Start-Sleep -Seconds 1
+  Click 1460 225; foreach ($letter in 0x42, 0x41, 0x53, 0x53) { Key $letter }; Start-Sleep -Seconds 1; Shot 'suche'
+  Key 0x11, 0x41; Key 0x2E; Shot 'suche-leer'
+  Click 1420 184; Start-Sleep -Seconds 1; Shot 'loops'
+  Click 1485 184; Start-Sleep -Seconds 1; Shot 'dateien'
+  Click 1545 184; Start-Sleep -Seconds 1; Shot 'plugins'
   $process.Refresh(); Note "läuft noch: $(-not $process.HasExited)"
   if (-not $process.HasExited) { $process.CloseMainWindow() | Out-Null; Start-Sleep -Seconds 4; Shot 'schliessen' }
 }
