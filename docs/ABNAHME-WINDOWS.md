@@ -2538,3 +2538,8 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 251.2 Fenster bei laufender Anzeige schmaler und breiter ziehen: Abstände bleiben gleich, die Kästen folgen in ganzen Rasterschritten.
 - [ ] 251.3 Windows-Skalierung 125 % und 150 %: wie 251.1.
 - [ ] 251.4 Einen Kasten verschieben, Modus verlassen, Fenster neu öffnen: Die eigene Anordnung ist da.
+
+## 252. Browser: Auswahlfelder
+
+- [ ] 252.1 Spielplatz öffnen und zurück ins Arrangement: „Instrument“ und „Art“ zeigen weiter ihre Wahl, auch wenn vorher ein Instrument gewählt war.
+- [ ] 252.2 Sprache umschalten: Die Felder in „Klänge“ und „Loops“ sind gefüllt und übersetzt.
