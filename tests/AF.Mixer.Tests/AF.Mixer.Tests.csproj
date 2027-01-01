@@ -16,5 +16,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AF.Mixer.ViewModels\AF.Mixer.ViewModels.csproj" />
     <ProjectReference Include="..\..\src\AF.Mixer.PluginHost\AF.Mixer.PluginHost.csproj" />
+    <ProjectReference Include="..\..\src\AF.Mixer.Audio.Linux\AF.Mixer.Audio.Linux.csproj" Condition="'$(AfMixerSystem)' == 'linux'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(AfMixerSystem)' != 'linux'">
+    <Compile Remove="Linux\**" />
   </ItemGroup>
 </Project>

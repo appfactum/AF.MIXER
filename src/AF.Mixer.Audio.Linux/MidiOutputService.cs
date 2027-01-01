@@ -69,6 +69,18 @@ public sealed unsafe class MidiOutputService : IMidiOutputService
     /// <inheritdoc />
     public void SendShortMessage(int status, int data1, int data2)
     {
+        lock (_gate)
+        {
+            if (_sequencer is { } sequencer)
+            {
+                Send(sequencer, status, data1, data2);
+            }
+        }
+    }
+
+    /// <summary>Schickt eine kurze Nachricht an alles, was mit dem Anschluss verbunden ist.</summary>
+    internal static void Send(AlsaSequencer sequencer, int status, int data1, int data2)
+    {
         SequencerEvent message = new() { Channel = (byte)(status & 0x0F) };
         switch (status & 0xF0)
         {
@@ -94,7 +106,7 @@ public sealed unsafe class MidiOutputService : IMidiOutputService
                 return;
         }
 
-        send(message);
+        send(sequencer, message);
     }
 
     /// <inheritdoc />
@@ -107,27 +119,25 @@ public sealed unsafe class MidiOutputService : IMidiOutputService
 
             // Der Zeiger steht ohne Ausrichtung gleich hinter der Länge.
             Unsafe.WriteUnaligned((byte*)&systemExclusive + 20, (IntPtr)bytes);
-            send(systemExclusive);
+            lock (_gate)
+            {
+                if (_sequencer is { } sequencer)
+                {
+                    send(sequencer, systemExclusive);
+                }
+            }
         }
     }
 
     /// <inheritdoc />
     public void Dispose() => Close();
 
-    private void send(SequencerEvent message)
+    private static void send(AlsaSequencer sequencer, SequencerEvent message)
     {
-        lock (_gate)
-        {
-            if (_sequencer is not { } sequencer)
-            {
-                return;
-            }
-
-            message.Queue = SendDirectly;
-            message.SourcePort = (byte)sequencer.OwnPort;
-            message.DestinationClient = AllSubscribers;
-            message.DestinationPort = SendDirectly;
-            _ = snd_seq_event_output_direct(sequencer.Handle, &message);
-        }
+        message.Queue = SendDirectly;
+        message.SourcePort = (byte)sequencer.OwnPort;
+        message.DestinationClient = AllSubscribers;
+        message.DestinationPort = SendDirectly;
+        _ = snd_seq_event_output_direct(sequencer.Handle, &message);
     }
 }

@@ -70,14 +70,29 @@ internal static unsafe partial class AlsaInterop
         public short ReturnedEvents;
     }
 
+    // Die Bibliothek schreibt jeden vergeblichen Versuch auf die Konsole; gemeldet wird hier über Rückgabewerte.
+    static AlsaInterop()
+    {
+        if (NativeLibrary.TryLoad(Library, out _))
+        {
+            _ = snd_lib_error_set_handler(&ignoreError);
+        }
+    }
+
     /// <summary>Text zu einem Fehler.</summary>
     public static string ErrorText(int error) => Marshal.PtrToStringUTF8(snd_strerror(error)) ?? error.ToString(CultureInfo.InvariantCulture);
 
     [LibraryImport(Library)]
     private static partial IntPtr snd_strerror(int error);
 
+    // In C mit veränderlicher Zahl von Argumenten; die festen davor genügen, um sie zu übergehen.
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void ignoreError(IntPtr file, int line, IntPtr function, int error, IntPtr format)
+    {
+    }
+
     [LibraryImport(Library)]
-    public static partial int snd_lib_error_set_handler(IntPtr handler);
+    private static partial int snd_lib_error_set_handler(delegate* unmanaged[Cdecl]<IntPtr, int, IntPtr, int, IntPtr, void> handler);
 
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
     public static partial int snd_pcm_open(out IntPtr pcm, string name, int direction, int mode);

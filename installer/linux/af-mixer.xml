@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-af-mixer-project">
+    <comment>AF.MIXER project</comment>
+    <comment xml:lang="de">AF.MIXER-Projekt</comment>
+    <icon name="af-mixer"/>
+    <glob pattern="*.afmix"/>
+  </mime-type>
+</mime-info>

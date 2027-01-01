@@ -1,0 +1,99 @@
+# Zweig „avalonia-linux“: baut die Pakete, installiert das .deb, bedient das Programm mit Maus und Tastatur, prüft den Ton
+# und führt die Tests aus – einmal mit PulseAudio und JACK, einmal mit PipeWire. Bilder kommen in den Zweig „readme-bilder“.
+name: Linux
+on:
+  push:
+    branches: [avalonia-linux]
+permissions:
+  contents: read
+concurrency:
+  group: linux
+  cancel-in-progress: true
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  AVALONIA_TELEMETRY_OPTOUT: '1'
+jobs:
+  pakete:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: installer/linux/build.sh 2>&1 | grep -v AVLN3001
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-pakete
+          path: artifacts/installer
+          retention-days: 14
+  lauf:
+    needs: pakete
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        ton: [pulseaudio, pipewire]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-pakete
+          path: pakete
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: System vorbereiten
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends xvfb openbox xdotool x11-utils imagemagick alsa-utils pulseaudio-utils \
+            libx11-dev ffmpeg espeak-ng dbus-x11 dragonfly-reverb-vst3 dragonfly-reverb-clap jackd2
+          if [ "${{ matrix.ton }}" = pipewire ]; then
+            sudo apt-get install -yq --no-install-recommends pipewire pipewire-pulse pipewire-jack wireplumber
+          else
+            sudo apt-get install -yq --no-install-recommends pulseaudio
+          fi
+          sudo apt-get install -yq --no-install-recommends "linux-modules-extra-$(uname -r)" || true
+          sudo modprobe snd-aloop || true
+          sudo modprobe snd-seq || true
+          sudo chmod -R a+rw /dev/snd || true
+          cat /proc/asound/cards || true
+          sudo apt-get install -yq ./pakete/af-mixer_*.deb
+          desktop-file-validate /usr/share/applications/af-mixer.desktop || true
+      - name: Bedienen und testen
+        run: |
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/laufzeit" DISPLAY=:77
+          mkdir -p "$XDG_RUNTIME_DIR" "$HOME/Documents" && chmod 700 "$XDG_RUNTIME_DIR"
+          Xvfb :77 -screen 0 1920x1080x24 &
+          sleep 1
+          openbox &
+          dbus-run-session -- bash tools/linux/check.sh "${{ matrix.ton }}" "$PWD/bilder/linux-${{ matrix.ton }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilder-${{ matrix.ton }}
+          path: bilder
+          retention-days: 3
+  ablage:
+    needs: lauf
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bilder-*
+          path: bilder
+          merge-multiple: true
+      - run: |
+          git config user.name pruefung
+          git config user.email pruefung@localhost
+          git checkout --orphan readme-bilder
+          git reset -q
+          git add -f bilder
+          git commit -q -m "Bilder"
+          git push -q -f origin readme-bilder
