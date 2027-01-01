@@ -85,8 +85,8 @@
         <Button.ContextMenu>
           <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
         </Button.ContextMenu>
-        <Grid>
-          <DockPanel Margin="7,0,7,3" HorizontalAlignment="Center">
+        <wpf:WpfGrid>
+          <wpf:WpfDockPanel Margin="7,0,7,3" HorizontalAlignment="Center">
             <TextBlock DockPanel.Dock="Left" Text="{Binding StateGlyph}" Margin="0,0,4,0" VerticalAlignment="Center"
                        Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
               <TextBlock.Theme>
@@ -109,7 +109,7 @@
               <TextBlock Text="{Binding LengthText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
                          Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" IsVisible="{Binding HasClip}" />
             </StackPanel>
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <!-- Leerer Slot: dezentes „+“ – Rechtsklick belegt ihn -->
           <TextBlock Text="+" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" Opacity="0.6" HorizontalAlignment="Center"
                      VerticalAlignment="Center" IsVisible="{Binding HasClip, Converter={StaticResource InverseBooleanToVisibility}}" />
@@ -117,7 +117,7 @@
                Breite, hell auf dunkler Bahn (auf jeder Spurfarbe sichtbar) – sie liegt unter dem Text, nie darüber. -->
           <ProgressBar VerticalAlignment="Bottom" Height="4" Margin="3,0,3,2" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" BorderThickness="0"
                        Background="#66000000" Foreground="{DynamicResource Brush.On.Scrim}" IsVisible="{Binding IsPlaying}" />
-        </Grid>
+        </wpf:WpfGrid>
       </Button>
     </DataTemplate>
     <!-- Lineal: in allen Stufen gleich hoch (Abschnitte + Takte) -->
@@ -176,7 +176,7 @@
       </Button>
     </DataTemplate>
   </UserControl.Resources>
-  <Grid x:Name="RootGrid" wpf:InputEvents.PreviewMouseWheel="RootGrid_PreviewMouseWheel">
+  <wpf:WpfGrid x:Name="RootGrid" wpf:InputEvents.PreviewMouseWheel="RootGrid_PreviewMouseWheel">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto" />
       <ColumnDefinition Width="Auto" />
@@ -195,7 +195,7 @@
       <Border.Theme>
         <ControlTheme TargetType="Border" BasedOn="{StaticResource Border.HeaderColumn}" />
       </Border.Theme>
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <StackPanel DockPanel.Dock="Top" Height="54" Margin="2,0,0,0" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}"
                     IsVisible="{Binding IsArrangementOverviewVisible}" loc:ContextHelp.Title="{loc:Loc Song_InfoTitle}" loc:ContextHelp.Key="Help_SongInfo">
           <TextBlock Text="{Binding ProjectName}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" Margin="0,5,0,0" />
@@ -228,12 +228,12 @@
                         IsChecked="{Binding FollowPlayhead}" loc:ContextHelp.Key="Help_Follow"
                         IsVisible="{Binding DataContext.Complexity.Arrangement.IsAtLeastStandard, RelativeSource={RelativeSource AncestorType=Window}}" />
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <!-- Clip-Launcher: Szenen starten, alles stoppen (zurück zum Arrangement) -->
     <Border Grid.Row="0" Grid.Column="1" Theme="{StaticResource Border.LauncherColumn}" Padding="2,0"
             DataContext="{Binding DataContext.ClipLauncher, RelativeSource={RelativeSource AncestorType=Window}}">
-      <DockPanel VerticalAlignment="Stretch">
+      <wpf:WpfDockPanel VerticalAlignment="Stretch">
         <!-- Rechter Rand: ziehen ändert die Breite der ganzen Launcher-Spalte (wird gemerkt) -->
         <Thumb DockPanel.Dock="Right" Width="6" Margin="2,0,-3,0" Cursor="SizeWestEast" DragDelta="LauncherWidthThumb_DragDelta"
                DragCompleted="LauncherWidthThumb_DragCompleted" loc:ContextHelp.Title="{loc:Loc Launcher_ResizeColumn}"
@@ -267,21 +267,21 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="{x:Type launcher:LauncherSceneViewModel}">
               <!-- Szene: Klick startet sie, F2 benennt sie um, Rechtsklick: umbenennen, füllen, duplizieren, löschen -->
-              <Grid VerticalAlignment="Center">
+              <wpf:WpfGrid VerticalAlignment="Center">
                 <Button Theme="{StaticResource Button.MenuText}" Command="{Binding LaunchCommand}" Margin="1,0" Padding="2,0" HorizontalContentAlignment="Left"
                         KeyDown="SceneButton_KeyDown" wpf:InputEvents.MouseDoubleClick="SceneButton_MouseDoubleClick" loc:ContextHelp.Title="{Binding Name}"
                         AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Key="Help_LauncherScene">
                   <Button.ContextMenu>
                     <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
                   </Button.ContextMenu>
-                  <DockPanel>
+                  <wpf:WpfDockPanel>
                     <Border DockPanel.Dock="Left" Width="4" Height="14" CornerRadius="2" Margin="0,0,5,0" VerticalAlignment="Center"
                             Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" IsVisible="{Binding HasColor}" />
                     <TextBlock Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis">
                       <Run Text="▶ " />
                       <Run Text="{Binding Name, Mode=OneWay}" />
                     </TextBlock>
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                 </Button>
                 <TextBox Theme="{StaticResource TextBox.Field}" MinHeight="22" Margin="1,0" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}"
                          IsVisible="{Binding IsEditing}" wpf:InputEvents.IsVisibleChanged="SceneNameBox_IsVisibleChanged"
@@ -294,11 +294,11 @@
                     </wpf:InputBindingCollection>
                   </wpf:InputBindings.Items>
                 </TextBox>
-              </Grid>
+              </wpf:WpfGrid>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <!-- Lineal mit Song-Abschnitten und Schleife -->
     <StackPanel Grid.Row="0" Grid.Column="2">
@@ -330,7 +330,7 @@
       <Border.Theme>
         <ControlTheme TargetType="Border" BasedOn="{StaticResource Border.HeaderColumn}" />
       </Border.Theme>
-      <DockPanel VerticalAlignment="Center">
+      <wpf:WpfDockPanel VerticalAlignment="Center">
         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕" Padding="4,0" Margin="6,0,0,0"
                 Command="{Binding TempoTrack.ToggleVisibilityCommand}" loc:ContextHelp.Title="{loc:Loc Tempo_HideTrack}"
                 AutomationProperties.Name="{loc:Loc Tempo_HideTrack}" loc:ContextHelp.Key="Help_TempoTrack" />
@@ -342,7 +342,7 @@
           <TextBlock Text="{loc:Loc Tempo_TrackTitle}" Theme="{StaticResource Text.Small}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
           <TextBlock Text="{Binding TempoTrack.SelectedPositionText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <Border Grid.Row="1" Grid.Column="1" IsVisible="{Binding TempoTrack.IsVisible}">
       <Border Theme="{StaticResource Border.LauncherColumn}" />
@@ -361,7 +361,7 @@
         <ItemsControl x:Name="RowsList" ItemsSource="{Binding Rows}">
           <ItemsControl.DataTemplates>
             <DataTemplate DataType="{x:Type viewModels:ArrangementBusRowViewModel}">
-              <Grid Height="36" loc:ContextHelp.Key="Help_ArrangementBus">
+              <wpf:WpfGrid Height="36" loc:ContextHelp.Key="Help_ArrangementBus">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto" />
                   <ColumnDefinition Width="Auto" />
@@ -374,7 +374,7 @@
                   <Border.ContextMenu>
                     <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
                   </Border.ContextMenu>
-                  <DockPanel VerticalAlignment="Center">
+                  <wpf:WpfDockPanel VerticalAlignment="Center">
                     <Border DockPanel.Dock="Left" Width="{Binding IndentPixels}" />
                     <Button DockPanel.Dock="Left" Theme="{StaticResource Button.MenuText}" Width="22" Height="22" Padding="0" Content="{Binding ExpanderGlyph}"
                             Command="{Binding ToggleExpandedCommand}" loc:ContextHelp.Title="{loc:Loc Arrangement_BusToggle}"
@@ -389,7 +389,7 @@
                       <Run Text="  " />
                       <Run Text="{Binding MemberText, Mode=OneWay}" Foreground="{DynamicResource Brush.Text.Secondary}" />
                     </TextBlock>
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                 </Border>
                 <Border Grid.Column="1" Theme="{StaticResource Border.LauncherColumn}" />
                 <Border Grid.Column="2" Background="{DynamicResource Brush.Surface.Lane}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
@@ -450,11 +450,11 @@
                     </ControlTheme>
                   </controls:DropMark.Theme>
                 </controls:DropMark>
-              </Grid>
+              </wpf:WpfGrid>
             </DataTemplate>
             <DataTemplate DataType="{x:Type viewModels:TrackViewModel}">
-              <Grid Theme="{StaticResource Grid.TrackRow}" DragDrop.AllowDrop="True" DragDrop.Drop="TrackRow_Drop" DragDrop.DragOver="TrackRow_DragOver"
-                    DragDrop.DragLeave="TrackRow_DragLeave" loc:BrowserDropTarget.Kinds="All">
+              <wpf:WpfGrid Theme="{StaticResource Grid.TrackRow}" DragDrop.AllowDrop="True" DragDrop.Drop="TrackRow_Drop" DragDrop.DragOver="TrackRow_DragOver"
+                           DragDrop.DragLeave="TrackRow_DragLeave" loc:BrowserDropTarget.Kinds="All">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto" />
                   <ColumnDefinition Width="Auto" />
@@ -472,26 +472,26 @@
                                         Command="{Binding DataContext.SelectTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                     </wpf:InputBindingCollection>
                   </wpf:InputBindings.Items>
-                  <DockPanel>
+                  <wpf:WpfDockPanel>
                     <!-- Unter einem Gruppenbus eingerückt (wie ein Ordner), mit Führungslinie -->
                     <Border DockPanel.Dock="Left" Width="{Binding ArrangementIndentPixels}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0"
                             Margin="0,-10,8,-10" IsVisible="{Binding IsInBus}" />
-                    <Grid>
+                    <wpf:WpfGrid>
                       <!-- ===== Einstieg: Avatar mit Initialen, Name, Klang, Stumm/Solo/Aufnahme und Meter ===== -->
-                      <DockPanel IsVisible="{Binding DataContext.Complexity.Arrangement.IsBeginner, RelativeSource={RelativeSource AncestorType=Window}}">
+                      <wpf:WpfDockPanel IsVisible="{Binding DataContext.Complexity.Arrangement.IsBeginner, RelativeSource={RelativeSource AncestorType=Window}}">
                         <!-- Entwurf: Kachel in der Spurfarbe mit Verlauf, Lichtkante und kleinem Schatten (keine runde Scheibe). -->
                         <controls:Plate DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="{StaticResource Radius.Lg}" VerticalAlignment="Center"
                                         Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
                                         controls:Plate.ShadowBrush="{DynamicResource Brush.Depth.Shadow.Small}" controls:Plate.ShadowDepth="2">
-                          <Grid>
+                          <wpf:WpfGrid>
                             <Border CornerRadius="{StaticResource Radius.Lg}" BorderThickness="0,1,0,1" Background="{DynamicResource Brush.Relief.Sheen.Filled}"
                                     BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" />
                             <TextBlock Text="{Binding Initials}" Foreground="{DynamicResource Brush.On.Color}" FontWeight="SemiBold"
                                        FontSize="{DynamicResource FontSize.Heading}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                          </Grid>
+                          </wpf:WpfGrid>
                         </controls:Plate>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                          <DockPanel>
+                          <wpf:WpfDockPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
                               <ToggleButton Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_MuteShort}" IsChecked="{Binding IsMuted}"
                                             loc:ContextHelp.Title="{loc:Loc Track_MuteTooltip}" AutomationProperties.Name="{loc:Loc Track_MuteTooltip}"
@@ -509,7 +509,7 @@
                                        VerticalAlignment="Center" Margin="0,0,5,0" IsVisible="{Binding IsPrecomputed}"
                                        AutomationProperties.Name="{loc:Loc Track_PrecomputedTitle}" loc:ContextHelp.Title="{loc:Loc Track_PrecomputedTitle}"
                                        loc:ContextHelp.Key="Help_TrackPrecomputed" />
-                            <Grid VerticalAlignment="Center">
+                            <wpf:WpfGrid VerticalAlignment="Center">
                               <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" FontSize="{DynamicResource FontSize.Heading}"
                                          TextTrimming="CharacterEllipsis" VerticalAlignment="Center" loc:ContextHelp.Title="{Binding Name}"
                                          loc:ContextHelp.Key="Help_TrackName">
@@ -529,15 +529,15 @@
                                   </wpf:InputBindingCollection>
                                 </wpf:InputBindings.Items>
                               </TextBox>
-                            </Grid>
-                          </DockPanel>
+                            </wpf:WpfGrid>
+                          </wpf:WpfDockPanel>
                           <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SoundButtonTemplate}" HorizontalAlignment="Left" Margin="0,2,0,0"
                                           Focusable="False" />
                           <ProgressBar Theme="{StaticResource ProgressBar.Meter}" Margin="0,4,0,0" Value="{Binding MeterPosition, Mode=OneWay}" />
                         </StackPanel>
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                       <!-- ===== Standard und Experte: Farbe, Name, Klang, M/S/Rec, Meter ===== -->
-                      <Grid IsVisible="{Binding DataContext.Complexity.Arrangement.IsAtLeastStandard, RelativeSource={RelativeSource AncestorType=Window}}">
+                      <wpf:WpfGrid IsVisible="{Binding DataContext.Complexity.Arrangement.IsAtLeastStandard, RelativeSource={RelativeSource AncestorType=Window}}">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="6" />
                           <ColumnDefinition Width="*" />
@@ -547,14 +547,14 @@
                         <!-- Entwurf: Pegel senkrecht am Ende des Kopfes (LED-Kette), vom rechten Rand etwas eingerückt. -->
                         <controls:LedMeter Grid.Column="2" Orientation="Vertical" Width="5" Margin="10,1,0,1" Value="{Binding MeterPosition, Mode=OneWay}" />
                         <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                          <DockPanel>
+                          <wpf:WpfDockPanel>
                             <ContentControl DockPanel.Dock="Right" Content="{Binding}" ContentTemplate="{StaticResource SoundButtonTemplate}" Focusable="False" />
                             <!-- Vorausberechnet: spielt gerade aus dem Speicher -->
                             <TextBlock DockPanel.Dock="Left" Text="❄" FontFamily="Segoe UI Symbol" FontSize="13" Foreground="{DynamicResource Brush.Accent.Text}"
                                        VerticalAlignment="Center" Margin="0,0,5,0" IsVisible="{Binding IsPrecomputed}"
                                        AutomationProperties.Name="{loc:Loc Track_PrecomputedTitle}" loc:ContextHelp.Title="{loc:Loc Track_PrecomputedTitle}"
                                        loc:ContextHelp.Key="Help_TrackPrecomputed" />
-                            <Grid VerticalAlignment="Center">
+                            <wpf:WpfGrid VerticalAlignment="Center">
                               <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                                          loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_TrackName">
                                 <wpf:InputBindings.Items>
@@ -573,8 +573,8 @@
                                   </wpf:InputBindingCollection>
                                 </wpf:InputBindings.Items>
                               </TextBox>
-                            </Grid>
-                          </DockPanel>
+                            </wpf:WpfGrid>
+                          </wpf:WpfDockPanel>
                           <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                             <ToggleButton Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_MuteShort}" IsChecked="{Binding IsMuted}"
                                           loc:ContextHelp.Title="{loc:Loc Track_MuteTooltip}" AutomationProperties.Name="{loc:Loc Track_MuteTooltip}"
@@ -595,13 +595,13 @@
                             </Button>
                           </StackPanel>
                         </StackPanel>
-                      </Grid>
-                    </Grid>
-                  </DockPanel>
+                      </wpf:WpfGrid>
+                    </wpf:WpfGrid>
+                  </wpf:WpfDockPanel>
                 </Border>
                 <!-- Clip-Launcher-Slots dieser Spur, rechts der Spur-Stopp -->
                 <Border Grid.Column="1" Theme="{StaticResource Border.LauncherColumn}" Padding="1">
-                  <DockPanel DataContext="{Binding LauncherColumn}">
+                  <wpf:WpfDockPanel DataContext="{Binding LauncherColumn}">
                     <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="■" Width="22" Padding="0" Command="{Binding StopCommand}"
                             loc:ContextHelp.Title="{loc:Loc Launcher_StopTrack}" AutomationProperties.Name="{loc:Loc Launcher_StopTrack}"
                             loc:ContextHelp.Key="Help_LauncherStopTrack" />
@@ -612,7 +612,7 @@
                         </ItemsPanelTemplate>
                       </ItemsControl.ItemsPanel>
                     </ItemsControl>
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                 </Border>
                 <Border Grid.Column="2" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
                   <controls:TrackLaneView Clips="{Binding Clips}" EmptyHintText="{Binding EmptyLaneHint}"
@@ -654,7 +654,7 @@
                     </ControlTheme>
                   </controls:DropMark.Theme>
                 </controls:DropMark>
-              </Grid>
+              </wpf:WpfGrid>
             </DataTemplate>
           </ItemsControl.DataTemplates>
         </ItemsControl>
@@ -677,7 +677,7 @@
         <Border Theme="{StaticResource Border.HeaderColumn}" HorizontalAlignment="Left" Padding="12,10" Background="{DynamicResource Brush.Surface.Panel}"
                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,1"
                 DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
-          <Grid>
+          <wpf:WpfGrid>
             <Button HorizontalAlignment="Stretch" Content="{loc:Loc Track_Add}" Theme="{StaticResource Button.Secondary}" loc:DropDownMenu.OpensOnClick="True"
                     loc:ContextHelp.Key="Help_AddTrack" IsVisible="{Binding Complexity.Arrangement.IsBeginner, Converter={StaticResource InverseBooleanToVisibility}}">
               <Button.ContextMenu>
@@ -720,7 +720,7 @@
                 </StackPanel>
               </Button>
             </UniformGrid>
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
       </StackPanel>
     </ScrollViewer>
@@ -756,5 +756,5 @@
         </ControlTemplate>
       </Thumb.Template>
     </Thumb>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

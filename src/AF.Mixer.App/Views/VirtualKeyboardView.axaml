@@ -6,18 +6,18 @@
        „Alle Noten aus“, rechts die ganze Klaviatur. Eingeblendet, solange das virtuelle Keyboard eingeschaltet ist. -->
   <Border Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="10,6,10,8"
           AutomationProperties.Name="{loc:Loc VirtualKeyboard_Title}">
-    <DockPanel>
+    <wpf:WpfDockPanel>
       <!-- Kopfzeile: Titel, Ziel-Spur, Tastenhilfe, Schließen -->
-      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+      <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Command="{Binding CloseCommand}" Content="✕" ToolTip.Tip="{loc:Loc VirtualKeyboard_Close}"
                 AutomationProperties.Name="{loc:Loc VirtualKeyboard_Close}" loc:ContextHelp.Key="Help_VirtualKeyboardClose" />
         <TextBlock Text="{loc:Loc VirtualKeyboard_Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
         <TextBlock Text="{Binding TargetText}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="12,0,0,0" />
         <TextBlock Text="{loc:Loc VirtualKeyboard_KeysHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="16,0,8,0"
                    TextTrimming="CharacterEllipsis" />
-      </DockPanel>
+      </wpf:WpfDockPanel>
       <!-- Höhe richtet sich nach dem Bedienfeld (nichts wird abgeschnitten); Räder und Klaviatur füllen sie aus. -->
-      <Grid MinHeight="120">
+      <wpf:WpfGrid MinHeight="120">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
@@ -26,22 +26,22 @@
         </Grid.ColumnDefinitions>
         <!-- Pitch-Bend (federt zurück) und Modulation -->
         <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,10,0">
-          <DockPanel Margin="0,0,8,0" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_PitchBend}" loc:ContextHelp.Key="Help_VirtualKeyboard_PitchBend">
+          <wpf:WpfDockPanel Margin="0,0,8,0" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_PitchBend}" loc:ContextHelp.Key="Help_VirtualKeyboard_PitchBend">
             <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc VirtualKeyboard_PitchShort}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center"
                        Margin="0,3,0,0" />
             <controls:PerformanceWheel Width="26" MinHeight="80" Minimum="-1" IsSpringLoaded="True" Value="{Binding PitchBend}"
                                        WheelBrush="{DynamicResource Brush.Surface.Lane}" Accent="{DynamicResource Brush.Accent}"
                                        AutomationProperties.Name="{loc:Loc VirtualKeyboard_PitchBend}" />
-          </DockPanel>
-          <DockPanel loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Modulation}" loc:ContextHelp.Key="Help_VirtualKeyboard_Modulation">
+          </wpf:WpfDockPanel>
+          <wpf:WpfDockPanel loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Modulation}" loc:ContextHelp.Key="Help_VirtualKeyboard_Modulation">
             <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc VirtualKeyboard_ModShort}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center"
                        Margin="0,3,0,0" />
             <controls:PerformanceWheel Width="26" MinHeight="80" Minimum="0" Value="{Binding Modulation}" WheelBrush="{DynamicResource Brush.Surface.Lane}"
                                        Accent="{DynamicResource Brush.Accent}" AutomationProperties.Name="{loc:Loc VirtualKeyboard_Modulation}" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </StackPanel>
         <!-- Bedienfeld: Oktave, Transponierung, Anschlag, Pedal, Panik -->
-        <Grid Grid.Column="1" Width="236" Margin="0,0,10,0" VerticalAlignment="Top">
+        <wpf:WpfGrid Grid.Column="1" Width="236" Margin="0,0,10,0" VerticalAlignment="Top">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
@@ -74,12 +74,12 @@
                     AutomationProperties.Name="{loc:Loc VirtualKeyboard_TransposeUp}" />
           </StackPanel>
           <TextBlock Grid.Row="2" Text="{loc:Loc VirtualKeyboard_Velocity}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="0,0,8,0" />
-          <DockPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,6" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Velocity}"
-                     loc:ContextHelp.Key="Help_VirtualKeyboard_Velocity">
+          <wpf:WpfDockPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,6" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Velocity}"
+                            loc:ContextHelp.Key="Help_VirtualKeyboard_Velocity">
             <TextBlock DockPanel.Dock="Right" Text="{Binding Velocity}" Theme="{StaticResource Text.Value}" Width="30" TextAlignment="Right" VerticalAlignment="Center" />
             <Slider Theme="{StaticResource Slider.Volume}" Minimum="1" Maximum="127" SmallChange="1" LargeChange="16" IsSnapToTickEnabled="True" TickFrequency="1"
                     Value="{Binding Velocity}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc VirtualKeyboard_Velocity}" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal">
             <ToggleButton Theme="{StaticResource ToggleButton.Option}" Content="{loc:Loc VirtualKeyboard_Sustain}" IsChecked="{Binding IsSustainOn}" Margin="0,0,6,0"
                           AutomationProperties.Name="{loc:Loc VirtualKeyboard_Sustain}" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Sustain}"
@@ -88,7 +88,7 @@
                     AutomationProperties.Name="{loc:Loc VirtualKeyboard_Panic}" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Panic}"
                     loc:ContextHelp.Key="Help_VirtualKeyboard_Panic" />
           </StackPanel>
-        </Grid>
+        </wpf:WpfGrid>
         <!-- Die Klaviatur: 88 Tasten -->
         <controls:VirtualPianoKeys Grid.Column="2" Keyboard="{Binding}" Accent="{DynamicResource Brush.Accent}" RangeBrush="{DynamicResource Brush.Accent}"
                                    AutomationProperties.Name="{loc:Loc VirtualKeyboard_Keys}" loc:ContextHelp.Title="{loc:Loc VirtualKeyboard_Keys}"
@@ -96,13 +96,13 @@
         <!-- Akkord-Spieler (nur Einsteiger): sieben Felder mit den Akkorden der Tonart und ein Schalter „Ein Finger“ -->
         <Border Grid.Column="3" Margin="10,0,0,0" Padding="10,8" Theme="{StaticResource Border.RaisedGroup}" VerticalAlignment="Stretch"
                 IsVisible="{Binding IsChordPlayerVisible}" loc:ContextHelp.Title="{loc:Loc ChordPlayer_Name}" loc:ContextHelp.Key="Help_ChordPlayer">
-          <DockPanel>
-            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+          <wpf:WpfDockPanel>
+            <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
               <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc ChordPlayer_OneFinger}" IsChecked="{Binding IsOneFingerOn}"
                         Foreground="{DynamicResource Brush.Text.Primary}" Margin="16,0,0,0" VerticalAlignment="Center"
                         loc:ContextHelp.Title="{loc:Loc ChordPlayer_OneFinger}" loc:ContextHelp.Key="Help_ChordPlayerOneFinger" />
               <TextBlock Text="{Binding ChordPlayerTitle}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <ItemsControl ItemsSource="{Binding ChordPads}" Focusable="False">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -130,21 +130,21 @@
                         </wpf:DataTrigger>
                       </wpf:TriggerCollection>
                     </wpf:Triggers.Data>
-                    <DockPanel Margin="4,6">
+                    <wpf:WpfDockPanel Margin="4,6">
                       <TextBlock DockPanel.Dock="Bottom" Text="{Binding Number}" Theme="{StaticResource Text.Caption}" FontFamily="{StaticResource FontFamily.Mono}"
                                  HorizontalAlignment="Center" />
                       <TextBlock DockPanel.Dock="Bottom" x:Name="Roman" Text="{Binding RomanNumeral}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center"
                                  Margin="0,0,0,4" />
                       <TextBlock x:Name="ChordName" Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
                                  Foreground="{DynamicResource Brush.Text.Primary}" />
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </Border>
-      </Grid>
-    </DockPanel>
+      </wpf:WpfGrid>
+    </wpf:WpfDockPanel>
   </Border>
 </UserControl>

@@ -9,9 +9,9 @@
       <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE73F;" />
     </Button>
   </controls:ChromeWindow.TitleBarTrailingContent>
-  <Grid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
+  <wpf:WpfGrid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
     <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6">
       <views:VisualizerView DataContext="{Binding Visualizer}" controls:Island.Radius="5" />
     </controls:Plate>
-  </Grid>
+  </wpf:WpfGrid>
 </views:DetachedWindow>

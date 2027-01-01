@@ -11,20 +11,20 @@
       <Setter Property="Margin" Value="0,14,0,4" />
     </ControlTheme>
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Border Width="600" MaxHeight="760" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28,24" CornerRadius="{StaticResource Radius.2xl}"
             Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding StepText}" Theme="{StaticResource Text.Caption}" />
         <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,20,0,0" LastChildFill="False">
+        <wpf:WpfDockPanel DockPanel.Dock="Bottom" Margin="0,20,0,0" LastChildFill="False">
           <Button DockPanel.Dock="Left" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc ProjectSettings_Cancel}" Command="{Binding CancelCommand}"
                   IsCancel="True" loc:ContextHelp.Key="Help_ProjectSettingsCancel" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" Content="{Binding NextText}" Command="{Binding NextCommand}" MinWidth="140"
                   IsDefault="True" loc:ContextHelp.Key="Help_WizardNext" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc FirstRun_Back}" Command="{Binding BackCommand}" Margin="0,0,8,0"
                   IsVisible="{Binding IsNewProject}" loc:ContextHelp.Key="Help_WizardBack" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
           <StackPanel Margin="0,4,0,0">
             <!-- Name und Arbeitsverzeichnis -->
@@ -33,12 +33,12 @@
               <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
                        AutomationProperties.Name="{loc:Loc ProjectSettings_Name}" loc:ContextHelp.Key="Help_ProjectName" />
               <TextBlock Text="{loc:Loc ProjectSettings_Folder}" Theme="{StaticResource Text.FieldLabel}" />
-              <DockPanel loc:ContextHelp.Key="Help_ProjectFolder">
+              <wpf:WpfDockPanel loc:ContextHelp.Key="Help_ProjectFolder">
                 <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc ProjectSettings_Browse}"
                         Command="{Binding BrowseFolderCommand}" Margin="8,0,0,0" Padding="12,0" />
                 <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding WorkingDirectory, UpdateSourceTrigger=LostFocus}"
                          AutomationProperties.Name="{loc:Loc ProjectSettings_Folder}" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <TextBlock Text="{Binding FolderHintText}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
                          Margin="0,6,0,0" />
               <Border Margin="0,8,0,0" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
@@ -172,7 +172,7 @@
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

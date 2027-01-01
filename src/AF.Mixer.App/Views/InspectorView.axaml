@@ -24,13 +24,13 @@
   </UserControl.Resources>
   <Border Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0"
           TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
-    <Grid>
+    <wpf:WpfGrid>
       <TextBlock Text="{loc:Loc Inspector_NoTrack}" Theme="{StaticResource Text.Caption}" Margin="16" TextWrapping="Wrap"
                  IsVisible="{Binding HasTrack, Converter={StaticResource InverseBooleanToVisibility}}" />
       <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14,12" IsVisible="{Binding HasTrack}">
         <StackPanel DataContext="{Binding}">
           <!-- ===== Kopf: Spur ===== -->
-          <DockPanel DataContext="{Binding Track}">
+          <wpf:WpfDockPanel DataContext="{Binding Track}">
             <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="22" Margin="0,0,10,0"
                     Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}"
                     IsVisible="{Binding DataContext.IsBeginnerLayout, RelativeSource={RelativeSource AncestorType=UserControl}}">
@@ -44,7 +44,7 @@
               <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Heading}" TextTrimming="CharacterEllipsis" />
               <TextBlock Text="{Binding InstrumentName}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <!-- ===== Instrument: Klang, MIDI-Eingang, Aufnahmebereit (Instrumentspuren) ===== -->
           <StackPanel IsVisible="{Binding Track.IsInstrumentTrack}">
             <TextBlock Text="{loc:Loc Inspector_Instrument}" Theme="{StaticResource Text.SectionTitle}" />
@@ -53,13 +53,13 @@
               <Button.ContextMenu>
                 <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SoundMenu}" />
               </Button.ContextMenu>
-              <DockPanel>
+              <wpf:WpfDockPanel>
                 <TextBlock Text="{Binding PresetName}" TextTrimming="CharacterEllipsis" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
             </Button>
             <TextBlock DataContext="{Binding Track}" Text="{Binding LoadProblemText}" Theme="{StaticResource Text.Caption}"
                        Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding HasLoadProblem}" />
-            <DockPanel Margin="0,8,0,0" IsVisible="{Binding IsStandardLayout}">
+            <wpf:WpfDockPanel Margin="0,8,0,0" IsVisible="{Binding IsStandardLayout}">
               <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_ArmShort}"
                             IsChecked="{Binding Track.IsRecordArmed}" Margin="6,0,0,0" loc:ContextHelp.Title="{loc:Loc Track_ArmTooltip}"
                             AutomationProperties.Name="{loc:Loc Track_ArmTooltip}" loc:ContextHelp.Key="Help_RecordArm" />
@@ -74,7 +74,7 @@
                   <Run Text="{Binding MidiInputText, Mode=OneWay}" />
                 </TextBlock>
               </Button>
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </StackPanel>
           <!--
                ===== Audiospur: Eingang (alle Stufen), Aufnahmebereit und Mithören (ab Standard, wie bei Instrumentspuren;
@@ -82,7 +82,7 @@
                -->
           <StackPanel DataContext="{Binding Track}" IsVisible="{Binding IsAudioTrack}">
             <TextBlock Text="{loc:Loc Inspector_AudioTrack}" Theme="{StaticResource Text.SectionTitle}" />
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Small}" Content="{loc:Loc Track_ArmShort}" IsChecked="{Binding IsRecordArmed}"
                             IsVisible="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="6,0,0,0"
                             loc:ContextHelp.Title="{loc:Loc Track_ArmTooltip}" AutomationProperties.Name="{loc:Loc Track_ArmTooltip}"
@@ -98,15 +98,15 @@
                 <Button.ContextMenu>
                   <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding AudioInputMenu}" />
                 </Button.ContextMenu>
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <TextBlock TextTrimming="CharacterEllipsis">
                     <Run Text="{loc:Loc Inspector_AudioInput}" Foreground="{DynamicResource Brush.Text.Secondary}" />
                     <Run Text=": " />
                     <Run Text="{Binding AudioInputText, Mode=OneWay}" />
                   </TextBlock>
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </Button>
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Inspector_InputMonitoring}" IsChecked="{Binding IsInputMonitoringEnabled}"
                       Margin="0,8,0,0" Foreground="{DynamicResource Brush.Text.Primary}"
                       IsVisible="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -149,18 +149,18 @@
           <StackPanel DataContext="{Binding AudioClip}" IsVisible="{Binding DataContext.HasAudioClip, RelativeSource={RelativeSource AncestorType=UserControl}}">
             <TextBlock Text="{loc:Loc Inspector_AudioClip}" Theme="{StaticResource Text.SectionTitle}" />
             <TextBlock Text="{Binding Clip.Name}" TextTrimming="CharacterEllipsis" Margin="0,0,0,6" />
-            <DockPanel loc:ContextHelp.Key="Help_ClipGain" Margin="0,0,0,8">
+            <wpf:WpfDockPanel loc:ContextHelp.Key="Help_ClipGain" Margin="0,0,0,8">
               <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_Gain}" Width="64" VerticalAlignment="Center" />
               <TextBlock DockPanel.Dock="Right" Text="{Binding GainText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right" VerticalAlignment="Center" />
               <Slider Theme="{StaticResource Slider.Volume}" Minimum="-24" Maximum="12" SmallChange="0.5" LargeChange="3" Value="{Binding GainDecibels}"
                       loc:SliderChange.BeginCommand="{Binding BeginChangeCommand}" loc:SliderChange.EndCommand="{Binding EndChangeCommand}"
                       AutomationProperties.Name="{loc:Loc AudioClip_Gain}" VerticalAlignment="Center" />
-            </DockPanel>
-            <DockPanel Margin="0,0,0,8" IsVisible="{Binding HasSeveralTakes}" loc:ContextHelp.Key="Help_ClipTakes">
+            </wpf:WpfDockPanel>
+            <wpf:WpfDockPanel Margin="0,0,0,8" IsVisible="{Binding HasSeveralTakes}" loc:ContextHelp.Key="Help_ClipTakes">
               <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_Take}" Width="64" VerticalAlignment="Center" />
               <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Takes}" SelectedIndex="{Binding SelectedTakeIndex}"
                         AutomationProperties.Name="{loc:Loc AudioClip_Take}" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <!-- Comp: je Bereich ein Take (mit mehreren Takes, ab Standard) -->
             <StackPanel Margin="0,0,0,8" loc:ContextHelp.Key="Help_ClipComp">
               <StackPanel.Theme>
@@ -179,23 +179,23 @@
                   </Setter>
                 </ControlTheme>
               </StackPanel.Theme>
-              <DockPanel>
+              <wpf:WpfDockPanel>
                 <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc AudioClip_CompSplit}"
                         Command="{Binding SplitCompAtPlayheadCommand}" loc:ContextHelp.Title="{loc:Loc AudioClip_CompSplit}"
                         AutomationProperties.Name="{loc:Loc AudioClip_CompSplit}" />
                 <TextBlock Text="{loc:Loc AudioClip_Comp}" VerticalAlignment="Center" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <ItemsControl ItemsSource="{Binding CompSegments}" Margin="0,6,0,0" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <DockPanel Margin="0,2">
+                    <wpf:WpfDockPanel Margin="0,2">
                       <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕" Padding="4,0" Command="{Binding RemoveCommand}"
                               loc:ContextHelp.Title="{loc:Loc AudioClip_CompRemove}" AutomationProperties.Name="{loc:Loc AudioClip_CompRemove}" />
                       <TextBlock DockPanel.Dock="Left" Text="{Binding RangeText}" Theme="{StaticResource Text.Caption}" Width="104" VerticalAlignment="Center"
                                  TextTrimming="CharacterEllipsis" />
                       <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Takes}" SelectedIndex="{Binding TakeIndex}"
                                 AutomationProperties.Name="{loc:Loc AudioClip_Take}" />
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -203,38 +203,38 @@
                       Margin="0,4,0,0" IsVisible="{Binding IsComped}" />
             </StackPanel>
             <StackPanel IsVisible="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}">
-              <DockPanel loc:ContextHelp.Key="Help_ClipFades" Margin="0,0,0,8">
+              <wpf:WpfDockPanel loc:ContextHelp.Key="Help_ClipFades" Margin="0,0,0,8">
                 <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_FadeIn}" Width="64" VerticalAlignment="Center" />
                 <TextBlock DockPanel.Dock="Right" Text="{Binding FadeInText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right"
                            VerticalAlignment="Center" />
                 <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="{Binding MaximumFadeBeats}" SmallChange="0.25" LargeChange="1"
                         Value="{Binding FadeInBeats}" loc:SliderChange.BeginCommand="{Binding BeginChangeCommand}"
                         loc:SliderChange.EndCommand="{Binding EndChangeCommand}" AutomationProperties.Name="{loc:Loc AudioClip_FadeIn}" VerticalAlignment="Center" />
-              </DockPanel>
-              <DockPanel loc:ContextHelp.Key="Help_ClipFades" Margin="0,0,0,8">
+              </wpf:WpfDockPanel>
+              <wpf:WpfDockPanel loc:ContextHelp.Key="Help_ClipFades" Margin="0,0,0,8">
                 <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_FadeOut}" Width="64" VerticalAlignment="Center" />
                 <TextBlock DockPanel.Dock="Right" Text="{Binding FadeOutText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right"
                            VerticalAlignment="Center" />
                 <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="{Binding MaximumFadeBeats}" SmallChange="0.25" LargeChange="1"
                         Value="{Binding FadeOutBeats}" loc:SliderChange.BeginCommand="{Binding BeginChangeCommand}"
                         loc:SliderChange.EndCommand="{Binding EndChangeCommand}" AutomationProperties.Name="{loc:Loc AudioClip_FadeOut}" VerticalAlignment="Center" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc AudioClip_SoftFades}" IsChecked="{Binding HasSoftFades}"
                         Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,8" loc:ContextHelp.Key="Help_ClipFades" />
               <!-- ===== Tempo & Dehnung: Faktor, Länge, Schnellbefehle, Quelltempo, Dehn-Art ===== -->
               <Border Margin="0,0,0,0" Padding="10,8" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
                       loc:ContextHelp.Key="Help_ClipStretch">
                 <StackPanel>
-                  <DockPanel Margin="0,0,0,6">
+                  <wpf:WpfDockPanel Margin="0,0,0,6">
                     <Border DockPanel.Dock="Right" loc:PillShape.IsPill="True" Padding="7,1" Background="{DynamicResource Brush.Accent.Soft}" VerticalAlignment="Center"
                             IsVisible="{Binding IsStretched}">
                       <TextBlock Text="{Binding StretchText}" Theme="{StaticResource Text.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}" />
                     </Border>
                     <TextBlock Text="{loc:Loc AudioClip_StretchTitle}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc AudioClip_Warp}" IsChecked="{Binding IsWarped}"
                             Foreground="{DynamicResource Brush.Text.Primary}" loc:ContextHelp.Key="Help_ClipWarp" />
-                  <DockPanel Margin="0,8,0,0" loc:ContextHelp.Key="Help_ClipStretch">
+                  <wpf:WpfDockPanel Margin="0,8,0,0" loc:ContextHelp.Key="Help_ClipStretch">
                     <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_StretchLength}" Width="64" VerticalAlignment="Center" />
                     <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="+" Width="28" Padding="0" Margin="4,0,0,0"
                             Command="{Binding LengthenCommand}" AutomationProperties.Name="{loc:Loc AudioClip_StretchLonger}"
@@ -242,13 +242,13 @@
                     <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="−" Width="28" Padding="0" Command="{Binding ShortenCommand}"
                             AutomationProperties.Name="{loc:Loc AudioClip_StretchShorter}" loc:ContextHelp.Title="{loc:Loc AudioClip_StretchShorter}" />
                     <TextBlock Text="{Binding StretchLengthText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" />
-                  </DockPanel>
-                  <DockPanel Margin="0,6,0,0" loc:ContextHelp.Key="Help_ClipStretch">
+                  </wpf:WpfDockPanel>
+                  <wpf:WpfDockPanel Margin="0,6,0,0" loc:ContextHelp.Key="Help_ClipStretch">
                     <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_StretchFactor}" Width="64" VerticalAlignment="Center" />
                     <TextBlock DockPanel.Dock="Right" Text="%" Theme="{StaticResource Text.Caption}" Margin="6,0,0,0" VerticalAlignment="Center" />
                     <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding StretchPercent, UpdateSourceTrigger=LostFocus}" HorizontalContentAlignment="Right"
                              AutomationProperties.Name="{loc:Loc AudioClip_StretchFactor}" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <WrapPanel Margin="0,8,0,0">
                     <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Stretch_FitToBarsShort}" Command="{Binding FitToBarsCommand}" Margin="0,0,4,4"
                             loc:ContextHelp.Key="Help_ClipStretchFitBars" />
@@ -263,14 +263,14 @@
                   </WrapPanel>
                   <TextBlock Text="{loc:Loc Stretch_QualityHint}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Status.Warn.Text}"
                              TextWrapping="Wrap" Margin="0,0,0,4" IsVisible="{Binding IsStretchExtreme}" />
-                  <DockPanel Margin="0,4,0,0" loc:ContextHelp.Key="Help_ClipDetectTempo">
+                  <wpf:WpfDockPanel Margin="0,4,0,0" loc:ContextHelp.Key="Help_ClipDetectTempo">
                     <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc AudioClip_DetectTempo}"
                             Command="{Binding DetectTempoCommand}" Margin="6,0,0,0" VerticalAlignment="Center" />
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{Binding SourceTempoText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
                       <TextBlock Text="{Binding HeardTempoText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <StackPanel Margin="0,8,0,0" loc:ContextHelp.Key="Help_ClipStretchMode">
                     <TextBlock Text="{loc:Loc AudioEditor_StretchMode}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,3" />
                     <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding StretchModeNames}" SelectedIndex="{Binding StretchModeIndex}"
@@ -279,14 +279,14 @@
                 </StackPanel>
               </Border>
               <!-- Warp-Marker (nur mit Tempo folgen) -->
-              <DockPanel Margin="0,8,0,0" IsVisible="{Binding IsWarped}" loc:ContextHelp.Key="Help_ClipWarpMarkers">
+              <wpf:WpfDockPanel Margin="0,8,0,0" IsVisible="{Binding IsWarped}" loc:ContextHelp.Key="Help_ClipWarpMarkers">
                 <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc AudioClip_WarpMarkerClear}"
                         Command="{Binding ClearWarpMarkersCommand}" Margin="6,0,0,0" />
                 <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc AudioClip_WarpMarkerAdd}"
                         Command="{Binding AddWarpMarkerCommand}" loc:ContextHelp.Title="{loc:Loc AudioClip_WarpMarkerAdd}"
                         AutomationProperties.Name="{loc:Loc AudioClip_WarpMarkerAdd}" />
                 <TextBlock Text="{Binding WarpMarkerText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc AudioClip_Reverse}" IsChecked="{Binding IsReversed}"
                         Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,8,0,0" loc:ContextHelp.Key="Help_ClipReverse" />
               <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc AudioClip_Normalize}" Command="{Binding NormalizeCommand}" HorizontalAlignment="Left"
@@ -294,67 +294,67 @@
                       loc:ContextHelp.Key="Help_ClipNormalize" />
             </StackPanel>
             <StackPanel Margin="0,8,0,0" IsVisible="{Binding DataContext.IsExpertLayout, RelativeSource={RelativeSource AncestorType=UserControl}}">
-              <DockPanel loc:ContextHelp.Key="Help_ClipTranspose" Margin="0,0,0,8">
+              <wpf:WpfDockPanel loc:ContextHelp.Key="Help_ClipTranspose" Margin="0,0,0,8">
                 <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_Transpose}" Width="64" VerticalAlignment="Center" />
                 <TextBlock DockPanel.Dock="Right" Text="{Binding TransposeText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right"
                            VerticalAlignment="Center" />
                 <Slider Theme="{StaticResource Slider.Volume}" Minimum="-12" Maximum="12" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" TickFrequency="1"
                         Value="{Binding TransposeSemitones}" AutomationProperties.Name="{loc:Loc AudioClip_Transpose}" VerticalAlignment="Center" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <TextBlock Text="{Binding FileName}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FileName}" />
             </StackPanel>
           </StackPanel>
           <!-- ===== Lautstärke (alle Stufen), Panorama (ab Standard) ===== -->
           <TextBlock Text="{loc:Loc Inspector_Volume}" Theme="{StaticResource Text.SectionTitle}" />
-          <DockPanel DataContext="{Binding Track}" loc:ContextHelp.Key="Help_Fader">
+          <wpf:WpfDockPanel DataContext="{Binding Track}" loc:ContextHelp.Key="Help_Fader">
             <TextBlock DockPanel.Dock="Right" Text="{Binding VolumeText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right" VerticalAlignment="Center" />
             <Slider Theme="{StaticResource Slider.Volume}" Minimum="-60" Maximum="6" SmallChange="0.5" LargeChange="3" Value="{Binding VolumeDecibels}"
                     AutomationProperties.Name="{loc:Loc Track_VolumeLabel}" VerticalAlignment="Center" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <ProgressBar DataContext="{Binding Track}" Theme="{StaticResource ProgressBar.Meter}" Margin="0,6,0,0" Value="{Binding MeterPosition, Mode=OneWay}" />
-          <DockPanel Margin="0,10,0,0" DataContext="{Binding Track}" loc:ContextHelp.Key="Help_Pan"
-                     IsVisible="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}">
+          <wpf:WpfDockPanel Margin="0,10,0,0" DataContext="{Binding Track}" loc:ContextHelp.Key="Help_Pan"
+                            IsVisible="{Binding DataContext.IsStandardLayout, RelativeSource={RelativeSource AncestorType=UserControl}}">
             <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Track_PanLabel}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
             <TextBlock DockPanel.Dock="Right" Text="{Binding PanText}" Theme="{StaticResource Text.Value}" Width="40" TextAlignment="Right" VerticalAlignment="Center" />
             <Slider Theme="{StaticResource Slider.Volume}" Minimum="-1" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding Pan}"
                     AutomationProperties.Name="{loc:Loc Track_PanLabel}" VerticalAlignment="Center" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <!-- Anteil im eigenen Kopfhörer-Mix (ab Standard, wenn eingeschaltet) -->
-          <DockPanel Margin="0,10,0,0" DataContext="{Binding Track}" loc:ContextHelp.Key="Help_CueLevel"
-                     IsVisible="{Binding DataContext.IsCueLevelVisible, RelativeSource={RelativeSource AncestorType=UserControl}}">
+          <wpf:WpfDockPanel Margin="0,10,0,0" DataContext="{Binding Track}" loc:ContextHelp.Key="Help_CueLevel"
+                            IsVisible="{Binding DataContext.IsCueLevelVisible, RelativeSource={RelativeSource AncestorType=UserControl}}">
             <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Cue_TrackLevel}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
             <TextBlock DockPanel.Dock="Right" Text="{Binding CueLevelText}" Theme="{StaticResource Text.Value}" Width="40" TextAlignment="Right"
                        VerticalAlignment="Center" />
             <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding CueLevel}"
                     AutomationProperties.Name="{loc:Loc Cue_TrackLevel}" VerticalAlignment="Center" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <!-- ===== Einstieg: Klang (Hall, Echo, Wärme) ===== -->
           <StackPanel IsVisible="{Binding IsBeginnerLayout}">
             <TextBlock Text="{loc:Loc Inspector_Sound}" Theme="{StaticResource Text.SectionTitle}" />
-            <DockPanel loc:ContextHelp.Key="Help_SimpleReverb" Margin="0,0,0,8">
+            <wpf:WpfDockPanel loc:ContextHelp.Key="Help_SimpleReverb" Margin="0,0,0,8">
               <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Inspector_Reverb}" Width="64" VerticalAlignment="Center" />
               <TextBlock DockPanel.Dock="Right" Text="{Binding ReverbText}" Theme="{StaticResource Text.Value}" Width="40" TextAlignment="Right"
                          VerticalAlignment="Center" />
               <Slider Theme="{StaticResource Slider.Inspector}" Value="{Binding ReverbAmount}" AutomationProperties.Name="{loc:Loc Inspector_Reverb}"
                       VerticalAlignment="Center" />
-            </DockPanel>
-            <DockPanel loc:ContextHelp.Key="Help_SimpleEcho" Margin="0,0,0,8">
+            </wpf:WpfDockPanel>
+            <wpf:WpfDockPanel loc:ContextHelp.Key="Help_SimpleEcho" Margin="0,0,0,8">
               <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Inspector_Echo}" Width="64" VerticalAlignment="Center" />
               <TextBlock DockPanel.Dock="Right" Text="{Binding EchoText}" Theme="{StaticResource Text.Value}" Width="40" TextAlignment="Right" VerticalAlignment="Center" />
               <Slider Theme="{StaticResource Slider.Inspector}" Value="{Binding EchoAmount}" AutomationProperties.Name="{loc:Loc Inspector_Echo}"
                       VerticalAlignment="Center" />
-            </DockPanel>
-            <DockPanel loc:ContextHelp.Key="Help_SimpleWarmth">
+            </wpf:WpfDockPanel>
+            <wpf:WpfDockPanel loc:ContextHelp.Key="Help_SimpleWarmth">
               <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Inspector_Warmth}" Width="64" VerticalAlignment="Center" />
               <TextBlock DockPanel.Dock="Right" Text="{Binding WarmthText}" Theme="{StaticResource Text.Value}" Width="40" TextAlignment="Right"
                          VerticalAlignment="Center" />
               <Slider Theme="{StaticResource Slider.Inspector}" Value="{Binding WarmthAmount}" AutomationProperties.Name="{loc:Loc Inspector_Warmth}"
                       VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </StackPanel>
           <!-- ===== Standard: Effekte kompakt, Sends ===== -->
           <StackPanel IsVisible="{Binding IsStandardLayout}">
-            <DockPanel Margin="0,14,0,6">
+            <wpf:WpfDockPanel Margin="0,14,0,6">
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="+" loc:DropDownMenu.OpensOnClick="True"
                       loc:ContextHelp.Title="{loc:Loc Effect_Add}" AutomationProperties.Name="{loc:Loc Effect_Add}" loc:ContextHelp.Key="Help_AddEffect">
                 <Button.ContextMenu>
@@ -362,14 +362,14 @@
                 </Button.ContextMenu>
               </Button>
               <TextBlock Text="{loc:Loc Inspector_Effects}" Theme="{StaticResource Text.Caption}" FontWeight="SemiBold" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <TextBlock Text="{loc:Loc Mixer_AddEffects}" Theme="{StaticResource Text.Caption}"
                        IsVisible="{Binding HasEffects, Converter={StaticResource InverseBooleanToVisibility}}" />
             <ItemsControl ItemsSource="{Binding Effects}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type devices:EffectViewModel}">
                   <Border CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}" Margin="0,0,0,4" Padding="6,4">
-                    <DockPanel>
+                    <wpf:WpfDockPanel>
                       <ToggleButton DockPanel.Dock="Left" Theme="{StaticResource ToggleButton.Small}" Width="22" Height="22" Content="⏻" IsChecked="{Binding IsActive}"
                                     loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" AutomationProperties.Name="{loc:Loc Effect_PowerTooltip}"
                                     loc:ContextHelp.Key="Help_EffectPower" />
@@ -378,7 +378,7 @@
                               loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_InspectorEffect">
                         <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                       </Button>
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -394,11 +394,11 @@
             <ItemsControl ItemsSource="{Binding Track.Sends}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type viewModels:SendViewModel}">
-                  <DockPanel Margin="0,0,0,6" loc:ContextHelp.Key="{Binding HelpKey}" loc:ContextHelp.Title="{Binding ToolTipTitle}">
+                  <wpf:WpfDockPanel Margin="0,0,0,6" loc:ContextHelp.Key="{Binding HelpKey}" loc:ContextHelp.Title="{Binding ToolTipTitle}">
                     <TextBlock DockPanel.Dock="Left" Text="{Binding BusName}" Width="64" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Level}"
                             AutomationProperties.Name="{Binding BusName}" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -413,6 +413,6 @@
           </Border>
         </StackPanel>
       </ScrollViewer>
-    </Grid>
+    </wpf:WpfGrid>
   </Border>
 </UserControl>

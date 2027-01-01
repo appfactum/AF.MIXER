@@ -28,8 +28,8 @@
     </ControlTheme>
     <!-- Eine Zeile „Klang“: Farbe, Name, Kategorie, Vorhören, Stern -->
     <DataTemplate x:Key="SoundRowTemplate" DataType="{x:Type viewModels:SoundItemViewModel}">
-      <DockPanel Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown" wpf:InputEvents.MouseMove="SoundItem_MouseMove"
-                 loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserSound">
+      <wpf:WpfDockPanel Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown"
+                        wpf:InputEvents.MouseMove="SoundItem_MouseMove" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserSound">
         <wpf:InputBindings.Items>
           <wpf:InputBindingCollection>
             <wpf:MouseBinding Gesture="LeftDoubleClick"
@@ -85,13 +85,13 @@
           <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
           <TextBlock Text="{Binding MetaText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </DataTemplate>
     <!-- Eine Zeile „Loop“: Farbe, Name, Takte/Tempo, „passt zur Tonart“, Vorhören, Einfügen -->
     <!-- Plugin-Zeile: Doppelklick legt es auf die gewählte Spur, ziehen auf eine Spur oder in die Geräte-Kette. -->
     <DataTemplate x:Key="PluginRowTemplate" DataType="{x:Type plugins:PluginItemViewModel}">
-      <DockPanel Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown" wpf:InputEvents.MouseMove="PluginItem_MouseMove"
-                 loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserPlugin">
+      <wpf:WpfDockPanel Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown"
+                        wpf:InputEvents.MouseMove="PluginItem_MouseMove" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserPlugin">
         <wpf:InputBindings.Items>
           <wpf:InputBindingCollection>
             <wpf:MouseBinding Gesture="LeftDoubleClick"
@@ -128,12 +128,12 @@
           <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
           <TextBlock Text="{Binding MetaText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </DataTemplate>
     <!-- Eigener Effekt bzw. eigene Kette: Doppelklick hängt sie an die gewählte Spur, ziehen auf eine Spur oder in die Geräte-Kette. -->
     <DataTemplate x:Key="ChainRowTemplate" DataType="{x:Type plugins:EffectChainItemViewModel}">
-      <DockPanel Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown" wpf:InputEvents.MouseMove="ChainItem_MouseMove"
-                 loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserChain">
+      <wpf:WpfDockPanel Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown"
+                        wpf:InputEvents.MouseMove="ChainItem_MouseMove" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserChain">
         <wpf:InputBindings.Items>
           <wpf:InputBindingCollection>
             <wpf:MouseBinding Gesture="LeftDoubleClick"
@@ -153,11 +153,11 @@
           <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
           <TextBlock Text="{Binding MetaText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </DataTemplate>
     <DataTemplate x:Key="LoopRowTemplate" DataType="{x:Type loops:LoopItemViewModel}">
-      <DockPanel Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown" wpf:InputEvents.MouseMove="LoopItem_MouseMove"
-                 loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserLoop">
+      <wpf:WpfDockPanel Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown"
+                        wpf:InputEvents.MouseMove="LoopItem_MouseMove" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_BrowserLoop">
         <wpf:InputBindings.Items>
           <wpf:InputBindingCollection>
             <wpf:MouseBinding Gesture="LeftDoubleClick"
@@ -215,28 +215,28 @@
         <Border DockPanel.Dock="Left" Width="4" Height="28" CornerRadius="2" Margin="0,0,8,0"
                 Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
         <StackPanel VerticalAlignment="Center">
-          <DockPanel>
+          <wpf:WpfDockPanel>
             <Border DockPanel.Dock="Right" loc:PillShape.IsPill="True" Padding="6,0" Margin="4,0,0,0" Background="{DynamicResource Brush.Status.Ok.Soft}"
                     IsVisible="{Binding MatchesKey}" loc:ContextHelp.Key="Help_LoopKeyMatch">
               <TextBlock Text="♪" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Ok.Text}" />
             </Border>
             <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-          </DockPanel>
-          <DockPanel>
+          </wpf:WpfDockPanel>
+          <wpf:WpfDockPanel>
             <!-- Kennzeichen: MIDI (hat Noten, passt auch auf Instrument-Spuren) oder Audio (eigene Datei) -->
             <Border DockPanel.Dock="Left" CornerRadius="2" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="3,0" Margin="0,0,5,0"
                     VerticalAlignment="Center" loc:ContextHelp.Title="{Binding KindText}" loc:ContextHelp.Key="Help_LoopKind">
               <TextBlock Text="{Binding KindText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="9" Foreground="{DynamicResource Brush.Text.Secondary}" />
             </Border>
             <TextBlock Text="{Binding MetaText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </DataTemplate>
     <!-- Eine Zeile „Datei“: Ordner, „Eine Ebene höher“ oder Klangdatei (gleicher Aufbau wie Loops und Plugins) -->
     <DataTemplate x:Key="FileRowTemplate" DataType="{x:Type viewModels:FileEntryViewModel}">
-      <DockPanel Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown" wpf:InputEvents.MouseMove="FileItem_MouseMove"
-                 loc:ContextHelp.Title="{Binding FullPath}" loc:ContextHelp.Key="Help_BrowserFile">
+      <wpf:WpfDockPanel Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="Item_PreviewMouseLeftButtonDown"
+                        wpf:InputEvents.MouseMove="FileItem_MouseMove" loc:ContextHelp.Title="{Binding FullPath}" loc:ContextHelp.Key="Help_BrowserFile">
         <wpf:InputBindings.Items>
           <wpf:InputBindingCollection>
             <wpf:MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -286,7 +286,7 @@
           <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
           <TextBlock Text="{Binding MetaText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </DataTemplate>
     <!-- Filter-Chip zum Umschalten (gleiches Aussehen wie die Kategorie-Chips) -->
     <ControlTheme x:Key="RadioButton.Chip" TargetType="RadioButton" BasedOn="{StaticResource Button.Base}">
@@ -309,7 +309,7 @@
     </ControlTheme>
     <!-- Eintrag eines Filter-Auswahlfelds: Name links, Trefferzahl rechts; ohne Treffer blass. -->
     <DataTemplate x:Key="FilterOptionTemplate" DataType="{x:Type viewModels:BrowserFilterOption}">
-      <DockPanel x:Name="OptionRow">
+      <wpf:WpfDockPanel x:Name="OptionRow">
         <wpf:Triggers.Data>
           <wpf:TriggerCollection Names="{wpf:CurrentNames}">
             <wpf:DataTrigger Binding="{Binding IsEmpty}" Value="True">
@@ -320,7 +320,7 @@
         <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Theme="{StaticResource Text.Value}" FontSize="{DynamicResource FontSize.Caption}" Margin="12,0,0,0"
                    VerticalAlignment="Center" />
         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </DataTemplate>
     <!-- Rahmen um ein Filter-Auswahlfeld: in der Akzentfarbe, sobald das Feld etwas einschränkt (Tag = true). -->
     <ControlTheme x:Key="Border.FilterField" TargetType="Border">
@@ -348,11 +348,11 @@
       <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
     </ControlTheme>
   </UserControl.Resources>
-  <Grid DragDrop.AllowDrop="True" DragDrop.DragOver="Browser_DragOver" DragDrop.DragLeave="Browser_DragLeave" DragDrop.Drop="Browser_Drop">
+  <wpf:WpfGrid DragDrop.AllowDrop="True" DragDrop.DragOver="Browser_DragOver" DragDrop.DragLeave="Browser_DragLeave" DragDrop.Drop="Browser_Drop">
     <Border Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0"
             TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
       <!-- Alle Reiter gleich aufgebaut: Suche bzw. Ordnerzeile, Chips, Liste, Karte des gewählten Eintrags. Nie ein Baum. -->
-      <DockPanel Margin="12,10">
+      <wpf:WpfDockPanel Margin="12,10">
         <!-- Reiter: füllen die volle Breite -->
         <Border x:Name="TabRow" DockPanel.Dock="Top" Theme="{StaticResource Border.RaisedGroup}" Padding="3">
           <UniformGrid Rows="1">
@@ -381,10 +381,10 @@
         </Border>
         <!-- Die vier Reiter liegen übereinander in einem Raster und füllen immer die volle Breite
              (in der äußeren DockPanel würden sie sonst links andocken und sich nach ihrem Inhalt richten). -->
-        <Grid>
+        <wpf:WpfGrid>
           <!-- ===== Klänge ===== -->
-          <DockPanel x:Name="SoundsPanel" Margin="0,10,0,0" wpf:InputEvents.PreviewMouseLeftButtonDown="SoundsPanel_PreviewMouseLeftButtonDown"
-                     IsVisible="{Binding IsSoundsTab}">
+          <wpf:WpfDockPanel x:Name="SoundsPanel" Margin="0,10,0,0" wpf:InputEvents.PreviewMouseLeftButtonDown="SoundsPanel_PreviewMouseLeftButtonDown"
+                            IsVisible="{Binding IsSoundsTab}">
             <TextBox DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
             <!-- Dreier-Wahl: alle, Favoriten, eigene – je mit Trefferzahl -->
@@ -418,7 +418,7 @@
               </UniformGrid>
             </Border>
             <!-- Zwei Auswahlfelder nebeneinander; ein gesetztes Feld ist in der Akzentfarbe gerahmt -->
-            <Grid DockPanel.Dock="Top" Margin="0,8,0,0">
+            <wpf:WpfGrid DockPanel.Dock="Top" Margin="0,8,0,0">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -439,14 +439,14 @@
                             AutomationProperties.Name="{loc:Loc Browser_FilterArt}" />
                 </Border>
               </StackPanel>
-            </Grid>
+            </wpf:WpfGrid>
             <!-- Trefferzahl und „Filter zurücksetzen“ -->
-            <DockPanel DockPanel.Dock="Top" Margin="0,6,0,2" MinHeight="24">
+            <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,6,0,2" MinHeight="24">
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Browser_ResetFilters}" Padding="6,0"
                       Command="{Binding ResetSoundFiltersCommand}" IsVisible="{Binding HasSoundFilter}" loc:ContextHelp.Title="{loc:Loc Browser_ResetFilters}"
                       loc:ContextHelp.Key="Help_BrowserResetFilters" />
               <TextBlock Text="{Binding SoundResultText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <controls:Plate Theme="{StaticResource Border.BrowserCard}" DataContext="{Binding SelectedSound}"
                             IsVisible="{Binding Converter={StaticResource NotNullToVisibility}}" loc:ContextHelp.Key="Help_BrowserPreviewCard">
               <StackPanel>
@@ -467,11 +467,11 @@
             </controls:Plate>
             <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredSounds}" SelectedItem="{Binding SelectedSound}"
                      ItemTemplate="{StaticResource SoundRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Sounds}" loc:ContextHelp.Key="Help_BrowserSounds" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <!-- ===== Loops ===== -->
-          <DockPanel x:Name="LoopsPanel" Margin="0,10,0,0" DataContext="{Binding Loops}"
-                     wpf:InputEvents.PreviewMouseLeftButtonDown="LoopsPanel_PreviewMouseLeftButtonDown"
-                     IsVisible="{Binding DataContext.IsLoopsTab, RelativeSource={RelativeSource AncestorType=UserControl}}">
+          <wpf:WpfDockPanel x:Name="LoopsPanel" Margin="0,10,0,0" DataContext="{Binding Loops}"
+                            wpf:InputEvents.PreviewMouseLeftButtonDown="LoopsPanel_PreviewMouseLeftButtonDown"
+                            IsVisible="{Binding DataContext.IsLoopsTab, RelativeSource={RelativeSource AncestorType=UserControl}}">
             <TextBox DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
             <!-- Dreier-Wahl: alle, Favoriten, eigene – je mit Trefferzahl -->
@@ -505,7 +505,7 @@
               </UniformGrid>
             </Border>
             <!-- Zwei Auswahlfelder nebeneinander; ein gesetztes Feld ist in der Akzentfarbe gerahmt -->
-            <Grid DockPanel.Dock="Top" Margin="0,8,0,0">
+            <wpf:WpfGrid DockPanel.Dock="Top" Margin="0,8,0,0">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -526,12 +526,12 @@
                             AutomationProperties.Name="{loc:Loc Browser_FilterStyle}" />
                 </Border>
               </StackPanel>
-            </Grid>
+            </wpf:WpfGrid>
             <!-- Als was Loops eingefügt werden: Die Spur entscheidet, immer Audio oder immer MIDI (dann nur Loops mit Noten) -->
             <StackPanel x:Name="InsertAsRow" DockPanel.Dock="Top" Margin="0,8,0,0" loc:ContextHelp.Title="{loc:Loc Loops_InsertAs}" loc:ContextHelp.Key="Help_LoopForm">
               <TextBlock Text="{loc:Loc Loops_InsertAs}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,3" />
               <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3">
-                <Grid>
+                <wpf:WpfGrid>
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
                     <ColumnDefinition Width="2*" />
@@ -546,7 +546,7 @@
                   <RadioButton Grid.Column="2" Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Loops_FormMidi}"
                                IsChecked="{Binding InsertForm, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static loops:LoopInsertForm.Midi}}"
                                loc:ContextHelp.Key="Help_LoopForm" />
-                </Grid>
+                </wpf:WpfGrid>
               </Border>
             </StackPanel>
             <!-- „Passt zu …“: folgt der Tonart des Projekts; eingeschaltet zeigt die Liste nur passende Loops -->
@@ -560,19 +560,19 @@
               </TextBlock>
             </ToggleButton>
             <!-- Trefferzahl und „Filter zurücksetzen“ -->
-            <DockPanel DockPanel.Dock="Top" Margin="0,6,0,2" MinHeight="24">
+            <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,6,0,2" MinHeight="24">
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Browser_ResetFilters}" Padding="6,0"
                       Command="{Binding ResetLoopFiltersCommand}" IsVisible="{Binding HasLoopFilter}" loc:ContextHelp.Title="{loc:Loc Browser_ResetFilters}"
                       loc:ContextHelp.Key="Help_BrowserResetFilters" />
               <TextBlock Text="{Binding LoopResultText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <!-- Fußzeile beim Vorhören -->
-            <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" IsVisible="{Binding IsPreviewing}">
+            <wpf:WpfDockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" IsVisible="{Binding IsPreviewing}">
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="■" Command="{Binding StopPreviewCommand}"
                       loc:ContextHelp.Title="{loc:Loc Browser_StopPreview}" AutomationProperties.Name="{loc:Loc Browser_StopPreview}"
                       loc:ContextHelp.Key="Help_LoopPreview" />
               <TextBlock Text="{Binding PreviewFooterText}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <controls:Plate Theme="{StaticResource Border.BrowserCard}" DataContext="{Binding SelectedLoop}"
                             IsVisible="{Binding Converter={StaticResource NotNullToVisibility}}" loc:ContextHelp.Key="Help_BrowserLoop">
               <StackPanel>
@@ -601,10 +601,10 @@
             </controls:Plate>
             <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredLoops}" SelectedItem="{Binding SelectedLoop}"
                      ItemTemplate="{StaticResource LoopRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Loops}" loc:ContextHelp.Key="Help_BrowserLoops" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <!-- ===== Plugins ===== -->
-          <DockPanel x:Name="PluginsPanel" Margin="0,10,0,0" DataContext="{Binding Plugins}"
-                     IsVisible="{Binding DataContext.IsPluginsTab, RelativeSource={RelativeSource AncestorType=UserControl}}">
+          <wpf:WpfDockPanel x:Name="PluginsPanel" Margin="0,10,0,0" DataContext="{Binding Plugins}"
+                            IsVisible="{Binding DataContext.IsPluginsTab, RelativeSource={RelativeSource AncestorType=UserControl}}">
             <TextBox DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{loc:Loc Browser_Search}" loc:ContextHelp.Title="{loc:Loc Browser_Search}" loc:ContextHelp.Key="Help_BrowserSearch" />
             <!-- Zweier-Wahl: Plugins oder eigene Ketten – zwei getrennte Listen, je mit Anzahl. Die Filter darunter gehören
@@ -646,12 +646,12 @@
             <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Chains_SourceHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="2,8,0,4"
                        IsVisible="{Binding IsChainsFilter}" />
             <!-- Stand der Prüfung -->
-            <DockPanel DockPanel.Dock="Top" Margin="0,4,0,6" loc:ContextHelp.Key="Help_PluginScan" IsVisible="{Binding IsPluginList}">
+            <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,4,0,6" loc:ContextHelp.Key="Help_PluginScan" IsVisible="{Binding IsPluginList}">
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="&#xE72C;" FontFamily="{StaticResource FontFamily.Icons}"
                       Command="{Binding ScanCommand}" loc:ContextHelp.Title="{loc:Loc Settings_PluginScanNow}"
                       AutomationProperties.Name="{loc:Loc Settings_PluginScanNow}" />
               <TextBlock Text="{Binding ScanText}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <Border DockPanel.Dock="Top" Margin="0,0,0,6" Padding="8,4" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
                     IsVisible="{Binding HasVst2Notice}" loc:ContextHelp.Key="Help_PluginVst2">
               <TextBlock Text="{Binding Vst2NoticeText}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" />
@@ -692,28 +692,28 @@
                 </WrapPanel>
               </StackPanel>
             </controls:Plate>
-            <Grid>
+            <wpf:WpfGrid>
               <!-- Eigene Ketten (statt der Plugin-Liste) -->
-              <Grid IsVisible="{Binding IsChainsFilter}">
+              <wpf:WpfGrid IsVisible="{Binding IsChainsFilter}">
                 <TextBlock Text="{loc:Loc Chains_Empty}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="{Binding HasNoChains}" />
                 <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Chains}" SelectedItem="{Binding SelectedChain}"
                          ItemTemplate="{StaticResource ChainRowTemplate}" AutomationProperties.Name="{loc:Loc Chains_Filter}" loc:ContextHelp.Key="Help_BrowserChain" />
-              </Grid>
-              <Grid IsVisible="{Binding IsPluginList}">
+              </wpf:WpfGrid>
+              <wpf:WpfGrid IsVisible="{Binding IsPluginList}">
                 <TextBlock Text="{Binding EmptyText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="{Binding IsEmpty}" />
                 <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredPlugins}" SelectedItem="{Binding SelectedPlugin}"
                          ItemTemplate="{StaticResource PluginRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Plugins}"
                          IsVisible="{Binding IsEmpty, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_BrowserPlugins" />
-              </Grid>
-            </Grid>
-          </DockPanel>
+              </wpf:WpfGrid>
+            </wpf:WpfGrid>
+          </wpf:WpfDockPanel>
           <!-- ===== Dateien: immer eine Liste; Unterordner sind Einträge, der erste Eintrag führt eine Ebene höher ===== -->
-          <DockPanel x:Name="FilesPanel" Margin="0,10,0,0" IsVisible="{Binding IsFilesTab}">
-            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6" loc:ContextHelp.Title="{Binding CurrentFolder}" loc:ContextHelp.Key="Help_BrowserFiles">
+          <wpf:WpfDockPanel x:Name="FilesPanel" Margin="0,10,0,0" IsVisible="{Binding IsFilesTab}">
+            <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,6" loc:ContextHelp.Title="{Binding CurrentFolder}" loc:ContextHelp.Key="Help_BrowserFiles">
               <TextBlock DockPanel.Dock="Left" Theme="{StaticResource Text.Icon}" FontSize="13" Text="&#xE8B7;" Foreground="{DynamicResource Brush.Accent.Text}"
                          VerticalAlignment="Center" Margin="2,0,8,0" />
               <TextBlock Text="{Binding CurrentFolderTitle}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <controls:Plate Theme="{StaticResource Border.BrowserCard}" DataContext="{Binding SelectedFile}" loc:ContextHelp.Key="Help_BrowserFile">
               <controls:Plate.IsVisible>
                 <Binding Path="IsFile" FallbackValue="False" />
@@ -733,9 +733,9 @@
             </controls:Plate>
             <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FileEntries}" SelectedItem="{Binding SelectedFile}"
                      ItemTemplate="{StaticResource FileRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Files}" loc:ContextHelp.Key="Help_BrowserFiles" />
-          </DockPanel>
-        </Grid>
-      </DockPanel>
+          </wpf:WpfDockPanel>
+        </wpf:WpfGrid>
+      </wpf:WpfDockPanel>
     </Border>
     <!-- Etwas aus dem Arrangement (Clip, Spur, Effekt) schwebt über dem Browser: Rahmen in Akzentfarbe und was das Ablegen bewirkt -->
     <Border IsHitTestVisible="False" Margin="4" CornerRadius="{StaticResource Radius.Lg}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Accent}"
@@ -745,5 +745,5 @@
         <TextBlock Text="{Binding DropHintText}" Theme="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" TextAlignment="Center" />
       </Border>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

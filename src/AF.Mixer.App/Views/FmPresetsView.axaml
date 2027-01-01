@@ -12,7 +12,7 @@
   <UserControl.DataTemplates>
     <wpf:DictionaryTemplates Source="avares://AF.Mixer/Views/FmEditorResources.axaml" />
   </UserControl.DataTemplates>
-  <Grid MinHeight="320">
+  <wpf:WpfGrid MinHeight="320">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="240" />
       <ColumnDefinition Width="*" MinWidth="380" />
@@ -21,13 +21,13 @@
     <!-- Kategorien -->
     <controls:Plate Theme="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_Categories" Margin="0,0,10,0"
                     loc:ContextHelp.Key="{Binding CategoriesHelpKey}">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{loc:Loc FmPresets_Categories}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" />
         <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
                  AutomationProperties.Name="{loc:Loc FmPresets_Categories}">
           <ListBox.ItemTemplate>
             <DataTemplate DataType="{x:Type instruments:FmPresetCategoryViewModel}">
-              <DockPanel>
+              <wpf:WpfDockPanel>
                 <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,0,0" />
                 <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
                   <TextBlock.Theme>
@@ -42,29 +42,29 @@
                     </ControlTheme>
                   </TextBlock.Theme>
                 </TextBlock>
-              </DockPanel>
+              </wpf:WpfDockPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </controls:Plate>
     <!-- Suche und Liste -->
     <controls:Plate Grid.Column="1" Theme="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Presets_List" Margin="0,0,10,0"
                     loc:ContextHelp.Key="Help_FmPresetList">
-      <DockPanel>
-        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+      <wpf:WpfDockPanel>
+        <wpf:WpfGrid DockPanel.Dock="Top" Margin="0,0,0,8">
           <TextBox Theme="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                    AutomationProperties.Name="{loc:Loc FmPresets_Search}" loc:ContextHelp.Title="{loc:Loc FmPresets_Search}" loc:ContextHelp.Key="Help_FmPresetSearch" />
           <TextBlock Text="{loc:Loc FmPresets_SearchPlaceholder}" IsHitTestVisible="False" Margin="34,0,0,0" VerticalAlignment="Center"
                      Theme="{StaticResource Text.Caption}" IsVisible="{Binding HasSearchText, Converter={StaticResource InverseBooleanToVisibility}}" />
-        </Grid>
+        </wpf:WpfGrid>
         <TextBlock DockPanel.Dock="Top" Text="{Binding CountText}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
-        <Grid>
+        <wpf:WpfGrid>
           <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
                    AutomationProperties.Name="{loc:Loc FmPresets_List}">
             <ListBox.ItemTemplate>
               <DataTemplate DataType="{x:Type instruments:FmPresetItemViewModel}">
-                <DockPanel Background="Transparent" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_FmPresetList">
+                <wpf:WpfDockPanel Background="Transparent" loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_FmPresetList">
                   <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕" MinWidth="22" Command="{Binding DeleteCommand}"
                           IsVisible="{Binding IsOwn}" AutomationProperties.Name="{loc:Loc FmPresets_Delete}" loc:ContextHelp.Title="{loc:Loc FmPresets_Delete}"
                           loc:ContextHelp.Key="Help_FmPresetDelete" />
@@ -72,14 +72,14 @@
                              TextTrimming="CharacterEllipsis" MaxWidth="160" />
                   <TextBlock Text="●" Width="14" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" IsVisible="{Binding IsCurrent}" />
                   <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
           <TextBlock Text="{loc:Loc FmPresets_NoMatch}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
                      IsVisible="{Binding HasNoItems}" />
-        </Grid>
-      </DockPanel>
+        </wpf:WpfGrid>
+      </wpf:WpfDockPanel>
     </controls:Plate>
     <!-- Speichern, Import, Meldung und Ordner: EIN Kasten. Im Layout-Modus lässt er sich als Ganzes verschieben und in der
          Größe ändern – Meldung und Ordner-Anzeige gehören dazu und bleiben an ihrem Platz. Der Rollbalken liegt im Kasten
@@ -93,7 +93,7 @@
             <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding SaveName, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"
                      AutomationProperties.Name="{loc:Loc FmEditor_Name}" />
             <TextBlock Text="{loc:Loc FmPresets_Category}" Theme="{StaticResource Text.Caption}" />
-            <DockPanel Margin="0,2,0,10">
+            <wpf:WpfDockPanel Margin="0,2,0,10">
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="▾" MinWidth="24" loc:DropDownMenu.OpensOnClick="True"
                       AutomationProperties.Name="{loc:Loc FmPresets_Category}">
                 <Button.ContextMenu>
@@ -102,7 +102,7 @@
               </Button>
               <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding SaveCategory, UpdateSourceTrigger=PropertyChanged}"
                        AutomationProperties.Name="{loc:Loc FmPresets_Category}" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <!-- Notizen (nur bei Instrumenten mit Notizen, z. B. AF.Rack): werden mit dem Klang gespeichert -->
             <StackPanel IsVisible="{Binding HasNotes}">
               <TextBlock Text="{loc:Loc Rack_Notes}" Theme="{StaticResource Text.Caption}" />
@@ -131,5 +131,5 @@
         </StackPanel>
       </ScrollViewer>
     </controls:Plate>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

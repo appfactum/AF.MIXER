@@ -14,7 +14,7 @@
           <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
         </StackPanel.ContextMenu>
         <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        <Grid HorizontalAlignment="Center" Margin="0,4,0,4">
+        <wpf:WpfGrid HorizontalAlignment="Center" Margin="0,4,0,4">
           <!-- Bewegung beim Abspielen (Automation, Modulator) als wandernder Punkt -->
           <controls:ModulationRing Width="40" Height="40" Margin="-4" Position="{Binding KnobPosition, Mode=OneWay}"
                                    Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}" LivePosition="{Binding LiveKnobPosition, Mode=OneWay}"
@@ -27,7 +27,7 @@
                    Stroke="{DynamicResource Brush.Surface.Panel}" StrokeThickness="2" IsVisible="{Binding IsModulated}" loc:ContextHelp.Key="Help_KnobModulated" />
           <Ellipse Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-2,-2,0,0" Fill="{DynamicResource Brush.Accent}"
                    Stroke="{DynamicResource Brush.Surface.Panel}" StrokeThickness="2" IsVisible="{Binding IsAutomated}" loc:ContextHelp.Key="Help_KnobAutomated" />
-        </Grid>
+        </wpf:WpfGrid>
         <TextBlock Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" />
       </StackPanel>
     </DataTemplate>
@@ -84,12 +84,12 @@
       <Border Width="1" Height="20" Margin="8,0,2,0" Background="{DynamicResource Brush.Border}" />
     </StackPanel>
   </controls:ChromeWindow.TitleBarTrailingContent>
-  <Grid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
-    <DockPanel>
+  <wpf:WpfGrid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
+    <wpf:WpfDockPanel>
       <!-- Kopf: Spur, Preset mit Vor/Zurück, Vergleich, Zurücksetzen, Ausgang -->
       <Border DockPanel.Dock="Top" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
               Padding="14,8">
-        <DockPanel LastChildFill="False">
+        <wpf:WpfDockPanel LastChildFill="False">
           <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
             <Border Width="8" Height="32" CornerRadius="{StaticResource Radius.Xs}" Background="{Binding TrackColorKey, Converter={StaticResource ResourceKeyToBrush}}" />
             <StackPanel Margin="10,0,16,0" VerticalAlignment="Center" MinWidth="110">
@@ -173,17 +173,17 @@
                       </Setter>
                     </ControlTheme>
                   </Button.Theme>
-                  <Grid>
-                    <DockPanel Margin="8,0,8,3" HorizontalAlignment="Center">
+                  <wpf:WpfGrid>
+                    <wpf:WpfDockPanel Margin="8,0,8,3" HorizontalAlignment="Center">
                       <TextBlock x:Name="Glyph" DockPanel.Dock="Left" Text="▶" Theme="{StaticResource Text.Small}" Margin="0,0,6,0" VerticalAlignment="Center"
                                  Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                       <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.Small}" FontWeight="SemiBold" VerticalAlignment="Center"
                                  TextTrimming="CharacterEllipsis" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                     <!-- Abspiel-Linie am unteren Rand der Schaltfläche, unter dem Text (der Inhalt füllt den Knopf). -->
                     <ProgressBar VerticalAlignment="Bottom" Height="3" Margin="3,0,3,2" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
                                  BorderThickness="0" Background="#66000000" Foreground="{DynamicResource Brush.On.Scrim}" IsVisible="{Binding IsPlaying}" />
-                  </Grid>
+                  </wpf:WpfGrid>
                 </Button>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -199,9 +199,9 @@
                   Background="{DynamicResource Brush.Surface.Lane}" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Waveform">
             <controls:WaveformView Samples="{Binding Card.Waveform}" Stroke="{DynamicResource Brush.Accent}" Margin="4,2" />
           </Border>
-        </DockPanel>
+        </wpf:WpfDockPanel>
       </Border>
-      <Grid>
+      <wpf:WpfGrid>
         <!-- FM-Synth: eigener Editor auf allen Stufen (Einsteiger: große Regler der Karte und Pad) -->
         <!-- Seite Klang mit fester Mindestbreite (elf Felder, 1320 px): in schmalen Fenstern waagerecht scrollen; auf der Klänge-Seite
              kein senkrechtes Scrollen außen – die Seite bekommt die Fensterhöhe, die Listen scrollen selbst. -->
@@ -478,17 +478,17 @@
           <views:SamplerEditorView DataContext="{Binding SamplerEditor}" />
         </ScrollViewer>
         <!-- AF.Rack: Modul-Browser, Rack und Tastatur, auf allen Stufen (das Rack scrollt selbst) -->
-        <Grid Margin="16,14,16,10" IsVisible="{Binding ShowsRackEditor}">
+        <wpf:WpfGrid Margin="16,14,16,10" IsVisible="{Binding ShowsRackEditor}">
           <views:RackEditorView DataContext="{Binding RackEditor}" />
-        </Grid>
+        </wpf:WpfGrid>
         <!-- AF Schwarm: Bühne, Hauptregler und Kästen; die Bühne füllt den freien Platz -->
-        <Grid Margin="16,14,16,10" IsVisible="{Binding ShowsSwarmEditor}">
+        <wpf:WpfGrid Margin="16,14,16,10" IsVisible="{Binding ShowsSwarmEditor}">
           <views:SwarmEditorView DataContext="{Binding SwarmEditor}" />
-        </Grid>
+        </wpf:WpfGrid>
         <!-- AF GMSynth: Klangbank, Klanggruppen, Klangliste und Formung, auf allen Stufen -->
-        <Grid IsVisible="{Binding ShowsGmEditor}">
+        <wpf:WpfGrid IsVisible="{Binding ShowsGmEditor}">
           <views:GmEditorView DataContext="{Binding GmEditor}" />
-        </Grid>
+        </wpf:WpfGrid>
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="16,14,16,4" IsVisible="{Binding ShowsGenericContent}">
           <controls:FreeLayoutHost Layout="{Binding Layout}" Scope="{Binding LayoutScope}" Accent="{DynamicResource Brush.Accent}">
             <StackPanel>
@@ -496,10 +496,10 @@
               <StackPanel IsVisible="{Binding ShowsParameterList}">
                 <controls:Plate Theme="{StaticResource Border.EditorSection}" loc:ContextHelp.Key="Help_InstrumentEditorParameters">
                   <StackPanel>
-                    <DockPanel Margin="0,0,0,10">
+                    <wpf:WpfDockPanel Margin="0,0,0,10">
                       <TextBlock DockPanel.Dock="Right" Text="{Binding ParameterCountText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
                       <TextBlock Text="{loc:Loc InstrumentEditor_Parameters}" Theme="{StaticResource Text.Heading}" />
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                     <ItemsControl ItemsSource="{Binding Card.AllKnobMacros}" ItemTemplate="{StaticResource EditorKnobTemplate}">
                       <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -517,7 +517,7 @@
                     <ItemsControl ItemsSource="{Binding Card.ChoiceMacros}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type devices:InstrumentMacroViewModel}">
-                          <DockPanel Margin="0,0,0,8">
+                          <wpf:WpfDockPanel Margin="0,0,0,8">
                             <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Theme="{StaticResource Text.Caption}" Width="110" VerticalAlignment="Center" />
                             <ItemsControl ItemsSource="{Binding ChoiceOptions}">
                               <ItemsControl.ItemsPanel>
@@ -532,7 +532,7 @@
                                 </DataTemplate>
                               </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                          </DockPanel>
+                          </wpf:WpfDockPanel>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -569,10 +569,10 @@
                 </controls:Plate>
                 <controls:Plate Theme="{StaticResource Border.EditorSection}" loc:ContextHelp.Key="Help_PluginParameterSearch">
                   <StackPanel>
-                    <DockPanel Margin="0,0,0,8">
+                    <wpf:WpfDockPanel Margin="0,0,0,8">
                       <TextBlock DockPanel.Dock="Right" Text="{Binding ParameterCountText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
                       <TextBlock Text="{loc:Loc InstrumentEditor_Parameters}" Theme="{StaticResource Text.Heading}" />
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                     <TextBox Theme="{StaticResource TextBox.Search}" Text="{Binding Card.MacroFilter, UpdateSourceTrigger=PropertyChanged}" MaxWidth="360"
                              HorizontalAlignment="Left" MinWidth="260" IsVisible="{Binding Card.HasManyMacros}"
                              AutomationProperties.Name="{loc:Loc Plugins_SearchParameters}" loc:ContextHelp.Title="{loc:Loc Plugins_SearchParameters}"
@@ -581,12 +581,12 @@
                                   IsVisible="{Binding Card.HasPluginSearchResults}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <DockPanel Margin="0,1">
+                          <wpf:WpfDockPanel Margin="0,1">
                             <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Small}" Padding="8,0" IsChecked="{Binding IsPinned, Mode=OneWay}"
                                           Command="{Binding TogglePinCommand}" Content="{loc:Loc Plugins_Pin}" AutomationProperties.Name="{loc:Loc Plugins_Pin}"
                                           loc:ContextHelp.Key="Help_PluginPin" />
                             <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                          </DockPanel>
+                          </wpf:WpfDockPanel>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -604,7 +604,7 @@
             </StackPanel>
           </controls:FreeLayoutHost>
         </ScrollViewer>
-      </Grid>
-    </DockPanel>
-  </Grid>
+      </wpf:WpfGrid>
+    </wpf:WpfDockPanel>
+  </wpf:WpfGrid>
 </controls:ChromeWindow>

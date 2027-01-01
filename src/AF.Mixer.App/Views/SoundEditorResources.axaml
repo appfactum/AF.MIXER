@@ -40,7 +40,7 @@
   </ControlTheme>
   <!-- Fläche und Erklärung eines gesperrten Bedienelements (DataContext: MonoControlViewModel). -->
   <DataTemplate x:Key="LockOverlayTemplate" DataType="{x:Type instruments:MonoControlViewModel}">
-    <Grid IsVisible="{Binding IsLocked}">
+    <wpf:WpfGrid IsVisible="{Binding IsLocked}">
       <wpf:Triggers.Data>
         <wpf:TriggerCollection Names="{wpf:CurrentNames}">
           <!-- Solange die Erklärung offen ist, schließt ein Klick auf die Fläche sie nur (statt sie gleich wieder zu öffnen). -->
@@ -56,11 +56,11 @@
              Placement="BottomEdgeAlignedLeft" VerticalOffset="4">
         <Border Theme="{StaticResource Border.MenuPopup}" Padding="12,10,12,12" MaxWidth="300">
           <StackPanel>
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="13" Margin="0,1,8,0"
                          Foreground="{DynamicResource Brush.Status.Warn.Text}" />
               <TextBlock Text="{Binding Label}" Theme="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <TextBlock Text="{Binding InactiveReason}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
                        Margin="0,6,0,0" />
             <Button Theme="{StaticResource Button.Primary}" Content="{Binding FixText}" Command="{Binding FixCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"
@@ -68,11 +68,11 @@
           </StackPanel>
         </Border>
       </Popup>
-    </Grid>
+    </wpf:WpfGrid>
   </DataTemplate>
   <!-- Bedienelemente der Kästen (Vorlage je Typ). Gesperrt: gedimmt, Wert „—“, darüber die Erklärungsfläche. -->
   <DataTemplate DataType="{x:Type instruments:MonoKnobViewModel}" x:Key="{x:Type instruments:MonoKnobViewModel}">
-    <Grid>
+    <wpf:WpfGrid>
       <wpf:Triggers.Data>
         <wpf:TriggerCollection Names="{wpf:CurrentNames}">
           <wpf:DataTrigger Binding="{Binding IsLocked}" Value="True">
@@ -85,20 +85,20 @@
                   loc:ContextHelp.Title="{Binding Label}" loc:ContextHelp.Key="{Binding HelpKey}">
         <TextBlock Text="{Binding Label}" Theme="{StaticResource Text.KnobCaption}" />
         <!-- Ring mit negativem Rand: zeigt Modulation und Bewegung beim Spielen, ohne den Platz des Reglers zu ändern -->
-        <Grid Width="34" Height="34" Margin="0,2" HorizontalAlignment="Center">
+        <wpf:WpfGrid Width="34" Height="34" Margin="0,2" HorizontalAlignment="Center">
           <controls:ModulationRing Width="42" Height="42" Margin="-4" Position="{Binding Position, Mode=OneWay}" Amount="{Binding ModulationAmount, Mode=OneWay}"
                                    Stroke="{DynamicResource Brush.Modulation}" IsHighlighted="{Binding IsModulationHighlighted, Mode=OneWay}"
                                    LivePosition="{Binding LivePosition, Mode=OneWay}" LiveOutline="{DynamicResource Brush.Surface.Panel}" IsVisible="{Binding ShowsRing}" />
           <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="34" Height="34" DefaultValue="{Binding DefaultPosition, Mode=OneWay}"
                                Value="{Binding Position}" IsBipolar="{Binding IsBipolar, Mode=OneWay}" AutomationProperties.Name="{Binding Label}" />
-        </Grid>
+        </wpf:WpfGrid>
         <TextBlock Text="{Binding ShownValueText}" Theme="{StaticResource Text.KnobValue}" />
       </StackPanel>
       <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource LockOverlayTemplate}" />
-    </Grid>
+    </wpf:WpfGrid>
   </DataTemplate>
   <DataTemplate DataType="{x:Type instruments:MonoChoiceViewModel}" x:Key="{x:Type instruments:MonoChoiceViewModel}">
-    <Grid Width="96" Margin="0,0,6,6">
+    <wpf:WpfGrid Width="96" Margin="0,0,6,6">
       <wpf:Triggers.Data>
         <wpf:TriggerCollection Names="{wpf:CurrentNames}">
           <wpf:DataTrigger Binding="{Binding IsLocked}" Value="True">
@@ -120,10 +120,10 @@
         </Button>
       </StackPanel>
       <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource LockOverlayTemplate}" />
-    </Grid>
+    </wpf:WpfGrid>
   </DataTemplate>
   <DataTemplate DataType="{x:Type instruments:MonoToggleViewModel}" x:Key="{x:Type instruments:MonoToggleViewModel}">
-    <Grid Width="70" Margin="0,0,4,6">
+    <wpf:WpfGrid Width="70" Margin="0,0,4,6">
       <wpf:Triggers.Data>
         <wpf:TriggerCollection Names="{wpf:CurrentNames}">
           <wpf:DataTrigger Binding="{Binding IsLocked}" Value="True">
@@ -138,7 +138,7 @@
                   AutomationProperties.Name="{Binding Label}" />
       </StackPanel>
       <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource LockOverlayTemplate}" />
-    </Grid>
+    </wpf:WpfGrid>
   </DataTemplate>
   <!-- Ein Platz mit zwei Bedeutungen (Rate oder Takt): immer gleich breit, zeigt die gerade gültige. -->
   <DataTemplate DataType="{x:Type instruments:MonoSharedSlotViewModel}" x:Key="{x:Type instruments:MonoSharedSlotViewModel}">
@@ -150,13 +150,13 @@
                     loc:ContextHelp.Key="{Binding HelpKey}">
       <StackPanel>
         <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" />
-        <DockPanel Margin="0,0,0,8" IsVisible="{Binding IsLocked}">
+        <wpf:WpfDockPanel Margin="0,0,0,8" IsVisible="{Binding IsLocked}">
           <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,1,6,0" VerticalAlignment="Top"
                      Foreground="{DynamicResource Brush.Status.Warn.Text}" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{Binding FixText}" Command="{Binding FixCommand}" Margin="8,0,0,0"
                   VerticalAlignment="Top" IsVisible="{Binding HasFix}" />
           <TextBlock Text="{Binding InactiveReason}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <ItemsControl ItemsSource="{Binding VisibleControls}" Focusable="False">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -197,15 +197,15 @@
           </wpf:DataTrigger>
         </wpf:TriggerCollection>
       </wpf:Triggers.Data>
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <!-- Kopf: Name, Ein/Aus-Schalter am Ende (wie in der Effekt-Kette) -->
         <!-- Keine feste Höhe: der Schalter braucht mit Knopf und Schatten 28 px – sonst wird er oben und unten abgeschnitten. -->
-        <DockPanel DockPanel.Dock="Top" MinHeight="28">
+        <wpf:WpfDockPanel DockPanel.Dock="Top" MinHeight="28">
           <CheckBox x:Name="PowerSwitch" DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding Power.IsChecked}" VerticalAlignment="Center"
                     Margin="8,0,0,0" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" AutomationProperties.Name="{loc:Loc Effect_PowerTooltip}"
                     loc:ContextHelp.Key="{Binding Power.HelpKey}" />
           <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <!-- Bild des Effekts: dasselbe wie auf der Karte der Effekt-Kette, gespeist mit den Werten des Instruments -->
         <Border x:Name="Screen" DockPanel.Dock="Top" controls:DisplayScope.IsScreen="True" Width="272" Height="160" Margin="0,6,0,6" HorizontalAlignment="Left"
                 CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
@@ -220,7 +220,7 @@
             </ItemsControl.ItemsPanel>
           </ItemsControl>
         </ScrollViewer>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </controls:Plate>
   </DataTemplate>
   <!-- Geräte nebeneinander wie in der Effekt-Kette; reicht die Breite nicht, geht es in der nächsten Reihe weiter. -->
@@ -241,7 +241,7 @@
         <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
       </StackPanel.ContextMenu>
       <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" HorizontalAlignment="Center" />
-      <Grid Width="72" Height="72" Margin="0,6" HorizontalAlignment="Center">
+      <wpf:WpfGrid Width="72" Height="72" Margin="0,6" HorizontalAlignment="Center">
         <!-- Bewegung beim Abspielen (Automation, Modulator) als wandernder Punkt -->
         <controls:ModulationRing Width="84" Height="84" Margin="-6" Position="{Binding KnobPosition, Mode=OneWay}"
                                  Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}" LivePosition="{Binding LiveKnobPosition, Mode=OneWay}"
@@ -249,7 +249,7 @@
         <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="72" Height="72" RingThickness="6"
                              DefaultValue="{Binding DefaultKnobPosition, Mode=OneWay}" Value="{Binding KnobPosition}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
                              AutomationProperties.Name="{Binding Name}" />
-      </Grid>
+      </wpf:WpfGrid>
       <TextBlock Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" />
     </StackPanel>
   </DataTemplate>
@@ -261,14 +261,14 @@
       <Button.ContextMenu>
         <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding Menu}" />
       </Button.ContextMenu>
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <TextBlock Text="{Binding ValueText}" TextTrimming="CharacterEllipsis" />
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Button>
   </DataTemplate>
   <!-- Ziel einer Achse: Auswahl links, Stärke rechts. -->
   <DataTemplate x:Key="AxisTargetTemplate" DataType="{x:Type instruments:MonoPadAssignmentViewModel}">
-    <DockPanel Margin="0,2,0,8" loc:ContextHelp.Key="Help_Mono_PadAssignment">
+    <wpf:WpfDockPanel Margin="0,2,0,8" loc:ContextHelp.Key="Help_Mono_PadAssignment">
       <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
         <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="30" Height="30" IsBipolar="True"
                              DefaultValue="{Binding Amount.DefaultPosition, Mode=OneWay}" Value="{Binding Amount.Position}"
@@ -276,14 +276,14 @@
         <TextBlock Text="{Binding Amount.ValueText}" Theme="{StaticResource Text.KnobValue}" />
       </StackPanel>
       <ContentControl Content="{Binding Destination}" ContentTemplate="{StaticResource CompactChoiceTemplate}" VerticalAlignment="Top" Focusable="False" />
-    </DockPanel>
+    </wpf:WpfDockPanel>
   </DataTemplate>
   <!-- Der Pad-Kasten: links das Feld, rechts Achsen, HOLD und „Pad spielt“. -->
   <DataTemplate x:Key="PadTemplate" DataType="{x:Type instruments:SoundPadViewModel}">
     <controls:Plate Theme="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" loc:ContextHelp.Title="{loc:Loc Mono_Pad}" loc:ContextHelp.Key="Help_Mono_Pad">
       <StackPanel>
         <TextBlock Text="{loc:Loc Mono_Pad}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
-        <Grid>
+        <wpf:WpfGrid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="176" />
@@ -304,14 +304,14 @@
             <!-- Physik-Modus (Experte): rollende Kugel über Hügel oder Mulde. -->
             <StackPanel Width="260" Margin="0,10,0,0" HorizontalAlignment="Left" IsVisible="{Binding ShowsPhysicsOptions}"
                         loc:ContextHelp.Title="{loc:Loc Mono_PadPhysics}" loc:ContextHelp.Key="Help_Mono_PadPhysics">
-              <DockPanel>
+              <wpf:WpfDockPanel>
                 <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Mono_PadPhysicsKick}" Command="{Binding KickCommand}"
                         Margin="8,0,0,0" IsVisible="{Binding ShowsPhysicsControls}" AutomationProperties.Name="{loc:Loc Mono_PadPhysicsKick}"
                         loc:ContextHelp.Title="{loc:Loc Mono_PadPhysicsKick}" loc:ContextHelp.Key="Help_Mono_PadPhysicsKick" />
                 <ToggleButton Theme="{StaticResource ToggleButton.Option}" Content="{loc:Loc Mono_PadPhysics}" IsChecked="{Binding PhysicsEnabled.IsChecked}"
                               HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:Loc Mono_PadPhysics}" loc:ContextHelp.Title="{loc:Loc Mono_PadPhysics}"
                               loc:ContextHelp.Key="Help_Mono_PadPhysics" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <StackPanel Margin="0,8,0,0" IsVisible="{Binding ShowsPhysicsControls}">
                 <WrapPanel>
                   <ContentControl Content="{Binding PhysicsShape}" Focusable="False" />
@@ -340,7 +340,7 @@
             <ContentControl Content="{Binding PlayMode}" ContentTemplate="{StaticResource CompactChoiceTemplate}" Margin="0,2,0,6" Focusable="False" />
             <ContentControl Content="{Binding Scale}" ContentTemplate="{StaticResource CompactChoiceTemplate}" Margin="0,0,0,6" Focusable="False"
                             IsVisible="{Binding IsScaleMode}" />
-            <DockPanel IsVisible="{Binding PlaysNotes}" loc:ContextHelp.Key="Help_Mono_PadNote">
+            <wpf:WpfDockPanel IsVisible="{Binding PlaysNotes}" loc:ContextHelp.Key="Help_Mono_PadNote">
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
                 <Button Theme="{StaticResource Button.Icon}" Content="◂" Command="{Binding OctaveDownCommand}" AutomationProperties.Name="{loc:Loc Mono_OctaveDown}"
                         loc:ContextHelp.Title="{loc:Loc Mono_OctaveDown}" />
@@ -351,9 +351,9 @@
                         loc:ContextHelp.Title="{loc:Loc Mono_OctaveUp}" />
               </StackPanel>
               <ContentControl Content="{Binding Root}" ContentTemplate="{StaticResource CompactChoiceTemplate}" VerticalAlignment="Center" Focusable="False" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </StackPanel>
-        </Grid>
+        </wpf:WpfGrid>
       </StackPanel>
     </controls:Plate>
   </DataTemplate>
@@ -361,7 +361,7 @@
   <!-- Ein Ziel einer Achse, kompakt: Ziel ▾, kleiner Stärke-Regler, Wert. Leere Zeilen gedimmt, gesperrte (Morph hält X und Y)
        gedimmt mit Erklärung per Klick. -->
   <DataTemplate x:Key="PadTargetRowTemplate" DataType="{x:Type instruments:MonoPadAssignmentViewModel}">
-    <Grid Margin="0,0,0,3">
+    <wpf:WpfGrid Margin="0,0,0,3">
       <wpf:Triggers.Data>
         <wpf:TriggerCollection Names="{wpf:CurrentNames}">
           <wpf:DataTrigger Binding="{Binding IsEmpty}" Value="True">
@@ -377,7 +377,7 @@
       <Border x:Name="Row" Height="25" Padding="6,0,4,0" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}"
               BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" loc:ContextHelp.Title="{Binding Destination.Label}"
               loc:ContextHelp.Key="{Binding Destination.HelpKey}">
-        <Grid>
+        <wpf:WpfGrid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="24" />
@@ -399,10 +399,10 @@
                                loc:ContextHelp.Key="Help_Mono_ModAmount" />
           <TextBlock Grid.Column="2" Text="{Binding Amount.ValueText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}"
                      TextAlignment="Right" VerticalAlignment="Center" />
-        </Grid>
+        </wpf:WpfGrid>
       </Border>
       <ContentPresenter Content="{Binding Destination}" ContentTemplate="{StaticResource LockOverlayTemplate}" />
-    </Grid>
+    </wpf:WpfGrid>
   </DataTemplate>
   <!-- Eine Achse: oben Buchstabe und die Achse als Quelle zum Ziehen (auf einen Regler ziehen legt dort ein Pad-Ziel an), darunter ihre Ziele. -->
   <DataTemplate x:Key="PadAxisColumnTemplate" DataType="{x:Type instruments:OrganPadAxisGroup}">
@@ -507,14 +507,14 @@
           </wpf:DataTrigger>
         </wpf:TriggerCollection>
       </wpf:Triggers.Data>
-      <DockPanel>
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+      <wpf:WpfDockPanel>
+        <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
           <TextBlock DockPanel.Dock="Right" Text="{Binding WeightText}" Theme="{StaticResource Text.Value}" Foreground="{DynamicResource Brush.Text.Secondary}"
                      VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Morph_Weight}" loc:ContextHelp.Title="{loc:Loc Morph_Weight}"
                      loc:ContextHelp.Key="Help_Morph_Weight" />
           <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-        </DockPanel>
-        <DockPanel Height="32" LastChildFill="True">
+        </wpf:WpfDockPanel>
+        <wpf:WpfDockPanel Height="32" LastChildFill="True">
           <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Content="‹" Command="{Binding PreviousCommand}" Width="26" Padding="0" Margin="0,0,4,0"
                   AutomationProperties.Name="{loc:Loc Morph_PreviousPreset}" loc:ContextHelp.Title="{loc:Loc Morph_PreviousPreset}"
                   loc:ContextHelp.Key="Help_Morph_CornerPreset" />
@@ -525,7 +525,7 @@
                   loc:ContextHelp.Key="Help_Morph_CornerPreset" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="›" Command="{Binding NextCommand}" Width="26" Padding="0" Margin="4,0,0,0"
                   AutomationProperties.Name="{loc:Loc Morph_NextPreset}" loc:ContextHelp.Title="{loc:Loc Morph_NextPreset}" loc:ContextHelp.Key="Help_Morph_CornerPreset" />
-          <Grid>
+          <wpf:WpfGrid>
             <Button x:Name="Field" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     AutomationProperties.Name="{loc:Loc Morph_ChoosePreset}" loc:ContextHelp.Title="{loc:Loc Morph_ChoosePreset}"
                     loc:ContextHelp.Key="Help_Morph_CornerPreset">
@@ -558,7 +558,7 @@
                     <wpf:KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
                   </wpf:InputBindingCollection>
                 </wpf:InputBindings.Items>
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc Morph_ListHint}" Theme="{StaticResource Text.Caption}"
                              Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="4,6,4,0" />
                   <Button DockPanel.Dock="Top" Theme="{StaticResource Button.MenuText}" Command="{Binding StoreCurrentCommand}" HorizontalAlignment="Left"
@@ -566,7 +566,7 @@
                           loc:ContextHelp.Key="Help_Morph_StoreCurrent">
                     <TextBlock Text="{loc:Loc Morph_StoreCurrent}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Modulation.Text}" />
                   </Button>
-                  <Grid>
+                  <wpf:WpfGrid>
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="150" />
                       <ColumnDefinition Width="*" />
@@ -575,14 +575,14 @@
                              AutomationProperties.Name="{loc:Loc FmPresets_Categories}" loc:ContextHelp.Key="Help_PresetCategories">
                       <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type instruments:FmPresetCategoryViewModel}">
-                          <DockPanel>
+                          <wpf:WpfDockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="6,0,0,0" />
                             <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                          </DockPanel>
+                          </wpf:WpfDockPanel>
                         </DataTemplate>
                       </ListBox.ItemTemplate>
                     </ListBox>
-                    <DockPanel Grid.Column="1">
+                    <wpf:WpfDockPanel Grid.Column="1">
                       <TextBox x:Name="Search" DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}"
                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,6" loc:FocusWhenShown.IsEnabled="True"
                                AutomationProperties.Name="{loc:Loc FmPresets_Search}" loc:ContextHelp.Key="Help_PresetSearch">
@@ -593,36 +593,36 @@
                           </wpf:InputBindingCollection>
                         </wpf:InputBindings.Items>
                       </TextBox>
-                      <Grid>
+                      <wpf:WpfGrid>
                         <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
                                  AutomationProperties.Name="{loc:Loc Morph_ChoosePreset}" loc:ContextHelp.Key="Help_Morph_CornerPreset">
                           <ListBox.ItemTemplate>
                             <DataTemplate DataType="{x:Type instruments:MorphCornerPresetItemViewModel}">
-                              <DockPanel Background="Transparent">
+                              <wpf:WpfDockPanel Background="Transparent">
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Theme="{StaticResource Text.Caption}"
                                            Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="8,0,0,0" MaxWidth="120"
                                            TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="✓" Width="14" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent.Text}" IsVisible="{Binding IsCurrent}" />
                                 <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                              </DockPanel>
+                              </wpf:WpfDockPanel>
                             </DataTemplate>
                           </ListBox.ItemTemplate>
                         </ListBox>
                         <TextBlock Text="{loc:Loc FmPresets_NoMatch}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                    IsVisible="{Binding HasNoItems}" />
-                      </Grid>
-                    </DockPanel>
-                  </Grid>
-                </DockPanel>
+                      </wpf:WpfGrid>
+                    </wpf:WpfDockPanel>
+                  </wpf:WpfGrid>
+                </wpf:WpfDockPanel>
               </Border>
             </Popup>
-          </Grid>
-        </DockPanel>
-      </DockPanel>
+          </wpf:WpfGrid>
+        </wpf:WpfDockPanel>
+      </wpf:WpfDockPanel>
     </Border>
   </DataTemplate>
   <DataTemplate DataType="{x:Type instruments:MorphCornersTabViewModel}" x:Key="{x:Type instruments:MorphCornersTabViewModel}">
-    <DockPanel>
+    <wpf:WpfDockPanel>
       <wpf:Triggers.Data>
         <wpf:TriggerCollection Names="{wpf:CurrentNames}">
           <wpf:DataTrigger Binding="{Binding IsLocked}" Value="True">
@@ -636,15 +636,15 @@
       </wpf:Triggers.Data>
       <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,5" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Status.Warn.Soft}"
               IsVisible="{Binding IsLocked}">
-        <DockPanel>
+        <wpf:WpfDockPanel>
           <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,1,8,0" VerticalAlignment="Center"
                      Foreground="{DynamicResource Brush.Status.Warn.Text}" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{Binding FixText}" Command="{Binding FixCommand}" Margin="8,0,0,0"
                   loc:ContextHelp.Key="Help_SectionFix" />
           <TextBlock Text="{Binding InactiveReason}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" TextWrapping="Wrap" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
       </Border>
-      <Grid x:Name="Corners">
+      <wpf:WpfGrid x:Name="Corners">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" MinWidth="300" />
           <ColumnDefinition Width="136" />
@@ -674,18 +674,18 @@
         <Border Grid.Column="3" Grid.Row="0" Grid.RowSpan="2" Margin="12,0,0,0" Padding="12,4,0,0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
                 loc:ContextHelp.Title="{loc:Loc Morph_KeepCorners}" loc:ContextHelp.Key="Help_Morph_KeepCorners">
           <StackPanel>
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding KeepsCorners}" VerticalAlignment="Center"
                         AutomationProperties.Name="{loc:Loc Morph_KeepCorners}" />
               <TextBlock x:Name="KeepLock" Text="&#xE72E;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"
                          Foreground="{DynamicResource Brush.Text.Secondary}" />
               <TextBlock Text="{loc:Loc Morph_KeepCorners}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <TextBlock Text="{Binding KeepsCornersText}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
                        Margin="0,8,0,0" />
           </StackPanel>
         </Border>
-      </Grid>
-    </DockPanel>
+      </wpf:WpfGrid>
+    </wpf:WpfDockPanel>
   </DataTemplate>
 </ResourceDictionary>

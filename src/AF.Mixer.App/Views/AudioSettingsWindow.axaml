@@ -11,7 +11,7 @@
   </controls:ChromeWindow.Resources>
   <StackPanel Margin="24">
     <!-- Links: Treiber, Gerät, Eingänge; rechts: Abtastrate, Puffer, Modus -->
-    <Grid>
+    <wpf:WpfGrid>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="*" />
@@ -82,7 +82,7 @@
           <TextBlock Text="{loc:Loc Audio_AsioHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" />
         </StackPanel>
       </StackPanel>
-    </Grid>
+    </wpf:WpfGrid>
     <!-- Bestätigen -->
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
       <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Dialog_Cancel}" IsCancel="True" MinWidth="96" loc:ContextHelp.Key="Help_DialogCancel" />

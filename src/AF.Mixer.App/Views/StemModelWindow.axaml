@@ -40,13 +40,13 @@
                       </wpf:Trigger>
                     </wpf:TriggerCollection>
                   </wpf:Triggers.Template>
-                  <DockPanel>
+                  <wpf:WpfDockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
                     <StackPanel>
                       <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" />
                       <TextBlock Text="{Binding Note}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
                     </StackPanel>
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                 </Border>
               </ControlTemplate>
             </RadioButton.Template>
@@ -55,11 +55,11 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
     <!-- Eigene Datei -->
-    <DockPanel Margin="0,2,0,8" IsVisible="{Binding IsCustomSelected}">
+    <wpf:WpfDockPanel Margin="0,2,0,8" IsVisible="{Binding IsCustomSelected}">
       <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Stems_Choose}" Command="{Binding ChooseFileCommand}"
               loc:ContextHelp.Key="Help_StemsChooseFile" />
       <TextBlock Text="{Binding CustomFileText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-    </DockPanel>
+    </wpf:WpfDockPanel>
     <!-- Herkunft und Lizenz -->
     <Border Padding="12,8" Margin="0,4,0,10" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Raised}">
       <StackPanel>
@@ -69,7 +69,7 @@
       </StackPanel>
     </Border>
     <!-- Rechengerät -->
-    <DockPanel Margin="0,0,0,12">
+    <wpf:WpfDockPanel Margin="0,0,0,12">
       <TextBlock Text="{loc:Loc Stems_SettingsDevice}" Theme="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,10,0" />
       <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
         <ItemsControl ItemsSource="{Binding Devices}" Focusable="False">
@@ -86,7 +86,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </Border>
-    </DockPanel>
+    </wpf:WpfDockPanel>
     <!-- Laden -->
     <StackPanel Margin="0,0,0,10" IsVisible="{Binding IsDownloading}">
       <ProgressBar Height="5" Minimum="0" Maximum="1" Value="{Binding DownloadFraction, Mode=OneWay}" />

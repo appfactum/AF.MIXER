@@ -89,12 +89,12 @@
       <Setter Property="Margin" Value="10,0,0,8" />
     </ControlTheme>
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Border MaxWidth="1180" MaxHeight="820" Margin="40" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="32,26" CornerRadius="{StaticResource Radius.2xl}"
             Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <!-- Kopf -->
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+        <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" VerticalAlignment="Top" Command="{Binding CloseCommand}"
                   AutomationProperties.Name="{loc:Loc Start_Close}" loc:ContextHelp.Title="{loc:Loc Start_Close}" loc:ContextHelp.Key="Help_StartPageClose">
             <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE711;" />
@@ -121,9 +121,9 @@
             <TextBlock Text="{loc:Loc Start_Subtitle}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
                        Margin="0,4,0,0" />
           </StackPanel>
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <!-- Fuß: Einstellungen links, Knöpfe rechts -->
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,18,0,0" LastChildFill="False">
+        <wpf:WpfDockPanel DockPanel.Dock="Bottom" Margin="0,18,0,0" LastChildFill="False">
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Start_Close}" Command="{Binding CloseCommand}" IsCancel="True"
                   MinWidth="110" loc:ContextHelp.Key="Help_StartPageClose" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Start_Open}" Command="{Binding OpenFileCommand}" Margin="0,0,8,0"
@@ -134,22 +134,22 @@
                     VerticalAlignment="Center" loc:ContextHelp.Key="Help_StartPageShowOnStartup" />
           <CheckBox DockPanel.Dock="Left" Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Start_OpenLastOnStart}" IsChecked="{Binding OpenLastProjectOnStart}"
                     VerticalAlignment="Center" Margin="20,0,0,0" loc:ContextHelp.Key="Help_StartPageOpenLast" IsVisible="{Binding Level.IsExpert}" />
-        </DockPanel>
-        <Grid>
+        </wpf:WpfDockPanel>
+        <wpf:WpfGrid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
           <!-- Ziele -->
-          <DockPanel Grid.Column="0" IsEnabled="{Binding IsIdle}">
-            <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0" LastChildFill="False">
+          <wpf:WpfDockPanel Grid.Column="0" IsEnabled="{Binding IsIdle}">
+            <wpf:WpfDockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0" LastChildFill="False">
               <CheckBox DockPanel.Dock="Left" Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Start_WithLearningPath}" IsChecked="{Binding WithLearningPath}"
                         VerticalAlignment="Center" loc:ContextHelp.Key="Help_StartPageLearningPath" IsVisible="{Binding IsLearningPathOptionVisible}" />
               <!-- Einstieg: Weiterarbeiten statt Seitenleiste -->
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" MaxWidth="360"
                       loc:ContextHelp.Key="Help_StartPageRecent" IsVisible="{Binding IsContinueVisible}" />
-            </DockPanel>
-            <Grid>
+            </wpf:WpfDockPanel>
+            <wpf:WpfGrid>
               <!-- Einstieg und Standard: Kacheln -->
               <ItemsControl ItemsSource="{Binding Goals}" Focusable="False" loc:ContextHelp.Key="Help_StartPageGoals" IsVisible="{Binding Level.IsAtMostStandard}">
                 <ItemsControl.ItemsPanel>
@@ -168,9 +168,9 @@
                           </wpf:DataTrigger>
                         </wpf:TriggerCollection>
                       </wpf:Triggers.Data>
-                      <DockPanel>
+                      <wpf:WpfDockPanel>
                         <!-- Lernpfad und Hilfe -->
-                        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="False">
+                        <wpf:WpfDockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="False">
                           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Command="{Binding OpenHelpCommand}" Padding="6,2"
                                   AutomationProperties.Name="{Binding HelpText}" loc:ContextHelp.Title="{Binding HelpText}" loc:ContextHelp.Key="Help_StartPageHelp">
                             <StackPanel Orientation="Horizontal">
@@ -180,7 +180,7 @@
                           </Button>
                           <TextBlock DockPanel.Dock="Left" Text="{Binding LearningPathText}" Theme="{StaticResource Text.Caption}"
                                      Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        </DockPanel>
+                        </wpf:WpfDockPanel>
                         <StackPanel>
                           <Border Width="44" Height="44" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Accent.Soft}"
                                   HorizontalAlignment="Left">
@@ -191,7 +191,7 @@
                           <TextBlock Text="{Binding Detail}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
                                      Margin="0,6,0,0" />
                         </StackPanel>
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </Button>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -205,7 +205,7 @@
                       <DataTemplate DataType="{x:Type start:StartGoalItemViewModel}">
                         <Button Theme="{StaticResource Button.StartRow}" Command="{Binding ChooseCommand}" AutomationProperties.Name="{Binding Title}"
                                 loc:ContextHelp.Title="{Binding Hint}" loc:ContextHelp.Key="Help_StartPageGoals">
-                          <DockPanel>
+                          <wpf:WpfDockPanel>
                             <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Command="{Binding OpenHelpCommand}"
                                     AutomationProperties.Name="{Binding HelpText}" loc:ContextHelp.Title="{Binding HelpText}" loc:ContextHelp.Key="Help_StartPageHelp">
                               <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE897;" />
@@ -216,31 +216,31 @@
                                        Margin="6,0,0,0" />
                             <TextBlock Text="{Binding Detail}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                          </DockPanel>
+                          </wpf:WpfDockPanel>
                         </Button>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
               </ScrollViewer>
-            </Grid>
-          </DockPanel>
+            </wpf:WpfGrid>
+          </wpf:WpfDockPanel>
           <!-- Seitenleiste: Zuletzt geöffnet und Beispiele (Standard, Experte) -->
           <Border Grid.Column="1" Width="330" Margin="10,0,0,0" Padding="0,0,0,0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
                   IsVisible="{Binding Level.IsAtLeastStandard}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Padding="16,0,0,0">
               <StackPanel>
-                <DockPanel Margin="0,0,0,0">
+                <wpf:WpfDockPanel Margin="0,0,0,0">
                   <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Menu_RecentClear}" Command="{Binding ClearRecentCommand}"
                           Padding="6,2" VerticalAlignment="Top" loc:ContextHelp.Key="Help_StartPageRecent" IsVisible="{Binding HasRecentProjects}" />
                   <TextBlock Text="{loc:Loc Start_Recent}" Theme="{StaticResource Text.SectionTitle}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <TextBlock Text="{loc:Loc Start_RecentEmpty}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
                            Margin="10,0,0,12" IsVisible="{Binding HasRecentProjects, Converter={StaticResource InverseBooleanToVisibility}}" />
                 <ItemsControl ItemsSource="{Binding RecentProjects}" Focusable="False" loc:ContextHelp.Key="Help_StartPageRecent">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type start:RecentProjectItemViewModel}">
-                      <Grid>
+                      <wpf:WpfGrid>
                         <Button Theme="{StaticResource Button.StartRow}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}" Padding="0"
                                 loc:ContextHelp.Title="{Binding FilePath}" loc:ContextHelp.Key="Help_StartPageRecent">
                           <StackPanel Margin="0,0,28,0">
@@ -253,7 +253,7 @@
                                 loc:ContextHelp.Title="{loc:Loc Start_RecentRemove}" loc:ContextHelp.Key="Help_StartPageRecentRemove">
                           <TextBlock Theme="{StaticResource Text.Icon}" FontSize="10" Text="&#xE711;" />
                         </Button>
-                      </Grid>
+                      </wpf:WpfGrid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -275,8 +275,8 @@
               </StackPanel>
             </ScrollViewer>
           </Border>
-        </Grid>
-      </DockPanel>
+        </wpf:WpfGrid>
+      </wpf:WpfDockPanel>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

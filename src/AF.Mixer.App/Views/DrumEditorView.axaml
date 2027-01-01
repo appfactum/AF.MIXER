@@ -34,7 +34,7 @@
             </Setter>
           </ControlTheme>
         </Border.Theme>
-        <DockPanel>
+        <wpf:WpfDockPanel>
           <Border DockPanel.Dock="Left" Width="4" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
           <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Solo}" Content="S" Margin="3,0,8,0" VerticalAlignment="Center"
                         IsChecked="{Binding IsSolo, Mode=OneWay}" Command="{Binding ToggleSoloCommand}" loc:ContextHelp.Title="{loc:Loc DrumEditor_Solo}"
@@ -79,7 +79,7 @@
               </ControlTemplate>
             </Button.Template>
             <StackPanel>
-              <DockPanel>
+              <wpf:WpfDockPanel>
                 <!-- Gesperrt: Vorlagen und Vorschläge lassen die Zeile stehen -->
                 <TextBlock DockPanel.Dock="Left" Theme="{StaticResource Text.Icon}" Text="&#xE72E;" FontSize="10" Margin="0,0,4,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource Brush.Accent.Text}" IsVisible="{Binding IsLocked}" />
@@ -97,11 +97,11 @@
                     </ControlTheme>
                   </TextBlock.Theme>
                 </TextBlock>
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <TextBlock Text="{Binding MetaText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Button>
-        </DockPanel>
+        </wpf:WpfDockPanel>
       </Border>
     </DataTemplate>
     <!-- Vorlage im Groove-Helfer: Name, wofür sie passt, kleine Vorschau, Anhören und Einsetzen -->
@@ -109,7 +109,7 @@
       <Border Margin="0,0,0,8" Padding="10" CornerRadius="{StaticResource Radius.Lg}" BorderBrush="{DynamicResource Brush.Border}"
               BorderThickness="{StaticResource Border.Hairline}" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_GrooveTemplate">
         <StackPanel>
-          <DockPanel>
+          <wpf:WpfDockPanel>
             <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Width="26" Height="26" MinHeight="26" Padding="0" Margin="0,0,8,0"
                     VerticalAlignment="Center" Command="{Binding DataContext.PreviewTemplateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     CommandParameter="{Binding}" loc:ContextHelp.Title="{loc:Loc Groove_Preview}" AutomationProperties.Name="{loc:Loc Groove_Preview}"
@@ -123,7 +123,7 @@
               <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
               <TextBlock Text="{Binding Description}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <ItemsControl ItemsSource="{Binding PreviewCells}" Margin="0,8,0,0" IsHitTestVisible="False" AutomationProperties.Name="{Binding Title}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -153,7 +153,7 @@
       </Border>
     </DataTemplate>
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Surface.Base}" wpf:InputEvents.PreviewMouseWheel="Editor_PreviewMouseWheel">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Surface.Base}" wpf:InputEvents.PreviewMouseWheel="Editor_PreviewMouseWheel">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="{StaticResource DrumRowHeaderWidth}" />
       <ColumnDefinition Width="*" />
@@ -262,7 +262,7 @@
     </Border>
     <!-- ===== Zeilen und Raster (senkrecht gemeinsam blätternd) ===== -->
     <ScrollViewer x:Name="RowsScroller" Grid.Row="2" Grid.ColumnSpan="2" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-      <Grid>
+      <wpf:WpfGrid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="{StaticResource DrumRowHeaderWidth}" />
           <ColumnDefinition Width="*" />
@@ -291,11 +291,11 @@
             <TextBlock Text="{loc:Loc DrumEditor_AddSound}" />
           </Button>
         </Border>
-        <DockPanel Grid.Row="1" Grid.Column="1" Margin="12,0">
+        <wpf:WpfDockPanel Grid.Row="1" Grid.Column="1" Margin="12,0">
           <TextBlock DockPanel.Dock="Right" Text="{Binding CycleHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
           <TextBlock Text="{Binding FreeSoundsText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        </DockPanel>
-      </Grid>
+        </wpf:WpfDockPanel>
+      </wpf:WpfGrid>
     </ScrollViewer>
     <!-- Abspiellinie über Lineal und Raster -->
     <Canvas Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" IsHitTestVisible="False" ClipToBounds="True">
@@ -305,7 +305,7 @@
     <!-- ===== Werte der gewählten Zeile ===== -->
     <Border Grid.Row="3" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,1"
             Padding="12,4">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <TextBlock DockPanel.Dock="Right" Text="{Binding LaneHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                    Margin="12,0,0,0" />
         <StackPanel Orientation="Horizontal">
@@ -318,15 +318,15 @@
                    SelectedValueBinding="{Binding Lane}" SelectedValue="{Binding ActiveLane}" Margin="12,0,0,0" VerticalAlignment="Center"
                    AutomationProperties.Name="{loc:Loc DrumEditor_ValuesFor}" loc:ContextHelp.Key="Help_DrumLanes" />
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <Border Grid.Row="4" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0"
             Padding="12,6">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding LaneTopText}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding LaneBottomText}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
         <TextBlock Text="{Binding LaneMiddleText}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <controls:DrumValueStrip Grid.Row="4" Grid.Column="1" Editor="{Binding}" PixelsPerBeat="{Binding Editor.PixelsPerBeat}"
                              HorizontalOffsetBeats="{Binding Editor.HorizontalOffsetBeats}" BeatsPerBar="{Binding Editor.BeatsPerBar}"
@@ -336,15 +336,15 @@
     <Border Grid.Row="5" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}">
       <TextBlock Text="{Binding StatusText}" Theme="{StaticResource Text.Small}" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
     </Border>
-    <DockPanel Grid.Row="5" Grid.Column="1" Background="{DynamicResource Brush.Surface.Panel}">
+    <wpf:WpfDockPanel Grid.Row="5" Grid.Column="1" Background="{DynamicResource Brush.Surface.Panel}">
       <ScrollBar DockPanel.Dock="Top" Theme="{StaticResource ScrollBar.Timeline}" Minimum="0" Maximum="{Binding Editor.HorizontalScrollMaximumBeats}"
                  ViewportSize="{Binding Editor.VisibleBeats}" Value="{Binding Editor.HorizontalOffsetBeats, Mode=TwoWay}" SmallChange="0.25" LargeChange="4" />
       <TextBlock Text="{loc:Loc DrumEditor_KeyHint}" Theme="{StaticResource Text.Caption}" Margin="8,2,8,4" TextTrimming="CharacterEllipsis" />
-    </DockPanel>
+    </wpf:WpfDockPanel>
     <!-- ===== Groove-Helfer (immer sichtbar) ===== -->
     <Border x:Name="GrooveHelper" Grid.Row="1" Grid.RowSpan="5" Grid.Column="2" Background="{DynamicResource Brush.Surface.Panel}"
             BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0" loc:ContextHelp.Key="Help_GrooveHelper">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <Border DockPanel.Dock="Bottom" Margin="14,8,14,14" Padding="12" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Accent.Soft}">
           <TextBlock Theme="{StaticResource Text.Small}" TextWrapping="Wrap">
             <Run Text="{loc:Loc Groove_TipTitle}" FontWeight="SemiBold" />
@@ -383,7 +383,7 @@
             <TextBlock Text="{loc:Loc Groove_SuggestHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
           </StackPanel>
         </ScrollViewer>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

@@ -34,14 +34,14 @@
       </Button>
     </DataTemplate>
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Surface.Base}">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Surface.Base}">
     <!-- Hinweis, solange kein Clip geöffnet ist -->
     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"
                 IsVisible="{Binding HasClip, Converter={StaticResource InverseBooleanToVisibility}}">
       <TextBlock Text="{loc:Loc Editor_EmptyTitle}" Theme="{StaticResource Text.Heading}" HorizontalAlignment="Center" />
       <TextBlock Text="{loc:Loc Editor_EmptyBody}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" />
     </StackPanel>
-    <Grid x:Name="EditorGrid" IsVisible="{Binding HasClip}" wpf:InputEvents.PreviewMouseWheel="EditorGrid_PreviewMouseWheel">
+    <wpf:WpfGrid x:Name="EditorGrid" IsVisible="{Binding HasClip}" wpf:InputEvents.PreviewMouseWheel="EditorGrid_PreviewMouseWheel">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="{StaticResource KeyboardWidth}" />
         <ColumnDefinition Width="*" />
@@ -291,7 +291,7 @@
       <!-- ===== Akkord-Helfer (rechts; im Einstieg offen) – Aufbau wie im UI-Konzept ===== -->
       <Border Grid.Row="1" Grid.RowSpan="6" Grid.Column="3" Width="290" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}"
               BorderThickness="1,0,0,0" IsVisible="{Binding IsChordHelperOpen}" loc:ContextHelp.Key="Help_ChordHelper">
-        <DockPanel>
+        <wpf:WpfDockPanel>
           <!-- Melodie-Tipp unten -->
           <Border DockPanel.Dock="Bottom" Margin="16,8,16,16" Padding="12" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Accent.Soft}">
             <TextBlock Theme="{StaticResource Text.Small}" TextWrapping="Wrap">
@@ -307,7 +307,7 @@
               <Border Margin="0,12,0,0" Padding="12" CornerRadius="{StaticResource Radius.Lg}" Background="{DynamicResource Brush.Surface.Raised}"
                       loc:ContextHelp.Key="Help_CurrentChord">
                 <StackPanel>
-                  <DockPanel>
+                  <wpf:WpfDockPanel>
                     <TextBlock DockPanel.Dock="Left" Text="{loc:Loc ChordHelper_CurrentChord}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Bottom"
                                Margin="0,0,0,4" />
                     <TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom">
@@ -315,7 +315,7 @@
                       <Run Text=" " />
                       <Run Text="{Binding CurrentChordRoman, Mode=OneWay}" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
                     </TextBlock>
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <ItemsControl x:Name="ChordKeys" ItemsSource="{Binding CurrentChordKeys}" Height="64" Margin="0,10,0,0" Focusable="False"
                                 AutomationProperties.Name="{Binding CurrentChordTonesText}">
                     <ItemsControl.ItemsPanel>
@@ -393,7 +393,7 @@
                   <DataTemplate DataType="{x:Type viewModels:ChordChoiceViewModel}">
                     <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="{StaticResource Radius.Lg}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                             loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_ChordChoice">
-                      <DockPanel>
+                      <wpf:WpfDockPanel>
                         <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Width="28" Height="28" MinHeight="28" Padding="0" Margin="0,0,10,0"
                                 VerticalAlignment="Center" Command="{Binding DataContext.AuditionChordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}" loc:ContextHelp.Title="{loc:Loc ChordHelper_Listen}" AutomationProperties.Name="{loc:Loc ChordHelper_Listen}">
@@ -411,7 +411,7 @@
                           </TextBlock>
                           <TextBlock Text="{Binding Description}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -439,8 +439,8 @@
               </ItemsControl>
             </StackPanel>
           </ScrollViewer>
-        </DockPanel>
+        </wpf:WpfDockPanel>
       </Border>
-    </Grid>
-  </Grid>
+    </wpf:WpfGrid>
+  </wpf:WpfGrid>
 </UserControl>

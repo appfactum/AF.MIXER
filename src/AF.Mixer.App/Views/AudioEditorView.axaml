@@ -31,12 +31,12 @@
                 </wpf:Trigger>
               </wpf:TriggerCollection>
             </wpf:Triggers.Template>
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <TextBlock x:Name="Chevron" DockPanel.Dock="Left" Theme="{StaticResource Text.Icon}" Text="&#xE76C;" FontSize="10" Margin="0,0,8,0"
                          VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Secondary}" />
               <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                                 ContentTemplate="{TemplateBinding ContentTemplate}" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </Border>
         </ControlTemplate>
       </Setter>
@@ -49,10 +49,10 @@
   </UserControl.Resources>
   <!-- Audio-Editor: steht für Audio-Clips an der Stelle der Piano-Rolle. Oben Werkzeuge und Befehle, links die Werte
        des Clips (dieselben wie im Inspektor), rechts die Arbeitsfläche mit Lineal und großer Wellenform. -->
-  <DockPanel Background="{DynamicResource Brush.Surface.Panel}">
+  <wpf:WpfDockPanel Background="{DynamicResource Brush.Surface.Panel}">
     <!-- Werkzeugleiste -->
     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="10,6">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <TextBlock DockPanel.Dock="Right" Text="{Binding SelectionText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
         <WrapPanel>
           <!-- Clip abspielen und wiederholen -->
@@ -155,9 +155,9 @@
             <Path Theme="{StaticResource Path.EditorTool}" Data="M1.5,3 V13 M14.5,3 V13 M4,8 H12 M6,6 L4,8 L6,10 M10,6 L12,8 L10,10" />
           </Button>
         </WrapPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
-    <Grid>
+    <wpf:WpfGrid>
       <Grid.ColumnDefinitions>
         <!-- Breite mit dem Trenner ziehbar; beide Ansichten (Dock und groß) teilen sie über das ViewModel. -->
         <ColumnDefinition Width="{Binding SidePanelWidth, Mode=TwoWay, Converter={StaticResource PixelsToGridLength}}" MinWidth="220" MaxWidth="560" />
@@ -179,8 +179,8 @@
             <!-- Abschnitt der gewählten Ebene -->
             <ToggleButton Theme="{StaticResource ToggleButton.SectionAccent}" IsChecked="{Binding IsLayerSectionOpen}" AutomationProperties.Name="{Binding LayerTitle}"
                           loc:ContextHelp.Title="{Binding LayerTitle}" loc:ContextHelp.Key="Help_AudioEditorSections">
-              <DockPanel>
-                <Grid DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" MaxWidth="180">
+              <wpf:WpfDockPanel>
+                <wpf:WpfGrid DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" MaxWidth="180">
                   <TextBlock Text="{Binding LengthText}" Theme="{StaticResource Text.Value}" FontSize="{DynamicResource FontSize.Caption}"
                              TextTrimming="CharacterEllipsis" IsVisible="{Binding IsClipLayer}" />
                   <TextBlock Text="{Binding LevelText}" Theme="{StaticResource Text.Value}" FontSize="{DynamicResource FontSize.Caption}" TextTrimming="CharacterEllipsis"
@@ -191,9 +191,9 @@
                              IsVisible="{Binding IsPitchLayer}" />
                   <TextBlock Text="{Binding RepairsText}" Theme="{StaticResource Text.Value}" FontSize="{DynamicResource FontSize.Caption}"
                              TextTrimming="CharacterEllipsis" IsVisible="{Binding IsSpectrumLayer}" />
-                </Grid>
+                </wpf:WpfGrid>
                 <TextBlock Text="{Binding LayerTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
             </ToggleButton>
             <StackPanel Margin="12,10,12,6" IsVisible="{Binding IsLayerSectionOpen}">
               <!-- Ebene „Clip“ -->
@@ -219,10 +219,10 @@
                 <TextBlock Text="{loc:Loc AudioEditor_Analyzing}" Theme="{StaticResource Text.Caption}" IsVisible="{Binding IsAnalyzing}" />
                 <TextBlock Text="{loc:Loc AudioEditor_TimingHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,10" />
                 <StackPanel Margin="0,0,0,10" loc:ContextHelp.Title="{loc:Loc AudioEditor_Sensitivity}" loc:ContextHelp.Key="Help_AudioEditorSensitivity">
-                  <DockPanel Margin="0,0,0,2">
+                  <wpf:WpfDockPanel Margin="0,0,0,2">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding SensitivityText}" Theme="{StaticResource Text.Value}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc AudioEditor_Sensitivity}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2"
                           Value="{Binding Sensitivity, UpdateSourceTrigger=Explicit}" loc:SliderCommit.OnRelease="True"
                           AutomationProperties.Name="{loc:Loc AudioEditor_Sensitivity}" />
@@ -238,11 +238,11 @@
                             SelectedIndex="{Binding QuantizeGridIndex}" AutomationProperties.Name="{loc:Loc AudioEditor_Grid}" />
                 </StackPanel>
                 <StackPanel Margin="0,0,0,10" loc:ContextHelp.Title="{loc:Loc AudioEditor_Strength}" loc:ContextHelp.Key="Help_AudioEditorQuantize">
-                  <DockPanel Margin="0,0,0,2">
+                  <wpf:WpfDockPanel Margin="0,0,0,2">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding QuantizeStrengthText}" Theme="{StaticResource Text.Value}" Margin="8,0,0,0"
                                VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc AudioEditor_Strength}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding QuantizeStrength}"
                           AutomationProperties.Name="{loc:Loc AudioEditor_Strength}" />
                 </StackPanel>
@@ -280,28 +280,28 @@
                 <TextBlock Text="{loc:Loc AudioEditor_AnalyzingSpectrum}" Theme="{StaticResource Text.Caption}" IsVisible="{Binding IsAnalyzingSpectrum}" />
                 <TextBlock Text="{loc:Loc AudioEditor_SpectrumHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,10" />
                 <StackPanel Margin="0,0,0,10">
-                  <DockPanel Margin="0,0,0,2">
+                  <wpf:WpfDockPanel Margin="0,0,0,2">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding AttenuateText}" Theme="{StaticResource Text.Value}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc AudioEditor_AttenuateAmount}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="-60" Maximum="-3" SmallChange="1" LargeChange="6" Value="{Binding AttenuateDecibels}"
                           AutomationProperties.Name="{loc:Loc AudioEditor_AttenuateAmount}" />
                 </StackPanel>
                 <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc AudioEditor_Attenuate}" Padding="10,0" Margin="0,0,0,12" HorizontalAlignment="Left"
                         Command="{Binding AttenuateCommand}" />
                 <StackPanel Margin="0,0,0,10" loc:ContextHelp.Title="{loc:Loc AudioEditor_BrushSize}" loc:ContextHelp.Key="Help_AudioEditorBrush">
-                  <DockPanel Margin="0,0,0,2">
+                  <wpf:WpfDockPanel Margin="0,0,0,2">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding BrushSizeText}" Theme="{StaticResource Text.Value}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc AudioEditor_BrushSize}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding BrushSize}"
                           AutomationProperties.Name="{loc:Loc AudioEditor_BrushSize}" />
                 </StackPanel>
                 <StackPanel Margin="0,0,0,10">
-                  <DockPanel Margin="0,0,0,2">
+                  <wpf:WpfDockPanel Margin="0,0,0,2">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding RepairStrengthText}" Theme="{StaticResource Text.Value}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc AudioEditor_RepairStrength}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding RepairStrength}"
                           AutomationProperties.Name="{loc:Loc AudioEditor_RepairStrength}" />
                 </StackPanel>
@@ -326,49 +326,49 @@
             <ToggleButton Theme="{StaticResource ToggleButton.Section}" IsChecked="{Binding IsClipSectionOpen}"
                           AutomationProperties.Name="{loc:Loc AudioEditor_SectionClip}" loc:ContextHelp.Title="{loc:Loc AudioEditor_SectionClip}"
                           loc:ContextHelp.Key="Help_AudioEditorSections">
-              <DockPanel>
+              <wpf:WpfDockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
                   <TextBlock Text="{Binding Clip.GainText}" Theme="{StaticResource Text.Value}" FontSize="{DynamicResource FontSize.Caption}" />
                   <TextBlock Text=" · " Theme="{StaticResource Text.Caption}" />
                   <TextBlock Text="{Binding Clip.TransposeText}" Theme="{StaticResource Text.Value}" FontSize="{DynamicResource FontSize.Caption}" />
                 </StackPanel>
                 <TextBlock Text="{loc:Loc AudioEditor_SectionClip}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
             </ToggleButton>
             <StackPanel Margin="12,10,12,6" IsVisible="{Binding IsClipSectionOpen}">
               <StackPanel DataContext="{Binding Clip}">
                 <StackPanel Margin="0,0,0,10" loc:ContextHelp.Title="{loc:Loc AudioClip_Gain}" loc:ContextHelp.Key="Help_ClipGain">
-                  <DockPanel Margin="0,0,0,2">
+                  <wpf:WpfDockPanel Margin="0,0,0,2">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding GainText}" Theme="{StaticResource Text.Value}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc AudioClip_Gain}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="-24" Maximum="12" SmallChange="0.5" LargeChange="3" Value="{Binding GainDecibels}"
                           loc:SliderChange.BeginCommand="{Binding BeginChangeCommand}" loc:SliderChange.EndCommand="{Binding EndChangeCommand}"
                           AutomationProperties.Name="{loc:Loc AudioClip_Gain}" />
                 </StackPanel>
                 <StackPanel Margin="0,0,0,10" loc:ContextHelp.Title="{loc:Loc AudioClip_FadeIn}" loc:ContextHelp.Key="Help_ClipFades">
-                  <DockPanel Margin="0,0,0,2">
+                  <wpf:WpfDockPanel Margin="0,0,0,2">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding FadeInText}" Theme="{StaticResource Text.Value}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc AudioClip_FadeIn}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="{Binding MaximumFadeBeats}" SmallChange="0.25" LargeChange="1"
                           Value="{Binding FadeInBeats}" loc:SliderChange.BeginCommand="{Binding BeginChangeCommand}"
                           loc:SliderChange.EndCommand="{Binding EndChangeCommand}" AutomationProperties.Name="{loc:Loc AudioClip_FadeIn}" />
                 </StackPanel>
                 <StackPanel Margin="0,0,0,10" loc:ContextHelp.Title="{loc:Loc AudioClip_FadeOut}" loc:ContextHelp.Key="Help_ClipFades">
-                  <DockPanel Margin="0,0,0,2">
+                  <wpf:WpfDockPanel Margin="0,0,0,2">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding FadeOutText}" Theme="{StaticResource Text.Value}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc AudioClip_FadeOut}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="{Binding MaximumFadeBeats}" SmallChange="0.25" LargeChange="1"
                           Value="{Binding FadeOutBeats}" loc:SliderChange.BeginCommand="{Binding BeginChangeCommand}"
                           loc:SliderChange.EndCommand="{Binding EndChangeCommand}" AutomationProperties.Name="{loc:Loc AudioClip_FadeOut}" />
                 </StackPanel>
                 <StackPanel Margin="0,0,0,10" loc:ContextHelp.Title="{loc:Loc AudioClip_Transpose}" loc:ContextHelp.Key="Help_ClipTranspose">
-                  <DockPanel Margin="0,0,0,2">
+                  <wpf:WpfDockPanel Margin="0,0,0,2">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding TransposeText}" Theme="{StaticResource Text.Value}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc AudioClip_Transpose}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="-12" Maximum="12" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" TickFrequency="1"
                           Value="{Binding TransposeSemitones}" AutomationProperties.Name="{loc:Loc AudioClip_Transpose}" />
                 </StackPanel>
@@ -387,11 +387,11 @@
             <ToggleButton Theme="{StaticResource ToggleButton.Section}" IsChecked="{Binding IsPlaybackSectionOpen}"
                           AutomationProperties.Name="{loc:Loc AudioEditor_SectionPlayback}" loc:ContextHelp.Title="{loc:Loc AudioEditor_SectionPlayback}"
                           loc:ContextHelp.Key="Help_AudioEditorSections">
-              <DockPanel>
+              <wpf:WpfDockPanel>
                 <TextBlock DockPanel.Dock="Right" Text="{Binding PlaybackSummary}" Theme="{StaticResource Text.Value}" FontSize="{DynamicResource FontSize.Caption}"
                            Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="170" />
                 <TextBlock Text="{loc:Loc AudioEditor_SectionPlayback}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
             </ToggleButton>
             <StackPanel Margin="12,10,12,6" IsVisible="{Binding IsPlaybackSectionOpen}">
               <StackPanel DataContext="{Binding Clip}">
@@ -407,11 +407,11 @@
             <!-- Abschnitt „ARA-Plugin“: mit einem Plugin bearbeiten, das die ganze Aufnahme sieht (z. B. Melodyne) -->
             <ToggleButton Theme="{StaticResource ToggleButton.Section}" IsChecked="{Binding IsAraSectionOpen}" AutomationProperties.Name="{loc:Loc AudioEditor_AraTitle}"
                           loc:ContextHelp.Title="{loc:Loc AudioEditor_AraTitle}" loc:ContextHelp.Key="Help_AudioEditorSections">
-              <DockPanel>
+              <wpf:WpfDockPanel>
                 <TextBlock DockPanel.Dock="Right" Text="{Binding AraSummary}" Theme="{StaticResource Text.Value}" FontSize="{DynamicResource FontSize.Caption}"
                            Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="170" />
                 <TextBlock Text="{loc:Loc AudioEditor_AraTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
             </ToggleButton>
             <StackPanel Margin="12,10,12,6" IsVisible="{Binding IsAraSectionOpen}">
               <StackPanel loc:ContextHelp.Title="{loc:Loc AudioEditor_AraTitle}" loc:ContextHelp.Key="Help_AudioEditorAra">
@@ -450,13 +450,13 @@
       <!-- Arbeitsfläche -->
       <Border Grid.Column="2" Margin="3,8,8,8" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True" BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}"
               BorderThickness="1" loc:ContextHelp.Title="{loc:Loc View_AudioEditor}" loc:ContextHelp.Key="Help_AudioEditorCanvas">
-        <Grid>
+        <wpf:WpfGrid>
           <controls:AudioEditorCanvas Editor="{Binding}" AutomationProperties.Name="{loc:Loc View_AudioEditor}"
                                       IsVisible="{Binding IsAraDockVisible, Converter={StaticResource InverseBooleanToVisibility}}" />
           <!-- Ebene „Plugin“: der Editor des ARA-Plugins an Stelle der Wellenform -->
           <controls:PluginWindowHost Editor="{Binding}" PluginWindow="{Binding AraEditorWindowHandle}" IsVisible="{Binding IsAraDockVisible}" />
-        </Grid>
+        </wpf:WpfGrid>
       </Border>
-    </Grid>
-  </DockPanel>
+    </wpf:WpfGrid>
+  </wpf:WpfDockPanel>
 </UserControl>

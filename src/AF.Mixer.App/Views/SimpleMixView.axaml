@@ -48,9 +48,9 @@
   </UserControl.Resources>
   <Border Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="16,10"
           TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
-    <DockPanel>
+    <wpf:WpfDockPanel>
       <!-- Mix-Hinweise: Lautheit in Worten und der wichtigste Vorschlag -->
-      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" loc:ContextHelp.Key="Help_MixHints">
+      <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,8" loc:ContextHelp.Key="Help_MixHints">
         <TextBlock DockPanel.Dock="Left" Text="{Binding LoudnessWordText}" Theme="{StaticResource Text.Small}" FontWeight="SemiBold" VerticalAlignment="Center"
                    Margin="0,0,12,0" />
         <StackPanel Orientation="Horizontal" DataContext="{Binding TopMixSuggestion}"
@@ -61,11 +61,11 @@
                   Padding="10,0" loc:ContextHelp.Title="{Binding PrimaryActionText}" loc:ContextHelp.Key="Help_MixSuggestionApply" />
         </StackPanel>
         <TextBlock />
-      </DockPanel>
+      </wpf:WpfDockPanel>
       <!-- Rechts: Master (Fader, Pegel) und Export -->
       <controls:Plate DockPanel.Dock="Right" Theme="{StaticResource Border.SimpleStrip}" Width="150" Margin="16,0,0,0" DataContext="{Binding MasterChannel}"
                       BorderBrush="{DynamicResource Brush.Text.Secondary}" loc:ContextHelp.Key="Help_MasterMeter">
-        <DockPanel>
+        <wpf:WpfDockPanel>
           <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Master_Label}" Theme="{StaticResource Text.BodyStrong}" HorizontalAlignment="Center" />
           <Button DockPanel.Dock="Bottom" Theme="{StaticResource Button.Primary}" Content="{loc:Loc SimpleMix_Export}" HorizontalAlignment="Stretch" MinHeight="34"
                   Margin="0,8,0,0" Command="{Binding DataContext.ExportAudioCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -90,7 +90,7 @@
                            Value="{Binding MeterRightPosition, Mode=OneWay}" />
             </LayoutTransformControl>
           </StackPanel>
-        </DockPanel>
+        </wpf:WpfDockPanel>
       </controls:Plate>
       <!-- Spuren: nebeneinander, bei vielen Spuren waagerecht blättern -->
       <ScrollViewer VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto">
@@ -103,7 +103,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="{x:Type viewModels:TrackViewModel}">
               <controls:Plate Theme="{StaticResource Border.SimpleStrip}" loc:ContextHelp.Key="Help_SimpleMixTrack" loc:ContextHelp.Title="{Binding Name}">
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Center">
                     <Border Width="22" Height="22" CornerRadius="11" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}">
                       <TextBlock Text="{Binding Initials}" Foreground="{DynamicResource Brush.On.Color}" FontSize="{DynamicResource FontSize.Caption}"
@@ -141,12 +141,12 @@
                                    Value="{Binding MeterRightPosition, Mode=OneWay}" />
                     </LayoutTransformControl>
                   </StackPanel>
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </controls:Plate>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
-    </DockPanel>
+    </wpf:WpfDockPanel>
   </Border>
 </UserControl>

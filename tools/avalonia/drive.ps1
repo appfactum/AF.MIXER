@@ -1,0 +1,98 @@
+# Bedient AF.MIXER mit echter Maus und Tastatur und hält jeden Schritt als Bild fest. Läuft gleich für die WPF- und die
+# Avalonia-Fassung; so zeigt der Vergleich der Bilder jeden Unterschied.
+param([string]$Program, [string]$Output)
+New-Item -ItemType Directory -Force $Output | Out-Null
+Add-Type -AssemblyName System.Drawing
+Add-Type @'
+using System; using System.Runtime.InteropServices; using System.Text; using System.Collections.Generic;
+public static class Native {
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int x, int y, int data, IntPtr extra);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, IntPtr extra);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr w, IntPtr a, int x, int y, int cx, int cy, uint f);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr w);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr w);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr w, out uint p);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr w, StringBuilder t, int n);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr w, out R r);
+  public delegate bool E(IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(E e, IntPtr l);
+  public struct R { public int L, T, Ri, B; }
+  public static List<string> Windows(uint pid) { var result = new List<string>(); EnumWindows((w, l) => { uint p; GetWindowThreadProcessId(w, out p); if (p == pid && IsWindowVisible(w)) { var t = new StringBuilder(300); GetWindowTextW(w, t, 300); R r; GetWindowRect(w, out r); result.Add(w + "|" + t + "|" + r.L + "," + r.T + "," + (r.Ri - r.L) + "x" + (r.B - r.T)); } return true; }, IntPtr.Zero); return result; }
+}
+'@
+[Native]::SetProcessDPIAware() | Out-Null
+$log = Join-Path $Output 'lauf.txt'
+function Note($text) { "$text" | Tee-Object -FilePath $log -Append | Write-Host }
+$script:number = 0
+function Shot($name) {
+  $script:number++
+  $picture = New-Object Drawing.Bitmap 1600, 950
+  $graphics = [Drawing.Graphics]::FromImage($picture)
+  $graphics.CopyFromScreen(0, 0, 0, 0, $picture.Size)
+  $picture.Save((Join-Path $Output ('{0:00}-{1}.png' -f $script:number, $name)))
+  $graphics.Dispose(); $picture.Dispose()
+  Note ("{0:00} {1}: {2}" -f $script:number, $name, (([Native]::Windows($process.Id)) -join '  '))
+}
+function Move($x, $y) { [Native]::SetCursorPos($x, $y) | Out-Null; [Native]::mouse_event(1, 1, 0, 0, [IntPtr]::Zero); [Native]::mouse_event(1, -1, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60 }
+function Click($x, $y, $count = 1) { Move $x $y; for ($i = 0; $i -lt $count; $i++) { [Native]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 30; [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60 }; Start-Sleep -Milliseconds 700 }
+function RightClick($x, $y) { Move $x $y; [Native]::mouse_event(8, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 30; [Native]::mouse_event(16, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 800 }
+function Drag($x1, $y1, $x2, $y2, $shotName = '') {
+  Move $x1 $y1; [Native]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 120
+  for ($i = 1; $i -le 20; $i++) { Move ([int]($x1 + ($x2 - $x1) * $i / 20)) ([int]($y1 + ($y2 - $y1) * $i / 20)) }
+  Start-Sleep -Milliseconds 300; if ($shotName) { Shot $shotName }
+  [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 800
+}
+function Key([byte[]]$keys) { foreach ($k in $keys) { [Native]::keybd_event($k, 0, 0, [IntPtr]::Zero) }; Start-Sleep -Milliseconds 50; [array]::Reverse($keys); foreach ($k in $keys) { [Native]::keybd_event($k, 0, 2, [IntPtr]::Zero) }; Start-Sleep -Milliseconds 600 }
+function Load($name) { $process.Refresh(); $before = $process.TotalProcessorTime; $start = Get-Date; Start-Sleep -Seconds 6; $process.Refresh(); $share = ($process.TotalProcessorTime - $before).TotalSeconds / ((Get-Date) - $start).TotalSeconds * 100; Note ("Last {0}: {1:0.0} % eines Kerns, {2:0} MB" -f $name, $share, ($process.WorkingSet64 / 1MB)) }
+
+$folder = Join-Path $env:APPDATA 'AF.MIXER'
+New-Item -ItemType Directory -Force $folder | Out-Null
+'{"IsFirstRunCompleted":true,"ShowStartPage":false,"ScanPluginsOnStart":false,"DesignGeneration":1,"PerformanceGeneration":1,"Language":"de","Theme":"Dark","IsPrecomputeEnabled":false,"CheckForUpdates":false}' | Set-Content "$folder\settings.json"
+Remove-Item "$env:LOCALAPPDATA\AF.MIXER\diagnose.txt" -ErrorAction SilentlyContinue
+$clock = [Diagnostics.Stopwatch]::StartNew()
+$process = Start-Process $Program -PassThru
+Start-Sleep -Milliseconds 900; Shot 'start'
+$window = $null
+while ($clock.Elapsed.TotalSeconds -lt 60 -and -not $window) { Start-Sleep -Milliseconds 100; $window = [Native]::Windows($process.Id) | Where-Object { $_ -match 'x' -and [int](($_ -split '\|')[2] -split '[,x]')[2] -gt 900 } | Select-Object -First 1 }
+Note ("Hauptfenster nach {0:0} ms: {1}" -f $clock.ElapsedMilliseconds, $window)
+if ($window) {
+  $handle = [IntPtr][long]($window -split '\|')[0]
+  Start-Sleep -Seconds 6
+  [Native]::SetWindowPos($handle, [IntPtr]::Zero, 0, 0, 1600, 950, 0x40) | Out-Null
+  [Native]::SetForegroundWindow($handle) | Out-Null
+  Start-Sleep -Seconds 3; Move 760 700; Shot 'hauptfenster'; Load 'Ruhe'
+  Click 62 21; Shot 'menue-projekt'; Key 0x1B; Key 0x1B
+  Move 205 75; Start-Sleep -Milliseconds 1500; Shot 'tooltip'
+  Click 300 275; Shot 'spur-gewaehlt'
+  Drag 313 612 313 590 'fader-ziehen'; Shot 'fader-danach'
+  RightClick 1100 290; Shot 'clip-rechtsklick'; Key 0x1B
+  Click 620 350 2; Shot 'doppelklick-spur'; Key 0x1B
+  Drag 1420 440 700 370 'klang-ziehen'; Shot 'klang-abgelegt'
+  Click 84 75; Start-Sleep -Seconds 1; Shot 'wiedergabe'; Load 'Wiedergabe'; Click 124 75
+  Click 145 123; Start-Sleep -Seconds 1; Shot 'mixer'
+  Click 242 123; Start-Sleep -Seconds 1; Shot 'spielplatz'
+  Click 330 123; Start-Sleep -Seconds 1; Shot 'automation'
+  Click 412 123; Start-Sleep -Seconds 1; Shot 'routing'
+  Click 490 123; Start-Sleep -Seconds 3; Shot 'visualizer'; Load 'Visualizer'
+  Click 62 123; Start-Sleep -Seconds 1
+  Click 388 302; Start-Sleep -Seconds 3; Shot 'instrument'
+  $editor = [Native]::Windows($process.Id) | Where-Object { -not $_.StartsWith("$handle|") -and [int](($_ -split '\|')[2] -split '[,x]')[2] -gt 600 } | Select-Object -First 1
+  if ($editor) {
+    $editorHandle = [IntPtr][long]($editor -split '\|')[0]
+    [Native]::SetWindowPos($editorHandle, [IntPtr]::Zero, 0, 0, 0, 0, 0x41) | Out-Null; Start-Sleep -Seconds 1; Shot 'instrument-vorn'
+    [Native]::SetWindowPos($editorHandle, [IntPtr]::Zero, 0, 0, 0, 0, 0x83) | Out-Null; Start-Sleep -Seconds 1
+  }
+  [Native]::SetForegroundWindow($handle) | Out-Null
+  Click 1390 21; Start-Sleep -Seconds 2; Shot 'einstellungen'
+  Key 0x1B; Key 0x11, 0x5A; Shot 'rueckgaengig'
+  Click 1018 75; foreach ($letter in 0x4D, 0x49, 0x58) { Key $letter }; Shot 'befehlssuche'; Key 0x1B
+  $process.Refresh(); Note "läuft noch: $(-not $process.HasExited)"
+  if (-not $process.HasExited) { $process.CloseMainWindow() | Out-Null; Start-Sleep -Seconds 4; Shot 'schliessen' }
+}
+$diagnose = "$env:LOCALAPPDATA\AF.MIXER\diagnose.txt"
+if (Test-Path $diagnose) { Copy-Item $diagnose (Join-Path $Output 'diagnose.txt') }
+$process.Refresh(); if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force } else { Note "Ende: $($process.ExitCode)" }
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime' } -MaxEvents 3 -ErrorAction SilentlyContinue | ForEach-Object { Note $_.Message }
+exit 0

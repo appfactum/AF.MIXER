@@ -10,7 +10,7 @@
        -->
   <controls:ChromeWindow.Resources />
   <StackPanel Margin="24">
-    <Grid>
+    <wpf:WpfGrid>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="*" />
@@ -51,12 +51,12 @@
       <StackPanel Grid.Column="1" Margin="12,0,0,0">
         <!-- Ziel -->
         <TextBlock Text="{loc:Loc Export_Folder}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
-        <DockPanel>
+        <wpf:WpfDockPanel>
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Export_Browse}" Margin="8,0,0,0"
                   Command="{Binding BrowseFolderCommand}" AutomationProperties.Name="{loc:Loc Export_ChooseFolder}" loc:ContextHelp.Key="Help_ExportBrowse" />
           <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}"
                    AutomationProperties.Name="{loc:Loc Export_Folder}" loc:ContextHelp.Key="Help_ExportFolder" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <TextBlock Text="{loc:Loc Export_FileName}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
         <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding FileName, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="{loc:Loc Export_FileName}" loc:ContextHelp.Key="Help_ExportFileName" />
@@ -68,7 +68,7 @@
         <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Export_StemsMaster}" IsChecked="{Binding StemsIncludeMasterEffects}" Margin="24,8,0,0"
                   IsVisible="{Binding ExportStems}" loc:ContextHelp.Key="Help_ExportStems" />
         <!-- Metadaten -->
-        <Grid Margin="0,18,0,0">
+        <wpf:WpfGrid Margin="0,18,0,0">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="*" />
@@ -83,28 +83,28 @@
             <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding Artist, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{loc:Loc Export_Artist}" loc:ContextHelp.Key="Help_ExportArtist" />
           </StackPanel>
-        </Grid>
+        </wpf:WpfGrid>
         <!-- Encoder (MP3, Ogg, Opus) -->
         <StackPanel IsVisible="{Binding IsCompressedFormat}" Margin="0,18,0,0">
           <TextBlock Text="{Binding EncoderText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
           <TextBlock Text="{loc:Loc Export_FfmpegPath}" Theme="{StaticResource Text.BodyStrong}" Margin="0,10,0,8" />
-          <DockPanel loc:ContextHelp.Key="Help_ExportFfmpeg">
+          <wpf:WpfDockPanel loc:ContextHelp.Key="Help_ExportFfmpeg">
             <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Export_Browse}" Margin="8,0,0,0"
                     Command="{Binding BrowseFfmpegCommand}" AutomationProperties.Name="{loc:Loc Export_ChooseFfmpeg}" />
             <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding FfmpegPath, UpdateSourceTrigger=LostFocus}"
                      AutomationProperties.Name="{loc:Loc Export_FfmpegPath}" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </StackPanel>
       </StackPanel>
-    </Grid>
+    </wpf:WpfGrid>
     <!-- Was entsteht, Bestätigen -->
-    <DockPanel Margin="0,24,0,0">
+    <wpf:WpfDockPanel Margin="0,24,0,0">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
         <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Dialog_Cancel}" IsCancel="True" MinWidth="96" loc:ContextHelp.Key="Help_DialogCancel" />
         <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Export_Start}" IsDefault="True" MinWidth="120" Margin="8,0,0,0" IsEnabled="{Binding CanExport}"
                 Click="ExportButton_Click" loc:ContextHelp.Key="Help_ExportStart" />
       </StackPanel>
       <TextBlock Text="{Binding SummaryText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-    </DockPanel>
+    </wpf:WpfDockPanel>
   </StackPanel>
 </controls:ChromeWindow>

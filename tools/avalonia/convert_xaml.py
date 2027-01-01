@@ -339,6 +339,8 @@ class Converter:
             self.remove(setter)
             return
         pairs = self.attribute(setter, name, value or "", "")
+        if name == "Visibility" and value == "Visible" and target and self.is_hidden(setter, target):
+            pairs = [(COMPAT, "HiddenState.IsHidden", "False")]
         if not pairs:
             self.remove(setter)
             return
@@ -350,10 +352,17 @@ class Converter:
         if value is not None:
             setter.set("Value", new_value)
 
+    def is_hidden(self, setter, target):
+        """True, wenn das Ziel von Haus aus unsichtbar ist, aber Platz behält (Visibility=Hidden)."""
+        template = next((node for node in setter.iterancestors() if local(node) in ("ControlTemplate", "DataTemplate")), None)
+        template = self.current_template if template is None else template
+        return any(node.get(X + "Name") == target and node.get(C + "HiddenState.IsHidden") for node in template.iter() if isinstance(node.tag, str))
+
     # ---- Vorlagen ----
 
     def template_triggers(self, template, attached):
         """Hängt die Auslöser an das oberste Element der Vorlage."""
+        self.current_template = template
         for child in list(template):
             if local(child) in ("ControlTemplate.Triggers", "DataTemplate.Triggers"):
                 content = next(node for node in template if isinstance(node.tag, str) and "." not in local(node))
@@ -679,6 +688,9 @@ def escape(value, attribute):
     return re.sub(r"[\ue000-\uf8ff]", lambda m: "&#x%X;" % ord(m[0]), value)
 
 
+CLIPPING = {"Grid", "DockPanel"}
+
+
 def serialize(root, prefixes):
     lines = []
 
@@ -687,7 +699,8 @@ def serialize(root, prefixes):
             return tag
         namespace, name = tag[1:].split("}")
         if namespace == WPF:
-            return name
+            # Nur die Elemente selbst; ihre Eigenschaften („Grid.Row“) bleiben die von Avalonia.
+            return "wpf:Wpf" + name if name in CLIPPING and not attribute else name
         return prefixes[namespace] + ":" + name
 
     def write(node, depth):

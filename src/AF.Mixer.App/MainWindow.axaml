@@ -65,7 +65,7 @@
   <controls:ChromeWindow.TitleBarTrailingContent>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
       <!-- Neue Fassung: bleibt sichtbar, bis sie installiert ist; die Karte öffnet sich von selbst nur einmal -->
-      <Grid DataContext="{Binding Updates}" Margin="0,0,10,0" IsVisible="{Binding IsUpdateAvailable}">
+      <wpf:WpfGrid DataContext="{Binding Updates}" Margin="0,0,10,0" IsVisible="{Binding IsUpdateAvailable}">
         <ToggleButton x:Name="UpdateButton" Theme="{StaticResource Button.TitleBarIcon}" Background="{DynamicResource Brush.Accent.Soft}"
                       Foreground="{DynamicResource Brush.Accent.Text}" IsChecked="{Binding IsButtonPressed, Mode=TwoWay}" AutomationProperties.Name="{Binding ButtonText}"
                       loc:ContextHelp.Title="{Binding ButtonText}" loc:ContextHelp.Key="Help_UpdateButton">
@@ -85,19 +85,19 @@
               </ScrollViewer>
               <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Update_CheckOnStart}" IsChecked="{Binding ChecksOnStart}"
                         Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,14,0,12" loc:ContextHelp.Key="Help_CheckForUpdates" />
-              <DockPanel>
+              <wpf:WpfDockPanel>
                 <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" Content="{loc:Loc Update_Download}" Command="{Binding DownloadCommand}"
                         MinWidth="104" loc:ContextHelp.Key="Help_UpdateDownload" />
                 <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Update_ShowChanges}" Command="{Binding ShowChangesCommand}"
                         Margin="0,0,8,0" loc:ContextHelp.Key="Help_UpdateShowChanges" />
                 <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Update_Later}" Command="{Binding LaterCommand}" HorizontalAlignment="Left"
                         MinWidth="84" loc:ContextHelp.Key="Help_UpdateLater" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <TextBlock Text="{loc:Loc Update_Privacy}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,12,0,0" />
             </StackPanel>
           </Border>
         </Popup>
-      </Grid>
+      </wpf:WpfGrid>
       <controls:TriStateSwitch SelectedIndex="{Binding ThemeModeIndex}" FirstGlyph="&#xE706;" SecondGlyph="&#xE7F4;" ThirdGlyph="&#xE708;"
                                AutomationProperties.Name="{loc:Loc Theme_SwitchTitle}" AutomationProperties.ItemStatus="{Binding ThemeModeText}"
                                loc:ContextHelp.Title="{loc:Loc Theme_SwitchTitle}" loc:ContextHelp.Key="Help_ThemeSwitch" loc:ContextHelp.CommandId="options.theme" />
@@ -119,7 +119,7 @@
       <Border Width="1" Height="20" Margin="8,0,2,0" Background="{DynamicResource Brush.Border}" />
     </StackPanel>
   </controls:ChromeWindow.TitleBarTrailingContent>
-  <Grid x:Name="ScaledRootGrid">
+  <wpf:WpfGrid x:Name="ScaledRootGrid">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
@@ -129,7 +129,7 @@
     </Grid.RowDefinitions>
     <!-- ===== Kopfzeile ===== -->
     <controls:Plate Grid.Row="0" Theme="{StaticResource Border.Header}">
-      <DockPanel LastChildFill="True" VerticalAlignment="Center">
+      <wpf:WpfDockPanel LastChildFill="True" VerticalAlignment="Center">
         <!-- Transport: Anfang, Abspielen, Stopp, Aufnahme, Schleife, Metronom -->
         <Border DockPanel.Dock="Left" Theme="{StaticResource Border.RaisedGroup}" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal">
@@ -284,14 +284,14 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type viewModels:CoreLoadViewModel}">
-                <Grid Width="5" Height="20" Margin="1,0" Background="Transparent" ToolTip.Tip="{Binding LoadText}">
+                <wpf:WpfGrid Width="5" Height="20" Margin="1,0" Background="Transparent" ToolTip.Tip="{Binding LoadText}">
                   <controls:LedMeter Orientation="Vertical" Value="{Binding Load}" HotStart="0.7" ClipStart="0.9" />
-                </Grid>
+                </wpf:WpfGrid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </StackPanel>
-        <Grid DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+        <wpf:WpfGrid DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
           <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" AutomationProperties.Name="{loc:Loc Complexity_Label}" loc:ContextHelp.Key="Help_Complexity">
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="{loc:Loc Complexity_Individual}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,6,0"
@@ -304,9 +304,9 @@
                            IsChecked="{Binding HeaderLevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
             </StackPanel>
           </Border>
-        </Grid>
+        </wpf:WpfGrid>
         <!-- Mitte: Befehlssuche (Strg+K) -->
-        <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Width="320" Margin="12,0" DataContext="{Binding CommandPalette}">
+        <wpf:WpfGrid VerticalAlignment="Center" HorizontalAlignment="Center" Width="320" Margin="12,0" DataContext="{Binding CommandPalette}">
           <TextBox x:Name="CommandSearchBox" Theme="{StaticResource TextBox.Search}" Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged}"
                    wpf:InputEvents.PreviewKeyDown="CommandSearchBox_PreviewKeyDown" wpf:InputEvents.GotKeyboardFocus="CommandSearchBox_GotKeyboardFocus"
                    wpf:InputEvents.LostKeyboardFocus="CommandSearchBox_LostKeyboardFocus" AutomationProperties.Name="{loc:Loc Menu_CommandSearch}"
@@ -334,19 +334,19 @@
                          MaxHeight="360" wpf:InputEvents.PreviewMouseLeftButtonUp="CommandResults_PreviewMouseLeftButtonUp" loc:ContextHelp.Key="Help_CommandResults">
                   <ListBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type viewModels:CommandPaletteEntry}">
-                      <DockPanel>
+                      <wpf:WpfDockPanel>
                         <TextBlock DockPanel.Dock="Right" Text="{Binding ShortcutText}" Theme="{StaticResource Text.Caption}" Margin="12,0,0,0" VerticalAlignment="Center" />
                         <TextBlock DockPanel.Dock="Right" Text="{Binding Group}" Theme="{StaticResource Text.Caption}" Margin="12,0,0,0" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
               </StackPanel>
             </Border>
           </Popup>
-        </Grid>
-      </DockPanel>
+        </wpf:WpfGrid>
+      </wpf:WpfDockPanel>
     </controls:Plate>
     <!-- ===== Ansichtsleiste: Bereich wählen (über dem Inhalt, in allen Ansichten außer den Einstellungen) ===== -->
     <Border Grid.Row="1" Height="{StaticResource Size.Viewbar}" Padding="12,0" Background="Transparent" IsVisible="{Binding IsNavigationBarVisible}">
@@ -416,9 +416,9 @@
       </StackPanel>
     </Border>
     <!-- ===== Inhalt ===== -->
-    <Grid Grid.Row="2">
+    <wpf:WpfGrid Grid.Row="2">
       <!-- Arbeitsplatz -->
-      <Grid x:Name="WorkspaceGrid" Margin="6,6,6,0" IsVisible="{Binding IsArrangementActive}">
+      <wpf:WpfGrid x:Name="WorkspaceGrid" Margin="6,6,6,0" IsVisible="{Binding IsArrangementActive}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="240" wpf:PartName.Is="InspectorColumn" />
@@ -478,17 +478,17 @@
                       Background="Transparent" Focusable="False" DragCompleted="InspectorSplitter_DragCompleted" IsVisible="{Binding IsInspectorVisible}"
                       loc:ContextHelp.Title="{loc:Loc Inspector_Resize}" loc:ContextHelp.Key="Help_InspectorResize" />
         <!-- Mitte: Arrangement, darunter Dock oder einfacher Mix -->
-        <Grid x:Name="CenterGrid" Grid.Column="3">
+        <wpf:WpfGrid x:Name="CenterGrid" Grid.Column="3">
           <Grid.RowDefinitions>
             <RowDefinition Height="*" MinHeight="160" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="232" MinHeight="140" wpf:PartName.Is="DockRow" />
           </Grid.RowDefinitions>
           <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Row="0">
-            <DockPanel controls:Island.Radius="5">
+            <wpf:WpfDockPanel controls:Island.Radius="5">
               <views:ArrangementView DataContext="{Binding Arrangement}" wpf:InputEvents.PreviewMouseDown="ArrangementArea_PreviewMouseDown" DragDrop.AllowDrop="True"
                                      DragDrop.Drop="ArrangementArea_Drop" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </controls:Plate>
           <!-- Höhe ziehbar: Dock (Standard, Experte) und einfacher Mix (Einstieg) merken sich ihre Höhe getrennt -->
           <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Background="Transparent"
@@ -496,10 +496,10 @@
                         loc:ContextHelp.Title="{loc:Loc Dock_Resize}" loc:ContextHelp.Key="Help_DockResize" />
           <!-- Dock (Standard, Experte) -->
           <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Row="2" IsVisible="{Binding IsDockVisible}">
-            <DockPanel Background="{DynamicResource Brush.Surface.Lane}" controls:Island.Radius="5">
+            <wpf:WpfDockPanel Background="{DynamicResource Brush.Surface.Lane}" controls:Island.Radius="5">
               <Border DockPanel.Dock="Top" Height="{StaticResource Size.DockTabs}" Padding="8,0" Background="{DynamicResource Brush.Surface.Panel}"
                       BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
-                <DockPanel VerticalAlignment="Center" LastChildFill="False">
+                <wpf:WpfDockPanel VerticalAlignment="Center" LastChildFill="False">
                   <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
                     <RadioButton Theme="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_Mixer}"
                                  IsVisible="{Binding AreDockMixerTabsVisible}"
@@ -551,31 +551,31 @@
                       </TextBlock.Theme>
                     </TextBlock>
                   </StackPanel>
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </Border>
-              <Grid>
+              <wpf:WpfGrid>
                 <views:MixerView x:Name="DockMixer" IsCompact="True" wpf:InputEvents.PreviewMouseDown="DockMixer_PreviewMouseDown" IsVisible="{Binding IsDockMixerActive}" />
                 <views:DevicesView DataContext="{Binding Devices}" wpf:InputEvents.PreviewMouseDown="DockDevices_PreviewMouseDown"
                                    IsVisible="{Binding DataContext.IsDockDeviceChainActive, RelativeSource={RelativeSource AncestorType=Window}}" />
                 <!-- Editor unten: Audio-Editor bei Audio-Clips, Drum-Editor bei Drum-Spuren, sonst Piano-Roll -->
-                <Grid IsVisible="{Binding IsDockPianoRollActive}">
-                  <Grid wpf:InputEvents.PreviewMouseDown="DockPianoRoll_PreviewMouseDown"
-                        IsVisible="{Binding AudioEditor.IsActive, Converter={StaticResource InverseBooleanToVisibility}}">
+                <wpf:WpfGrid IsVisible="{Binding IsDockPianoRollActive}">
+                  <wpf:WpfGrid wpf:InputEvents.PreviewMouseDown="DockPianoRoll_PreviewMouseDown"
+                               IsVisible="{Binding AudioEditor.IsActive, Converter={StaticResource InverseBooleanToVisibility}}">
                     <views:PianoRollView DataContext="{Binding PianoRoll}"
                                          IsVisible="{Binding DataContext.DrumEditor.IsActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBooleanToVisibility}}" />
                     <views:DrumEditorView DataContext="{Binding DrumEditor}" IsVisible="{Binding IsActive}" />
-                  </Grid>
+                  </wpf:WpfGrid>
                   <views:AudioEditorView DataContext="{Binding AudioEditor}" IsVisible="{Binding IsActive}" />
-                </Grid>
+                </wpf:WpfGrid>
                 <views:AutomationView ShowsSelectedTrackOnly="True" IsVisible="{Binding IsDockAutomationActive}" />
-              </Grid>
-            </DockPanel>
+              </wpf:WpfGrid>
+            </wpf:WpfDockPanel>
           </controls:Plate>
           <!-- Einfacher Mix (Einstieg) -->
           <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Row="2" IsVisible="{Binding IsSimpleMixVisible}">
             <views:SimpleMixView controls:Island.Radius="5" />
           </controls:Plate>
-        </Grid>
+        </wpf:WpfGrid>
         <!-- Rechts: Browser (Breite mit der Maus ziehbar) oder Coach -->
         <GridSplitter x:Name="RightPanelSplitter" Grid.Column="4" Width="5" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch"
                       Background="Transparent" Focusable="False" DragCompleted="RightPanelSplitter_DragCompleted" loc:ContextHelp.Title="{loc:Loc Browser_Resize}"
@@ -591,21 +591,21 @@
                         IsVisible="{Binding DataContext.IsHistoryPanelVisible, RelativeSource={RelativeSource AncestorType=Window}}">
           <views:HistoryPanelView controls:Island.Radius="5" />
         </controls:Plate>
-      </Grid>
+      </wpf:WpfGrid>
       <!-- Vollbildansichten -->
       <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" IsVisible="{Binding IsMixerActive}">
         <views:MixerFullView controls:Island.Radius="5" />
       </controls:Plate>
       <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" IsVisible="{Binding IsPianoRollActive}">
-        <Grid controls:Island.Radius="5">
-          <Grid wpf:InputEvents.PreviewMouseDown="DockPianoRoll_PreviewMouseDown"
-                IsVisible="{Binding AudioEditor.IsActive, Converter={StaticResource InverseBooleanToVisibility}}">
+        <wpf:WpfGrid controls:Island.Radius="5">
+          <wpf:WpfGrid wpf:InputEvents.PreviewMouseDown="DockPianoRoll_PreviewMouseDown"
+                       IsVisible="{Binding AudioEditor.IsActive, Converter={StaticResource InverseBooleanToVisibility}}">
             <views:PianoRollView DataContext="{Binding PianoRoll}"
                                  IsVisible="{Binding DataContext.DrumEditor.IsActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBooleanToVisibility}}" />
             <views:DrumEditorView DataContext="{Binding DrumEditor}" IsVisible="{Binding IsActive}" />
-          </Grid>
+          </wpf:WpfGrid>
           <views:AudioEditorView DataContext="{Binding AudioEditor}" IsVisible="{Binding IsActive}" />
-        </Grid>
+        </wpf:WpfGrid>
       </controls:Plate>
       <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" IsVisible="{Binding IsAutomationActive}">
         <views:AutomationView controls:Island.Radius="5" />
@@ -623,14 +623,14 @@
       <controls:Plate Theme="{StaticResource Plate.Island}" Margin="6,6,6,0" IsVisible="{Binding IsSettingsActive}">
         <views:SettingsView controls:Island.Radius="5" />
       </controls:Plate>
-    </Grid>
+    </wpf:WpfGrid>
     <!-- ===== Fußzeile ===== -->
     <!-- Virtuelles Keyboard: eingeblendet, solange es eingeschaltet ist (Menü „Virtuelles Keyboard verwenden“) -->
     <controls:Plate Theme="{StaticResource Plate.Island}" Grid.Row="3" Margin="6,6,6,0" DataContext="{Binding VirtualKeyboard}" IsVisible="{Binding IsShown}">
       <views:VirtualKeyboardView controls:Island.Radius="5" />
     </controls:Plate>
     <Border Grid.Row="4" Height="{StaticResource Size.Statusbar}" Padding="{StaticResource Padding.Header}" Background="Transparent">
-      <DockPanel VerticalAlignment="Center">
+      <wpf:WpfDockPanel VerticalAlignment="Center">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <StackPanel Orientation="Horizontal" Margin="0,0,16,0" VerticalAlignment="Center" IsVisible="{Binding IsExporting}">
             <TextBlock Text="{loc:Loc Status_Exporting}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -694,7 +694,7 @@
         </Border>
         <TextBlock Text="{Binding StatusText}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                    IsVisible="{Binding IsStatusTextVisible}" />
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <!-- ===== Neues Projekt / Projekt-Einstellungen ===== -->
     <views:ProjectSettingsView Grid.Row="0" Grid.RowSpan="5" DataContext="{Binding ProjectSettings}" IsVisible="{Binding IsOpen}" />
@@ -706,5 +706,5 @@
     <views:AccompanistView Grid.Row="0" Grid.RowSpan="5" DataContext="{Binding Accompanist}" IsVisible="{Binding IsOpen}" />
     <!-- ===== Tastenkürzel einblenden (Alt gedrückt halten): liegt über allem, nimmt keine Maus an ===== -->
     <controls:ShortcutHintOverlay x:Name="ShortcutHints" Grid.Row="0" Grid.RowSpan="5" ZIndex="1000" />
-  </Grid>
+  </wpf:WpfGrid>
 </controls:ChromeWindow>

@@ -458,7 +458,18 @@ public static class SizeExtensions
 /// <summary>Leere und verrechnete Formen.</summary>
 public static class GeometryExtensions
 {
-    private static readonly Geometry s_emptyGeometry = new RectangleGeometry();
+    private static readonly Geometry s_emptyGeometry = createEmpty();
+
+    // Ohne Figuren: Ein leeres Rechteck ergäbe mit runden Linienenden einen Punkt.
+    private static Geometry createEmpty()
+    {
+        StreamGeometry geometry = new();
+        using (geometry.Open())
+        {
+        }
+
+        return geometry;
+    }
 
     extension(Geometry)
     {

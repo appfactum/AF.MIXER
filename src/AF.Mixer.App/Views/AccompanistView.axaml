@@ -22,26 +22,26 @@
       </Setter>
     </ControlTheme>
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Border Width="560" MaxHeight="680" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24,20" CornerRadius="{StaticResource Radius.2xl}"
             Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-      <DockPanel>
-        <DockPanel DockPanel.Dock="Top">
+      <wpf:WpfDockPanel>
+        <wpf:WpfDockPanel DockPanel.Dock="Top">
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕" Command="{Binding CloseCommand}" IsCancel="True"
                   AutomationProperties.Name="{loc:Loc Accompanist_Close}" loc:ContextHelp.Title="{loc:Loc Accompanist_Close}" loc:ContextHelp.Key="Help_AccompanistClose" />
           <StackPanel>
             <TextBlock Text="{loc:Loc Accompanist_Title}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
             <TextBlock Text="{Binding IntroText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
           </StackPanel>
-        </DockPanel>
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0" LastChildFill="False">
+        </wpf:WpfDockPanel>
+        <wpf:WpfDockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0" LastChildFill="False">
           <Button DockPanel.Dock="Left" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Accompanist_Remove}" Command="{Binding RemoveCommand}"
                   loc:ContextHelp.Key="Help_AccompanistRemove" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" Content="{loc:Loc Accompanist_Apply}" Command="{Binding ApplyCommand}" MinWidth="120"
                   IsDefault="True" loc:ContextHelp.Key="Help_AccompanistApply" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Accompanist_Reroll}" Command="{Binding RerollCommand}"
                   Margin="0,0,8,0" Padding="12,0" loc:ContextHelp.Key="Help_AccompanistReroll" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,12,0,0">
           <StackPanel>
             <TextBlock Text="{loc:Loc Accompanist_Style}" Theme="{StaticResource Text.BodyStrong}" />
@@ -86,13 +86,13 @@
               <ItemsControl ItemsSource="{Binding Sections}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type assist:AccompanimentSectionViewModel}">
-                    <DockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_AccompanistIntensity">
+                    <wpf:WpfDockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_AccompanistIntensity">
                       <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Width="110" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                       <TextBlock DockPanel.Dock="Right" Text="{Binding IntensityText}" Theme="{StaticResource Text.Value}" Width="64" TextAlignment="Right"
                                  VerticalAlignment="Center" />
                       <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.25" Value="{Binding Intensity}"
                               AutomationProperties.Name="{Binding Name}" VerticalAlignment="Center" />
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -101,7 +101,7 @@
                        IsVisible="{Binding HasAccompaniment}" />
           </StackPanel>
         </ScrollViewer>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

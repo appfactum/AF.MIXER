@@ -49,13 +49,13 @@
                    loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_AutomationMode" />
     </DataTemplate>
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" />
       <ColumnDefinition Width="{StaticResource GridLength.Automation.Panel}" />
     </Grid.ColumnDefinitions>
     <!-- ===== Spuren ===== -->
-    <Grid Grid.Column="0" wpf:InputEvents.PreviewMouseWheel="Root_PreviewMouseWheel">
+    <wpf:WpfGrid Grid.Column="0" wpf:InputEvents.PreviewMouseWheel="Root_PreviewMouseWheel">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
@@ -147,7 +147,7 @@
               <DataTemplate DataType="{x:Type automation:AutomationChannelRowViewModel}">
                 <StackPanel>
                   <!-- Kanalzeile: Farbe, Name, Untertitel, Aufklappen; rechts die Clips -->
-                  <Grid Height="{StaticResource Size.Automation.ChannelRow}">
+                  <wpf:WpfGrid Height="{StaticResource Size.Automation.ChannelRow}">
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="Auto" />
                       <ColumnDefinition Width="*" />
@@ -169,7 +169,7 @@
                           <wpf:MouseBinding Gesture="LeftClick" Command="{Binding SelectCommand}" />
                         </wpf:InputBindingCollection>
                       </wpf:InputBindings.Items>
-                      <DockPanel>
+                      <wpf:WpfDockPanel>
                         <Border DockPanel.Dock="Left" Width="4" CornerRadius="2" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
                         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{Binding ExpandGlyph}" Command="{Binding ToggleExpandedCommand}"
                                 VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Automation_Expand}" AutomationProperties.Name="{loc:Loc Automation_Expand}"
@@ -178,7 +178,7 @@
                           <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
                           <TextBlock Text="{Binding Subtitle}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </Border>
                     <Border Grid.Column="1" Background="{DynamicResource Brush.Surface.Lane}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
                       <controls:TrackLaneView Clips="{Binding Track.Clips}" IsHitTestVisible="False" ClipVerticalInset="6"
@@ -191,12 +191,12 @@
                                               Meter="{Binding DataContext.Arrangement.Meter, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                               loc:ContextHelp.Key="Help_AutomationClips" />
                     </Border>
-                  </Grid>
+                  </wpf:WpfGrid>
                   <!-- Automationsspuren -->
                   <ItemsControl ItemsSource="{Binding Lanes}" IsVisible="{Binding IsExpanded}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate DataType="{x:Type automation:AutomationLaneViewModel}">
-                        <Grid Theme="{StaticResource Grid.LaneRow}">
+                        <wpf:WpfGrid Theme="{StaticResource Grid.LaneRow}">
                           <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -206,14 +206,14 @@
                               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
                             </Border.ContextMenu>
                             <StackPanel VerticalAlignment="Center">
-                              <DockPanel>
+                              <wpf:WpfDockPanel>
                                 <Border DockPanel.Dock="Right" Theme="{StaticResource Border.ModeBadge}" Margin="6,0,0,0" VerticalAlignment="Center">
                                   <TextBlock Text="{Binding ModeText}" FontSize="{DynamicResource FontSize.Caption}" />
                                 </Border>
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding ValueText}" Theme="{StaticResource Text.Value}"
                                            FontFamily="{StaticResource FontFamily.Mono}" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                              </DockPanel>
+                              </wpf:WpfDockPanel>
                               <TextBlock Text="{Binding Subtitle}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                               <TextBlock Text="{Binding ModulationText}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Modulation.Text}"
                                          IsVisible="{Binding HasModulation}" />
@@ -257,7 +257,7 @@
                                                            BeatsPerBar="{Binding DataContext.Arrangement.BeatsPerBar, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                            Meter="{Binding DataContext.Arrangement.Meter, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                           </Border>
-                        </Grid>
+                        </wpf:WpfGrid>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
@@ -279,7 +279,7 @@
       <!-- Fußzeile -->
       <Border Grid.Row="4" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0"
               Padding="12,6">
-        <DockPanel>
+        <wpf:WpfDockPanel>
           <TextBlock DockPanel.Dock="Right" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}">
             <Run Text="{loc:Loc Automation_SampleAccurate}" />
             <Run Text=" · " />
@@ -287,9 +287,9 @@
           </TextBlock>
           <TextBlock Text="{loc:Loc Automation_FooterHint}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
                      TextTrimming="CharacterEllipsis" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
       </Border>
-    </Grid>
+    </wpf:WpfGrid>
     <!-- ===== Rechts: Parameter, Modi ===== -->
     <Border Grid.Column="1" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
             DataContext="{Binding AutomationView}">
@@ -300,7 +300,7 @@
           <ItemsControl ItemsSource="{Binding ParameterOptions}" loc:ContextHelp.Key="Help_AutomationParameters">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type automation:AutomationParameterOptionViewModel}">
-                <DockPanel Margin="0,3">
+                <wpf:WpfDockPanel Margin="0,3">
                   <Border DockPanel.Dock="Right" CornerRadius="{StaticResource Radius.Xs}" Padding="5,1" Background="{DynamicResource Brush.Accent.Soft}"
                           IsVisible="{Binding IsAutomated}">
                     <TextBlock Text="{loc:Loc Automation_Automated}" FontSize="{DynamicResource FontSize.Caption}" Foreground="{DynamicResource Brush.Accent.Text}" />
@@ -309,15 +309,15 @@
                             VerticalContentAlignment="Center">
                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                   </CheckBox>
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <!-- Plugin-Parameter folgen mit den Plugins (Etappe 9) -->
-          <Grid Margin="0,12,0,0" IsVisible="{Binding Level.IsAtLeastStandard}">
+          <wpf:WpfGrid Margin="0,12,0,0" IsVisible="{Binding Level.IsAtLeastStandard}">
             <Rectangle RadiusX="8" RadiusY="8" Stroke="{DynamicResource Brush.Text.Secondary}" StrokeThickness="1" StrokeDashArray="4,3" />
             <TextBlock Text="{loc:Loc Automation_PluginHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="10,8" />
-          </Grid>
+          </wpf:WpfGrid>
           <TextBlock Text="{loc:Loc Automation_ModesTitle}" Theme="{StaticResource Text.Heading}" Margin="0,20,0,6" />
           <ItemsControl ItemsSource="{Binding ModeChoices}">
             <ItemsControl.ItemTemplate>
@@ -332,5 +332,5 @@
         </StackPanel>
       </ScrollViewer>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

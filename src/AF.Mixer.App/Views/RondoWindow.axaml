@@ -24,13 +24,13 @@
       <Border Background="{DynamicResource Brush.Depth.Well}" CornerRadius="{StaticResource Radius.Md}" Padding="10,8" Margin="0,0,0,8"
               loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Key="Help_Rondo_Ring">
         <StackPanel>
-          <DockPanel>
+          <wpf:WpfDockPanel>
             <Ellipse Width="11" Height="11" Fill="{Binding Color}" VerticalAlignment="Center" />
             <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Option}" Height="26" Padding="8,0" Content="{loc:Loc Rondo_Hold}"
                           IsChecked="{Binding IsHeld}" loc:ContextHelp.Title="{loc:Loc Rondo_Hold}" loc:ContextHelp.Key="Help_Rondo_Ring" />
             <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" />
-          </DockPanel>
-          <DockPanel Margin="0,6,0,0" LastChildFill="False">
+          </wpf:WpfDockPanel>
+          <wpf:WpfDockPanel Margin="0,6,0,0" LastChildFill="False">
             <Button Theme="{StaticResource Button.Icon}" Content="−" Command="{Binding FewerStepsCommand}" AutomationProperties.Name="{loc:Loc Rondo_FewerSteps}"
                     loc:ContextHelp.Title="{loc:Loc Rondo_FewerSteps}" loc:ContextHelp.Key="Help_Rondo_Ring" />
             <TextBlock Text="{Binding StepCountText}" Theme="{StaticResource Text.BodyStrong}" Width="28" TextAlignment="Center" VerticalAlignment="Center" />
@@ -45,7 +45,7 @@
               </Button.ContextMenu>
             </Button>
             <TextBlock DockPanel.Dock="Right" Text="{Binding RateText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="4,0" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </StackPanel>
       </Border>
     </DataTemplate>
@@ -56,7 +56,7 @@
         <StackPanel.ContextMenu>
           <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu, Mode=OneWay}" />
         </StackPanel.ContextMenu>
-        <Grid Width="72" Height="72" Margin="0,6,0,0" HorizontalAlignment="Center">
+        <wpf:WpfGrid Width="72" Height="72" Margin="0,6,0,0" HorizontalAlignment="Center">
           <controls:ModulationRing Width="84" Height="84" Margin="-6" Position="{Binding Value, Mode=OneWay}" Stroke="{DynamicResource Brush.Accent}"
                                    LivePosition="{Binding LivePosition, Mode=OneWay}" LiveOutline="{DynamicResource Brush.Surface.Panel}"
                                    IsVisible="{Binding HasLiveMotion, Mode=OneWay}" />
@@ -65,7 +65,7 @@
           <Ellipse Width="11" Height="11" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{DynamicResource Brush.Accent}"
                    Stroke="{DynamicResource Brush.Surface.Panel}" StrokeThickness="2" IsVisible="{Binding IsAutomated, Mode=OneWay}"
                    loc:ContextHelp.Key="Help_KnobAutomated" />
-        </Grid>
+        </wpf:WpfGrid>
         <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" HorizontalAlignment="Center" Margin="0,6,0,0" />
         <TextBlock Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" />
       </StackPanel>
@@ -76,7 +76,7 @@
               loc:ContextHelp.Title="{loc:Loc Rondo_Variations}" loc:ContextHelp.Key="Help_Rondo_Variations">
         <Button.Template>
           <ControlTemplate TargetType="Button">
-            <Grid>
+            <wpf:WpfGrid>
               <wpf:Triggers.Template>
                 <wpf:TriggerCollection Names="{wpf:CurrentNames}">
                   <wpf:Trigger Property="IsPointerOver" Value="True">
@@ -96,7 +96,7 @@
                 <controls:RondoThumbnailView Pattern="{Binding Pattern}" Margin="3" />
               </Border>
               <Border x:Name="Frame" CornerRadius="8" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="2" Opacity="0" />
-            </Grid>
+            </wpf:WpfGrid>
           </ControlTemplate>
         </Button.Template>
       </Button>
@@ -112,7 +112,7 @@
             </wpf:DataTrigger>
           </wpf:TriggerCollection>
         </wpf:Triggers.Data>
-        <DockPanel>
+        <wpf:WpfDockPanel>
           <StackPanel DockPanel.Dock="Right" Margin="6,0,0,0">
             <CheckBox Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" HorizontalAlignment="Right"
                       AutomationProperties.Name="{loc:Loc Rondo_RuleEnabled}" loc:ContextHelp.Title="{loc:Loc Rondo_RuleEnabled}" loc:ContextHelp.Key="Help_Rondo_Rule" />
@@ -133,7 +133,7 @@
                 <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding SourceMenu, Mode=OneWay}" />
               </Button.ContextMenu>
             </Button>
-            <DockPanel Margin="0,4,0,0">
+            <wpf:WpfDockPanel Margin="0,4,0,0">
               <TextBlock Text="→" Foreground="{DynamicResource Brush.Accent}" FontWeight="Bold" VerticalAlignment="Center" Margin="4,0,8,0" />
               <Button Theme="{StaticResource Button.Dropdown}" Height="28" HorizontalContentAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
                       Content="{Binding ActionText, Mode=OneWay}" loc:ContextHelp.Title="{loc:Loc Rondo_Rules}" loc:ContextHelp.Key="Help_Rondo_Rule">
@@ -141,11 +141,11 @@
                   <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ActionMenu, Mode=OneWay}" />
                 </Button.ContextMenu>
               </Button>
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <TextBlock Text="{Binding ProblemText, Mode=OneWay}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
                        IsVisible="{Binding HasProblem, Mode=OneWay}" />
           </StackPanel>
-        </DockPanel>
+        </wpf:WpfDockPanel>
       </Border>
     </DataTemplate>
   </controls:ChromeWindow.Resources>
@@ -158,10 +158,10 @@
       <TextBlock Text="{Binding ClipName}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="10,0,0,0" />
     </StackPanel>
   </controls:ChromeWindow.TitleBarContent>
-  <Grid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
-    <DockPanel Margin="12">
+  <wpf:WpfGrid x:Name="ScaledRootGrid" Background="{DynamicResource Brush.Surface.Base}">
+    <wpf:WpfDockPanel Margin="12">
       <!-- Kopf: Start, Muster, Töne, Akkorde -->
-      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
+      <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
         <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Transport}" Content="▶" Command="{Binding TogglePlaybackCommand}"
                 AutomationProperties.Name="{loc:Loc Rondo_Play}" loc:ContextHelp.Title="{loc:Loc Rondo_Play}" loc:ContextHelp.Key="Help_TogglePlayback"
                 loc:ContextHelp.CommandId="transport.toggle" />
@@ -223,10 +223,10 @@
           <Button Theme="{StaticResource Button.Icon}" Content="+" Command="{Binding AddChordCommand}" IsVisible="{Binding UsesOwnChords}"
                   AutomationProperties.Name="{loc:Loc Rondo_AddChord}" loc:ContextHelp.Title="{loc:Loc Rondo_AddChord}" loc:ContextHelp.Key="Help_Rondo_Chord" />
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
       <!-- Fuß: Vorschau -->
       <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-        <DockPanel Margin="2,0,0,6">
+        <wpf:WpfDockPanel Margin="2,0,0,6">
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Height="30" Margin="8,0,0,0" Command="{Binding ConvertToNotesCommand}"
                   Content="{loc:Loc Rondo_ToNotes}" loc:ContextHelp.Title="{loc:Loc Rondo_ToNotes}" loc:ContextHelp.Key="Help_Rondo_ToNotes" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" Height="30" Command="{Binding CatchCommand}" Content="{loc:Loc Rondo_Catch}"
@@ -236,13 +236,13 @@
           <TextBlock Text="{loc:Loc Rondo_Preview}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
           <TextBlock Text="{loc:Loc Rondo_PreviewHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="10,0,0,0"
                      TextTrimming="CharacterEllipsis" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <Border CornerRadius="8" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Background="#FF101318" Padding="1"
                 loc:ContextHelp.Title="{loc:Loc Rondo_Preview}" loc:ContextHelp.Key="Help_Rondo_Preview">
           <controls:RondoPreviewView Height="124" Rondo="{Binding}" loc:ContextHelp.Title="{loc:Loc Rondo_Preview}" loc:ContextHelp.Key="Help_Rondo_Preview" />
         </Border>
       </StackPanel>
-      <Grid>
+      <wpf:WpfGrid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="232" />
           <ColumnDefinition Width="*" MinWidth="320" />
@@ -257,14 +257,14 @@
                     loc:ContextHelp.Title="{loc:Loc Rondo_AddDrum}" loc:ContextHelp.Key="Help_Rondo_AddDrum" />
             <StackPanel Margin="0,4,0,0" IsVisible="{Binding HasMotionTargets}" loc:ContextHelp.Title="{loc:Loc Rondo_MotionTitle}"
                         loc:ContextHelp.Key="Help_Rondo_Motion">
-              <DockPanel Margin="2,0,0,6">
+              <wpf:WpfDockPanel Margin="2,0,0,6">
                 <Border x:Name="MotionHandle" DockPanel.Dock="Right" Width="26" Height="26" CornerRadius="13" Background="#FFF2789F" Cursor="SizeAll"
                         ToolTip.Tip="{loc:Loc Rondo_MotionDrag}" wpf:InputEvents.MouseLeftButtonDown="motionHandle_MouseLeftButtonDown"
                         wpf:InputEvents.MouseMove="motionHandle_MouseMove">
                   <TextBlock Text="⠿" Foreground="#FF1B1015" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="{loc:Loc Rondo_MotionTitle}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <ItemsControl ItemsSource="{Binding MotionTargets}" ItemsPanel="{StaticResource RondoWrap}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type rondo:RondoMotionTargetViewModel}">
@@ -275,47 +275,47 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <DockPanel Margin="2,4,0,0">
+              <wpf:WpfDockPanel Margin="2,4,0,0">
                 <TextBlock DockPanel.Dock="Right" Text="{Binding MotionDepthText, Mode=OneWay}" Theme="{StaticResource Text.Value}" Width="42" TextAlignment="Right"
                            VerticalAlignment="Center" />
                 <Slider Minimum="0" Maximum="1" Value="{Binding MotionDepth}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Rondo_MotionDepth}"
                         loc:ContextHelp.Title="{loc:Loc Rondo_MotionDepth}" loc:ContextHelp.Key="Help_Rondo_MotionDepth" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
         <!-- Mitte: Bühne und die vier großen Regler -->
-        <DockPanel Grid.Column="1">
+        <wpf:WpfDockPanel Grid.Column="1">
           <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding Macros}" ItemTemplate="{StaticResource RondoMacroTemplate}" ItemsPanel="{StaticResource RondoFour}"
                         MaxWidth="620" Margin="0,10,0,0" Focusable="False" IsEnabled="{Binding HasClip}" />
           <Border CornerRadius="10" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Background="#FF101318" Padding="1">
-            <Grid>
+            <wpf:WpfGrid>
               <controls:RondoStageView x:Name="Stage" Rondo="{Binding}" AutomationProperties.Name="{loc:Loc Rondo_Rings}" loc:ContextHelp.Title="{loc:Loc Rondo_Rings}"
                                        loc:ContextHelp.Key="Help_Rondo_Stage" />
               <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10" Theme="{StaticResource Button.Secondary}" Height="30"
                       Command="{Binding ToggleUnrollCommand}" Content="{Binding UnrollText}" IsVisible="{Binding HasClip}" loc:ContextHelp.Title="{Binding UnrollText}"
                       loc:ContextHelp.Key="Help_Rondo_Unroll" />
-            </Grid>
+            </wpf:WpfGrid>
           </Border>
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <!-- Rechts: Variationen, Stammbaum, Regeln -->
         <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="10,0,0,0" IsVisible="{Binding HasClip}">
           <StackPanel Margin="0,0,4,0">
             <TextBlock Text="{loc:Loc Rondo_Variations}" Theme="{StaticResource Text.BodyStrong}" Margin="2,0,0,8" />
             <ItemsControl ItemsSource="{Binding Variations}" ItemTemplate="{StaticResource RondoVariationTemplate}" ItemsPanel="{StaticResource RondoWrap}"
                           Focusable="False" />
-            <DockPanel Margin="2,2,6,8">
+            <wpf:WpfDockPanel Margin="2,2,6,8">
               <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Rondo_Similar}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
               <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Rondo_Wild}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
               <Slider Minimum="0.05" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding VariationDistance}" Margin="8,0" VerticalAlignment="Center"
                       AutomationProperties.Name="{loc:Loc Rondo_Distance}" loc:ContextHelp.Title="{loc:Loc Rondo_Distance}" loc:ContextHelp.Key="Help_Rondo_Distance" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <Button Theme="{StaticResource Button.Secondary}" Height="30" Margin="0,0,6,0" Command="{Binding NewVariationsCommand}"
                     Content="{loc:Loc Rondo_NewVariations}" loc:ContextHelp.Title="{loc:Loc Rondo_NewVariations}" loc:ContextHelp.Key="Help_Rondo_NewVariations" />
             <TextBlock Text="{loc:Loc Rondo_Tree}" Theme="{StaticResource Text.BodyStrong}" Margin="2,14,0,6" />
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" MaxHeight="124" loc:ContextHelp.Title="{loc:Loc Rondo_Tree}"
                           loc:ContextHelp.Key="Help_Rondo_Tree">
-              <Grid Width="{Binding TreeWidth}" Height="{Binding TreeHeight}" HorizontalAlignment="Left">
+              <wpf:WpfGrid Width="{Binding TreeWidth}" Height="{Binding TreeHeight}" HorizontalAlignment="Left">
                 <ItemsControl ItemsSource="{Binding TreeNodes}" ItemsPanel="{StaticResource RondoTreeCanvas}" Focusable="False" IsHitTestVisible="False">
                   <ItemsControl.ItemContainerTheme>
                     <ControlTheme TargetType="ContentPresenter">
@@ -345,17 +345,17 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-              </Grid>
+              </wpf:WpfGrid>
             </ScrollViewer>
-            <DockPanel Margin="2,14,6,8">
+            <wpf:WpfDockPanel Margin="2,14,6,8">
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Content="+" Command="{Binding AddRuleCommand}"
                       AutomationProperties.Name="{loc:Loc Rondo_AddRule}" loc:ContextHelp.Title="{loc:Loc Rondo_AddRule}" loc:ContextHelp.Key="Help_Rondo_AddRule" />
               <TextBlock Text="{loc:Loc Rondo_Rules}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <ItemsControl ItemsSource="{Binding Rules}" ItemTemplate="{StaticResource RondoRuleTemplate}" Focusable="False" Margin="0,0,6,0" />
           </StackPanel>
         </ScrollViewer>
-      </Grid>
-    </DockPanel>
-  </Grid>
+      </wpf:WpfGrid>
+    </wpf:WpfDockPanel>
+  </wpf:WpfGrid>
 </controls:ChromeWindow>

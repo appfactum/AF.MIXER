@@ -160,7 +160,7 @@
       </Setter>
     </ControlTheme>
   </UserControl.Resources>
-  <DockPanel>
+  <wpf:WpfDockPanel>
     <DockPanel.Theme>
       <!-- Im Detailbereich (kompakt) derselbe Hintergrund wie die Geräte-Kette daneben; die Vollansicht bleibt, wie sie ist. -->
       <ControlTheme TargetType="DockPanel">
@@ -196,8 +196,8 @@
           </Setter>
         </ControlTheme>
       </controls:Plate.Theme>
-      <Grid>
-        <DockPanel Width="36" IsVisible="{Binding IsExpanded, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_AnalyzerCollapse">
+      <wpf:WpfGrid>
+        <wpf:WpfDockPanel Width="36" IsVisible="{Binding IsExpanded, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_AnalyzerCollapse">
           <CheckBox DockPanel.Dock="Top" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsExpanded}" Width="36" HorizontalAlignment="Center"
                     AutomationProperties.Name="{loc:Loc Analyzer_Collapse}" loc:ContextHelp.Title="{loc:Loc Analyzer_Collapse}"
                     loc:ContextHelp.Key="Help_AnalyzerCollapse" />
@@ -211,14 +211,14 @@
             </LayoutTransformControl.LayoutTransform>
             <TextBlock Text="{loc:Loc Analyzer_Title}" Theme="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" />
           </LayoutTransformControl>
-        </DockPanel>
-        <DockPanel IsVisible="{Binding IsExpanded}">
-          <DockPanel DockPanel.Dock="Top">
+        </wpf:WpfDockPanel>
+        <wpf:WpfDockPanel IsVisible="{Binding IsExpanded}">
+          <wpf:WpfDockPanel DockPanel.Dock="Top">
             <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsExpanded}" VerticalAlignment="Center" Margin="8,0,0,0"
                       AutomationProperties.Name="{loc:Loc Analyzer_Collapse}" loc:ContextHelp.Title="{loc:Loc Analyzer_Collapse}"
                       loc:ContextHelp.Key="Help_AnalyzerCollapse" />
             <TextBlock Text="{loc:Loc Analyzer_Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <ComboBox DockPanel.Dock="Top" Theme="{StaticResource ComboBox.Compact}" Margin="0,4,0,6" ItemsSource="{Binding ModeNames}" SelectedIndex="{Binding ModeIndex}"
                     loc:ContextHelp.Title="{loc:Loc Analyzer_ModeChoice}" AutomationProperties.Name="{loc:Loc Analyzer_ModeChoice}"
                     loc:ContextHelp.Key="Help_AnalyzerMode" />
@@ -226,13 +226,13 @@
           <Border controls:DisplayScope.IsScreen="True" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True">
             <controls:OutputAnalyzerView Analyzer="{Binding}" MinHeight="60" AutomationProperties.Name="{loc:Loc Analyzer_Title}" />
           </Border>
-        </DockPanel>
-      </Grid>
+        </wpf:WpfDockPanel>
+      </wpf:WpfGrid>
     </controls:Plate>
     <!-- Master -->
     <controls:Plate DockPanel.Dock="Right" Theme="{StaticResource Border.MasterStrip}" Margin="0,12,8,12" DataContext="{Binding MasterChannel}"
                     wpf:InputEvents.PreviewMouseLeftButtonDown="MasterStrip_PreviewMouseLeftButtonDown">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <Border DockPanel.Dock="Top" Height="3" CornerRadius="4,4,0,0" Background="{DynamicResource Brush.Text.Secondary}" />
         <TextBlock DockPanel.Dock="Top" Margin="8,5,8,4" Text="{loc:Loc Strip_MasterSub}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
                    IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
@@ -284,14 +284,14 @@
           <Border Theme="{StaticResource Border.Engrave}" />
         </StackPanel>
         <controls:Plate DockPanel.Dock="Bottom" Theme="{StaticResource Plate.NamePlate}" Background="{DynamicResource Brush.Text.Secondary}">
-          <Grid>
+          <wpf:WpfGrid>
             <Border CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Plate.Sheen}" BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}"
                     BorderThickness="0,1,0,0" />
             <TextBlock Text="{loc:Loc Master_Label}" Foreground="{DynamicResource Brush.Surface.Base}" FontWeight="SemiBold" FontSize="11.5" Margin="6,0"
                        HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-          </Grid>
+          </wpf:WpfGrid>
         </controls:Plate>
-        <Grid DockPanel.Dock="Bottom" Margin="7,8,7,0">
+        <wpf:WpfGrid DockPanel.Dock="Bottom" Margin="7,8,7,0">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
@@ -301,7 +301,7 @@
           </Border>
           <Button Grid.Column="1" Theme="{StaticResource Button.PeakReadout}" Command="{Binding Peak.ResetCommand}"
                   AutomationProperties.Name="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Title="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Key="Help_ClipIndicator" />
-        </Grid>
+        </wpf:WpfGrid>
         <!-- Fader mit Skala und Pegelfenster -->
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
           <controls:ChannelFader Height="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -312,7 +312,7 @@
                                 Peak="{Binding Peak.MarkerPosition, Mode=OneWay}" IsClipped="{Binding Peak.HasClipped, Mode=OneWay}" />
         </StackPanel>
         <Border />
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </controls:Plate>
     <!-- Return-Busse (Hall, Echo): gespeist über die Send-Regler der Spuren -->
     <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding ReturnBuses}" Margin="0,12,4,12">
@@ -328,7 +328,7 @@
             <controls:Plate.ContextMenu>
               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
             </controls:Plate.ContextMenu>
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <Border DockPanel.Dock="Top" Height="3" CornerRadius="4,4,0,0" Background="{DynamicResource Brush.Accent}" />
               <TextBlock DockPanel.Dock="Top" Margin="8,5,8,4" Text="{loc:Loc Mixer_ReturnCaption}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
                          IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
@@ -342,7 +342,7 @@
                             FontSize="{DynamicResource FontSize.Small}" loc:ContextHelp.Title="{loc:Loc Mixer_EffectsTooltip}"
                             AutomationProperties.Name="{loc:Loc Mixer_EffectsTooltip}" loc:ContextHelp.Key="Help_ReturnEffects"
                             Command="{Binding DataContext.ShowBusDevicesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                      <Grid>
+                      <wpf:WpfGrid>
                         <TextBlock Text="{Binding EffectsSummary}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Text="{loc:Loc Mixer_AddEffects}" Foreground="{DynamicResource Brush.Text.Secondary}">
                           <TextBlock.Theme>
@@ -358,21 +358,21 @@
                             </ControlTheme>
                           </TextBlock.Theme>
                         </TextBlock>
-                      </Grid>
+                      </wpf:WpfGrid>
                     </Button>
                   </Border>
                 </StackPanel>
                 <Border Theme="{StaticResource Border.Engrave}" />
               </StackPanel>
               <controls:Plate DockPanel.Dock="Bottom" Theme="{StaticResource Plate.NamePlate}" Background="{DynamicResource Brush.Accent}">
-                <Grid>
+                <wpf:WpfGrid>
                   <Border CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Plate.Sheen}"
                           BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" BorderThickness="0,1,0,0" />
                   <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Brush.On.Accent}" FontWeight="SemiBold" FontSize="11.5" Margin="6,0"
                              HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                </Grid>
+                </wpf:WpfGrid>
               </controls:Plate>
-              <Grid DockPanel.Dock="Bottom" Margin="7,8,7,0">
+              <wpf:WpfGrid DockPanel.Dock="Bottom" Margin="7,8,7,0">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="Auto" />
@@ -382,7 +382,7 @@
                 </Border>
                 <Button Grid.Column="1" Theme="{StaticResource Button.PeakReadout}" Command="{Binding Peak.ResetCommand}"
                         AutomationProperties.Name="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Title="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Key="Help_PeakHold" />
-              </Grid>
+              </wpf:WpfGrid>
               <!-- Fader mit Skala und Pegelfenster -->
               <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
                 <controls:ChannelFader Height="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -402,7 +402,7 @@
                 <Border Theme="{StaticResource Border.Engrave}" />
               </StackPanel>
               <Border />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </controls:Plate>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
@@ -420,20 +420,20 @@
             <controls:Plate.ContextMenu>
               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
             </controls:Plate.ContextMenu>
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <Border DockPanel.Dock="Top" Height="3" CornerRadius="4,4,0,0" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
               <TextBlock DockPanel.Dock="Top" Margin="8,5,8,4" Text="{Binding MemberText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
                          IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
               <controls:Plate DockPanel.Dock="Bottom" Theme="{StaticResource Plate.NamePlate}"
                               Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}">
-                <Grid>
+                <wpf:WpfGrid>
                   <Border CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Plate.Sheen}"
                           BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" BorderThickness="0,1,0,0" />
                   <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Brush.On.Color}" FontWeight="SemiBold" FontSize="11.5" Margin="6,0"
                              HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                </Grid>
+                </wpf:WpfGrid>
               </controls:Plate>
-              <Grid DockPanel.Dock="Bottom" Margin="7,8,7,0">
+              <wpf:WpfGrid DockPanel.Dock="Bottom" Margin="7,8,7,0">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="Auto" />
@@ -441,7 +441,7 @@
                 <Border Theme="{StaticResource Border.Readout}">
                   <TextBlock Theme="{StaticResource Text.Readout}" Text="{Binding VolumeText}" />
                 </Border>
-              </Grid>
+              </wpf:WpfGrid>
               <!-- Fader mit Skala und Pegelfenster -->
               <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
                 <controls:ChannelFader Height="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -458,7 +458,7 @@
               </StackPanel>
               <Border Theme="{StaticResource Border.Engrave}" DockPanel.Dock="Top" />
               <Border />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </controls:Plate>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
@@ -477,7 +477,7 @@
             <controls:Plate.ContextMenu>
               <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
             </controls:Plate.ContextMenu>
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <Border DockPanel.Dock="Top" Height="3" CornerRadius="4,4,0,0" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
               <TextBlock DockPanel.Dock="Top" Margin="8,5,8,4" Text="{Binding SourceText}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
                          IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
@@ -492,7 +492,7 @@
                             AutomationProperties.Name="{loc:Loc Mixer_EffectsTooltip}" loc:ContextHelp.Key="Help_GroupBusEffects"
                             Command="{Binding DataContext.ShowGroupBusDevicesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             CommandParameter="{Binding}">
-                      <Grid>
+                      <wpf:WpfGrid>
                         <TextBlock Text="{Binding EffectsSummary}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Text="{loc:Loc Mixer_AddEffects}" Foreground="{DynamicResource Brush.Text.Secondary}">
                           <TextBlock.Theme>
@@ -508,7 +508,7 @@
                             </ControlTheme>
                           </TextBlock.Theme>
                         </TextBlock>
-                      </Grid>
+                      </wpf:WpfGrid>
                     </Button>
                   </Border>
                 </StackPanel>
@@ -516,14 +516,14 @@
               </StackPanel>
               <controls:Plate DockPanel.Dock="Bottom" Theme="{StaticResource Plate.NamePlate}"
                               Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}">
-                <Grid>
+                <wpf:WpfGrid>
                   <Border CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Plate.Sheen}"
                           BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" BorderThickness="0,1,0,0" />
                   <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Brush.On.Color}" FontWeight="SemiBold" FontSize="11.5" Margin="6,0"
                              HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                </Grid>
+                </wpf:WpfGrid>
               </controls:Plate>
-              <Grid DockPanel.Dock="Bottom" Margin="7,8,7,0">
+              <wpf:WpfGrid DockPanel.Dock="Bottom" Margin="7,8,7,0">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="Auto" />
@@ -533,7 +533,7 @@
                 </Border>
                 <Button Grid.Column="1" Theme="{StaticResource Button.PeakReadout}" Command="{Binding Peak.ResetCommand}"
                         AutomationProperties.Name="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Title="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Key="Help_PeakHold" />
-              </Grid>
+              </wpf:WpfGrid>
               <!-- Fader mit Skala und Pegelfenster -->
               <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
                 <controls:ChannelFader Height="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -568,7 +568,7 @@
                 <Border Theme="{StaticResource Border.Engrave}" />
               </StackPanel>
               <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding DataContext.ShowAdvancedChannelControls, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                <Grid Margin="7,5,7,5" HorizontalAlignment="Center">
+                <wpf:WpfGrid Margin="7,5,7,5" HorizontalAlignment="Center">
                   <!-- Vollbild: Regler, daneben Überschrift und Anzeigefeld -->
                   <StackPanel Orientation="Horizontal" Theme="{StaticResource Panel.FullOnly}">
                     <controls:RotaryKnob Width="36" Height="36" Minimum="-1" Maximum="1" SmallChange="0.05" DefaultValue="0" IsBipolar="True" Value="{Binding Pan}"
@@ -587,11 +587,11 @@
                                          AutomationProperties.Name="{loc:Loc Track_PanLabel}" loc:ContextHelp.Key="Help_Pan" />
                     <TextBlock Text="{Binding PanText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" Margin="5,0,0,0" MinWidth="26" />
                   </StackPanel>
-                </Grid>
+                </wpf:WpfGrid>
                 <Border Theme="{StaticResource Border.Engrave}" />
               </StackPanel>
               <Border />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </controls:Plate>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
@@ -607,7 +607,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type viewModels:TrackViewModel}">
             <!-- Kanalzug; die Marken links und rechts erscheinen, während eine Spur gezogen wird (umordnen) -->
-            <Grid>
+            <wpf:WpfGrid>
               <controls:Plate Theme="{StaticResource Border.TrackStrip}" wpf:InputEvents.PreviewMouseLeftButtonDown="TrackStrip_PreviewMouseLeftButtonDown"
                               wpf:InputEvents.MouseMove="TrackStrip_MouseMove" wpf:InputEvents.PreviewMouseLeftButtonUp="TrackStrip_PreviewMouseLeftButtonUp"
                               wpf:InputEvents.LostMouseCapture="TrackStrip_LostMouseCapture" AutomationProperties.Name="{Binding Name}"
@@ -615,7 +615,7 @@
                 <controls:Plate.ContextMenu>
                   <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding HeaderMenu}" />
                 </controls:Plate.ContextMenu>
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <Border DockPanel.Dock="Top" Height="3" CornerRadius="4,4,0,0" Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}" />
                   <TextBlock DockPanel.Dock="Top" Margin="8,5,8,4" Text="{Binding PresetName}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
                              IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
@@ -632,14 +632,14 @@
                   </StackPanel>
                   <controls:Plate DockPanel.Dock="Bottom" Theme="{StaticResource Plate.NamePlate}"
                                   Background="{Binding ColorResourceKey, Converter={StaticResource ResourceKeyToBrush}}">
-                    <Grid>
+                    <wpf:WpfGrid>
                       <Border CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Plate.Sheen}"
                               BorderBrush="{DynamicResource Brush.Relief.Edge.Filled}" BorderThickness="0,1,0,0" />
                       <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Brush.On.Color}" FontWeight="SemiBold" FontSize="11.5" Margin="6,0"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    </Grid>
+                    </wpf:WpfGrid>
                   </controls:Plate>
-                  <Grid DockPanel.Dock="Bottom" Margin="7,8,7,0">
+                  <wpf:WpfGrid DockPanel.Dock="Bottom" Margin="7,8,7,0">
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
@@ -650,7 +650,7 @@
                     <Button Grid.Column="1" Theme="{StaticResource Button.PeakReadout}" Command="{Binding Peak.ResetCommand}"
                             AutomationProperties.Name="{loc:Loc Strip_PeakTooltip}" loc:ContextHelp.Title="{loc:Loc Strip_PeakTooltip}"
                             loc:ContextHelp.Key="Help_PeakHold" />
-                  </Grid>
+                  </wpf:WpfGrid>
                   <!-- Fader mit Skala und Pegelfenster -->
                   <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
                     <controls:ChannelFader Height="{Binding FaderLength, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -702,17 +702,17 @@
                   </StackPanel>
                   <StackPanel DockPanel.Dock="Bottom"
                               IsVisible="{Binding DataContext.ShowAdvancedChannelControls, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                    <Grid Margin="7,5,7,5" HorizontalAlignment="Center">
+                    <wpf:WpfGrid Margin="7,5,7,5" HorizontalAlignment="Center">
                       <!-- Vollbild: Regler, daneben Überschrift und Anzeigefeld -->
                       <StackPanel Orientation="Horizontal" Theme="{StaticResource Panel.FullOnly}">
-                        <Grid>
+                        <wpf:WpfGrid>
                           <!-- LFO auf dem Regler: der gerade klingende Wert als wandernder Punkt -->
                           <controls:ModulationRing Width="44" Height="44" Margin="-4" Position="{Binding PanKnobPosition, Mode=OneWay}"
                                                    LivePosition="{Binding PanLivePosition, Mode=OneWay}" Stroke="{DynamicResource Brush.Modulation}"
                                                    LiveOutline="{DynamicResource Brush.Surface.Panel}" IsHitTestVisible="False" IsVisible="{Binding HasPanLive}" />
                           <controls:RotaryKnob Width="36" Height="36" Minimum="-1" Maximum="1" SmallChange="0.05" DefaultValue="0" IsBipolar="True" Value="{Binding Pan}"
                                                AutomationProperties.Name="{loc:Loc Track_PanLabel}" loc:ContextHelp.Key="Help_Pan" />
-                        </Grid>
+                        </wpf:WpfGrid>
                         <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
                           <TextBlock Text="{loc:Loc Strip_Pan}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,3" />
                           <Border Theme="{StaticResource Border.Readout}" Width="42" Height="18">
@@ -723,17 +723,17 @@
                       </StackPanel>
                       <!-- Detailansicht: kleiner Regler und Wert -->
                       <StackPanel Orientation="Horizontal" Theme="{StaticResource Panel.CompactOnly}">
-                        <Grid>
+                        <wpf:WpfGrid>
                           <!-- LFO auf dem Regler: der gerade klingende Wert als wandernder Punkt -->
                           <controls:ModulationRing Width="36" Height="36" Margin="-4" Position="{Binding PanKnobPosition, Mode=OneWay}"
                                                    LivePosition="{Binding PanLivePosition, Mode=OneWay}" Stroke="{DynamicResource Brush.Modulation}"
                                                    LiveOutline="{DynamicResource Brush.Surface.Panel}" IsHitTestVisible="False" IsVisible="{Binding HasPanLive}" />
                           <controls:RotaryKnob Width="28" Height="28" Minimum="-1" Maximum="1" SmallChange="0.05" DefaultValue="0" IsBipolar="True" Value="{Binding Pan}"
                                                AutomationProperties.Name="{loc:Loc Track_PanLabel}" loc:ContextHelp.Key="Help_Pan" />
-                        </Grid>
+                        </wpf:WpfGrid>
                         <TextBlock Text="{Binding PanText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" Margin="5,0,0,0" MinWidth="26" />
                       </StackPanel>
-                    </Grid>
+                    </wpf:WpfGrid>
                     <Border Theme="{StaticResource Border.Engrave}" />
                   </StackPanel>
                   <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding ShowsSends, RelativeSource={RelativeSource AncestorType=UserControl}}">
@@ -749,7 +749,7 @@
                         <ItemsControl.ItemTemplate>
                           <DataTemplate DataType="{x:Type viewModels:SendViewModel}">
                             <StackPanel Width="44" Margin="1,0" loc:ContextHelp.Key="{Binding HelpKey}">
-                              <Grid HorizontalAlignment="Center">
+                              <wpf:WpfGrid HorizontalAlignment="Center">
                                 <!-- LFO auf dem Regler: der gerade klingende Wert als wandernder Punkt -->
                                 <controls:ModulationRing Width="36" Height="36" Margin="-4" Position="{Binding Level, Mode=OneWay}"
                                                          LivePosition="{Binding LivePosition, Mode=OneWay}" Stroke="{DynamicResource Brush.Modulation}"
@@ -757,7 +757,7 @@
                                 <controls:RotaryKnob Width="28" Height="28" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" DefaultValue="0"
                                                      Value="{Binding Level}" AutomationProperties.Name="{Binding BusName}" loc:ContextHelp.Title="{Binding ToolTipTitle}"
                                                      loc:ContextHelp.Key="{Binding HelpKey}" />
-                              </Grid>
+                              </wpf:WpfGrid>
                               <TextBlock Text="{Binding BusName}" Theme="{StaticResource Text.Small}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
                                          Margin="0,2,0,0" />
                             </StackPanel>
@@ -768,20 +768,20 @@
                     <Border Theme="{StaticResource Border.Engrave}" />
                   </StackPanel>
                   <!-- Effekte der Spur (Inserts) als Steckplätze: je Effekt eine Zeile, grünes Lämpchen = an, Klick schaltet um; füllt den freien Platz -->
-                  <DockPanel loc:ContextHelp.Key="Help_TrackEffects" IsVisible="{Binding ShowsEffects, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                  <wpf:WpfDockPanel loc:ContextHelp.Key="Help_TrackEffects" IsVisible="{Binding ShowsEffects, RelativeSource={RelativeSource AncestorType=UserControl}}">
                     <Border DockPanel.Dock="Bottom" Theme="{StaticResource Border.Engrave}" />
-                    <DockPanel Margin="7,6,7,7">
+                    <wpf:WpfDockPanel Margin="7,6,7,7">
                       <TextBlock Text="{loc:Loc Strip_Effects}" Theme="{StaticResource Text.StripCaption}" Margin="0,0,0,4" DockPanel.Dock="Top"
                                  IsVisible="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanToVisibility}}" />
                       <Border Theme="{StaticResource Border.Rack}" SizeChanged="EffectsArea_SizeChanged">
-                        <DockPanel LastChildFill="False">
+                        <wpf:WpfDockPanel LastChildFill="False">
                           <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding MixerEffectRows}">
                             <ItemsControl.ItemTemplate>
                               <DataTemplate DataType="{x:Type viewModels:MixerEffectRowViewModel}">
                                 <Button Theme="{StaticResource Button.MenuText}" Height="22" Padding="6,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                         Command="{Binding Command}" AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Title="{Binding Name}"
                                         loc:ContextHelp.Key="Help_MixerEffectRow">
-                                  <DockPanel>
+                                  <wpf:WpfDockPanel>
                                     <Ellipse DockPanel.Dock="Left" Width="6" Height="6" Margin="0,0,6,0" VerticalAlignment="Center">
                                       <Ellipse.Theme>
                                         <ControlTheme TargetType="Ellipse">
@@ -800,7 +800,7 @@
                                       </Ellipse.Theme>
                                     </Ellipse>
                                     <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                  </DockPanel>
+                                  </wpf:WpfDockPanel>
                                 </Button>
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -811,11 +811,11 @@
                                   Command="{Binding DataContext.ShowTrackDevicesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                   CommandParameter="{Binding}" AutomationProperties.Name="{loc:Loc Mixer_EffectsTooltip}"
                                   loc:ContextHelp.Title="{loc:Loc Mixer_EffectsTooltip}" loc:ContextHelp.Key="Help_TrackEffects" />
-                        </DockPanel>
+                        </wpf:WpfDockPanel>
                       </Border>
-                    </DockPanel>
-                  </DockPanel>
-                </DockPanel>
+                    </wpf:WpfDockPanel>
+                  </wpf:WpfDockPanel>
+                </wpf:WpfDockPanel>
               </controls:Plate>
               <controls:DropMark Orientation="Vertical" HorizontalAlignment="Left" Margin="-8,0,0,0" Brush="{DynamicResource Brush.Accent}"
                                  RingBrush="{DynamicResource Brush.Surface.Panel}">
@@ -847,10 +847,10 @@
                   </ControlTheme>
                 </controls:DropMark.Theme>
               </controls:DropMark>
-            </Grid>
+            </wpf:WpfGrid>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
-  </DockPanel>
+  </wpf:WpfDockPanel>
 </UserControl>

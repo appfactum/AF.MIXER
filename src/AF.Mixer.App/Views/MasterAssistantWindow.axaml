@@ -20,14 +20,14 @@
       <wpf:KeyBinding Key="Space" Command="{Binding TogglePlaybackCommand}" />
     </wpf:InputBindingCollection>
   </wpf:InputBindings.Items>
-  <DockPanel Margin="24,18,24,18">
+  <wpf:WpfDockPanel Margin="24,18,24,18">
     <!-- Kopf -->
-    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+    <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
       <TextBlock DockPanel.Dock="Right" Text="{Binding StepText}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" />
       <TextBlock Text="{loc:Loc Master_Title}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Title}" />
-    </DockPanel>
+    </wpf:WpfDockPanel>
     <!-- Fuß -->
-    <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+    <wpf:WpfDockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
       <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Master_Back}" Command="{Binding BackCommand}" Padding="16,0"
               loc:ContextHelp.Key="Help_WizardBack" />
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -40,8 +40,8 @@
       </StackPanel>
       <TextBlock Text="{Binding ErrorText}" Foreground="{DynamicResource Brush.Status.Warn.Text}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0"
                  IsVisible="{Binding HasError}" />
-    </DockPanel>
-    <Grid>
+    </wpf:WpfDockPanel>
+    <wpf:WpfGrid>
       <!-- ===== 1 Ziel ===== -->
       <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding IsTargetStep}">
         <StackPanel>
@@ -73,7 +73,7 @@
           </ItemsControl>
           <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="MasterTarget" Margin="0,4,8,0" IsChecked="{Binding IsReferenceTarget, Mode=OneWay}"
                        Command="{Binding SelectTargetCommand}" CommandParameter="reference" loc:ContextHelp.Key="Help_MasterReference">
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Master_ChooseReferenceButton}"
                       Command="{Binding ChooseReferenceCommand}" Padding="14,0" VerticalAlignment="Center" />
               <StackPanel>
@@ -81,7 +81,7 @@
                 <TextBlock Text="{loc:Loc Master_ReferenceDetail}" Theme="{StaticResource Text.Small}" />
                 <TextBlock Text="{Binding ReferenceName}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
               </StackPanel>
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </RadioButton>
         </StackPanel>
       </ScrollViewer>
@@ -124,7 +124,7 @@
         <TextBlock Text="{Binding ProgressText}" Theme="{StaticResource Text.Small}" HorizontalAlignment="Center" Margin="0,8,0,0" />
       </StackPanel>
       <!-- ===== 4 Vorschlag ===== -->
-      <Grid IsVisible="{Binding IsSuggestionStep}">
+      <wpf:WpfGrid IsVisible="{Binding IsSuggestionStep}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="16" />
@@ -160,7 +160,7 @@
             <!-- Messwerte (Experte) -->
             <StackPanel Margin="0,12,0,0" IsVisible="{Binding Level.IsExpert}">
               <TextBlock Text="{loc:Loc Master_Metrics}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,6" />
-              <Grid>
+              <wpf:WpfGrid>
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="2*" />
                   <ColumnDefinition Width="*" />
@@ -170,11 +170,11 @@
                 <TextBlock Grid.Column="1" Text="{loc:Loc Master_Metric_Before}" Theme="{StaticResource Text.Small}" />
                 <TextBlock Grid.Column="2" Text="{loc:Loc Master_Metric_After}" Theme="{StaticResource Text.Small}" />
                 <TextBlock Grid.Column="3" Text="{loc:Loc Master_Metric_Target}" Theme="{StaticResource Text.Small}" />
-              </Grid>
+              </wpf:WpfGrid>
               <ItemsControl ItemsSource="{Binding Metrics}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type assist:MasterMetricRow}">
-                    <Grid Margin="0,3,0,0">
+                    <wpf:WpfGrid Margin="0,3,0,0">
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2*" />
                         <ColumnDefinition Width="*" />
@@ -185,7 +185,7 @@
                       <TextBlock Grid.Column="1" Text="{Binding Before}" Theme="{StaticResource Text.Value}" />
                       <TextBlock Grid.Column="2" Text="{Binding After}" Theme="{StaticResource Text.Value}" />
                       <TextBlock Grid.Column="3" Text="{Binding Target}" Theme="{StaticResource Text.Value}" />
-                    </Grid>
+                    </wpf:WpfGrid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -203,15 +203,15 @@
           </WrapPanel>
           <TextBlock Text="{Binding LoudnessText}" FontSize="{DynamicResource FontSize.Heading}" FontWeight="Bold" Margin="0,14,0,0" />
           <TextBlock Text="{Binding ResultText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
-          <DockPanel Margin="0,16,0,0" loc:ContextHelp.Key="Help_MasterIntensity">
+          <wpf:WpfDockPanel Margin="0,16,0,0" loc:ContextHelp.Key="Help_MasterIntensity">
             <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Master_Intensity}" Width="90" VerticalAlignment="Center" />
             <TextBlock DockPanel.Dock="Right" Text="{Binding IntensityText}" Theme="{StaticResource Text.Value}" Width="48" TextAlignment="Right"
                        VerticalAlignment="Center" />
             <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.25" Value="{Binding Intensity}"
                     AutomationProperties.Name="{loc:Loc Master_Intensity}" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <TextBlock Text="{loc:Loc Master_Compare}" Theme="{StaticResource Text.Overline}" Margin="0,16,0,6" />
-          <DockPanel loc:ContextHelp.Key="Help_MasterCompare">
+          <wpf:WpfDockPanel loc:ContextHelp.Key="Help_MasterCompare">
             <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Content="▶ ⏸" Command="{Binding TogglePlaybackCommand}" Width="56" Margin="0,0,8,0"
                     AutomationProperties.Name="{loc:Loc Master_Play}" loc:ContextHelp.Title="{loc:Loc Master_Play}" loc:ContextHelp.CommandId="transport.toggle" />
             <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3">
@@ -225,11 +225,11 @@
                              IsChecked="{Binding CompareMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static assist:MasterCompareMode.Reference}}" />
               </UniformGrid>
             </Border>
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Master_LoudnessCompensation}" IsChecked="{Binding IsLoudnessCompensated}" Margin="0,8,0,0"
                     loc:ContextHelp.Key="Help_MasterCompensation" />
           <!-- Ziel und Charakter lassen sich hier noch ändern -->
-          <Grid Margin="0,16,0,0" IsVisible="{Binding Level.IsAtLeastStandard}">
+          <wpf:WpfGrid Margin="0,16,0,0" IsVisible="{Binding Level.IsAtLeastStandard}">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="8" />
@@ -239,9 +239,9 @@
                       SelectedValue="{Binding SelectedTargetKey}" AutomationProperties.Name="{loc:Loc Master_TargetHeading}" loc:ContextHelp.Key="Help_MasterTarget" />
             <ComboBox Grid.Column="2" ItemsSource="{Binding Characters}" DisplayMemberBinding="{Binding Title}" SelectedValueBinding="{Binding Character}"
                       SelectedValue="{Binding Character}" AutomationProperties.Name="{loc:Loc Master_CharacterHeading}" loc:ContextHelp.Key="Help_MasterCharacter" />
-          </Grid>
+          </wpf:WpfGrid>
         </StackPanel>
-      </Grid>
-    </Grid>
-  </DockPanel>
+      </wpf:WpfGrid>
+    </wpf:WpfGrid>
+  </wpf:WpfDockPanel>
 </controls:ChromeWindow>

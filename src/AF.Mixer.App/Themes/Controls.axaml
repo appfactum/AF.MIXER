@@ -121,13 +121,13 @@
               </wpf:Trigger>
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
-          <Grid>
+          <wpf:WpfGrid>
             <Border x:Name="Bevel" CornerRadius="{StaticResource Radius.Md}" BorderThickness="0,1,0,1" IsVisible="False" Background="{DynamicResource Brush.Relief.Sheen}"
                     BorderBrush="{DynamicResource Brush.Relief.Edge}" />
             <Border x:Name="HoverOverlay" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
             <ContentPresenter x:Name="PART_ContentPresenter" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"
                               RecognizesAccessKey="True" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
-          </Grid>
+          </wpf:WpfGrid>
         </controls:Plate>
       </ControlTemplate>
     </Setter>
@@ -244,7 +244,7 @@
     <Setter Property="Template">
       <ControlTemplate TargetType="RadioButton">
         <!-- Gewählt: Fläche panel mit Verlauf und Lichtkante (3D-Stil E) statt eines Schattens nach außen. -->
-        <Grid MinHeight="30">
+        <wpf:WpfGrid MinHeight="30">
           <wpf:Triggers.Template>
             <wpf:TriggerCollection Names="{wpf:CurrentNames}">
               <wpf:Trigger Property="IsChecked" Value="True">
@@ -262,7 +262,7 @@
                   BorderBrush="{DynamicResource Brush.Relief.Edge}" />
           <ContentPresenter Margin="12,0" VerticalAlignment="Center" HorizontalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}" />
-        </Grid>
+        </wpf:WpfGrid>
       </ControlTemplate>
     </Setter>
   </ControlTheme>
@@ -281,11 +281,11 @@
     <Setter Property="Template">
       <ControlTemplate TargetType="RepeatButton">
         <Border Background="Transparent">
-          <Grid Height="7">
+          <wpf:WpfGrid Height="7">
             <Border Height="6" VerticalAlignment="Bottom" CornerRadius="0,3,3,0" Background="{DynamicResource Brush.Slider.Groove.Lip}" />
             <Border Height="6" VerticalAlignment="Top" CornerRadius="0,3,3,0" Background="{DynamicResource Brush.Slider.Groove}" />
             <Border Height="6" VerticalAlignment="Top" CornerRadius="0,3,3,0" Background="{DynamicResource Brush.Slider.Groove.Shade}" />
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -297,10 +297,10 @@
     <Setter Property="Template">
       <ControlTemplate TargetType="RepeatButton">
         <Border Background="Transparent">
-          <Grid Height="7">
+          <wpf:WpfGrid Height="7">
             <Border Height="6" VerticalAlignment="Bottom" CornerRadius="3,0,0,3" Background="{DynamicResource Brush.Slider.Groove.Lip}" />
             <Border Height="6" VerticalAlignment="Top" CornerRadius="3,0,0,3" Background="{DynamicResource Brush.Accent}" />
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -309,7 +309,7 @@
   <ControlTheme x:Key="Thumb.SliderCap" TargetType="Thumb">
     <Setter Property="Template">
       <ControlTemplate TargetType="Thumb">
-        <Grid Width="18" Height="18" Background="Transparent">
+        <wpf:WpfGrid Width="18" Height="18" Background="Transparent">
           <wpf:Triggers.Template>
             <wpf:TriggerCollection Names="{wpf:CurrentNames}">
               <wpf:Trigger Property="IsPointerOver" Value="True">
@@ -324,7 +324,7 @@
           <Ellipse x:Name="Body" Fill="{DynamicResource Brush.Slider.Knob}" />
           <Ellipse x:Name="Glow" Fill="{DynamicResource Brush.Slider.Knob.Hover}" Opacity="0" />
           <Ellipse Stroke="{DynamicResource Brush.Slider.Knob.Highlight}" StrokeThickness="1" />
-        </Grid>
+        </wpf:WpfGrid>
       </ControlTemplate>
     </Setter>
   </ControlTheme>
@@ -412,7 +412,7 @@
               </wpf:Trigger>
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
-          <Grid x:Name="PART_Track">
+          <wpf:WpfGrid x:Name="PART_Track">
             <Border Background="{DynamicResource Brush.Relief.Groove}" CornerRadius="{StaticResource Radius.Xs}" IsHitTestVisible="False" />
             <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Xs}" Background="{TemplateBinding Foreground}" />
             <Border x:Name="Wanderer" IsVisible="False" HorizontalAlignment="Left" Width="64" CornerRadius="{StaticResource Radius.Xs}"
@@ -421,7 +421,7 @@
                 <TranslateTransform X="-64" />
               </Border.RenderTransform>
             </Border>
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -474,7 +474,7 @@
   <ControlTheme x:Key="Thumb.FaderCap" TargetType="Thumb">
     <Setter Property="Template">
       <ControlTemplate TargetType="Thumb">
-        <Grid Width="28" Height="14" Background="Transparent">
+        <wpf:WpfGrid Width="28" Height="14" Background="Transparent">
           <Border CornerRadius="{StaticResource Radius.Xs}" Background="{DynamicResource Brush.Text.Primary}" />
           <Border CornerRadius="{StaticResource Radius.Xs}" Background="{DynamicResource Brush.Relief.Cap}" BorderBrush="{DynamicResource Brush.Relief.Cap.Edge}"
                   BorderThickness="0,1,0,0" />
@@ -483,7 +483,7 @@
             <Rectangle Height="1" Margin="0,2" Fill="{DynamicResource Brush.Surface.Panel}" Opacity="0.9" />
             <Rectangle Height="1" Fill="{DynamicResource Brush.Surface.Panel}" Opacity="0.45" />
           </StackPanel>
-        </Grid>
+        </wpf:WpfGrid>
       </ControlTemplate>
     </Setter>
   </ControlTheme>
@@ -493,11 +493,11 @@
     <Setter Property="Template">
       <ControlTemplate TargetType="RepeatButton">
         <Border Background="Transparent">
-          <Grid Width="4">
+          <wpf:WpfGrid Width="4">
             <Border CornerRadius="2" Background="{DynamicResource Brush.Border}" />
             <Border CornerRadius="2" Background="{DynamicResource Brush.Relief.Groove.Side}" BorderBrush="{DynamicResource Brush.Relief.Groove.Lip}"
                     BorderThickness="0,0,1,0" />
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -578,7 +578,7 @@
     <Setter Property="Cursor" Value="SizeNorthSouth" />
     <Setter Property="Template">
       <ControlTemplate TargetType="controls:RotaryKnob">
-        <Grid Background="Transparent">
+        <wpf:WpfGrid Background="Transparent">
           <wpf:Triggers.Template>
             <wpf:TriggerCollection Names="{wpf:CurrentNames}">
               <!-- Unter 26 px wäre der Innenring nur ein Fleck: dort bleibt nur die dunkle Kante. -->
@@ -589,7 +589,7 @@
           </wpf:Triggers.Template>
           <!-- Kappe im 3D-Stil E · Feine Kappe: Fläche, schräger Verlauf (Licht oben links) und eine schmale Fase aus hellem Innenring
                und dunkler Kante – alles innerhalb der Kappe, die Größe bleibt. Darauf der Ring: Stellweg grau, Wert in der Akzentfarbe. -->
-          <Grid Margin="{Binding RingThickness, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static wpf:UniformThicknessConverter.Instance}}">
+          <wpf:WpfGrid Margin="{Binding RingThickness, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static wpf:UniformThicknessConverter.Instance}}">
             <!-- Atelier: die Kappe hebt sich ab – ein weicher Schatten darunter, die Fläche eine Stufe heller als der Grund. -->
             <Ellipse Fill="{DynamicResource Brush.Relief.Knob.Edge}" IsHitTestVisible="False" RenderTransformOrigin="0%,0%">
               <Ellipse.RenderTransform>
@@ -600,16 +600,16 @@
             <Ellipse Fill="{DynamicResource Brush.Relief.Knob}" />
             <Ellipse x:Name="Bevel" Margin="1.1" StrokeThickness="1" Stroke="{DynamicResource Brush.Relief.Knob.Bevel}" />
             <Ellipse StrokeThickness="1" Stroke="{DynamicResource Brush.Relief.Knob.Edge}" />
-          </Grid>
+          </wpf:WpfGrid>
           <Path Data="{TemplateBinding TrackArc}" Stroke="{DynamicResource Brush.Border}" StrokeThickness="{TemplateBinding RingThickness}" StrokeLineCap="Round" />
           <Path Data="{TemplateBinding ValueArc}" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="{TemplateBinding RingThickness}" StrokeLineCap="Round" />
-          <Grid RenderTransformOrigin="50%,50%">
+          <wpf:WpfGrid RenderTransformOrigin="50%,50%">
             <Grid.RenderTransform>
               <RotateTransform Angle="{Binding RotationAngle, RelativeSource={RelativeSource TemplatedParent}}" />
             </Grid.RenderTransform>
             <Rectangle Width="3" Height="10" RadiusX="1.5" RadiusY="1.5" VerticalAlignment="Top" Margin="0,4,0,0" Fill="{DynamicResource Brush.Accent}" />
-          </Grid>
-        </Grid>
+          </wpf:WpfGrid>
+        </wpf:WpfGrid>
       </ControlTemplate>
     </Setter>
   </ControlTheme>
@@ -759,7 +759,7 @@
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ListBoxItem">
-        <Grid MinHeight="28">
+        <wpf:WpfGrid MinHeight="28">
           <wpf:Triggers.Template>
             <wpf:TriggerCollection Names="{wpf:CurrentNames}">
               <wpf:Trigger Property="IsPointerOver" Value="True">
@@ -780,7 +780,7 @@
                   BorderBrush="{DynamicResource Brush.Relief.Edge}" />
           <ContentPresenter Margin="8,0" VerticalAlignment="Center" HorizontalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}" />
-        </Grid>
+        </wpf:WpfGrid>
       </ControlTemplate>
     </Setter>
   </ControlTheme>
@@ -898,7 +898,7 @@
   <ControlTheme TargetType="ScrollViewer" x:Key="{x:Type ScrollViewer}">
     <Setter Property="Template">
       <ControlTemplate TargetType="ScrollViewer">
-        <Grid Background="{TemplateBinding Background}">
+        <wpf:WpfGrid Background="{TemplateBinding Background}">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
@@ -911,7 +911,7 @@
           <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Cursor="Arrow" />
           <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" Cursor="Arrow" />
           <Rectangle Grid.Row="1" Grid.Column="1" Fill="Transparent" />
-        </Grid>
+        </wpf:WpfGrid>
       </ControlTemplate>
     </Setter>
   </ControlTheme>
@@ -1042,7 +1042,7 @@
     <Border Height="1" Margin="8,4" Background="{DynamicResource Brush.Border}" />
   </ControlTemplate>
   <ControlTemplate x:Key="MenuItem.EntryTemplate" TargetType="MenuItem">
-    <Grid>
+    <wpf:WpfGrid>
       <wpf:Triggers.Template>
         <wpf:TriggerCollection Names="{wpf:CurrentNames}">
           <wpf:Trigger Property="Icon" Value="{x:Null}">
@@ -1065,7 +1065,7 @@
         </wpf:TriggerCollection>
       </wpf:Triggers.Template>
       <Border x:Name="ItemBorder" Background="Transparent" CornerRadius="{StaticResource Radius.Md}" Padding="8,6" MinWidth="220">
-        <Grid>
+        <wpf:WpfGrid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" MinWidth="22" />
             <ColumnDefinition Width="*" />
@@ -1084,7 +1084,7 @@
                      FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
           <TextBlock x:Name="SubmenuArrow" Grid.Column="2" Text="›" Margin="16,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Secondary}"
                      IsVisible="False" />
-        </Grid>
+        </wpf:WpfGrid>
       </Border>
       <Popup x:Name="PART_Popup" Placement="RightEdgeAlignedTop" HorizontalOffset="2" IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}" Focusable="False">
         <Border Theme="{StaticResource Border.Menu}">
@@ -1093,7 +1093,7 @@
           </ScrollViewer>
         </Border>
       </Popup>
-    </Grid>
+    </wpf:WpfGrid>
   </ControlTemplate>
   <ControlTheme x:Key="MenuItem.Bound" TargetType="MenuItem">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
@@ -1228,17 +1228,17 @@
               </wpf:Trigger>
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
-          <Grid>
+          <wpf:WpfGrid>
             <!-- Entwurf: Felder sind eingelassen (Mulde mit Innenschatten von oben), nicht erhaben. -->
             <Border x:Name="Bevel" CornerRadius="{StaticResource Radius.Sm}" BorderThickness="0,1,0,1" Background="{DynamicResource Brush.Depth.Inset}"
                     BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" />
-            <DockPanel Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center">
+            <wpf:WpfDockPanel Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center">
               <TextBlock DockPanel.Dock="Right" Text="▾" Margin="4,0,0,0" FontWeight="Normal" VerticalAlignment="Center"
                          Foreground="{DynamicResource Brush.Text.Secondary}" />
               <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="False" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                                 ContentTemplate="{TemplateBinding ContentTemplate}" />
-            </DockPanel>
-          </Grid>
+            </wpf:WpfDockPanel>
+          </wpf:WpfGrid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -1274,7 +1274,7 @@
               </wpf:Trigger>
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
-          <Grid>
+          <wpf:WpfGrid>
             <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="0,1,0,1" IsHitTestVisible="False" Background="{DynamicResource Brush.Depth.Inset}"
                     BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" />
             <TextBlock x:Name="SearchHint" Text="⌕" Margin="8,0" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" IsVisible="False" />
@@ -1287,7 +1287,7 @@
                              SelectionEnd="{TemplateBinding SelectionEnd}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
                              TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" Text="{TemplateBinding Text, Mode=TwoWay}" />
             </ScrollViewer>
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -1323,31 +1323,31 @@
               </wpf:Trigger>
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
-          <DockPanel>
+          <wpf:WpfDockPanel>
             <!-- Entwurf „Schalter · 1 Rille mit Knopf“: 36 × 18 px. Eingelassene Rille (34 × 12, runde Enden), eingeschaltet in der Akzentfarbe;
                  runder Knopf (18 px) wie beim Schieberegler, er ragt oben und unten über die Rille. -->
-            <Grid DockPanel.Dock="Right" Width="36" Height="20" VerticalAlignment="Center">
-              <Grid Width="36" Height="18">
+            <wpf:WpfGrid DockPanel.Dock="Right" Width="36" Height="20" VerticalAlignment="Center">
+              <wpf:WpfGrid Width="36" Height="18">
                 <Border x:Name="Focus" Margin="-1,1" CornerRadius="8" BorderThickness="1" BorderBrush="Transparent" />
-                <Grid Width="34" Height="13" Margin="0,3,0,0" VerticalAlignment="Top">
+                <wpf:WpfGrid Width="34" Height="13" Margin="0,3,0,0" VerticalAlignment="Top">
                   <Border Height="12" VerticalAlignment="Bottom" CornerRadius="6" Background="{DynamicResource Brush.Slider.Groove.Lip}" />
                   <Border x:Name="Track" Height="12" VerticalAlignment="Top" CornerRadius="6" Background="{DynamicResource Brush.Slider.Groove}" />
                   <Border x:Name="Shade" Height="12" VerticalAlignment="Top" CornerRadius="6" Background="{DynamicResource Brush.Slider.Groove.Shade}" />
-                </Grid>
-                <Grid x:Name="Thumb" Width="18" Height="18" HorizontalAlignment="Left">
+                </wpf:WpfGrid>
+                <wpf:WpfGrid x:Name="Thumb" Width="18" Height="18" HorizontalAlignment="Left">
                   <Ellipse Margin="-3,-1,-3,-5" Fill="{DynamicResource Brush.Slider.Knob.Shadow}" IsHitTestVisible="False" />
                   <Ellipse Fill="{DynamicResource Brush.Slider.Knob}" />
                   <Ellipse Stroke="{DynamicResource Brush.Slider.Knob.Highlight}" StrokeThickness="1" />
-                </Grid>
-              </Grid>
-            </Grid>
+                </wpf:WpfGrid>
+              </wpf:WpfGrid>
+            </wpf:WpfGrid>
             <StackPanel x:Name="Label" VerticalAlignment="Center" Margin="0,0,12,0">
               <ContentPresenter RecognizesAccessKey="True" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                                 ContentTemplate="{TemplateBinding ContentTemplate}" />
               <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Small}"
                          Foreground="{DynamicResource Brush.Text.Secondary}" />
             </StackPanel>
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -1376,7 +1376,7 @@
               </wpf:Trigger>
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
-          <Grid>
+          <wpf:WpfGrid>
             <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="0,1,0,1" IsHitTestVisible="False" Background="{DynamicResource Brush.Depth.Inset}"
                     BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" />
             <ScrollViewer x:Name="PART_ScrollViewer" Margin="8,0" VerticalAlignment="Center" Focusable="False"
@@ -1388,7 +1388,7 @@
                              SelectionEnd="{TemplateBinding SelectionEnd}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
                              TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" Text="{TemplateBinding Text, Mode=TwoWay}" />
             </ScrollViewer>
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -1441,11 +1441,11 @@
               </wpf:Trigger>
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
-          <Grid>
+          <wpf:WpfGrid>
             <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="0,1,0,1" Background="{DynamicResource Brush.Depth.Inset}"
                     BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" />
             <TextBlock Text="▾" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -1478,7 +1478,7 @@
     <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ComboBox">
-        <Grid>
+        <wpf:WpfGrid>
           <ToggleButton Theme="{StaticResource ToggleButton.ComboBox}" IsChecked="{Binding IsDropDownOpen, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
                         IsHitTestVisible="False" wpf:HoverSource.Of="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
           <ContentPresenter Margin="10,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}"
@@ -1491,7 +1491,7 @@
               </ScrollViewer>
             </Border>
           </Popup>
-        </Grid>
+        </wpf:WpfGrid>
       </ControlTemplate>
     </Setter>
   </ControlTheme>
@@ -1514,12 +1514,12 @@
               </wpf:Trigger>
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
-          <Grid>
+          <wpf:WpfGrid>
             <Border CornerRadius="{StaticResource Radius.Sm}" BorderThickness="0,1,0,1" Background="{DynamicResource Brush.Depth.Inset}"
                     BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" />
             <TextBlock Text="▾" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="Normal"
                        Foreground="{DynamicResource Brush.Text.Secondary}" />
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -1536,7 +1536,7 @@
     <Setter Property="ItemContainerTheme" Value="{StaticResource ComboBoxItem.Compact}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ComboBox">
-        <Grid>
+        <wpf:WpfGrid>
           <ToggleButton Theme="{StaticResource ToggleButton.ComboBoxCompact}"
                         IsChecked="{Binding IsDropDownOpen, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" IsHitTestVisible="False"
                         wpf:HoverSource.Of="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
@@ -1550,7 +1550,7 @@
               </ScrollViewer>
             </Border>
           </Popup>
-        </Grid>
+        </wpf:WpfGrid>
       </ControlTemplate>
     </Setter>
   </ControlTheme>

@@ -130,11 +130,11 @@
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
           <Border x:Name="WindowFrame" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <!-- Titelzeile -->
               <!-- Atelier: die Titelzeile liegt auf dem Grund des Fensters, die Inseln darunter heben sich davon ab. -->
               <Border x:Name="PART_TitleBar" DockPanel.Dock="Top" Height="{StaticResource Size.TitleBar}" Background="{DynamicResource Brush.Surface.Base}">
-                <DockPanel LastChildFill="True">
+                <wpf:WpfDockPanel LastChildFill="True">
                   <!-- Fensterknöpfe -->
                   <StackPanel x:Name="PART_CaptionButtons" DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button x:Name="PART_MinimizeButton" Theme="{StaticResource Button.Caption}" Content="&#xE921;"
@@ -164,12 +164,12 @@
                   <TextBlock x:Name="TitleText" Text="{TemplateBinding Title}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,0"
                              TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
                              IsHitTestVisible="False" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </Border>
               <VisualLayerManager>
                 <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
               </VisualLayerManager>
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </Border>
         </Border>
       </ControlTemplate>
@@ -196,10 +196,10 @@
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
           <Border x:Name="WindowFrame" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <Border DockPanel.Dock="Top" Height="52" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}"
                       BorderThickness="0,0,0,1" x:Name="PART_TitleBar">
-                <DockPanel Margin="16,0">
+                <wpf:WpfDockPanel Margin="16,0">
                   <Button x:Name="PART_CloseButton" DockPanel.Dock="Right" Width="32" Height="32" Padding="0" Margin="0" Theme="{StaticResource Button.TitleBarIcon}"
                           AutomationProperties.Name="{services:Loc Window_Close}" services:ContextHelp.Title="{services:Loc Window_Close}"
                           services:ContextHelp.Key="Help_WindowClose">
@@ -212,12 +212,12 @@
                   <ContentPresenter x:Name="PART_TitleBarTrailingContent" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,10,0"
                                     Content="{TemplateBinding TitleBarTrailingContent}" />
                   <ContentPresenter x:Name="PART_TitleBarContent" VerticalAlignment="Center" HorizontalAlignment="Left" Content="{TemplateBinding TitleBarContent}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </Border>
               <VisualLayerManager>
                 <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
               </VisualLayerManager>
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </Border>
         </Border>
       </ControlTemplate>
@@ -230,7 +230,7 @@
   </ControlTheme>
   <!-- ===== Hauptmenü in der Titelzeile ===== -->
   <ControlTemplate x:Key="MenuItem.TopLevelTemplate" TargetType="MenuItem">
-    <Grid>
+    <wpf:WpfGrid>
       <wpf:Triggers.Template>
         <wpf:TriggerCollection Names="{wpf:CurrentNames}">
           <wpf:Trigger Property="IsSelected" Value="True">
@@ -253,7 +253,7 @@
           </ScrollViewer>
         </Border>
       </Popup>
-    </Grid>
+    </wpf:WpfGrid>
   </ControlTemplate>
   <ControlTheme x:Key="MenuItem.Main" TargetType="MenuItem" BasedOn="{StaticResource MenuItem.Bound}">
     <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItem.Bound}" />
@@ -309,7 +309,7 @@
               </wpf:Trigger>
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
-          <Grid>
+          <wpf:WpfGrid>
             <!-- 3D-Stil E: Bahn eingelassen (Innenschatten oben, helle Unterkante). -->
             <Border services:PillShape.IsPill="True" Background="{DynamicResource Brush.Relief.Groove}" BorderBrush="{DynamicResource Brush.Relief.Groove.Lip}"
                     BorderThickness="0,0,0,1" />
@@ -327,7 +327,7 @@
               <TextBlock x:Name="ThirdGlyphText" Theme="{StaticResource Text.Icon}" FontSize="12" Text="{TemplateBinding ThirdGlyph}"
                          Foreground="{TemplateBinding Foreground}" />
             </UniformGrid>
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -387,7 +387,7 @@
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
           <StackPanel>
-            <DockPanel x:Name="HeaderLine">
+            <wpf:WpfDockPanel x:Name="HeaderLine">
               <Border x:Name="ShortcutBadge" DockPanel.Dock="Right" Margin="14,0,0,0" Padding="6,1" VerticalAlignment="Center" CornerRadius="{StaticResource Radius.Sm}"
                       Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                 <TextBlock Text="{Binding ShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}"
@@ -395,15 +395,15 @@
               </Border>
               <TextBlock x:Name="TitleLine" Text="{Binding Title}" FontWeight="SemiBold" FontSize="{DynamicResource FontSize.Body}"
                          Foreground="{DynamicResource Brush.Text.Primary}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <TextBlock x:Name="DescriptionLine" Text="{Binding Description}" Margin="0,5,0,0" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Small}"
                        Foreground="{DynamicResource Brush.Text.Secondary}" />
             <!-- Hinweis zum Zustand: warum ein Regler gerade gesperrt ist oder was ihn bewegt -->
-            <DockPanel x:Name="NoteLine" Margin="0,7,0,0">
+            <wpf:WpfDockPanel x:Name="NoteLine" Margin="0,7,0,0">
               <TextBlock DockPanel.Dock="Left" Text="&#xE946;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,1,6,0" VerticalAlignment="Top"
                          Foreground="{DynamicResource Brush.Accent.Text}" />
               <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Primary}" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </StackPanel>
         </Border>
       </ControlTemplate>
@@ -441,7 +441,7 @@
             </wpf:TriggerCollection>
           </wpf:Triggers.Template>
           <StackPanel>
-            <DockPanel x:Name="HeaderLine">
+            <wpf:WpfDockPanel x:Name="HeaderLine">
               <Border x:Name="ShortcutBadge" DockPanel.Dock="Right" Margin="14,0,0,0" Padding="6,1" VerticalAlignment="Center" CornerRadius="{StaticResource Radius.Sm}"
                       Background="{DynamicResource Brush.Surface.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                 <TextBlock Text="{Binding ShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Caption}"
@@ -449,15 +449,15 @@
               </Border>
               <TextBlock x:Name="TitleLine" Text="{Binding Title}" FontWeight="SemiBold" FontSize="{DynamicResource FontSize.Body}"
                          Foreground="{DynamicResource Brush.Text.Primary}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <TextBlock x:Name="DescriptionLine" Text="{Binding Description}" Margin="0,5,0,0" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Small}"
                        Foreground="{DynamicResource Brush.Text.Secondary}" />
             <!-- Hinweis zum Zustand: warum ein Regler gerade gesperrt ist oder was ihn bewegt -->
-            <DockPanel x:Name="NoteLine" Margin="0,7,0,0">
+            <wpf:WpfDockPanel x:Name="NoteLine" Margin="0,7,0,0">
               <TextBlock DockPanel.Dock="Left" Text="&#xE946;" FontFamily="{StaticResource FontFamily.Icons}" FontSize="12" Margin="0,1,6,0" VerticalAlignment="Top"
                          Foreground="{DynamicResource Brush.Accent.Text}" />
               <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Primary}" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </StackPanel>
         </Border>
       </ControlTemplate>

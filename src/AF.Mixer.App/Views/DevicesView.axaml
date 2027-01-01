@@ -87,7 +87,7 @@
           <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
         </StackPanel.ContextMenu>
         <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        <Grid HorizontalAlignment="Center" Margin="0,4,0,4">
+        <wpf:WpfGrid HorizontalAlignment="Center" Margin="0,4,0,4">
           <!-- LFO auf dem Regler: der gerade klingende Wert als wandernder Punkt (wie bei den Reglern der Instrumente) -->
           <controls:ModulationRing Width="40" Height="40" Margin="-4" Position="{Binding KnobPosition, Mode=OneWay}"
                                    LivePosition="{Binding LiveKnobPosition, Mode=OneWay}" Stroke="{DynamicResource Brush.Modulation}"
@@ -102,7 +102,7 @@
                    Stroke="{DynamicResource Brush.Surface.Raised}" StrokeThickness="2" IsVisible="{Binding IsModulated}" loc:ContextHelp.Key="Help_KnobModulated" />
           <Ellipse Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-2,-2,0,0" Fill="{DynamicResource Brush.Accent}"
                    Stroke="{DynamicResource Brush.Surface.Raised}" StrokeThickness="2" IsVisible="{Binding IsAutomated}" loc:ContextHelp.Key="Help_KnobAutomated" />
-        </Grid>
+        </wpf:WpfGrid>
         <TextBlock Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" />
       </StackPanel>
     </DataTemplate>
@@ -113,7 +113,7 @@
           <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
         </StackPanel.ContextMenu>
         <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        <Grid HorizontalAlignment="Center" Margin="0,3,0,3">
+        <wpf:WpfGrid HorizontalAlignment="Center" Margin="0,3,0,3">
           <!-- Bewegung beim Abspielen (Automation, Modulator) als wandernder Punkt -->
           <controls:ModulationRing Width="40" Height="40" Margin="-4" Position="{Binding KnobPosition, Mode=OneWay}"
                                    Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}" LivePosition="{Binding LiveKnobPosition, Mode=OneWay}"
@@ -127,13 +127,13 @@
                    Stroke="{DynamicResource Brush.Surface.Raised}" StrokeThickness="2" IsVisible="{Binding IsModulated}" loc:ContextHelp.Key="Help_KnobModulated" />
           <Ellipse Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-2,-2,0,0" Fill="{DynamicResource Brush.Accent}"
                    Stroke="{DynamicResource Brush.Surface.Raised}" StrokeThickness="2" IsVisible="{Binding IsAutomated}" loc:ContextHelp.Key="Help_KnobAutomated" />
-        </Grid>
+        </wpf:WpfGrid>
         <TextBlock Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" />
       </StackPanel>
     </DataTemplate>
     <!-- Ein Auswahl-Parameter (Typ, Notenwert …) als Menüknopf. -->
     <DataTemplate x:Key="EffectChoiceTemplate" DataType="{x:Type devices:EffectParameterViewModel}">
-      <DockPanel Margin="0,0,0,6">
+      <wpf:WpfDockPanel Margin="0,0,0,6">
         <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Theme="{StaticResource Text.Caption}" Width="72" VerticalAlignment="Center" />
         <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
                 AutomationProperties.Name="{Binding Name}" loc:ContextHelp.Key="Help_DeviceAddMenu">
@@ -144,13 +144,13 @@
             <Run Text="{Binding ValueText, Mode=OneWay}" />
           </TextBlock>
         </Button>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </DataTemplate>
   </UserControl.Resources>
   <!-- DataContext: DevicesViewModel. Geräte-Kette des gewählten Kanals im Dock: MIDI-Effekte, Humanizer, Groove, Arpeggiator, Instrument, Modulatoren, Effekte, „+“. -->
-  <DockPanel Background="{DynamicResource Brush.Surface.Base}">
+  <wpf:WpfDockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopf: Kanal wählen, Signalfluss -->
-    <DockPanel DockPanel.Dock="Top" Margin="12,6,12,4" LastChildFill="False">
+    <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="12,6,12,4" LastChildFill="False">
       <Button DockPanel.Dock="Left" Theme="{StaticResource Button.MenuText}" loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Devices_Channels}"
               loc:ContextHelp.Title="{loc:Loc Devices_Channels}" loc:ContextHelp.Key="Help_DeviceTargets">
         <Button.ContextMenu>
@@ -166,16 +166,16 @@
       </Button>
       <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Devices_SignalFlowHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0"
                  IsVisible="{Binding DataContext.Complexity.Hints.IsAtMostStandard, RelativeSource={RelativeSource AncestorType=Window}}" />
-    </DockPanel>
+    </wpf:WpfDockPanel>
     <ScrollViewer DataContext="{Binding SelectedTarget}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Padding="12,2,12,8">
       <StackPanel Orientation="Horizontal">
         <!-- MIDI-Effekte (vor dem Arpeggiator): Transponieren, Akkord, Tonart, Anschlag -->
         <controls:Plate Theme="{StaticResource Border.DeviceCard.Folding}" DataContext="{Binding MidiEffects}"
                         IsVisible="{Binding DataContext.IsTrack, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" loc:ContextHelp.Key="Help_MidiEffects">
-          <Grid>
+          <wpf:WpfGrid>
             <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
                  So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
-            <DockPanel Width="36" IsVisible="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+            <wpf:WpfDockPanel Width="36" IsVisible="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
               <CheckBox DockPanel.Dock="Top" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
                         AutomationProperties.Name="{loc:Loc MidiFx_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}"
                         loc:ContextHelp.Key="Help_EffectCollapsed" />
@@ -188,23 +188,23 @@
                 </LayoutTransformControl.LayoutTransform>
                 <TextBlock Text="{loc:Loc MidiFx_Title}" Theme="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" />
               </LayoutTransformControl>
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <ScrollViewer Theme="{StaticResource ScrollViewer.Card}" Width="234" IsVisible="{Binding IsEnabled}">
               <StackPanel>
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
                             AutomationProperties.Name="{loc:Loc MidiFx_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" />
                   <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Content="↺" Command="{Binding ResetCommand}" Margin="0,0,4,0"
                           loc:ContextHelp.Title="{loc:Loc MidiFx_Reset}" AutomationProperties.Name="{loc:Loc MidiFx_Reset}" />
                   <TextBlock Text="{loc:Loc MidiFx_Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
                 <Border controls:DisplayScope.IsScreen="True" Width="222" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left"
                         CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True" loc:ContextHelp.Title="{loc:Loc MidiFx_Title}"
                         loc:ContextHelp.Key="Help_MidiFxDisplay">
                   <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
                 </Border>
-                <DockPanel Margin="0,8,0,4">
+                <wpf:WpfDockPanel Margin="0,8,0,4">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc MidiFx_Chord}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
                   <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
                           AutomationProperties.Name="{loc:Loc MidiFx_Chord}" loc:ContextHelp.Key="Help_MidiFxChord">
@@ -215,16 +215,16 @@
                       <Run Text="{Binding ChordText, Mode=OneWay}" />
                     </TextBlock>
                   </Button>
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <!-- Strumming: den Akkord anschlagen statt alle Töne gleichzeitig -->
-                <DockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_MidiFxStrum">
+                <wpf:WpfDockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_MidiFxStrum">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc MidiFx_Strum}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
                   <TextBlock DockPanel.Dock="Right" Text="{Binding StrumText}" Theme="{StaticResource Text.Value}" Width="44" TextAlignment="Right"
                              VerticalAlignment="Center" />
                   <Slider Minimum="0" Maximum="120" SmallChange="1" LargeChange="10" Value="{Binding StrumMilliseconds}" VerticalAlignment="Center"
                           AutomationProperties.Name="{loc:Loc MidiFx_Strum}" loc:ContextHelp.Key="Help_MidiFxStrum" />
-                </DockPanel>
-                <DockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_MidiFxStrum">
+                </wpf:WpfDockPanel>
+                <wpf:WpfDockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_MidiFxStrum">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc MidiFx_StrumDirection}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
                   <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
                           AutomationProperties.Name="{loc:Loc MidiFx_StrumDirection}">
@@ -235,8 +235,8 @@
                       <Run Text="{Binding StrumDirectionText, Mode=OneWay}" />
                     </TextBlock>
                   </Button>
-                </DockPanel>
-                <DockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_MidiFxScaleLock">
+                </wpf:WpfDockPanel>
+                <wpf:WpfDockPanel Margin="0,0,0,6" loc:ContextHelp.Key="Help_MidiFxScaleLock">
                   <CheckBox DockPanel.Dock="Left" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsScaleLocked}" VerticalAlignment="Center"
                             AutomationProperties.Name="{loc:Loc MidiFx_ScaleLock}" />
                   <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
@@ -244,7 +244,7 @@
                     <Run Text=" " />
                     <Run Text="{Binding KeyText, Mode=OneWay}" Foreground="{DynamicResource Brush.Text.Secondary}" />
                   </TextBlock>
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <StackPanel Orientation="Horizontal">
                   <StackPanel Width="52" Margin="0,0,2,0">
                     <TextBlock Text="{loc:Loc MidiFx_Transpose}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
@@ -272,23 +272,23 @@
                     <TextBlock Text="{Binding VelocityRangeText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" />
                   </StackPanel>
                 </StackPanel>
-                <DockPanel Margin="0,4,0,0">
+                <wpf:WpfDockPanel Margin="0,4,0,0">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc MidiFx_Minimum}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
                   <Slider Minimum="0" Maximum="127" SmallChange="1" LargeChange="10" Value="{Binding VelocityMinimum}" VerticalAlignment="Center"
                           AutomationProperties.Name="{loc:Loc MidiFx_Minimum}" loc:ContextHelp.Key="Help_MidiFxVelocity" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </StackPanel>
             </ScrollViewer>
-          </Grid>
+          </wpf:WpfGrid>
         </controls:Plate>
         <TextBlock Theme="{StaticResource Text.SignalArrow}" IsVisible="{Binding IsTrack}" />
         <!-- Humanizer: kleine zufällige Abweichungen in Zeit, Anschlag und Länge -->
         <controls:Plate Theme="{StaticResource Border.DeviceCard.Folding}" DataContext="{Binding Humanizer}"
                         IsVisible="{Binding DataContext.IsTrack, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" loc:ContextHelp.Key="Help_Humanizer">
-          <Grid>
+          <wpf:WpfGrid>
             <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
                  So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
-            <DockPanel Width="36" IsVisible="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+            <wpf:WpfDockPanel Width="36" IsVisible="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
               <CheckBox DockPanel.Dock="Top" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
                         AutomationProperties.Name="{loc:Loc Humanizer_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}"
                         loc:ContextHelp.Key="Help_EffectCollapsed" />
@@ -301,14 +301,14 @@
                 </LayoutTransformControl.LayoutTransform>
                 <TextBlock Text="{loc:Loc Humanizer_Title}" Theme="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" />
               </LayoutTransformControl>
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <ScrollViewer Theme="{StaticResource ScrollViewer.Card}" Width="206" IsVisible="{Binding IsEnabled}">
               <StackPanel>
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
                             AutomationProperties.Name="{loc:Loc Humanizer_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" />
                   <TextBlock Text="{loc:Loc Humanizer_Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
                 <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left"
                         CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True" loc:ContextHelp.Title="{loc:Loc Humanizer_Title}"
@@ -337,16 +337,16 @@
                 </StackPanel>
               </StackPanel>
             </ScrollViewer>
-          </Grid>
+          </wpf:WpfGrid>
         </controls:Plate>
         <TextBlock Theme="{StaticResource Text.SignalArrow}" IsVisible="{Binding IsTrack}" />
         <!-- Groove: Swing und Betonung nach einer Vorlage, am Raster der Wiedergabe -->
         <controls:Plate Theme="{StaticResource Border.DeviceCard.Folding}" DataContext="{Binding Groove}"
                         IsVisible="{Binding DataContext.IsTrack, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" loc:ContextHelp.Key="Help_Groove">
-          <Grid>
+          <wpf:WpfGrid>
             <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
                  So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
-            <DockPanel Width="36" IsVisible="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+            <wpf:WpfDockPanel Width="36" IsVisible="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
               <CheckBox DockPanel.Dock="Top" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
                         AutomationProperties.Name="{loc:Loc Groove_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}"
                         loc:ContextHelp.Key="Help_EffectCollapsed" />
@@ -359,21 +359,21 @@
                 </LayoutTransformControl.LayoutTransform>
                 <TextBlock Text="{loc:Loc Groove_Title}" Theme="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" />
               </LayoutTransformControl>
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <ScrollViewer Theme="{StaticResource ScrollViewer.Card}" Width="206" IsVisible="{Binding IsEnabled}">
               <StackPanel>
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
                             AutomationProperties.Name="{loc:Loc Groove_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" />
                   <TextBlock Text="{loc:Loc Groove_Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
                 <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left"
                         CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True" loc:ContextHelp.Title="{loc:Loc Groove_Title}"
                         loc:ContextHelp.Key="Help_GrooveDisplay">
                   <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
                 </Border>
-                <DockPanel Margin="0,6,0,6" loc:ContextHelp.Key="Help_GrooveTemplate">
+                <wpf:WpfDockPanel Margin="0,6,0,6" loc:ContextHelp.Key="Help_GrooveTemplate">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Groove_Template}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
                   <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
                           AutomationProperties.Name="{loc:Loc Groove_Template}">
@@ -384,7 +384,7 @@
                       <Run Text="{Binding TemplateText, Mode=OneWay}" />
                     </TextBlock>
                   </Button>
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <StackPanel Orientation="Horizontal">
                   <StackPanel Width="60" Margin="0,0,4,0">
                     <TextBlock Text="{loc:Loc Groove_Amount}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
@@ -401,16 +401,16 @@
                 </StackPanel>
               </StackPanel>
             </ScrollViewer>
-          </Grid>
+          </wpf:WpfGrid>
         </controls:Plate>
         <TextBlock Theme="{StaticResource Text.SignalArrow}" IsVisible="{Binding IsTrack}" />
         <!-- Arpeggiator -->
         <controls:Plate Theme="{StaticResource Border.DeviceCard.Folding}" DataContext="{Binding Arpeggiator}"
                         IsVisible="{Binding DataContext.IsTrack, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" loc:ContextHelp.Key="Help_Arpeggiator">
-          <Grid>
+          <wpf:WpfGrid>
             <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
                  So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
-            <DockPanel Width="36" IsVisible="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+            <wpf:WpfDockPanel Width="36" IsVisible="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
               <CheckBox DockPanel.Dock="Top" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
                         AutomationProperties.Name="{loc:Loc Arp_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Key="Help_EffectCollapsed" />
               <Border DockPanel.Dock="Bottom" Theme="{StaticResource Border.GlyphTile}">
@@ -422,20 +422,20 @@
                 </LayoutTransformControl.LayoutTransform>
                 <TextBlock Text="{loc:Loc Arp_Title}" Theme="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" />
               </LayoutTransformControl>
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <ScrollViewer Theme="{StaticResource ScrollViewer.Card}" Width="206" IsVisible="{Binding IsEnabled}">
               <StackPanel>
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
                             AutomationProperties.Name="{loc:Loc Arp_Title}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" />
                   <TextBlock Text="{loc:Loc Arp_Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <!-- Bild: zeigt, was der Effekt tut – und beim Spielen, was er gerade tut -->
                 <Border controls:DisplayScope.IsScreen="True" Width="200" Height="118" Margin="0,8,0,2" HorizontalAlignment="Left"
                         CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True" loc:ContextHelp.Title="{loc:Loc Arp_Title}" loc:ContextHelp.Key="Help_ArpDisplay">
                   <controls:EffectDisplayView Scene="{Binding DisplayScene}" />
                 </Border>
-                <DockPanel Margin="0,8,0,4">
+                <wpf:WpfDockPanel Margin="0,8,0,4">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Arp_Mode}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
                   <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
                           AutomationProperties.Name="{loc:Loc Arp_Mode}">
@@ -446,8 +446,8 @@
                       <Run Text="{Binding ModeText, Mode=OneWay}" />
                     </TextBlock>
                   </Button>
-                </DockPanel>
-                <DockPanel Margin="0,0,0,6">
+                </wpf:WpfDockPanel>
+                <wpf:WpfDockPanel Margin="0,0,0,6">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Arp_Rate}" Theme="{StaticResource Text.Caption}" Width="64" VerticalAlignment="Center" />
                   <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
                           AutomationProperties.Name="{loc:Loc Arp_Rate}">
@@ -458,7 +458,7 @@
                       <Run Text="{Binding RateText, Mode=OneWay}" />
                     </TextBlock>
                   </Button>
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <StackPanel Orientation="Horizontal">
                   <StackPanel Width="60" Margin="0,0,6,0">
                     <TextBlock Text="{loc:Loc Arp_Octaves}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
@@ -475,7 +475,7 @@
                 </StackPanel>
               </StackPanel>
             </ScrollViewer>
-          </Grid>
+          </wpf:WpfGrid>
         </controls:Plate>
         <TextBlock Theme="{StaticResource Text.SignalArrow}" IsVisible="{Binding IsTrack}" />
         <!-- Instrument: Klang, Wellenform, Schnellregler. Steht hinter den MIDI-Effekten: die spielen das Instrument,
@@ -483,8 +483,8 @@
         <controls:Plate Theme="{StaticResource Border.DeviceCard}" Width="300" DataContext="{Binding InstrumentCard}"
                         IsVisible="{Binding DataContext.IsTrack, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" loc:ContextHelp.Key="Help_InstrumentCard">
           <ScrollViewer Theme="{StaticResource ScrollViewer.Card}">
-            <DockPanel>
-              <DockPanel DockPanel.Dock="Top">
+            <wpf:WpfDockPanel>
+              <wpf:WpfDockPanel DockPanel.Dock="Top">
                 <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Command="{Binding OpenWindowCommand}" VerticalAlignment="Top"
                         loc:ContextHelp.Title="{loc:Loc Menu_InstrumentEditor}" AutomationProperties.Name="{loc:Loc Menu_InstrumentEditor}"
                         loc:ContextHelp.Key="Help_InstrumentEditor" loc:ContextHelp.CommandId="track.instrumentEditor">
@@ -507,13 +507,13 @@
                     </TextBlock>
                   </Button>
                 </StackPanel>
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <!-- Instrument-Plugin: Zustand der Sandbox, eigene Oberfläche, Regler-Suche -->
               <StackPanel DockPanel.Dock="Top" Margin="0,6,0,0" IsVisible="{Binding IsPlugin}" loc:ContextHelp.Key="Help_PluginCard">
                 <!-- Die Oberfläche des Plugins ist der Hauptweg zum Klang: groß und zuerst -->
                 <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Plugins_OpenEditor}" Margin="0,4,0,0" HorizontalAlignment="Stretch"
                         Command="{Binding OpenEditorCommand}" IsVisible="{Binding HasPluginEditor}" loc:ContextHelp.Key="Help_PluginEditor" />
-                <DockPanel Margin="0,4,0,0">
+                <wpf:WpfDockPanel Margin="0,4,0,0">
                   <TextBlock Text="{Binding PluginStatusText}" TextWrapping="Wrap" VerticalAlignment="Center">
                     <TextBlock.Theme>
                       <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.Small}">
@@ -527,7 +527,7 @@
                       </ControlTheme>
                     </TextBlock.Theme>
                   </TextBlock>
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <TextBox Theme="{StaticResource TextBox.Search}" Margin="0,6,0,0" Text="{Binding MacroFilter, UpdateSourceTrigger=PropertyChanged}"
                          IsVisible="{Binding HasManyMacros}" AutomationProperties.Name="{loc:Loc Plugins_SearchParameters}"
                          loc:ContextHelp.Title="{loc:Loc Plugins_SearchParameters}" loc:ContextHelp.Key="Help_PluginParameterSearch" />
@@ -542,12 +542,12 @@
                   </ItemsControl.Template>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <DockPanel Margin="0,1">
+                      <wpf:WpfDockPanel Margin="0,1">
                         <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Small}" Padding="8,0" IsChecked="{Binding IsPinned, Mode=OneWay}"
                                       Command="{Binding TogglePinCommand}" Content="{loc:Loc Plugins_Pin}" AutomationProperties.Name="{loc:Loc Plugins_Pin}"
                                       loc:ContextHelp.Key="Help_PluginPin" />
                         <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -564,7 +564,7 @@
                   </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
               </ItemsControl>
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </ScrollViewer>
         </controls:Plate>
         <TextBlock Theme="{StaticResource Text.SignalArrow}" IsVisible="{Binding IsTrack}" />
@@ -579,11 +579,11 @@
             <DataTemplate DataType="{x:Type devices:ModulatorViewModel}">
               <StackPanel Orientation="Horizontal">
                 <controls:Plate Theme="{StaticResource Border.DeviceCard.Folding}" BorderBrush="{DynamicResource Brush.Modulation}" loc:ContextHelp.Key="Help_Modulator">
-                  <Grid>
+                  <wpf:WpfGrid>
                     <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
                          So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
-                    <DockPanel Width="36" IsVisible="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}"
-                               loc:ContextHelp.Key="Help_EffectCollapsed">
+                    <wpf:WpfDockPanel Width="36" IsVisible="{Binding IsEnabled, Converter={StaticResource InverseBooleanToVisibility}}"
+                                      loc:ContextHelp.Key="Help_EffectCollapsed">
                       <CheckBox DockPanel.Dock="Top" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" Width="36" HorizontalAlignment="Center"
                                 AutomationProperties.Name="{loc:Loc Modulator_Enable}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}"
                                 loc:ContextHelp.Key="Help_EffectCollapsed" />
@@ -597,10 +597,10 @@
                         </LayoutTransformControl.LayoutTransform>
                         <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" Foreground="{DynamicResource Brush.Text.Secondary}" />
                       </LayoutTransformControl>
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                     <ScrollViewer Theme="{StaticResource ScrollViewer.Card}" Width="170" IsVisible="{Binding IsEnabled}">
-                      <DockPanel>
-                        <DockPanel DockPanel.Dock="Top">
+                      <wpf:WpfDockPanel>
+                        <wpf:WpfDockPanel DockPanel.Dock="Top">
                           <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
                                     Margin="4,0,0,0" loc:ContextHelp.Title="{loc:Loc Modulator_Enable}" AutomationProperties.Name="{loc:Loc Modulator_Enable}" />
                           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Content="✕" Command="{Binding RemoveCommand}"
@@ -609,12 +609,12 @@
                           <TextBlock DockPanel.Dock="Right" Text="{Binding KindText}" Theme="{StaticResource Text.Caption}"
                                      Foreground="{DynamicResource Brush.Modulation.Text}" VerticalAlignment="Center" />
                           <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        </DockPanel>
+                        </wpf:WpfDockPanel>
                         <Border controls:DisplayScope.IsScreen="True" DockPanel.Dock="Top" Height="44" Margin="0,8,0,6" CornerRadius="{StaticResource Radius.Md}"
                                 Background="{DynamicResource Brush.Surface.Lane}">
                           <controls:ModulatorShapeView Shape="{Binding Shape}" Stroke="{DynamicResource Brush.Modulation}" Margin="6,2" />
                         </Border>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                        <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
                           <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Modulator_Rate}" Theme="{StaticResource Text.Caption}" Width="48" VerticalAlignment="Center" />
                           <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Option}" Content="{loc:Loc Modulator_SyncShort}"
                                         IsChecked="{Binding IsSynced}" loc:ContextHelp.Title="{loc:Loc Modulator_Synced}"
@@ -628,7 +628,7 @@
                               <Run Text="{Binding RateText, Mode=OneWay}" />
                             </TextBlock>
                           </Button>
-                        </DockPanel>
+                        </wpf:WpfDockPanel>
                         <Slider DockPanel.Dock="Top" Minimum="0" Maximum="1" Value="{Binding RatePosition}" Margin="48,0,0,4"
                                 AutomationProperties.Name="{loc:Loc Modulator_Rate}" loc:ContextHelp.Key="Help_ModulatorRate">
                           <Slider.Theme>
@@ -643,7 +643,7 @@
                             </ControlTheme>
                           </Slider.Theme>
                         </Slider>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                           <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Modulator_Shape}" Theme="{StaticResource Text.Caption}" Width="48" VerticalAlignment="Center" />
                           <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch"
                                   loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Modulator_Shape}">
@@ -654,12 +654,12 @@
                               <Run Text="{Binding ShapeText, Mode=OneWay}" />
                             </TextBlock>
                           </Button>
-                        </DockPanel>
+                        </wpf:WpfDockPanel>
                         <!-- Ziele mit Tiefe -->
                         <Border Padding="6" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Base}"
                                 loc:ContextHelp.Key="Help_ModulatorTargets">
                           <StackPanel>
-                            <DockPanel>
+                            <wpf:WpfDockPanel>
                               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Modulator_AddTarget}"
                                       loc:DropDownMenu.OpensOnClick="True" Padding="2,0">
                                 <Button.ContextMenu>
@@ -667,13 +667,13 @@
                                 </Button.ContextMenu>
                               </Button>
                               <TextBlock Text="{loc:Loc Modulator_Targets}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
-                            </DockPanel>
+                            </wpf:WpfDockPanel>
                             <TextBlock Text="{loc:Loc Modulator_NoTargets}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" IsVisible="{Binding HasNoTargets}" />
                             <ItemsControl ItemsSource="{Binding Targets}">
                               <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type devices:ModulatorTargetViewModel}">
                                   <StackPanel Margin="0,4,0,0">
-                                    <DockPanel>
+                                    <wpf:WpfDockPanel>
                                       <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕" Command="{Binding RemoveCommand}" Padding="2,0"
                                               AutomationProperties.Name="{loc:Loc Modulator_RemoveTarget}" />
                                       <TextBlock DockPanel.Dock="Right" Text="{Binding DepthText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center"
@@ -682,7 +682,7 @@
                                         <Run Text="→ " />
                                         <Run Text="{Binding Name, Mode=OneWay}" />
                                       </TextBlock>
-                                    </DockPanel>
+                                    </wpf:WpfDockPanel>
                                     <!-- Abstand zur Zeile darüber: Knopf und Schatten des Schiebers ragen sonst in den Namen des Ziels. -->
                                     <Slider Theme="{StaticResource Slider.Volume}" Margin="0,4,0,0" Minimum="0" Maximum="1" Value="{Binding Depth}"
                                             AutomationProperties.Name="{loc:Loc Modulator_Depth}" loc:ContextHelp.Key="Help_ModulatorDepth" />
@@ -692,9 +692,9 @@
                             </ItemsControl>
                           </StackPanel>
                         </Border>
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </ScrollViewer>
-                  </Grid>
+                  </wpf:WpfGrid>
                 </controls:Plate>
                 <TextBlock Theme="{StaticResource Text.SignalArrow}" Text="·" />
               </StackPanel>
@@ -713,10 +713,11 @@
               <StackPanel Orientation="Horizontal">
                 <controls:Plate x:Name="EffectCard" Theme="{StaticResource Border.EffectCard}" DragDrop.AllowDrop="True" DragDrop.DragEnter="EffectCard_DragOver"
                                 DragDrop.DragOver="EffectCard_DragOver" DragDrop.DragLeave="EffectCard_DragLeave" DragDrop.Drop="EffectCard_Drop">
-                  <Grid>
+                  <wpf:WpfGrid>
                     <!-- Ausgeschaltet: zusammengeklappt – oben der Schalter, dann der Name (von unten nach oben zu lesen), unten das Symbol des Effekts.
                          So breit wie der Schalter plus 10 px je Seite; Einschalten klappt die Karte wieder auf. -->
-                    <DockPanel Width="36" IsVisible="{Binding IsActive, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_EffectCollapsed">
+                    <wpf:WpfDockPanel Width="36" IsVisible="{Binding IsActive, Converter={StaticResource InverseBooleanToVisibility}}"
+                                      loc:ContextHelp.Key="Help_EffectCollapsed">
                       <CheckBox DockPanel.Dock="Top" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsActive}" Width="36" HorizontalAlignment="Center"
                                 AutomationProperties.Name="{loc:Loc Effect_PowerTooltip}" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}"
                                 loc:ContextHelp.Key="Help_EffectCollapsed" />
@@ -735,11 +736,11 @@
                                    Background="Transparent" wpf:InputEvents.PreviewMouseLeftButtonDown="EffectDragHandle_PreviewMouseLeftButtonDown"
                                    wpf:InputEvents.MouseMove="EffectDragHandle_MouseMove" />
                       </LayoutTransformControl>
-                    </DockPanel>
-                    <DockPanel IsVisible="{Binding IsActive}">
+                    </wpf:WpfDockPanel>
+                    <wpf:WpfDockPanel IsVisible="{Binding IsActive}">
                       <!-- Kopf: Name (zum Ziehen), Ein/Aus-Schalter am Ende; darunter Presets, Reihenfolge, Entfernen -->
                       <StackPanel DockPanel.Dock="Top">
-                        <DockPanel>
+                        <wpf:WpfDockPanel>
                           <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" IsChecked="{Binding IsActive}" VerticalAlignment="Center"
                                     Margin="8,0,0,0" loc:ContextHelp.Title="{loc:Loc Effect_PowerTooltip}" AutomationProperties.Name="{loc:Loc Effect_PowerTooltip}"
                                     loc:ContextHelp.Key="Help_EffectPower" />
@@ -750,8 +751,8 @@
                             <Run Text="  " />
                             <Run Text="{Binding Name, Mode=OneWay}" />
                           </TextBlock>
-                        </DockPanel>
-                        <DockPanel Margin="0,4,0,0">
+                        </wpf:WpfDockPanel>
+                        <wpf:WpfDockPanel Margin="0,4,0,0">
                           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Content="✕" loc:ContextHelp.Key="Help_EffectRemove"
                                   Command="{Binding RemoveCommand}" Margin="2,0,0,0" loc:ContextHelp.Title="{loc:Loc Effect_Remove}"
                                   AutomationProperties.Name="{loc:Loc Effect_Remove}" />
@@ -772,7 +773,7 @@
                               <Run Text="  ▾" />
                             </TextBlock>
                           </Button>
-                        </DockPanel>
+                        </wpf:WpfDockPanel>
                       </StackPanel>
                       <!-- Inhalt: reicht die Höhe des Docks nicht, scrollt die Karte, damit alle Einstellungen erreichbar bleiben -->
                       <ScrollViewer Theme="{StaticResource ScrollViewer.Card}">
@@ -783,7 +784,7 @@
                             <!-- Die Oberfläche des Plugins ist der Hauptweg zum Klang: groß und zuerst -->
                             <Button Theme="{StaticResource Button.Primary}" Content="{loc:Loc Plugins_OpenEditor}" Margin="0,4,0,0" HorizontalAlignment="Stretch"
                                     Command="{Binding OpenEditorCommand}" IsVisible="{Binding HasPluginEditor}" loc:ContextHelp.Key="Help_PluginEditor" />
-                            <DockPanel Margin="0,4,0,0">
+                            <wpf:WpfDockPanel Margin="0,4,0,0">
                               <TextBlock Text="{Binding PluginStatusText}" TextWrapping="Wrap" VerticalAlignment="Center" loc:ContextHelp.Key="Help_PluginStatus">
                                 <TextBlock.Theme>
                                   <ControlTheme TargetType="TextBlock" BasedOn="{StaticResource Text.Small}">
@@ -797,7 +798,7 @@
                                   </ControlTheme>
                                 </TextBlock.Theme>
                               </TextBlock>
-                            </DockPanel>
+                            </wpf:WpfDockPanel>
                             <TextBox Theme="{StaticResource TextBox.Search}" Margin="0,6,0,0" Text="{Binding ParameterFilter, UpdateSourceTrigger=PropertyChanged}"
                                      IsVisible="{Binding HasManyParameters}" AutomationProperties.Name="{loc:Loc Plugins_SearchParameters}"
                                      loc:ContextHelp.Title="{loc:Loc Plugins_SearchParameters}" loc:ContextHelp.Key="Help_PluginParameterSearch" />
@@ -812,12 +813,12 @@
                               </ItemsControl.Template>
                               <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                  <DockPanel Margin="0,1">
+                                  <wpf:WpfDockPanel Margin="0,1">
                                     <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Small}" Padding="8,0"
                                                   IsChecked="{Binding IsPinned, Mode=OneWay}" Command="{Binding TogglePinCommand}" Content="{loc:Loc Plugins_Pin}"
                                                   AutomationProperties.Name="{loc:Loc Plugins_Pin}" loc:ContextHelp.Key="Help_PluginPin" />
                                     <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Small}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                  </DockPanel>
+                                  </wpf:WpfDockPanel>
                                 </DataTemplate>
                               </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -830,7 +831,7 @@
                           <!-- Vocoder: wer spricht (Spur, Mikrofon, Datei oder Satz) -->
                           <StackPanel Margin="0,0,0,8" IsVisible="{Binding HasVoiceSource}" loc:ContextHelp.Title="{loc:Loc Voice_Title}"
                                       loc:ContextHelp.Key="Help_Voice_Source">
-                            <DockPanel DataContext="{Binding VoiceSource}">
+                            <wpf:WpfDockPanel DataContext="{Binding VoiceSource}">
                               <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Voice_Title}" Theme="{StaticResource Text.Caption}" Width="52" VerticalAlignment="Center" />
                               <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch"
                                       loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Voice_Title}">
@@ -841,7 +842,7 @@
                                   <Run Text="{Binding SummaryText, Mode=OneWay}" />
                                 </TextBlock>
                               </Button>
-                            </DockPanel>
+                            </wpf:WpfDockPanel>
                             <ProgressBar Theme="{StaticResource ProgressBar.Meter}" Margin="52,6,0,0" Value="{Binding VoiceSource.Level, Mode=OneWay}"
                                          AutomationProperties.Name="{loc:Loc Voice_Level}" />
                             <TextBlock Text="{Binding VoiceSource.Hint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="52,4,0,0" MaxWidth="200"
@@ -881,7 +882,7 @@
                           </ItemsControl>
                           <!-- Sidechain (Kompressor): eine andere Spur steuert die Pegelreduktion -->
                           <StackPanel Margin="0,6,0,0" IsVisible="{Binding HasSidechain}" loc:ContextHelp.Key="Help_Sidechain">
-                            <DockPanel>
+                            <wpf:WpfDockPanel>
                               <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Sidechain_Label}" Theme="{StaticResource Text.Caption}" Width="72"
                                          VerticalAlignment="Center" />
                               <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch"
@@ -893,7 +894,7 @@
                                   <Run Text="{Binding SidechainSourceText, Mode=OneWay}" />
                                 </TextBlock>
                               </Button>
-                            </DockPanel>
+                            </wpf:WpfDockPanel>
                             <StackPanel Orientation="Horizontal" Margin="72,2,0,0" IsVisible="{Binding IsSidechainActive}">
                               <ToggleButton Theme="{StaticResource ToggleButton.Option}" Content="{loc:Loc Sidechain_PreFaderShort}"
                                             IsChecked="{Binding IsSidechainPreFader}" loc:ContextHelp.Title="{loc:Loc Sidechain_PreFader}"
@@ -913,8 +914,8 @@
                                      HorizontalAlignment="Left" />
                         </StackPanel>
                       </ScrollViewer>
-                    </DockPanel>
-                  </Grid>
+                    </wpf:WpfDockPanel>
+                  </wpf:WpfGrid>
                 </controls:Plate>
                 <TextBlock Theme="{StaticResource Text.SignalArrow}" />
               </StackPanel>
@@ -948,5 +949,5 @@
         </controls:Plate>
       </StackPanel>
     </ScrollViewer>
-  </DockPanel>
+  </wpf:WpfDockPanel>
 </UserControl>

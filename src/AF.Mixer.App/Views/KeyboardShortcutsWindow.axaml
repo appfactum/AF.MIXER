@@ -4,7 +4,7 @@
                        Theme="{DynamicResource Window.Chrome.Dialog}" Title="{loc:Loc Menu_KeyboardShortcuts}" Width="560" Height="680" MinWidth="420" MinHeight="360"
                        ResizeMode="CanResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <!-- Übersicht aller Tastenkürzel – erzeugt aus derselben Tabelle wie Menü und Tastaturbelegung. -->
-  <DockPanel Margin="20,16,20,20">
+  <wpf:WpfDockPanel Margin="20,16,20,20">
     <TextBox x:Name="FilterBox" DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Margin="0,0,0,12" TextChanged="FilterBox_TextChanged"
              AutomationProperties.Name="{loc:Loc Picker_Search}" loc:ContextHelp.Key="Help_ShortcutSearch" />
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
@@ -20,13 +20,13 @@
               <ItemsControl ItemsSource="{Binding}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type menus:ShortcutListEntry}">
-                    <DockPanel Margin="0,3">
+                    <wpf:WpfDockPanel Margin="0,3">
                       <Border DockPanel.Dock="Right" Padding="8,2" CornerRadius="{StaticResource Radius.Sm}" Background="{DynamicResource Brush.Surface.Raised}"
                               BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                         <TextBlock Text="{Binding ShortcutText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Small}" />
                       </Border>
                       <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -35,5 +35,5 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
-  </DockPanel>
+  </wpf:WpfDockPanel>
 </controls:ChromeWindow>

@@ -11,6 +11,7 @@
     <Project Path="src/AF.Mixer.Plugins/AF.Mixer.Plugins.csproj" />
     <Project Path="src/AF.Mixer.ViewModels/AF.Mixer.ViewModels.csproj" />
     <Project Path="src/AF.Mixer.Visuals/AF.Mixer.Visuals.csproj" />
+    <Project Path="src/AF.Mixer.Wpf/AF.Mixer.Wpf.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj" />

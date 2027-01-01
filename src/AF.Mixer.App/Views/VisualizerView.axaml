@@ -31,13 +31,13 @@
       </Setter>
     </ControlTheme>
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" MinWidth="240" />
       <ColumnDefinition Width="Auto" />
       <ColumnDefinition Width="300" MinWidth="240" MaxWidth="640" wpf:PartName.Is="PanelColumn" />
     </Grid.ColumnDefinitions>
-    <DockPanel Margin="12">
+    <wpf:WpfDockPanel Margin="12">
       <!-- Stile -->
       <ScrollViewer x:Name="StyleStrip" DockPanel.Dock="Bottom" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False"
                     Margin="0,10,0,0">
@@ -61,17 +61,17 @@
         </ItemsControl>
       </ScrollViewer>
       <!-- Bühne -->
-      <Grid>
+      <wpf:WpfGrid>
         <controls:VisualizerStage x:Name="Stage" Source="{Binding}" IsPaused="{Binding IsFullScreen}" AutomationProperties.Name="{loc:Loc View_Visualizer}" />
-      </Grid>
-    </DockPanel>
+      </wpf:WpfGrid>
+    </wpf:WpfDockPanel>
     <GridSplitter Grid.Column="1" Width="5" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch" Background="Transparent"
                   Cursor="SizeWestEast" Focusable="False" DragCompleted="PanelSplitter_DragCompleted" wpf:InputEvents.MouseDoubleClick="PanelSplitter_MouseDoubleClick"
                   loc:ContextHelp.Title="{loc:Loc AudioEditor_SidePanelWidth}" loc:ContextHelp.Key="Help_VisualizerPanelWidth" />
     <!-- Einstellungen: Stil, Texte, Video -->
     <Border Grid.Column="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0">
-      <DockPanel>
-        <DockPanel DockPanel.Dock="Top" Margin="10,10,10,0">
+      <wpf:WpfDockPanel>
+        <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="10,10,10,0">
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Command="{Binding ShowFullScreenCommand}" Margin="6,0,0,0" VerticalAlignment="Center"
                   AutomationProperties.Name="{loc:Loc Visualizer_FullScreen}" loc:ContextHelp.Title="{loc:Loc Visualizer_FullScreen}"
                   loc:ContextHelp.Key="Help_VisualizerFullScreen">
@@ -87,8 +87,8 @@
                            IsChecked="{Binding PanelTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static visualizer:VisualizerPanelTab.Video}}" />
             </UniformGrid>
           </Border>
-        </DockPanel>
-        <Grid>
+        </wpf:WpfDockPanel>
+        <wpf:WpfGrid>
           <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14,12" Focusable="False" IsVisible="{Binding IsStyleTabOpen}">
             <StackPanel>
               <TextBlock Text="{Binding StyleName}" Theme="{StaticResource Text.Heading}" TextWrapping="Wrap" />
@@ -123,10 +123,10 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <DockPanel Margin="0,0,0,4">
+              <wpf:WpfDockPanel Margin="0,0,0,4">
                 <TextBlock DockPanel.Dock="Right" Text="{Binding StrengthText}" Theme="{StaticResource Text.Value}" />
                 <TextBlock Text="{loc:Loc Visualizer_Strength}" Theme="{StaticResource Text.Caption}" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <Slider Theme="{StaticResource Slider.Volume}" Minimum="0.4" Maximum="1.6" SmallChange="0.05" LargeChange="0.2" Value="{Binding Strength}"
                       AutomationProperties.Name="{loc:Loc Visualizer_Strength}" loc:ContextHelp.Title="{loc:Loc Visualizer_Strength}"
                       loc:ContextHelp.Key="Help_VisualizerStrength" />
@@ -219,8 +219,8 @@
                       loc:ContextHelp.Title="{loc:Loc Visualizer_ExportVideo}" loc:ContextHelp.Key="Help_ExportVideo" />
             </StackPanel>
           </ScrollViewer>
-        </Grid>
-      </DockPanel>
+        </wpf:WpfGrid>
+      </wpf:WpfDockPanel>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

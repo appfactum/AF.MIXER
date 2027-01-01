@@ -5,21 +5,21 @@
   <UserControl.Resources>
     <converters:EnumEqualsConverter x:Key="EnumEquals" />
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Scrim}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Border Width="580" MaxHeight="720" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28,24" CornerRadius="{StaticResource Radius.2xl}"
             Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding StepText}" Theme="{StaticResource Text.Caption}" />
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,20,0,0" LastChildFill="False">
+        <wpf:WpfDockPanel DockPanel.Dock="Bottom" Margin="0,20,0,0" LastChildFill="False">
           <Button DockPanel.Dock="Left" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc FirstRun_Skip}" Command="{Binding SkipCommand}"
                   loc:ContextHelp.Key="Help_FirstRunSkip" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" Content="{Binding NextText}" Command="{Binding NextCommand}" MinWidth="120"
                   IsDefault="True" loc:ContextHelp.Key="Help_WizardNext" />
           <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc FirstRun_Back}" Command="{Binding BackCommand}" Margin="0,0,8,0"
                   loc:ContextHelp.Key="Help_WizardBack" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-          <Grid Margin="0,8,0,0">
+          <wpf:WpfGrid Margin="0,8,0,0">
             <!-- Schritt 1: Audio -->
             <StackPanel IsVisible="{Binding IsAudioStep}">
               <TextBlock Text="{loc:Loc FirstRun_WelcomeTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
@@ -57,12 +57,12 @@
                           loc:ContextHelp.Key="Help_LatencyMeasure">
                 <TextBlock Text="{loc:Loc Latency_Title}" Theme="{StaticResource Text.BodyStrong}" />
                 <TextBlock Text="{loc:Loc Latency_Hint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,2,0,6" />
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Latency_Start}" Command="{Binding StartCommand}"
                           Padding="12,0" />
                   <ProgressBar Margin="10,0,0,0" Height="6" VerticalAlignment="Center" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
                                IsVisible="{Binding IsRunning}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <TextBlock Text="{Binding ResultText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" />
               </StackPanel>
             </StackPanel>
@@ -71,12 +71,12 @@
               <TextBlock Text="{loc:Loc FirstRun_WorkFolderTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" />
               <TextBlock Text="{loc:Loc FirstRun_WorkFolderBody}" TextWrapping="Wrap" Margin="0,8,0,16" />
               <TextBlock Text="{loc:Loc Settings_ProjectsFolder}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,4" />
-              <DockPanel>
+              <wpf:WpfDockPanel>
                 <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc ProjectSettings_Browse}" Click="ChooseWorkFolder_Click"
                         Margin="8,0,0,0" Padding="12,0" />
                 <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding WorkFolder, UpdateSourceTrigger=PropertyChanged}"
                          AutomationProperties.Name="{loc:Loc Settings_ProjectsFolder}" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <Button Theme="{StaticResource Button.MenuText}" Content="{loc:Loc FirstRun_WorkFolderDefault}" Command="{Binding UseDefaultWorkFolderCommand}"
                       HorizontalAlignment="Left" Margin="0,6,0,0" />
               <TextBlock Text="{loc:Loc FirstRun_WorkFolderHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,10,0,0" />
@@ -154,7 +154,7 @@
               <ItemsControl ItemsSource="{Binding SampleLibrary.Rows}" Focusable="False" loc:ContextHelp.Key="Help_SampleLibrary">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Grid Margin="0,4">
+                    <wpf:WpfGrid Margin="0,4">
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="80" />
@@ -173,15 +173,15 @@
                       <TextBlock Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="8,0,0,0" />
                       <Button Grid.Column="2" Theme="{StaticResource Button.Secondary}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" MinWidth="96"
                               VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
-                    </Grid>
+                    </wpf:WpfGrid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <DockPanel Margin="0,8,0,0">
+              <wpf:WpfDockPanel Margin="0,8,0,0">
                 <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc SampleLibrary_DownloadAll}"
                         Command="{Binding SampleLibrary.DownloadAllCommand}" MinWidth="96" />
                 <TextBlock Text="{Binding SampleLibrary.UsedSpaceText}" Theme="{StaticResource Text.Small}" VerticalAlignment="Center" />
-              </DockPanel>
+              </wpf:WpfDockPanel>
               <TextBlock Text="{loc:Loc FirstRun_SamplesHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,8,0,0" />
             </StackPanel>
             <!-- Schritt 6: Loslegen -->
@@ -205,9 +205,9 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
-          </Grid>
+          </wpf:WpfGrid>
         </ScrollViewer>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

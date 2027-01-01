@@ -16,7 +16,7 @@
       <Border Margin="0,0,0,8" Padding="12" CornerRadius="{StaticResource Radius.Xl}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
               loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_MixSuggestion">
         <StackPanel>
-          <DockPanel>
+          <wpf:WpfDockPanel>
             <Border DockPanel.Dock="Right" loc:PillShape.IsPill="True" Padding="8,1" VerticalAlignment="Top" Margin="6,0,0,0">
               <Border.Theme>
                 <ControlTheme TargetType="Border">
@@ -48,17 +48,17 @@
               </TextBlock>
             </Border>
             <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <TextBlock Text="{Binding Detail}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
           <StackPanel Margin="0,8,0,0" IsVisible="{Binding HasSpectra}">
-            <Grid Height="70">
+            <wpf:WpfGrid Height="70">
               <controls:OverlapSpectrumView FirstLevels="{Binding FirstSpectrum}" SecondLevels="{Binding SecondSpectrum}"
                                             FirstBrush="{Binding FirstColorKey, Converter={StaticResource ResourceKeyToBrush}}"
                                             SecondBrush="{Binding SecondColorKey, Converter={StaticResource ResourceKeyToBrush}}"
                                             HighlightBrush="{DynamicResource Brush.Accent}" HighlightFirstBand="{Binding HighlightFirstBand}"
                                             HighlightLastBand="{Binding HighlightLastBand}" />
               <TextBlock Text="{Binding HighlightText}" Theme="{StaticResource Text.Small}" Margin="4,2,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" />
-            </Grid>
+            </wpf:WpfGrid>
             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
               <Rectangle Width="10" Height="10" Fill="{Binding FirstColorKey, Converter={StaticResource ResourceKeyToBrush}}" VerticalAlignment="Center" />
               <TextBlock Text="{Binding FirstName}" Theme="{StaticResource Text.Small}" Margin="4,0,12,0" />
@@ -109,13 +109,13 @@
       </Setter>
     </ControlTheme>
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" />
       <ColumnDefinition Width="300" />
     </Grid.ColumnDefinitions>
     <!-- Links: Mixer; darunter die Geräte-Kette der gewählten Spur (Höhe ziehbar, ab Stufe Standard) -->
-    <Grid Grid.Column="0">
+    <wpf:WpfGrid Grid.Column="0">
       <Grid.RowDefinitions>
         <RowDefinition Height="*" MinHeight="260" />
         <RowDefinition Height="Auto" />
@@ -138,11 +138,11 @@
       <GridSplitter x:Name="DeviceChainSplitter" Grid.Row="1" Height="5" HorizontalAlignment="Stretch" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
                     Background="{DynamicResource Brush.Border}" Focusable="False" DragCompleted="DeviceChainSplitter_DragCompleted"
                     IsVisible="{Binding IsMixerDeviceChainVisible}" loc:ContextHelp.Title="{loc:Loc Mixer_DeviceChainResize}" loc:ContextHelp.Key="Help_MixerDeviceChain" />
-      <DockPanel Grid.Row="2">
+      <wpf:WpfDockPanel Grid.Row="2">
         <!-- Nur im eigenen Fenster: Geräte-Kette oder Automation des gewählten Kanals (im Hauptfenster steht die Automation im Dock) -->
         <Border DockPanel.Dock="Top" Height="{StaticResource Size.DockTabs}" Padding="8,0" Background="{DynamicResource Brush.Surface.Panel}"
                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" IsVisible="{Binding IsMixerDetached}">
-          <DockPanel VerticalAlignment="Center" LastChildFill="False">
+          <wpf:WpfDockPanel VerticalAlignment="Center" LastChildFill="False">
             <RadioButton DockPanel.Dock="Left" Theme="{StaticResource RadioButton.DockTab}" GroupName="MixerWindowTab" Content="{loc:Loc View_DeviceChain}"
                          IsChecked="{Binding MixerWindowTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.DeviceChain}}"
                          loc:ContextHelp.Key="Help_MixerDeviceChain" loc:ContextHelp.CommandId="view.deviceChain" />
@@ -152,28 +152,28 @@
             <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Chains_SaveButton}"
                     Command="{Binding Browser.SaveSelectedChainCommand}" IsVisible="{Binding IsMixerDeviceChainShown}" loc:ContextHelp.Title="{loc:Loc Chains_SaveButton}"
                     AutomationProperties.Name="{loc:Loc Chains_SaveButton}" loc:ContextHelp.Key="Help_ChainsSave" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </Border>
-        <Grid>
+        <wpf:WpfGrid>
           <views:DevicesView DataContext="{Binding Devices}" wpf:InputEvents.PreviewMouseDown="Devices_PreviewMouseDown"
                              IsVisible="{Binding DataContext.IsMixerDeviceChainShown, RelativeSource={RelativeSource AncestorType=UserControl}}"
                              loc:ContextHelp.Key="Help_MixerDeviceChain" />
           <views:AutomationView ShowsSelectedTrackOnly="True" IsVisible="{Binding IsMixerWindowAutomationShown}" />
-        </Grid>
-      </DockPanel>
-    </Grid>
+        </wpf:WpfGrid>
+      </wpf:WpfDockPanel>
+    </wpf:WpfGrid>
     <Border Grid.Column="1" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0">
       <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,14">
         <StackPanel>
           <!-- Lautheit gegen das Ziel -->
           <StackPanel DataContext="{Binding MasterChannel}" loc:ContextHelp.Title="{loc:Loc Loudness_Title}" loc:ContextHelp.Key="Help_Loudness">
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Content="↺" Command="{Binding ResetLoudnessCommand}"
                       loc:ContextHelp.Title="{loc:Loc Loudness_Reset}" AutomationProperties.Name="{loc:Loc Loudness_Reset}" loc:ContextHelp.Key="Help_LoudnessReset" />
               <TextBlock Text="{loc:Loc Loudness_Title}" Theme="{StaticResource Text.Heading}" VerticalAlignment="Center" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
             <TextBlock Text="{Binding LoudnessTargetText}" Theme="{StaticResource Text.Caption}" Margin="0,2,0,8" />
-            <Grid Height="10" Margin="0,0,0,4">
+            <wpf:WpfGrid Height="10" Margin="0,0,0,4">
               <Border CornerRadius="3" Background="{DynamicResource Brush.Surface.Raised}" />
               <ProgressBar Theme="{StaticResource ProgressBar.Meter.Single}" Height="10" Value="{Binding ShortTermLufsPosition, Mode=OneWay}" />
               <Canvas x:Name="TargetCanvas">
@@ -186,7 +186,7 @@
                   </Canvas.Left>
                 </Rectangle>
               </Canvas>
-            </Grid>
+            </wpf:WpfGrid>
             <UniformGrid Columns="3" Margin="0,6,0,0">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Loudness_ShortTerm}" Theme="{StaticResource Text.Caption}" />
@@ -209,16 +209,16 @@
           <ItemsControl ItemsSource="{Binding MixCheck.Items}">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type viewModels:MixCheckItemViewModel}">
-                <DockPanel Margin="0,0,0,10" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_MixCheckItem">
+                <wpf:WpfDockPanel Margin="0,0,0,10" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_MixCheckItem">
                   <Border DockPanel.Dock="Left" Theme="{StaticResource Border.CheckState}" />
                   <StackPanel>
-                    <DockPanel>
+                    <wpf:WpfDockPanel>
                       <TextBlock DockPanel.Dock="Right" Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" />
                       <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" />
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                     <TextBlock Text="{Binding AdviceText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,2,0,0" />
                   </StackPanel>
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -230,20 +230,20 @@
               <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Cue_Enable}" IsChecked="{Binding IsCueMixEnabled}"
                         Foreground="{DynamicResource Brush.Text.Primary}" />
               <StackPanel Margin="0,6,0,0" IsVisible="{Binding IsCueMixEnabled}">
-                <DockPanel Margin="0,0,0,6">
+                <wpf:WpfDockPanel Margin="0,0,0,6">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Cue_Output}" Width="72" VerticalAlignment="Center" />
                   <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding CueOutputChoices}" SelectedIndex="{Binding SelectedCueOutputIndex}"
                             AutomationProperties.Name="{loc:Loc Cue_Output}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Cue_OwnMix}" IsChecked="{Binding CueHasOwnMix}"
                           Foreground="{DynamicResource Brush.Text.Primary}" loc:ContextHelp.Key="Help_CueOwnMix" />
-                <DockPanel Margin="0,6,0,0">
+                <wpf:WpfDockPanel Margin="0,6,0,0">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Cue_Volume}" Width="72" VerticalAlignment="Center" />
                   <TextBlock DockPanel.Dock="Right" Text="{Binding CueVolumeText}" Theme="{StaticResource Text.Value}" Width="56" TextAlignment="Right"
                              VerticalAlignment="Center" />
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="-60" Maximum="6" SmallChange="0.5" LargeChange="3" Value="{Binding CueVolumeDecibels}"
                           AutomationProperties.Name="{loc:Loc Cue_Volume}" VerticalAlignment="Center" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Cue_Metronome}" IsChecked="{Binding CueIncludesMetronome}" Margin="0,6,0,0"
                           Foreground="{DynamicResource Brush.Text.Primary}" />
                 <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Cue_MetronomeOnly}" IsChecked="{Binding IsMetronomeOnlyInCue}" Margin="0,4,0,0"
@@ -252,14 +252,14 @@
             </StackPanel>
           </StackPanel>
           <!-- Vorschläge aus der Mix-Analyse -->
-          <DockPanel Margin="0,10,0,6">
+          <wpf:WpfDockPanel Margin="0,10,0,6">
             <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="↻" Command="{Binding ReanalyzeMixCommand}"
                     loc:ContextHelp.Title="{loc:Loc MixCheck_Reanalyze}" AutomationProperties.Name="{loc:Loc MixCheck_Reanalyze}" loc:ContextHelp.Key="Help_MixReanalyze" />
             <StackPanel>
               <TextBlock Text="{loc:Loc MixCheck_Suggestions}" Theme="{StaticResource Text.BodyStrong}" />
               <TextBlock Text="{Binding MixAnalysisText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
             </StackPanel>
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <ItemsControl ItemsSource="{Binding MixSuggestions}" ItemTemplate="{StaticResource MixSuggestionTemplate}" />
           <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc MixCheck_GainStaging}" Command="{Binding GainStagingCommand}" HorizontalAlignment="Stretch"
                   Margin="0,2,0,10" loc:ContextHelp.Key="Help_GainStaging" />
@@ -269,11 +269,11 @@
                   Padding="4" loc:ContextHelp.Key="Help_MixCheckSpectrum">
             <controls:SpectrumBarsView Levels="{Binding MixCheck.Spectrum}" Fill="{DynamicResource Brush.Accent}" />
           </Border>
-          <DockPanel Margin="0,2,0,0">
+          <wpf:WpfDockPanel Margin="0,2,0,0">
             <TextBlock DockPanel.Dock="Left" Text="30 Hz" Theme="{StaticResource Text.Small}" />
             <TextBlock DockPanel.Dock="Right" Text="16 kHz" Theme="{StaticResource Text.Small}" />
             <TextBlock />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <!-- Schnappschüsse A/B -->
           <TextBlock Text="{loc:Loc MixCheck_Snapshots}" Theme="{StaticResource Text.Heading}" Margin="0,20,0,4" />
           <TextBlock Text="{loc:Loc MixCheck_SnapshotsHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,0,0,8" />
@@ -303,5 +303,5 @@
         </StackPanel>
       </ScrollViewer>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

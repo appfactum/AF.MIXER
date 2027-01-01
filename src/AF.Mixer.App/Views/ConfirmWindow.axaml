@@ -4,13 +4,13 @@
                        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <!-- Ja/Nein-Rückfrage im Stil der Anwendung (ersetzt die Windows-MessageBox). -->
   <StackPanel Margin="24,20,24,20">
-    <DockPanel>
+    <wpf:WpfDockPanel>
       <Border DockPanel.Dock="Left" Width="32" Height="32" loc:PillShape.IsPill="True" Background="{DynamicResource Brush.Accent.Soft}" VerticalAlignment="Top"
               Margin="0,0,14,0">
         <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE9CE;" Foreground="{DynamicResource Brush.Accent.Text}" />
       </Border>
       <TextBlock x:Name="MessageText" TextWrapping="Wrap" VerticalAlignment="Center" />
-    </DockPanel>
+    </wpf:WpfDockPanel>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
       <Button x:Name="NoButton" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Dialog_No}" IsCancel="True" IsDefault="True" MinWidth="96"
               loc:ContextHelp.Key="Help_DialogNo" />

@@ -4,7 +4,7 @@
                        ResizeMode="CanResizeWithGrip" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Brush.Surface.Panel}"
                        Foreground="{DynamicResource Brush.Text.Primary}" FontFamily="{StaticResource FontFamily.Sans}" FontSize="{DynamicResource FontSize.Body}"
                        UseLayoutRounding="True" wpf:InitialFocus.Target="{Binding ElementName=FilterBox}">
-  <DockPanel Margin="20">
+  <wpf:WpfDockPanel Margin="20">
     <TextBox x:Name="FilterBox" loc:ContextHelp.Key="Help_PickerSearch" DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Margin="0,0,0,8"
              TextChanged="FilterBox_TextChanged" wpf:InputEvents.PreviewKeyDown="FilterBox_PreviewKeyDown" AutomationProperties.Name="{loc:Loc Picker_Search}"
              loc:ContextHelp.Title="{loc:Loc Picker_Search}" />
@@ -15,5 +15,5 @@
     </StackPanel>
     <ListBox x:Name="ItemList" Theme="{StaticResource ListBox.Plain}" wpf:InputEvents.MouseDoubleClick="ItemList_MouseDoubleClick"
              AutomationProperties.Name="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" loc:ContextHelp.Key="Help_PickerList" />
-  </DockPanel>
+  </wpf:WpfDockPanel>
 </controls:ChromeWindow>

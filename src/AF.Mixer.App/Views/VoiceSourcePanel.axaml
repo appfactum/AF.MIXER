@@ -45,14 +45,14 @@
     <!-- Bänder der Stimme, gesungener Ton, S-Anzeige und Pegel -->
     <Border controls:DisplayScope.IsScreen="True" Height="58" Margin="0,6,0,0" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Surface.Lane}"
             BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" loc:ContextHelp.Title="{loc:Loc Voice_Level}" loc:ContextHelp.Key="Help_Voice_Level">
-      <Grid Margin="4">
+      <wpf:WpfGrid Margin="4">
         <controls:ModuleVisualView Visual="{Binding Bands}" Version="{Binding Bands.Version}" StrokeThickness="1.4" Stroke="{DynamicResource Brush.Accent.Text}"
                                    Fill="{DynamicResource Brush.Accent}" MarkerBrush="{DynamicResource Brush.Accent}" RingBrush="{DynamicResource Brush.Surface.Panel}"
                                    GridBrush="{DynamicResource Brush.Lane.Line}" AutomationProperties.Name="{loc:Loc Voice_Level}" />
         <TextBlock Text="{Binding NoteText}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Left" VerticalAlignment="Top" />
         <TextBlock Text="S" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Right" VerticalAlignment="Top" Foreground="{DynamicResource Brush.Modulation.Text}"
                    IsVisible="{Binding IsUnvoiced}" />
-      </Grid>
+      </wpf:WpfGrid>
     </Border>
     <ProgressBar Theme="{StaticResource ProgressBar.Meter}" Margin="0,5,0,0" Value="{Binding Level, Mode=OneWay}" AutomationProperties.Name="{loc:Loc Voice_Level}" />
     <TextBlock Text="{Binding Hint}" ToolTip.Tip="{Binding Hint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,5,0,0" MaxHeight="30"

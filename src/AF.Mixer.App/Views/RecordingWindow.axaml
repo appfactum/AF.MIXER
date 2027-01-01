@@ -42,7 +42,7 @@
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Template">
         <ControlTemplate TargetType="controls:RecordingChip">
-          <Grid Height="20">
+          <wpf:WpfGrid Height="20">
             <wpf:Triggers.Template>
               <wpf:TriggerCollection Names="{wpf:CurrentNames}">
                 <wpf:Trigger Property="IconName" Value="">
@@ -56,7 +56,7 @@
               <controls:RecordingIconView x:Name="ChipIcon" Width="12" Height="12" Margin="0,0,5,0" Icon="{TemplateBinding IconName}" Stroke="{TemplateBinding TextBrush}" />
               <TextBlock Text="{TemplateBinding Text}" FontSize="10.5" FontWeight="SemiBold" Foreground="{TemplateBinding TextBrush}" VerticalAlignment="Center" />
             </StackPanel>
-          </Grid>
+          </wpf:WpfGrid>
         </ControlTemplate>
       </Setter>
     </ControlTheme>
@@ -104,7 +104,7 @@
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
         <ControlTemplate TargetType="Button">
-          <Grid>
+          <wpf:WpfGrid>
             <wpf:Triggers.Template>
               <wpf:TriggerCollection Names="{wpf:CurrentNames}">
                 <wpf:DataTrigger Binding="{Binding IsSelected}" Value="True">
@@ -126,7 +126,7 @@
             <Border x:Name="HoverOverlay" CornerRadius="3" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
             <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="PART_ContentPresenter"
                               Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
-          </Grid>
+          </wpf:WpfGrid>
         </ControlTemplate>
       </Setter>
     </ControlTheme>
@@ -149,7 +149,7 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="Template">
         <ControlTemplate TargetType="Button">
-          <Grid>
+          <wpf:WpfGrid>
             <wpf:Triggers.Template>
               <wpf:TriggerCollection Names="{wpf:CurrentNames}">
                 <wpf:DataTrigger Binding="{Binding Count}" Value="0">
@@ -170,15 +170,15 @@
             </wpf:Triggers.Template>
             <Border x:Name="NavFill" CornerRadius="4" Background="Transparent" />
             <Border x:Name="HoverOverlay" CornerRadius="4" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
-            <DockPanel Margin="12,0">
+            <wpf:WpfDockPanel Margin="12,0">
               <controls:RecordingIconView x:Name="NavIcon" DockPanel.Dock="Left" Width="18" Height="18" Icon="{Binding Icon}"
                                           Stroke="{DynamicResource Brush.Text.Secondary}" />
               <TextBlock x:Name="NavCount" DockPanel.Dock="Right" Text="{Binding Count}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="11" FontWeight="Medium"
                          Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
               <TextBlock x:Name="NavName" Text="{Binding Name}" Margin="10,0,8,0" FontSize="13" FontWeight="Medium" VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis" />
-            </DockPanel>
-          </Grid>
+            </wpf:WpfDockPanel>
+          </wpf:WpfGrid>
         </ControlTemplate>
       </Setter>
     </ControlTheme>
@@ -193,7 +193,7 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="Template">
         <ControlTemplate TargetType="Button">
-          <Grid>
+          <wpf:WpfGrid>
             <wpf:Triggers.Template>
               <wpf:TriggerCollection Names="{wpf:CurrentNames}">
                 <wpf:DataTrigger Binding="{Binding IsSelected}" Value="True">
@@ -213,7 +213,7 @@
             <Border x:Name="HoverOverlay" CornerRadius="4" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
             <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}" />
-          </Grid>
+          </wpf:WpfGrid>
         </ControlTemplate>
       </Setter>
     </ControlTheme>
@@ -233,17 +233,17 @@
                 </wpf:Trigger>
               </wpf:TriggerCollection>
             </wpf:Triggers.Template>
-            <Grid Width="28" Height="16" VerticalAlignment="Center">
+            <wpf:WpfGrid Width="28" Height="16" VerticalAlignment="Center">
               <!-- Wie CheckBox.Switch (Entwurf „Rille mit Knopf“), nur kleiner: Rille 26 × 10, Knopf 14 px. -->
               <Border Width="26" Height="10" Margin="0,1,0,0" CornerRadius="5" Background="{DynamicResource Brush.Slider.Groove.Lip}" />
               <Border x:Name="SwitchTrack" Width="26" Height="10" CornerRadius="5" Background="{DynamicResource Brush.Slider.Groove}" />
               <Border x:Name="SwitchShade" Width="26" Height="10" CornerRadius="5" Background="{DynamicResource Brush.Slider.Groove.Shade}" />
-              <Grid x:Name="SwitchThumb" Width="14" Height="14" HorizontalAlignment="Left">
+              <wpf:WpfGrid x:Name="SwitchThumb" Width="14" Height="14" HorizontalAlignment="Left">
                 <Ellipse Margin="-2,-1,-2,-4" Fill="{DynamicResource Brush.Slider.Knob.Shadow}" IsHitTestVisible="False" />
                 <Ellipse Fill="{DynamicResource Brush.Slider.Knob}" />
                 <Ellipse Stroke="{DynamicResource Brush.Slider.Knob.Highlight}" StrokeThickness="1" />
-              </Grid>
-            </Grid>
+              </wpf:WpfGrid>
+            </wpf:WpfGrid>
             <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}" />
           </StackPanel>
@@ -274,7 +274,7 @@
     <!-- Überschrift in der Liste, wahlweise mit Schalter „nur mit Ton“, oder Hinweiszeile -->
     <!-- Inhalt der Coach-Karte: Symbol (Info oder Warnung) und Text -->
     <DataTemplate x:Key="Rec.CoachContent" DataType="{x:Type rec:RecordingWindowViewModel}">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <wpf:Triggers.Data>
           <wpf:TriggerCollection Names="{wpf:CurrentNames}">
             <wpf:DataTrigger Binding="{Binding CoachTone}" Value="Warn">
@@ -286,7 +286,7 @@
         <controls:RecordingIconView x:Name="CoachIcon" DockPanel.Dock="Left" Width="16" Height="16" Margin="0,1,0,0" VerticalAlignment="Top" Icon="info"
                                     Stroke="{DynamicResource Brush.Accent.Text}" />
         <TextBlock Text="{Binding CoachText}" Margin="10,0,0,0" FontSize="12" LineHeight="18" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Primary}" />
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </DataTemplate>
     <!-- Kleiner Symbolknopf 28 × 28 mit Rand (Suche) -->
     <ControlTheme x:Key="Rec.IconButton" TargetType="Button">
@@ -296,7 +296,7 @@
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
         <ControlTemplate TargetType="Button">
-          <Grid>
+          <wpf:WpfGrid>
             <wpf:Triggers.Template>
               <wpf:TriggerCollection Names="{wpf:CurrentNames}">
                 <wpf:Trigger Property="IsPointerOver" Value="True">
@@ -307,7 +307,7 @@
             <Border x:Name="IconFill" CornerRadius="4" Background="Transparent" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" />
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}" />
-          </Grid>
+          </wpf:WpfGrid>
         </ControlTemplate>
       </Setter>
     </ControlTheme>
@@ -346,7 +346,7 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="Template">
         <ControlTemplate TargetType="Button">
-          <Grid>
+          <wpf:WpfGrid>
             <wpf:Triggers.Template>
               <wpf:TriggerCollection Names="{wpf:CurrentNames}">
                 <wpf:DataTrigger Binding="{Binding IsFocused}" Value="True">
@@ -371,7 +371,7 @@
             <Border x:Name="HoverOverlay" CornerRadius="3" Background="{DynamicResource Brush.Text.Primary}" Opacity="0" />
             <ContentPresenter Margin="10,0" VerticalAlignment="Center" x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}" />
-          </Grid>
+          </wpf:WpfGrid>
         </ControlTemplate>
       </Setter>
     </ControlTheme>
@@ -411,7 +411,7 @@
             </wpf:DataTrigger>
           </wpf:TriggerCollection>
         </wpf:Triggers.Data>
-        <Grid>
+        <wpf:WpfGrid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="18" />
             <ColumnDefinition Width="*" />
@@ -424,14 +424,14 @@
             <TextBlock Text="{Binding Detail}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
           </StackPanel>
           <controls:RecordingChip Grid.Column="2" Margin="12,0,0,0" Text="{Binding ChipText}" Tone="{Binding ChipTone}" IsVisible="{Binding HasChip}" />
-          <Grid Grid.Column="3" Width="72" Margin="12,0,0,0" VerticalAlignment="Center">
+          <wpf:WpfGrid Grid.Column="3" Width="72" Margin="12,0,0,0" VerticalAlignment="Center">
             <controls:RecordingMeterBar x:Name="RowMeter" Height="6" Value="{Binding MeterPosition}" IsVisible="{Binding HasMeter}" />
-          </Grid>
-        </Grid>
+          </wpf:WpfGrid>
+        </wpf:WpfGrid>
       </Button>
     </DataTemplate>
     <DataTemplate DataType="{x:Type rec:RecordingListHeader}">
-      <Grid>
+      <wpf:WpfGrid>
         <wpf:Triggers.Data>
           <wpf:TriggerCollection Names="{wpf:CurrentNames}">
             <wpf:DataTrigger Binding="{Binding IsNote}" Value="True">
@@ -440,17 +440,17 @@
             </wpf:DataTrigger>
           </wpf:TriggerCollection>
         </wpf:Triggers.Data>
-        <DockPanel x:Name="HeaderLine" Margin="0,8,0,8">
+        <wpf:WpfDockPanel x:Name="HeaderLine" Margin="0,8,0,8">
           <CheckBox DockPanel.Dock="Right" Theme="{StaticResource Rec.SmallSwitch}"
                     IsChecked="{Binding DataContext.ShowsOnlyApplicationsWithSound, RelativeSource={RelativeSource AncestorType=Window}}" IsVisible="{Binding HasSwitch}"
                     AutomationProperties.Name="{Binding SwitchText}" loc:ContextHelp.Title="{Binding SwitchText}" loc:ContextHelp.Key="Help_Rec_OnlyWithSound">
             <TextBlock Text="{Binding SwitchText}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Primary}" />
           </CheckBox>
           <TextBlock Text="{Binding Text}" Theme="{StaticResource Rec.Overline}" VerticalAlignment="Center" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <TextBlock x:Name="NoteLine" Text="{Binding Text}" FontSize="12" Margin="12,8" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Secondary}"
                    IsVisible="False" />
-      </Grid>
+      </wpf:WpfGrid>
     </DataTemplate>
   </controls:ChromeWindow.DataTemplates>
   <!-- Titelleiste links: Symbol, „Aufnahme“, Spur -->
@@ -496,12 +496,12 @@
       </ToggleButton>
     </StackPanel>
   </controls:ChromeWindow.TitleBarTrailingContent>
-  <Grid x:Name="ScaledRootGrid">
+  <wpf:WpfGrid x:Name="ScaledRootGrid">
     <Grid.RowDefinitions>
       <RowDefinition Height="*" />
       <RowDefinition Height="112" />
     </Grid.RowDefinitions>
-    <Grid>
+    <wpf:WpfGrid>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="208" />
         <ColumnDefinition Width="420" />
@@ -509,14 +509,14 @@
       </Grid.ColumnDefinitions>
       <!-- ===== Quellenart ===== -->
       <Border Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0" Padding="12,16">
-        <DockPanel>
+        <wpf:WpfDockPanel>
           <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Rec_SourceKinds}" Theme="{StaticResource Rec.Overline}" Margin="12,0,12,10" />
           <Button DockPanel.Dock="Bottom" Command="{Binding RestoreLastSourceCommand}" Cursor="Hand" FocusAdorner="{StaticResource FocusVisual.Accent}"
                   IsVisible="{Binding HasLastSource}" AutomationProperties.Name="{loc:Loc Rec_LastOnTrack}" loc:ContextHelp.Title="{loc:Loc Rec_LastOnTrack}"
                   loc:ContextHelp.Key="Help_Rec_LastSource">
             <Button.Template>
               <ControlTemplate TargetType="Button">
-                <Grid>
+                <wpf:WpfGrid>
                   <wpf:Triggers.Template>
                     <wpf:TriggerCollection Names="{wpf:CurrentNames}">
                       <wpf:Trigger Property="IsPointerOver" Value="True">
@@ -531,7 +531,7 @@
                     <TextBlock Text="{Binding LastSourceText}" FontSize="12" FontWeight="Medium" Margin="0,4,0,0" Foreground="{DynamicResource Brush.Text.Primary}"
                                TextTrimming="CharacterEllipsis" />
                   </StackPanel>
-                </Grid>
+                </wpf:WpfGrid>
               </ControlTemplate>
             </Button.Template>
           </Button>
@@ -543,12 +543,12 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-        </DockPanel>
+        </wpf:WpfDockPanel>
       </Border>
       <!-- ===== Liste der Quellen ===== -->
       <Border Grid.Column="1" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0" Padding="16,16,8,16">
-        <DockPanel>
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,8,12" MinHeight="28">
+        <wpf:WpfDockPanel>
+          <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,8,12" MinHeight="28">
             <Button DockPanel.Dock="Right" Theme="{StaticResource Rec.IconButton}" Margin="8,0,0,0" Command="{Binding ToggleApplicationSearchCommand}"
                     IsVisible="{Binding IsApplicationsPage}" AutomationProperties.Name="{loc:Loc Rec_SearchApps}" loc:ContextHelp.Title="{loc:Loc Rec_SearchApps}"
                     loc:ContextHelp.Key="Help_Rec_SearchApps">
@@ -556,11 +556,11 @@
             </Button>
             <TextBlock DockPanel.Dock="Right" Text="{Binding ListNote}" FontSize="11" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
             <TextBlock Text="{Binding ListTitle}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <TextBox DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Margin="0,0,8,10" Text="{Binding ApplicationFilter, UpdateSourceTrigger=PropertyChanged}"
                    IsVisible="{Binding IsApplicationSearchOpen}" wpf:InputEvents.IsVisibleChanged="SearchBox_IsVisibleChanged"
                    AutomationProperties.Name="{loc:Loc Rec_SearchApps}" loc:ContextHelp.Key="Help_Rec_SearchApps" />
-          <Grid>
+          <wpf:WpfGrid>
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
               <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" AutomationProperties.Name="{Binding ListTitle}" />
             </ScrollViewer>
@@ -569,15 +569,15 @@
               <Button Theme="{StaticResource Rec.Button}" HorizontalAlignment="Left" Margin="0,12,0,0" Content="{Binding EmptyActionText}"
                       Command="{Binding EmptyActionCommand}" IsVisible="{Binding HasEmptyAction}" loc:ContextHelp.Key="Help_Rec_EmptyAction" />
             </StackPanel>
-          </Grid>
-        </DockPanel>
+          </wpf:WpfGrid>
+        </wpf:WpfDockPanel>
       </Border>
       <!-- ===== Einstellungen der gewählten Quelle ===== -->
-      <Grid Grid.Column="2" Margin="24,20">
+      <wpf:WpfGrid Grid.Column="2" Margin="24,20">
         <TextBlock Text="{Binding NoSelectionText}" FontSize="13" LineHeight="20" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Secondary}" MaxWidth="420"
                    HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding ShowsNoSelection}" />
         <!-- ===== Audio-CD: Modus, Titeltabelle, Bereich, Ziel ===== -->
-        <Grid IsVisible="{Binding HasCdPanel}">
+        <wpf:WpfGrid IsVisible="{Binding HasCdPanel}">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -597,8 +597,8 @@
                      TextTrimming="CharacterEllipsis" IsVisible="{Binding HasCdAlbumText}" />
           <Border Grid.Row="2" Margin="0,12,0,0" Padding="6" CornerRadius="5" Background="{DynamicResource Brush.Surface.Panel}"
                   BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" loc:ContextHelp.Title="{loc:Loc Rec_Cd_Tracks}" loc:ContextHelp.Key="Help_Rec_CdTracks">
-            <DockPanel>
-              <Grid DockPanel.Dock="Top" Margin="10,2,10,6">
+            <wpf:WpfDockPanel>
+              <wpf:WpfGrid DockPanel.Dock="Top" Margin="10,2,10,6">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="36" />
                   <ColumnDefinition Width="48" />
@@ -617,13 +617,13 @@
                 <TextBlock Grid.Column="2" Text="{loc:Loc Rec_Cd_ColumnName}" />
                 <TextBlock Grid.Column="3" Text="{loc:Loc Rec_Cd_ColumnLength}" TextAlignment="Right" />
                 <TextBlock Grid.Column="4" Text="{loc:Loc Rec_Cd_ColumnState}" TextAlignment="Right" />
-              </Grid>
+              </wpf:WpfGrid>
               <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl ItemsSource="{Binding CdTracks}" Focusable="False" AutomationProperties.Name="{loc:Loc Rec_Cd_Tracks}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type rec:CdTrackItem}">
                       <Button Theme="{StaticResource Rec.CdRow}" Command="{Binding FocusCommand}" AutomationProperties.Name="{Binding Title}">
-                        <Grid>
+                        <wpf:WpfGrid>
                           <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="36" />
                             <ColumnDefinition Width="48" />
@@ -639,17 +639,17 @@
                           <TextBlock Grid.Column="3" Text="{Binding LengthText}" Theme="{StaticResource Rec.Mono}" TextAlignment="Right" />
                           <controls:RecordingChip Grid.Column="4" HorizontalAlignment="Right" Text="{Binding StateText}" Tone="{Binding StateTone}"
                                                   IsVisible="{Binding HasState}" />
-                        </Grid>
+                        </wpf:WpfGrid>
                       </Button>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </ScrollViewer>
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </Border>
           <!-- Bereich im gewählten Titel (Teilstück) -->
-          <Grid Grid.Row="3" Theme="{StaticResource Rec.FieldRow}" Margin="0,12,0,0" IsVisible="{Binding HasFocusedCdTrack}"
-                loc:ContextHelp.Title="{loc:Loc Rec_Field_CdRange}" loc:ContextHelp.Key="Help_Rec_CdRange">
+          <wpf:WpfGrid Grid.Row="3" Theme="{StaticResource Rec.FieldRow}" Margin="0,12,0,0" IsVisible="{Binding HasFocusedCdTrack}"
+                       loc:ContextHelp.Title="{loc:Loc Rec_Field_CdRange}" loc:ContextHelp.Key="Help_Rec_CdRange">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="120" />
               <ColumnDefinition Width="*" />
@@ -664,10 +664,10 @@
                        Text="{Binding CdRangeEndText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Loc Rec_Cd_RangeTo}" />
               <TextBlock Text="{Binding FocusedCdTrack.Title}" Theme="{StaticResource Rec.Note}" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="200" />
             </StackPanel>
-          </Grid>
+          </wpf:WpfGrid>
           <!-- Ziel (Titel einlesen) -->
-          <Grid Grid.Row="4" Theme="{StaticResource Rec.FieldRow}" IsVisible="{Binding IsCdImportMode}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdTarget}"
-                loc:ContextHelp.Key="Help_Rec_CdTarget">
+          <wpf:WpfGrid Grid.Row="4" Theme="{StaticResource Rec.FieldRow}" IsVisible="{Binding IsCdImportMode}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdTarget}"
+                       loc:ContextHelp.Key="Help_Rec_CdTarget">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="120" />
               <ColumnDefinition Width="*" />
@@ -678,19 +678,19 @@
                             AutomationProperties.Name="{loc:Loc Rec_Field_CdTarget}" />
               <TextBlock Text="{Binding CdTargetNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
             </WrapPanel>
-          </Grid>
+          </wpf:WpfGrid>
           <!-- In Echtzeit: wie es geht -->
           <Border Grid.Row="5" CornerRadius="6" Padding="14,12" Margin="0,0,0,14" Background="{DynamicResource Brush.Accent.Soft}" IsVisible="{Binding IsCdRealtime}">
-            <DockPanel>
+            <wpf:WpfDockPanel>
               <controls:RecordingIconView DockPanel.Dock="Left" Width="16" Height="16" Margin="0,1,0,0" VerticalAlignment="Top" Icon="info"
                                           Stroke="{DynamicResource Brush.Accent.Text}" />
               <TextBlock Text="{loc:Loc Rec_Coach_CdRealtime}" Margin="10,0,0,0" FontSize="12" LineHeight="18" TextWrapping="Wrap"
                          Foreground="{DynamicResource Brush.Text.Primary}" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </Border>
           <!-- Experte: Leseversatz, Wiederholungen, Lesegeschwindigkeit -->
           <StackPanel Grid.Row="6" IsVisible="{Binding ShowsCdExpertFields}">
-            <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdOffset}" loc:ContextHelp.Key="Help_Rec_CdOffset">
+            <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdOffset}" loc:ContextHelp.Key="Help_Rec_CdOffset">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="120" />
                 <ColumnDefinition Width="*" />
@@ -701,8 +701,8 @@
                          Text="{Binding CdReadOffsetSamples, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Loc Rec_Field_CdOffset}" />
                 <TextBlock Text="{loc:Loc Rec_Cd_OffsetNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
               </StackPanel>
-            </Grid>
-            <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdRetries}" loc:ContextHelp.Key="Help_Rec_CdRetries">
+            </wpf:WpfGrid>
+            <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdRetries}" loc:ContextHelp.Key="Help_Rec_CdRetries">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="120" />
                 <ColumnDefinition Width="*" />
@@ -713,8 +713,8 @@
                         TickFrequency="1" Value="{Binding CdMaximumRetries}" AutomationProperties.Name="{loc:Loc Rec_Field_CdRetries}" />
                 <TextBlock Text="{Binding CdMaximumRetries}" Theme="{StaticResource Rec.Mono}" Width="40" Margin="10,0,0,0" />
               </StackPanel>
-            </Grid>
-            <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdSpeed}" loc:ContextHelp.Key="Help_Rec_CdSpeed">
+            </wpf:WpfGrid>
+            <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_CdSpeed}" loc:ContextHelp.Key="Help_Rec_CdSpeed">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="120" />
                 <ColumnDefinition Width="*" />
@@ -722,15 +722,15 @@
               <TextBlock Text="{loc:Loc Rec_Field_CdSpeed}" Theme="{StaticResource Rec.Label}" />
               <ItemsControl Grid.Column="1" Margin="12,0,0,0" Theme="{StaticResource Rec.Segments}" ItemsSource="{Binding CdSpeedChoices}" Height="28"
                             AutomationProperties.Name="{loc:Loc Rec_Field_CdSpeed}" />
-            </Grid>
+            </wpf:WpfGrid>
           </StackPanel>
           <StackPanel Grid.Row="7" Orientation="Horizontal">
             <controls:RecordingIconView Width="14" Height="14" Icon="info" Stroke="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
             <TextBlock Text="{loc:Loc Rec_Cd_Info}" FontSize="11" Margin="8,0,0,0" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
                        TextWrapping="Wrap" />
           </StackPanel>
-        </Grid>
-        <Grid IsVisible="{Binding HasStandardDetail}">
+        </wpf:WpfGrid>
+        <wpf:WpfGrid IsVisible="{Binding HasStandardDetail}">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -739,7 +739,7 @@
             <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
           <!-- Kopf: Symbol, Name, Format, Zustand -->
-          <DockPanel Margin="0,0,0,14">
+          <wpf:WpfDockPanel Margin="0,0,0,14">
             <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="12,0,0,0">
               <controls:RecordingChip HorizontalAlignment="Right" Text="{Binding StatusText}" Tone="{Binding StatusTone}" IconName="{Binding StatusIcon}"
                                       loc:ContextHelp.Title="{Binding StatusText}" loc:ContextHelp.Key="Help_Rec_Status" />
@@ -756,7 +756,7 @@
               <TextBlock Text="{Binding DetailFormat}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="12" Margin="0,4,0,0"
                          Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
-          </DockPanel>
+          </wpf:WpfDockPanel>
           <Border Grid.Row="1" Height="1" Background="{DynamicResource Brush.Border}" Margin="0,0,0,14" />
           <!-- Hinweis oben (Programme) -->
           <Border Grid.Row="2" x:Name="TopCoach" CornerRadius="6" Padding="14,12" Margin="0,0,0,14" IsVisible="{Binding HasTopCoach}">
@@ -777,7 +777,7 @@
           <!-- Felder -->
           <StackPanel Grid.Row="3">
             <StackPanel IsVisible="{Binding ShowsStandardFields}">
-              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Channel}" loc:ContextHelp.Key="Help_Rec_Channel">
+              <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Channel}" loc:ContextHelp.Key="Help_Rec_Channel">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="120" />
                   <ColumnDefinition Width="*" />
@@ -788,8 +788,8 @@
                                 AutomationProperties.Name="{loc:Loc Rec_Field_Channel}" />
                   <TextBlock Text="{Binding ChannelNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" IsVisible="{Binding HasChannelNote}" />
                 </WrapPanel>
-              </Grid>
-              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Gain}" loc:ContextHelp.Key="Help_Rec_Gain">
+              </wpf:WpfGrid>
+              <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Gain}" loc:ContextHelp.Key="Help_Rec_Gain">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="120" />
                   <ColumnDefinition Width="*" />
@@ -802,8 +802,8 @@
                   <TextBlock Text="{Binding GainText}" Theme="{StaticResource Rec.Mono}" Width="64" Margin="10,0,0,0" />
                   <TextBlock Text="{loc:Loc Rec_Gain_Note}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
                 </StackPanel>
-              </Grid>
-              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Monitor}" loc:ContextHelp.Key="Help_Rec_Monitor">
+              </wpf:WpfGrid>
+              <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Monitor}" loc:ContextHelp.Key="Help_Rec_Monitor">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="120" />
                   <ColumnDefinition Width="*" />
@@ -814,8 +814,8 @@
                                 AutomationProperties.Name="{loc:Loc Rec_Field_Monitor}" />
                   <TextBlock Text="{Binding MonitorNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" IsVisible="{Binding HasMonitorNote}" />
                 </WrapPanel>
-              </Grid>
-              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_ProjectRate}" loc:ContextHelp.Key="Help_Rec_ProjectRate">
+              </wpf:WpfGrid>
+              <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_ProjectRate}" loc:ContextHelp.Key="Help_Rec_ProjectRate">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="120" />
                   <ColumnDefinition Width="*" />
@@ -825,11 +825,11 @@
                   <TextBlock Text="{Binding ProjectRateText}" Theme="{StaticResource Rec.Mono}" />
                   <TextBlock Text="{Binding ProjectRateNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
                 </StackPanel>
-              </Grid>
+              </wpf:WpfGrid>
             </StackPanel>
             <!-- Experte -->
             <StackPanel IsVisible="{Binding ShowsExpertFields}">
-              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Phase}" loc:ContextHelp.Key="Help_Rec_Phase">
+              <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Phase}" loc:ContextHelp.Key="Help_Rec_Phase">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="120" />
                   <ColumnDefinition Width="*" />
@@ -837,9 +837,9 @@
                 <TextBlock Text="{loc:Loc Rec_Field_Phase}" Theme="{StaticResource Rec.Label}" />
                 <CheckBox Grid.Column="1" Margin="12,0,0,0" Theme="{StaticResource CheckBox.Switch}" HorizontalAlignment="Left" IsChecked="{Binding InvertsPhase}"
                           AutomationProperties.Name="{loc:Loc Rec_Field_Phase}" />
-              </Grid>
-              <Grid Theme="{StaticResource Rec.FieldRow}" IsVisible="{Binding HasRawSignalField}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Raw}"
-                    loc:ContextHelp.Key="Help_Rec_Raw">
+              </wpf:WpfGrid>
+              <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" IsVisible="{Binding HasRawSignalField}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Raw}"
+                           loc:ContextHelp.Key="Help_Rec_Raw">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="120" />
                   <ColumnDefinition Width="*" />
@@ -850,8 +850,8 @@
                             AutomationProperties.Name="{loc:Loc Rec_Field_Raw}" />
                   <TextBlock Text="{Binding RawSignalNote}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
                 </StackPanel>
-              </Grid>
-              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Latency}" loc:ContextHelp.Key="Help_Rec_Latency">
+              </wpf:WpfGrid>
+              <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Latency}" loc:ContextHelp.Key="Help_Rec_Latency">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="120" />
                   <ColumnDefinition Width="*" />
@@ -864,15 +864,15 @@
                   <TextBlock Text="{Binding LatencyOffsetText}" Theme="{StaticResource Rec.Mono}" Width="72" Margin="10,0,0,0" />
                   <TextBlock Text="{loc:Loc Rec_Latency_Note}" Theme="{StaticResource Rec.Note}" Margin="10,0,0,0" />
                 </StackPanel>
-              </Grid>
-              <Grid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Buffer}" loc:ContextHelp.Key="Help_Rec_Buffer">
+              </wpf:WpfGrid>
+              <wpf:WpfGrid Theme="{StaticResource Rec.FieldRow}" loc:ContextHelp.Title="{loc:Loc Rec_Field_Buffer}" loc:ContextHelp.Key="Help_Rec_Buffer">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="120" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="{loc:Loc Rec_Field_Buffer}" Theme="{StaticResource Rec.Label}" />
                 <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="{Binding BufferText}" Theme="{StaticResource Rec.Mono}" TextTrimming="CharacterEllipsis" />
-              </Grid>
+              </wpf:WpfGrid>
             </StackPanel>
           </StackPanel>
           <!-- Unten: Hinweis des Coaches oder Zeile zum Recht am Wort -->
@@ -898,14 +898,14 @@
                          TextWrapping="Wrap" />
             </StackPanel>
           </StackPanel>
-        </Grid>
-      </Grid>
-    </Grid>
+        </wpf:WpfGrid>
+      </wpf:WpfGrid>
+    </wpf:WpfGrid>
     <!-- ===== Pegelleiste ===== -->
     <Border Grid.Row="1" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="16,12">
-      <Grid>
+      <wpf:WpfGrid>
         <!-- Einlesen einer Audio-CD: Titel, Geschwindigkeit, Fortschritt, Abbrechen und Einlesen -->
-        <DockPanel VerticalAlignment="Center" IsVisible="{Binding IsCdImportFooter}">
+        <wpf:WpfDockPanel VerticalAlignment="Center" IsVisible="{Binding IsCdImportFooter}">
           <StackPanel DockPanel.Dock="Left" Width="150" VerticalAlignment="Center">
             <TextBlock Text="{loc:Loc Rec_Cd_Import}" Theme="{StaticResource Rec.Overline}" />
             <TextBlock Text="{Binding CdProgressTitle}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" />
@@ -914,16 +914,16 @@
           </StackPanel>
           <StackPanel DockPanel.Dock="Left" Width="600" Margin="20,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rec_Cd_Import}"
                       loc:ContextHelp.Key="Help_Rec_CdProgress">
-            <Grid Height="14">
+            <wpf:WpfGrid Height="14">
               <Border CornerRadius="2" Background="{DynamicResource Brush.Surface.Lane}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" />
               <Border CornerRadius="2" Margin="1" HorizontalAlignment="Left" Background="{DynamicResource Brush.Accent}"
                       Width="{Binding CdProgress, Converter={StaticResource FractionToLength}, ConverterParameter=598}" />
-            </Grid>
-            <DockPanel Margin="0,6,0,0">
+            </wpf:WpfGrid>
+            <wpf:WpfDockPanel Margin="0,6,0,0">
               <TextBlock DockPanel.Dock="Right" Text="{Binding CdRemainingText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="10.5"
                          Foreground="{DynamicResource Brush.Text.Secondary}" />
               <TextBlock Text="{Binding CdTimeText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="10.5" Foreground="{DynamicResource Brush.Text.Secondary}" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
             <Button Theme="{StaticResource Rec.FlatButton}" Content="{loc:Loc Rec_Cd_Cancel}" Command="{Binding CancelCdImportCommand}"
@@ -931,8 +931,8 @@
             <Button Theme="{StaticResource Rec.PrimaryButton}" Margin="8,0,0,0" Content="{Binding CdImportButtonText}" Command="{Binding ImportCdCommand}"
                     loc:ContextHelp.Title="{Binding CdImportButtonText}" loc:ContextHelp.Key="Help_Rec_CdImport" />
           </StackPanel>
-        </DockPanel>
-        <DockPanel VerticalAlignment="Center" IsVisible="{Binding IsMeterFooter}">
+        </wpf:WpfDockPanel>
+        <wpf:WpfDockPanel VerticalAlignment="Center" IsVisible="{Binding IsMeterFooter}">
           <!-- Spitze -->
           <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rec_Peak}" loc:ContextHelp.Key="Help_Rec_Peak">
             <TextBlock Text="{loc:Loc Rec_Meter}" Theme="{StaticResource Rec.Overline}" />
@@ -956,8 +956,8 @@
             <TextBlock Text="{loc:Loc Rec_Peak}" FontSize="10.5" Margin="0,6,0,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
           </StackPanel>
           <!-- Großer Pegel 600 px mit Zielbereich (−18 … −6 dBFS) und Skala -->
-          <Grid DockPanel.Dock="Left" Width="600" Margin="20,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rec_Meter_Title}"
-                loc:ContextHelp.Key="Help_Rec_Meter">
+          <wpf:WpfGrid DockPanel.Dock="Left" Width="600" Margin="20,0,0,0" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rec_Meter_Title}"
+                       loc:ContextHelp.Key="Help_Rec_Meter">
             <Grid.RowDefinitions>
               <RowDefinition Height="14" />
               <RowDefinition Height="4" />
@@ -993,7 +993,7 @@
               <TextBlock Canvas.Left="558" Text="−3" />
               <TextBlock Canvas.Left="588" Text="0" />
             </Canvas>
-          </Grid>
+          </wpf:WpfGrid>
           <!-- Urteil und Probe -->
           <StackPanel Margin="20,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">
             <StackPanel Orientation="Horizontal" loc:ContextHelp.Title="{loc:Loc Rec_Meter_Title}" loc:ContextHelp.Key="Help_Rec_Verdict">
@@ -1051,8 +1051,8 @@
               </StackPanel>
             </Button>
           </StackPanel>
-        </DockPanel>
-      </Grid>
+        </wpf:WpfDockPanel>
+      </wpf:WpfGrid>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </controls:ChromeWindow>

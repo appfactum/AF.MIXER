@@ -71,7 +71,7 @@
       </Setter>
     </ControlTheme>
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Surface.Base}" DataContext="{Binding SettingsPage}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Surface.Base}" DataContext="{Binding SettingsPage}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="250" />
       <ColumnDefinition Width="*" />
@@ -83,15 +83,15 @@
     <!-- ===== Fußzeile: sofort übernommen, Standardwerte ===== -->
     <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0"
             Padding="16,0">
-      <DockPanel VerticalAlignment="Center">
+      <wpf:WpfDockPanel VerticalAlignment="Center">
         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Foreground="{DynamicResource Brush.Accent.Text}" Content="{loc:Loc Settings_ResetAll}"
                 Command="{Binding ResetAllCommand}" loc:ContextHelp.Key="Help_SettingsResetAll" />
         <TextBlock Text="{loc:Loc Settings_FooterHint}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <!-- ===== Kategorien ===== -->
     <Border Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0" Padding="14,18">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <Button DockPanel.Dock="Top" Theme="{StaticResource Button.MenuText}" Foreground="{DynamicResource Brush.Accent.Text}" HorizontalAlignment="Left"
                 Margin="0,0,0,10" Command="{Binding DataContext.CloseSettingsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                 loc:ContextHelp.Key="Help_CloseSettings">
@@ -137,11 +137,11 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <!-- ===== Inhalt ===== -->
     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="28,22">
-      <Grid MaxWidth="1180" HorizontalAlignment="Stretch">
+      <wpf:WpfGrid MaxWidth="1180" HorizontalAlignment="Stretch">
         <!-- Allgemein -->
         <StackPanel IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumToVisibility}, ConverterParameter={x:Static viewModels:SettingsCategory.General}, Mode=OneWay}">
           <TextBlock Text="{loc:Loc SettingsCategory_General}" Theme="{StaticResource Text.SettingsHeading}" />
@@ -202,7 +202,7 @@
                 <TextBlock Text="{loc:Loc Settings_Saving}" Theme="{StaticResource Text.CardTitle}" />
                 <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_Autosave}" IsChecked="{Binding IsAutosaveEnabled}"
                           loc:ContextHelp.Key="Help_SettingsAutosave" />
-                <DockPanel Margin="0,8,0,0" IsEnabled="{Binding IsAutosaveEnabled}">
+                <wpf:WpfDockPanel Margin="0,8,0,0" IsEnabled="{Binding IsAutosaveEnabled}">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Settings_AutosaveInterval}" Width="150" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
                   <TextBlock DockPanel.Dock="Right" Theme="{StaticResource Text.Value}" Width="60" TextAlignment="Right" VerticalAlignment="Center">
                     <Run Text="{Binding AutosaveIntervalMinutes, Mode=OneWay}" />
@@ -210,21 +210,21 @@
                   </TextBlock>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="1" Maximum="30" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1"
                           Value="{Binding AutosaveIntervalMinutes}" loc:ContextHelp.Key="Help_SettingsAutosaveInterval" />
-                </DockPanel>
-                <DockPanel Margin="0,8,0,0">
+                </wpf:WpfDockPanel>
+                <wpf:WpfDockPanel Margin="0,8,0,0">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Settings_Backups}" Width="150" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
                   <TextBlock DockPanel.Dock="Right" Text="{Binding BackupCount}" Theme="{StaticResource Text.Value}" Width="60" TextAlignment="Right"
                              VerticalAlignment="Center" />
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="1"
                           Value="{Binding BackupCount}" loc:ContextHelp.Key="Help_Backups" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <TextBlock Text="{loc:Loc Settings_ProjectsFolder}" Theme="{StaticResource Text.SettingLabel}" />
-                <DockPanel loc:ContextHelp.Key="Help_ProjectsFolder">
+                <wpf:WpfDockPanel loc:ContextHelp.Key="Help_ProjectsFolder">
                   <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc ProjectSettings_Browse}" Click="ChooseProjectsFolder_Click"
                           Margin="8,0,0,0" Padding="12,0" />
                   <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding ProjectsFolder, UpdateSourceTrigger=LostFocus}"
                            AutomationProperties.Name="{loc:Loc Settings_ProjectsFolder}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <TextBlock Text="{loc:Loc WorkFolder_Moving}" Theme="{StaticResource Text.Small}" Margin="0,6,0,0" Foreground="{DynamicResource Brush.Accent}"
                            IsVisible="{Binding DataContext.IsMovingWorkFolder, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 <TextBlock Text="{loc:Loc Settings_ProjectsFolderHint}" Theme="{StaticResource Text.SettingHint}" Margin="0,6,0,0" />
@@ -281,7 +281,7 @@
                               AutomationProperties.Name="{Binding}" loc:ContextHelp.Title="{Binding}" loc:ContextHelp.Key="Help_Accent">
                         <Button.Template>
                           <ControlTemplate TargetType="Button">
-                            <Grid>
+                            <wpf:WpfGrid>
                               <wpf:Triggers.Template>
                                 <wpf:TriggerCollection Names="{wpf:CurrentNames}">
                                   <wpf:DataTrigger Value="True">
@@ -297,7 +297,7 @@
                               </wpf:Triggers.Template>
                               <Ellipse Fill="{Binding Converter={StaticResource AccentToBrush}}" />
                               <Ellipse x:Name="Ring" Stroke="{DynamicResource Brush.Text.Primary}" StrokeThickness="2" Margin="-4" IsVisible="False" />
-                            </Grid>
+                            </wpf:WpfGrid>
                           </ControlTemplate>
                         </Button.Template>
                       </Button>
@@ -309,26 +309,26 @@
             <controls:Plate Theme="{StaticResource Border.SettingsCard}">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Settings_UiScale}" Theme="{StaticResource Text.CardTitle}" />
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <TextBlock DockPanel.Dock="Right" Text="{Binding Value, ElementName=UiScaleSlider, StringFormat={}{0:0} %}" Theme="{StaticResource Text.Value}"
                              Width="60" TextAlignment="Right" VerticalAlignment="Center" />
                   <!-- Die Größe gilt erst beim Loslassen: Sonst wüchse die Oberfläche beim Ziehen und der Regler liefe unter der Maus davon. -->
                   <Slider x:Name="UiScaleSlider" Theme="{StaticResource Slider.Volume}" Minimum="90" Maximum="200" SmallChange="10" LargeChange="10"
                           IsSnapToTickEnabled="True" TickFrequency="10" Value="{Binding UiScalePercent, UpdateSourceTrigger=Explicit}" loc:SliderCommit.OnRelease="True"
                           AutomationProperties.Name="{loc:Loc Settings_UiScale}" loc:ContextHelp.Key="Help_SettingsUiScale" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </StackPanel>
             </controls:Plate>
             <controls:Plate Theme="{StaticResource Border.SettingsCard}">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Settings_FontSize}" Theme="{StaticResource Text.CardTitle}" />
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <TextBlock DockPanel.Dock="Right" Text="{Binding Value, ElementName=FontScaleSlider, StringFormat={}{0:0} %}" Theme="{StaticResource Text.Value}"
                              Width="60" TextAlignment="Right" VerticalAlignment="Center" />
                   <Slider x:Name="FontScaleSlider" Theme="{StaticResource Slider.Volume}" Minimum="90" Maximum="150" SmallChange="5" LargeChange="10"
                           IsSnapToTickEnabled="True" TickFrequency="5" Value="{Binding FontScalePercent, UpdateSourceTrigger=Explicit}" loc:SliderCommit.OnRelease="True"
                           AutomationProperties.Name="{loc:Loc Settings_FontSize}" loc:ContextHelp.Key="Help_SettingsFontSize" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </StackPanel>
             </controls:Plate>
           </controls:MasonryPanel>
@@ -341,7 +341,7 @@
                 <ItemsControl ItemsSource="{Binding AreaLevels}" Margin="0,8,0,0">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type viewModels:AreaLevelSettingViewModel}">
-                      <DockPanel Margin="0,0,0,14" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_AreaLevel">
+                      <wpf:WpfDockPanel Margin="0,0,0,14" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="Help_AreaLevel">
                         <Border DockPanel.Dock="Right" Theme="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center">
                           <StackPanel Orientation="Horizontal">
                             <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Beginner}"
@@ -356,7 +356,7 @@
                           <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" />
                           <TextBlock Text="{Binding Description}" Theme="{StaticResource Text.SettingHint}" />
                         </StackPanel>
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -463,12 +463,12 @@
             <controls:Plate Theme="{StaticResource Border.SettingsCard}">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Settings_RecordingOffset}" Theme="{StaticResource Text.CardTitle}" />
-                <DockPanel loc:ContextHelp.Key="Help_RecordingOffset">
+                <wpf:WpfDockPanel loc:ContextHelp.Key="Help_RecordingOffset">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding RecordingOffsetText}" Theme="{StaticResource Text.Value}" Width="72" TextAlignment="Right"
                              VerticalAlignment="Center" />
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="-200" Maximum="200" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True"
                           TickFrequency="1" Value="{Binding RecordingOffsetMilliseconds}" AutomationProperties.Name="{loc:Loc Settings_RecordingOffset}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <TextBlock Text="{loc:Loc Settings_RecordingOffsetHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
                 <!-- Kopfhörer-Hinweis und Latenzmessung per Kabel -->
                 <Border Margin="0,10,0,0" Padding="10,6" CornerRadius="{StaticResource Radius.Md}" loc:ContextHelp.Key="Help_HeadphoneHint"
@@ -492,12 +492,12 @@
                             loc:ContextHelp.Key="Help_LatencyMeasure">
                   <TextBlock Text="{loc:Loc Latency_Title}" Theme="{StaticResource Text.BodyStrong}" />
                   <TextBlock Text="{loc:Loc Latency_Hint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,2,0,6" />
-                  <DockPanel>
+                  <wpf:WpfDockPanel>
                     <Button DockPanel.Dock="Left" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Latency_Start}" Command="{Binding StartCommand}"
                             Padding="12,0" />
                     <ProgressBar Margin="10,0,0,0" Height="6" VerticalAlignment="Center" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
                                  IsVisible="{Binding IsRunning}" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <TextBlock Text="{Binding ResultText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" />
                 </StackPanel>
               </StackPanel>
@@ -508,12 +508,12 @@
                 <ItemsControl ItemsSource="{Binding LoopFolders}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <DockPanel Margin="0,0,0,4">
+                      <wpf:WpfDockPanel Margin="0,0,0,4">
                         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕"
                                 Command="{Binding DataContext.RemoveLoopFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 CommandParameter="{Binding}" AutomationProperties.Name="{loc:Loc Settings_RemoveFolder}" loc:ContextHelp.Key="Help_SettingsRemoveFolder" />
                         <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -534,10 +534,10 @@
                 <ItemsControl ItemsSource="{Binding MidiDeviceNames}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <DockPanel Margin="0,0,0,6">
+                      <wpf:WpfDockPanel Margin="0,0,0,6">
                         <TextBlock DockPanel.Dock="Left" Theme="{StaticResource Text.Icon}" Text="&#xEC4F;" Margin="0,0,10,0" />
                         <TextBlock Text="{Binding}" />
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -548,7 +548,7 @@
             <controls:Plate Theme="{StaticResource Border.SettingsCard}" loc:ContextHelp.Key="Help_Mackie">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Mackie_Title}" Theme="{StaticResource Text.CardTitle}" />
-                <DockPanel Margin="0,0,0,4">
+                <wpf:WpfDockPanel Margin="0,0,0,4">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Mackie_Input}" Width="90" VerticalAlignment="Center" />
                   <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
                           AutomationProperties.Name="{loc:Loc Mackie_Input}">
@@ -559,8 +559,8 @@
                       <Run Text="{Binding MackieInputText, Mode=OneWay}" />
                     </TextBlock>
                   </Button>
-                </DockPanel>
-                <DockPanel Margin="0,0,0,6">
+                </wpf:WpfDockPanel>
+                <wpf:WpfDockPanel Margin="0,0,0,6">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Mackie_Output}" Width="90" VerticalAlignment="Center" />
                   <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
                           AutomationProperties.Name="{loc:Loc Mackie_Output}">
@@ -571,7 +571,7 @@
                       <Run Text="{Binding MackieOutputText, Mode=OneWay}" />
                     </TextBlock>
                   </Button>
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <TextBlock Text="{Binding MackieStatusText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
                 <TextBlock Text="{loc:Loc Mackie_Hint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,6,0,0" />
               </StackPanel>
@@ -593,7 +593,7 @@
             <controls:Plate Theme="{StaticResource Border.SettingsCard}">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Settings_ShortcutsHint}" Theme="{StaticResource Text.SettingHint}" />
-                <DockPanel Margin="0,4,0,4" loc:ContextHelp.Key="Help_KeymapTemplate">
+                <wpf:WpfDockPanel Margin="0,4,0,4" loc:ContextHelp.Key="Help_KeymapTemplate">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Settings_KeymapTemplate}" VerticalAlignment="Center" Margin="0,0,8,0" />
                   <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
                           AutomationProperties.Name="{loc:Loc Settings_KeymapTemplate}">
@@ -604,7 +604,7 @@
                       <Run Text="{Binding KeymapTemplateName, Mode=OneWay}" />
                     </TextBlock>
                   </Button>
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <TextBox Theme="{StaticResource TextBox.Search}" Text="{Binding ShortcutFilter, UpdateSourceTrigger=PropertyChanged}" Width="320"
                          HorizontalAlignment="Left" Margin="0,4,0,8" AutomationProperties.Name="{loc:Loc Browser_Search}"
                          loc:ContextHelp.Key="Help_SettingsShortcutSearch" />
@@ -612,7 +612,7 @@
                 <ItemsControl ItemsSource="{Binding FilteredShortcuts}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type viewModels:ShortcutSettingViewModel}">
-                      <DockPanel Margin="0,0,0,4">
+                      <wpf:WpfDockPanel Margin="0,0,0,4">
                         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕" Command="{Binding ClearCommand}"
                                 loc:ContextHelp.Title="{loc:Loc Settings_ShortcutClear}" AutomationProperties.Name="{loc:Loc Settings_ShortcutClear}"
                                 loc:ContextHelp.Key="Help_SettingsShortcutClear" />
@@ -621,14 +621,14 @@
                                 loc:ContextHelp.Key="Help_SettingsShortcutReset" />
                         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" MinWidth="150" Margin="8,0,4,0" Command="{Binding StartRecordingCommand}"
                                 loc:ContextHelp.Title="{loc:Loc Settings_ShortcutRecord}" loc:ContextHelp.Key="Help_ShortcutRecord">
-                          <Grid>
+                          <wpf:WpfGrid>
                             <TextBlock Text="{Binding ShortcutText}" IsVisible="{Binding IsRecording, Converter={StaticResource InverseBooleanToVisibility}}" />
                             <TextBlock Text="{loc:Loc Settings_ShortcutPress}" Foreground="{DynamicResource Brush.Accent.Text}" IsVisible="{Binding IsRecording}" />
-                          </Grid>
+                          </wpf:WpfGrid>
                         </Button>
                         <TextBlock DockPanel.Dock="Left" Text="{Binding Group}" Theme="{StaticResource Text.Caption}" Width="96" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -687,12 +687,12 @@
                 <ItemsControl ItemsSource="{Binding PluginFolders}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <DockPanel Margin="0,0,0,4">
+                      <wpf:WpfDockPanel Margin="0,0,0,4">
                         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕"
                                 Command="{Binding DataContext.RemovePluginFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 CommandParameter="{Binding}" AutomationProperties.Name="{loc:Loc Settings_RemoveFolder}" loc:ContextHelp.Key="Help_SettingsRemoveFolder" />
                         <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -738,7 +738,7 @@
                 <ItemsControl ItemsSource="{Binding SampleLibrary.Rows}" Focusable="False" loc:ContextHelp.Key="Help_SampleLibrary">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <Grid Margin="0,4">
+                      <wpf:WpfGrid Margin="0,4">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="*" />
                           <ColumnDefinition Width="80" />
@@ -757,15 +757,15 @@
                         <TextBlock Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="8,0,0,0" />
                         <Button Grid.Column="2" Theme="{StaticResource Button.Secondary}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" MinWidth="96"
                                 VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
-                      </Grid>
+                      </wpf:WpfGrid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <DockPanel Margin="0,8,0,0">
+                <wpf:WpfDockPanel Margin="0,8,0,0">
                   <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc SampleLibrary_DownloadAll}"
                           Command="{Binding SampleLibrary.DownloadAllCommand}" MinWidth="96" />
                   <TextBlock Text="{Binding SampleLibrary.UsedSpaceText}" VerticalAlignment="Center" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <TextBlock Text="{Binding SampleLibrary.SourceText}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,8,0,0" />
               </StackPanel>
             </controls:Plate>
@@ -779,7 +779,7 @@
               <StackPanel>
                 <TextBlock Text="{loc:Loc Stems_SettingsModels}" Theme="{StaticResource Text.CardTitle}" />
                 <TextBlock Text="{loc:Loc Stems_SettingsIntro}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-                <Grid Margin="0,0,0,4">
+                <wpf:WpfGrid Margin="0,0,0,4">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="90" />
@@ -787,11 +787,11 @@
                   </Grid.ColumnDefinitions>
                   <TextBlock Text="{loc:Loc Stems_ColumnModel}" Theme="{StaticResource Text.Overline}" />
                   <TextBlock Grid.Column="1" Text="{loc:Loc Stems_ColumnSize}" Theme="{StaticResource Text.Overline}" />
-                </Grid>
+                </wpf:WpfGrid>
                 <ItemsControl ItemsSource="{Binding Stems.Rows}" Focusable="False" loc:ContextHelp.Key="Help_Stems_Models">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type stems:StemModelRowViewModel}">
-                      <Grid Margin="0,4">
+                      <wpf:WpfGrid Margin="0,4">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="*" />
                           <ColumnDefinition Width="90" />
@@ -808,7 +808,7 @@
                         </RadioButton>
                         <TextBlock Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center" />
                         <Button Grid.Column="2" Theme="{StaticResource Button.Secondary}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" MinWidth="96" />
-                      </Grid>
+                      </wpf:WpfGrid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -859,14 +859,14 @@
             <controls:Plate Theme="{StaticResource Border.SettingsCard}">
               <StackPanel>
                 <TextBlock Text="{loc:Loc Settings_LoudnessTarget}" Theme="{StaticResource Text.CardTitle}" />
-                <DockPanel>
+                <wpf:WpfDockPanel>
                   <TextBlock DockPanel.Dock="Right" Theme="{StaticResource Text.Value}" Width="72" TextAlignment="Right" VerticalAlignment="Center">
                     <Run Text="{Binding LoudnessTargetLufs, Mode=OneWay}" />
                     <Run Text=" LUFS" />
                   </TextBlock>
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="-24" Maximum="-8" SmallChange="1" LargeChange="2" IsSnapToTickEnabled="True" TickFrequency="1"
                           Value="{Binding LoudnessTargetLufs}" loc:ContextHelp.Key="Help_SettingsLoudnessTarget" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <TextBlock Text="{loc:Loc Settings_LoudnessTargetHint}" Theme="{StaticResource Text.SettingHint}" />
               </StackPanel>
             </controls:Plate>
@@ -876,12 +876,12 @@
                 <ItemsControl ItemsSource="{Binding SoundFolders}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <DockPanel Margin="0,0,0,4">
+                      <wpf:WpfDockPanel Margin="0,0,0,4">
                         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="✕"
                                 Command="{Binding DataContext.RemoveSoundFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 CommandParameter="{Binding}" AutomationProperties.Name="{loc:Loc Settings_RemoveFolder}" loc:ContextHelp.Key="Help_SettingsRemoveFolder" />
                         <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -895,7 +895,7 @@
                 <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_Precompute}" loc:ContextHelp.Key="Help_Precompute"
                           IsChecked="{Binding DataContext.IsPrecomputeEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 <TextBlock Text="{loc:Loc Settings_PrecomputeHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
-                <DockPanel Margin="0,8,0,0" IsEnabled="{Binding DataContext.IsPrecomputeEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                <wpf:WpfDockPanel Margin="0,8,0,0" IsEnabled="{Binding DataContext.IsPrecomputeEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Settings_PrecomputeInterval}" Width="150" TextWrapping="Wrap" VerticalAlignment="Center"
                              Margin="0,0,8,0" />
                   <TextBlock DockPanel.Dock="Right" Theme="{StaticResource Text.Value}" Width="60" TextAlignment="Right" VerticalAlignment="Center">
@@ -905,7 +905,7 @@
                   <Slider Theme="{StaticResource Slider.Volume}" Minimum="2" Maximum="120" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="1"
                           Value="{Binding PrecomputeCheckIntervalSeconds}" loc:ContextHelp.Key="Help_PrecomputeInterval"
                           AutomationProperties.Name="{loc:Loc Settings_PrecomputeInterval}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc Settings_DiagnosticsLog}" loc:ContextHelp.Key="Help_DiagnosticsLog"
                           IsChecked="{Binding DataContext.IsDiagnosticsLogEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 <TextBlock Text="{loc:Loc Settings_DiagnosticsLogHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" />
@@ -924,7 +924,7 @@
             </controls:Plate>
           </controls:MasonryPanel>
         </StackPanel>
-      </Grid>
+      </wpf:WpfGrid>
     </ScrollViewer>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

@@ -38,7 +38,7 @@
       </Button>
     </DataTemplate>
     <DataTemplate x:Key="CardSliderTemplate" DataType="{x:Type cards:CardSliderViewModel}">
-      <Grid Height="30" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+      <wpf:WpfGrid Height="30" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="112" />
           <ColumnDefinition Width="*" />
@@ -49,10 +49,10 @@
                 SmallChange="{Binding Step}" LargeChange="{Binding Step}" Value="{Binding Value, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}"
                 loc:SliderChange.BeginCommand="{Binding BeginCommand}" loc:SliderChange.EndCommand="{Binding EndCommand}" />
         <TextBlock Grid.Column="2" Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" TextAlignment="Right" VerticalAlignment="Center" />
-      </Grid>
+      </wpf:WpfGrid>
     </DataTemplate>
     <DataTemplate x:Key="CardStepperTemplate" DataType="{x:Type cards:CardStepperViewModel}">
-      <Grid Height="32" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+      <wpf:WpfGrid Height="32" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="112" />
           <ColumnDefinition Width="Auto" />
@@ -65,10 +65,10 @@
         <TextBlock Grid.Column="2" Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" TextAlignment="Center" VerticalAlignment="Center" />
         <Button Grid.Column="3" Theme="{StaticResource Button.Secondary}" Content="+" Width="34" Height="26" MinHeight="26" Padding="0"
                 Command="{Binding IncreaseCommand}" AutomationProperties.Name="{Binding Title, StringFormat={}{0} +}" />
-      </Grid>
+      </wpf:WpfGrid>
     </DataTemplate>
     <DataTemplate x:Key="CardChoiceTemplate" DataType="{x:Type cards:CardChoiceViewModel}">
-      <Grid Height="34" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
+      <wpf:WpfGrid Height="34" loc:ContextHelp.Title="{Binding Title}" loc:ContextHelp.Key="{Binding HelpKey}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="112" />
           <ColumnDefinition Width="*" />
@@ -89,20 +89,20 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </Border>
-      </Grid>
+      </wpf:WpfGrid>
     </DataTemplate>
     <!-- Ein weiterer Befehl; mit ▸ öffnet er sein Untermenü daneben. -->
     <DataTemplate x:Key="CardEntryTemplate" DataType="{x:Type menus:MenuEntryViewModel}">
       <Button Theme="{StaticResource Button.MenuText}" controls:ButtonContent.Fills="True" Height="28" Padding="8,0" Margin="-8,0" Command="{Binding Command}"
               Click="CardEntry_Click" loc:ContextHelp.Key="{Binding HelpKey}" AutomationProperties.Name="{Binding Title}">
-        <DockPanel>
+        <wpf:WpfDockPanel>
           <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Theme="{StaticResource Text.Icon}" Text="&#xE76C;" FontSize="10" Margin="8,0,0,0"
                      IsVisible="{Binding HasChildren}" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding ShortcutText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
           <TextBlock DockPanel.Dock="Right" Theme="{StaticResource Text.Icon}" Text="&#xE73E;" FontSize="12" Margin="8,0,0,0" IsVisible="{Binding IsChecked}" />
           <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FontSize.Small}" Foreground="{DynamicResource Brush.Text.Primary}" VerticalAlignment="Center"
                      TextTrimming="CharacterEllipsis" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
       </Button>
     </DataTemplate>
   </UserControl.Resources>

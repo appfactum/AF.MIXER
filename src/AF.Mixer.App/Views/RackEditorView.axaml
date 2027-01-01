@@ -22,13 +22,13 @@
               </wpf:Trigger>
             </wpf:TriggerCollection>
           </wpf:Triggers.Data>
-          <DockPanel VerticalAlignment="Center">
-            <Grid DockPanel.Dock="Left" Width="72" Margin="0,0,10,0">
+          <wpf:WpfDockPanel VerticalAlignment="Center">
+            <wpf:WpfGrid DockPanel.Dock="Left" Width="72" Margin="0,0,10,0">
               <controls:RackModuleThumbnail Descriptor="{Binding Descriptor}" Height="56" HorizontalAlignment="Left" />
-            </Grid>
+            </wpf:WpfGrid>
             <TextBlock DockPanel.Dock="Right" Text="{Binding WidthText}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" />
             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text.Primary}" />
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </Border>
       </DataTemplate>
       <!-- Eine Gruppe im Browser. -->
@@ -43,7 +43,7 @@
   <UserControl.DataTemplates>
     <wpf:DictionaryTemplates Source="avares://AF.Mixer/Views/SoundEditorResources.axaml" />
   </UserControl.DataTemplates>
-  <DockPanel Background="{DynamicResource Brush.Surface.Base}">
+  <wpf:WpfDockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopfleiste -->
     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
       <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Rack_Pages">
@@ -105,13 +105,13 @@
       <TextBlock Text="{Binding Notes}" ToolTip.Tip="{Binding Notes}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" MaxWidth="520"
                  VerticalAlignment="Center" Margin="0,0,0,6" IsVisible="{Binding HasNotes}" />
     </WrapPanel>
-    <Grid>
+    <wpf:WpfGrid>
       <!-- Seite Klänge -->
-      <Grid IsVisible="{Binding IsPresetsPage}">
+      <wpf:WpfGrid IsVisible="{Binding IsPresetsPage}">
         <views:FmPresetsView DataContext="{Binding Presets}" />
-      </Grid>
+      </wpf:WpfGrid>
       <!-- Seite Rack -->
-      <Grid IsVisible="{Binding IsRackPage}">
+      <wpf:WpfGrid IsVisible="{Binding IsRackPage}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="250" />
           <ColumnDefinition Width="16" />
@@ -119,14 +119,14 @@
         </Grid.ColumnDefinitions>
         <!-- Modul-Browser -->
         <Border Theme="{StaticResource Border.RaisedGroup}" Padding="12" loc:ContextHelp.Title="{loc:Loc Rack_Modules}" loc:ContextHelp.Key="Help_Rack_Browser">
-          <DockPanel>
+          <wpf:WpfDockPanel>
             <TextBox DockPanel.Dock="Top" Theme="{StaticResource TextBox.Search}" Text="{Binding ModuleSearch, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{loc:Loc Rack_SearchModules}" />
             <TextBlock DockPanel.Dock="Bottom" Text="{loc:Loc Rack_BrowserHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
               <ItemsControl ItemsSource="{Binding BrowserGroups}" ItemTemplate="{StaticResource RackBrowserGroupTemplate}" Focusable="False" />
             </ScrollViewer>
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </Border>
         <!-- Rack -->
         <Border Grid.Column="2">
@@ -136,7 +136,7 @@
                                  loc:ContextHelp.Title="AF.Rack" loc:ContextHelp.Key="Help_Rack" />
           </ScrollViewer>
         </Border>
-      </Grid>
-    </Grid>
-  </DockPanel>
+      </wpf:WpfGrid>
+    </wpf:WpfGrid>
+  </wpf:WpfDockPanel>
 </UserControl>

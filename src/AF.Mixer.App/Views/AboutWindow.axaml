@@ -8,7 +8,7 @@
     <controls:BrandHero x:Name="Hero" Height="170" AutomationProperties.Name="AF.MIXER" />
     <StackPanel Margin="40,22,40,22">
       <TextBlock Text="{loc:Loc About_Description}" TextWrapping="Wrap" FontSize="{DynamicResource FontSize.Body}" />
-      <Grid Margin="0,16,0,0">
+      <wpf:WpfGrid Margin="0,16,0,0">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="28" />
@@ -17,7 +17,7 @@
         <!-- Angaben in einem Anzeigefeld (in beiden Designs dunkel) -->
         <Border controls:DisplayScope.IsScreen="True" CornerRadius="{StaticResource Radius.Md}" Background="{DynamicResource Brush.Display.Background}"
                 BorderBrush="{DynamicResource Brush.Depth.Inset.Edge}" BorderThickness="1" Padding="14,10" loc:ContextHelp.Key="Help_AboutInfo">
-          <Grid>
+          <wpf:WpfGrid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="12" />
@@ -42,14 +42,14 @@
                        Foreground="{DynamicResource Brush.Display.Text}" Margin="0,2" TextWrapping="Wrap" />
             <TextBlock x:Name="SystemText" Grid.Row="3" Grid.Column="2" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Small}"
                        Foreground="{DynamicResource Brush.Display.Text}" Margin="0,2" TextWrapping="Wrap" />
-          </Grid>
+          </wpf:WpfGrid>
         </Border>
         <TextBlock Grid.Column="2" Text="{loc:Loc About_License}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" VerticalAlignment="Top" />
-      </Grid>
+      </wpf:WpfGrid>
       <TextBlock Text="{loc:Loc About_ThirdParty}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
                  Margin="0,16,0,0" />
       <TextBlock x:Name="CopyrightText" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap" Margin="0,2,0,0" />
-      <DockPanel Margin="0,22,0,0">
+      <wpf:WpfDockPanel Margin="0,22,0,0">
         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" Content="{loc:Loc Dialog_Close}" IsCancel="True" IsDefault="True" MinWidth="96"
                 loc:ContextHelp.Key="Help_DialogClose" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
@@ -60,7 +60,7 @@
           <Button x:Name="CopyButton" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc About_CopyInfo}" Click="CopyInfo_Click" Padding="12,0"
                   loc:ContextHelp.Title="{loc:Loc About_CopyInfo}" loc:ContextHelp.Key="Help_AboutCopy" />
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </StackPanel>
   </StackPanel>
 </controls:ChromeWindow>

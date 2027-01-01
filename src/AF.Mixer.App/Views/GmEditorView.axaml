@@ -42,19 +42,19 @@
     <!-- Regler der Karte als Schieberegler: Name und Wert stehen über dem Regler. -->
     <DataTemplate x:Key="GmMacroSlider" DataType="{x:Type devices:InstrumentMacroViewModel}">
       <StackPanel Margin="0,0,0,12">
-        <DockPanel Margin="0,0,0,4">
+        <wpf:WpfDockPanel Margin="0,0,0,4">
           <TextBlock DockPanel.Dock="Right" Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" />
           <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Primary}" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding KnobPosition}"
                 AutomationProperties.Name="{Binding Name}" />
       </StackPanel>
     </DataTemplate>
   </UserControl.Resources>
-  <DockPanel Background="{DynamicResource Brush.Surface.Panel}">
+  <wpf:WpfDockPanel Background="{DynamicResource Brush.Surface.Panel}">
     <!-- Kopf: Klangbank und Betriebsart des Projekts -->
     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="14,10">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom" IsVisible="{Binding IsNotBeginner}">
           <StackPanel Margin="16,0,0,0" loc:ContextHelp.Title="{loc:Loc Gm_Mode}" loc:ContextHelp.Key="Help_GmMode">
             <TextBlock Text="{loc:Loc Gm_Mode}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,3" />
@@ -74,10 +74,10 @@
                       SelectedItem="{Binding SelectedBankChoice}" AutomationProperties.Name="{loc:Loc Gm_Bank}">
               <ComboBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type instruments:GmBankChoiceViewModel}">
-                  <DockPanel>
+                  <wpf:WpfDockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding Info}" Theme="{StaticResource Text.Caption}" Margin="14,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
@@ -87,7 +87,7 @@
                     IsVisible="{Binding IsExpert}" loc:ContextHelp.Title="{loc:Loc Gm_AddBank}" loc:ContextHelp.Key="Help_GmBankStack" />
           </StackPanel>
         </StackPanel>
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <!-- Hinweise: fehlende Bank, Rechte am Windows-Klangsatz -->
     <StackPanel DockPanel.Dock="Top">
@@ -96,7 +96,7 @@
         <TextBlock Text="{Binding BankProblemText}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Primary}" FontSize="{DynamicResource FontSize.Small}" />
       </Border>
     </StackPanel>
-    <Grid>
+    <wpf:WpfGrid>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="220" />
         <ColumnDefinition Width="*" MinWidth="260" />
@@ -104,7 +104,7 @@
       </Grid.ColumnDefinitions>
       <!-- Links: Klanggruppen -->
       <Border Grid.Column="0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0" Padding="8,12">
-        <DockPanel>
+        <wpf:WpfDockPanel>
           <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Gm_Groups}" Theme="{StaticResource Text.Overline}" Margin="10,0,0,6" />
           <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding Groups}">
@@ -112,32 +112,32 @@
                 <DataTemplate DataType="{x:Type instruments:GmGroupViewModel}">
                   <Button Theme="{StaticResource Button.GmRow}" Command="{Binding SelectCommand}" Tag="{Binding IsSelected}" Margin="0,0,0,1"
                           AutomationProperties.Name="{Binding Title}">
-                    <DockPanel>
+                    <wpf:WpfDockPanel>
                       <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,0,0" />
                       <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                   </Button>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-        </DockPanel>
+        </wpf:WpfDockPanel>
       </Border>
       <!-- Mitte: Klänge -->
-      <DockPanel Grid.Column="1" Margin="14,12">
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <wpf:WpfDockPanel Grid.Column="1" Margin="14,12">
+        <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
           <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Gm_AuditionOnSelect}" IsChecked="{Binding IsAuditionOnSelect}"
                     Foreground="{DynamicResource Brush.Text.Primary}" Margin="12,0,0,0" VerticalAlignment="Center" />
           <TextBox Theme="{StaticResource TextBox.Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                    AutomationProperties.Name="{loc:Loc Gm_SearchHint}" loc:ContextHelp.Title="{loc:Loc Gm_SearchHint}" loc:ContextHelp.Key="Help_GmSounds" />
-        </DockPanel>
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        </wpf:WpfDockPanel>
+        <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
           <TextBlock DockPanel.Dock="Right" Text="{Binding ListHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Bottom" />
           <TextBlock Text="{Binding ListTitle}" Theme="{StaticResource Text.Heading}" />
-        </DockPanel>
+        </wpf:WpfDockPanel>
         <!-- Gewählter Klang mit Pfeilen und Anspielen -->
         <Border DockPanel.Dock="Bottom" Theme="{StaticResource Border.RaisedGroup}" Padding="12,10" Margin="0,10,0,0">
-          <DockPanel>
+          <wpf:WpfDockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
               <Button Theme="{StaticResource Button.Icon}" Command="{Binding PreviousSoundCommand}" loc:ContextHelp.Title="{loc:Loc Gm_Previous}"
                       AutomationProperties.Name="{loc:Loc Gm_Previous}">
@@ -153,12 +153,12 @@
               <TextBlock Text="{Binding SelectedTitle}" Theme="{StaticResource Text.BodyStrong}" TextTrimming="CharacterEllipsis" />
               <TextBlock Text="{Binding SelectedMeta}" Theme="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
             </StackPanel>
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </Border>
         <!-- Schlagzeug: die Schlaginstrumente des Sets zum Anspielen -->
         <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="0,8,0,0" Margin="0,8,0,0" MaxHeight="190"
                 IsVisible="{Binding IsDrums}">
-          <DockPanel>
+          <wpf:WpfDockPanel>
             <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Gm_DrumNotes}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,6" />
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
               <ItemsControl ItemsSource="{Binding DrumNotes}">
@@ -179,15 +179,15 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </ScrollViewer>
-          </DockPanel>
+          </wpf:WpfDockPanel>
         </Border>
-        <Grid>
+        <wpf:WpfGrid>
           <TextBlock Text="{loc:Loc Gm_NoSounds}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="2,8,0,0" IsVisible="{Binding HasNoSounds}" />
           <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding Sounds}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type instruments:GmSoundItemViewModel}">
-                  <DockPanel Margin="0,0,0,2">
+                  <wpf:WpfDockPanel Margin="0,0,0,2">
                     <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource ToggleButton.Small}" Width="26" Height="26" IsChecked="{Binding IsFavorite, Mode=OneWay}"
                                   Command="{Binding ToggleFavoriteCommand}" Margin="4,0,0,0" loc:ContextHelp.Title="{loc:Loc Gm_Favorite}"
                                   AutomationProperties.Name="{loc:Loc Gm_Favorite}">
@@ -219,7 +219,7 @@
                           </Setter>
                         </ControlTheme>
                       </Button.Theme>
-                      <DockPanel MinHeight="32">
+                      <wpf:WpfDockPanel MinHeight="32">
                         <TextBlock DockPanel.Dock="Left" Text="{Binding NumberText}" Theme="{StaticResource Text.Caption}" FontFamily="{StaticResource FontFamily.Mono}"
                                    Width="34" VerticalAlignment="Center" />
                         <Border DockPanel.Dock="Right" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="3" Padding="5,1" Margin="8,0,0,0"
@@ -227,15 +227,15 @@
                           <TextBlock Text="{Binding Detail}" Theme="{StaticResource Text.Caption}" />
                         </Border>
                         <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                      </DockPanel>
+                      </wpf:WpfDockPanel>
                     </Button>
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-        </Grid>
-      </DockPanel>
+        </wpf:WpfGrid>
+      </wpf:WpfDockPanel>
       <!-- Rechts: Formung -->
       <Border Grid.Column="2" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0" Background="{DynamicResource Brush.Surface.Raised}">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="14,0,14,12">
@@ -258,26 +258,26 @@
             <StackPanel IsVisible="{Binding IsNotBeginner}">
               <TextBlock Text="{loc:Loc Gm_SectionSound}" Theme="{StaticResource Text.GmSection}" />
               <StackPanel Margin="0,0,0,12" IsVisible="{Binding IsMelodic}">
-                <DockPanel Margin="0,0,0,4">
+                <wpf:WpfDockPanel Margin="0,0,0,4">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding TransposeText}" Theme="{StaticResource Text.Value}" />
                   <TextBlock Text="{loc:Loc Gm_Transpose}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Primary}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <Slider Theme="{StaticResource Slider.Volume}" Minimum="-24" Maximum="24" SmallChange="1" LargeChange="12" IsSnapToTickEnabled="True" TickFrequency="1"
                         Value="{Binding Transpose}" AutomationProperties.Name="{loc:Loc Gm_Transpose}" />
               </StackPanel>
               <StackPanel Margin="0,0,0,12">
-                <DockPanel Margin="0,0,0,4">
+                <wpf:WpfDockPanel Margin="0,0,0,4">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding BendRangeText}" Theme="{StaticResource Text.Value}" />
                   <TextBlock Text="{loc:Loc Gm_BendRange}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Primary}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="24" SmallChange="1" LargeChange="2" IsSnapToTickEnabled="True" TickFrequency="1"
                         Value="{Binding BendRange}" AutomationProperties.Name="{loc:Loc Gm_BendRange}" />
               </StackPanel>
               <StackPanel Margin="0,0,0,12" IsVisible="{Binding IsMelodic}">
-                <DockPanel Margin="0,0,0,4">
+                <wpf:WpfDockPanel Margin="0,0,0,4">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding PortamentoText}" Theme="{StaticResource Text.Value}" />
                   <TextBlock Text="{loc:Loc Gm_Portamento}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Primary}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <Slider Theme="{StaticResource Slider.Volume}" Minimum="0" Maximum="2000" SmallChange="10" LargeChange="100" Value="{Binding Portamento}"
                         AutomationProperties.Name="{loc:Loc Gm_Portamento}" />
               </StackPanel>
@@ -286,14 +286,14 @@
             <StackPanel IsVisible="{Binding IsExpert}">
               <TextBlock Text="{loc:Loc Gm_SectionExpert}" Theme="{StaticResource Text.GmSection}" />
               <StackPanel Margin="0,0,0,12">
-                <DockPanel Margin="0,0,0,4">
+                <wpf:WpfDockPanel Margin="0,0,0,4">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding FineTuneText}" Theme="{StaticResource Text.Value}" />
                   <TextBlock Text="{loc:Loc Gm_FineTune}" Theme="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Text.Primary}" />
-                </DockPanel>
+                </wpf:WpfDockPanel>
                 <Slider Theme="{StaticResource Slider.Volume}" Minimum="-100" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding FineTune}"
                         AutomationProperties.Name="{loc:Loc Gm_FineTune}" />
               </StackPanel>
-              <Grid Margin="0,0,0,12">
+              <wpf:WpfGrid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="8" />
@@ -307,7 +307,7 @@
                   <TextBlock Text="{loc:Loc Gm_BankLsb}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,3" />
                   <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding BankLsb, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Loc Gm_BankLsb}" />
                 </StackPanel>
-              </Grid>
+              </wpf:WpfGrid>
               <TextBlock Text="{loc:Loc Gm_BankSelect}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,3" />
               <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding BankSelectOptions}" SelectedIndex="{Binding BankSelectIndex}" Margin="0,0,0,12"
                         AutomationProperties.Name="{loc:Loc Gm_BankSelect}" loc:ContextHelp.Key="Help_GmBankSelect" />
@@ -318,7 +318,7 @@
               <ItemsControl ItemsSource="{Binding BankStack}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type instruments:GmBankChoiceViewModel}">
-                    <DockPanel Margin="0,0,0,4">
+                    <wpf:WpfDockPanel Margin="0,0,0,4">
                       <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Icon}" Command="{Binding RemoveCommand}" Margin="4,0,0,0"
                               loc:ContextHelp.Title="{loc:Loc Gm_Remove}" AutomationProperties.Name="{loc:Loc Gm_Remove}">
                         <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE711;" FontSize="10" />
@@ -331,7 +331,7 @@
                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Text="{Binding Info}" Theme="{StaticResource Text.Caption}" />
                       </StackPanel>
-                    </DockPanel>
+                    </wpf:WpfDockPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -339,6 +339,6 @@
           </StackPanel>
         </ScrollViewer>
       </Border>
-    </Grid>
-  </DockPanel>
+    </wpf:WpfGrid>
+  </wpf:WpfDockPanel>
 </UserControl>

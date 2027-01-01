@@ -10,7 +10,7 @@
       <Setter Property="VerticalAlignment" Value="Top" />
     </ControlTheme>
   </UserControl.Resources>
-  <Grid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
+  <wpf:WpfGrid Background="{DynamicResource Brush.Surface.Base}" TextElement.Foreground="{DynamicResource Brush.Text.Primary}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" />
       <ColumnDefinition Width="{StaticResource GridLength.Routing.Panel}" />
@@ -23,13 +23,13 @@
     <!-- Hinweis über der Fläche -->
     <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
             Padding="12,0">
-      <DockPanel VerticalAlignment="Center">
+      <wpf:WpfDockPanel VerticalAlignment="Center">
         <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Routing_Arrange}" Command="{Binding ArrangeCommand}" Margin="12,0,0,0"
                 VerticalAlignment="Center" loc:ContextHelp.Key="Help_RoutingArrange" />
         <TextBlock DockPanel.Dock="Right" Text="{Binding HintText}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Status.Warn.Text}" />
         <TextBlock Text="{loc:Loc Routing_TopHint}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
                    TextTrimming="CharacterEllipsis" />
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <!-- Knoten und Verbindungen -->
     <ScrollViewer x:Name="CanvasScroller" Grid.Row="1" Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False"
@@ -43,11 +43,11 @@
     <!-- Fußzeile -->
     <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0"
             Padding="12,6">
-      <DockPanel>
+      <wpf:WpfDockPanel>
         <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" />
         <TextBlock Text="{loc:Loc Routing_FooterHint}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
                    TextTrimming="CharacterEllipsis" />
-      </DockPanel>
+      </wpf:WpfDockPanel>
     </Border>
     <!-- Rechts: Einzelheiten, Legende, Latenz, Aktionen -->
     <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Background="{DynamicResource Brush.Surface.Panel}" BorderBrush="{DynamicResource Brush.Border}"
@@ -57,14 +57,14 @@
           <TextBlock Text="{loc:Loc Routing_SelectedTitle}" Theme="{StaticResource Text.Caption}" />
           <TextBlock Text="{Binding SelectionTitle}" Theme="{StaticResource Text.Heading}" TextWrapping="Wrap" Margin="0,2,0,8" />
           <StackPanel IsVisible="{Binding HasSelectedConnection}">
-            <DockPanel Margin="0,0,0,4">
+            <wpf:WpfDockPanel Margin="0,0,0,4">
               <TextBlock Text="{loc:Loc Routing_Source}" Theme="{StaticResource Text.DetailLabel}" />
               <TextBlock Text="{Binding SelectionSourceText}" TextWrapping="Wrap" />
-            </DockPanel>
-            <DockPanel Margin="0,0,0,4">
+            </wpf:WpfDockPanel>
+            <wpf:WpfDockPanel Margin="0,0,0,4">
               <TextBlock Text="{loc:Loc Routing_Target}" Theme="{StaticResource Text.DetailLabel}" />
               <TextBlock Text="{Binding SelectionTargetText}" TextWrapping="Wrap" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </StackPanel>
           <TextBlock Text="{Binding SelectionExplanation}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,8" />
           <StackPanel Orientation="Horizontal" IsVisible="{Binding HasSelectedConnection}">
@@ -76,16 +76,16 @@
           <!-- Legende -->
           <TextBlock Text="{loc:Loc Routing_Legend}" Theme="{StaticResource Text.Heading}" Margin="0,20,0,8" />
           <StackPanel loc:ContextHelp.Key="Help_RoutingLegend">
-            <DockPanel Margin="0,0,0,6">
+            <wpf:WpfDockPanel Margin="0,0,0,6">
               <wpf:WpfLine DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Text.Secondary}" StrokeThickness="2" />
               <TextBlock Text="{loc:Loc Routing_KindMain}" Margin="8,0,0,0" />
-            </DockPanel>
-            <DockPanel Margin="0,0,0,6">
+            </wpf:WpfDockPanel>
+            <wpf:WpfDockPanel Margin="0,0,0,6">
               <wpf:WpfLine DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="2"
                            StrokeDashArray="2.5,2" />
               <TextBlock Text="{loc:Loc Routing_KindSend}" Margin="8,0,0,0" />
-            </DockPanel>
-            <DockPanel Margin="0,0,0,6">
+            </wpf:WpfDockPanel>
+            <wpf:WpfDockPanel Margin="0,0,0,6">
               <wpf:WpfLine DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Track.Orange}" StrokeThickness="2"
                            StrokeDashArray="1,1.5" />
               <TextBlock Margin="8,0,0,0">
@@ -93,11 +93,11 @@
                 <Run Text=" · " />
                 <Run Text="{loc:Loc Routing_KindVoice}" />
               </TextBlock>
-            </DockPanel>
-            <DockPanel>
+            </wpf:WpfDockPanel>
+            <wpf:WpfDockPanel>
               <wpf:WpfLine DockPanel.Dock="Left" X1="0" Y1="7" X2="32" Y2="7" Width="36" Stroke="{DynamicResource Brush.Border}" StrokeThickness="2" />
               <TextBlock Text="{loc:Loc Routing_KindInput}" Margin="8,0,0,0" />
-            </DockPanel>
+            </wpf:WpfDockPanel>
           </StackPanel>
           <!-- Latenzausgleich -->
           <Border Margin="0,20,0,0" Padding="10,8" CornerRadius="{StaticResource Radius.Md}" loc:ContextHelp.Key="Help_RoutingLatency">
@@ -126,5 +126,5 @@
         </StackPanel>
       </ScrollViewer>
     </Border>
-  </Grid>
+  </wpf:WpfGrid>
 </UserControl>

@@ -19,13 +19,13 @@
             <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
           </StackPanel.ContextMenu>
           <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.BodyStrong}" HorizontalAlignment="Center" />
-          <Grid Width="68" Height="68" Margin="0,6,0,4" HorizontalAlignment="Center">
+          <wpf:WpfGrid Width="68" Height="68" Margin="0,6,0,4" HorizontalAlignment="Center">
             <controls:ModulationRing Width="80" Height="80" Margin="-6" Position="{Binding KnobPosition, Mode=OneWay}"
                                      Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}" LivePosition="{Binding LiveKnobPosition, Mode=OneWay}"
                                      LiveOutline="{DynamicResource Brush.Surface.Panel}" IsVisible="{Binding HasLiveMotion}" />
             <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="68" Height="68" RingThickness="6"
                                  DefaultValue="{Binding DefaultKnobPosition, Mode=OneWay}" Value="{Binding KnobPosition}" AutomationProperties.Name="{Binding Name}" />
-          </Grid>
+          </wpf:WpfGrid>
           <TextBlock Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" />
         </StackPanel>
       </DataTemplate>
@@ -37,14 +37,14 @@
             <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
           </StackPanel.ContextMenu>
           <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-          <Grid HorizontalAlignment="Center" Width="36" Height="36" Margin="0,4">
+          <wpf:WpfGrid HorizontalAlignment="Center" Width="36" Height="36" Margin="0,4">
             <controls:ModulationRing Width="44" Height="44" Margin="-4" Position="{Binding KnobPosition, Mode=OneWay}"
                                      Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}" LivePosition="{Binding LiveKnobPosition, Mode=OneWay}"
                                      LiveOutline="{DynamicResource Brush.Surface.Panel}" IsVisible="{Binding HasLiveMotion}" />
             <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="36" Height="36"
                                  DefaultValue="{Binding DefaultKnobPosition, Mode=OneWay}" Value="{Binding KnobPosition}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
                                  AutomationProperties.Name="{Binding Name}" />
-          </Grid>
+          </wpf:WpfGrid>
           <TextBlock Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" />
         </StackPanel>
       </DataTemplate>
@@ -56,14 +56,14 @@
             <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding ContextMenu}" />
           </StackPanel.ContextMenu>
           <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-          <Grid HorizontalAlignment="Center" Width="36" Height="36" Margin="0,4">
+          <wpf:WpfGrid HorizontalAlignment="Center" Width="36" Height="36" Margin="0,4">
             <controls:ModulationRing Width="44" Height="44" Margin="-4" Position="{Binding KnobPosition, Mode=OneWay}"
                                      Stroke="{Binding LiveColorKey, Converter={StaticResource ResourceKeyToBrush}}" LivePosition="{Binding LiveKnobPosition, Mode=OneWay}"
                                      LiveOutline="{DynamicResource Brush.Surface.Panel}" IsVisible="{Binding HasLiveMotion}" />
             <controls:RotaryKnob Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Width="36" Height="36"
                                  DefaultValue="{Binding DefaultKnobPosition, Mode=OneWay}" Value="{Binding KnobPosition}" IsBipolar="{Binding IsBipolar, Mode=OneWay}"
                                  AutomationProperties.Name="{Binding Name}" />
-          </Grid>
+          </wpf:WpfGrid>
           <TextBlock Text="{Binding ValueText}" Theme="{StaticResource Text.Value}" HorizontalAlignment="Center" />
         </StackPanel>
       </DataTemplate>
@@ -80,7 +80,7 @@
       </ItemsPanelTemplate>
       <!-- Eine Schicht: Farbe und Name, Klangquelle, Pegel, Oktave. -->
       <DataTemplate x:Key="SwarmLayerTemplate" DataType="{x:Type instruments:SwarmLayerViewModel}">
-        <Grid Margin="0,0,0,8" Height="30">
+        <wpf:WpfGrid Margin="0,0,0,8" Height="30">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="14" />
             <ColumnDefinition Width="52" />
@@ -112,16 +112,16 @@
             <Button Theme="{StaticResource Button.Icon}" Content="+" Width="24" Height="24" Padding="0" Command="{Binding OctaveUpCommand}"
                     AutomationProperties.Name="{loc:Loc Swarm_OctaveUp}" />
           </StackPanel>
-        </Grid>
+        </wpf:WpfGrid>
       </DataTemplate>
     </ResourceDictionary>
   </UserControl.Resources>
   <UserControl.DataTemplates>
     <wpf:DictionaryTemplates Source="avares://AF.Mixer/Views/SoundEditorResources.axaml" />
   </UserControl.DataTemplates>
-  <DockPanel Background="{DynamicResource Brush.Surface.Base}">
+  <wpf:WpfDockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopfleiste: Seiten und Akkorde zum Ausprobieren -->
-    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+    <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
       <Border DockPanel.Dock="Left" Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,20,0" VerticalAlignment="Center"
               loc:ContextHelp.Key="Help_Swarm_Pages">
         <StackPanel Orientation="Horizontal">
@@ -142,17 +142,17 @@
         </ItemsControl>
         <Button Theme="{StaticResource Button.Secondary}" Height="32" Margin="8,0,0,0" Content="{loc:Loc Swarm_Stop}" Command="{Binding StopCommand}" />
       </StackPanel>
-    </DockPanel>
-    <Grid>
+    </wpf:WpfDockPanel>
+    <wpf:WpfGrid>
       <!-- Seite Klänge -->
-      <Grid IsVisible="{Binding IsPresetsPage}">
+      <wpf:WpfGrid IsVisible="{Binding IsPresetsPage}">
         <views:FmPresetsView DataContext="{Binding Presets}" />
-      </Grid>
+      </wpf:WpfGrid>
       <!-- Seite Schwarm -->
-      <DockPanel IsVisible="{Binding IsSwarmPage}">
+      <wpf:WpfDockPanel IsVisible="{Binding IsSwarmPage}">
         <!-- Kästen (ab Standard) -->
         <ScrollViewer DockPanel.Dock="Bottom" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto" IsVisible="{Binding Level.IsAtLeastStandard}">
-          <Grid MinWidth="1180">
+          <wpf:WpfGrid MinWidth="1180">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="370" />
               <ColumnDefinition Width="12" />
@@ -164,25 +164,25 @@
             <Border Theme="{StaticResource Border.RaisedGroup}" Padding="14,12">
               <StackPanel>
                 <StackPanel loc:ContextHelp.Title="{loc:Loc Swarm_Flight}" loc:ContextHelp.Key="Help_Swarm_Flight">
-                  <DockPanel Margin="0,0,0,6">
+                  <wpf:WpfDockPanel Margin="0,0,0,6">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding FlightText}" Theme="{StaticResource Text.Value}" VerticalAlignment="Center" />
                     <TextBlock Text="{loc:Loc Swarm_Flight}" Theme="{StaticResource Text.Heading}" />
-                  </DockPanel>
+                  </wpf:WpfDockPanel>
                   <ItemsControl ItemsSource="{Binding FlightOptions}" ItemTemplate="{StaticResource SwarmOptionTemplate}" ItemsPanel="{StaticResource SwarmWrap}"
                                 Focusable="False" />
                 </StackPanel>
-                <DockPanel Margin="0,6,0,0" loc:ContextHelp.Title="{loc:Loc Swarm_Way}" loc:ContextHelp.Key="Help_Swarm_Way">
+                <wpf:WpfDockPanel Margin="0,6,0,0" loc:ContextHelp.Title="{loc:Loc Swarm_Way}" loc:ContextHelp.Key="Help_Swarm_Way">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Swarm_Way}" Theme="{StaticResource Text.Caption}" Width="86" VerticalAlignment="Center" Margin="0,0,0,4" />
                   <ItemsControl ItemsSource="{Binding WayOptions}" ItemTemplate="{StaticResource SwarmOptionTemplate}" ItemsPanel="{StaticResource SwarmWrap}"
                                 Focusable="False" />
-                </DockPanel>
-                <DockPanel Margin="0,2,0,0" loc:ContextHelp.Title="{loc:Loc Swarm_Entry}" loc:ContextHelp.Key="Help_Swarm_Entry">
+                </wpf:WpfDockPanel>
+                <wpf:WpfDockPanel Margin="0,2,0,0" loc:ContextHelp.Title="{loc:Loc Swarm_Entry}" loc:ContextHelp.Key="Help_Swarm_Entry">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Swarm_Entry}" Theme="{StaticResource Text.Caption}" Width="86" VerticalAlignment="Center"
                              Margin="0,0,0,4" />
                   <ItemsControl ItemsSource="{Binding EntryOptions}" ItemTemplate="{StaticResource SwarmOptionTemplate}" ItemsPanel="{StaticResource SwarmWrap}"
                                 Focusable="False" />
-                </DockPanel>
-                <DockPanel Margin="0,2,0,0" loc:ContextHelp.Title="{loc:Loc Swarm_ChordHelper}" loc:ContextHelp.Key="Help_Swarm_ChordHelper">
+                </wpf:WpfDockPanel>
+                <wpf:WpfDockPanel Margin="0,2,0,0" loc:ContextHelp.Title="{loc:Loc Swarm_ChordHelper}" loc:ContextHelp.Key="Help_Swarm_ChordHelper">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Swarm_ChordHelper}" Theme="{StaticResource Text.Caption}" Width="86" VerticalAlignment="Center" />
                   <Button Theme="{StaticResource Button.Dropdown}" Height="28" Width="190" HorizontalAlignment="Left" HorizontalContentAlignment="Stretch"
                           loc:DropDownMenu.OpensOnClick="True" AutomationProperties.Name="{loc:Loc Swarm_ChordHelper}">
@@ -191,7 +191,7 @@
                     </Button.ContextMenu>
                     <TextBlock Text="{Binding ChordHelperName}" TextTrimming="CharacterEllipsis" />
                   </Button>
-                </DockPanel>
+                </wpf:WpfDockPanel>
               </StackPanel>
             </Border>
             <!-- Schichten und Puls-Muster -->
@@ -247,7 +247,7 @@
                 </ItemsControl>
               </StackPanel>
             </Border>
-          </Grid>
+          </wpf:WpfGrid>
         </ScrollViewer>
         <!-- Hauptregler -->
         <Border DockPanel.Dock="Bottom" Theme="{StaticResource Border.RaisedGroup}" Padding="14,10" Margin="0,12">
@@ -265,7 +265,7 @@
           <controls:SwarmStage Editor="{Binding}" Hint="{loc:Loc Swarm_StageHint}" AutomationProperties.Name="{loc:Loc Swarm_Stage}"
                                loc:ContextHelp.Title="{loc:Loc Swarm_Stage}" loc:ContextHelp.Key="Help_Swarm_Stage" />
         </Border>
-      </DockPanel>
-    </Grid>
-  </DockPanel>
+      </wpf:WpfDockPanel>
+    </wpf:WpfGrid>
+  </wpf:WpfDockPanel>
 </UserControl>
