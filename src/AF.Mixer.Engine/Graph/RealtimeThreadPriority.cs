@@ -2,7 +2,7 @@ namespace AF.Mixer.Engine.Graph;
 
 /// <summary>
 /// Meldet einen Thread beim System als Audio-Thread an, damit er vor allem anderen an die Reihe kommt: unter Windows über
-/// MMCSS (Aufgabe „Pro Audio“), unter Linux mit Echtzeit-Priorität. Für den Audio-Thread selbst und die Worker der
+/// MMCSS (Aufgabe „Pro Audio“), unter Linux mit Echtzeit-Priorität, unter macOS als Echtzeit-Thread mit Zeitvorgabe. Für den Audio-Thread selbst und die Worker der
 /// Mehrkern-Verarbeitung: Der Audio-Thread wartet in jedem Block auf sie; wird einer verdrängt, kommt der ganze Block zu
 /// spät.
 /// </summary>
@@ -11,6 +11,8 @@ public static partial class RealtimeThreadPriority
     private const string TaskName = "Pro Audio";
     private const int RoundRobinPolicy = 2;
     private const int RealtimePriority = 10;
+    private const uint TimeConstraintPolicy = 2;
+    private const uint MacPeriodMilliseconds = 10;
     private const int GetThreadIdentifierCall64 = 186;
     private const int GetThreadIdentifierCallArm64 = 178;
 
@@ -37,6 +39,10 @@ public static partial class RealtimeThreadPriority
             if (OperatingSystem.IsLinux())
             {
                 enterOnLinux();
+            }
+            else if (OperatingSystem.IsMacOS())
+            {
+                enterOnMac();
             }
         }
         catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
@@ -75,6 +81,50 @@ public static partial class RealtimeThreadPriority
             LinuxFallback?.Invoke((int)syscall(call));
         }
     }
+
+    // macOS will wissen, wie viel Rechenzeit der Thread in welcher Frist braucht; so eingestuft sind auch die von Core Audio.
+    private static void enterOnMac()
+    {
+        if (mach_timebase_info(out MachTimebase timebase) != 0 || timebase.Numerator == 0)
+        {
+            return;
+        }
+
+        uint ticksPerMillisecond = (uint)(1_000_000UL * timebase.Denominator / timebase.Numerator);
+        TimeConstraint constraint = new()
+        {
+            Period = MacPeriodMilliseconds * ticksPerMillisecond,
+            Computation = MacPeriodMilliseconds * ticksPerMillisecond / 2,
+            Limit = MacPeriodMilliseconds * ticksPerMillisecond,
+            IsPreemptible = 1,
+        };
+        _ = thread_policy_set(pthread_mach_thread_np(pthread_self()), TimeConstraintPolicy, ref constraint, 4);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MachTimebase
+    {
+        public uint Numerator;
+        public uint Denominator;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct TimeConstraint
+    {
+        public uint Period;
+        public uint Computation;
+        public uint Limit;
+        public int IsPreemptible;
+    }
+
+    [LibraryImport("libc")]
+    private static partial int mach_timebase_info(out MachTimebase timebase);
+
+    [LibraryImport("libc")]
+    private static partial uint pthread_mach_thread_np(nint thread);
+
+    [LibraryImport("libc")]
+    private static partial int thread_policy_set(uint thread, uint policy, ref TimeConstraint constraint, uint count);
 
     [LibraryImport("avrt.dll", EntryPoint = "AvSetMmThreadCharacteristicsW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
     private static partial nint AvSetMmThreadCharacteristics(string taskName, ref uint taskIndex);

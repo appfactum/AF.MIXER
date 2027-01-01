@@ -81,7 +81,7 @@ public sealed class AudioSettingsViewModel : ObservableObject
     public bool HasNoMidiInputDevices => MidiInputDeviceNames.Count == 0;
 
     /// <summary>Verfügbare Treiberarten.</summary>
-    public IReadOnlyList<AudioDriverKind> DriverKinds { get; } = [AudioDriverKind.Wasapi, AudioDriverKind.Asio];
+    public IReadOnlyList<AudioDriverKind> DriverKinds { get; } = OperatingSystem.IsMacOS() ? [AudioDriverKind.Wasapi] : [AudioDriverKind.Wasapi, AudioDriverKind.Asio];
 
     /// <summary>Geräte der gewählten Treiberart.</summary>
     public ObservableCollection<AudioDeviceInfo> Devices { get; } = [];

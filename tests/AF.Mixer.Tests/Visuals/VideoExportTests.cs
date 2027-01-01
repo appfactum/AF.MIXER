@@ -203,11 +203,11 @@ public sealed class VideoExportTests(Xunit.Abstractions.ITestOutputHelper output
         }
     }
 
-    /// <summary>Mit den Encodern dieses Rechners (Windows, ffmpeg) entsteht eine echte MP4-Datei mit Bild und Ton.</summary>
+    /// <summary>Mit den Encodern dieses Rechners (Windows, macOS, ffmpeg) entsteht eine echte MP4-Datei mit Bild und Ton.</summary>
     [Fact]
     public void Encoders_WriteAnMp4()
     {
-        List<IVideoEncoder> encoders = [new MediaFoundationVideoEncoder()];
+        List<IVideoEncoder> encoders = [new MediaFoundationVideoEncoder(), new AvFoundationVideoEncoder()];
         if (FfmpegAudioEncoder.FindExecutable(null) is string executablePath)
         {
             encoders.Add(new FfmpegVideoEncoder(executablePath));

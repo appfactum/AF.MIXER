@@ -191,6 +191,12 @@ public sealed class FileDialogService : IFileDialogService
             return;
         }
 
+        if (OperatingSystem.IsMacOS())
+        {
+            MacDesktop.ShowInFinder(filePath);
+            return;
+        }
+
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "/select,\"" + filePath + "\"") { UseShellExecute = true });

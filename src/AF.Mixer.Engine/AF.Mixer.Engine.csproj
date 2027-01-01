@@ -11,6 +11,7 @@
     <PackageReference Include="NVorbis" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\MacRuntime.cs" Link="Shared\MacRuntime.cs" />
     <ProjectReference Include="..\AF.Mixer.Dsp\AF.Mixer.Dsp.csproj" />
     <ProjectReference Include="..\AF.Mixer.Model\AF.Mixer.Model.csproj" />
   </ItemGroup>

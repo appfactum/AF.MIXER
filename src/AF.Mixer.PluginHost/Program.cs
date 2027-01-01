@@ -15,6 +15,11 @@ internal static class Program
     {
         try
         {
+            if (OperatingSystem.IsMacOS())
+            {
+                AF.Mixer.PluginHost.Editor.CocoaEditorWindow.PrepareProcess();
+            }
+
             if (args.Length >= 2 && args[0] == "--serve")
             {
                 using PluginServer server = new(args[1]);

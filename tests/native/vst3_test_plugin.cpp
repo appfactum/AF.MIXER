@@ -16,6 +16,10 @@
 #include "pluginterfaces/gui/iplugview.h"
 #include <X11/Xlib.h>
 #endif
+#ifdef AF_TEST_COCOA
+#include "pluginterfaces/gui/iplugview.h"
+#import <Cocoa/Cocoa.h>
+#endif
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
@@ -160,6 +164,67 @@ public:
 };
 #endif
 
+#ifdef AF_TEST_COCOA
+// Kleine Oberfläche unter macOS: Ein Balken läuft (Zeitgeber der Ereignisschleife), ein Klick setzt Gain auf die Stelle.
+@interface AFTestView : NSView { @public IEditController* controller; IComponentHandler* handler; int step; }
+@end
+@implementation AFTestView
+- (BOOL)isFlipped { return YES; }
+- (BOOL)acceptsFirstMouse:(NSEvent*)event { return YES; }
+- (void)tick:(NSTimer*)timer { ++step; [self setNeedsDisplay:YES]; }
+- (void)drawRect:(NSRect)dirty
+{
+	NSRect all = [self bounds];
+	[[NSColor colorWithRed:0.13 green:0.19 blue:0.25 alpha:1] set]; NSRectFill (all);
+	[[NSColor colorWithRed:0.25 green:0.75 blue:1 alpha:1] set];
+	NSRectFill (NSMakeRect (0, all.size.height / 2, controller->getParamNormalized (0) * all.size.width, all.size.height / 2));
+	[[NSColor colorWithRed:1 green:0.63 blue:0.13 alpha:1] set]; NSRectFill (NSMakeRect (step * 8 % (int)all.size.width, 0, 24, all.size.height / 2 - 8));
+}
+- (void)mouseDown:(NSEvent*)event
+{
+	double value = [self convertPoint:[event locationInWindow] fromView:nil].x / [self bounds].size.width;
+	controller->setParamNormalized (0, value);
+	if (handler) { handler->beginEdit (0); handler->performEdit (0, value); handler->endEdit (0); }
+}
+@end
+
+class View : public IPlugView
+{
+public:
+	std::atomic<uint32> refs {1};
+	IEditController* controller; IComponentHandler* handler;
+	AFTestView* view = nil; NSTimer* timer = nil;
+	int width = 360, height = 120;
+	View (IEditController* c, IComponentHandler* h) : controller (c), handler (h) {}
+	tresult PLUGIN_API queryInterface (const TUID iid, void** obj) override
+	{
+		if (same (iid, FUnknown_iid) || same (iid, IPlugView_iid)) { *obj = static_cast<IPlugView*> (this); addRef (); return kResultOk; }
+		*obj = nullptr; return kNoInterface;
+	}
+	uint32 PLUGIN_API addRef () override { return ++refs; }
+	uint32 PLUGIN_API release () override { uint32 r = --refs; if (r == 0) delete this; return r; }
+	tresult PLUGIN_API isPlatformTypeSupported (FIDString type) override { return !strcmp (type, kPlatformTypeNSView) ? kResultTrue : kResultFalse; }
+	tresult PLUGIN_API attached (void* parent, FIDString) override
+	{
+		view = [[AFTestView alloc] initWithFrame:NSMakeRect (0, 0, width, height)];
+		view->controller = controller; view->handler = handler;
+		[(NSView*)parent addSubview:view];
+		timer = [NSTimer scheduledTimerWithTimeInterval:0.04 target:view selector:@selector (tick:) userInfo:nil repeats:YES];
+		return kResultOk;
+	}
+	tresult PLUGIN_API removed () override { [timer invalidate]; timer = nil; [view removeFromSuperview]; [view release]; view = nil; return kResultOk; }
+	tresult PLUGIN_API onWheel (float) override { return kResultFalse; }
+	tresult PLUGIN_API onKeyDown (char16, int16, int16) override { return kResultFalse; }
+	tresult PLUGIN_API onKeyUp (char16, int16, int16) override { return kResultFalse; }
+	tresult PLUGIN_API getSize (ViewRect* r) override { r->left = r->top = 0; r->right = width; r->bottom = height; return kResultOk; }
+	tresult PLUGIN_API onSize (ViewRect* r) override { width = r->right - r->left; height = r->bottom - r->top; [view setFrame:NSMakeRect (0, 0, width, height)]; return kResultOk; }
+	tresult PLUGIN_API onFocus (TBool) override { return kResultOk; }
+	tresult PLUGIN_API setFrame (IPlugFrame*) override { return kResultOk; }
+	tresult PLUGIN_API canResize () override { return kResultTrue; }
+	tresult PLUGIN_API checkSizeConstraint (ViewRect*) override { return kResultOk; }
+};
+#endif
+
 class Controller : public IEditController
 {
 public:
@@ -207,7 +272,7 @@ public:
 	ParamValue PLUGIN_API getParamNormalized (ParamID id) override { return id < 2 ? values[id] : 0; }
 	tresult PLUGIN_API setParamNormalized (ParamID id, ParamValue v) override { if (id < 2) values[id] = v; return kResultOk; }
 	tresult PLUGIN_API setComponentHandler (IComponentHandler* h) override { if (h) h->addRef (); if (handler) handler->release (); handler = h; return kResultOk; }
-#ifdef AF_TEST_X11
+#if defined (AF_TEST_X11) || defined (AF_TEST_COCOA)
 	IPlugView* PLUGIN_API createView (FIDString) override { return new View (this, handler); }
 #else
 	IPlugView* PLUGIN_API createView (FIDString) override { return nullptr; }
@@ -264,4 +329,6 @@ extern "C" {
 SMTG_EXPORT_SYMBOL IPluginFactory* PLUGIN_API GetPluginFactory () { return &factory; }
 SMTG_EXPORT_SYMBOL bool ModuleEntry (void*) { return true; }
 SMTG_EXPORT_SYMBOL bool ModuleExit () { return true; }
+SMTG_EXPORT_SYMBOL bool bundleEntry (void* bundle) { return bundle != nullptr; }
+SMTG_EXPORT_SYMBOL bool bundleExit () { return true; }
 }

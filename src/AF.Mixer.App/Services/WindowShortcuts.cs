@@ -60,11 +60,16 @@ internal sealed class WindowShortcuts(Window window)
     // Wie in WPF: Passt ein Kürzel, ist die Taste verbraucht, auch wenn sein Befehl gerade nicht ausführbar ist.
     private void onKeyDown(object? sender, KeyEventArgs keyEventArguments)
     {
+        ModifierKeys modifiers = Keyboard.Normalize(keyEventArguments.KeyModifiers);
+
+        // Tastaturen von Apple haben oft nur die Rücktaste: ⌘⌫ löst aus, was sonst Strg+Entf tut.
+        Key pressedKey = OperatingSystem.IsMacOS() && keyEventArguments.Key == Key.Back && modifiers != ModifierKeys.None
+            && !_keyBindings.Any(keyBinding => keyBinding.IsFor(Key.Back, modifiers)) ? Key.Delete : keyEventArguments.Key;
         foreach (ShortcutBinding keyBinding in _keyBindings)
         {
-            if (keyBinding.IsFor(keyEventArguments.Key, keyEventArguments.KeyModifiers))
+            if (keyBinding.IsFor(pressedKey, modifiers))
             {
-                _ = execute(keyEventArguments.Key, keyEventArguments.KeyModifiers);
+                _ = execute(pressedKey, modifiers);
                 keyEventArguments.Handled = true;
                 return;
             }

@@ -38,6 +38,8 @@ public class ChromeWindow : Window
 
     private const int DwmWindowCornerPreferenceAttribute = 33;
     private const int DwmWindowCornerPreferenceRound = 2;
+    private const double MacButtonsWidth = 72.0;
+    private const double MacTrailingMargin = 6.0;
 
     /// <summary>Erzeugt das Fenster und weist den Stil aus dem Design-System zu.</summary>
     public ChromeWindow()
@@ -127,7 +129,7 @@ public class ChromeWindow : Window
         }
 
         // Windows kennt die Knöpfe beim Namen: So erscheint über „Maximieren“ die Auswahl der Fensteranordnung.
-        if (!OperatingSystem.IsLinux())
+        if (OperatingSystem.IsWindows())
         {
             setRole(e, "PART_TitleBar", Avalonia.Input.WindowDecorationsElementRole.TitleBar);
         }
@@ -142,9 +144,33 @@ public class ChromeWindow : Window
         onClick(e, "PART_MaximizeButton", () => SystemCommands.MaximizeWindow(this));
         onClick(e, "PART_RestoreButton", () => SystemCommands.RestoreWindow(this));
         onClick(e, "PART_CloseButton", () => SystemCommands.CloseWindow(this));
-        if (OperatingSystem.IsLinux() && e.NameScope.Find("PART_TitleBar") is Avalonia.Input.InputElement titleBar)
+        if (!OperatingSystem.IsWindows() && e.NameScope.Find("PART_TitleBar") is Avalonia.Input.InputElement titleBar)
         {
-            LinuxWindowFrame.Attach(this, titleBar);
+            LinuxWindowFrame.Attach(this, titleBar, hasGrips: OperatingSystem.IsLinux());
+        }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            useSystemButtons(e);
+        }
+    }
+
+    // macOS zeichnet seine drei Knöpfe selbst, links in die Titelzeile: eigene ausblenden, Platz lassen.
+    private void useSystemButtons(Avalonia.Controls.Primitives.TemplateAppliedEventArgs templateArguments)
+    {
+        Visual? titleBar = templateArguments.NameScope.Find("PART_TitleBar") as Visual;
+        ExtendClientAreaTitleBarHeightHint = (titleBar as Avalonia.Layout.Layoutable)?.Height ?? -1.0;
+        bool hasCaptionButtons = templateArguments.NameScope.Find("PART_CaptionButtons") is Visual;
+        string hiddenPart = hasCaptionButtons ? "PART_CaptionButtons" : "PART_CloseButton";
+        if (templateArguments.NameScope.Find(hiddenPart) is Visual buttons)
+        {
+            buttons.IsVisible = false;
+        }
+
+        if (titleBar is Border { Child: Avalonia.Layout.Layoutable content })
+        {
+            Thickness margin = content.Margin;
+            content.Margin = new Thickness(Math.Max(margin.Left, MacButtonsWidth), margin.Top, Math.Max(margin.Right, MacTrailingMargin), margin.Bottom);
         }
     }
 

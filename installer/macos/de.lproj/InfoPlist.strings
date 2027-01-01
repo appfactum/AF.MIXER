@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "AF.MIXER nimmt von deinem Mikrofon oder Audio-Interface auf.";
+"NSAudioCaptureUsageDescription" = "AF.MIXER nimmt den Ton anderer Programme auf, wenn du eines als Quelle einer Spur wählst.";

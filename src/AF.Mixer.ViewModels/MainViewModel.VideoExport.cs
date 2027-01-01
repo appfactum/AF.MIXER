@@ -23,7 +23,7 @@ public sealed partial class MainViewModel
     });
 
     /// <summary>Encoder des Systems; ohne ihn hilft ein installiertes ffmpeg.</summary>
-    internal IVideoEncoder VideoEncoder { get; set; } = new MediaFoundationVideoEncoder();
+    internal IVideoEncoder VideoEncoder { get; set; } = OperatingSystem.IsMacOS() ? new AvFoundationVideoEncoder() : new MediaFoundationVideoEncoder();
 
     /// <summary>Bilder je Sekunde (wird gemerkt).</summary>
     internal int VideoFramesPerSecond

@@ -19,7 +19,9 @@
     <!-- MIT; enthält den Prozessor- und den DirectML-Ausführungsanbieter. -->
     <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Condition="'$(AfMixerSystem)' == 'windows'" />
     <!-- MIT; unter Linux nur der Prozessor. -->
-    <PackageReference Include="Microsoft.ML.OnnxRuntime" Condition="'$(AfMixerSystem)' == 'linux'" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Condition="'$(AfMixerSystem)' != 'windows' and '$(RuntimeIdentifier)' != 'osx-x64'" />
+    <!-- Die letzte Fassung, die es noch für Macs mit Intel-Prozessor gibt. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" VersionOverride="1.23.2" Condition="'$(RuntimeIdentifier)' == 'osx-x64'" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AF.Mixer.Engine\AF.Mixer.Engine.csproj" />

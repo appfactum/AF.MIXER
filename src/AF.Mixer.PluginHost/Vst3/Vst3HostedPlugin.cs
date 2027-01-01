@@ -14,6 +14,7 @@ internal sealed unsafe class Vst3Module : HostedModule
     private readonly List<PluginDescription> _classes = [];
     private readonly Dictionary<string, byte[]> _classIds = [];
     private readonly Dictionary<string, byte[]> _araFactories = new(StringComparer.Ordinal);
+    private readonly IntPtr _bundle;
 
     public Vst3Module(string path)
     {
@@ -25,6 +26,15 @@ internal sealed unsafe class Vst3Module : HostedModule
             if (NativeLibrary.TryGetExport(_library, "InitDll", out IntPtr initDll))
             {
                 ((delegate* unmanaged<byte>)initDll)();
+            }
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            // Das Plugin findet darüber seine Bilder und Klänge.
+            _bundle = Mac.CoreFoundation.NewBundle(path);
+            if (NativeLibrary.TryGetExport(_library, "bundleEntry", out IntPtr bundleEntry) && ((delegate* unmanaged<IntPtr, byte>)bundleEntry)(_bundle) == 0)
+            {
+                throw new InvalidDataException("VST3 bundleEntry failed.");
             }
         }
         else if (NativeLibrary.TryGetExport(_library, "ModuleEntry", out IntPtr moduleEntry))
@@ -148,6 +158,11 @@ internal sealed unsafe class Vst3Module : HostedModule
             return path;
         }
 
+        if (OperatingSystem.IsMacOS())
+        {
+            return MacBundle.ExecutablePath(path);
+        }
+
         string architecture = RuntimeInformation.ProcessArchitecture switch
         {
             Architecture.Arm64 => OperatingSystem.IsWindows() ? "arm64-win" : "aarch64-linux",
@@ -264,6 +279,15 @@ internal sealed unsafe class Vst3Module : HostedModule
                 ((delegate* unmanaged<byte>)exitDll)();
             }
         }
+        else if (OperatingSystem.IsMacOS())
+        {
+            if (NativeLibrary.TryGetExport(_library, "bundleExit", out IntPtr bundleExit))
+            {
+                _ = ((delegate* unmanaged<byte>)bundleExit)();
+            }
+
+            Mac.CoreFoundation.Release(_bundle);
+        }
         else if (NativeLibrary.TryGetExport(_library, "ModuleExit", out IntPtr moduleExit))
         {
             ((delegate* unmanaged<byte>)moduleExit)();
@@ -287,7 +311,7 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
     private const int MaximumChannels = 8;
 
     private static readonly byte* EditorViewType = NativeText.Permanent("editor");
-    private static readonly byte* PlatformType = NativeText.Permanent(OperatingSystem.IsWindows() ? "HWND" : "X11EmbedWindowID");
+    private static readonly byte* PlatformType = NativeText.Permanent(OperatingSystem.IsWindows() ? "HWND" : OperatingSystem.IsMacOS() ? "NSView" : "X11EmbedWindowID");
 
     private readonly HostThreads _threads;
     private readonly PluginDescription _description;
@@ -480,7 +504,7 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
         ReadParameters();
         // Nie zur Probe eine Oberfläche erzeugen: JUCE-Plugins bauen dabei ihr ganzes Fenster (dauert, und solange
         // es besteht, liefert createView keine zweite). Ob es klappt, zeigt sich beim ersten „Editor öffnen“.
-        _description.HasEditor = (OperatingSystem.IsWindows() || OperatingSystem.IsLinux()) && _controller != IntPtr.Zero;
+        _description.HasEditor = (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) && _controller != IntPtr.Zero;
         _isReady = true;
     }
 

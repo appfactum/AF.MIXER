@@ -14,7 +14,7 @@ internal static class Program
     [STAThread]
     public static int Main(string[] arguments)
     {
-        if (OperatingSystem.IsLinux())
+        if (!OperatingSystem.IsWindows())
         {
             createUserFolders();
         }
@@ -27,7 +27,9 @@ internal static class Program
     public static AppBuilder BuildApplication()
     {
         AppBuilder builder = AppBuilder.Configure<App>().UsePlatformDetect();
-        return OperatingSystem.IsLinux() ? builder.With(linuxWindows()).With(linuxFonts()) : builder;
+        return OperatingSystem.IsLinux() ? builder.With(linuxWindows()).With(bundledFonts())
+            : OperatingSystem.IsMacOS() ? builder.With(bundledFonts())
+            : builder;
     }
 
     // Die Titelzeile zeichnet das Programm selbst; die Fensterverwaltung soll keine zweite darübersetzen.
@@ -39,8 +41,8 @@ internal static class Program
 #pragma warning restore AVALONIA_X11_CSD
     };
 
-    // Schriften, die Windows mitbringt, kommen unter Linux aus dem Programm – mit denselben Maßen.
-    private static FontManagerOptions linuxFonts()
+    // Schriften, die Windows mitbringt, kommen unter Linux und macOS aus dem Programm – mit denselben Maßen.
+    private static FontManagerOptions bundledFonts()
     {
         FontFamily text = new(FontFolder + "AF Sans");
         FontFamily mono = new(FontFolder + "AF Mono");

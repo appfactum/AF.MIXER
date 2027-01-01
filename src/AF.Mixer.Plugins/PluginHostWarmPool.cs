@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Pipes;
+using AF.Mixer.PluginInterop;
 
 namespace AF.Mixer.Plugins;
 
@@ -80,7 +81,7 @@ internal static class PluginHostWarmPool
 
     private static (Process Process, NamedPipeServerStream Pipe)? StartHost()
     {
-        string name = "AFMixer.Plugin." + Guid.NewGuid().ToString("N");
+        string name = WakeSignal.NewName();
         NamedPipeServerStream pipe = new(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
         Process? process = null;
         try

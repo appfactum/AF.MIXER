@@ -53,8 +53,8 @@ public sealed class ThemeService : IThemeService
     {
         if (!OperatingSystem.IsWindows())
         {
-            // Linux: Der Desktop meldet sein Farbschema erst nach dem Start; bis dahin (oder ohne Meldung) dunkel.
-            return !s_hasDesktopPreference || Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark;
+            // Linux: Der Desktop meldet sein Farbschema erst nach dem Start; bis dahin (oder ohne Meldung) dunkel. macOS kennt es sofort.
+            return (!s_hasDesktopPreference && !OperatingSystem.IsMacOS()) || Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark;
         }
 
         using RegistryKey? personalizeKey = Registry.CurrentUser.OpenSubKey(PersonalizeRegistryPath);

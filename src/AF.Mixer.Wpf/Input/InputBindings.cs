@@ -134,7 +134,7 @@ public static class InputBindings
             {
                 foreach (InputBinding binding in bindings)
                 {
-                    if (binding is KeyBinding keyBinding && keyBinding.Key == key.Key && keyBinding.Modifiers == key.KeyModifiers && binding.Execute(element))
+                    if (binding is KeyBinding keyBinding && keyBinding.Key == key.Key && keyBinding.Modifiers == Keyboard.Normalize(key.KeyModifiers) && binding.Execute(element))
                     {
                         key.Handled = true;
                         return;

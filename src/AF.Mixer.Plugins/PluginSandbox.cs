@@ -485,7 +485,7 @@ public sealed class PluginSandbox : IDisposable
         }
 
         long startTimestamp = Stopwatch.GetTimestamp();
-        string name = "AFMixer.Plugin." + Guid.NewGuid().ToString("N");
+        string name = WakeSignal.NewName();
         string sharedPath = Path.Combine(Path.GetTempPath(), name + ".shm");
         string signalName = WakeSignal.NewName();
         NamedPipeServerStream? pipe = null;

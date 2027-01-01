@@ -1,6 +1,6 @@
 namespace AF.Mixer.PluginHost.Editor;
 
-/// <summary>Fenster für die Oberfläche eines Plugins, je System eine Umsetzung (Win32, X11).</summary>
+/// <summary>Fenster für die Oberfläche eines Plugins, je System eine Umsetzung (Win32, X11, Cocoa).</summary>
 internal interface IEditorWindow : IDisposable
 {
     /// <summary>Kennung des Fensters, in das das Plugin seine Oberfläche einhängt.</summary>
@@ -29,5 +29,6 @@ internal interface IEditorWindow : IDisposable
 
     /// <summary>Erzeugt das Fenster für dieses System; null, wenn es hier keine Fenster gibt.</summary>
     static IEditorWindow? Create(string title)
-        => OperatingSystem.IsWindows() ? new EditorWindow(title, isResizable: false) : OperatingSystem.IsLinux() ? X11EditorWindow.TryCreate(title) : null;
+        => OperatingSystem.IsWindows() ? new EditorWindow(title, isResizable: false) : OperatingSystem.IsLinux() ? X11EditorWindow.TryCreate(title)
+            : OperatingSystem.IsMacOS() ? CocoaEditorWindow.Create(title) : null;
 }

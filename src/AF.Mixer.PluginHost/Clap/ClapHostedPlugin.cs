@@ -14,7 +14,7 @@ internal sealed unsafe class ClapModule : HostedModule
     public ClapModule(string path)
     {
         Path = path;
-        _library = NativeLibrary.Load(path);
+        _library = NativeLibrary.Load(OperatingSystem.IsMacOS() ? MacBundle.ExecutablePath(path) : path);
         if (!NativeLibrary.TryGetExport(_library, "clap_entry", out IntPtr entry))
         {
             NativeLibrary.Free(_library);
@@ -101,6 +101,7 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
     private static readonly byte* HostVersionText = NativeText.Permanent("0.9");
     private static readonly byte* ApiWin32 = NativeText.Permanent("win32");
     private static readonly byte* ApiX11 = NativeText.Permanent("x11");
+    private static readonly byte* ApiCocoa = NativeText.Permanent("cocoa");
     private static readonly byte* ExtParams = NativeText.Permanent("clap.params");
     private static readonly byte* ExtState = NativeText.Permanent("clap.state");
     private static readonly byte* ExtAudioPorts = NativeText.Permanent("clap.audio-ports");
@@ -250,8 +251,10 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
         ReadPorts();
         ReadParameters();
         _description.LatencySamples = _latency != null ? (int)_latency->Get(_plugin) : 0;
-        _description.HasEditor = _gui != null && _gui->IsApiSupported(_plugin, OperatingSystem.IsWindows() ? ApiWin32 : ApiX11, 0) != 0;
+        _description.HasEditor = _gui != null && _gui->IsApiSupported(_plugin, SystemApi, 0) != 0;
     }
+
+    private static byte* SystemApi => OperatingSystem.IsWindows() ? ApiWin32 : OperatingSystem.IsMacOS() ? ApiCocoa : ApiX11;
 
     public override PluginDescription Description => _description;
 
@@ -384,7 +387,7 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
     {
         width = 0;
         height = 0;
-        byte* api = OperatingSystem.IsWindows() ? ApiWin32 : ApiX11;
+        byte* api = SystemApi;
         if (_gui == null || _gui->IsApiSupported(_plugin, api, 0) == 0 || _gui->Create(_plugin, api, 0) == 0)
         {
             return false;

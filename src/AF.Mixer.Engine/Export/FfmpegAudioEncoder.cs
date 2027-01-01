@@ -47,7 +47,9 @@ public sealed class FfmpegAudioEncoder : IAudioEncoder
             }
         }
 
-        foreach (string folder in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        // Aus dem Finder gestartete Programme kennen die Ordner von Homebrew und MacPorts nicht.
+        string searchPath = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty) + (OperatingSystem.IsMacOS() ? ":/opt/homebrew/bin:/usr/local/bin:/opt/local/bin" : string.Empty);
+        foreach (string folder in searchPath.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
         {
             try
             {

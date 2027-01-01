@@ -132,7 +132,7 @@ public static class DragDropExtensions
             get
             {
                 DragDropKeyStates states = DragDropKeyStates.None;
-                KeyModifiers modifiers = dragArguments.KeyModifiers;
+                KeyModifiers modifiers = Keyboard.Normalize(dragArguments.KeyModifiers);
                 if ((modifiers & KeyModifiers.Shift) != 0)
                 {
                     states |= DragDropKeyStates.ShiftKey;

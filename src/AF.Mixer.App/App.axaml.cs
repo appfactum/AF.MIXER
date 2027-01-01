@@ -77,7 +77,7 @@ public partial class App : Application
             LocalizationService.Instance["About_Version"] + " " + AF.Mixer.ViewModels.Help.AboutInfo.DisplayVersion(Views.AboutWindow.RawVersion()),
             isAnimated: !startupSettings.ReduceMotion);
 
-        // Ton, MIDI und Sprache des Systems (Windows oder Linux).
+        // Ton, MIDI und Sprache des Systems (Windows, Linux oder macOS).
         PlatformServices platformServices = PlatformServices.Create();
         _mainViewModel = new MainViewModel(
             LocalizationService.Instance,
@@ -115,6 +115,11 @@ public partial class App : Application
         else
         {
             _mainViewModel.OpenStartupScreens();
+        }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            MacDesktop.Integrate(this, _mainViewModel);
         }
     }
 

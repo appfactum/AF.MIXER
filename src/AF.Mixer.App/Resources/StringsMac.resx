@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Audio_BufferHintNoLowLatency" xml:space="preserve">
+    <value>This device offers no buffer smaller than {0}.</value>
+  </data>
+  <data name="Audio_BufferHintWindowsMinimum" xml:space="preserve">
+    <value>This device usually keeps at least {0}.</value>
+  </data>
+  <data name="Audio_BufferLowLatencyFormat" xml:space="preserve">
+    <value>{0} samples ({1}) – smallest buffer</value>
+  </data>
+  <data name="Audio_DefaultDevice" xml:space="preserve">
+    <value>System default device (follows changes)</value>
+  </data>
+  <data name="Audio_DefaultInput" xml:space="preserve">
+    <value>Default input</value>
+  </data>
+  <data name="Audio_DriverWasapi" xml:space="preserve">
+    <value>Core Audio</value>
+  </data>
+  <data name="Audio_SampleRateHintShared" xml:space="preserve">
+    <value>The device is switched from {1} to {0} while AF.MIXER plays; macOS converts other programs.</value>
+  </data>
+  <data name="Export_EncoderMissing" xml:space="preserve">
+    <value>Ogg Vorbis and Opus need ffmpeg (free, not included). Install it e.g. with Homebrew (brew install ffmpeg) or enter the path to it.</value>
+  </data>
+  <data name="Export_EncoderMissingMp3" xml:space="preserve">
+    <value>The MP3 encoder (LAME) is missing in the program – please reinstall AF.MIXER or enter the path to ffmpeg.</value>
+  </data>
+  <data name="FirstRun_WorkFolderDefault" xml:space="preserve">
+    <value>Use the standard folder (Documents/AF.MIXER)</value>
+  </data>
+  <data name="Gm_ModeCompatible" xml:space="preserve">
+    <value>Vintage</value>
+  </data>
+  <data name="HelpArticle_instruments_Body" xml:space="preserve">
+    <value>Every instrument track plays one instrument. AF.MIXER brings its own: AF Keys (pianos), AF Organ, AF Mono, AF Poly and AF Wave (synthesisers), FM synth, AF Pads (drum machine and sampler) and AF Sampler.
+
+• The sound menu in the track header and the browser list the factory sounds; double-click to hear one.
+• The instrument window (Ctrl+Shift+E) shows the full editor; beginners see four big macro knobs.
+• Your own sounds are saved under Documents/AF.MIXER/Presets and appear in the browser.
+• VST3 and CLAP plug-ins are scanned under Settings › Plug-ins and appear next to the built-in instruments.
+
+AF Sampler plays your own samples. Drag WAV, AIFF, FLAC or MP3 files onto the Sample page: onto one key, spread over the keys (the root note is detected), chromatically or by file name; SF2 and SFZ libraries load as well. In the Chops mode it cuts a song into up to 32 pads – by the best places, a grid or at random – and follows the project tempo and key.
+
+• Stems: “Separate stems” splits a song into vocals, melody, bass and drums with a local AI model (download once under Settings › AI models; calculated by the processor). Each chop plays the stems you switch on.
+• Sound page: pitch, filter, amp, X/Y pad with four morph corners and modulation; Effects page: three effects in a row.
+• Factory sounds are sampled from AF.MIXER's own instruments; two factory songs are ready for chopping.</value>
+  </data>
+  <data name="HelpArticle_projects_Body" xml:space="preserve">
+    <value>The start page (Ctrl+N, also at startup) asks what you would like to do: make a beat, write a song, electronic music, record, mix and master or just play. One click creates the project from the matching template in its own folder, opens the right view and – if you like – the learning path. Next to it: recent projects and examples; Custom project opens the wizard with all settings (Ctrl+Shift+N).
+
+Every project has its own folder in the work folder (Documents/AF.MIXER by default): the project file, an Audio folder for recordings and an Export folder.
+
+• Ctrl+S saves, Ctrl+Shift+S saves under a new name; audio used from elsewhere is copied into the project folder.
+• Autosave saves every 2 minutes while something changed (Settings › Saving).
+• Project settings (Ctrl+Shift+P) set name, tempo, key, time signature and the folder.
+• Project › Recent lists the last ten projects; Project › Examples opens finished songs to explore.</value>
+  </data>
+  <data name="HelpArticle_recording_Body" xml:space="preserve">
+    <value>Arm a track (the round button in the track header) and press R. Instrument tracks record what you play on a MIDI keyboard or the computer keyboard; audio tracks record their recording source.
+
+• C switches the metronome on; the count-in is set in the transport menu.
+• Shift+R (capture) brings back what you just played – even if recording was off.
+• Punch (Alt+P) records only between the punch markers.
+• Several passes over the same range become takes; the comp lane picks the best parts.
+• Input monitoring lets you hear yourself through the effects; for low latency choose a small buffer in the audio settings.
+
+Every audio track has its own “Recording” window (Ctrl+Shift+R, “Source” in the inspector or “Recording source…” in the track menu; it also opens when you arm a track without an input). On the left you choose the kind of source, in the middle the source with its small meter, on the right its settings; below, the big meter shows whether the loud parts land in the green target, and “Test 5 s” plays back five seconds without creating a clip.
+
+• Inputs: the channels of your interface and further line inputs.
+• Microphones: microphones, headsets and webcams, also several at once. If macOS blocks the microphone, the window says so and opens the right setting.
+• Audio CD: import tracks bit-exact (also excerpts from–to) one after another onto the track, one track per title or only into the folder “Audio” – or play a track in real time while recording.
+• Applications: a single program (for browsers all tabs), everything except AF.MIXER or all playback. The program’s volume in the system does not count.</value>
+  </data>
+  <data name="HelpArticle_vocoder_Body" xml:space="preserve">
+    <value>A vocoder transfers the sounds of a voice to an instrument: you play the notes, the voice speaks the words.
+
+Where to find it:
+• AF Poly and AF Mono: module “Vocoder” on the “Sound” page. “Sounds” has a group of its own, “Vocoder”.
+• AF.Rack: modules “Voice” and “Vocoder”. Choose who speaks in the header.
+• On every track, every bus and the master: effect “Vocoder”. The sound of the track is the carrier.
+
+Who speaks:
+• Phrase: built in, or typed with “Your own phrase …” and spoken by a macOS voice.
+• Track: for example a vocal recording or the drums. “Mute track” leaves only the vocoder audible.
+• Mic: live. Use headphones to avoid feedback. Turn the input on in the audio settings. Export does not hear the microphone; “Record on a track” keeps the voice in the project.
+• File: an audio file of your own.
+
+How to make it intelligible:
+• Choose bright, dense sounds, such as two saws with an open filter.
+• Raise sibilants and clarity, keep the release short.
+• Use 20 to 40 bands. Fewer bands sound like vintage units.
+
+AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a key.</value>
+  </data>
+  <data name="Help_AudioDiagnostics" xml:space="preserve">
+    <value>Shows how tight the audio calculation is and why. Load: share of the buffer time the calculation needs; "highest" is the worst single block. Dropouts: blocks that were not finished in time. Late wake-ups: the system woke the audio thread late (another program, power saving, memory clean-up) – this causes crackles even at low load. Memory clean-up: pauses of the .NET runtime. Most expensive tracks: where freezing helps most. "Reset counters" starts a fresh measurement.</value>
+  </data>
+  <data name="Help_AudioDriverWasapi" xml:space="preserve">
+    <value>Core Audio: works with every device, shared with other programs or exclusive.</value>
+  </data>
+  <data name="Help_AudioSampleRate" xml:space="preserve">
+    <value>How many samples per second AF.MIXER computes. Automatic uses the rate of the device – that is the right choice in most cases. Any other rate also applies to the device itself. 44.1 kHz suits music for CDs and streaming, 48 kHz video; higher rates cost more CPU.</value>
+  </data>
+  <data name="Help_ExportFfmpeg" xml:space="preserve">
+    <value>ffmpeg is a free converter. AF.MIXER uses it for Ogg Vorbis and Opus. Leave empty to find ffmpeg automatically (Homebrew, MacPorts, PATH).</value>
+  </data>
+  <data name="Help_GmBank" xml:space="preserve">
+    <value>The sound bank supplies the sounds of all AF GMSynth tracks in this project. AF.MIXER brings a free bank. You can load SoundFonts (SF2, SF3) and DLS files.</value>
+  </data>
+  <data name="Help_GmMode" xml:space="preserve">
+    <value>“Modern”: many voices, clean sound, reverb and chorus. “Vintage”: 32 voices, muffled like at 22 kHz, no effects – sounds like the MIDI players of the nineties.</value>
+  </data>
+  <data name="Help_HeadphoneHint" xml:space="preserve">
+    <value>What macOS reports about your output device.</value>
+  </data>
+  <data name="Help_KeymapTemplate" xml:space="preserve">
+    <value>Switching from another program? A template sets the shortcuts you are used to. Your own changes are reset.</value>
+  </data>
+  <data name="Help_PlayLibrary" xml:space="preserve">
+    <value>The loops that work on the stage: loops with notes for instruments and audio loops (your own loops) for audio bodies. Drag a loop onto a fitting body: it takes the next free slot; an audio loop on a free spot creates a new audio body. Double-click puts it on the selected body. Audio files can also be dragged straight from the Finder onto the stage – they are added to your own loops.</value>
+  </data>
+  <data name="Help_PluginDropZone" xml:space="preserve">
+    <value>Drop a plug-in from the browser or a .vst3/.clap file from the Finder here.</value>
+  </data>
+  <data name="Help_Rec_Raw" xml:space="preserve">
+    <value>Requests the signal without sound enhancements (noise suppression, echo cancellation), if the system offers it.</value>
+  </data>
+  <data name="Help_Rec_StatusAction" xml:space="preserve">
+    <value>Solves the problem described above (e.g. open the system settings or try again).</value>
+  </data>
+  <data name="Help_SettingsPluginStandardFolders" xml:space="preserve">
+    <value>Also searches the standard folders /Library/Audio/Plug-Ins and ~/Library/Audio/Plug-Ins (VST3 and CLAP).</value>
+  </data>
+  <data name="Help_SnapshotShowInFolder" xml:space="preserve">
+    <value>Shows the file of this version in the Finder.</value>
+  </data>
+  <data name="Help_Stems_Device" xml:space="preserve">
+    <value>Under macOS the processor separates the stems; the graphics chip is not used yet.</value>
+  </data>
+  <data name="Help_ThemeSwitch" xml:space="preserve">
+    <value>Light · as macOS · dark. In the middle position AF.MIXER follows the appearance of macOS automatically.</value>
+  </data>
+  <data name="Help_WindowMinimize" xml:space="preserve">
+    <value>Puts the window into the Dock.</value>
+  </data>
+  <data name="Key_Alt" xml:space="preserve">
+    <value>⌥</value>
+  </data>
+  <data name="Key_Backspace" xml:space="preserve">
+    <value>⌫</value>
+  </data>
+  <data name="Key_Control" xml:space="preserve">
+    <value>⌘</value>
+  </data>
+  <data name="Key_Delete" xml:space="preserve">
+    <value>⌦</value>
+  </data>
+  <data name="Key_Enter" xml:space="preserve">
+    <value>↩</value>
+  </data>
+  <data name="Key_Shift" xml:space="preserve">
+    <value>⇧</value>
+  </data>
+  <data name="Rec_Action_PrivacySettings" xml:space="preserve">
+    <value>Open system settings</value>
+  </data>
+  <data name="Rec_App_System" xml:space="preserve">
+    <value>All playback</value>
+  </data>
+  <data name="Rec_App_Windows" xml:space="preserve">
+    <value>{0} processes</value>
+  </data>
+  <data name="Rec_Coach_Application" xml:space="preserve">
+    <value>The whole program is recorded. If it stays silent, allow AF.MIXER under System Settings › Privacy &amp; Security › Screen &amp; System Audio Recording.</value>
+  </data>
+  <data name="Rec_Coach_ExceptSelf" xml:space="preserve">
+    <value>Records everything macOS plays, only AF.MIXER itself is left out. That way there is no feedback.</value>
+  </data>
+  <data name="Rec_Coach_System" xml:space="preserve">
+    <value>Records everything macOS plays, including AF.MIXER. Keep monitoring off, otherwise it feeds back.</value>
+  </data>
+  <data name="Rec_Device_DisabledDetail" xml:space="preserve">
+    <value>disabled in the system</value>
+  </data>
+  <data name="Rec_Empty_Inputs" xml:space="preserve">
+    <value>No input is set up. Choose a recording device in the audio settings.</value>
+  </data>
+  <data name="Rec_Problem_AccessBlocked" xml:space="preserve">
+    <value>macOS does not allow AF.MIXER to use the microphone. Switch it on under System Settings › Privacy &amp; Security › Microphone.</value>
+  </data>
+  <data name="Rec_Problem_Disabled" xml:space="preserve">
+    <value>The device is disabled.</value>
+  </data>
+  <data name="Rec_Problem_MutedInMixer" xml:space="preserve">
+    <value>The program is muted, so nothing arrives.</value>
+  </data>
+  <data name="Rec_Problem_Protected" xml:space="preserve">
+    <value>The program plays protected content. macOS does not let it be recorded; the recording stays silent.</value>
+  </data>
+  <data name="Rec_SearchApps" xml:space="preserve">
+    <value>Search programs</value>
+  </data>
+  <data name="Status_AudioDefaultDeviceChanged" xml:space="preserve">
+    <value>Output switched to the new default device:</value>
+  </data>
+  <data name="Status_AudioFallbackDevice" xml:space="preserve">
+    <value>(chosen device missing – using the default device)</value>
+  </data>
+  <data name="Status_OutputDefaultDevice" xml:space="preserve">
+    <value>System default device</value>
+  </data>
+  <data name="Stems_DeviceAutomaticNote" xml:space="preserve">
+    <value>The processor (under macOS without the graphics chip)</value>
+  </data>
+  <data name="Stems_DeviceGpuNote" xml:space="preserve">
+    <value>Not available under macOS yet; the processor calculates</value>
+  </data>
+  <data name="Stems_HostMissing" xml:space="preserve">
+    <value>The stem helper (AF.Mixer.StemsHost) is missing next to AF.Mixer – please reinstall.</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>As macOS</value>
+  </data>
+  <data name="Visualizer_NoVideoEncoder" xml:space="preserve">
+    <value>macOS offers no video encoder here. Install ffmpeg (brew install ffmpeg).</value>
+  </data>
+  <data name="Voice_NoSpeech" xml:space="preserve">
+    <value>No voices are installed. Add them under System Settings › Accessibility › Spoken Content.</value>
+  </data>
+  <data name="WorkFolder_Invalid" xml:space="preserve">
+    <value>Please enter a complete folder path (e.g. /Users/anna/Music/AF.MIXER).</value>
+  </data>
+</root>

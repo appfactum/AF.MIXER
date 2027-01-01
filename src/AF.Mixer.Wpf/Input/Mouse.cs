@@ -118,7 +118,7 @@ public static partial class Mouse
         s_lastPointerArguments = pointerArguments;
         s_lastTopLevel = topLevel;
         s_lastPosition = pointerArguments.GetPosition(topLevel);
-        s_trackedModifiers = pointerArguments.KeyModifiers;
+        s_trackedModifiers = Keyboard.Normalize(pointerArguments.KeyModifiers);
     }
 
     private static void trackPressed(TopLevel topLevel, PointerPressedEventArgs pressed)
@@ -131,12 +131,12 @@ public static partial class Mouse
     {
         s_lastTopLevel = topLevel;
         s_lastPosition = drag.GetPosition(topLevel);
-        s_trackedModifiers = drag.KeyModifiers;
+        s_trackedModifiers = Keyboard.Normalize(drag.KeyModifiers);
     }
 
     private static void trackKey(KeyEventArgs key, bool isDown)
     {
-        s_trackedModifiers = key.KeyModifiers;
+        s_trackedModifiers = Keyboard.Normalize(key.KeyModifiers);
         if (isDown)
         {
             KeyArgumentExtensions.LastKeyWasRepeat = !s_pressedKeys.Add(key.Key);
@@ -144,6 +144,11 @@ public static partial class Mouse
         else
         {
             s_pressedKeys.Remove(key.Key);
+            if (OperatingSystem.IsMacOS() && key.Key is Key.LWin or Key.RWin)
+            {
+                // Solange die Befehlstaste gedrückt ist, meldet macOS das Loslassen anderer Tasten nicht.
+                s_pressedKeys.Clear();
+            }
         }
     }
 
@@ -202,6 +207,12 @@ public static partial class Keyboard
     private const int AltKey = 0x12;
     private const int LeftWindowsKey = 0x5B;
     private const int RightWindowsKey = 0x5C;
+
+    /// <summary>
+    /// Umschalttasten so, wie das Programm sie kennt: Unter macOS übernimmt die Befehlstaste (⌘) die Aufgaben von Strg.
+    /// </summary>
+    public static KeyModifiers Normalize(KeyModifiers modifiers)
+        => OperatingSystem.IsMacOS() && (modifiers & KeyModifiers.Meta) != 0 ? (modifiers & ~KeyModifiers.Meta) | KeyModifiers.Control : modifiers;
 
     /// <summary>Gedrückte Umschalttasten.</summary>
     public static KeyModifiers Modifiers

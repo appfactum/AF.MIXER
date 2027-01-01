@@ -767,7 +767,7 @@ public sealed partial class RackCanvas : WpfElement
             return;
         }
 
-        if (e.Key == Key.Delete)
+        if (e.Key == Key.Delete || (OperatingSystem.IsMacOS() && e.Key == Key.Back))
         {
             editor.RemoveModule(_selectedModuleId);
             _selectedModuleId = 0;
@@ -885,7 +885,7 @@ public sealed partial class RackCanvas : WpfElement
         ContextMenu menu = new();
         MenuItem reset = new() { Header = editor.Text("Rack_ResetModule"), IsEnabled = descriptor is not null };
         reset.Click += (_, _) => editor.ResetModule(module.Id);
-        MenuItem duplicate = new() { Header = editor.Text("Rack_DuplicateModule"), InputGestureText = "Strg+D", IsEnabled = descriptor is { IsFixed: false, IsSingleton: false } };
+        MenuItem duplicate = new() { Header = editor.Text("Rack_DuplicateModule"), InputGestureText = OperatingSystem.IsMacOS() ? "⌘D" : "Strg+D", IsEnabled = descriptor is { IsFixed: false, IsSingleton: false } };
         duplicate.Click += (_, _) => editor.DuplicateModule(module.Id);
         MenuItem remove = new() { Header = editor.Text("Rack_RemoveModule"), InputGestureText = "Entf", IsEnabled = descriptor?.IsFixed != true };
         remove.Click += (_, _) => editor.RemoveModule(module.Id);

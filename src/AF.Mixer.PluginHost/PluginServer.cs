@@ -72,6 +72,10 @@ internal sealed unsafe class PluginServer : IDisposable
                 // Wartet ein Befehl schon, nur kurz nachsehen, was Oberfläche und Zeitgeber wollen.
                 HostEventLoop.Pump(_commandArrived.WaitOne(0) ? 0 : 5);
             }
+            else if (OperatingSystem.IsMacOS())
+            {
+                CocoaEditorWindow.Pump(_commandArrived.WaitOne(0) ? 0 : 5);
+            }
             else
             {
                 _commandArrived.WaitOne(5);

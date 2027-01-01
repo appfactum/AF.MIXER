@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Ton und MIDI unter macOS: Core Audio (Geräte, Programme), Core MIDI, Dateiformate über Audio Toolbox, MP3 über das
+    mitgelieferte LAME. Alles außer LAME gehört zum System.
+  -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.Audio.Mac</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\MacRuntime.cs" Link="Shared\MacRuntime.cs" />
+    <ProjectReference Include="..\AF.Mixer.ViewModels\AF.Mixer.ViewModels.csproj" />
+    <InternalsVisibleTo Include="AF.Mixer.Tests" />
+  </ItemGroup>
+</Project>

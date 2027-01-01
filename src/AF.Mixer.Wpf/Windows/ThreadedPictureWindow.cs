@@ -27,6 +27,12 @@ public static partial class ThreadedPictureWindow
     {
         ArgumentNullException.ThrowIfNull(paint);
         ArgumentNullException.ThrowIfNull(isFinished);
+        if (OperatingSystem.IsMacOS())
+        {
+            // macOS erlaubt Fenster nur im Hauptthread, und der ist hier gerade beschäftigt.
+            return;
+        }
+
         if (!OperatingSystem.IsWindows())
         {
             X11PictureWindow.Run(title, size, ownerBounds, paint, isFinished);

@@ -4,7 +4,7 @@ using Avalonia.Input;
 namespace AF.Mixer.App.Controls;
 
 /// <summary>
-/// Was Windows am Rahmen eines Fensters von selbst kann, unter Linux: an der Titelzeile ziehen, Doppelklick zum
+/// Was Windows am Rahmen eines Fensters von selbst kann, unter Linux und macOS: an der Titelzeile ziehen, Doppelklick zum
 /// Maximieren, am Rand die Größe ändern. Das eigentliche Ziehen übernimmt die Fensterverwaltung, samt Andocken am
 /// Bildschirmrand.
 /// </summary>
@@ -17,7 +17,8 @@ internal static class LinuxWindowFrame
     /// <summary>Richtet ein Fenster ein.</summary>
     /// <param name="window">Fenster mit eigenem Rahmen.</param>
     /// <param name="titleBar">Seine Titelzeile.</param>
-    public static void Attach(System.Windows.Window window, InputElement titleBar)
+    /// <param name="hasGrips">False: Die Ränder gehören dem System (macOS).</param>
+    public static void Attach(System.Windows.Window window, InputElement titleBar, bool hasGrips)
     {
         PointerPressedEventArgs? titlePress = null;
         StandardCursorType? shownCursor = null;
@@ -59,6 +60,11 @@ internal static class LinuxWindowFrame
                 return;
             }
 
+            if (!hasGrips)
+            {
+                return;
+            }
+
             StandardCursorType? wanted = gripAt(window, moved.GetPosition(window)) is { } edge ? cursorOf(edge) : null;
             if (wanted != shownCursor)
             {
@@ -69,7 +75,7 @@ internal static class LinuxWindowFrame
 
         window.AddHandler(InputElement.PointerPressedEvent, (_, pressed) =>
         {
-            if (pressed.GetCurrentPoint(window).Properties.IsLeftButtonPressed && gripAt(window, pressed.GetPosition(window)) is { } edge)
+            if (hasGrips && pressed.GetCurrentPoint(window).Properties.IsLeftButtonPressed && gripAt(window, pressed.GetPosition(window)) is { } edge)
             {
                 window.BeginResizeDrag(edge, pressed);
                 pressed.Handled = true;

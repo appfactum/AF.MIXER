@@ -63,7 +63,9 @@ public readonly record struct ShortcutKey(string KeyName, ShortcutModifiers Modi
         }
 
         parts.Add(KeyDisplayName(localizationService));
-        return string.Join("+", parts);
+
+        // Die Zeichen von macOS stehen ohne Plus nebeneinander: ⌘⇧E.
+        return string.Join(localizationService["Key_Control"] == "⌘" ? string.Empty : "+", parts);
     }
 
     /// <summary>Speicherform unabhängig von der Sprache („Control+Shift+K“).</summary>

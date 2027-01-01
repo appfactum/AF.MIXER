@@ -14,8 +14,10 @@ public sealed class LocalizationService : ILocalizationService
 
     private readonly ResourceManager _resourceManager = new("AF.Mixer.App.Resources.Strings", typeof(LocalizationService).Assembly);
 
-    // Texte, die unter Linux anders lauten (Tonserver statt Windows-Audio, JACK statt ASIO …); der Rest gilt überall.
-    private readonly ResourceManager? _linuxTexts = OperatingSystem.IsLinux() ? new("AF.Mixer.App.Resources.StringsLinux", typeof(LocalizationService).Assembly) : null;
+    // Texte, die unter Linux oder macOS anders lauten (Tonserver, JACK, Finder …); der Rest gilt überall.
+    private readonly ResourceManager? _systemTexts = OperatingSystem.IsLinux() ? new("AF.Mixer.App.Resources.StringsLinux", typeof(LocalizationService).Assembly)
+        : OperatingSystem.IsMacOS() ? new("AF.Mixer.App.Resources.StringsMac", typeof(LocalizationService).Assembly)
+        : null;
     private CultureInfo _currentCulture;
     private IReadOnlyList<string>? _resourceKeys;
 
@@ -40,7 +42,7 @@ public sealed class LocalizationService : ILocalizationService
 
     /// <inheritdoc />
     public string this[string resourceKey]
-        => _linuxTexts?.GetString(resourceKey, _currentCulture) ?? _resourceManager.GetString(resourceKey, _currentCulture) ?? $"[{resourceKey}]";
+        => OperatingSystem.IsMacOS() ? MacKeyNames.Adapt(textOf(resourceKey)) : textOf(resourceKey);
 
     /// <inheritdoc />
     public IReadOnlyList<string> ResourceKeys => _resourceKeys ??= ReadResourceKeys();
@@ -60,6 +62,9 @@ public sealed class LocalizationService : ILocalizationService
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentCulture)));
         CultureChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    private string textOf(string resourceKey)
+        => _systemTexts?.GetString(resourceKey, _currentCulture) ?? _resourceManager.GetString(resourceKey, _currentCulture) ?? $"[{resourceKey}]";
 
     // Die Schlüssel stehen in der neutralen (englischen) Ressource; jede Sprache hat dieselben.
     private IReadOnlyList<string> ReadResourceKeys()

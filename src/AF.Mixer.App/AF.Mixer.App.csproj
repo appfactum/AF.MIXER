@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Avalonia-Oberfläche von AF.MIXER für Windows und Linux; AfMixerSystem (Directory.Build.props) wählt das System. -->
+  <!-- Avalonia-Oberfläche von AF.MIXER für Windows, Linux und macOS; AfMixerSystem (Directory.Build.props) wählt das System. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -33,12 +33,14 @@
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Simple" />
     <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Condition="'$(AfMixerSystem)' == 'macos'" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Condition="'$(AfMixerSystem)' == 'linux'" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AF.Mixer.Wpf\AF.Mixer.Wpf.csproj" />
     <ProjectReference Include="..\AF.Mixer.Audio\AF.Mixer.Audio.csproj" Condition="'$(AfMixerSystem)' == 'windows'" />
     <ProjectReference Include="..\AF.Mixer.Audio.Linux\AF.Mixer.Audio.Linux.csproj" Condition="'$(AfMixerSystem)' == 'linux'" />
+    <ProjectReference Include="..\AF.Mixer.Audio.Mac\AF.Mixer.Audio.Mac.csproj" Condition="'$(AfMixerSystem)' == 'macos'" />
     <ProjectReference Include="..\AF.Mixer.ViewModels\AF.Mixer.ViewModels.csproj" />
     <ProjectReference Include="..\AF.Mixer.Model\AF.Mixer.Model.csproj" />
     <!-- Plugin-Sandbox: das Programm AF.Mixer.PluginHost wird neben AF.Mixer.exe kopiert (ein Prozess je Plugin). -->
@@ -48,10 +50,11 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Dienste des Systems (Ton, MIDI, Sprache): je System eine Datei mit derselben Klasse. -->
-    <Compile Remove="Services\PlatformServices.Linux.cs" Condition="'$(AfMixerSystem)' == 'windows'" />
-    <Compile Remove="Services\PlatformServices.Windows.cs" Condition="'$(AfMixerSystem)' == 'linux'" />
+    <Compile Remove="Services\PlatformServices.Windows.cs" Condition="'$(AfMixerSystem)' != 'windows'" />
+    <Compile Remove="Services\PlatformServices.Linux.cs" Condition="'$(AfMixerSystem)' != 'linux'" />
+    <Compile Remove="Services\PlatformServices.Mac.cs" Condition="'$(AfMixerSystem)' != 'macos'" />
   </ItemGroup>
-  <ItemGroup Condition="'$(AfMixerSystem)' == 'linux'">
+  <ItemGroup Condition="'$(AfMixerSystem)' != 'windows'">
     <!-- Ersatz für die Schriften von Windows (siehe tools/linux/build_fonts.py). -->
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />
     <Content Include="Assets\Fonts\*.txt" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

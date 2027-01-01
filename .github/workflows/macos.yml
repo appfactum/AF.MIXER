@@ -1,0 +1,92 @@
+# Zweig „avalonia-macos“: baut die Abbilder (.dmg) für Apple-Chips und Intel, bedient das Programm mit Maus und Tastatur,
+# prüft den Ton an einer virtuellen Soundkarte und führt die Tests aus. Bilder kommen in den Zweig „readme-bilder“.
+name: macOS
+on:
+  push:
+    branches: [avalonia-macos]
+permissions:
+  contents: read
+concurrency:
+  group: macos
+  cancel-in-progress: true
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  AVALONIA_TELEMETRY_OPTOUT: '1'
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+jobs:
+  pakete:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: set -o pipefail; installer/macos/build.sh 2>&1 | grep -v "warning"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-pakete
+          path: artifacts/installer
+          retention-days: 14
+  lauf:
+    needs: pakete
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rechner: macos-15
+            architektur: arm64
+            umfang: alle
+          - rechner: macos-15-intel
+            architektur: x64
+            umfang: kurz
+    runs-on: ${{ matrix.rechner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-pakete
+          path: pakete
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: System vorbereiten
+        run: |
+          brew install --quiet cliclick sox switchaudio-osx || true
+          brew install --quiet --cask blackhole-2ch || true
+          sudo killall coreaudiod || true
+          sleep 5
+          hdiutil attach -quiet pakete/AF.MIXER-*-macos-${{ matrix.architektur }}.dmg
+          cp -R "/Volumes/AF.MIXER/AF.MIXER.app" /Applications/
+          codesign --verify --deep --strict --verbose=1 /Applications/AF.MIXER.app
+      - name: Bedienen und testen
+        run: tools/macos/check.sh /Applications/AF.MIXER.app "$PWD/bilder/macos-${{ matrix.architektur }}" ${{ matrix.umfang }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilder-${{ matrix.architektur }}
+          path: bilder
+          retention-days: 3
+  ablage:
+    needs: lauf
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bilder-*
+          path: bilder
+          merge-multiple: true
+      - run: |
+          git config user.name pruefung
+          git config user.email pruefung@localhost
+          git checkout --orphan readme-bilder
+          git reset -q
+          git add -f bilder
+          git commit -q -m "Bilder"
+          git push -q -f origin readme-bilder

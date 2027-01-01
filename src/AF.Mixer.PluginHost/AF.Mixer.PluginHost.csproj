@@ -24,6 +24,7 @@
     <InternalsVisibleTo Include="AF.Mixer.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\MacRuntime.cs" Link="Shared\MacRuntime.cs" />
     <ProjectReference Include="..\AF.Mixer.PluginInterop\AF.Mixer.PluginInterop.csproj" />
   </ItemGroup>
 </Project>

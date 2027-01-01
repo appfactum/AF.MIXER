@@ -10,15 +10,21 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Condition="'$(OS)' != 'Windows_NT'" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Condition="'$(AfMixerSystem)' == 'linux'" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Condition="'$(AfMixerSystem)' == 'macos'" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\AF.Mixer.ViewModels\AF.Mixer.ViewModels.csproj" />
     <ProjectReference Include="..\..\src\AF.Mixer.PluginHost\AF.Mixer.PluginHost.csproj" />
     <ProjectReference Include="..\..\src\AF.Mixer.Audio.Linux\AF.Mixer.Audio.Linux.csproj" Condition="'$(AfMixerSystem)' == 'linux'" />
+    <ProjectReference Include="..\..\src\AF.Mixer.Audio.Mac\AF.Mixer.Audio.Mac.csproj" Condition="'$(AfMixerSystem)' == 'macos'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(AfMixerSystem)' != 'macos'">
+    <Compile Remove="Mac\**" />
   </ItemGroup>
   <ItemGroup Condition="'$(AfMixerSystem)' != 'linux'">
     <Compile Remove="Linux\**" />
+    <Compile Include="Linux\LinuxTestTools.cs" Condition="'$(AfMixerSystem)' == 'macos'" />
   </ItemGroup>
 </Project>

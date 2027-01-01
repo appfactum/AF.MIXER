@@ -2,28 +2,38 @@ namespace AF.Mixer.PluginInterop;
 
 /// <summary>
 /// Weckt den Audio-Thread des Plugin-Prozesses, sobald eine Anfrage bereitliegt. Unter Windows ein benanntes
-/// Ereignis (kein Dauer-Abfragen, keine Rechenzeit im Leerlauf); auf anderen Systemen kurzes Abfragen
-/// (nur für Tests und Entwicklung).
+/// Ereignis, unter Linux und macOS eine benannte Leitung (kein Dauer-Abfragen, keine Rechenzeit im Leerlauf); lässt das
+/// System beides nicht zu, kurzes Abfragen.
 /// </summary>
 public sealed class WakeSignal : IDisposable
 {
     private readonly EventWaitHandle? _handle;
+    private readonly WakePipe? _pipe;
 
-    private WakeSignal(EventWaitHandle? handle) => _handle = handle;
+    private WakeSignal(EventWaitHandle? handle, WakePipe? pipe)
+    {
+        _handle = handle;
+        _pipe = pipe;
+    }
 
-    /// <summary>Neuer Signalname.</summary>
-    public static string NewName() => "AFMixer.Plugin." + Guid.NewGuid().ToString("N");
+    /// <summary>Neuer Name für Signal, Leitung oder gemeinsamen Speicher.</summary>
+    /// <remarks>Kurz unter macOS: Dort dürfen Leitungen samt dem langen Ordner für temporäre Dateien nur 104 Zeichen haben.</remarks>
+    public static string NewName() => OperatingSystem.IsMacOS() ? "AFM." + Guid.NewGuid().ToString("N")[..16] : "AFMixer.Plugin." + Guid.NewGuid().ToString("N");
 
     /// <summary>Legt das Signal an (AF.MIXER).</summary>
     public static WakeSignal Create(string name)
-        => new(OperatingSystem.IsWindows() ? new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + name) : null);
+        => OperatingSystem.IsWindows() ? new(new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + name), null) : new(null, WakePipe.Create(name));
 
     /// <summary>Öffnet das Signal (Plugin-Prozess).</summary>
     public static WakeSignal Open(string name)
-        => new(OperatingSystem.IsWindows() && EventWaitHandle.TryOpenExisting("Local\\" + name, out EventWaitHandle? handle) ? handle : null);
+        => OperatingSystem.IsWindows() ? new(EventWaitHandle.TryOpenExisting("Local\\" + name, out EventWaitHandle? handle) ? handle : null, null) : new(null, WakePipe.Open(name));
 
     /// <summary>Weckt den wartenden Thread (Audio-Thread von AF.MIXER: ohne Allokation).</summary>
-    public void Set() => _handle?.Set();
+    public void Set()
+    {
+        _handle?.Set();
+        _pipe?.Set();
+    }
 
     /// <summary>Wartet höchstens <paramref name="timeoutMilliseconds"/> auf das Signal bzw. bis die Bedingung gilt.</summary>
     public void Wait(Func<bool> isReady, int timeoutMilliseconds)
@@ -37,6 +47,12 @@ public sealed class WakeSignal : IDisposable
         if (_handle is not null)
         {
             _handle.WaitOne(timeoutMilliseconds);
+            return;
+        }
+
+        if (_pipe is not null)
+        {
+            _pipe.Wait(timeoutMilliseconds);
             return;
         }
 
@@ -56,5 +72,9 @@ public sealed class WakeSignal : IDisposable
     }
 
     /// <inheritdoc />
-    public void Dispose() => _handle?.Dispose();
+    public void Dispose()
+    {
+        _handle?.Dispose();
+        _pipe?.Dispose();
+    }
 }

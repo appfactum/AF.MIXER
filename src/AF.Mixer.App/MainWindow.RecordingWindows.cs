@@ -119,12 +119,18 @@ public partial class MainWindow
     }
 
     // Windows: Einstellung „Mikrofon“ (Datenschutz), dort lässt sich der Zugriff der Desktop-Apps einschalten.
-    // Linux: die Klangeinstellungen des Desktops.
+    // Linux: die Klangeinstellungen des Desktops. macOS: Datenschutz & Sicherheit › Mikrofon.
     private static void OpenMicrophonePrivacySettings()
     {
         if (OperatingSystem.IsLinux())
         {
             Services.LinuxDesktop.OpenSoundSettings();
+            return;
+        }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            Services.MacDesktop.OpenMicrophoneSettings();
             return;
         }
 
