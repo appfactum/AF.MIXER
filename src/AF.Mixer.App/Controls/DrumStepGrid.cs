@@ -189,7 +189,7 @@ public sealed class DrumStepGrid : TimelineElementBase
                     if (ownLength is not null && editor.IsSilentCell(rowIndex, step))
                     {
                         Rect silentRect = cellRect;
-                        silentRect.Inflate(new Thickness(-1.0, -1.0));
+                        silentRect = silentRect.Inflate(new Thickness(-1.0, -1.0));
                         drawingContext.DrawRoundedRectangle(null, silentPen, silentRect, CellCornerRadius, CellCornerRadius);
                     }
                 }
@@ -205,7 +205,7 @@ public sealed class DrumStepGrid : TimelineElementBase
                     if (hit.IsSelected)
                     {
                         Rect selectionRect = cellRect;
-                        selectionRect.Inflate(new Thickness(-1.0, -1.0));
+                        selectionRect = selectionRect.Inflate(new Thickness(-1.0, -1.0));
                         drawingContext.DrawRoundedRectangle(null, selectionPen, selectionRect, CellCornerRadius, CellCornerRadius);
                     }
                 }

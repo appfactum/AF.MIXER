@@ -20,6 +20,7 @@ public partial class App : Application
         Mouse.Initialize();
         MenuOptions.Initialize();
         TextLines.Initialize();
+        Selection.Initialize();
         ThumbState.Initialize();
         if (ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime lifetime)
         {

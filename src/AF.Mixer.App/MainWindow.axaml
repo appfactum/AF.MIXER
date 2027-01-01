@@ -321,8 +321,9 @@
             <Border Theme="{StaticResource Border.MenuPopup}" Padding="6">
               <StackPanel>
                 <TextBlock Text="{loc:Loc CommandSearch_NoResults}" Theme="{StaticResource Text.Caption}" Margin="8,6" IsVisible="{Binding HasNoResults}" />
-                <ListBox x:Name="CommandResults" Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Results}" SelectedIndex="{Binding SelectedIndex}"
-                         MaxHeight="360" wpf:InputEvents.PreviewMouseLeftButtonUp="CommandResults_PreviewMouseLeftButtonUp" loc:ContextHelp.Key="Help_CommandResults">
+                <ListBox x:Name="CommandResults" Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Results}"
+                         SelectedIndex="{Binding SelectedIndex, Converter={x:Static wpf:Selection.Keep}}" MaxHeight="360"
+                         wpf:InputEvents.PreviewMouseLeftButtonUp="CommandResults_PreviewMouseLeftButtonUp" loc:ContextHelp.Key="Help_CommandResults">
                   <ListBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type viewModels:CommandPaletteEntry}">
                       <wpf:WpfDockPanel>

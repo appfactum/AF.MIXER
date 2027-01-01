@@ -566,7 +566,8 @@
                       <ColumnDefinition Width="150" />
                       <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" Margin="0,0,8,0"
+                    <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Categories}"
+                             SelectedItem="{Binding SelectedCategory, Converter={x:Static wpf:Selection.Keep}}" Margin="0,0,8,0"
                              AutomationProperties.Name="{loc:Loc FmPresets_Categories}" loc:ContextHelp.Key="Help_PresetCategories">
                       <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type instruments:FmPresetCategoryViewModel}">
@@ -589,8 +590,9 @@
                         </wpf:InputBindings.Items>
                       </TextBox>
                       <wpf:WpfGrid>
-                        <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
-                                 AutomationProperties.Name="{loc:Loc Morph_ChoosePreset}" loc:ContextHelp.Key="Help_Morph_CornerPreset">
+                        <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Items}"
+                                 SelectedItem="{Binding SelectedItem, Converter={x:Static wpf:Selection.Keep}}" AutomationProperties.Name="{loc:Loc Morph_ChoosePreset}"
+                                 loc:ContextHelp.Key="Help_Morph_CornerPreset">
                           <ListBox.ItemTemplate>
                             <DataTemplate DataType="{x:Type instruments:MorphCornerPresetItemViewModel}">
                               <wpf:WpfDockPanel Background="Transparent">

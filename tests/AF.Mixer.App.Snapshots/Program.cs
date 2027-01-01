@@ -37,6 +37,7 @@ internal static class Program
         Mouse.Initialize();
         AF.Mixer.Wpf.MenuOptions.Initialize();
         AF.Mixer.Wpf.TextLines.Initialize();
+        AF.Mixer.Wpf.Selection.Initialize();
         AF.Mixer.Wpf.ThumbState.Initialize();
         LocalizationService.Instance.SetCulture(CultureInfo.GetCultureInfo("de"));
         ThemeService themeService = new();

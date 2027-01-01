@@ -229,13 +229,14 @@
                 </StackPanel>
                 <StackPanel Margin="0,0,0,10" loc:ContextHelp.Title="{loc:Loc AudioEditor_StretchMode}" loc:ContextHelp.Key="Help_AudioEditorStretchMode">
                   <TextBlock Text="{loc:Loc AudioEditor_StretchMode}" TextTrimming="CharacterEllipsis" Margin="0,0,0,3" />
-                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Clip.StretchModeNames}" SelectedIndex="{Binding Clip.StretchModeIndex}"
+                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Clip.StretchModeNames}"
+                            SelectedIndex="{Binding Clip.StretchModeIndex, Converter={x:Static wpf:Selection.Keep}}"
                             AutomationProperties.Name="{loc:Loc AudioEditor_StretchMode}" />
                 </StackPanel>
                 <StackPanel Margin="0,0,0,10" loc:ContextHelp.Title="{loc:Loc AudioEditor_Quantize}" loc:ContextHelp.Key="Help_AudioEditorQuantize">
                   <TextBlock Text="{loc:Loc AudioEditor_Grid}" TextTrimming="CharacterEllipsis" Margin="0,0,0,3" />
                   <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{x:Static recording:AudioEditorViewModel.QuantizeGridNames}"
-                            SelectedIndex="{Binding QuantizeGridIndex}" AutomationProperties.Name="{loc:Loc AudioEditor_Grid}" />
+                            SelectedIndex="{Binding QuantizeGridIndex, Converter={x:Static wpf:Selection.Keep}}" AutomationProperties.Name="{loc:Loc AudioEditor_Grid}" />
                 </StackPanel>
                 <StackPanel Margin="0,0,0,10" loc:ContextHelp.Title="{loc:Loc AudioEditor_Strength}" loc:ContextHelp.Key="Help_AudioEditorQuantize">
                   <wpf:WpfDockPanel Margin="0,0,0,2">
@@ -374,8 +375,8 @@
                 </StackPanel>
                 <StackPanel Margin="0,0,0,10" IsVisible="{Binding HasSeveralTakes}" loc:ContextHelp.Key="Help_ClipTakes">
                   <TextBlock Text="{loc:Loc AudioClip_Take}" Margin="0,0,0,3" />
-                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Takes}" SelectedIndex="{Binding SelectedTakeIndex}"
-                            AutomationProperties.Name="{loc:Loc AudioClip_Take}" />
+                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Takes}"
+                            SelectedIndex="{Binding SelectedTakeIndex, Converter={x:Static wpf:Selection.Keep}}" AutomationProperties.Name="{loc:Loc AudioClip_Take}" />
                 </StackPanel>
                 <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc AudioClip_Normalize}" Command="{Binding NormalizeCommand}" HorizontalAlignment="Left"
                         Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc AudioClip_Normalize}" AutomationProperties.Name="{loc:Loc AudioClip_Normalize}"
@@ -415,8 +416,9 @@
             </ToggleButton>
             <StackPanel Margin="12,10,12,6" IsVisible="{Binding IsAraSectionOpen}">
               <StackPanel loc:ContextHelp.Title="{loc:Loc AudioEditor_AraTitle}" loc:ContextHelp.Key="Help_AudioEditorAra">
-                <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding AraPluginNames}" SelectedIndex="{Binding SelectedAraPluginIndex}"
-                          Margin="0,0,0,8" IsVisible="{Binding CanChooseAraPlugin}" AutomationProperties.Name="{loc:Loc AudioEditor_AraTitle}" />
+                <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding AraPluginNames}"
+                          SelectedIndex="{Binding SelectedAraPluginIndex, Converter={x:Static wpf:Selection.Keep}}" Margin="0,0,0,8"
+                          IsVisible="{Binding CanChooseAraPlugin}" AutomationProperties.Name="{loc:Loc AudioEditor_AraTitle}" />
                 <WrapPanel>
                   <Button Theme="{StaticResource Button.Secondary}" Content="{Binding AraButtonText}" Padding="10,0" Margin="0,0,4,4"
                           Command="{Binding EditWithAraCommand}" loc:ContextHelp.Key="Help_AudioEditorAra" />

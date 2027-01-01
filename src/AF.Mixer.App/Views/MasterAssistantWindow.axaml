@@ -236,9 +236,11 @@
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <ComboBox Grid.Column="0" ItemsSource="{Binding Targets}" DisplayMemberBinding="{Binding Title}" SelectedValueBinding="{Binding Key}"
-                      SelectedValue="{Binding SelectedTargetKey}" AutomationProperties.Name="{loc:Loc Master_TargetHeading}" loc:ContextHelp.Key="Help_MasterTarget" />
+                      SelectedValue="{Binding SelectedTargetKey, Converter={x:Static wpf:Selection.Keep}}" AutomationProperties.Name="{loc:Loc Master_TargetHeading}"
+                      loc:ContextHelp.Key="Help_MasterTarget" />
             <ComboBox Grid.Column="2" ItemsSource="{Binding Characters}" DisplayMemberBinding="{Binding Title}" SelectedValueBinding="{Binding Character}"
-                      SelectedValue="{Binding Character}" AutomationProperties.Name="{loc:Loc Master_CharacterHeading}" loc:ContextHelp.Key="Help_MasterCharacter" />
+                      SelectedValue="{Binding Character, Converter={x:Static wpf:Selection.Keep}}" AutomationProperties.Name="{loc:Loc Master_CharacterHeading}"
+                      loc:ContextHelp.Key="Help_MasterCharacter" />
           </wpf:WpfGrid>
         </StackPanel>
       </wpf:WpfGrid>

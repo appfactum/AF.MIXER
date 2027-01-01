@@ -33,13 +33,15 @@
         <TextBlock Text="{loc:Loc Audio_DriverHintAsio}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding IsAsioSelected}" />
         <!-- Gerät -->
         <TextBlock Text="{loc:Loc Audio_DeviceLabel}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
-        <ListBox Theme="{StaticResource ListBox.Plain}" Height="150" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
-                 DisplayMemberBinding="{Binding DisplayName}" AutomationProperties.Name="{loc:Loc Audio_DeviceLabel}" loc:ContextHelp.Key="Help_AudioDeviceList" />
+        <ListBox Theme="{StaticResource ListBox.Plain}" Height="150" ItemsSource="{Binding Devices}"
+                 SelectedItem="{Binding SelectedDevice, Converter={x:Static wpf:Selection.Keep}}" DisplayMemberBinding="{Binding DisplayName}"
+                 AutomationProperties.Name="{loc:Loc Audio_DeviceLabel}" loc:ContextHelp.Key="Help_AudioDeviceList" />
         <TextBlock Text="{loc:Loc Audio_NoDevices}" Theme="{StaticResource Text.Small}" Margin="0,6,0,0" IsVisible="{Binding HasNoDevices}" />
         <!-- Aufnahme-Eingang: WASAPI wählbar, bei ASIO kommen die Eingänge vom Treiber -->
         <TextBlock Text="{loc:Loc Audio_InputLabel}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
-        <ComboBox ItemsSource="{Binding InputDevices}" SelectedItem="{Binding SelectedInputDevice}" DisplayMemberBinding="{Binding DisplayName}"
-                  IsVisible="{Binding IsWasapiSelected}" AutomationProperties.Name="{loc:Loc Audio_InputLabel}" loc:ContextHelp.Key="Help_AudioInput" />
+        <ComboBox ItemsSource="{Binding InputDevices}" SelectedItem="{Binding SelectedInputDevice, Converter={x:Static wpf:Selection.Keep}}"
+                  DisplayMemberBinding="{Binding DisplayName}" IsVisible="{Binding IsWasapiSelected}" AutomationProperties.Name="{loc:Loc Audio_InputLabel}"
+                  loc:ContextHelp.Key="Help_AudioInput" />
         <TextBlock Text="{loc:Loc Audio_InputHintAsio}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" IsVisible="{Binding IsAsioSelected}" />
         <!-- MIDI-Eingänge (nur Anzeige: alle sind automatisch aktiv) -->
         <TextBlock Text="{loc:Loc Midi_InputsLabel}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
@@ -60,13 +62,13 @@
       <StackPanel Grid.Column="1" Margin="12,0,0,0">
         <!-- Abtastrate -->
         <TextBlock Text="{loc:Loc Audio_SampleRateLabel}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
-        <ComboBox ItemsSource="{Binding SampleRates}" SelectedItem="{Binding SelectedSampleRate}" DisplayMemberBinding="{Binding DisplayName}"
-                  AutomationProperties.Name="{loc:Loc Audio_SampleRateLabel}" loc:ContextHelp.Key="Help_AudioSampleRate" />
+        <ComboBox ItemsSource="{Binding SampleRates}" SelectedItem="{Binding SelectedSampleRate, Converter={x:Static wpf:Selection.Keep}}"
+                  DisplayMemberBinding="{Binding DisplayName}" AutomationProperties.Name="{loc:Loc Audio_SampleRateLabel}" loc:ContextHelp.Key="Help_AudioSampleRate" />
         <TextBlock Text="{Binding SampleRateHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding HasSampleRateHint}" />
         <!-- Puffergröße -->
         <TextBlock Text="{loc:Loc Audio_BufferSizeLabel}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
-        <ComboBox ItemsSource="{Binding BufferSizes}" SelectedItem="{Binding SelectedBufferSize}" DisplayMemberBinding="{Binding DisplayName}"
-                  AutomationProperties.Name="{loc:Loc Audio_BufferSizeLabel}" loc:ContextHelp.Key="Help_AudioBufferSize" />
+        <ComboBox ItemsSource="{Binding BufferSizes}" SelectedItem="{Binding SelectedBufferSize, Converter={x:Static wpf:Selection.Keep}}"
+                  DisplayMemberBinding="{Binding DisplayName}" AutomationProperties.Name="{loc:Loc Audio_BufferSizeLabel}" loc:ContextHelp.Key="Help_AudioBufferSize" />
         <TextBlock Text="{Binding LatencyText}" Theme="{StaticResource Text.Value}" Margin="0,6,0,0" />
         <TextBlock Text="{Binding BufferHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
         <!-- WASAPI: exklusiver Modus -->

@@ -71,7 +71,7 @@
           <TextBlock Text="{loc:Loc Gm_Bank}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,3" />
           <StackPanel Orientation="Horizontal">
             <ComboBox Theme="{StaticResource ComboBox.Compact}" MinWidth="260" MaxWidth="380" ItemsSource="{Binding BankChoices}"
-                      SelectedItem="{Binding SelectedBankChoice}" AutomationProperties.Name="{loc:Loc Gm_Bank}">
+                      SelectedItem="{Binding SelectedBankChoice, Converter={x:Static wpf:Selection.Keep}}" AutomationProperties.Name="{loc:Loc Gm_Bank}">
               <ComboBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type instruments:GmBankChoiceViewModel}">
                   <wpf:WpfDockPanel>
@@ -309,11 +309,12 @@
                 </StackPanel>
               </wpf:WpfGrid>
               <TextBlock Text="{loc:Loc Gm_BankSelect}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,3" />
-              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding BankSelectOptions}" SelectedIndex="{Binding BankSelectIndex}" Margin="0,0,0,12"
+              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding BankSelectOptions}"
+                        SelectedIndex="{Binding BankSelectIndex, Converter={x:Static wpf:Selection.Keep}}" Margin="0,0,0,12"
                         AutomationProperties.Name="{loc:Loc Gm_BankSelect}" loc:ContextHelp.Key="Help_GmBankSelect" />
               <TextBlock Text="{loc:Loc Gm_VoiceLimit}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,3" />
-              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding VoiceLimitOptions}" SelectedItem="{Binding VoiceLimit}" Margin="0,0,0,12"
-                        AutomationProperties.Name="{loc:Loc Gm_VoiceLimit}" />
+              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding VoiceLimitOptions}"
+                        SelectedItem="{Binding VoiceLimit, Converter={x:Static wpf:Selection.Keep}}" Margin="0,0,0,12" AutomationProperties.Name="{loc:Loc Gm_VoiceLimit}" />
               <TextBlock Text="{loc:Loc Gm_BankStack}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
               <ItemsControl ItemsSource="{Binding BankStack}">
                 <ItemsControl.ItemTemplate>

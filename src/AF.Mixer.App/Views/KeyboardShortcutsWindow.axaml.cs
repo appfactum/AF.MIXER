@@ -17,7 +17,7 @@ public partial class KeyboardShortcutsWindow : ChromeWindow
         Loaded += (_, _) => FilterBox.Focus();
     }
 
-    private void FilterBox_TextChanged(object sender, TextChangedEventArgs changeArguments) => ApplyFilter(FilterBox.Text.Trim());
+    private void FilterBox_TextChanged(object sender, TextChangedEventArgs changeArguments) => ApplyFilter((FilterBox.Text ?? string.Empty).Trim());
 
     private void ApplyFilter(string filterText)
     {

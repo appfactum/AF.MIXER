@@ -174,7 +174,7 @@ internal sealed class BrowserDragOverlay : IDisposable
             if (parent is ScrollContentPresenter or ScrollViewer || parent is FrameworkElement { ClipToBounds: true })
             {
                 FrameworkElement clip = (FrameworkElement)parent;
-                bounds.Intersect(clip.TransformToAncestor(_root).TransformBounds(new Rect(0, 0, clip.ActualWidth, clip.ActualHeight)));
+                bounds = bounds.Intersect(clip.TransformToAncestor(_root).TransformBounds(new Rect(0, 0, clip.ActualWidth, clip.ActualHeight)));
                 if (bounds.IsEmpty || bounds.Width <= 0.0 || bounds.Height <= 0.0)
                 {
                     return null;

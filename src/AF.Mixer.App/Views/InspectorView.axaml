@@ -142,8 +142,8 @@
             </wpf:WpfDockPanel>
             <wpf:WpfDockPanel Margin="0,0,0,8" IsVisible="{Binding HasSeveralTakes}" loc:ContextHelp.Key="Help_ClipTakes">
               <TextBlock DockPanel.Dock="Left" Text="{loc:Loc AudioClip_Take}" Width="64" VerticalAlignment="Center" />
-              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Takes}" SelectedIndex="{Binding SelectedTakeIndex}"
-                        AutomationProperties.Name="{loc:Loc AudioClip_Take}" />
+              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Takes}"
+                        SelectedIndex="{Binding SelectedTakeIndex, Converter={x:Static wpf:Selection.Keep}}" AutomationProperties.Name="{loc:Loc AudioClip_Take}" />
             </wpf:WpfDockPanel>
             <!-- Comp: je Bereich ein Take (mit mehreren Takes, ab Standard) -->
             <StackPanel Margin="0,0,0,8" loc:ContextHelp.Key="Help_ClipComp">
@@ -177,8 +177,8 @@
                               loc:ContextHelp.Title="{loc:Loc AudioClip_CompRemove}" AutomationProperties.Name="{loc:Loc AudioClip_CompRemove}" />
                       <TextBlock DockPanel.Dock="Left" Text="{Binding RangeText}" Theme="{StaticResource Text.Caption}" Width="104" VerticalAlignment="Center"
                                  TextTrimming="CharacterEllipsis" />
-                      <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Takes}" SelectedIndex="{Binding TakeIndex}"
-                                AutomationProperties.Name="{loc:Loc AudioClip_Take}" />
+                      <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Takes}"
+                                SelectedIndex="{Binding TakeIndex, Converter={x:Static wpf:Selection.Keep}}" AutomationProperties.Name="{loc:Loc AudioClip_Take}" />
                     </wpf:WpfDockPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -257,7 +257,8 @@
                   </wpf:WpfDockPanel>
                   <StackPanel Margin="0,8,0,0" loc:ContextHelp.Key="Help_ClipStretchMode">
                     <TextBlock Text="{loc:Loc AudioEditor_StretchMode}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,3" />
-                    <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding StretchModeNames}" SelectedIndex="{Binding StretchModeIndex}"
+                    <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding StretchModeNames}"
+                              SelectedIndex="{Binding StretchModeIndex, Converter={x:Static wpf:Selection.Keep}}"
                               AutomationProperties.Name="{loc:Loc AudioEditor_StretchMode}" />
                   </StackPanel>
                 </StackPanel>

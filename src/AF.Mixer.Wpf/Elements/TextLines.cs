@@ -26,6 +26,8 @@ public static class TextLines
         Avalonia.Controls.Primitives.TemplatedControl.TemplateAppliedEvent.AddClassHandler<TopLevel>(
             (topLevel, _) => TextOptions.SetTextRenderingMode(topLevel, TextRenderingMode.Antialias));
         TextBlock.FontSizeProperty.Changed.AddClassHandler<TextBlock>((text, _) => update(text));
+        TextBlock.TextTrimmingProperty.Changed.AddClassHandler<TextBlock>((text, _) => update(text));
+        TextBlock.TextWrappingProperty.Changed.AddClassHandler<TextBlock>((text, _) => update(text));
         TextBlock.FontFamilyProperty.Changed.AddClassHandler<TextBlock>((text, _) => update(text));
         TextBlock.FontWeightProperty.Changed.AddClassHandler<TextBlock>((text, _) => update(text));
     }
@@ -39,6 +41,14 @@ public static class TextLines
             height = measure(typeface, text.FontSize);
         }
 
+        // Mehrzeilig mit Auslassungspunkten: Avalonia kürzt schon, wenn der letzten Zeile ein Bruchteil eines Pixels fehlt;
+        // WPF zeigt sie. Die Höhe ohne Bruchteil gibt ihr den Platz.
+        if (text.TextWrapping != TextWrapping.NoWrap && text.TextTrimming != TextTrimming.None && double.IsNaN(height))
+        {
+            text.SetValue(TextBlock.LineHeightProperty, Math.Floor(natural(typeface, text.FontSize)), Avalonia.Data.BindingPriority.Style);
+            return;
+        }
+
         // Geringster Vorrang: Eine im Stil oder am Element gesetzte Zeilenhöhe gilt weiter.
         text.SetValue(TextBlock.LineHeightProperty, height, Avalonia.Data.BindingPriority.Style);
     }
@@ -46,14 +56,19 @@ public static class TextLines
     // Nur wenn die natürliche Höhe abgerundet wird, ist eine feste Höhe nötig; sonst bleibt es bei der Schrift.
     private static double measure(Typeface typeface, double size)
     {
+        double exact = natural(typeface, size);
+        double rounded = Math.Round(exact);
+        return rounded < exact ? rounded : double.NaN;
+    }
+
+    private static double natural(Typeface typeface, double size)
+    {
         if (size <= 0.0 || !FontManager.Current.TryGetGlyphTypeface(typeface, out GlyphTypeface? glyphs))
         {
             return double.NaN;
         }
 
         FontMetrics metrics = glyphs.Metrics;
-        double natural = metrics.LineSpacing * size / metrics.DesignEmHeight;
-        double rounded = Math.Round(natural);
-        return rounded < natural ? rounded : double.NaN;
+        return metrics.LineSpacing * size / metrics.DesignEmHeight;
     }
 }

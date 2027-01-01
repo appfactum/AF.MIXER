@@ -141,6 +141,9 @@ class Converter:
             return [(None, {"Viewport": "DestinationRect", "Viewbox": "SourceRect"}[name], value)]
         if name == "MappingMode":
             return [(None, name, value)]
+        if name in ("SelectedIndex", "SelectedItem", "SelectedValue") and type_name in ("ListBox", "ComboBox") and value.startswith("{Binding") \
+                and "Converter" not in value and "OneWay" not in value:
+            return [(None, name, self.value(name, value[:-1] + ", Converter={x:Static wpf:Selection.Keep}}", type_name))]
         if name == "FontWeight" and value == "Medium":
             # Segoe UI hat keinen mittleren Schnitt: WPF nimmt dann den normalen, Avalonia den halbfetten.
             return [(None, name, "Normal")]
@@ -440,7 +443,7 @@ class Converter:
             margin = presenter.get("Margin")
             presenter.attrib.clear()
             presenter.set(X + "Name", "PART_ContentPresenter")
-            presenter.set("Padding", margin)
+            presenter.set("Margin", margin)
             presenter.set("Background", "{TemplateBinding Background}")
         for bar in template.iter(W + "ScrollBar"):
             for key in ("Minimum", "Maximum", "ViewportSize", "Value", "IsVisible"):

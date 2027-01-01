@@ -162,23 +162,23 @@
                 <controls:MasonryPanel MinimumColumnWidth="116" MaximumColumns="4" Spacing="10" Margin="0,0,0,10">
                   <StackPanel>
                     <TextBlock Text="{loc:Loc Visualizer_TextAnimation}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
-                    <ComboBox ItemsSource="{Binding Animations}" SelectedItem="{Binding Animation}" DisplayMemberBinding="{Binding Name}"
-                              AutomationProperties.Name="{loc:Loc Visualizer_TextAnimation}" />
+                    <ComboBox ItemsSource="{Binding Animations}" SelectedItem="{Binding Animation, Converter={x:Static wpf:Selection.Keep}}"
+                              DisplayMemberBinding="{Binding Name}" AutomationProperties.Name="{loc:Loc Visualizer_TextAnimation}" />
                   </StackPanel>
                   <StackPanel>
                     <TextBlock Text="{loc:Loc Visualizer_TextFont}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
-                    <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding Font}" DisplayMemberBinding="{Binding Name}"
+                    <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding Font, Converter={x:Static wpf:Selection.Keep}}" DisplayMemberBinding="{Binding Name}"
                               AutomationProperties.Name="{loc:Loc Visualizer_TextFont}" />
                   </StackPanel>
                   <StackPanel>
                     <TextBlock Text="{loc:Loc Visualizer_TextPlace}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
-                    <ComboBox ItemsSource="{Binding Places}" SelectedItem="{Binding Place}" DisplayMemberBinding="{Binding Name}"
+                    <ComboBox ItemsSource="{Binding Places}" SelectedItem="{Binding Place, Converter={x:Static wpf:Selection.Keep}}" DisplayMemberBinding="{Binding Name}"
                               AutomationProperties.Name="{loc:Loc Visualizer_TextPlace}" />
                   </StackPanel>
                   <StackPanel>
                     <TextBlock Text="{loc:Loc Visualizer_TextMoment}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
-                    <ComboBox ItemsSource="{Binding Moments}" SelectedItem="{Binding Moment}" DisplayMemberBinding="{Binding Name}"
-                              AutomationProperties.Name="{loc:Loc Visualizer_TextMoment}" />
+                    <ComboBox ItemsSource="{Binding Moments}" SelectedItem="{Binding Moment, Converter={x:Static wpf:Selection.Keep}}"
+                              DisplayMemberBinding="{Binding Name}" AutomationProperties.Name="{loc:Loc Visualizer_TextMoment}" />
                   </StackPanel>
                 </controls:MasonryPanel>
                 <TextBlock Text="{loc:Loc Visualizer_TextColor}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
@@ -209,8 +209,8 @@
               <TextBlock Text="{loc:Loc Visualizer_VideoInfo}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
                          Margin="0,4,0,18" />
               <TextBlock Text="{loc:Loc Export_Range}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
-              <ComboBox ItemsSource="{Binding VideoRanges}" SelectedItem="{Binding VideoRange}" DisplayMemberBinding="{Binding DisplayName}"
-                        AutomationProperties.Name="{loc:Loc Export_Range}" />
+              <ComboBox ItemsSource="{Binding VideoRanges}" SelectedItem="{Binding VideoRange, Converter={x:Static wpf:Selection.Keep}}"
+                        DisplayMemberBinding="{Binding DisplayName}" AutomationProperties.Name="{loc:Loc Export_Range}" />
               <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Visualizer_SmoothVideo}" IsChecked="{Binding IsSmoothVideo}" Margin="0,14,0,0"
                         loc:ContextHelp.Title="{loc:Loc Visualizer_SmoothVideo}" loc:ContextHelp.Key="Help_VisualizerSmoothVideo" />
               <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Visualizer_VideoFade}" IsChecked="{Binding FadesOutVideo}" Margin="0,4,0,0"

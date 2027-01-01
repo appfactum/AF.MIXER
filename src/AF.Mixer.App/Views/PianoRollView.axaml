@@ -100,8 +100,9 @@
             </StackPanel>
           </Border>
           <TextBlock Text="{loc:Loc Editor_GridLabel}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <ListBox Theme="{StaticResource ListBox.Segments}" ItemsSource="{Binding GridDivisions}" SelectedItem="{Binding SelectedGridDivision}"
-                   VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Editor_GridLabel}" loc:ContextHelp.Key="Help_Grid" />
+          <ListBox Theme="{StaticResource ListBox.Segments}" ItemsSource="{Binding GridDivisions}"
+                   SelectedItem="{Binding SelectedGridDivision, Converter={x:Static wpf:Selection.Keep}}" VerticalAlignment="Center"
+                   AutomationProperties.Name="{loc:Loc Editor_GridLabel}" loc:ContextHelp.Key="Help_Grid" />
           <!-- Tonart und Tonleiter-Fang -->
           <TextBlock Text="{Binding ScaleText}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="12,0,6,0"
                      loc:ContextHelp.Key="Help_ScaleDisplay" />

@@ -49,7 +49,7 @@ public partial class PromptWindow : ChromeWindow
     public IReadOnlyList<int> SelectedIndices => [.. _choiceBoxes.Select(box => Math.Max(0, box.SelectedIndex))];
 
     /// <summary>Eingegebener Text.</summary>
-    public string Text => InputBox.Text;
+    public string Text => InputBox.Text ?? string.Empty;
 
     private void OkButton_Click(object sender, RoutedEventArgs routedEventArguments) => DialogResult = true;
 }

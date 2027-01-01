@@ -414,7 +414,8 @@
               <StackPanel Grid.Column="0" Margin="0,0,4,0" loc:ContextHelp.Title="{loc:Loc Browser_FilterInstrument}" loc:ContextHelp.Key="Help_BrowserFilterInstrument">
                 <TextBlock Text="{loc:Loc Browser_FilterInstrument}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,3" />
                 <Border Theme="{StaticResource Border.FilterField}" Tag="{Binding HasInstrumentFilter}">
-                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding InstrumentOptions}" SelectedItem="{Binding SelectedInstrumentOption}"
+                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding InstrumentOptions}"
+                            SelectedItem="{Binding SelectedInstrumentOption, Converter={x:Static wpf:Selection.Keep}}"
                             ItemTemplate="{StaticResource FilterOptionTemplate}" HorizontalContentAlignment="Stretch"
                             AutomationProperties.Name="{loc:Loc Browser_FilterInstrument}" />
                 </Border>
@@ -422,9 +423,9 @@
               <StackPanel Grid.Column="1" Margin="4,0,0,0" loc:ContextHelp.Title="{loc:Loc Browser_FilterArt}" loc:ContextHelp.Key="Help_BrowserFilterArt">
                 <TextBlock Text="{loc:Loc Browser_FilterArt}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,3" />
                 <Border Theme="{StaticResource Border.FilterField}" Tag="{Binding HasArtFilter}">
-                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding ArtOptions}" SelectedItem="{Binding SelectedArtOption}"
-                            ItemTemplate="{StaticResource FilterOptionTemplate}" HorizontalContentAlignment="Stretch"
-                            AutomationProperties.Name="{loc:Loc Browser_FilterArt}" />
+                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding ArtOptions}"
+                            SelectedItem="{Binding SelectedArtOption, Converter={x:Static wpf:Selection.Keep}}" ItemTemplate="{StaticResource FilterOptionTemplate}"
+                            HorizontalContentAlignment="Stretch" AutomationProperties.Name="{loc:Loc Browser_FilterArt}" />
                 </Border>
               </StackPanel>
             </wpf:WpfGrid>
@@ -453,8 +454,9 @@
                 </WrapPanel>
               </StackPanel>
             </controls:Plate>
-            <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredSounds}" SelectedItem="{Binding SelectedSound}"
-                     ItemTemplate="{StaticResource SoundRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Sounds}" loc:ContextHelp.Key="Help_BrowserSounds" />
+            <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredSounds}"
+                     SelectedItem="{Binding SelectedSound, Converter={x:Static wpf:Selection.Keep}}" ItemTemplate="{StaticResource SoundRowTemplate}"
+                     AutomationProperties.Name="{loc:Loc Browser_Sounds}" loc:ContextHelp.Key="Help_BrowserSounds" />
           </wpf:WpfDockPanel>
           <!-- ===== Loops ===== -->
           <wpf:WpfDockPanel x:Name="LoopsPanel" Margin="0,10,0,0" DataContext="{Binding Loops}"
@@ -489,17 +491,17 @@
               <StackPanel Grid.Column="0" Margin="0,0,4,0" loc:ContextHelp.Title="{loc:Loc Browser_FilterArt}" loc:ContextHelp.Key="Help_LoopFilterArt">
                 <TextBlock Text="{loc:Loc Browser_FilterArt}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,3" />
                 <Border Theme="{StaticResource Border.FilterField}" Tag="{Binding HasArtFilter}">
-                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding ArtOptions}" SelectedItem="{Binding SelectedArtOption}"
-                            ItemTemplate="{StaticResource FilterOptionTemplate}" HorizontalContentAlignment="Stretch"
-                            AutomationProperties.Name="{loc:Loc Browser_FilterArt}" />
+                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding ArtOptions}"
+                            SelectedItem="{Binding SelectedArtOption, Converter={x:Static wpf:Selection.Keep}}" ItemTemplate="{StaticResource FilterOptionTemplate}"
+                            HorizontalContentAlignment="Stretch" AutomationProperties.Name="{loc:Loc Browser_FilterArt}" />
                 </Border>
               </StackPanel>
               <StackPanel Grid.Column="1" Margin="4,0,0,0" loc:ContextHelp.Title="{loc:Loc Browser_FilterStyle}" loc:ContextHelp.Key="Help_LoopFilterStyle">
                 <TextBlock Text="{loc:Loc Browser_FilterStyle}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,3" />
                 <Border Theme="{StaticResource Border.FilterField}" Tag="{Binding HasStyleFilter}">
-                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding StyleOptions}" SelectedItem="{Binding SelectedStyleOption}"
-                            ItemTemplate="{StaticResource FilterOptionTemplate}" HorizontalContentAlignment="Stretch"
-                            AutomationProperties.Name="{loc:Loc Browser_FilterStyle}" />
+                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding StyleOptions}"
+                            SelectedItem="{Binding SelectedStyleOption, Converter={x:Static wpf:Selection.Keep}}" ItemTemplate="{StaticResource FilterOptionTemplate}"
+                            HorizontalContentAlignment="Stretch" AutomationProperties.Name="{loc:Loc Browser_FilterStyle}" />
                 </Border>
               </StackPanel>
             </wpf:WpfGrid>
@@ -572,8 +574,9 @@
                 </WrapPanel>
               </StackPanel>
             </controls:Plate>
-            <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredLoops}" SelectedItem="{Binding SelectedLoop}"
-                     ItemTemplate="{StaticResource LoopRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Loops}" loc:ContextHelp.Key="Help_BrowserLoops" />
+            <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredLoops}"
+                     SelectedItem="{Binding SelectedLoop, Converter={x:Static wpf:Selection.Keep}}" ItemTemplate="{StaticResource LoopRowTemplate}"
+                     AutomationProperties.Name="{loc:Loc Browser_Loops}" loc:ContextHelp.Key="Help_BrowserLoops" />
           </wpf:WpfDockPanel>
           <!-- ===== Plugins ===== -->
           <wpf:WpfDockPanel x:Name="PluginsPanel" Margin="0,10,0,0" DataContext="{Binding Plugins}"
@@ -661,14 +664,16 @@
               <!-- Eigene Ketten (statt der Plugin-Liste) -->
               <wpf:WpfGrid IsVisible="{Binding IsChainsFilter}">
                 <TextBlock Text="{loc:Loc Chains_Empty}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="{Binding HasNoChains}" />
-                <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Chains}" SelectedItem="{Binding SelectedChain}"
-                         ItemTemplate="{StaticResource ChainRowTemplate}" AutomationProperties.Name="{loc:Loc Chains_Filter}" loc:ContextHelp.Key="Help_BrowserChain" />
+                <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Chains}"
+                         SelectedItem="{Binding SelectedChain, Converter={x:Static wpf:Selection.Keep}}" ItemTemplate="{StaticResource ChainRowTemplate}"
+                         AutomationProperties.Name="{loc:Loc Chains_Filter}" loc:ContextHelp.Key="Help_BrowserChain" />
               </wpf:WpfGrid>
               <wpf:WpfGrid IsVisible="{Binding IsPluginList}">
                 <TextBlock Text="{Binding EmptyText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="{Binding IsEmpty}" />
-                <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredPlugins}" SelectedItem="{Binding SelectedPlugin}"
-                         ItemTemplate="{StaticResource PluginRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Plugins}"
-                         IsVisible="{Binding IsEmpty, Converter={StaticResource InverseBooleanToVisibility}}" loc:ContextHelp.Key="Help_BrowserPlugins" />
+                <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FilteredPlugins}"
+                         SelectedItem="{Binding SelectedPlugin, Converter={x:Static wpf:Selection.Keep}}" ItemTemplate="{StaticResource PluginRowTemplate}"
+                         AutomationProperties.Name="{loc:Loc Browser_Plugins}" IsVisible="{Binding IsEmpty, Converter={StaticResource InverseBooleanToVisibility}}"
+                         loc:ContextHelp.Key="Help_BrowserPlugins" />
               </wpf:WpfGrid>
             </wpf:WpfGrid>
           </wpf:WpfDockPanel>
@@ -696,8 +701,9 @@
                 </WrapPanel>
               </StackPanel>
             </controls:Plate>
-            <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FileEntries}" SelectedItem="{Binding SelectedFile}"
-                     ItemTemplate="{StaticResource FileRowTemplate}" AutomationProperties.Name="{loc:Loc Browser_Files}" loc:ContextHelp.Key="Help_BrowserFiles" />
+            <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding FileEntries}"
+                     SelectedItem="{Binding SelectedFile, Converter={x:Static wpf:Selection.Keep}}" ItemTemplate="{StaticResource FileRowTemplate}"
+                     AutomationProperties.Name="{loc:Loc Browser_Files}" loc:ContextHelp.Key="Help_BrowserFiles" />
           </wpf:WpfDockPanel>
         </wpf:WpfGrid>
       </wpf:WpfDockPanel>

@@ -637,7 +637,7 @@
                 <TextBlock Text="{loc:Loc Play_Sound}" Theme="{StaticResource Text.Overline}" Margin="0,0,0,3" />
                 <ComboBox Theme="{StaticResource ComboBox.Compact}" DisplayMemberBinding="{Binding Name}" SelectedValueBinding="{Binding Identifier}"
                           ItemsSource="{Binding DataContext.Presets, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                          SelectedValue="{Binding DataContext.SelectedPresetIdentifier, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                          SelectedValue="{Binding DataContext.SelectedPresetIdentifier, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={x:Static wpf:Selection.Keep}}" />
                 <TextBlock Text="{loc:Loc Play_Volume}" Theme="{StaticResource Text.Overline}" Margin="0,10,0,0" />
                 <Slider Minimum="0" Maximum="1" Value="{Binding Volume}" />
                 <TextBlock Text="{loc:Loc Play_Pan}" Theme="{StaticResource Text.Overline}" Margin="0,6,0,0" />
@@ -1015,8 +1015,9 @@
                           <StackPanel>
                             <TextBlock Text="{loc:Loc Play_MicSettings}" FontWeight="SemiBold" Margin="0,0,0,12" />
                             <TextBlock Text="{loc:Loc Play_MicInput}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,5" />
-                            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Inputs}" SelectedItem="{Binding SelectedInput}"
-                                      DisplayMemberBinding="{Binding Name}" IsEnabled="{Binding HasInputs}" loc:ContextHelp.Key="Help_PlayMicInput" />
+                            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding Inputs}"
+                                      SelectedItem="{Binding SelectedInput, Converter={x:Static wpf:Selection.Keep}}" DisplayMemberBinding="{Binding Name}"
+                                      IsEnabled="{Binding HasInputs}" loc:ContextHelp.Key="Help_PlayMicInput" />
                             <TextBlock Text="{loc:Loc Play_MicDeviceHint}" FontSize="11" Foreground="{DynamicResource Brush.Text.Secondary}" TextWrapping="Wrap"
                                        Margin="0,5,0,14" />
                             <TextBlock Text="{loc:Loc Play_MicLatencyLabel}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,5" />
@@ -1255,7 +1256,7 @@
                           <StackPanel Orientation="Horizontal" Margin="0,4,0,4" loc:ContextHelp.Key="Help_PlayAudioStretch">
                             <TextBlock Text="{loc:Loc Play_AudioStretch}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <ComboBox Theme="{StaticResource ComboBox.Compact}" MinWidth="140" ItemsSource="{Binding StretchModes}"
-                                      SelectedItem="{Binding SelectedStretchMode}" DisplayMemberBinding="{Binding Name}" />
+                                      SelectedItem="{Binding SelectedStretchMode, Converter={x:Static wpf:Selection.Keep}}" DisplayMemberBinding="{Binding Name}" />
                           </StackPanel>
                         </WrapPanel>
                         <TextBlock DockPanel.Dock="Top" Text="{Binding FileName}" Theme="{StaticResource Text.Caption}" Margin="12,8,12,0"

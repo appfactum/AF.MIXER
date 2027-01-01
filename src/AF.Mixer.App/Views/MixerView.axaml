@@ -219,9 +219,9 @@
                       loc:ContextHelp.Key="Help_AnalyzerCollapse" />
             <TextBlock Text="{loc:Loc Analyzer_Title}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
           </wpf:WpfDockPanel>
-          <ComboBox DockPanel.Dock="Top" Theme="{StaticResource ComboBox.Compact}" Margin="0,4,0,6" ItemsSource="{Binding ModeNames}" SelectedIndex="{Binding ModeIndex}"
-                    loc:ContextHelp.Title="{loc:Loc Analyzer_ModeChoice}" AutomationProperties.Name="{loc:Loc Analyzer_ModeChoice}"
-                    loc:ContextHelp.Key="Help_AnalyzerMode" />
+          <ComboBox DockPanel.Dock="Top" Theme="{StaticResource ComboBox.Compact}" Margin="0,4,0,6" ItemsSource="{Binding ModeNames}"
+                    SelectedIndex="{Binding ModeIndex, Converter={x:Static wpf:Selection.Keep}}" loc:ContextHelp.Title="{loc:Loc Analyzer_ModeChoice}"
+                    AutomationProperties.Name="{loc:Loc Analyzer_ModeChoice}" loc:ContextHelp.Key="Help_AnalyzerMode" />
           <TextBlock DockPanel.Dock="Bottom" Text="{Binding ReadoutText}" Theme="{StaticResource Text.Caption}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
           <Border controls:DisplayScope.IsScreen="True" CornerRadius="{StaticResource Radius.Md}" ClipToBounds="True">
             <controls:OutputAnalyzerView Analyzer="{Binding}" MinHeight="60" AutomationProperties.Name="{loc:Loc Analyzer_Title}" />

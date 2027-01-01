@@ -184,7 +184,8 @@
         <views:ClipAuditionBar DataContext="{Binding Editor.Audition}" Margin="0,0,16,0"
                                IsVisible="{Binding DataContext.Editor.HasAudition, RelativeSource={RelativeSource AncestorType=UserControl}}" />
         <TextBlock Text="{loc:Loc DrumEditor_Step}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
-        <ListBox Theme="{StaticResource ListBox.Segments}" ItemsSource="{Binding StepDivisions}" SelectedItem="{Binding SelectedStepDivision}" VerticalAlignment="Center"
+        <ListBox Theme="{StaticResource ListBox.Segments}" ItemsSource="{Binding StepDivisions}"
+                 SelectedItem="{Binding SelectedStepDivision, Converter={x:Static wpf:Selection.Keep}}" VerticalAlignment="Center"
                  AutomationProperties.Name="{loc:Loc DrumEditor_Step}" loc:ContextHelp.Key="Help_DrumStep" />
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" loc:ContextHelp.Key="Help_DrumSwing" IsVisible="{Binding IsAtLeastStandard}">
           <TextBlock Text="{loc:Loc DrumEditor_Swing}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -315,8 +316,8 @@
             <TextBlock Text="{Binding SelectedRowTitle}" Theme="{StaticResource Text.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.On.Color}" />
           </Border>
           <ListBox Theme="{StaticResource ListBox.Segments}" ItemsSource="{Binding LaneChoices}" DisplayMemberBinding="{Binding Title}"
-                   SelectedValueBinding="{Binding Lane}" SelectedValue="{Binding ActiveLane}" Margin="12,0,0,0" VerticalAlignment="Center"
-                   AutomationProperties.Name="{loc:Loc DrumEditor_ValuesFor}" loc:ContextHelp.Key="Help_DrumLanes" />
+                   SelectedValueBinding="{Binding Lane}" SelectedValue="{Binding ActiveLane, Converter={x:Static wpf:Selection.Keep}}" Margin="12,0,0,0"
+                   VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc DrumEditor_ValuesFor}" loc:ContextHelp.Key="Help_DrumLanes" />
         </StackPanel>
       </wpf:WpfDockPanel>
     </Border>
@@ -376,8 +377,8 @@
             <!-- Neuer Vorschlag im gewählten Stil: ersetzt alles außer gesperrten Zeilen -->
             <TextBlock Text="{loc:Loc Groove_SuggestTitle}" Theme="{StaticResource Text.BodyStrong}" Margin="0,8,0,6" />
             <ListBox Theme="{StaticResource ListBox.Segments}" ItemsSource="{Binding DensityChoices}" DisplayMemberBinding="{Binding Title}"
-                     SelectedValueBinding="{Binding Density}" SelectedValue="{Binding SuggestionDensity}" HorizontalAlignment="Left"
-                     AutomationProperties.Name="{loc:Loc Groove_SuggestTitle}" loc:ContextHelp.Key="Help_GrooveDensity" />
+                     SelectedValueBinding="{Binding Density}" SelectedValue="{Binding SuggestionDensity, Converter={x:Static wpf:Selection.Keep}}"
+                     HorizontalAlignment="Left" AutomationProperties.Name="{loc:Loc Groove_SuggestTitle}" loc:ContextHelp.Key="Help_GrooveDensity" />
             <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Groove_Suggest}" Command="{Binding SuggestCommand}" HorizontalAlignment="Stretch"
                     Margin="0,6,0,4" loc:ContextHelp.Key="Help_GrooveSuggest" />
             <TextBlock Text="{loc:Loc Groove_SuggestHint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />

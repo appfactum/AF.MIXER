@@ -203,9 +203,9 @@
         </Border>
         <TextBlock DockPanel.Dock="Top" Text="{Binding NoSnapshotsText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="4,4,4,0"
                    IsVisible="{Binding HasNoSnapshots}" />
-        <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot}"
-                 ItemTemplate="{StaticResource SnapshotRowTemplate}" AutomationProperties.Name="{loc:Loc History_Snapshots}"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" loc:ContextHelp.Key="Help_HistorySnapshots" />
+        <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Snapshots}"
+                 SelectedItem="{Binding SelectedSnapshot, Converter={x:Static wpf:Selection.Keep}}" ItemTemplate="{StaticResource SnapshotRowTemplate}"
+                 AutomationProperties.Name="{loc:Loc History_Snapshots}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" loc:ContextHelp.Key="Help_HistorySnapshots" />
       </wpf:WpfDockPanel>
     </wpf:WpfDockPanel>
   </Border>

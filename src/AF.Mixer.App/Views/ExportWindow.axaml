@@ -18,34 +18,34 @@
       <StackPanel Grid.Column="0" Margin="0,0,12,0">
         <!-- Format -->
         <TextBlock Text="{loc:Loc Export_Format}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
-        <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" DisplayMemberBinding="{Binding DisplayName}"
-                  AutomationProperties.Name="{loc:Loc Export_Format}" loc:ContextHelp.Key="Help_ExportFormat" />
+        <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat, Converter={x:Static wpf:Selection.Keep}}"
+                  DisplayMemberBinding="{Binding DisplayName}" AutomationProperties.Name="{loc:Loc Export_Format}" loc:ContextHelp.Key="Help_ExportFormat" />
         <!-- Auflösung (WAV, AIFF, FLAC) -->
         <StackPanel IsVisible="{Binding IsLosslessFormat}">
           <TextBlock Text="{loc:Loc Export_BitDepth}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
-          <ComboBox ItemsSource="{Binding SampleFormats}" SelectedItem="{Binding SelectedSampleFormat}" DisplayMemberBinding="{Binding DisplayName}"
-                    AutomationProperties.Name="{loc:Loc Export_BitDepth}" loc:ContextHelp.Key="Help_ExportFormat" />
+          <ComboBox ItemsSource="{Binding SampleFormats}" SelectedItem="{Binding SelectedSampleFormat, Converter={x:Static wpf:Selection.Keep}}"
+                    DisplayMemberBinding="{Binding DisplayName}" AutomationProperties.Name="{loc:Loc Export_BitDepth}" loc:ContextHelp.Key="Help_ExportFormat" />
         </StackPanel>
         <!-- Abtastrate (nicht bei Opus: immer 48 kHz) -->
         <StackPanel IsVisible="{Binding IsSampleRateSelectable}">
           <TextBlock Text="{loc:Loc Export_SampleRate}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
-          <ComboBox ItemsSource="{Binding SampleRates}" SelectedItem="{Binding SelectedSampleRate}" DisplayMemberBinding="{Binding DisplayName}"
-                    AutomationProperties.Name="{loc:Loc Export_SampleRate}" loc:ContextHelp.Key="Help_ExportFormat" />
+          <ComboBox ItemsSource="{Binding SampleRates}" SelectedItem="{Binding SelectedSampleRate, Converter={x:Static wpf:Selection.Keep}}"
+                    DisplayMemberBinding="{Binding DisplayName}" AutomationProperties.Name="{loc:Loc Export_SampleRate}" loc:ContextHelp.Key="Help_ExportFormat" />
         </StackPanel>
         <!-- Bitrate (MP3, Ogg, Opus) -->
         <StackPanel IsVisible="{Binding IsCompressedFormat}">
           <TextBlock Text="{loc:Loc Export_Bitrate}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
-          <ComboBox ItemsSource="{Binding Bitrates}" SelectedItem="{Binding SelectedBitrate}" DisplayMemberBinding="{Binding DisplayName}"
-                    AutomationProperties.Name="{loc:Loc Export_Bitrate}" loc:ContextHelp.Key="Help_ExportFormat" />
+          <ComboBox ItemsSource="{Binding Bitrates}" SelectedItem="{Binding SelectedBitrate, Converter={x:Static wpf:Selection.Keep}}"
+                    DisplayMemberBinding="{Binding DisplayName}" AutomationProperties.Name="{loc:Loc Export_Bitrate}" loc:ContextHelp.Key="Help_ExportFormat" />
         </StackPanel>
         <!-- Bereich -->
         <TextBlock Text="{loc:Loc Export_Range}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
-        <ComboBox ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}" DisplayMemberBinding="{Binding DisplayName}"
-                  AutomationProperties.Name="{loc:Loc Export_Range}" loc:ContextHelp.Key="Help_ExportRange" />
+        <ComboBox ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange, Converter={x:Static wpf:Selection.Keep}}"
+                  DisplayMemberBinding="{Binding DisplayName}" AutomationProperties.Name="{loc:Loc Export_Range}" loc:ContextHelp.Key="Help_ExportRange" />
         <!-- Lautheit je Plattform -->
         <TextBlock Text="{loc:Loc Export_Normalize}" Theme="{StaticResource Text.BodyStrong}" Margin="0,18,0,8" />
-        <ComboBox ItemsSource="{Binding Normalizations}" SelectedItem="{Binding SelectedNormalization}" DisplayMemberBinding="{Binding DisplayName}"
-                  AutomationProperties.Name="{loc:Loc Export_Normalize}" loc:ContextHelp.Key="Help_ExportNormalize" />
+        <ComboBox ItemsSource="{Binding Normalizations}" SelectedItem="{Binding SelectedNormalization, Converter={x:Static wpf:Selection.Keep}}"
+                  DisplayMemberBinding="{Binding DisplayName}" AutomationProperties.Name="{loc:Loc Export_Normalize}" loc:ContextHelp.Key="Help_ExportNormalize" />
         <TextBlock Text="{Binding NormalizationHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,6,0,0" />
       </StackPanel>
       <StackPanel Grid.Column="1" Margin="12,0,0,0">

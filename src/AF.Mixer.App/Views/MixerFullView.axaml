@@ -232,8 +232,8 @@
               <StackPanel Margin="0,6,0,0" IsVisible="{Binding IsCueMixEnabled}">
                 <wpf:WpfDockPanel Margin="0,0,0,6">
                   <TextBlock DockPanel.Dock="Left" Text="{loc:Loc Cue_Output}" Width="72" VerticalAlignment="Center" />
-                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding CueOutputChoices}" SelectedIndex="{Binding SelectedCueOutputIndex}"
-                            AutomationProperties.Name="{loc:Loc Cue_Output}" />
+                  <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding CueOutputChoices}"
+                            SelectedIndex="{Binding SelectedCueOutputIndex, Converter={x:Static wpf:Selection.Keep}}" AutomationProperties.Name="{loc:Loc Cue_Output}" />
                 </wpf:WpfDockPanel>
                 <CheckBox Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Cue_OwnMix}" IsChecked="{Binding CueHasOwnMix}"
                           Foreground="{DynamicResource Brush.Text.Primary}" loc:ContextHelp.Key="Help_CueOwnMix" />

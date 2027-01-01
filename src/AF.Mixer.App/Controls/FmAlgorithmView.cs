@@ -205,7 +205,7 @@ public sealed class FmAlgorithmView : WpfElement
 
     private static void DrawArrowHead(DrawingContext drawingContext, Point tip, Vector direction, Brush brush)
     {
-        direction.Normalize();
+        direction = direction.Normalize();
         Vector side = new(-direction.Y, direction.X);
         Point back = tip - (direction * 6);
         StreamGeometry geometry = new();

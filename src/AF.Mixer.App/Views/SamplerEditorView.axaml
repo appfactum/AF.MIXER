@@ -198,11 +198,12 @@
                   ToolTip.Tip="{loc:Loc Sampler_ModRemove}" AutomationProperties.Name="{loc:Loc Sampler_ModRemove}" VerticalAlignment="Center" />
           <ContentControl DockPanel.Dock="Right" Content="{Binding Amount}" ContentTemplate="{StaticResource ToneKnobTemplate}" Focusable="False" />
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding SourceNames}" SelectedIndex="{Binding SourceIndex}" Width="118"
-                      AutomationProperties.Name="{loc:Loc Sampler_ModSource}" />
+            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding SourceNames}"
+                      SelectedIndex="{Binding SourceIndex, Converter={x:Static wpf:Selection.Keep}}" Width="118" AutomationProperties.Name="{loc:Loc Sampler_ModSource}" />
             <TextBlock Text="→" Margin="6,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Secondary}" />
-            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding TargetNames}" SelectedIndex="{Binding TargetIndex}" Width="110"
-                      AutomationProperties.Name="{loc:Loc Sampler_ModTarget}" IsEnabled="{Binding IsUsed}" />
+            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding TargetNames}"
+                      SelectedIndex="{Binding TargetIndex, Converter={x:Static wpf:Selection.Keep}}" Width="110" AutomationProperties.Name="{loc:Loc Sampler_ModTarget}"
+                      IsEnabled="{Binding IsUsed}" />
           </StackPanel>
         </wpf:WpfDockPanel>
       </DataTemplate>
@@ -231,8 +232,9 @@
               <CheckBox DockPanel.Dock="Right" Theme="{StaticResource CheckBox.Switch}" Content="{loc:Loc Sampler_EffectBypass}" IsChecked="{Binding IsBypassed}"
                         VerticalAlignment="Center" Margin="8,0,0,0" IsVisible="{Binding HasEffect}" />
               <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
-              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding KindNames}" SelectedIndex="{Binding SelectedKindIndex}" Width="180"
-                        HorizontalAlignment="Left" AutomationProperties.Name="{Binding Title}" />
+              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding KindNames}"
+                        SelectedIndex="{Binding SelectedKindIndex, Converter={x:Static wpf:Selection.Keep}}" Width="180" HorizontalAlignment="Left"
+                        AutomationProperties.Name="{Binding Title}" />
             </wpf:WpfDockPanel>
             <ItemsControl ItemsSource="{Binding Knobs}" ItemTemplate="{StaticResource ToneKnobTemplate}" ItemsPanel="{StaticResource KnobWrap}" Focusable="False"
                           Margin="0,10,0,0" IsVisible="{Binding HasEffect}" />
@@ -604,8 +606,9 @@
                       loc:ContextHelp.Key="Help_Sampler_Library" />
               <StackPanel Orientation="Horizontal" IsVisible="{Binding IsLibrary}">
                 <TextBlock Text="{Binding LibraryName}" VerticalAlignment="Center" Margin="8,0" Theme="{StaticResource Text.BodyStrong}" />
-                <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding LibraryPresets}" SelectedIndex="{Binding LibraryPresetIndex}" MinWidth="220"
-                          IsVisible="{Binding HasLibraryPresets}" AutomationProperties.Name="{loc:Loc Sampler_LibrarySound}" loc:ContextHelp.Key="Help_Sampler_Library" />
+                <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding LibraryPresets}"
+                          SelectedIndex="{Binding LibraryPresetIndex, Converter={x:Static wpf:Selection.Keep}}" MinWidth="220" IsVisible="{Binding HasLibraryPresets}"
+                          AutomationProperties.Name="{loc:Loc Sampler_LibrarySound}" loc:ContextHelp.Key="Help_Sampler_Library" />
                 <TextBlock Text="{loc:Loc Sampler_LibraryHint}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}"
                            VerticalAlignment="Center" Margin="10,0,0,0" />
               </StackPanel>

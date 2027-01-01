@@ -47,7 +47,7 @@ public partial class ItemPickerWindow : ChromeWindow
         }
     }
 
-    private void FilterBox_TextChanged(object sender, TextChangedEventArgs textChangedEventArguments) => ApplyFilter(FilterBox.Text.Trim());
+    private void FilterBox_TextChanged(object sender, TextChangedEventArgs textChangedEventArguments) => ApplyFilter((FilterBox.Text ?? string.Empty).Trim());
 
     private void FilterBox_PreviewKeyDown(object sender, KeyEventArgs keyEventArguments)
     {

@@ -645,7 +645,8 @@
           <wpf:WpfDockPanel>
             <CheckBox DockPanel.Dock="Right" Content="{loc:Loc Pads_Bypass}" IsChecked="{Binding IsBypassed}" VerticalAlignment="Center" Margin="6,0,0,0"
                       IsVisible="{Binding HasEffect}" />
-            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding KindNames}" SelectedIndex="{Binding SelectedKindIndex}" MinWidth="120"
+            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding KindNames}"
+                      SelectedIndex="{Binding SelectedKindIndex, Converter={x:Static wpf:Selection.Keep}}" MinWidth="120"
                       AutomationProperties.Name="{loc:Loc Pads_Effect}" />
           </wpf:WpfDockPanel>
           <ItemsControl ItemsSource="{Binding Knobs}" Focusable="False" Margin="0,4,0,0" IsVisible="{Binding HasEffect}">
@@ -1038,7 +1039,8 @@
         <WrapPanel>
           <StackPanel Orientation="Horizontal" Margin="0,0,18,8">
             <TextBlock Text="{loc:Loc Pads_RecordSource}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
-            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding RecordingSourceNames}" SelectedIndex="{Binding RecordingSourceIndex}" MinWidth="140"
+            <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding RecordingSourceNames}"
+                      SelectedIndex="{Binding RecordingSourceIndex, Converter={x:Static wpf:Selection.Keep}}" MinWidth="140"
                       AutomationProperties.Name="{loc:Loc Pads_RecordSource}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Margin="0,0,18,8" loc:ContextHelp.Title="{loc:Loc Pads_RecordThreshold}" loc:ContextHelp.Key="Help_Pads_RecordThreshold">
@@ -1051,8 +1053,9 @@
                         Command="{Binding RecordCommand}" Margin="0,0,6,8" AutomationProperties.Name="{loc:Loc Pads_Record}" loc:ContextHelp.Key="Help_Pads_Record" />
           <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Pads_Retro}" Command="{Binding RetroCommand}" Margin="0,0,4,8"
                   AutomationProperties.Name="{loc:Loc Pads_Retro}" loc:ContextHelp.Key="Help_Pads_Retro" />
-          <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding RetroLengthNames}" SelectedIndex="{Binding RetroSecondsIndex}" Width="64"
-                    Margin="0,0,6,8" AutomationProperties.Name="{loc:Loc Pads_Retro}" />
+          <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding RetroLengthNames}"
+                    SelectedIndex="{Binding RetroSecondsIndex, Converter={x:Static wpf:Selection.Keep}}" Width="64" Margin="0,0,6,8"
+                    AutomationProperties.Name="{loc:Loc Pads_Retro}" />
           <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Pads_Resample}" Command="{Binding ResampleCommand}" Margin="0,0,6,8"
                   AutomationProperties.Name="{loc:Loc Pads_Resample}" loc:ContextHelp.Key="Help_Pads_Resample" />
         </WrapPanel>
@@ -1182,19 +1185,22 @@
             <StackPanel Orientation="Horizontal" Margin="0,0,12,6" loc:ContextHelp.Title="{loc:Loc Pads_FactoryLoop}" loc:ContextHelp.Key="Help_Pads_FactoryLoop">
               <TextBlock Text="{loc:Loc Pads_FactoryLoop}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
               <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{x:Static instruments:PadsEditorViewModel.FactoryLoopNames}"
-                        SelectedIndex="{Binding FactoryLoopIndex}" MinWidth="170" MaxDropDownHeight="420" AutomationProperties.Name="{loc:Loc Pads_FactoryLoop}" />
+                        SelectedIndex="{Binding FactoryLoopIndex, Converter={x:Static wpf:Selection.Keep}}" MinWidth="170" MaxDropDownHeight="420"
+                        AutomationProperties.Name="{loc:Loc Pads_FactoryLoop}" />
             </StackPanel>
             <!-- Bibliothek (SF2/SFZ): je Sample ein Stück; statt Art und Tempo die Wahl des Presets -->
             <StackPanel Orientation="Horizontal" Margin="0,0,12,6" IsVisible="{Binding HasSliceLibraryPresets}" loc:ContextHelp.Title="{loc:Loc Pads_SliceLibraryPreset}"
                         loc:ContextHelp.Key="Help_Pads_SliceLibraryPreset">
               <TextBlock Text="{loc:Loc Pads_SliceLibraryPreset}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
-              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding SliceLibraryPresets}" SelectedIndex="{Binding SliceLibraryPresetIndex}"
-                        MinWidth="170" MaxDropDownHeight="420" AutomationProperties.Name="{loc:Loc Pads_SliceLibraryPreset}" />
+              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding SliceLibraryPresets}"
+                        SelectedIndex="{Binding SliceLibraryPresetIndex, Converter={x:Static wpf:Selection.Keep}}" MinWidth="170" MaxDropDownHeight="420"
+                        AutomationProperties.Name="{loc:Loc Pads_SliceLibraryPreset}" />
             </StackPanel>
             <WrapPanel IsVisible="{Binding ShowsSliceSettings}">
               <TextBlock Text="{loc:Loc Pads_SliceMode}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,6" />
-              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding SliceModeNames}" SelectedIndex="{Binding SliceModeIndex}" MinWidth="130"
-                        Margin="0,0,12,6" AutomationProperties.Name="{loc:Loc Pads_SliceMode}" loc:ContextHelp.Key="Help_Pads_SliceMode" />
+              <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{Binding SliceModeNames}"
+                        SelectedIndex="{Binding SliceModeIndex, Converter={x:Static wpf:Selection.Keep}}" MinWidth="130" Margin="0,0,12,6"
+                        AutomationProperties.Name="{loc:Loc Pads_SliceMode}" loc:ContextHelp.Key="Help_Pads_SliceMode" />
               <StackPanel Orientation="Horizontal" Margin="0,0,12,6" IsVisible="{Binding IsTransientMode}" loc:ContextHelp.Title="{loc:Loc Pads_Sensitivity}"
                           loc:ContextHelp.Key="Help_Pads_Sensitivity">
                 <TextBlock Text="{loc:Loc Pads_Sensitivity}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -1204,8 +1210,8 @@
               <StackPanel Orientation="Horizontal" Margin="0,0,12,6" IsVisible="{Binding IsGridMode}">
                 <TextBlock Text="{loc:Loc Pads_GridDivision}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
                 <ComboBox Theme="{StaticResource ComboBox.Compact}" ItemsSource="{x:Static instruments:PadsEditorViewModel.GridDivisionNames}"
-                          SelectedIndex="{Binding GridDivisionIndex}" MinWidth="70" AutomationProperties.Name="{loc:Loc Pads_GridDivision}"
-                          loc:ContextHelp.Key="Help_Pads_GridDivision" />
+                          SelectedIndex="{Binding GridDivisionIndex, Converter={x:Static wpf:Selection.Keep}}" MinWidth="70"
+                          AutomationProperties.Name="{loc:Loc Pads_GridDivision}" loc:ContextHelp.Key="Help_Pads_GridDivision" />
               </StackPanel>
               <StackPanel Orientation="Horizontal" Margin="0,0,12,6" IsVisible="{Binding IsEqualMode}">
                 <TextBlock Text="{loc:Loc Pads_EqualParts}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />

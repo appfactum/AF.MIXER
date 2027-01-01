@@ -564,7 +564,7 @@ public static class ContextHelp
 
         if (description.Length == 0)
         {
-            description = AutomationProperties.GetHelpText(target);
+            description = AutomationProperties.GetHelpText(target) ?? string.Empty;
         }
 
         // Ohne eigenen Text: der Hilfetext der Gruppe (nächstes übergeordnetes Element mit Schlüssel), mit ihrem Titel.
@@ -649,7 +649,7 @@ public static class ContextHelp
         string title = GetTitle(element);
         if (title.Length == 0)
         {
-            title = AutomationProperties.GetName(element);
+            title = AutomationProperties.GetName(element) ?? string.Empty;
         }
 
         if (title.Length == 0 && element is ContentControl { Content: string contentText } && contentText.Length is > 1 and < MaximumTitleLength)

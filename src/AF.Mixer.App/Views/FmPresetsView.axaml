@@ -23,8 +23,8 @@
                     loc:ContextHelp.Key="{Binding CategoriesHelpKey}">
       <wpf:WpfDockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{loc:Loc FmPresets_Categories}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,6" />
-        <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
-                 AutomationProperties.Name="{loc:Loc FmPresets_Categories}">
+        <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Categories}"
+                 SelectedItem="{Binding SelectedCategory, Converter={x:Static wpf:Selection.Keep}}" AutomationProperties.Name="{loc:Loc FmPresets_Categories}">
           <ListBox.ItemTemplate>
             <DataTemplate DataType="{x:Type instruments:FmPresetCategoryViewModel}">
               <wpf:WpfDockPanel>
@@ -60,7 +60,7 @@
         </wpf:WpfGrid>
         <TextBlock DockPanel.Dock="Top" Text="{Binding CountText}" Theme="{StaticResource Text.Caption}" Margin="0,0,0,4" />
         <wpf:WpfGrid>
-          <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+          <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Converter={x:Static wpf:Selection.Keep}}"
                    AutomationProperties.Name="{loc:Loc FmPresets_List}">
             <ListBox.ItemTemplate>
               <DataTemplate DataType="{x:Type instruments:FmPresetItemViewModel}">

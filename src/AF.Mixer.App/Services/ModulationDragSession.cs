@@ -471,7 +471,7 @@ internal sealed class ModulationDragSession
 
     private static Rect Inflate(Rect rect, double amount)
     {
-        rect.Inflate(new Thickness(amount, amount));
+        rect = rect.Inflate(new Thickness(amount, amount));
         return rect;
     }
 
