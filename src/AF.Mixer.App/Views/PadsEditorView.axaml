@@ -621,8 +621,8 @@
                 <TextBlock x:Name="SoloMark" Text="S" Theme="{StaticResource Text.Caption}" FontWeight="Bold" IsVisible="False"
                            Foreground="{DynamicResource Brush.Status.Ok.Text}" />
               </StackPanel>
-              <TextBlock x:Name="PadName" Text="{Binding Name}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                         VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center" />
+              <wpf:WpfWrappedText x:Name="PadName" Text="{Binding Name}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                  VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center" />
             </wpf:WpfDockPanel>
           </Border>
           <Border Margin="3,0,3,3" Height="3" VerticalAlignment="Bottom" CornerRadius="0,0,3,3" IsHitTestVisible="False"

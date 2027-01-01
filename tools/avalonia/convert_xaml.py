@@ -29,7 +29,7 @@ ROTATED_THEMES = {"{StaticResource ProgressBar.SimpleMeter}": "-90"}
 
 DROPPED = {"SnapsToDevicePixels", "TextOptions.TextFormattingMode", "HasDropShadow", "AllowsTransparency@Popup", "PopupAnimation", "CanContentScroll",
            "VirtualizingPanel.ScrollUnit", "VirtualizingPanel.IsVirtualizing", "VirtualizingPanel.VirtualizationMode", "PanningMode", "StrokeEndLineCap",
-           "KeyboardNavigation.DirectionalNavigation", "VisualStyleSource", "IsMoveToPointEnabled", "ScrollViewer.CanContentScroll", "ContentTemplateSelector",
+           "KeyboardNavigation.DirectionalNavigation", "IsMoveToPointEnabled", "ScrollViewer.CanContentScroll", "ContentTemplateSelector",
            "StretchDirection@Viewbox"}
 RENAMED = {"Style": "Theme", "ItemContainerStyle": "ItemContainerTheme", "ToolTip": "ToolTip.Tip", "FocusVisualStyle": "FocusAdorner", "AllowDrop": "DragDrop.AllowDrop",
            "StrokeStartLineCap": "StrokeLineCap", "StrokeLineJoin": "StrokeJoin", "TextBlock.Foreground": "TextElement.Foreground", "Panel.ZIndex": "ZIndex",
@@ -571,6 +571,10 @@ class Converter:
         depth, direction = float(effect.attrib.pop("ShadowDepth", "5")), math.radians(float(effect.attrib.pop("Direction", "315")))
         effect.set("OffsetX", f"{round(depth * math.cos(direction), 2):g}")
         effect.set("OffsetY", f"{round(-depth * math.sin(direction), 2):g}")
+
+    def node_TextBlock(self, text):
+        if text.get("TextWrapping", "NoWrap") != "NoWrap" and text.get("TextTrimming", "None") != "None" and not len(text):
+            text.tag = C + "WpfWrappedText"
 
     def node_Line(self, line):
         line.tag = C + "WpfLine"

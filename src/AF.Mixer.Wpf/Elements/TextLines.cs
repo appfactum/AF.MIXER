@@ -5,12 +5,13 @@ using Avalonia.Media;
 namespace AF.Mixer.Wpf;
 
 /// <summary>
-/// Zeilenhöhe und Kantenglättung wie in WPF: auf ganze Pixel gerundet. Avalonia rundet immer auf; ohne diese Anpassung wird jede Zeile mit
-/// 13er-Schrift einen Pixel höher, Listen und Menüs wachsen und ragen über ihren Platz hinaus.
+/// Zeilenhöhe und Kantenglättung wie in WPF: nur ganze Pixel. Avalonia rundet immer auf; ohne diese Anpassung wird jede Zeile
+/// einen Pixel höher, Listen und Menüs wachsen und ragen über ihren Platz hinaus.
 /// </summary>
 public static class TextLines
 {
     private static readonly Dictionary<(Typeface Typeface, double Size), double> s_heights = [];
+    private static readonly AttachedProperty<AppliedHeight?> s_appliedProperty = AvaloniaProperty.RegisterAttached<TextBlock, AppliedHeight?>("AppliedHeight", typeof(TextLines));
     private static bool s_isInitialized;
 
     /// <summary>Meldet die Anpassung für alle Textfelder an (einmal beim Programmstart).</summary>
@@ -26,8 +27,6 @@ public static class TextLines
         Avalonia.Controls.Primitives.TemplatedControl.TemplateAppliedEvent.AddClassHandler<TopLevel>(
             (topLevel, _) => TextOptions.SetTextRenderingMode(topLevel, TextRenderingMode.Antialias));
         TextBlock.FontSizeProperty.Changed.AddClassHandler<TextBlock>((text, _) => update(text));
-        TextBlock.TextTrimmingProperty.Changed.AddClassHandler<TextBlock>((text, _) => update(text));
-        TextBlock.TextWrappingProperty.Changed.AddClassHandler<TextBlock>((text, _) => update(text));
         TextBlock.FontFamilyProperty.Changed.AddClassHandler<TextBlock>((text, _) => update(text));
         TextBlock.FontWeightProperty.Changed.AddClassHandler<TextBlock>((text, _) => update(text));
     }
@@ -41,25 +40,29 @@ public static class TextLines
             height = measure(typeface, text.FontSize);
         }
 
-        // Mehrzeilig mit Auslassungspunkten: Avalonia kürzt schon, wenn der letzten Zeile ein Bruchteil eines Pixels fehlt;
-        // WPF zeigt sie. Die Höhe ohne Bruchteil gibt ihr den Platz.
-        if (text.TextWrapping != TextWrapping.NoWrap && text.TextTrimming != TextTrimming.None && double.IsNaN(height))
+        if (text.GetValue(s_appliedProperty) is { } applied)
         {
-            text.SetValue(TextBlock.LineHeightProperty, Math.Floor(natural(typeface, text.FontSize)), Avalonia.Data.BindingPriority.Style);
-            return;
+            if (applied.Height.Equals(height))
+            {
+                return;
+            }
+
+            applied.Entry?.Dispose();
         }
 
-        // Geringster Vorrang: Eine im Stil oder am Element gesetzte Zeilenhöhe gilt weiter.
-        text.SetValue(TextBlock.LineHeightProperty, height, Avalonia.Data.BindingPriority.Style);
+        // Geringer Vorrang: Eine am Element gesetzte Zeilenhöhe gilt weiter.
+        text.SetValue(s_appliedProperty, new AppliedHeight(height, text.SetValue(TextBlock.LineHeightProperty, height, Avalonia.Data.BindingPriority.Style)));
     }
 
-    // Nur wenn die natürliche Höhe abgerundet wird, ist eine feste Höhe nötig; sonst bleibt es bei der Schrift.
+    // WPF nimmt bei gerundeter Anordnung nur die ganzen Pixel einer Zeile (im Vergleichslauf nachgemessen).
     private static double measure(Typeface typeface, double size)
     {
         double exact = natural(typeface, size);
-        double rounded = Math.Round(exact);
-        return rounded < exact ? rounded : double.NaN;
+        double whole = Math.Floor(exact + 0.001);
+        return whole < exact ? whole : double.NaN;
     }
+
+    private sealed record AppliedHeight(double Height, IDisposable? Entry);
 
     private static double natural(Typeface typeface, double size)
     {
@@ -70,5 +73,26 @@ public static class TextLines
 
         FontMetrics metrics = glyphs.Metrics;
         return metrics.LineSpacing * size / metrics.DesignEmHeight;
+    }
+}
+
+/// <summary>
+/// Mehrzeiliger Text mit Auslassungspunkten: kürzt nur in der Breite. Avalonia kürzt schon, wenn der letzten Zeile ein
+/// Bruchteil eines Pixels in der Höhe fehlt; WPF zeigt sie.
+/// </summary>
+public class WpfWrappedText : TextBlock
+{
+    /// <inheritdoc />
+    protected override Type StyleKeyOverride => typeof(TextBlock);
+
+    /// <inheritdoc />
+    protected override Size MeasureOverride(Size availableSize)
+        => double.IsInfinity(MaxHeight) ? base.MeasureOverride(availableSize.WithHeight(double.PositiveInfinity)) : base.MeasureOverride(availableSize);
+
+    /// <inheritdoc />
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        Size arranged = base.ArrangeOverride(double.IsInfinity(MaxHeight) ? finalSize.WithHeight(Math.Max(finalSize.Height, TextLayout.Height)) : finalSize);
+        return arranged.WithHeight(finalSize.Height);
     }
 }

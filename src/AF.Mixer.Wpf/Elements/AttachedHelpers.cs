@@ -30,8 +30,17 @@ public static class MenuOptions
     /// <summary>True, wenn ein Menüeintrag Untereinträge hat.</summary>
     public static readonly AttachedProperty<bool> HasItemsProperty = AvaloniaProperty.RegisterAttached<MenuItem, bool>("HasItems", typeof(MenuOptions));
 
+    private static ContextMenu? s_openMenu;
+
     static MenuOptions()
     {
+        // Avalonia beschneidet Bedienelemente auf ihre Größe, WPF nicht: Schatten von Knöpfen und Reglern ragen heraus.
+        Visual.ClipToBoundsProperty.OverrideDefaultValue<Thumb>(false);
+        Visual.ClipToBoundsProperty.OverrideDefaultValue<ContentControl>(false);
+        Visual.ClipToBoundsProperty.OverrideDefaultValue<ItemsControl>(false);
+        Visual.ClipToBoundsProperty.OverrideDefaultValue<RangeBase>(false);
+        ContextMenu.IsOpenProperty.Changed.AddClassHandler<ContextMenu>((menu, _) => trackOpenMenu(menu));
+        InputElement.KeyDownEvent.AddClassHandler<TopLevel>((_, key) => routeKeyToMenu(key), RoutingStrategies.Tunnel);
         ItemsControl.ItemCountProperty.Changed.AddClassHandler<MenuItem>((item, change) => item.SetValue(HasItemsProperty, change.GetNewValue<int>() > 0));
         InputElement.ContextRequestedEvent.AddClassHandler<Control>((control, request) =>
         {
@@ -64,6 +73,48 @@ public static class MenuOptions
     /// <summary>Meldet die Behandlung an (beim Programmstart).</summary>
     public static void Initialize()
     {
+    }
+
+    private static void trackOpenMenu(ContextMenu menu)
+    {
+        if (menu.IsOpen)
+        {
+            s_openMenu = menu;
+        }
+        else if (ReferenceEquals(s_openMenu, menu))
+        {
+            s_openMenu = null;
+        }
+    }
+
+    // Solange ein Kontextmenü offen ist, gehören ihm in WPF alle Tasten. In Avalonia bleibt der Fokus beim Öffnen aus einem
+    // Klick heraus im Fenster: Esc schlösse das Menü nicht, und Tastenkürzel wirkten dahinter.
+    private static void routeKeyToMenu(KeyEventArgs key)
+    {
+        if (s_openMenu is not { } menu || menu.IsKeyboardFocusWithin)
+        {
+            return;
+        }
+
+        key.Handled = true;
+        if (key.Key == Key.Escape)
+        {
+            menu.Close();
+        }
+        else if (key.Key is Key.Down or Key.Up && menu.ItemCount > 0)
+        {
+            int start = key.Key == Key.Down ? 0 : menu.ItemCount - 1;
+            int step = key.Key == Key.Down ? 1 : -1;
+            for (int index = start; index >= 0 && index < menu.ItemCount; index += step)
+            {
+                if (menu.ContainerFromIndex(index) is MenuItem { Focusable: true, IsEffectivelyEnabled: true } item)
+                {
+                    menu.SelectedIndex = index;
+                    item.Focus(NavigationMethod.Directional);
+                    return;
+                }
+            }
+        }
     }
 }
 

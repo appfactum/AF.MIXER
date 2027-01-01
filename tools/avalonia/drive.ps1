@@ -79,7 +79,7 @@ if ($window) {
   Click 242 123; Start-Sleep -Seconds 1; Shot 'spielplatz'
   Click 330 123; Start-Sleep -Seconds 1; Shot 'automation'
   Click 412 123; Start-Sleep -Seconds 1; Shot 'routing'
-  Click 490 123; Start-Sleep -Seconds 1; Shot 'routing-2'; Click 570 123; Start-Sleep -Seconds 4; Shot 'visualizer'; Load 'Visualizer'
+  Click 490 123; Start-Sleep -Seconds 1; Shot 'routing-2'; Click 570 123; Start-Sleep -Seconds 4; Start-Sleep -Seconds 4; Shot 'visualizer'; Load 'Visualizer'
   Click 62 123; Start-Sleep -Seconds 1
   Click 388 302; Start-Sleep -Seconds 3; Shot 'instrument'
   $editor = [Native]::Windows($process.Id) | Where-Object { -not $_.StartsWith("$handle|") -and [int](($_ -split '\|')[2] -split '[,x]')[2] -gt 600 } | Select-Object -First 1
@@ -92,18 +92,18 @@ if ($window) {
   Click 1390 21; Start-Sleep -Seconds 2; Shot 'einstellungen'
   Key 0x1B; Key 0x11, 0x5A; Shot 'rueckgaengig'
   Click 1018 75; foreach ($letter in 0x4D, 0x49, 0x58) { Key $letter }; Shot 'befehlssuche'; Key 0x1B
-  Key 0x1B; Key 0x11, 0x31; Start-Sleep -Seconds 1; Shot 'arrangement'
+  Key 0x1B; Key 0x11, 0x31; Shot 'arrangement-taste'; Click 50 76; Click 30 140; Click 62 123; Start-Sleep -Seconds 1; Shot 'arrangement'
   Click 1180 275 2; Start-Sleep -Seconds 2; Shot 'drum-editor'
   Drag 700 640 760 640; Shot 'drum-gemalt'
   RightClick 700 700; Shot 'drum-menue'; Key 0x1B
   Click 1180 365 2; Start-Sleep -Seconds 1; Shot 'piano-roll'
-  Click 100 232; Shot 'klangwahl'; Key 0x1B
+  Click 100 232; Shot 'klangwahl'; Key 0x28; Key 0x28; Shot 'klangwahl-tasten'; Key 0x1B; Shot 'klangwahl-zu'
   Key 0x11, 0x10, 0x50; Start-Sleep -Seconds 2; Shot 'projekt-einstellungen'; Key 0x1B; Start-Sleep -Seconds 1
-  Key 0x11, 0x4F; Start-Sleep -Seconds 3; Shot 'datei-oeffnen'; Key 0x1B; Start-Sleep -Seconds 1; Shot 'datei-zu'
+  Key 0x11, 0x4F; Start-Sleep -Seconds 6; Shot 'datei-oeffnen'; Key 0x1B; Start-Sleep -Seconds 1; Shot 'datei-zu'
   Key 0x11, 0x45; Start-Sleep -Seconds 2; Shot 'export'; Key 0x1B; Start-Sleep -Seconds 1
   Click 760 21 2; Start-Sleep -Seconds 2; Shot 'maximiert'; Click 760 21 2; Start-Sleep -Seconds 2; Shot 'wiederhergestellt'
   Drag 760 21 800 60; Shot 'fenster-verschoben'; Drag 800 60 760 21
-  Click 1292 21; Start-Sleep -Seconds 2; Shot 'hell'
+  Click 1232 21; Start-Sleep -Seconds 2; Shot 'hell'
   $process.Refresh(); Note "läuft noch: $(-not $process.HasExited)"
   if (-not $process.HasExited) { $process.CloseMainWindow() | Out-Null; Start-Sleep -Seconds 4; Shot 'schliessen' }
 }

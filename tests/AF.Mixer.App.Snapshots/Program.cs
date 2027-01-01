@@ -43,6 +43,7 @@ internal static class Program
         ThemeService themeService = new();
         themeService.ApplyAppearance(AccentColor.Amber, isHighContrast: false);
         themeService.ApplyThemeMode(isLight ? ThemePreference.Light : ThemePreference.Dark);
+        ContextMenu.IsOpenProperty.Changed.AddClassHandler<ContextMenu>((menu, change) => OpenMenu = menu);
         s_main = new MainViewModel(LocalizationService.Instance, themeService, new AudioRecoveryTests.FakeAudioOutputService(), new AudioRecoveryTests.FakeFileDialogService(),
             new AudioRecoveryTests.ImmediateDialogService(), new AudioRecoveryTests.FakeMidiInputService());
         s_main.AddTrack(InstrumentKind.DrumMachine);
@@ -107,6 +108,8 @@ internal static class Program
         Environment.Exit(0);
     }
 
+    private static ContextMenu? OpenMenu;
+
     private static void settle()
     {
         for (int round = 0; round < 12; round++)
@@ -122,6 +125,19 @@ internal static class Program
         if (parts[0] == "view")
         {
             s_main.ActiveView = Enum.Parse<WorkspaceView>(parts[1]);
+            return;
+        }
+
+        if (parts[0] == "key")
+        {
+            window.KeyPress(Enum.Parse<Avalonia.Input.Key>(parts[1]), Avalonia.Input.RawInputModifiers.None, Avalonia.Input.PhysicalKey.None, null);
+            Console.WriteLine($"Fokus {TopLevel.GetTopLevel(window)?.FocusManager?.GetFocusedElement()}");
+            return;
+        }
+
+        if (parts[0] == "menu")
+        {
+            Console.WriteLine($"offen {OpenMenu?.IsOpen}, Fokus {TopLevel.GetTopLevel(window)?.FocusManager?.GetFocusedElement()}, im Menü {OpenMenu?.IsKeyboardFocusWithin}");
             return;
         }
 

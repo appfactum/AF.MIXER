@@ -53,7 +53,7 @@
       </wpf:WpfGrid>
     </Border>
     <ProgressBar Theme="{StaticResource ProgressBar.Meter}" Margin="0,5,0,0" Value="{Binding Level, Mode=OneWay}" AutomationProperties.Name="{loc:Loc Voice_Level}" />
-    <TextBlock Text="{Binding Hint}" ToolTip.Tip="{Binding Hint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,5,0,0" MaxHeight="30"
-               TextTrimming="CharacterEllipsis" IsVisible="{Binding HasHint}" />
+    <wpf:WpfWrappedText Text="{Binding Hint}" ToolTip.Tip="{Binding Hint}" Theme="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,5,0,0" MaxHeight="30"
+                        TextTrimming="CharacterEllipsis" IsVisible="{Binding HasHint}" />
   </StackPanel>
 </UserControl>

@@ -52,7 +52,7 @@
               <RadioButton Theme="{StaticResource RadioButton.VisualChoice}" Margin="0,0,8,4" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}"
                            loc:ContextHelp.Title="{Binding Name}" loc:ContextHelp.Description="{Binding Description}">
                 <StackPanel Width="144">
-                  <controls:VisualizerThumbnail Palette="{Binding Palette}" Height="81" />
+                  <controls:VisualizerThumbnail VisualStyleSource="{Binding Style}" Palette="{Binding Palette}" Height="81" />
                   <TextBlock Text="{Binding Name}" Theme="{StaticResource Text.Small}" Margin="4,4,4,3" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
               </RadioButton>
