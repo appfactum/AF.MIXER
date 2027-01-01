@@ -630,7 +630,7 @@
            stehen im Reiter „Pad“ der Modulationsleiste. Feste Größe; die Notenzeile hält ihren Platz, auch wenn das Pad keine
            Noten spielt (dann gesperrt gedimmt). -->
       <DataTemplate x:Key="CompactPadTemplate" DataType="{x:Type instruments:SoundPadViewModel}">
-        <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" Width="288" Padding="12,8,12,10"
+        <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" Width="290" Padding="12,8,12,10"
                 loc:ContextHelp.Title="{loc:Loc Mono_Pad}" loc:ContextHelp.Key="Help_Mono_Pad">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
@@ -707,35 +707,37 @@
 
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopf: Seiten, Quellen, Morph, Variation, Stimmenanzeige. Feste Breiten, damit nichts springt. -->
-    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Prisma_Pages">
-        <StackPanel Orientation="Horizontal">
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
+    <controls:GridHeight DockPanel.Dock="Top">
+      <WrapPanel Margin="0,0,0,4">
+        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Prisma_Pages">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Quellen und Morph -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center">
+          <TextBlock Text="{loc:Loc Prisma_Sources}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SourcesTemplate}" Focusable="False" />
+          <StackPanel Orientation="Horizontal" Margin="14,0,0,0" loc:ContextHelp.Title="{loc:Loc Prisma_Morph}" loc:ContextHelp.Key="Help_Prisma_Morph">
+            <TextBlock Text="A" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <Slider Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Morph}" Width="140" VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Prisma_Morph}" />
+            <TextBlock Text="B" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,8,0" />
+            <TextBlock Text="{Binding MorphText, Mode=OneWay}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" Width="46" />
+          </StackPanel>
         </StackPanel>
-      </Border>
 
-      <!-- Quellen und Morph -->
-      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center">
-        <TextBlock Text="{loc:Loc Prisma_Sources}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
-        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SourcesTemplate}" Focusable="False" />
-        <StackPanel Orientation="Horizontal" Margin="14,0,0,0" loc:ContextHelp.Title="{loc:Loc Prisma_Morph}" loc:ContextHelp.Key="Help_Prisma_Morph">
-          <TextBlock Text="A" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
-          <Slider Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Morph}" Width="140" VerticalAlignment="Center" AutomationProperties.Name="{loc:Loc Prisma_Morph}" />
-          <TextBlock Text="B" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,8,0" />
-          <TextBlock Text="{Binding MorphText, Mode=OneWay}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" Width="46" />
-        </StackPanel>
-      </StackPanel>
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Prisma_NewSound}" Command="{Binding NewSoundCommand}" Margin="0,0,6,6" VerticalAlignment="Center"
+                loc:ContextHelp.Title="{loc:Loc Prisma_NewSound}" loc:ContextHelp.Key="Help_Prisma_NewSound" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Prisma_Variation}" Command="{Binding VariationCommand}" Margin="0,0,16,6" VerticalAlignment="Center"
+                loc:ContextHelp.Title="{loc:Loc Prisma_Variation}" loc:ContextHelp.Key="Help_Prisma_Variation" />
 
-      <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Prisma_NewSound}" Command="{Binding NewSoundCommand}" Margin="0,0,6,6" VerticalAlignment="Center"
-              loc:ContextHelp.Title="{loc:Loc Prisma_NewSound}" loc:ContextHelp.Key="Help_Prisma_NewSound" />
-      <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Prisma_Variation}" Command="{Binding VariationCommand}" Margin="0,0,16,6" VerticalAlignment="Center"
-              loc:ContextHelp.Title="{loc:Loc Prisma_Variation}" loc:ContextHelp.Key="Help_Prisma_Variation" />
-
-      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PolyVoiceDisplayTemplate}" Margin="0,0,10,6" VerticalAlignment="Center" Focusable="False" />
-      <TextBlock Text="{Binding PartialText, Mode=OneWay}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" Width="96" Margin="0,0,0,6" loc:ContextHelp.Title="{loc:Loc Prisma_PartialCount}" loc:ContextHelp.Key="Help_Prisma_PartialCount" />
-    </WrapPanel>
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PolyVoiceDisplayTemplate}" Margin="0,0,10,6" VerticalAlignment="Center" Focusable="False" />
+        <TextBlock Text="{Binding PartialText, Mode=OneWay}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" Width="96" Margin="0,0,0,6" loc:ContextHelp.Title="{loc:Loc Prisma_PartialCount}" loc:ContextHelp.Key="Help_Prisma_PartialCount" />
+      </WrapPanel>
+    </controls:GridHeight>
 
     <Grid>
       <!-- Klang: Signalweg, Bühne, Detailfeld und Pad, Modulationsleiste. Fünf feste Kästen für den Layout-Modus. -->
@@ -751,7 +753,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <controls:Plate Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_SignalPath" Padding="6,8" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_SignalPath" Padding="6,8" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_SignalPathTitle}" loc:ContextHelp.Key="Help_Prisma_SignalPath">
           <Grid>
             <!-- Linie des Signals hinter den Feldern -->
@@ -767,7 +769,7 @@
         </controls:Plate>
 
         <!-- Bühne: A und B laufen ins Prisma, die Teiltöne treten aus; rechts Spektrum und Relief. -->
-        <controls:Plate Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_Stage" Height="342" Padding="0" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_Stage" Height="340" Padding="0" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Prisma_Stage}" loc:ContextHelp.Key="Help_Prisma_Stage">
           <Grid>
             <controls:PrismaStage x:Name="Stage" controls:DisplayScope.IsScreen="True" Editor="{Binding}" AutomationProperties.Name="{loc:Loc Prisma_Stage}" Margin="2" />
@@ -784,20 +786,22 @@
           </Grid>
         </controls:Plate>
 
-        <controls:Plate Grid.Row="2" Grid.Column="0" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_Detail" Height="290" Padding="14,10" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="2" Grid.Column="0" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_Detail" Height="290" Padding="14,10" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{Binding SignalPath.SelectedModule.Title}" loc:ContextHelp.Key="Help_Prisma_Detail">
           <ContentControl Content="{Binding SignalPath.SelectedModule}" ContentTemplate="{StaticResource ModuleDetailTemplate}" Focusable="False" />
         </controls:Plate>
 
         <!-- Neben dem Detailfeld: Verwandlung, X/Y-Pad oder Live-Eingang, umschaltbar. -->
-        <DockPanel Grid.Row="2" Grid.Column="1" Width="288" Height="290" VerticalAlignment="Top" Margin="8,0,0,8">
-          <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,6" loc:ContextHelp.Title="{loc:Loc Prisma_Shares}" loc:ContextHelp.Key="Help_Prisma_Side">
-            <UniformGrid Rows="1">
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Prisma_Shares}" IsChecked="{Binding ShowsShares}" />
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Prisma_Live}" IsChecked="{Binding ShowsLive}" />
-            </UniformGrid>
-          </Border>
+        <DockPanel Grid.Row="2" Grid.Column="1" Width="290" Height="290" VerticalAlignment="Top" Margin="10,0,0,10">
+          <controls:GridHeight DockPanel.Dock="Top">
+            <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Prisma_Shares}" loc:ContextHelp.Key="Help_Prisma_Side">
+              <UniformGrid Rows="1">
+                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Prisma_Shares}" IsChecked="{Binding ShowsShares}" />
+                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
+                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Prisma_Live}" IsChecked="{Binding ShowsLive}" />
+              </UniformGrid>
+            </Border>
+          </controls:GridHeight>
           <Grid>
             <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_Shares" Padding="14,8" Visibility="{Binding ShowsShares, Converter={StaticResource BooleanToVisibility}}">
               <StackPanel>
@@ -818,7 +822,7 @@
           </Grid>
         </DockPanel>
 
-        <controls:Plate Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_ModulationStrip" Height="204"
+        <controls:Plate Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Prisma_ModulationStrip" Height="210"
                 Padding="12,6,12,10" VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_ModulationTitle}" loc:ContextHelp.Key="Help_Prisma_ModulationStrip">
           <DockPanel>
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,0,0,6" Margin="0,0,0,8">

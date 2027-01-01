@@ -28,7 +28,7 @@ public sealed class EditorLayoutTests
         Assert.Equal(1, endings);
 
         EditorLayoutItem saved = store.Load("scope")!.Single();
-        Assert.Equal((40.0, 0.0, 20.0, 120.0), (saved.X, saved.Y, saved.Width, saved.Height));
+        Assert.Equal((30.0, 10.0, 10.0, 130.0), (saved.X, saved.Y, saved.Width, saved.Height));
         bool isReset = false;
         layout.ResetRequested += (_, _) => isReset = true;
         layout.ResetCommand.Execute(null);

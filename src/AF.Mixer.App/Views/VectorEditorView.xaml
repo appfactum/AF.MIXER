@@ -626,7 +626,7 @@
            stehen im Reiter „Pad“ der Modulationsleiste. Feste Größe; die Notenzeile hält ihren Platz, auch wenn das Pad keine
            Noten spielt (dann gesperrt gedimmt). -->
       <DataTemplate x:Key="CompactPadTemplate" DataType="{x:Type instruments:SoundPadViewModel}">
-        <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" Width="288" Padding="12,8,12,10"
+        <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" Width="290" Padding="12,8,12,10"
                 loc:ContextHelp.Title="{loc:Loc Mono_Pad}" loc:ContextHelp.Key="Help_Mono_Pad">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
@@ -703,36 +703,38 @@
 
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopf: Seiten, Kopplung, Variation, Stimmenanzeige. Feste Breiten, damit nichts springt. -->
-    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Vector_Pages">
-        <StackPanel Orientation="Horizontal">
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
-        </StackPanel>
-      </Border>
-
-      <!-- Verbindung: was zwischen den Orten geschieht -->
-      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center"
-                  loc:ContextHelp.Title="{loc:Loc Vector_Blend}" loc:ContextHelp.Key="Help_Vector_Blend">
-        <TextBlock Text="{loc:Loc Vector_Blend}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3">
+    <controls:GridHeight DockPanel.Dock="Top">
+      <WrapPanel Margin="0,0,0,4">
+        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Vector_Pages">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorBlend" Content="{loc:Loc Vector_VectorBlend_Mix}" IsChecked="{Binding IsMix}" MinWidth="96" />
-            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorBlend" Content="{loc:Loc Vector_VectorBlend_Merge}" IsChecked="{Binding IsMerge}" MinWidth="96" />
-            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorBlend" Content="{loc:Loc Vector_VectorBlend_Modulate}" IsChecked="{Binding IsModulate}" MinWidth="96" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
           </StackPanel>
         </Border>
-        <TextBlock Text="{Binding BlendDescription}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" Width="300" TextTrimming="CharacterEllipsis" />
-      </StackPanel>
 
-      <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Vector_NewSound}" Command="{Binding NewSoundCommand}" Margin="0,0,6,6" VerticalAlignment="Center"
-              loc:ContextHelp.Title="{loc:Loc Vector_NewSound}" loc:ContextHelp.Key="Help_Vector_NewSound" />
-      <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Vector_Variation}" Command="{Binding VariationCommand}" Margin="0,0,16,6" VerticalAlignment="Center"
-              loc:ContextHelp.Title="{loc:Loc Vector_Variation}" loc:ContextHelp.Key="Help_Vector_Variation" />
+        <!-- Verbindung: was zwischen den Orten geschieht -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center"
+                    loc:ContextHelp.Title="{loc:Loc Vector_Blend}" loc:ContextHelp.Key="Help_Vector_Blend">
+          <TextBlock Text="{loc:Loc Vector_Blend}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorBlend" Content="{loc:Loc Vector_VectorBlend_Mix}" IsChecked="{Binding IsMix}" MinWidth="96" />
+              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorBlend" Content="{loc:Loc Vector_VectorBlend_Merge}" IsChecked="{Binding IsMerge}" MinWidth="96" />
+              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorBlend" Content="{loc:Loc Vector_VectorBlend_Modulate}" IsChecked="{Binding IsModulate}" MinWidth="96" />
+            </StackPanel>
+          </Border>
+          <TextBlock Text="{Binding BlendDescription}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" Width="300" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
 
-      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PolyVoiceDisplayTemplate}" Margin="0,0,0,6" VerticalAlignment="Center" Focusable="False" />
-    </WrapPanel>
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Vector_NewSound}" Command="{Binding NewSoundCommand}" Margin="0,0,6,6" VerticalAlignment="Center"
+                loc:ContextHelp.Title="{loc:Loc Vector_NewSound}" loc:ContextHelp.Key="Help_Vector_NewSound" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Vector_Variation}" Command="{Binding VariationCommand}" Margin="0,0,16,6" VerticalAlignment="Center"
+                loc:ContextHelp.Title="{loc:Loc Vector_Variation}" loc:ContextHelp.Key="Help_Vector_Variation" />
+
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PolyVoiceDisplayTemplate}" Margin="0,0,0,6" VerticalAlignment="Center" Focusable="False" />
+      </WrapPanel>
+    </controls:GridHeight>
 
     <Grid>
       <!-- Klang: Signalweg, Bühne, Detailfeld und Pad, Modulationsleiste. Fünf feste Kästen für den Layout-Modus. -->
@@ -748,7 +750,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <controls:Plate Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_SignalPath" Padding="6,8" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_SignalPath" Padding="6,8" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_SignalPathTitle}" loc:ContextHelp.Key="Help_Vector_SignalPath">
           <Grid>
             <!-- Linie des Signals hinter den Feldern -->
@@ -764,7 +766,7 @@
         </controls:Plate>
 
         <!-- Klangkarte: Quellen, Weg und klingende Noten; rechts die Obertöne der letzten Note. -->
-        <controls:Plate Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_Stage" Height="342" Padding="0" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_Stage" Height="340" Padding="0" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Vector_Stage}" loc:ContextHelp.Key="Help_Vector_Stage">
           <Grid>
             <controls:VectorStage x:Name="Stage" controls:DisplayScope.IsScreen="True" Editor="{Binding}" AutomationProperties.Name="{loc:Loc Vector_Stage}" Margin="2" />
@@ -778,19 +780,21 @@
           </Grid>
         </controls:Plate>
 
-        <controls:Plate Grid.Row="2" Grid.Column="0" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_Detail" Height="290" Padding="14,10" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="2" Grid.Column="0" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_Detail" Height="290" Padding="14,10" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{Binding SignalPath.SelectedModule.Title}" loc:ContextHelp.Key="Help_Vector_Detail">
           <ContentControl Content="{Binding SignalPath.SelectedModule}" ContentTemplate="{StaticResource ModuleDetailTemplate}" Focusable="False" />
         </controls:Plate>
 
         <!-- Neben dem Detailfeld: Mischung der letzten Note oder das X/Y-Pad, umschaltbar. -->
-        <DockPanel Grid.Row="2" Grid.Column="1" Width="288" Height="290" VerticalAlignment="Top" Margin="8,0,0,8">
-          <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,6" loc:ContextHelp.Title="{loc:Loc Vector_Mix}" loc:ContextHelp.Key="Help_Vector_Mix">
-            <UniformGrid Rows="1">
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorSide" Content="{loc:Loc Vector_Mix}" IsChecked="{Binding ShowsMix}" />
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
-            </UniformGrid>
-          </Border>
+        <DockPanel Grid.Row="2" Grid.Column="1" Width="290" Height="290" VerticalAlignment="Top" Margin="10,0,0,10">
+          <controls:GridHeight DockPanel.Dock="Top">
+            <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Vector_Mix}" loc:ContextHelp.Key="Help_Vector_Mix">
+              <UniformGrid Rows="1">
+                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorSide" Content="{loc:Loc Vector_Mix}" IsChecked="{Binding ShowsMix}" />
+                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="VectorSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
+              </UniformGrid>
+            </Border>
+          </controls:GridHeight>
           <Grid>
             <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_Mix" Padding="14,10" Visibility="{Binding ShowsMix, Converter={StaticResource BooleanToVisibility}}">
               <DockPanel>
@@ -802,7 +806,7 @@
           </Grid>
         </DockPanel>
 
-        <controls:Plate Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_ModulationStrip" Height="204"
+        <controls:Plate Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Vector_ModulationStrip" Height="210"
                 Padding="12,6,12,10" VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_ModulationTitle}" loc:ContextHelp.Key="Help_Vector_ModulationStrip">
           <DockPanel>
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,0,0,6" Margin="0,0,0,8">

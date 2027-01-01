@@ -21,6 +21,10 @@ public sealed class MasonryPanel : Panel
     public static readonly DependencyProperty SpacingProperty = DependencyProperty.Register(
         nameof(Spacing), typeof(double), typeof(MasonryPanel), new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+    /// <summary>Die Spaltenbreite ist immer ein Vielfaches davon (Raster der Instrument-Fenster); 0 = beliebig.</summary>
+    public static readonly DependencyProperty WidthStepProperty = DependencyProperty.Register(
+        nameof(WidthStep), typeof(double), typeof(MasonryPanel), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     private readonly List<(int Column, double Top)> _placements = [];
     private int _measuredColumns = 1;
 
@@ -36,6 +40,13 @@ public sealed class MasonryPanel : Panel
     {
         get => (int)GetValue(MaximumColumnsProperty);
         set => SetValue(MaximumColumnsProperty, value);
+    }
+
+    /// <summary>Schrittweite der Spaltenbreite.</summary>
+    public double WidthStep
+    {
+        get => (double)GetValue(WidthStepProperty);
+        set => SetValue(WidthStepProperty, value);
     }
 
     /// <summary>Abstand.</summary>
@@ -88,5 +99,9 @@ public sealed class MasonryPanel : Panel
 
     private int ColumnCount(double width) => Math.Clamp((int)((width + Spacing) / (MinimumColumnWidth + Spacing)), 1, Math.Max(1, MaximumColumns));
 
-    private double ColumnWidth(double width, int columns) => Math.Max(0, (width - ((columns - 1) * Spacing)) / columns);
+    private double ColumnWidth(double width, int columns)
+    {
+        double columnWidth = Math.Max(0, (width - ((columns - 1) * Spacing)) / columns);
+        return WidthStep > 0.0 ? Math.Floor((columnWidth + 0.01) / WidthStep) * WidthStep : columnWidth;
+    }
 }

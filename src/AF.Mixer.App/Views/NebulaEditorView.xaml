@@ -615,7 +615,7 @@
            stehen im Reiter „Pad“ der Modulationsleiste. Feste Größe; die Notenzeile hält ihren Platz, auch wenn das Pad keine
            Noten spielt (dann gesperrt gedimmt). -->
       <DataTemplate x:Key="CompactPadTemplate" DataType="{x:Type instruments:SoundPadViewModel}">
-        <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" Width="288" Padding="12,8,12,10"
+        <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Pad" Width="290" Padding="12,8,12,10"
                 loc:ContextHelp.Title="{loc:Loc Mono_Pad}" loc:ContextHelp.Key="Help_Mono_Pad">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
@@ -692,36 +692,38 @@
 
   <DockPanel Background="{DynamicResource Brush.Surface.Base}">
     <!-- Kopf: Seiten, Kopplung, Variation, Stimmenanzeige. Feste Breiten, damit nichts springt. -->
-    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-      <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Nebula_Pages">
-        <StackPanel Orientation="Horizontal">
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
-          <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
-        </StackPanel>
-      </Border>
-
-      <!-- Ordnung: Stellen der Aufnahme nach Zeit oder nach Klang -->
-      <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center"
-                  loc:ContextHelp.Title="{loc:Loc Nebula_Order}" loc:ContextHelp.Key="Help_Nebula_Order">
-        <TextBlock Text="{loc:Loc Nebula_Order}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
-        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3">
+    <controls:GridHeight DockPanel.Dock="Top">
+      <WrapPanel Margin="0,0,0,4">
+        <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Nebula_Pages">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaOrder" Content="{loc:Loc Nebula_NebulaOrder_Time}" IsChecked="{Binding IsTimeOrder}" MinWidth="80" />
-            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaOrder" Content="{loc:Loc Nebula_NebulaOrder_Timbre}" IsChecked="{Binding IsTimbreOrder}" MinWidth="80" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaEditorPage" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
           </StackPanel>
         </Border>
-        <TextBlock Text="{Binding OrderDescription}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" Width="340" TextTrimming="CharacterEllipsis" />
-      </StackPanel>
 
-      <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Nebula_NewSound}" Command="{Binding NewSoundCommand}" Margin="0,0,6,6" VerticalAlignment="Center"
-              loc:ContextHelp.Title="{loc:Loc Nebula_NewSound}" loc:ContextHelp.Key="Help_Nebula_NewSound" />
-      <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Nebula_Variation}" Command="{Binding VariationCommand}" Margin="0,0,16,6" VerticalAlignment="Center"
-              loc:ContextHelp.Title="{loc:Loc Nebula_Variation}" loc:ContextHelp.Key="Help_Nebula_Variation" />
+        <!-- Ordnung: Stellen der Aufnahme nach Zeit oder nach Klang -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center"
+                    loc:ContextHelp.Title="{loc:Loc Nebula_Order}" loc:ContextHelp.Key="Help_Nebula_Order">
+          <TextBlock Text="{loc:Loc Nebula_Order}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <Border Style="{StaticResource Border.RaisedGroup}" Padding="3">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaOrder" Content="{loc:Loc Nebula_NebulaOrder_Time}" IsChecked="{Binding IsTimeOrder}" MinWidth="80" />
+              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaOrder" Content="{loc:Loc Nebula_NebulaOrder_Timbre}" IsChecked="{Binding IsTimbreOrder}" MinWidth="80" />
+            </StackPanel>
+          </Border>
+          <TextBlock Text="{Binding OrderDescription}" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" Width="340" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
 
-      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PolyVoiceDisplayTemplate}" Margin="0,0,10,6" VerticalAlignment="Center" Focusable="False" />
-      <TextBlock Text="{Binding GrainText, Mode=OneWay}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" Width="92" Margin="0,0,0,6" loc:ContextHelp.Title="{loc:Loc Nebula_Grains}" loc:ContextHelp.Key="Help_Nebula_GrainLimit" />
-    </WrapPanel>
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Nebula_NewSound}" Command="{Binding NewSoundCommand}" Margin="0,0,6,6" VerticalAlignment="Center"
+                loc:ContextHelp.Title="{loc:Loc Nebula_NewSound}" loc:ContextHelp.Key="Help_Nebula_NewSound" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Loc Nebula_Variation}" Command="{Binding VariationCommand}" Margin="0,0,16,6" VerticalAlignment="Center"
+                loc:ContextHelp.Title="{loc:Loc Nebula_Variation}" loc:ContextHelp.Key="Help_Nebula_Variation" />
+
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PolyVoiceDisplayTemplate}" Margin="0,0,10,6" VerticalAlignment="Center" Focusable="False" />
+        <TextBlock Text="{Binding GrainText, Mode=OneWay}" Style="{StaticResource Text.Value}" VerticalAlignment="Center" Width="92" Margin="0,0,0,6" loc:ContextHelp.Title="{loc:Loc Nebula_Grains}" loc:ContextHelp.Key="Help_Nebula_GrainLimit" />
+      </WrapPanel>
+    </controls:GridHeight>
 
     <Grid>
       <!-- Klang: Signalweg, Bühne, Detailfeld und Pad, Modulationsleiste. Fünf feste Kästen für den Layout-Modus. -->
@@ -737,7 +739,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <controls:Plate Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Nebula_SignalPath" Padding="6,8" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Nebula_SignalPath" Padding="6,8" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_SignalPathTitle}" loc:ContextHelp.Key="Help_Nebula_SignalPath">
           <Grid>
             <!-- Linie des Signals hinter den Feldern -->
@@ -753,7 +755,7 @@
         </controls:Plate>
 
         <!-- Bühne: die Aufnahme oder die Sternkarte mit den klingenden Körnern; rechts der Kornregen. -->
-        <controls:Plate Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Nebula_Stage" Height="342" Padding="0" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Nebula_Stage" Height="340" Padding="0" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Nebula_Stage}" loc:ContextHelp.Key="Help_Nebula_Stage">
           <Grid>
             <controls:NebulaStage x:Name="Stage" controls:DisplayScope.IsScreen="True" Editor="{Binding}" AutomationProperties.Name="{loc:Loc Nebula_Stage}" Margin="2" />
@@ -771,20 +773,22 @@
           </Grid>
         </controls:Plate>
 
-        <controls:Plate Grid.Row="2" Grid.Column="0" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Nebula_Detail" Height="290" Padding="14,10" Margin="0,0,0,8"
+        <controls:Plate Grid.Row="2" Grid.Column="0" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Nebula_Detail" Height="290" Padding="14,10" Margin="0,0,0,10"
                 VerticalAlignment="Top" loc:ContextHelp.Title="{Binding SignalPath.SelectedModule.Title}" loc:ContextHelp.Key="Help_Nebula_Detail">
           <ContentControl Content="{Binding SignalPath.SelectedModule}" ContentTemplate="{StaticResource ModuleDetailTemplate}" Focusable="False" />
         </controls:Plate>
 
         <!-- Neben dem Detailfeld: Pegel der Wolken, X/Y-Pad oder Live-Eingang, umschaltbar. -->
-        <DockPanel Grid.Row="2" Grid.Column="1" Width="288" Height="290" VerticalAlignment="Top" Margin="8,0,0,8">
-          <Border DockPanel.Dock="Top" Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,6" loc:ContextHelp.Title="{loc:Loc Nebula_Clouds}" loc:ContextHelp.Key="Help_Nebula_Side">
-            <UniformGrid Rows="1">
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaSide" Content="{loc:Loc Nebula_Clouds}" IsChecked="{Binding ShowsClouds}" />
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
-              <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaSide" Content="{loc:Loc Nebula_Live}" IsChecked="{Binding ShowsLive}" />
-            </UniformGrid>
-          </Border>
+        <DockPanel Grid.Row="2" Grid.Column="1" Width="290" Height="290" VerticalAlignment="Top" Margin="10,0,0,10">
+          <controls:GridHeight DockPanel.Dock="Top">
+            <Border Style="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Nebula_Clouds}" loc:ContextHelp.Key="Help_Nebula_Side">
+              <UniformGrid Rows="1">
+                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaSide" Content="{loc:Loc Nebula_Clouds}" IsChecked="{Binding ShowsClouds}" />
+                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
+                <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="NebulaSide" Content="{loc:Loc Nebula_Live}" IsChecked="{Binding ShowsLive}" />
+              </UniformGrid>
+            </Border>
+          </controls:GridHeight>
           <Grid>
             <controls:Plate Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Nebula_Clouds" Padding="14,12" Visibility="{Binding ShowsClouds, Converter={StaticResource BooleanToVisibility}}">
               <ItemsControl ItemsSource="{Binding CloudLevels}" ItemTemplate="{StaticResource CloudLevelTemplate}" Focusable="False" />
@@ -798,7 +802,7 @@
           </Grid>
         </DockPanel>
 
-        <controls:Plate Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Nebula_ModulationStrip" Height="204"
+        <controls:Plate Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource Border.FmSection}" controls:FreeLayout.Id="Nebula_ModulationStrip" Height="210"
                 Padding="12,6,12,10" VerticalAlignment="Top" loc:ContextHelp.Title="{loc:Loc Poly_ModulationTitle}" loc:ContextHelp.Key="Help_Nebula_ModulationStrip">
           <DockPanel>
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,0,0,6" Margin="0,0,0,8">

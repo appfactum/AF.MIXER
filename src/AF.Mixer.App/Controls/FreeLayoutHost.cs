@@ -20,11 +20,22 @@ public static class FreeLayout
     public static readonly DependencyProperty IdProperty = DependencyProperty.RegisterAttached(
         "Id", typeof(string), typeof(FreeLayout), new FrameworkPropertyMetadata(null));
 
+    /// <summary>Kästen darunter runden ihre Größe auf das Raster (setzt der <see cref="FreeLayoutHost"/>, vererbt sich).</summary>
+    public static readonly DependencyProperty SnapsSizesProperty = DependencyProperty.RegisterAttached(
+        "SnapsSizes", typeof(bool), typeof(FreeLayout),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     /// <summary>Liest <see cref="IsItemProperty"/>.</summary>
     public static bool GetIsItem(DependencyObject element) => (bool)element.GetValue(IsItemProperty);
 
     /// <summary>Setzt <see cref="IsItemProperty"/>.</summary>
     public static void SetIsItem(DependencyObject element, bool value) => element.SetValue(IsItemProperty, value);
+
+    /// <summary>Liest <see cref="SnapsSizesProperty"/>.</summary>
+    public static bool GetSnapsSizes(DependencyObject element) => (bool)element.GetValue(SnapsSizesProperty);
+
+    /// <summary>Setzt <see cref="SnapsSizesProperty"/>.</summary>
+    public static void SetSnapsSizes(DependencyObject element, bool value) => element.SetValue(SnapsSizesProperty, value);
 
     /// <summary>Liest <see cref="IdProperty"/>.</summary>
     public static string? GetId(DependencyObject element) => (string?)element.GetValue(IdProperty);
@@ -35,9 +46,10 @@ public static class FreeLayout
 
 /// <summary>
 /// Frei anordenbarer Reiter eines Instrument-Fensters. Ohne gespeicherte Anordnung bleibt alles, wie die Ansicht es
-/// selbst anordnet. Gibt es eine, stehen die Kästen genau an ihren gespeicherten Stellen und in ihren Größen: Jeder
+/// selbst anordnet – schon dort liegen die Kästen auf dem Raster, damit beim Wechsel in den Layout-Modus nichts springt.
+/// Wer im Modus nichts ändert, behält die selbsttätige Anordnung. Gibt es eine gespeicherte, stehen die Kästen genau an ihren gespeicherten Stellen und in ihren Größen: Jeder
 /// Kasten nimmt dann im normalen Fluss keinen Platz mehr ein und wird an seinen Platz verschoben – so funktioniert
-/// das mit jeder Ansicht, ohne sie umzubauen. Im Layout-Modus zeigt ein Raster von 20 px den Hintergrund, die Kästen
+/// das mit jeder Ansicht, ohne sie umzubauen. Im Layout-Modus zeigt ein Raster von 10 px den Hintergrund, die Kästen
 /// bekommen einen gestrichelten Rand in Akzentfarbe und lassen sich verschieben und an Ecken und Seiten in der Größe
 /// ändern; alles rastet am Raster ein. Beim Verlassen des Modus wird die Anordnung gespeichert.
 /// </summary>
@@ -69,12 +81,14 @@ public sealed class FreeLayoutHost : AdornerDecorator
     private bool _areItemsDirty = true;
     private bool _isApplying;
     private bool _needsCapture;
+    private bool _isUnchangedCapture;
     private bool _mustCheckStoredIds;
     private string _activeScope = string.Empty;
 
     /// <summary>Erzeugt den Bereich.</summary>
     public FreeLayoutHost()
     {
+        FreeLayout.SetSnapsSizes(this, true);
         Loaded += (_, _) =>
         {
             Subscribe(Layout);
@@ -130,14 +144,26 @@ public sealed class FreeLayoutHost : AdornerDecorator
 
         double width = Math.Max(MinimumItemSize, Snap(rect.Width));
         double height = Math.Max(MinimumItemSize, Snap(rect.Height));
-        _working[id] = new Rect(Math.Max(0, Snap(rect.X)), Math.Max(0, Snap(rect.Y)), width, height);
+        Rect snapped = new(Math.Max(0, Snap(rect.X)), Math.Max(0, Snap(rect.Y)), width, height);
+        if (_working.TryGetValue(id, out Rect previous) && previous == snapped)
+        {
+            return;
+        }
+
+        _working[id] = snapped;
+        _isUnchangedCapture = false;
         InvalidateArrange();
     }
 
     /// <inheritdoc />
+    protected override Size MeasureOverride(Size constraint) => base.MeasureOverride(new Size(snapDown(constraint.Width), snapDown(constraint.Height)));
+
+    /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
     {
-        Size arranged = base.ArrangeOverride(finalSize);
+        // Die Ansicht bekommt eine Fläche in ganzen Rasterschritten: Auch Kästen, die den Rest füllen, enden auf einer Linie.
+        Size childSize = Child?.DesiredSize ?? default;
+        base.ArrangeOverride(new Size(Math.Max(snapDown(finalSize.Width), childSize.Width), Math.Max(snapDown(finalSize.Height), childSize.Height)));
         if (!_isApplying)
         {
             _isApplying = true;
@@ -151,15 +177,17 @@ public sealed class FreeLayoutHost : AdornerDecorator
             }
         }
 
-        return arranged;
+        return finalSize;
     }
+
+    private static double snapDown(double length) => double.IsFinite(length) ? EditorLayoutViewModel.SnapDown(length) : length;
 
     private static double Snap(double value) => EditorLayoutViewModel.Snap(value);
 
     private static Dictionary<string, Rect>? ToDictionary(IReadOnlyList<EditorLayoutItem>? items)
         => items?.ToDictionary(item => item.Id, item => new Rect(item.X, item.Y, item.Width, item.Height), StringComparer.Ordinal);
 
-    private static double SnapUp(double value) => Math.Ceiling(value / Grid) * Grid;
+    private static double SnapUp(double value) => EditorLayoutViewModel.SnapUp(value);
 
     private static void OnLayoutChanged(DependencyObject owner, DependencyPropertyChangedEventArgs e)
     {
@@ -215,10 +243,21 @@ public sealed class FreeLayoutHost : AdornerDecorator
     // Modus wird verlassen: Anordnung des sichtbaren Reiters speichern.
     private void OnLayoutModeEnding(object? sender, EventArgs e)
     {
-        if (IsVisible)
+        if (!IsVisible)
         {
-            SaveWorking();
+            return;
         }
+
+        if (_isUnchangedCapture)
+        {
+            // Nichts verschoben: Die Ansicht ordnet sich weiter selbst an und folgt der Fenstergröße.
+            _working = null;
+            _isUnchangedCapture = false;
+            RestoreAll();
+            return;
+        }
+
+        SaveWorking();
     }
 
     private void OnResetRequested(object? sender, EventArgs e)
@@ -229,6 +268,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
         }
 
         layout.Clear(_activeScope);
+        _isUnchangedCapture = false;
         _working = ToDictionary(layout.DefaultFor(_activeScope));
         RestoreAll();
         _needsCapture = IsEditing && _working is null;
@@ -237,7 +277,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
 
     private void SaveWorking()
     {
-        if (Layout is { } layout && _working is not null && _activeScope.Length > 0)
+        if (Layout is { } layout && _working is not null && !_isUnchangedCapture && _activeScope.Length > 0)
         {
             layout.Save(_activeScope, [.. _working.Select(pair => new EditorLayoutItem
             {
@@ -270,6 +310,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
         }
 
         _activeScope = scope;
+        _isUnchangedCapture = false;
         // Eigene Anordnung, sonst die eingebaute Standardanordnung, sonst die automatische.
         IReadOnlyList<EditorLayoutItem>? stored = scope.Length > 0 ? layout.Load(scope) : null;
         _mustCheckStoredIds = stored is not null;
@@ -360,6 +401,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
             // Erster Layout-Modus in diesem Reiter: die heutige Anordnung als Ausgangspunkt übernehmen.
             _needsCapture = false;
             _working = CaptureNatural();
+            _isUnchangedCapture = true;
             RefreshAdorners();
         }
 
@@ -417,7 +459,7 @@ public sealed class FreeLayoutHost : AdornerDecorator
         }
 
         // Der Bereich wächst mit, damit sich alles erreichen (und scrollen) lässt.
-        double minimumHeight = maxBottom + Grid;
+        double minimumHeight = maxBottom;
         if (Math.Abs(MinHeight - minimumHeight) > 0.5)
         {
             MinHeight = minimumHeight;
@@ -568,8 +610,10 @@ public sealed class FreeLayoutHost : AdornerDecorator
             }
 
             Point position = element.TransformToAncestor(this).Transform(new Point(0, 0));
-            captured[id] = new Rect(Math.Max(0, Snap(position.X)), Math.Max(0, Snap(position.Y)),
-                SnapUp(Math.Max(MinimumItemSize, element.ActualWidth)), SnapUp(Math.Max(MinimumItemSize, element.ActualHeight)));
+            double left = Math.Max(0, Snap(position.X));
+            double top = Math.Max(0, Snap(position.Y));
+            // Jede Kante für sich gerundet: Kästen, die auf dem Raster liegen, bleiben auf den Punkt, wo und wie groß sie sind.
+            captured[id] = new Rect(left, top, Math.Max(MinimumItemSize, Snap(position.X + element.ActualWidth) - left), Math.Max(MinimumItemSize, Snap(position.Y + element.ActualHeight) - top));
         }
 
         return captured;
@@ -620,21 +664,33 @@ public sealed class FreeLayoutHost : AdornerDecorator
         object MaxHeight);
 }
 
-/// <summary>Raster 20 × 20 px über dem Reiter im Layout-Modus.</summary>
+/// <summary>Raster 10 × 10 px über dem Reiter im Layout-Modus; jede fünfte Linie ist kräftiger.</summary>
 internal sealed class FreeLayoutGridAdorner : Adorner
 {
+    private const int StrongLineInterval = 5;
+
     private readonly Pen _line;
+    private readonly Pen _strongLine;
 
     public FreeLayoutGridAdorner(UIElement adornedElement, Brush accent)
         : base(adornedElement)
     {
         IsHitTestVisible = false;
-        Brush brush = accent.CloneCurrentValue();
-        brush.Opacity = 0.18;
-        brush.Freeze();
-        _line = new Pen(brush, 1.0);
-        _line.Freeze();
+        _line = createPen(accent, 0.08);
+        _strongLine = createPen(accent, 0.2);
     }
+
+    private static Pen createPen(Brush accent, double opacity)
+    {
+        Brush brush = accent.CloneCurrentValue();
+        brush.Opacity = opacity;
+        brush.Freeze();
+        Pen pen = new(brush, 1.0);
+        pen.Freeze();
+        return pen;
+    }
+
+    private Pen penFor(int lineIndex) => lineIndex % StrongLineInterval == 0 ? _strongLine : _line;
 
     protected override void OnRender(DrawingContext drawingContext)
     {
@@ -647,14 +703,16 @@ internal sealed class FreeLayoutGridAdorner : Adorner
             height = Math.Max(height, host.ActualHeight);
         }
 
-        for (double x = 0; x <= width; x += EditorLayoutViewModel.GridSize)
+        for (int column = 0; column * EditorLayoutViewModel.GridSize <= width; column++)
         {
-            drawingContext.DrawLine(_line, new Point(x + 0.5, 0), new Point(x + 0.5, height));
+            double lineX = (column * EditorLayoutViewModel.GridSize) + 0.5;
+            drawingContext.DrawLine(penFor(column), new Point(lineX, 0), new Point(lineX, height));
         }
 
-        for (double y = 0; y <= height; y += EditorLayoutViewModel.GridSize)
+        for (int row = 0; row * EditorLayoutViewModel.GridSize <= height; row++)
         {
-            drawingContext.DrawLine(_line, new Point(0, y + 0.5), new Point(width, y + 0.5));
+            double lineY = (row * EditorLayoutViewModel.GridSize) + 0.5;
+            drawingContext.DrawLine(penFor(row), new Point(0, lineY), new Point(width, lineY));
         }
     }
 }

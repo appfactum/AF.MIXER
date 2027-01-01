@@ -177,10 +177,10 @@
     <Setter Property="controls:Plate.ShadowBrush" Value="{DynamicResource Brush.Depth.Shadow}" />
     <Setter Property="controls:Plate.ShadowDepth" Value="4" />
     <Setter Property="controls:Plate.Highlight" Value="{DynamicResource Brush.Depth.Highlight}" />
-    <Setter Property="Width" Value="298" />
+    <Setter Property="Width" Value="300" />
     <Setter Property="Height" Value="380" />
-    <Setter Property="Margin" Value="0,0,8,8" />
-    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="Margin" Value="0,0,10,10" />
+    <Setter Property="Padding" Value="13,10" />
     <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
     <Setter Property="Background" Value="{DynamicResource Brush.Depth.Card}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
@@ -235,7 +235,7 @@
   </Style>
 
   <ItemsPanelTemplate x:Key="SectionColumns">
-    <controls:MasonryPanel MinimumColumnWidth="300" MaximumColumns="4" Spacing="8" />
+    <controls:MasonryPanel MinimumColumnWidth="300" MaximumColumns="4" Spacing="10" WidthStep="10" />
   </ItemsPanelTemplate>
 
   <!-- Großer Regler der Einsteiger-Ansicht (Regler der Gerätekarte: automatisierbar, Rechtsklick für LFO). -->

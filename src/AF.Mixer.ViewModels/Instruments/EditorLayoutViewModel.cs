@@ -19,13 +19,16 @@ public interface IEditorLayoutStore
 
 /// <summary>
 /// Layout-Modus eines Instrument-Fensters: Das Symbol in der Titelleiste schaltet ihn ein; die Kästen des Reiters
-/// lassen sich dann verschieben und in der Größe ändern (Raster 20 px). Erneutes Drücken speichert die Anordnung,
+/// lassen sich dann verschieben und in der Größe ändern (Raster 10 px). Erneutes Drücken speichert die Anordnung,
 /// sie wird künftig genau so wiederhergestellt. Die Oberfläche (FreeLayoutHost) erledigt das Anordnen.
 /// </summary>
 public sealed class EditorLayoutViewModel : ObservableObject
 {
-    /// <summary>Rastermaß in Pixeln.</summary>
-    public const double GridSize = 20.0;
+    /// <summary>Rastermaß in Pixeln; zugleich der Abstand zwischen den Kästen der Standardanordnungen.</summary>
+    public const double GridSize = 10.0;
+
+    // Rundungsreste der Anzeige (gebrochene Skalierung) zählen nicht als eigener Schritt.
+    private const double RoundingTolerance = 0.5;
 
     private readonly IEditorLayoutStore _store;
     private readonly Func<string, IReadOnlyList<EditorLayoutItem>?> _defaults = DefaultEditorLayouts.For;
@@ -96,4 +99,10 @@ public sealed class EditorLayoutViewModel : ObservableObject
 
     /// <summary>Auf das Raster runden.</summary>
     public static double Snap(double value) => Math.Round(value / GridSize) * GridSize;
+
+    /// <summary>Auf die nächste Rasterlinie aufrunden.</summary>
+    public static double SnapUp(double value) => Math.Ceiling((value - RoundingTolerance) / GridSize) * GridSize;
+
+    /// <summary>Auf die vorige Rasterlinie abrunden.</summary>
+    public static double SnapDown(double value) => Math.Floor((value + RoundingTolerance) / GridSize) * GridSize;
 }
