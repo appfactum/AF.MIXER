@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=AF.MIXER
+GenericName=Digital Audio Workstation
+GenericName[de]=Musikstudio
+Comment=Create, record and mix music
+Comment[de]=Musik erzeugen, aufnehmen und mischen
+Exec=af-mixer %f
+Icon=af-mixer
+Terminal=false
+Categories=AudioVideo;Audio;Music;Sequencer;Midi;Recorder;
+Keywords=DAW;Music;Synthesizer;MIDI;VST3;CLAP;Musik;
+MimeType=application/x-af-mixer-project;
+StartupWMClass=af-mixer
+StartupNotify=true

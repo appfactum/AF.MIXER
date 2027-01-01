@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Ton und MIDI unter Linux: PipeWire/PulseAudio (geteilt), ALSA (exklusiv), JACK (niedrigste Latenz), MIDI über den
+    ALSA-Sequencer, Dateiformate über libsndfile. Nur Bibliotheken, die jeder Linux-Desktop mitbringt; sie werden beim
+    ersten Gebrauch geladen, fehlende schalten nur ihre Funktion ab.
+  -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.Audio.Linux</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AF.Mixer.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- MIT; D-Bus (Echtzeit-Priorität, Ruhezustand verhindern) – kommt mit Avalonia ohnehin. -->
+    <PackageReference Include="Tmds.DBus.Protocol" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AF.Mixer.ViewModels\AF.Mixer.ViewModels.csproj" />
+  </ItemGroup>
+</Project>

@@ -30,7 +30,11 @@ public static class SplashScreenHost
             IsBackground = true,
             Name = "AF.MIXER Splash",
         };
-        thread.SetApartmentState(ApartmentState.STA);
+        if (OperatingSystem.IsWindows())
+        {
+            thread.SetApartmentState(ApartmentState.STA);
+        }
+
         thread.Start();
     }
 

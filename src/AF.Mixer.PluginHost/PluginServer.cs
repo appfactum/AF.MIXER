@@ -32,7 +32,7 @@ internal sealed unsafe class PluginServer : IDisposable
     private volatile bool _isRunning = true;
     private float* _outputLeft;
     private float* _outputRight;
-    private object? _editor;
+    private IEditorWindow? _editor;
 
     public PluginServer(string pipeName) => _pipeName = pipeName;
 
@@ -66,6 +66,11 @@ internal sealed unsafe class PluginServer : IDisposable
             if (OperatingSystem.IsWindows())
             {
                 EditorWindow.PumpMessages(5, _commandArrived);
+            }
+            else if (OperatingSystem.IsLinux())
+            {
+                // Wartet ein Befehl schon, nur kurz nachsehen, was Oberfläche und Zeitgeber wollen.
+                HostEventLoop.Pump(_commandArrived.WaitOne(0) ? 0 : 5);
             }
             else
             {
@@ -175,7 +180,7 @@ internal sealed unsafe class PluginServer : IDisposable
                     reply.Width = width;
                     reply.Height = height;
                     // Fenster-Handle: AF.MIXER dockt das Fenster an sein Instrument-Fenster an.
-                    reply.Number = OperatingSystem.IsWindows() && _editor is EditorWindow openWindow ? openWindow.Handle.ToInt64() : 0;
+                    reply.Number = OperatingSystem.IsWindows() && _editor is { } openWindow ? openWindow.Handle.ToInt64() : 0;
                     if (reply.Ok)
                     {
                         _ara?.SelectRegionInEditor();
@@ -184,14 +189,14 @@ internal sealed unsafe class PluginServer : IDisposable
                     if (!reply.Ok)
                     {
                         reply.Error = _plugin?.EditorError is { Length: > 0 } editorError ? editorError
-                            : OperatingSystem.IsWindows() ? "plug-in has no editor" : "editors need Windows";
+                            : _plugin?.Description.HasEditor == true ? "no window system" : "plug-in has no editor";
                     }
                     break;
                 case ControlCommands.CloseEditor:
                     CloseEditor(notify: false);
                     break;
                 case ControlCommands.EmbedEditor:
-                    if (OperatingSystem.IsWindows() && _editor is EditorWindow embedded && message.Count != 0)
+                    if (_editor is { } embedded && message.Count != 0)
                     {
                         embedded.Embed(new IntPtr(message.Count), message.Width, message.Height);
                     }
@@ -388,19 +393,23 @@ internal sealed unsafe class PluginServer : IDisposable
     {
         width = 0;
         height = 0;
-        if (!OperatingSystem.IsWindows() || _plugin is null || !_plugin.Description.HasEditor)
+        if (_plugin is null || !_plugin.Description.HasEditor)
         {
             return false;
         }
 
-        if (_editor is EditorWindow existing)
+        if (_editor is { } existing)
         {
             // Schon offen: nur nach vorn holen (Größe bleibt).
             existing.BringToFront();
             return true;
         }
 
-        EditorWindow window = new(title, isResizable: false);
+        if (IEditorWindow.Create(title) is not { } window)
+        {
+            return false;
+        }
+
         bool isAttached;
         try
         {
@@ -428,7 +437,7 @@ internal sealed unsafe class PluginServer : IDisposable
 
     private void OnEditorResizeRequested(int width, int height)
     {
-        if (OperatingSystem.IsWindows() && _editor is EditorWindow window)
+        if (_editor is { } window)
         {
             window.SetClientSize(width, height);
             _plugin?.ResizeEditor(width, height);
@@ -437,7 +446,7 @@ internal sealed unsafe class PluginServer : IDisposable
 
     private void CloseEditor(bool notify)
     {
-        if (!OperatingSystem.IsWindows() || _editor is not EditorWindow window)
+        if (_editor is not { } window)
         {
             return;
         }

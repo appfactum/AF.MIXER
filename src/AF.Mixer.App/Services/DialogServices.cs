@@ -114,7 +114,7 @@ public sealed class FileDialogService : IFileDialogService
         OpenFileDialog openFileDialog = new()
         {
             Title = title,
-            Filter = $"{_localizationService["File_FilterPrograms"]} (*.exe)|*.exe|{_localizationService["File_FilterAll"]} (*.*)|*.*",
+            Filter = (OperatingSystem.IsWindows() ? $"{_localizationService["File_FilterPrograms"]} (*.exe)|*.exe|" : string.Empty) + $"{_localizationService["File_FilterAll"]} (*.*)|*.*",
             CheckFileExists = true,
         };
         return openFileDialog.ShowDialog(DialogOwner()) == true ? openFileDialog.FileName : null;
@@ -185,6 +185,12 @@ public sealed class FileDialogService : IFileDialogService
     /// <inheritdoc />
     public void ShowInFileExplorer(string filePath)
     {
+        if (OperatingSystem.IsLinux())
+        {
+            LinuxDesktop.ShowInFileManager(filePath);
+            return;
+        }
+
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "/select,\"" + filePath + "\"") { UseShellExecute = true });

@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/AF.Mixer.App/AF.Mixer.App.csproj" />
     <Project Path="src/AF.Mixer.Audio/AF.Mixer.Audio.csproj" />
+    <Project Path="src/AF.Mixer.Audio.Linux/AF.Mixer.Audio.Linux.csproj" />
     <Project Path="src/AF.Mixer.Dsp/AF.Mixer.Dsp.csproj" />
     <Project Path="src/AF.Mixer.Engine/AF.Mixer.Engine.csproj" />
     <Project Path="src/AF.Mixer.Model/AF.Mixer.Model.csproj" />

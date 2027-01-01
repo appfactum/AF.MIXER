@@ -13,6 +13,9 @@ public sealed class LocalizationService : ILocalizationService
     private const string IndexerPropertyName = "Item[]";
 
     private readonly ResourceManager _resourceManager = new("AF.Mixer.App.Resources.Strings", typeof(LocalizationService).Assembly);
+
+    // Texte, die unter Linux anders lauten (Tonserver statt Windows-Audio, JACK statt ASIO …); der Rest gilt überall.
+    private readonly ResourceManager? _linuxTexts = OperatingSystem.IsLinux() ? new("AF.Mixer.App.Resources.StringsLinux", typeof(LocalizationService).Assembly) : null;
     private CultureInfo _currentCulture;
     private IReadOnlyList<string>? _resourceKeys;
 
@@ -37,7 +40,7 @@ public sealed class LocalizationService : ILocalizationService
 
     /// <inheritdoc />
     public string this[string resourceKey]
-        => _resourceManager.GetString(resourceKey, _currentCulture) ?? $"[{resourceKey}]";
+        => _linuxTexts?.GetString(resourceKey, _currentCulture) ?? _resourceManager.GetString(resourceKey, _currentCulture) ?? $"[{resourceKey}]";
 
     /// <inheritdoc />
     public IReadOnlyList<string> ResourceKeys => _resourceKeys ??= ReadResourceKeys();

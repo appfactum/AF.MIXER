@@ -25,6 +25,7 @@ public sealed class ThemeService : IThemeService
     private static readonly Uri LightThemeUri = new("avares://AF.Mixer/Themes/Colors.Light.axaml", UriKind.Absolute);
     private static readonly Uri DarkThemeUri = new("avares://AF.Mixer/Themes/Colors.Dark.axaml", UriKind.Absolute);
 
+    private static bool s_hasDesktopPreference;
     private bool _isListeningToWindows;
     private AccentColor _accent = AccentColor.Amber;
     private bool _isHighContrast;
@@ -47,12 +48,13 @@ public sealed class ThemeService : IThemeService
         ApplyColors(IsDarkTheme);
     }
 
-    /// <summary>Liest, ob Windows für Apps den dunklen Modus eingestellt hat.</summary>
+    /// <summary>Liest, ob das System für Programme den dunklen Modus eingestellt hat.</summary>
     public static bool IsWindowsAppThemeDark()
     {
         if (!OperatingSystem.IsWindows())
         {
-            return true;
+            // Linux: Der Desktop meldet sein Farbschema erst nach dem Start; bis dahin (oder ohne Meldung) dunkel.
+            return !s_hasDesktopPreference || Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark;
         }
 
         using RegistryKey? personalizeKey = Registry.CurrentUser.OpenSubKey(PersonalizeRegistryPath);
@@ -84,6 +86,7 @@ public sealed class ThemeService : IThemeService
 
     private void OnWindowsPreferenceChanged(object? sender, Avalonia.Platform.PlatformColorValues colorValues)
     {
+        s_hasDesktopPreference = true;
         Application.Current?.Dispatcher.BeginInvoke(() =>
         {
             bool isWindowsDark = IsWindowsAppThemeDark();

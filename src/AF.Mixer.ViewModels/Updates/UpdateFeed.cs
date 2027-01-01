@@ -41,13 +41,16 @@ public static class UpdateFeed
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
         using HttpResponseMessage response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
-        return Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
+
+        // Das Setup ist für Windows; unter Linux führt der Weg über die Seite mit den Paketen.
+        return Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false), linksToSetup: OperatingSystem.IsWindows());
     }
 
     /// <summary>Liest die Antwort von GitHub.</summary>
     /// <param name="json">Antwort.</param>
+    /// <param name="linksToSetup">False: immer die Seite der Fassung statt des Setups.</param>
     /// <returns>Die Fassung; null bei Entwürfen, Vorabfassungen, fremden Adressen oder unlesbarer Version.</returns>
-    public static UpdateRelease? Parse(string json)
+    public static UpdateRelease? Parse(string json, bool linksToSetup = true)
     {
         using JsonDocument document = JsonDocument.Parse(json);
         JsonElement root = document.RootElement;
@@ -64,7 +67,7 @@ public static class UpdateFeed
 
         string downloadUrl = pageUrl;
         long downloadBytes = 0;
-        if (root.TryGetProperty("assets", out JsonElement assets) && assets.ValueKind == JsonValueKind.Array)
+        if (linksToSetup && root.TryGetProperty("assets", out JsonElement assets) && assets.ValueKind == JsonValueKind.Array)
         {
             foreach (JsonElement asset in assets.EnumerateArray())
             {

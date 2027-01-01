@@ -16,16 +16,21 @@
     <PackageVersion Include="NVorbis" Version="0.10.5" />
     <!-- MIT; ONNX Runtime mit DirectML für die Stem-Trennung (Helfer-Prozess AF.Mixer.StemsHost) -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.24.4" />
+    <!-- MIT; dieselbe Laufzeit für Linux (Prozessor) -->
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.24.4" />
     <!-- MIT (Skia selbst: BSD-3-Clause); Zeichnen des Visualizers, über die Grafikkarte oder ohne -->
     <PackageVersion Include="SkiaSharp" Version="4.148.0" />
     <!-- MIT; Oberfläche (Zweig „avalonia“) -->
     <PackageVersion Include="Avalonia" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Themes.Simple" Version="12.2.2" />
+    <!-- MIT; D-Bus unter Linux (kommt auch mit Avalonia) -->
+    <PackageVersion Include="Tmds.DBus.Protocol" Version="0.94.1" />
     <!-- MIT (nur Bildprüfung ohne Bildschirm) -->
     <PackageVersion Include="Avalonia.Headless" Version="12.2.2" />
-    <!-- MIT (nur Tests unter Linux) -->
+    <!-- MIT (Skia für Linux) -->
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="4.148.0" />
+    <!-- MIT (nur Tests unter Linux) -->
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.148.0" />
     <!-- Apache 2.0 / MIT (nur Tests) -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />

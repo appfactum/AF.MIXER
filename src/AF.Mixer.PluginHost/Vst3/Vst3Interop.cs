@@ -30,6 +30,7 @@ internal static unsafe class Vst3Iids
     public static readonly byte* AraMainFactory = Make(0xDB2A1669, 0xFAFD42A5, 0xA82F864F, 0x7B6872EA);
     public static readonly byte* AraPlugInEntryPoint = Make(0x12814E54, 0xA1CE4076, 0x82B96813, 0x16950BD6);
     public static readonly byte* AraPlugInEntryPoint2 = Make(0xCD9A5913, 0xC9EB46D7, 0x96CA53AD, 0xD1DB89F5);
+    public static readonly byte* RunLoop = Make(0x18C35366, 0x97764F1A, 0x9C5B8385, 0x7A871389);
     public static readonly byte* AttributeList = Make(0x1E5F0AEB, 0xCC7F4533, 0xA2544011, 0x38AD5EE4);
 
     public static bool Equal(byte* first, byte* second) => first != null && second != null && new ReadOnlySpan<byte>(first, 16).SequenceEqual(new ReadOnlySpan<byte>(second, 16));

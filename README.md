@@ -259,6 +259,7 @@ Turns the music into moving pictures while it plays: 39 styles that react to not
 
 - **Installer** `AF.MIXER-<Version>-setup-x64.exe`: German or English; installs to `%LOCALAPPDATA%\Programs\AF.MIXER` without administrator privileges (in the first dialog, select “For all users”). Optionally, create a desktop icon and associate `.afmix` files. A .NET installation is not required.
 - **Portable** `AF.MIXER-<Version>-win-x64-portable.zip`: Unzip and run `AF.Mixer.exe`.
+- **Linux** (branch `avalonia-linux`): `.deb` package or `tar.gz` with `install.sh`, see [docs/LINUX.md](docs/LINUX.md).
 - Uninstalling (Windows Settings → Apps) only removes the program. Settings (`%APPDATA%\AF.MIXER`), diagnostics (`%LOCALAPPDATA%\AF.MIXER\diagnose.txt`), custom sounds, and projects remain.
 
 ## Build

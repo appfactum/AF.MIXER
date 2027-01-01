@@ -122,7 +122,16 @@ internal sealed unsafe class Vst3HostApplication : HostComObject
         (IntPtr)(delegate* unmanaged<IntPtr, char*, int>)&GetName,
         (IntPtr)(delegate* unmanaged<IntPtr, byte*, byte*, IntPtr*, int>)&CreateInstance);
 
-    public Vst3HostApplication() => AddInterface(Vst3Iids.HostApplication, Vtable);
+    private static readonly void** RunLoopVtable = BuildVtable(Vst3RunLoop.Methods);
+
+    public Vst3HostApplication()
+    {
+        AddInterface(Vst3Iids.HostApplication, Vtable);
+        if (OperatingSystem.IsLinux())
+        {
+            AddInterface(Vst3Iids.RunLoop, RunLoopVtable);
+        }
+    }
 
     [UnmanagedCallersOnly]
     private static int GetName(IntPtr self, char* name)
@@ -560,7 +569,16 @@ internal sealed unsafe class Vst3PlugFrame : HostComObject
 {
     private static readonly void** Vtable = BuildVtable((IntPtr)(delegate* unmanaged<IntPtr, IntPtr, ViewRect*, int>)&ResizeView);
 
-    public Vst3PlugFrame() => AddInterface(Vst3Iids.PlugFrame, Vtable);
+    private static readonly void** RunLoopVtable = BuildVtable(Vst3RunLoop.Methods);
+
+    public Vst3PlugFrame()
+    {
+        AddInterface(Vst3Iids.PlugFrame, Vtable);
+        if (OperatingSystem.IsLinux())
+        {
+            AddInterface(Vst3Iids.RunLoop, RunLoopVtable);
+        }
+    }
 
     public Action<int, int>? ResizeRequested { get; set; }
 

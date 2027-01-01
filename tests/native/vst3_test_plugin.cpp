@@ -12,6 +12,10 @@
 #include <atomic>
 #include <cstdio>
 #include <cstring>
+#ifdef AF_TEST_X11
+#include "pluginterfaces/gui/iplugview.h"
+#include <X11/Xlib.h>
+#endif
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
@@ -84,6 +88,78 @@ public:
 	uint32 PLUGIN_API getTailSamples () override { return 0; }
 };
 
+#ifdef AF_TEST_X11
+// Kleine Oberfläche wie bei echten Plugins unter Linux: eigene Verbindung zum X-Server, Ereignisse und Zeitgeber über
+// IRunLoop. Ein Balken läuft; ein Klick setzt Gain auf die Stelle.
+class View : public IPlugView, public Linux::IEventHandler, public Linux::ITimerHandler
+{
+public:
+	std::atomic<uint32> refs {1};
+	IEditController* controller; IComponentHandler* handler;
+	IPlugFrame* frame = nullptr; Linux::IRunLoop* loop = nullptr;
+	Display* display = nullptr; Window window = 0; GC gc = nullptr;
+	int width = 360, height = 120, step = 0;
+	View (IEditController* c, IComponentHandler* h) : controller (c), handler (h) {}
+	tresult PLUGIN_API queryInterface (const TUID iid, void** obj) override
+	{
+		if (same (iid, FUnknown_iid) || same (iid, IPlugView_iid)) { *obj = static_cast<IPlugView*> (this); addRef (); return kResultOk; }
+		*obj = nullptr; return kNoInterface;
+	}
+	uint32 PLUGIN_API addRef () override { return ++refs; }
+	uint32 PLUGIN_API release () override { uint32 r = --refs; if (r == 0) delete this; return r; }
+	tresult PLUGIN_API isPlatformTypeSupported (FIDString type) override { return !strcmp (type, kPlatformTypeX11EmbedWindowID) ? kResultTrue : kResultFalse; }
+	tresult PLUGIN_API attached (void* parent, FIDString) override
+	{
+		if (!frame || frame->queryInterface (Linux::IRunLoop_iid, (void**)&loop) != kResultOk || !loop) return kResultFalse;
+		display = XOpenDisplay (nullptr);
+		if (!display) return kResultFalse;
+		window = XCreateSimpleWindow (display, (Window)parent, 0, 0, width, height, 0, 0, 0x203040);
+		XSelectInput (display, window, ExposureMask | ButtonPressMask | KeyPressMask);
+		gc = XCreateGC (display, window, 0, nullptr);
+		XMapWindow (display, window);
+		XFlush (display);
+		loop->registerEventHandler (this, ConnectionNumber (display));
+		loop->registerTimer (this, 40);
+		return kResultOk;
+	}
+	tresult PLUGIN_API removed () override
+	{
+		loop->unregisterTimer (this); loop->unregisterEventHandler (this);
+		XFreeGC (display, gc); XDestroyWindow (display, window); XCloseDisplay (display);
+		loop->release (); loop = nullptr; display = nullptr;
+		return kResultOk;
+	}
+	void draw ()
+	{
+		XSetForeground (display, gc, 0x203040); XFillRectangle (display, window, gc, 0, 0, width, height);
+		XSetForeground (display, gc, 0x40c0ff); XFillRectangle (display, window, gc, 0, height / 2, (int)(controller->getParamNormalized (0) * width), height / 2);
+		XSetForeground (display, gc, 0xffa020); XFillRectangle (display, window, gc, step * 8 % width, 0, 24, height / 2 - 8);
+		XFlush (display);
+	}
+	void PLUGIN_API onFDIsSet (Linux::FileDescriptor) override
+	{
+		while (XPending (display))
+		{
+			XEvent e; XNextEvent (display, &e);
+			if (e.type != ButtonPress) continue;
+			double value = (double)e.xbutton.x / width;
+			controller->setParamNormalized (0, value);
+			if (handler) { handler->beginEdit (0); handler->performEdit (0, value); handler->endEdit (0); }
+		}
+	}
+	void PLUGIN_API onTimer () override { ++step; draw (); }
+	tresult PLUGIN_API onWheel (float) override { return kResultFalse; }
+	tresult PLUGIN_API onKeyDown (char16, int16, int16) override { return kResultFalse; }
+	tresult PLUGIN_API onKeyUp (char16, int16, int16) override { return kResultFalse; }
+	tresult PLUGIN_API getSize (ViewRect* r) override { r->left = r->top = 0; r->right = width; r->bottom = height; return kResultOk; }
+	tresult PLUGIN_API onSize (ViewRect* r) override { width = r->right - r->left; height = r->bottom - r->top; if (display) XResizeWindow (display, window, width, height); return kResultOk; }
+	tresult PLUGIN_API onFocus (TBool) override { return kResultOk; }
+	tresult PLUGIN_API setFrame (IPlugFrame* f) override { frame = f; return kResultOk; }
+	tresult PLUGIN_API canResize () override { return kResultTrue; }
+	tresult PLUGIN_API checkSizeConstraint (ViewRect*) override { return kResultOk; }
+};
+#endif
+
 class Controller : public IEditController
 {
 public:
@@ -131,7 +207,11 @@ public:
 	ParamValue PLUGIN_API getParamNormalized (ParamID id) override { return id < 2 ? values[id] : 0; }
 	tresult PLUGIN_API setParamNormalized (ParamID id, ParamValue v) override { if (id < 2) values[id] = v; return kResultOk; }
 	tresult PLUGIN_API setComponentHandler (IComponentHandler* h) override { if (h) h->addRef (); if (handler) handler->release (); handler = h; return kResultOk; }
+#ifdef AF_TEST_X11
+	IPlugView* PLUGIN_API createView (FIDString) override { return new View (this, handler); }
+#else
 	IPlugView* PLUGIN_API createView (FIDString) override { return nullptr; }
+#endif
 };
 
 class Factory : public IPluginFactory2

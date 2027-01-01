@@ -7,7 +7,7 @@ namespace AF.Mixer.PluginHost.Editor;
 /// <see cref="PumpMessages"/> verarbeitet die Fensternachrichten zwischen den Befehlen.
 /// </summary>
 [SupportedOSPlatform("windows")]
-internal sealed unsafe partial class EditorWindow : IDisposable
+internal sealed unsafe partial class EditorWindow : IEditorWindow
 {
     private const uint WsOverlapped = 0x00000000;
     private const uint WsCaption = 0x00C00000;

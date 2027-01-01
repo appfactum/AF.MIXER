@@ -106,12 +106,16 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
     private static readonly byte* ExtAudioPorts = NativeText.Permanent("clap.audio-ports");
     private static readonly byte* ExtLatency = NativeText.Permanent("clap.latency");
     private static readonly byte* ExtGui = NativeText.Permanent("clap.gui");
+    private static readonly byte* ExtTimerSupport = NativeText.Permanent("clap.timer-support");
+    private static readonly byte* ExtFileSupport = NativeText.Permanent("clap.posix-fd-support");
 
     private static readonly ClapHostLog* HostLog;
     private static readonly ClapHostThreadCheck* HostThreadCheck;
     private static readonly ClapHostParams* HostParams;
     private static readonly ClapHostLatency* HostLatency;
     private static readonly ClapHostGui* HostGui;
+    private static readonly ClapHostTimerSupport* HostTimerSupport;
+    private static readonly ClapHostFileSupport* HostFileSupport;
     private static readonly ClapHostState* HostState;
     private static readonly ClapHostAudioPorts* HostAudioPorts;
 
@@ -174,6 +178,13 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
         HostGui->RequestShow = &OnRequestShowHide;
         HostGui->RequestHide = &OnRequestShowHide;
         HostGui->Closed = &OnGuiClosed;
+        HostTimerSupport = Alloc<ClapHostTimerSupport>();
+        HostTimerSupport->RegisterTimer = &OnRegisterTimer;
+        HostTimerSupport->UnregisterTimer = &OnUnregisterTimer;
+        HostFileSupport = Alloc<ClapHostFileSupport>();
+        HostFileSupport->RegisterFile = &OnRegisterFile;
+        HostFileSupport->ModifyFile = &OnModifyFile;
+        HostFileSupport->UnregisterFile = &OnUnregisterFile;
         HostState = Alloc<ClapHostState>();
         HostState->MarkDirty = &OnMarkDirty;
         HostAudioPorts = Alloc<ClapHostAudioPorts>();
@@ -239,7 +250,7 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
         ReadPorts();
         ReadParameters();
         _description.LatencySamples = _latency != null ? (int)_latency->Get(_plugin) : 0;
-        _description.HasEditor = _gui != null && (OperatingSystem.IsWindows() ? _gui->IsApiSupported(_plugin, ApiWin32, 0) != 0 : false);
+        _description.HasEditor = _gui != null && _gui->IsApiSupported(_plugin, OperatingSystem.IsWindows() ? ApiWin32 : ApiX11, 0) != 0;
     }
 
     public override PluginDescription Description => _description;
@@ -549,6 +560,8 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
         }
 
         _plugin->Destroy(_plugin);
+        _ = Editor.HostEventLoop.RemoveFile(this);
+        _ = Editor.HostEventLoop.RemoveTimer(this);
         NativeMemory.Free(_eventStorage);
         NativeMemory.Free(_eventPointers);
         NativeMemory.Free(_inputBuffers);
@@ -869,8 +882,73 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
             "clap.gui" => HostGui,
             "clap.state" => HostState,
             "clap.audio-ports" => HostAudioPorts,
+            "clap.timer-support" when OperatingSystem.IsLinux() => HostTimerSupport,
+            "clap.posix-fd-support" when OperatingSystem.IsLinux() => HostFileSupport,
             _ => null,
         };
+    }
+
+    // Zeitgeber und überwachte Dateien (nur Linux): siehe HostEventLoop.
+    [UnmanagedCallersOnly]
+    private static byte OnRegisterTimer(ClapHost* host, uint periodMilliseconds, uint* timerIdentifier)
+    {
+        if (From(host) is not ClapHostedPlugin plugin)
+        {
+            return 0;
+        }
+
+        *timerIdentifier = Editor.HostEventLoop.AddTimer(plugin, (int)periodMilliseconds, identifier =>
+        {
+            ClapPluginTimerSupport* support = (ClapPluginTimerSupport*)plugin._plugin->GetExtension(plugin._plugin, ExtTimerSupport);
+            if (support != null)
+            {
+                support->OnTimer(plugin._plugin, identifier);
+            }
+        });
+        return 1;
+    }
+
+    [UnmanagedCallersOnly]
+    private static byte OnUnregisterTimer(ClapHost* host, uint timerIdentifier)
+        => From(host) is ClapHostedPlugin plugin && Editor.HostEventLoop.RemoveTimer(plugin, timerIdentifier) ? (byte)1 : (byte)0;
+
+    [UnmanagedCallersOnly]
+    private static byte OnRegisterFile(ClapHost* host, int file, uint flags) => WatchFile(host, file, flags);
+
+    [UnmanagedCallersOnly]
+    private static byte OnModifyFile(ClapHost* host, int file, uint flags)
+    {
+        if (From(host) is ClapHostedPlugin plugin)
+        {
+            _ = Editor.HostEventLoop.RemoveFile(plugin, file);
+        }
+
+        return WatchFile(host, file, flags);
+    }
+
+    [UnmanagedCallersOnly]
+    private static byte OnUnregisterFile(ClapHost* host, int file)
+        => From(host) is ClapHostedPlugin plugin && Editor.HostEventLoop.RemoveFile(plugin, file) ? (byte)1 : (byte)0;
+
+    private static byte WatchFile(ClapHost* host, int file, uint flags)
+    {
+        const uint Read = 1;
+        const uint Write = 2;
+        const uint Error = 4;
+        if (From(host) is not ClapHostedPlugin plugin)
+        {
+            return 0;
+        }
+
+        Editor.HostEventLoop.AddFile(plugin, file, (flags & Read) != 0, (flags & Write) != 0, (canRead, canWrite, hasError) =>
+        {
+            ClapPluginFileSupport* support = (ClapPluginFileSupport*)plugin._plugin->GetExtension(plugin._plugin, ExtFileSupport);
+            if (support != null)
+            {
+                support->OnFile(plugin._plugin, file, (canRead ? Read : 0) | (canWrite ? Write : 0) | (hasError ? Error : 0));
+            }
+        });
+        return 1;
     }
 
     [UnmanagedCallersOnly]

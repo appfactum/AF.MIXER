@@ -493,7 +493,7 @@ public sealed partial class RecordingWindowViewModel : ObservableObject, IDispos
 
     private string DeviceFormat(CaptureDeviceInfo device)
     {
-        List<string> parts = ["WASAPI"];
+        List<string> parts = [OperatingSystem.IsWindows() ? "WASAPI" : "PipeWire/PulseAudio"];
         if (device.SampleRate > 0)
         {
             parts.Add(FormatKilohertz(device.SampleRate));

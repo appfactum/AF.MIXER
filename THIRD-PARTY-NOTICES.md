@@ -10,6 +10,8 @@ Jede Abhängigkeit muss eine GPLv3-kompatible Lizenz haben.
 | System.Speech | 10.0.16 | MIT | AF.Mixer.Audio | Speaks typed phrases with the voices installed in Windows (vocoder) |
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | AF.Mixer.ViewModels | MVVM base classes and commands |
 | Microsoft.ML.OnnxRuntime.DirectML | 1.24.4 | MIT | AF.Mixer.StemsHost | Stem separation of AF Sampler (DirectML GPU or CPU) |
+| Microsoft.ML.OnnxRuntime | 1.24.4 | MIT | AF.Mixer.StemsHost (Linux) | Stem separation on the CPU |
+| Tmds.DBus.Protocol | 0.94.1 | MIT | AF.Mixer.Audio.Linux | Real-time priority and keep-awake over D-Bus |
 | xunit | 2.9.3 | Apache-2.0 | tests only | Unit tests |
 | xunit.runner.visualstudio | 3.0.2 | Apache-2.0 | tests only | Test runner |
 | Microsoft.NET.Test.Sdk | 17.13.0 | MIT | tests only | Test host |
@@ -88,3 +90,11 @@ The visualizer style "Android" shows a head rendered for AF.MIXER (scene in tool
 the MakeHuman base mesh and targets (http://www.makehumancommunity.org, CC0 1.0 / public domain).
 
 Planned (later stages): Signalsmith Stretch (MIT).
+
+Linux version:
+The fonts in `src/AF.Mixer.App/Assets/Fonts` are built by `tools/linux/build_fonts.py`; the license texts are next to them.
+AF Sans is Selawik (Microsoft, SIL Open Font License 1.1) with additional characters from DejaVu Sans (Bitstream Vera /
+DejaVu license). AF Mono is Cascadia Mono (Microsoft, SIL Open Font License 1.1). AF Symbols contains symbols from Fluent UI
+System Icons (Microsoft, MIT).
+libpulse, libasound, libjack, libsndfile, libX11, libEGL, ffmpeg and espeak-ng are not distributed; the versions installed on
+the system are loaded at run time.

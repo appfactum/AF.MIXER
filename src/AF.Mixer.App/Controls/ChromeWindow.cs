@@ -127,7 +127,11 @@ public class ChromeWindow : Window
         }
 
         // Windows kennt die Knöpfe beim Namen: So erscheint über „Maximieren“ die Auswahl der Fensteranordnung.
-        setRole(e, "PART_TitleBar", Avalonia.Input.WindowDecorationsElementRole.TitleBar);
+        if (!OperatingSystem.IsLinux())
+        {
+            setRole(e, "PART_TitleBar", Avalonia.Input.WindowDecorationsElementRole.TitleBar);
+        }
+
         setRole(e, "PART_MinimizeButton", Avalonia.Input.WindowDecorationsElementRole.MinimizeButton);
         setRole(e, "PART_MaximizeButton", Avalonia.Input.WindowDecorationsElementRole.MaximizeButton);
         setRole(e, "PART_RestoreButton", Avalonia.Input.WindowDecorationsElementRole.MaximizeButton);
@@ -138,6 +142,10 @@ public class ChromeWindow : Window
         onClick(e, "PART_MaximizeButton", () => SystemCommands.MaximizeWindow(this));
         onClick(e, "PART_RestoreButton", () => SystemCommands.RestoreWindow(this));
         onClick(e, "PART_CloseButton", () => SystemCommands.CloseWindow(this));
+        if (OperatingSystem.IsLinux() && e.NameScope.Find("PART_TitleBar") is Avalonia.Input.InputElement titleBar)
+        {
+            LinuxWindowFrame.Attach(this, titleBar);
+        }
     }
 
     private static void onClick(Avalonia.Controls.Primitives.TemplateAppliedEventArgs templateArguments, string partName, Action action)

@@ -118,9 +118,16 @@ public partial class MainWindow
         _recordingWindows.Clear();
     }
 
-    // Windows-Einstellung „Mikrofon“ (Datenschutz): Dort lässt sich der Zugriff der Desktop-Apps einschalten.
+    // Windows: Einstellung „Mikrofon“ (Datenschutz), dort lässt sich der Zugriff der Desktop-Apps einschalten.
+    // Linux: die Klangeinstellungen des Desktops.
     private static void OpenMicrophonePrivacySettings()
     {
+        if (OperatingSystem.IsLinux())
+        {
+            Services.LinuxDesktop.OpenSoundSettings();
+            return;
+        }
+
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:privacy-microphone") { UseShellExecute = true })?.Dispose();

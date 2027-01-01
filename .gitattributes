@@ -14,3 +14,7 @@
 *.sf3 binary
 *.sf2 binary
 *.dls binary
+*.sh text eol=lf
+*.desktop text eol=lf
+*.py text eol=lf
+*.ttf binary
