@@ -908,7 +908,7 @@
 
     <Grid>
       <!-- Einsteiger: sieben große Regler der Gerätekarte und das Pad -->
-      <Grid Visibility="{Binding IsBeginner, Converter={StaticResource BooleanToVisibility}}" HorizontalAlignment="Left">
+      <Grid VerticalAlignment="Top" Visibility="{Binding IsBeginner, Converter={StaticResource BooleanToVisibility}}" HorizontalAlignment="Left">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
@@ -931,7 +931,7 @@
       </Grid>
 
       <!-- Klang: Signalweg oben, Detailfeld und Pad, Leiste unten. Vier feste Kästen für den Layout-Modus. -->
-      <Grid MinWidth="1320" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}">
+      <Grid MinWidth="1320" VerticalAlignment="Top" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />

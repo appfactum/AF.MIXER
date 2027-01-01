@@ -2531,3 +2531,10 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 250.3 Klick übernimmt den Schlag, danach leuchten neue Felder. Ein Mal Rückgängig nimmt genau diesen Schlag zurück.
 - [ ] 250.4 Bei stehender Wiedergabe klingt der Schlag unter der Maus einmal.
 - [ ] 250.5 Dasselbe mit einem Clip des Clip-Launchers und einem Drum-Loop im Spielplatz. Den Stil im Groove-Helfer wechseln: Die Felder ändern sich.
+
+## 251. Instrument-Fenster: Kästen auf dem Raster
+
+- [ ] 251.1 Jedes Instrument mit Layout-Symbol öffnen und den Layout-Modus ein- und ausschalten: Kein Kasten verschiebt sich oder ändert seine Größe, auf allen Seiten und Stufen. Gab es dort schon eine eigene Anordnung, vorher „Standard-Anordnung“ wählen.
+- [ ] 251.2 Fenster bei laufender Anzeige schmaler und breiter ziehen: Abstände bleiben gleich, die Kästen folgen in ganzen Rasterschritten.
+- [ ] 251.3 Windows-Skalierung 125 % und 150 %: wie 251.1.
+- [ ] 251.4 Einen Kasten verschieben, Modus verlassen, Fenster neu öffnen: Die eigene Anordnung ist da.

@@ -799,20 +799,24 @@
 
     <Grid>
       <!-- Einsteiger: alle Modelle (Schicht A), drei große Regler und das Pad -->
-      <Grid Visibility="{Binding IsBeginner, Converter={StaticResource BooleanToVisibility}}">
+      <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="{Binding IsBeginner, Converter={StaticResource BooleanToVisibility}}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <WrapPanel Orientation="Horizontal" VerticalAlignment="Top">
-          <controls:Plate Style="{StaticResource Border.FmSection}" Margin="0,0,10,10" MaxWidth="600"
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <controls:Plate Style="{StaticResource Border.FmSection}" Margin="0,0,0,10" MaxWidth="600"
                   loc:ContextHelp.Title="{loc:Loc Keys_Model}" loc:ContextHelp.Key="Help_Keys_Model">
             <StackPanel>
               <TextBlock Text="{loc:Loc Keys_Model}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
               <ItemsControl ItemsSource="{Binding BeginnerTiles}" ItemTemplate="{StaticResource ModelTileTemplate}" ItemsPanel="{StaticResource TabRow}" Focusable="False" />
             </StackPanel>
           </controls:Plate>
-          <controls:Plate Style="{StaticResource Border.FmSection}" Margin="0,0,10,10"
+          <controls:Plate Grid.Row="1" Style="{StaticResource Border.FmSection}" MaxWidth="600"
                   loc:ContextHelp.Title="{loc:Loc Keys_BeginnerSound}" loc:ContextHelp.Key="Help_Keys_BeginnerSound">
             <StackPanel>
               <TextBlock Text="{loc:Loc Keys_BeginnerSound}" Style="{StaticResource Text.BodyStrong}" Margin="0,0,0,4" />
@@ -825,12 +829,12 @@
               </ItemsControl>
             </StackPanel>
           </controls:Plate>
-        </WrapPanel>
-        <ContentControl Grid.Column="1" Content="{Binding Pad}" ContentTemplate="{StaticResource PadTemplate}" VerticalAlignment="Top" Margin="10,0,0,0" Focusable="False" />
+        </Grid>
+        <ContentControl Grid.Column="1" Content="{Binding Pad}" ContentTemplate="{StaticResource PadTemplate}" Margin="10,0,0,0" Focusable="False" />
       </Grid>
 
       <!-- Klang: Signalweg oben, Detailfeld und Pad, Leiste unten. Vier feste Kästen für den Layout-Modus. -->
-      <Grid MinWidth="1220" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}">
+      <Grid MinWidth="1220" VerticalAlignment="Top" Visibility="{Binding ShowsSoundPage, Converter={StaticResource BooleanToVisibility}}">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />

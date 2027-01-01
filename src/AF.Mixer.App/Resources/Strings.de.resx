@@ -6979,7 +6979,7 @@ Projekte, Aufnahmen, Sicherungen und eigene Presets ziehen mit um; die Pfade in 
     <value>Standard</value>
   </data>
   <data name="Help_Layout_Mode" xml:space="preserve">
-    <value>Layout-Modus: Die Kästen des aktuellen Reiters bekommen einen gestrichelten Rand, dahinter erscheint ein Raster von 20 px. Kasten ziehen verschiebt ihn, an Ecken und Seiten ziehen ändert die Größe – alles rastet am Raster ein. Erneuter Klick auf das Symbol übernimmt die Anordnung; das Programm stellt sie ab jetzt genau so wieder her (je Instrument, Reiter und Stufe).</value>
+    <value>Layout-Modus: Die Kästen des aktuellen Reiters bekommen einen gestrichelten Rand, dahinter erscheint ein Raster von 10 px. Kasten ziehen verschiebt ihn, an Ecken und Seiten ziehen ändert die Größe – alles rastet am Raster ein. Erneuter Klick auf das Symbol übernimmt die Anordnung; das Programm stellt sie ab jetzt genau so wieder her (je Instrument, Reiter und Stufe).</value>
   </data>
   <data name="Help_Layout_Reset" xml:space="preserve">
     <value>Verwirft die Anordnung des aktuellen Reiters und kehrt zur automatischen Anordnung zurück.</value>
