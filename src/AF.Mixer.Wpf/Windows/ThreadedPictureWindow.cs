@@ -8,7 +8,7 @@ namespace AF.Mixer.Wpf;
 /// <summary>
 /// Kleines Fenster ohne Rahmen, das in seinem eigenen Thread immer neu gezeichnet wird – auch wenn der Hauptthread
 /// beschäftigt ist. Avalonia kennt nur einen Oberflächen-Thread; deshalb ist das Fenster ein einfaches Windows-Fenster,
-/// gemalt wird trotzdem mit Avalonia (in ein Bild). Außerhalb von Windows zeigt es nichts.
+/// gemalt wird trotzdem mit Avalonia (in ein Bild). Unter Linux übernimmt <see cref="X11PictureWindow"/>.
 /// </summary>
 public static partial class ThreadedPictureWindow
 {
@@ -29,6 +29,7 @@ public static partial class ThreadedPictureWindow
         ArgumentNullException.ThrowIfNull(isFinished);
         if (!OperatingSystem.IsWindows())
         {
+            X11PictureWindow.Run(title, size, ownerBounds, paint, isFinished);
             return;
         }
 

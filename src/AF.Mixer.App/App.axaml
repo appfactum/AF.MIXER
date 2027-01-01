@@ -3,6 +3,10 @@
   <Application.Styles>
     <!-- Nur für Elemente ohne eigene Vorlage (Popups, Trenner, Textmarkierung); alles Sichtbare kommt aus Themes/. -->
     <SimpleTheme />
+    <!-- Linux ohne Compositor kann Menüs und Tooltips nicht durchscheinen lassen: statt Weiß die Farbe der Flächen. -->
+    <Style Selector="PopupRoot">
+      <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource Brush.Surface.Panel}" />
+    </Style>
   </Application.Styles>
   <Application.Resources>
     <ResourceDictionary>

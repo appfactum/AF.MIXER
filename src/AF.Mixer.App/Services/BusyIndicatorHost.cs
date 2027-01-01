@@ -32,7 +32,11 @@ public static class BusyIndicatorHost
             IsBackground = true,
             Name = "AF.MIXER Busy",
         };
-        thread.SetApartmentState(ApartmentState.STA);
+        if (OperatingSystem.IsWindows())
+        {
+            thread.SetApartmentState(ApartmentState.STA);
+        }
+
         thread.Start();
         return session;
     }

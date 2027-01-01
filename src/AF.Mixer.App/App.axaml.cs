@@ -1,6 +1,5 @@
 using System.Windows;
 using AF.Mixer.App.Services;
-using AF.Mixer.Audio;
 using AF.Mixer.ViewModels;
 using AF.Mixer.ViewModels.Settings;
 
@@ -77,22 +76,21 @@ public partial class App : Application
             LocalizationService.Instance["Splash_Loading"],
             LocalizationService.Instance["About_Version"] + " " + AF.Mixer.ViewModels.Help.AboutInfo.DisplayVersion(Views.AboutWindow.RawVersion()),
             isAnimated: !startupSettings.ReduceMotion);
-        AudioOutputService.RegisterAudioFileDecoder();
 
-        // Weitere Aufnahmequellen (Fenster „Aufnahme“): ohne das Gerät, das schon als Interface-Eingang läuft.
-        AudioOutputService audioOutputService = new();
+        // Ton, MIDI und Sprache des Systems (Windows oder Linux).
+        PlatformServices platformServices = PlatformServices.Create();
         _mainViewModel = new MainViewModel(
             LocalizationService.Instance,
             themeService,
-            audioOutputService,
+            platformServices.AudioOutput,
             new FileDialogService(LocalizationService.Instance),
             new DialogService(),
-            new MidiInputService(),
+            platformServices.MidiInput,
             settingsStore,
-            new WindowsAudioEncoder(),
-            new MidiOutputService(),
-            new RecordingSourceService(() => audioOutputService.InputCaptureDeviceIdentifier),
-            new WindowsSpeechService());
+            platformServices.AudioEncoder,
+            platformServices.MidiOutput,
+            platformServices.RecordingSources,
+            platformServices.Speech);
         global::AF.Mixer.App.MainWindow mainWindow = new() { DataContext = _mainViewModel };
         this.MainWindow = mainWindow;
         AppearanceService.Apply(_mainViewModel.AppSettings, themeService, mainWindow.ScaledRoot);
