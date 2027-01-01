@@ -717,11 +717,9 @@
       <WrapPanel Margin="0,0,0,4">
         <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Vector_Pages">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="VectorEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="VectorEditorPage" Content="{loc:Loc Wave_PageEffects}"
-                         IsChecked="{Binding IsEffectsPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="VectorEditorPage" Content="{loc:Loc FmEditor_PagePresets}"
-                         IsChecked="{Binding IsPresetsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
           </StackPanel>
         </Border>
         <!-- Verbindung: was zwischen den Orten geschieht -->
@@ -730,12 +728,9 @@
           <TextBlock Text="{loc:Loc Vector_Blend}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
           <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3">
             <StackPanel Orientation="Horizontal">
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="VectorBlend" Content="{loc:Loc Vector_VectorBlend_Mix}" IsChecked="{Binding IsMix}"
-                           MinWidth="96" />
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="VectorBlend" Content="{loc:Loc Vector_VectorBlend_Merge}" IsChecked="{Binding IsMerge}"
-                           MinWidth="96" />
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="VectorBlend" Content="{loc:Loc Vector_VectorBlend_Modulate}"
-                           IsChecked="{Binding IsModulate}" MinWidth="96" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Vector_VectorBlend_Mix}" IsChecked="{Binding IsMix}" MinWidth="96" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Vector_VectorBlend_Merge}" IsChecked="{Binding IsMerge}" MinWidth="96" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Vector_VectorBlend_Modulate}" IsChecked="{Binding IsModulate}" MinWidth="96" />
             </StackPanel>
           </Border>
           <TextBlock Text="{Binding BlendDescription}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
@@ -805,8 +800,8 @@
               <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Vector_Mix}"
                       loc:ContextHelp.Key="Help_Vector_Mix">
                 <UniformGrid Rows="1">
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="VectorSide" Content="{loc:Loc Vector_Mix}" IsChecked="{Binding ShowsMix}" />
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="VectorSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Vector_Mix}" IsChecked="{Binding ShowsMix}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
                 </UniformGrid>
               </Border>
             </controls:GridHeight>

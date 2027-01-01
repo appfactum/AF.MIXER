@@ -84,10 +84,10 @@
               <TextBlock Text="{loc:Loc Transport_KeyCaption}" Theme="{StaticResource Text.FieldLabel}" />
               <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_HeaderKey">
                 <StackPanel Orientation="Horizontal">
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="KeyMode" Content="{loc:Loc ProjectSettings_Major}"
-                               IsChecked="{Binding IsMajor, Mode=OneWay}" Command="{Binding SetMajorCommand}" />
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="KeyMode" Content="{loc:Loc ProjectSettings_Minor}"
-                               IsChecked="{Binding IsMinor, Mode=OneWay}" Command="{Binding SetMinorCommand}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc ProjectSettings_Major}" IsChecked="{Binding IsMajor, Mode=OneWay}"
+                               Command="{Binding SetMajorCommand}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc ProjectSettings_Minor}" IsChecked="{Binding IsMinor, Mode=OneWay}"
+                               Command="{Binding SetMinorCommand}" />
                 </StackPanel>
               </Border>
               <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" Margin="0,6,0,0">
@@ -119,7 +119,7 @@
             <!-- Vorlage (nur neues Projekt) -->
             <StackPanel IsVisible="{Binding IsTemplatePartVisible}">
               <TextBlock Text="{loc:Loc FirstRun_PurposeTitle}" Theme="{StaticResource Text.FieldLabel}" Margin="0,8,0,12" />
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="NewPurpose"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Empty}}"
                            loc:ContextHelp.Key="Help_PurposeChoice">
                 <StackPanel>
@@ -127,7 +127,7 @@
                   <TextBlock Text="{loc:Loc Purpose_EmptyHint}" Theme="{StaticResource Text.Small}" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="NewPurpose"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Beats}}"
                            loc:ContextHelp.Key="Help_PurposeChoice">
                 <StackPanel>
@@ -135,7 +135,7 @@
                   <TextBlock Text="{loc:Loc Purpose_BeatsHint}" Theme="{StaticResource Text.Small}" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="NewPurpose"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Songwriting}}"
                            loc:ContextHelp.Key="Help_PurposeChoice">
                 <StackPanel>
@@ -143,7 +143,7 @@
                   <TextBlock Text="{loc:Loc Purpose_SongwritingHint}" Theme="{StaticResource Text.Small}" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="NewPurpose"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Electronic}}"
                            loc:ContextHelp.Key="Help_PurposeChoice">
                 <StackPanel>
@@ -151,7 +151,7 @@
                   <TextBlock Text="{loc:Loc Purpose_ElectronicHint}" Theme="{StaticResource Text.Small}" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="NewPurpose"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Recording}}"
                            loc:ContextHelp.Key="Help_PurposeChoice">
                 <StackPanel>
@@ -159,7 +159,7 @@
                   <TextBlock Text="{loc:Loc Purpose_RecordingHint}" Theme="{StaticResource Text.Small}" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="NewPurpose"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Mixing}}"
                            loc:ContextHelp.Key="Help_PurposeChoice">
                 <StackPanel>

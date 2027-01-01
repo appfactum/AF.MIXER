@@ -125,9 +125,8 @@
       <Border DockPanel.Dock="Left" Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,20,0" VerticalAlignment="Center"
               loc:ContextHelp.Key="Help_Swarm_Pages">
         <StackPanel Orientation="Horizontal">
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SwarmEditorPage" Content="{loc:Loc Swarm_PageSwarm}" IsChecked="{Binding IsSwarmPage}" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SwarmEditorPage" Content="{loc:Loc FmEditor_PagePresets}"
-                       IsChecked="{Binding IsPresetsPage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Swarm_PageSwarm}" IsChecked="{Binding IsSwarmPage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
         </StackPanel>
       </Border>
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Swarm_Chords}" loc:ContextHelp.Key="Help_Swarm_Chords">

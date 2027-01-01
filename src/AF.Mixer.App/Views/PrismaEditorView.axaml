@@ -724,11 +724,9 @@
       <WrapPanel Margin="0,0,0,4">
         <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Prisma_Pages">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PrismaEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PrismaEditorPage" Content="{loc:Loc Wave_PageEffects}"
-                         IsChecked="{Binding IsEffectsPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PrismaEditorPage" Content="{loc:Loc FmEditor_PagePresets}"
-                         IsChecked="{Binding IsPresetsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
           </StackPanel>
         </Border>
         <!-- Quellen und Morph -->
@@ -813,9 +811,9 @@
               <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Prisma_Shares}"
                       loc:ContextHelp.Key="Help_Prisma_Side">
                 <UniformGrid Rows="1">
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Prisma_Shares}" IsChecked="{Binding ShowsShares}" />
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PrismaSide" Content="{loc:Loc Prisma_Live}" IsChecked="{Binding ShowsLive}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Prisma_Shares}" IsChecked="{Binding ShowsShares}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Prisma_Live}" IsChecked="{Binding ShowsLive}" />
                 </UniformGrid>
               </Border>
             </controls:GridHeight>

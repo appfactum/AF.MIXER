@@ -216,12 +216,11 @@
                     AutomationProperties.Name="{loc:Loc Master_Play}" loc:ContextHelp.Title="{loc:Loc Master_Play}" loc:ContextHelp.CommandId="transport.toggle" />
             <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3">
               <UniformGrid Rows="1">
-                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MasterCompare" Content="{loc:Loc Master_Compare_Original}"
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Master_Compare_Original}"
                              IsChecked="{Binding CompareMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static assist:MasterCompareMode.Original}}" />
-                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MasterCompare" Content="{loc:Loc Master_Compare_Mastered}"
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Master_Compare_Mastered}"
                              IsChecked="{Binding CompareMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static assist:MasterCompareMode.Mastered}}" />
-                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MasterCompare" Content="{loc:Loc Master_Compare_Reference}"
-                             IsEnabled="{Binding CanCompareReference}"
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Master_Compare_Reference}" IsEnabled="{Binding CanCompareReference}"
                              IsChecked="{Binding CompareMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static assist:MasterCompareMode.Reference}}" />
               </UniformGrid>
             </Border>

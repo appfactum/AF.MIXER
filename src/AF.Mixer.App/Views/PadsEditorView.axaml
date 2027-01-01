@@ -1068,14 +1068,13 @@
     <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
       <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Pads_Pages">
         <StackPanel Orientation="Horizontal">
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PadsPage" Content="{loc:Loc Pads_PagePads}" IsChecked="{Binding IsPadsPage}" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PadsPage" Content="{loc:Loc Pads_PageSlice}" IsChecked="{Binding IsSlicePage}"
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Pads_PagePads}" IsChecked="{Binding IsPadsPage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Pads_PageSlice}" IsChecked="{Binding IsSlicePage}"
                        IsVisible="{Binding ShowsAllPages}" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PadsPage" Content="{loc:Loc Pads_PageMix}" IsChecked="{Binding IsMixPage}"
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Pads_PageMix}" IsChecked="{Binding IsMixPage}" IsVisible="{Binding ShowsAllPages}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Pads_PageSoundMap}" IsChecked="{Binding IsSoundMapPage}"
                        IsVisible="{Binding ShowsAllPages}" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PadsPage" Content="{loc:Loc Pads_PageSoundMap}" IsChecked="{Binding IsSoundMapPage}"
-                       IsVisible="{Binding ShowsAllPages}" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PadsPage" Content="{loc:Loc Pads_PageKits}" IsChecked="{Binding IsKitsPage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Pads_PageKits}" IsChecked="{Binding IsKitsPage}" />
         </StackPanel>
       </Border>
       <TextBlock Text="{Binding SoundName}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="16,0,0,0" TextTrimming="CharacterEllipsis"

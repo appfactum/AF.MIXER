@@ -915,8 +915,8 @@
       <wpf:WpfDockPanel Margin="0,0,0,4" IsVisible="{Binding ShowsPages}">
         <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Fm_Pages">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="FmEditorPage" Content="{loc:Loc Fm_PageSound}" IsChecked="{Binding IsSoundPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="FmEditorPage" Content="{loc:Loc Fm_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Fm_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Fm_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
           </StackPanel>
         </Border>
         <TextBlock Text="{Binding SoundName}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" Margin="16,0,0,0" TextTrimming="CharacterEllipsis"

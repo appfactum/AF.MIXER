@@ -84,7 +84,7 @@
             <!-- Schritt 3: Zweck -->
             <StackPanel IsVisible="{Binding IsPurposeStep}">
               <TextBlock Text="{loc:Loc FirstRun_PurposeTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}" Margin="0,0,0,12" />
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Purpose"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Beats}}"
                            loc:ContextHelp.Key="Help_PurposeChoice">
                 <StackPanel>
@@ -92,7 +92,7 @@
                   <TextBlock Text="{loc:Loc Purpose_BeatsHint}" Theme="{StaticResource Text.Small}" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Purpose"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Songwriting}}"
                            loc:ContextHelp.Key="Help_PurposeChoice">
                 <StackPanel>
@@ -100,7 +100,7 @@
                   <TextBlock Text="{loc:Loc Purpose_SongwritingHint}" Theme="{StaticResource Text.Small}" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Purpose"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Electronic}}"
                            loc:ContextHelp.Key="Help_PurposeChoice">
                 <StackPanel>
@@ -108,7 +108,7 @@
                   <TextBlock Text="{loc:Loc Purpose_ElectronicHint}" Theme="{StaticResource Text.Small}" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Purpose"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Purpose, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ProjectPurpose.Empty}}"
                            loc:ContextHelp.Key="Help_PurposeChoice">
                 <StackPanel>
@@ -121,7 +121,7 @@
             <StackPanel IsVisible="{Binding IsExperienceStep}">
               <TextBlock Text="{loc:Loc FirstRun_ExperienceTitle}" Theme="{StaticResource Text.Heading}" FontSize="{DynamicResource FontSize.Dialog.Title}"
                          Margin="0,0,0,12" />
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Experience"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Experience, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ComplexityLevel.Beginner}}"
                            loc:ContextHelp.Key="Help_ExperienceChoice">
                 <StackPanel>
@@ -129,7 +129,7 @@
                   <TextBlock Text="{loc:Loc Experience_NewHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Experience"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Experience, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ComplexityLevel.Standard}}"
                            loc:ContextHelp.Key="Help_ExperienceChoice">
                 <StackPanel>
@@ -137,7 +137,7 @@
                   <TextBlock Text="{loc:Loc Experience_SomeHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Theme="{StaticResource RadioButton.Choice}" GroupName="Experience"
+              <RadioButton Theme="{StaticResource RadioButton.Choice}"
                            IsChecked="{Binding Experience, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:ComplexityLevel.Expert}}"
                            loc:ContextHelp.Key="Help_ExperienceChoice">
                 <StackPanel>

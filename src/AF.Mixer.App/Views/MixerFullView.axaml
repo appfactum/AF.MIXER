@@ -143,10 +143,10 @@
         <Border DockPanel.Dock="Top" Height="{StaticResource Size.DockTabs}" Padding="8,0" Background="{DynamicResource Brush.Surface.Panel}"
                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" IsVisible="{Binding IsMixerDetached}">
           <wpf:WpfDockPanel VerticalAlignment="Center" LastChildFill="False">
-            <RadioButton DockPanel.Dock="Left" Theme="{StaticResource RadioButton.DockTab}" GroupName="MixerWindowTab" Content="{loc:Loc View_DeviceChain}"
+            <RadioButton DockPanel.Dock="Left" Theme="{StaticResource RadioButton.DockTab}" Content="{loc:Loc View_DeviceChain}"
                          IsChecked="{Binding MixerWindowTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.DeviceChain}}"
                          loc:ContextHelp.Key="Help_MixerDeviceChain" loc:ContextHelp.CommandId="view.deviceChain" />
-            <RadioButton DockPanel.Dock="Left" Theme="{StaticResource RadioButton.DockTab}" GroupName="MixerWindowTab" Content="{loc:Loc View_Automation}"
+            <RadioButton DockPanel.Dock="Left" Theme="{StaticResource RadioButton.DockTab}" Content="{loc:Loc View_Automation}"
                          IsChecked="{Binding MixerWindowTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.Automation}}"
                          loc:ContextHelp.Key="Help_MixerWindowAutomation" loc:ContextHelp.CommandId="view.dockAutomation" />
             <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Chains_SaveButton}"

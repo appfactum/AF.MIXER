@@ -21,10 +21,10 @@
         <TextBlock Text="{loc:Loc Audio_DriverLabel}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
         <Border Theme="{StaticResource Border.RaisedGroup}" HorizontalAlignment="Left" Padding="3">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Driver" Content="{loc:Loc Audio_DriverWasapi}"
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Audio_DriverWasapi}"
                          IsChecked="{Binding SelectedDriverKind, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static services:AudioDriverKind.Wasapi}}"
                          loc:ContextHelp.Key="Help_AudioDriverWasapi" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Driver" Content="{loc:Loc Audio_DriverAsio}"
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Audio_DriverAsio}"
                          IsChecked="{Binding SelectedDriverKind, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static services:AudioDriverKind.Asio}}"
                          loc:ContextHelp.Key="Help_AudioDriverAsio" />
           </StackPanel>

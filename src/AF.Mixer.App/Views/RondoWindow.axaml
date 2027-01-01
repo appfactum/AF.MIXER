@@ -201,9 +201,9 @@
           <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,8,0" loc:ContextHelp.Title="{loc:Loc Rondo_Chords}"
                   loc:ContextHelp.Key="Help_Rondo_Chords">
             <StackPanel Orientation="Horizontal">
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="RondoHarmony" Content="{loc:Loc Rondo_ChordsFromSong}"
-                           IsChecked="{Binding UsesSongChords}" loc:ContextHelp.Title="{loc:Loc Rondo_Chords}" loc:ContextHelp.Key="Help_Rondo_Chords" />
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="RondoHarmony" Content="{loc:Loc Rondo_ChordsOwn}" IsChecked="{Binding UsesOwnChords}"
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Rondo_ChordsFromSong}" IsChecked="{Binding UsesSongChords}"
+                           loc:ContextHelp.Title="{loc:Loc Rondo_Chords}" loc:ContextHelp.Key="Help_Rondo_Chords" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Rondo_ChordsOwn}" IsChecked="{Binding UsesOwnChords}"
                            loc:ContextHelp.Title="{loc:Loc Rondo_Chords}" loc:ContextHelp.Key="Help_Rondo_Chords" />
             </StackPanel>
           </Border>

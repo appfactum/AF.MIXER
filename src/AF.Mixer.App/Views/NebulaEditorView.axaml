@@ -708,11 +708,9 @@
       <WrapPanel Margin="0,0,0,4">
         <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Nebula_Pages">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="NebulaEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="NebulaEditorPage" Content="{loc:Loc Wave_PageEffects}"
-                         IsChecked="{Binding IsEffectsPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="NebulaEditorPage" Content="{loc:Loc FmEditor_PagePresets}"
-                         IsChecked="{Binding IsPresetsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
           </StackPanel>
         </Border>
         <!-- Ordnung: Stellen der Aufnahme nach Zeit oder nach Klang -->
@@ -721,10 +719,8 @@
           <TextBlock Text="{loc:Loc Nebula_Order}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
           <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3">
             <StackPanel Orientation="Horizontal">
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="NebulaOrder" Content="{loc:Loc Nebula_NebulaOrder_Time}"
-                           IsChecked="{Binding IsTimeOrder}" MinWidth="80" />
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="NebulaOrder" Content="{loc:Loc Nebula_NebulaOrder_Timbre}"
-                           IsChecked="{Binding IsTimbreOrder}" MinWidth="80" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Nebula_NebulaOrder_Time}" IsChecked="{Binding IsTimeOrder}" MinWidth="80" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Nebula_NebulaOrder_Timbre}" IsChecked="{Binding IsTimbreOrder}" MinWidth="80" />
             </StackPanel>
           </Border>
           <TextBlock Text="{Binding OrderDescription}" Theme="{StaticResource Text.Small}" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center"
@@ -800,9 +796,9 @@
               <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,0,4" loc:ContextHelp.Title="{loc:Loc Nebula_Clouds}"
                       loc:ContextHelp.Key="Help_Nebula_Side">
                 <UniformGrid Rows="1">
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="NebulaSide" Content="{loc:Loc Nebula_Clouds}" IsChecked="{Binding ShowsClouds}" />
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="NebulaSide" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="NebulaSide" Content="{loc:Loc Nebula_Live}" IsChecked="{Binding ShowsLive}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Nebula_Clouds}" IsChecked="{Binding ShowsClouds}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Mono_Pad}" IsChecked="{Binding ShowsPad}" />
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Nebula_Live}" IsChecked="{Binding ShowsLive}" />
                 </UniformGrid>
               </Border>
             </controls:GridHeight>

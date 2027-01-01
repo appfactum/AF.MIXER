@@ -697,9 +697,8 @@
       <wpf:WpfDockPanel Margin="0,0,0,4" IsVisible="{Binding ShowsPages}">
         <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Mono_Pages">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MonoEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MonoEditorPage" Content="{loc:Loc FmEditor_PagePresets}"
-                         IsChecked="{Binding IsPresetsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
           </StackPanel>
         </Border>
         <TextBlock Text="{loc:Loc Mono_MorphHint}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"

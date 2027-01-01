@@ -639,11 +639,9 @@
       <WrapPanel Margin="0,0,0,4">
         <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Materia_Pages">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MateriaEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MateriaEditorPage" Content="{loc:Loc Wave_PageEffects}"
-                         IsChecked="{Binding IsEffectsPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MateriaEditorPage" Content="{loc:Loc FmEditor_PagePresets}"
-                         IsChecked="{Binding IsPresetsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
           </StackPanel>
         </Border>
         <!-- Kopplung: wie die beiden Körper zusammenhängen -->
@@ -652,12 +650,9 @@
           <TextBlock Text="{loc:Loc Materia_Coupling}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
           <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3">
             <StackPanel Orientation="Horizontal">
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MateriaCoupling" Content="{loc:Loc Materia_Parallel}" IsChecked="{Binding IsParallel}"
-                           MinWidth="92" />
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MateriaCoupling" Content="{loc:Loc Materia_Series}" IsChecked="{Binding IsSeries}"
-                           MinWidth="64" />
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="MateriaCoupling" Content="{loc:Loc Materia_Interaction}"
-                           IsChecked="{Binding IsInteraction}" MinWidth="92" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Materia_Parallel}" IsChecked="{Binding IsParallel}" MinWidth="92" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Materia_Series}" IsChecked="{Binding IsSeries}" MinWidth="64" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Materia_Interaction}" IsChecked="{Binding IsInteraction}" MinWidth="92" />
             </StackPanel>
           </Border>
         </StackPanel>

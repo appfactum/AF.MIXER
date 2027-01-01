@@ -48,9 +48,8 @@
     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
       <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Rack_Pages">
         <StackPanel Orientation="Horizontal">
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="RackEditorPage" Content="{loc:Loc Rack_PageRack}" IsChecked="{Binding IsRackPage}" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="RackEditorPage" Content="{loc:Loc FmEditor_PagePresets}"
-                       IsChecked="{Binding IsPresetsPage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Rack_PageRack}" IsChecked="{Binding IsRackPage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
         </StackPanel>
       </Border>
       <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Rack_Cables}"

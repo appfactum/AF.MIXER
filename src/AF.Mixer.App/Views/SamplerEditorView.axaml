@@ -251,25 +251,25 @@
     <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="True">
       <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Sampler_Pages">
         <StackPanel Orientation="Horizontal">
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageSample}" IsChecked="{Binding IsSamplePage}" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageTone}" IsChecked="{Binding IsTonePage}" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SamplerPage" Content="{loc:Loc Sampler_PageSounds}" IsChecked="{Binding IsSoundsPage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Sampler_PageSample}" IsChecked="{Binding IsSamplePage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Sampler_PageTone}" IsChecked="{Binding IsTonePage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Sampler_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Sampler_PageSounds}" IsChecked="{Binding IsSoundsPage}" />
         </StackPanel>
       </Border>
       <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center" loc:ContextHelp.Title="{loc:Loc Sampler_Mode}"
               loc:ContextHelp.Key="Help_Sampler_Mode">
         <StackPanel Orientation="Horizontal">
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SamplerMode" Content="{loc:Loc Sampler_ModeZones}" IsChecked="{Binding IsZonesMode}" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SamplerMode" Content="{loc:Loc Sampler_ModeChops}" IsChecked="{Binding IsChopsMode}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Sampler_ModeZones}" IsChecked="{Binding IsZonesMode}" />
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Sampler_ModeChops}" IsChecked="{Binding IsChopsMode}" />
         </StackPanel>
       </Border>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
         <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="12,0,0,0" loc:ContextHelp.Title="{loc:Loc Sampler_Voices}"
                 loc:ContextHelp.Key="Help_Sampler_Voices">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SamplerVoices" Content="{loc:Loc Sampler_Poly}" IsChecked="{Binding IsPolyphonic}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SamplerVoices" Content="{loc:Loc Sampler_Mono}" IsChecked="{Binding IsMonophonic}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Sampler_Poly}" IsChecked="{Binding IsPolyphonic}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Sampler_Mono}" IsChecked="{Binding IsMonophonic}" />
           </StackPanel>
         </Border>
         <StackPanel Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsMonophonic}">

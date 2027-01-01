@@ -593,10 +593,9 @@
       <WrapPanel Margin="0,0,0,4" IsVisible="{Binding ShowsPages}">
         <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,16,6" VerticalAlignment="Center" loc:ContextHelp.Key="Help_Saw_Pages">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SawEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SawEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SawEditorPage" Content="{loc:Loc FmEditor_PagePresets}"
-                         IsChecked="{Binding IsPresetsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
           </StackPanel>
         </Border>
         <!-- Güte: Rechenaufwand des Klangkerns (einfache oder doppelte Abtastrate) -->
@@ -605,10 +604,8 @@
           <TextBlock Text="{loc:Loc Saw_Quality}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
           <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3">
             <StackPanel Orientation="Horizontal">
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SawQuality" Content="{loc:Loc Saw_SawQuality_Eco}" IsChecked="{Binding IsQualityEco}"
-                           MinWidth="64" />
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SawQuality" Content="{loc:Loc Saw_SawQuality_High}" IsChecked="{Binding IsQualityHigh}"
-                           MinWidth="64" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Saw_SawQuality_Eco}" IsChecked="{Binding IsQualityEco}" MinWidth="64" />
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Saw_SawQuality_High}" IsChecked="{Binding IsQualityHigh}" MinWidth="64" />
             </StackPanel>
           </Border>
         </StackPanel>

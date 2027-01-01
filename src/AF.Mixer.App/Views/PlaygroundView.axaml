@@ -699,10 +699,9 @@
             <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
               <Border DockPanel.Dock="Left" Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
                 <StackPanel Orientation="Horizontal">
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PlaygroundTab" Content="{loc:Loc Play_TabPlay}"
-                               loc:ContextHelp.Key="Help_PlayTabPlay"
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Play_TabPlay}" loc:ContextHelp.Key="Help_PlayTabPlay"
                                IsChecked="{Binding SelectedTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static playground:PlaygroundTab.Play}}" />
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="PlaygroundTab" Content="{loc:Loc Play_TabSequence}" Margin="4,0,0,0"
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Play_TabSequence}" Margin="4,0,0,0"
                                loc:ContextHelp.Key="Help_PlayTabSequence"
                                IsChecked="{Binding SelectedTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static playground:PlaygroundTab.Sequence}}" />
                 </StackPanel>
@@ -718,13 +717,13 @@
                     <TextBlock Text="{loc:Loc Play_SeqLength}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
                       <StackPanel Orientation="Horizontal">
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="SequenceBars" Content="1"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="1"
                                      IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="SequenceBars" Content="2" Margin="4,0,0,0"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="2" Margin="4,0,0,0"
                                      IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="SequenceBars" Content="4" Margin="4,0,0,0"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="4" Margin="4,0,0,0"
                                      IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=4}" />
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="SequenceBars" Content="{loc:Loc Play_SeqEightBars}" Margin="4,0,0,0"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="{loc:Loc Play_SeqEightBars}" Margin="4,0,0,0"
                                      IsChecked="{Binding Bars, Converter={StaticResource IntEquals}, ConverterParameter=8}" />
                       </StackPanel>
                     </Border>
@@ -830,13 +829,13 @@
                   <Border DockPanel.Dock="Left" Theme="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center"
                           loc:ContextHelp.Key="Help_PlayLoopLength">
                     <StackPanel Orientation="Horizontal">
-                      <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LoopBars" Content="1" MinWidth="28"
+                      <RadioButton Theme="{StaticResource RadioButton.Small}" Content="1" MinWidth="28"
                                    IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
-                      <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LoopBars" Content="2" MinWidth="28" Margin="3,0,0,0"
+                      <RadioButton Theme="{StaticResource RadioButton.Small}" Content="2" MinWidth="28" Margin="3,0,0,0"
                                    IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
-                      <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LoopBars" Content="4" MinWidth="28" Margin="3,0,0,0"
+                      <RadioButton Theme="{StaticResource RadioButton.Small}" Content="4" MinWidth="28" Margin="3,0,0,0"
                                    IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=4}" />
-                      <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LoopBars" Content="8" MinWidth="28" Margin="3,0,0,0"
+                      <RadioButton Theme="{StaticResource RadioButton.Small}" Content="8" MinWidth="28" Margin="3,0,0,0"
                                    IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=8}" />
                     </StackPanel>
                   </Border>
@@ -943,13 +942,13 @@
                     <Border DockPanel.Dock="Right" Theme="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center"
                             loc:ContextHelp.Key="Help_PlayLoopLength">
                       <StackPanel Orientation="Horizontal">
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicBars" Content="1" MinWidth="28"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="1" MinWidth="28"
                                      IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicBars" Content="2" MinWidth="28" Margin="3,0,0,0"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="2" MinWidth="28" Margin="3,0,0,0"
                                      IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicBars" Content="4" MinWidth="28" Margin="3,0,0,0"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="4" MinWidth="28" Margin="3,0,0,0"
                                      IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=4}" />
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicBars" Content="8" MinWidth="28" Margin="3,0,0,0"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="8" MinWidth="28" Margin="3,0,0,0"
                                      IsChecked="{Binding BarCount, Converter={StaticResource IntEquals}, ConverterParameter=8}" />
                       </StackPanel>
                     </Border>
@@ -1041,13 +1040,13 @@
                     <Border DockPanel.Dock="Right" Theme="{StaticResource Border.RaisedGroup}" Padding="3" VerticalAlignment="Center"
                             loc:ContextHelp.Key="Help_PlayMicMode">
                       <StackPanel Orientation="Horizontal">
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicMode" IsChecked="{Binding IsReplace}">
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" IsChecked="{Binding IsReplace}">
                           <StackPanel Orientation="Horizontal">
                             <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE8AB;" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
                             <TextBlock Text="{loc:Loc Play_MicReplace}" VerticalAlignment="Center" />
                           </StackPanel>
                         </RadioButton>
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="MicMode" Margin="3,0,0,0" IsChecked="{Binding IsOverdub}">
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Margin="3,0,0,0" IsChecked="{Binding IsOverdub}">
                           <StackPanel Orientation="Horizontal">
                             <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE81E;" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
                             <TextBlock Text="{loc:Loc Play_MicOverdub}" VerticalAlignment="Center" />
@@ -1116,11 +1115,11 @@
                     <TextBlock Text="{loc:Loc Play_LaunchMode}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Right">
                       <StackPanel Orientation="Horizontal">
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LaunchMode" Content="{loc:Loc Play_LaunchNextBar}"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="{loc:Loc Play_LaunchNextBar}"
                                      IsChecked="{Binding LaunchMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static model:PlaygroundLaunchMode.NextBar}}" />
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LaunchMode" Content="{loc:Loc Play_LaunchTwoBars}" Margin="4,0"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="{loc:Loc Play_LaunchTwoBars}" Margin="4,0"
                                      IsChecked="{Binding LaunchMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static model:PlaygroundLaunchMode.TwoBars}}" />
-                        <RadioButton Theme="{StaticResource RadioButton.Small}" GroupName="LaunchMode" Content="{loc:Loc Play_LaunchLoopEnd}"
+                        <RadioButton Theme="{StaticResource RadioButton.Small}" Content="{loc:Loc Play_LaunchLoopEnd}"
                                      IsChecked="{Binding LaunchMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static model:PlaygroundLaunchMode.LoopEnd}}" />
                       </StackPanel>
                     </Border>

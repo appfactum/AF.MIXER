@@ -105,11 +105,11 @@
                       loc:ContextHelp.Key="Help_StartPageLevel">
             <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Right" AutomationProperties.Name="{loc:Loc Complexity_Label}">
               <StackPanel Orientation="Horizontal">
-                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="StartPageComplexity" Content="{loc:Loc Complexity_Beginner}"
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Beginner}"
                              IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" loc:ContextHelp.Key="Help_StartPageLevel" />
-                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="StartPageComplexity" Content="{loc:Loc Complexity_Standard}"
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Standard}"
                              IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" loc:ContextHelp.Key="Help_StartPageLevel" />
-                <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="StartPageComplexity" Content="{loc:Loc Complexity_Expert}"
+                <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Expert}"
                              IsChecked="{Binding LevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" loc:ContextHelp.Key="Help_StartPageLevel" />
               </StackPanel>
             </Border>

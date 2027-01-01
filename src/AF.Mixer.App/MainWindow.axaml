@@ -287,11 +287,11 @@
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="{loc:Loc Complexity_Individual}" Theme="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="8,0,6,0"
                          IsVisible="{Binding IsIndividualLevel}" loc:ContextHelp.Key="Help_ComplexityIndividual" />
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Complexity" Content="{loc:Loc Complexity_Beginner}"
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Beginner}"
                            IsChecked="{Binding HeaderLevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" />
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Complexity" Content="{loc:Loc Complexity_Standard}"
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Standard}"
                            IsChecked="{Binding HeaderLevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
-              <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Complexity" Content="{loc:Loc Complexity_Expert}"
+              <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Complexity_Expert}"
                            IsChecked="{Binding HeaderLevelIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
             </StackPanel>
           </Border>
@@ -343,12 +343,12 @@
     <!-- ===== Ansichtsleiste: Bereich wählen (über dem Inhalt, in allen Ansichten außer den Einstellungen) ===== -->
     <Border Grid.Row="1" Height="{StaticResource Size.Viewbar}" Padding="12,0" Background="Transparent" IsVisible="{Binding IsNavigationBarVisible}">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Arrangement}"
-                     loc:ContextHelp.Key="Help_ViewArrangement" loc:ContextHelp.CommandId="view.arrangement"
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc View_Arrangement}" loc:ContextHelp.Key="Help_ViewArrangement"
+                     loc:ContextHelp.CommandId="view.arrangement"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Arrangement}}" />
         <!-- Mixer mit Symbol zum Auslagern in ein eigenes Fenster -->
-        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" AutomationProperties.Name="{loc:Loc View_Mixer}"
-                     loc:ContextHelp.Title="{loc:Loc View_Mixer}" loc:ContextHelp.Key="Help_ViewMixer" loc:ContextHelp.CommandId="view.mixer" Margin="4,0,0,0"
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" AutomationProperties.Name="{loc:Loc View_Mixer}" loc:ContextHelp.Title="{loc:Loc View_Mixer}"
+                     loc:ContextHelp.Key="Help_ViewMixer" loc:ContextHelp.CommandId="view.mixer" Margin="4,0,0,0"
                      IsVisible="{Binding IsMixerDetached, Converter={StaticResource InverseBooleanToVisibility}}"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Mixer}}">
           <StackPanel Orientation="Horizontal">
@@ -370,22 +370,22 @@
             <TextBlock Theme="{StaticResource Text.Icon}" FontSize="12" Text="&#xE73F;" />
           </Button>
         </StackPanel>
-        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Playground}" loc:ContextHelp.Key="Help_ViewPlayground"
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc View_Playground}" loc:ContextHelp.Key="Help_ViewPlayground"
                      loc:ContextHelp.CommandId="view.playground" Margin="4,0,0,0"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Playground}}" />
-        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{Binding EditorViewTitle}" loc:ContextHelp.Key="Help_ViewPianoRoll"
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{Binding EditorViewTitle}" loc:ContextHelp.Key="Help_ViewPianoRoll"
                      loc:ContextHelp.CommandId="view.pianoRoll" Margin="4,0,0,0" IsVisible="{Binding IsEditorTabVisible}"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.PianoRoll}}" />
-        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Automation}" loc:ContextHelp.Key="Help_ViewAutomation"
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc View_Automation}" loc:ContextHelp.Key="Help_ViewAutomation"
                      loc:ContextHelp.CommandId="view.automation" Margin="4,0,0,0"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Automation}}" />
-        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" Content="{loc:Loc View_Routing}" loc:ContextHelp.Key="Help_ViewRouting"
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc View_Routing}" loc:ContextHelp.Key="Help_ViewRouting"
                      loc:ContextHelp.CommandId="view.routing" Margin="4,0,0,0"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Routing}}" />
         <!-- Visualizer, wie der Mixer mit Symbol zum Auslagern -->
-        <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WorkspaceView" AutomationProperties.Name="{loc:Loc View_Visualizer}"
-                     loc:ContextHelp.Title="{loc:Loc View_Visualizer}" loc:ContextHelp.Key="Help_ViewVisualizer" loc:ContextHelp.CommandId="view.visualizer"
-                     Margin="4,0,0,0" IsVisible="{Binding IsVisualizerDetached, Converter={StaticResource InverseBooleanToVisibility}}"
+        <RadioButton Theme="{StaticResource RadioButton.Segment}" AutomationProperties.Name="{loc:Loc View_Visualizer}" loc:ContextHelp.Title="{loc:Loc View_Visualizer}"
+                     loc:ContextHelp.Key="Help_ViewVisualizer" loc:ContextHelp.CommandId="view.visualizer" Margin="4,0,0,0"
+                     IsVisible="{Binding IsVisualizerDetached, Converter={StaticResource InverseBooleanToVisibility}}"
                      IsChecked="{Binding ActiveView, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:WorkspaceView.Visualizer}}">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="{loc:Loc View_Visualizer}" VerticalAlignment="Center" />
@@ -493,19 +493,16 @@
                       BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
                 <wpf:WpfDockPanel VerticalAlignment="Center" LastChildFill="False">
                   <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_Mixer}"
-                                 IsVisible="{Binding AreDockMixerTabsVisible}"
+                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" Content="{loc:Loc View_Mixer}" IsVisible="{Binding AreDockMixerTabsVisible}"
                                  IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.Mixer}}"
                                  loc:ContextHelp.Key="Help_DockMixer" loc:ContextHelp.CommandId="view.dockMixer" />
-                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_DeviceChain}"
-                                 IsVisible="{Binding AreDockMixerTabsVisible}"
+                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" Content="{loc:Loc View_DeviceChain}" IsVisible="{Binding AreDockMixerTabsVisible}"
                                  IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.DeviceChain}}"
                                  loc:ContextHelp.Key="Help_ViewDeviceChain" loc:ContextHelp.CommandId="view.deviceChain" />
-                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{Binding EditorViewTitle}"
-                                 IsVisible="{Binding IsEditorTabVisible}"
+                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" Content="{Binding EditorViewTitle}" IsVisible="{Binding IsEditorTabVisible}"
                                  IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.PianoRoll}}"
                                  loc:ContextHelp.Key="Help_DockPianoRoll" loc:ContextHelp.CommandId="view.dockPianoRoll" />
-                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" GroupName="DockTab" Content="{loc:Loc View_Automation}"
+                    <RadioButton Theme="{StaticResource RadioButton.DockTab}" Content="{loc:Loc View_Automation}"
                                  IsChecked="{Binding ActiveDockTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:DockTab.Automation}}"
                                  IsVisible="{Binding IsDockAutomationTabVisible}" loc:ContextHelp.Key="Help_DockAutomation"
                                  loc:ContextHelp.CommandId="view.dockAutomation" />

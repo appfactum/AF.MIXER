@@ -141,10 +141,10 @@
       </wpf:WpfDockPanel>
       <Border DockPanel.Dock="Top" Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,8,0,8">
         <UniformGrid Rows="1">
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="HistoryPage" Content="{loc:Loc History_Steps}"
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc History_Steps}"
                        IsChecked="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static editing:HistoryPanelPage.Steps}}"
                        loc:ContextHelp.Key="Help_HistoryStepsTab" />
-          <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="HistoryPage" Content="{loc:Loc History_Snapshots}"
+          <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc History_Snapshots}"
                        IsChecked="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static editing:HistoryPanelPage.Snapshots}}"
                        loc:ContextHelp.Key="Help_HistorySnapshotsTab" />
         </UniformGrid>

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Diagnostics;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using System.Windows.Media;
 
@@ -12,6 +13,9 @@ namespace AF.Mixer.Wpf;
 /// </summary>
 internal sealed class TriggerEngine : IDisposable
 {
+    // Eigenschaften, die Auslöser am Element selbst schon gesetzt haben (ihr Wert stammt also nicht aus der umgebenden Vorlage).
+    private static readonly ConditionalWeakTable<AvaloniaObject, HashSet<AvaloniaProperty>> s_ownValues = [];
+
     private readonly StyledElement _root;
     private readonly StyledElement _source;
     private readonly TriggerCollection _collection;
@@ -230,6 +234,19 @@ internal sealed class TriggerEngine : IDisposable
             TriggerScope.Template => ReferenceEquals(target, _source) ? BindingPriority.Template : BindingPriority.StyleTrigger,
             _ => BindingPriority.Animation,
         };
+        if (ReferenceEquals(target, _source) && _scope != TriggerScope.Data && !property.IsDirect)
+        {
+            // Was die umgebende Vorlage am Element selbst festlegt, geht in WPF vor den Auslösern seines Stils und seiner
+            // eigenen Vorlage. In Avalonia hätte beides denselben oder einen niedrigeren Rang.
+            HashSet<AvaloniaProperty> own = s_ownValues.GetOrCreateValue(target);
+            if (!own.Contains(property) && target.GetDiagnostic(property).Priority == BindingPriority.Template)
+            {
+                return null;
+            }
+
+            own.Add(property);
+        }
+
         switch (value)
         {
             case DynamicResourceExtension dynamicResource:

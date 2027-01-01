@@ -356,16 +356,16 @@
         <!-- Reiter: füllen die volle Breite -->
         <Border x:Name="TabRow" DockPanel.Dock="Top" Theme="{StaticResource Border.RaisedGroup}" Padding="3">
           <UniformGrid Rows="1">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Sounds}"
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Browser_Sounds}"
                          IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Sounds}}"
                          loc:ContextHelp.Key="Help_BrowserSounds" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Loops}"
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Browser_Loops}"
                          IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Loops}}"
                          loc:ContextHelp.Key="Help_BrowserLoops" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Files}"
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Browser_Files}"
                          IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Files}}"
                          loc:ContextHelp.Key="Help_BrowserFiles" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="BrowserTab" Content="{loc:Loc Browser_Plugins}"
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Browser_Plugins}"
                          IsChecked="{Binding ActiveTab, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static viewModels:BrowserTab.Plugins}}"
                          loc:ContextHelp.Key="Help_BrowserPlugins" />
           </UniformGrid>
@@ -597,17 +597,13 @@
               </UniformGrid>
             </Border>
             <WrapPanel DockPanel.Dock="Top" Margin="0,8,0,0" IsVisible="{Binding IsPluginList}">
-              <RadioButton Theme="{StaticResource RadioButton.Chip}" GroupName="PluginFilter" Content="{loc:Loc Plugins_FilterAll}"
-                           loc:ContextHelp.Key="Help_PluginFilter"
+              <RadioButton Theme="{StaticResource RadioButton.Chip}" Content="{loc:Loc Plugins_FilterAll}" loc:ContextHelp.Key="Help_PluginFilter"
                            IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static plugins:PluginFilter.All}}" />
-              <RadioButton Theme="{StaticResource RadioButton.Chip}" GroupName="PluginFilter" Content="{loc:Loc Browser_Favorites}"
-                           loc:ContextHelp.Key="Help_PluginFilter"
+              <RadioButton Theme="{StaticResource RadioButton.Chip}" Content="{loc:Loc Browser_Favorites}" loc:ContextHelp.Key="Help_PluginFilter"
                            IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static plugins:PluginFilter.Favorites}}" />
-              <RadioButton Theme="{StaticResource RadioButton.Chip}" GroupName="PluginFilter" Content="{loc:Loc Plugins_FilterEffects}"
-                           loc:ContextHelp.Key="Help_PluginFilter"
+              <RadioButton Theme="{StaticResource RadioButton.Chip}" Content="{loc:Loc Plugins_FilterEffects}" loc:ContextHelp.Key="Help_PluginFilter"
                            IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static plugins:PluginFilter.Effects}}" />
-              <RadioButton Theme="{StaticResource RadioButton.Chip}" GroupName="PluginFilter" Content="{loc:Loc Plugins_FilterInstruments}"
-                           loc:ContextHelp.Key="Help_PluginFilter"
+              <RadioButton Theme="{StaticResource RadioButton.Chip}" Content="{loc:Loc Plugins_FilterInstruments}" loc:ContextHelp.Key="Help_PluginFilter"
                            IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static plugins:PluginFilter.Instruments}}" />
             </WrapPanel>
             <!-- Eigene Ketten: woher sie kommen -->

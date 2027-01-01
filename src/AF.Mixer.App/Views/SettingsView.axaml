@@ -148,9 +148,9 @@
                 <TextBlock Text="{loc:Loc Settings_Language}" Theme="{StaticResource Text.CardTitle}" />
                 <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left">
                   <StackPanel Orientation="Horizontal">
-                    <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Language" Content="Deutsch"
+                    <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="Deutsch"
                                  IsChecked="{Binding LanguageIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" loc:ContextHelp.Key="Help_Language" />
-                    <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="Language" Content="English"
+                    <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="English"
                                  IsChecked="{Binding LanguageIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" loc:ContextHelp.Key="Help_Language" />
                   </StackPanel>
                 </Border>
@@ -237,22 +237,22 @@
               <StackPanel>
                 <TextBlock Text="{loc:Loc Theme_SwitchTitle}" Theme="{StaticResource Text.CardTitle}" />
                 <StackPanel Orientation="Horizontal">
-                  <RadioButton Theme="{StaticResource RadioButton.Tile}" GroupName="ThemeTile"
-                               IsChecked="{Binding ThemeIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" loc:ContextHelp.Key="Help_Theme">
+                  <RadioButton Theme="{StaticResource RadioButton.Tile}" IsChecked="{Binding ThemeIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}"
+                               loc:ContextHelp.Key="Help_Theme">
                     <StackPanel>
                       <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE706;" FontSize="20" />
                       <TextBlock Text="{loc:Loc Theme_Light}" Margin="0,6,0,0" />
                     </StackPanel>
                   </RadioButton>
-                  <RadioButton Theme="{StaticResource RadioButton.Tile}" GroupName="ThemeTile"
-                               IsChecked="{Binding ThemeIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" loc:ContextHelp.Key="Help_Theme">
+                  <RadioButton Theme="{StaticResource RadioButton.Tile}" IsChecked="{Binding ThemeIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}"
+                               loc:ContextHelp.Key="Help_Theme">
                     <StackPanel>
                       <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE7F4;" FontSize="20" />
                       <TextBlock Text="{loc:Loc Theme_System}" Margin="0,6,0,0" />
                     </StackPanel>
                   </RadioButton>
-                  <RadioButton Theme="{StaticResource RadioButton.Tile}" GroupName="ThemeTile"
-                               IsChecked="{Binding ThemeIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" loc:ContextHelp.Key="Help_Theme">
+                  <RadioButton Theme="{StaticResource RadioButton.Tile}" IsChecked="{Binding ThemeIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}"
+                               loc:ContextHelp.Key="Help_Theme">
                     <StackPanel>
                       <TextBlock Theme="{StaticResource Text.Icon}" Text="&#xE708;" FontSize="20" />
                       <TextBlock Text="{loc:Loc Theme_Dark}" Margin="0,6,0,0" />
@@ -380,11 +380,11 @@
                 <TextBlock Text="{loc:Loc Settings_SmartDoctor}" Theme="{StaticResource Text.CardTitle}" />
                 <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_SmartDoctorMode">
                   <StackPanel Orientation="Horizontal">
-                    <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SmartDoctor" Content="{loc:Loc SmartDoctor_Always}"
+                    <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc SmartDoctor_Always}"
                                  IsChecked="{Binding SmartDoctorMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static settings:SmartDoctorMode.Always}}" />
-                    <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SmartDoctor" Content="{loc:Loc SmartDoctor_OnProblems}"
+                    <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc SmartDoctor_OnProblems}"
                                  IsChecked="{Binding SmartDoctorMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static settings:SmartDoctorMode.OnProblems}}" />
-                    <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="SmartDoctor" Content="{loc:Loc SmartDoctor_Off}"
+                    <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc SmartDoctor_Off}"
                                  IsChecked="{Binding SmartDoctorMode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static settings:SmartDoctorMode.Off}}" />
                   </StackPanel>
                 </Border>

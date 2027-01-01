@@ -572,6 +572,17 @@ class Converter:
         effect.set("OffsetX", f"{round(depth * math.cos(direction), 2):g}")
         effect.set("OffsetY", f"{round(-depth * math.sin(direction), 2):g}")
 
+    def node_RadioButton(self, button):
+        # Gruppennamen gelten in Avalonia im ganzen Fenster: Zwei Browser (Arrangement und Spielplatz) nähmen sich die
+        # Auswahl weg. Liegen alle Knöpfe einer Gruppe im selben Bereich, gehören sie auch ohne Namen zusammen.
+        name = button.get("GroupName")
+        if name and not name.startswith("{"):
+            members = [other for other in button.getroottree().iter(W + "RadioButton") if other.get("GroupName") == name]
+            siblings = [other for other in button.getparent() if other.get("GroupName") == name]
+            if len(siblings) > 1 and len(members) == len(siblings):
+                for other in siblings:
+                    del other.attrib["GroupName"]
+
     def node_TextBlock(self, text):
         if text.get("TextWrapping", "NoWrap") != "NoWrap" and text.get("TextTrimming", "None") != "None" and not len(text):
             text.tag = C + "WpfWrappedText"

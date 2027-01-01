@@ -792,11 +792,10 @@
       <wpf:WpfDockPanel Margin="0,0,0,4" IsVisible="{Binding ShowsPages}">
         <Border Theme="{StaticResource Border.RaisedGroup}" Padding="3" HorizontalAlignment="Left" loc:ContextHelp.Key="Help_Wave_Pages">
           <StackPanel Orientation="Horizontal">
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc FmEditor_PagePresets}"
-                         IsChecked="{Binding IsPresetsPage}" />
-            <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WaveEditorPage" Content="{loc:Loc Wave_PageTables}" IsChecked="{Binding IsTablesPage}"
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Poly_PageSound}" IsChecked="{Binding IsSoundPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Wave_PageEffects}" IsChecked="{Binding IsEffectsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc FmEditor_PagePresets}" IsChecked="{Binding IsPresetsPage}" />
+            <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="{loc:Loc Wave_PageTables}" IsChecked="{Binding IsTablesPage}"
                          IsVisible="{Binding IsExpert}" />
           </StackPanel>
         </Border>
@@ -916,11 +915,11 @@
             <wpf:WpfDockPanel Margin="0,0,0,8">
               <Border DockPanel.Dock="Left" Theme="{StaticResource Border.RaisedGroup}" Padding="3" Margin="0,0,12,0">
                 <StackPanel Orientation="Horizontal">
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="A" IsChecked="{Binding IsOscillatorA}"
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="A" IsChecked="{Binding IsOscillatorA}"
                                AutomationProperties.Name="{loc:Loc Wave_OscillatorA}" loc:ContextHelp.Key="Help_Wave_OscillatorA" />
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="B" IsChecked="{Binding IsOscillatorB}"
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="B" IsChecked="{Binding IsOscillatorB}"
                                AutomationProperties.Name="{loc:Loc Wave_OscillatorB}" loc:ContextHelp.Key="Help_Wave_OscillatorB" />
-                  <RadioButton Theme="{StaticResource RadioButton.Segment}" GroupName="WaveTableOscillator" Content="C" IsChecked="{Binding IsOscillatorC}"
+                  <RadioButton Theme="{StaticResource RadioButton.Segment}" Content="C" IsChecked="{Binding IsOscillatorC}"
                                AutomationProperties.Name="{loc:Loc Wave_OscillatorC}" loc:ContextHelp.Key="Help_Wave_OscillatorC" />
                 </StackPanel>
               </Border>
