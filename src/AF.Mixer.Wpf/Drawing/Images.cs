@@ -26,6 +26,7 @@ public readonly record struct Int32Rect(int X, int Y, int Width, int Height);
 /// <summary>Bild, das laufend neu beschrieben wird, mit den Aufrufen von WPF.</summary>
 public sealed class WriteableBitmap : Avalonia.Media.Imaging.WriteableBitmap
 {
+    private readonly HashSet<Visual> _viewers = [];
     private ILockedFramebuffer? _framebuffer;
 
     /// <summary>Erzeugt das Bild.</summary>
@@ -59,6 +60,24 @@ public sealed class WriteableBitmap : Avalonia.Media.Imaging.WriteableBitmap
     {
         _framebuffer?.Dispose();
         _framebuffer = null;
+        refreshViewers();
+    }
+
+    /// <summary>
+    /// Merkt sich ein Element, das dieses Bild zeigt. In WPF erscheint jede Änderung des Bildes von selbst; in Avalonia
+    /// muss das Element dafür neu gezeichnet werden.
+    /// </summary>
+    internal void ShownBy(Visual viewer) => _viewers.Add(viewer);
+
+    // Beim Neuzeichnen meldet sich jedes Element wieder an, das das Bild dann noch zeigt.
+    private void refreshViewers()
+    {
+        foreach (Visual viewer in _viewers)
+        {
+            viewer.InvalidateVisual();
+        }
+
+        _viewers.Clear();
     }
 
     /// <summary>Kopiert Bildpunkte in das Bild.</summary>
@@ -85,6 +104,8 @@ public sealed class WriteableBitmap : Avalonia.Media.Imaging.WriteableBitmap
                 targetRow += framebuffer.RowBytes;
             }
         }
+
+        refreshViewers();
     }
 }
 

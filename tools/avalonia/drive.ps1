@@ -3,8 +3,8 @@
 param([string]$Program, [string]$Output)
 New-Item -ItemType Directory -Force $Output | Out-Null
 Add-Type -AssemblyName System.Drawing
-Add-Type @'
-using System; using System.Runtime.InteropServices; using System.Text; using System.Collections.Generic;
+Add-Type -ReferencedAssemblies System.Drawing @'
+using System; using System.Drawing; using System.Drawing.Imaging; using System.Runtime.InteropServices; using System.Text; using System.Collections.Generic;
 public static class Native {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
@@ -13,6 +13,7 @@ public static class Native {
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr w, IntPtr a, int x, int y, int cx, int cy, uint f);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr w);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr w, int c);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, uint m, IntPtr a, IntPtr b);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr w);
   [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr w);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr w);
@@ -22,6 +23,9 @@ public static class Native {
   public delegate bool E(IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool EnumWindows(E e, IntPtr l);
   public struct R { public int L, T, Ri, B; }
+  // Anteil der Bildpunkte in Promille, die sich zwischen zwei Aufnahmen eines Ausschnitts geändert haben.
+  public static int Changed(int x, int y, int w, int h, int wait) { int[] a = Grab(x, y, w, h); System.Threading.Thread.Sleep(wait); int[] b = Grab(x, y, w, h); long n = 0; for (int i = 0; i < a.Length; i++) { int d = Math.Abs((a[i] & 255) - (b[i] & 255)) + Math.Abs((a[i] >> 8 & 255) - (b[i] >> 8 & 255)) + Math.Abs((a[i] >> 16 & 255) - (b[i] >> 16 & 255)); if (d > 24) n++; } return (int)(n * 1000 / a.Length); }
+  static int[] Grab(int x, int y, int w, int h) { using (var p = new Bitmap(w, h, PixelFormat.Format32bppRgb)) { using (var g = Graphics.FromImage(p)) g.CopyFromScreen(x, y, 0, 0, p.Size); var d = p.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb); var r = new int[w * h]; Marshal.Copy(d.Scan0, r, 0, r.Length); p.UnlockBits(d); return r; } }
   public static List<string> Windows(uint pid) { var result = new List<string>(); EnumWindows((w, l) => { uint p; GetWindowThreadProcessId(w, out p); if (p == pid && IsWindowVisible(w)) { var t = new StringBuilder(300); GetWindowTextW(w, t, 300); R r; GetWindowRect(w, out r); result.Add(w + "|" + t + "|" + r.L + "," + r.T + "," + (r.Ri - r.L) + "x" + (r.B - r.T)); } return true; }, IntPtr.Zero); return result; }
 }
 '@
@@ -48,6 +52,7 @@ function Drag($x1, $y1, $x2, $y2, $shotName = '') {
   [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 800
 }
 function Key([byte[]]$keys) { foreach ($k in $keys) { [Native]::keybd_event($k, 0, 0, [IntPtr]::Zero) }; Start-Sleep -Milliseconds 50; [array]::Reverse($keys); foreach ($k in $keys) { [Native]::keybd_event($k, 0, 2, [IntPtr]::Zero) }; Start-Sleep -Milliseconds 600 }
+function Motion($name, $x, $y, $w, $h) { $parts = foreach ($pass in 1..6) { [Native]::Changed($x, $y, $w, $h, 180) }; Note ("Bewegung {0}: {1} Promille" -f $name, ($parts -join ' ')) }
 function Load($name) { $process.Refresh(); $before = $process.TotalProcessorTime; $start = Get-Date; Start-Sleep -Seconds 6; $process.Refresh(); $share = ($process.TotalProcessorTime - $before).TotalSeconds / ((Get-Date) - $start).TotalSeconds * 100; Note ("Last {0}: {1:0.0} % eines Kerns, {2:0} MB" -f $name, $share, ($process.WorkingSet64 / 1MB))
   # Hängt die Oberfläche, sagt die Aufrufkette, woran.
   if ($share -gt 80 -and (Get-Command dotnet-stack -ErrorAction SilentlyContinue)) { for ($pass = 1; $pass -le 3; $pass++) { dotnet-stack report -p $process.Id | Out-File (Join-Path $Output "stapel-$name-$pass.txt") -Encoding utf8; Start-Sleep -Milliseconds 300 } } }
@@ -71,6 +76,26 @@ if ($window) {
   [Native]::SetWindowPos($handle, [IntPtr]::Zero, -$border, -$top, 1600 + 2 * $border, 950 + $border + $top, 0x40) | Out-Null
   [Native]::SetForegroundWindow($handle) | Out-Null
   Start-Sleep -Seconds 3; MoveMouse 760 700; Shot 'hauptfenster'; Load 'Ruhe'
+  # Bewegung bei laufender Wiedergabe
+  Click 50 75; Click 84 75; Start-Sleep -Seconds 9; Shot 'spielt'
+  Motion 'Arrangement' 430 230 880 260; Motion 'Mixer' 250 540 700 180; Motion 'Anzeige' 1000 590 290 120; Load 'Wiedergabe im Arrangement'
+  Click 50 75; Click 490 123; Start-Sleep -Seconds 12; Shot 'visualizer-spielt'; Motion 'Visualizer' 290 160 720 400; Load 'Visualizer bei Wiedergabe'
+  foreach ($style in 1..4) { Click (110 + 162 * $style) 640; Start-Sleep -Seconds 2; Shot "visualizer-stil-$style"; Motion "Visualizer Stil $style" 290 160 720 400; if ($style -eq 2) { Click 50 75 } }
+  Click 124 75; Click 62 123; Start-Sleep -Seconds 1
+  foreach ($instrument in 'NEBULA', 'MATERIA', 'VECTOR', 'PRISMA', 'SCHWARM') {
+    Click 1460 225; Key 0x11, 0x41; foreach ($letter in $instrument.ToCharArray()) { [Native]::keybd_event([byte]$letter, 0, 0, [IntPtr]::Zero); [Native]::keybd_event([byte]$letter, 0, 2, [IntPtr]::Zero); Start-Sleep -Milliseconds 40 }
+    Start-Sleep -Seconds 1; Click 1450 405; Click 1492 692; Start-Sleep -Seconds 3; Key 0x11, 0x10, 0x45; Start-Sleep -Seconds 4
+    $editor = [Native]::Windows($process.Id) | Where-Object { -not $_.StartsWith("$handle|") -and [int](($_ -split '\|')[2] -split '[,x]')[2] -gt 600 } | Select-Object -First 1
+    Note "Fenster ${instrument}: $editor"
+    if ($editor) {
+      $editorHandle = [IntPtr][long]($editor -split '\|')[0]
+      [Native]::SetWindowPos($editorHandle, [IntPtr]::Zero, 0, 0, 1480, 1040, 0x40) | Out-Null; Start-Sleep -Seconds 1
+      Click 745 80; Start-Sleep -Seconds 2; Shot "instrument-$instrument"; Motion $instrument 40 250 1300 300; Load $instrument
+      [Native]::SetForegroundWindow($editorHandle) | Out-Null; $null = [Native]::PostMessage($editorHandle, 0x10, [IntPtr]::Zero, [IntPtr]::Zero); Start-Sleep -Seconds 1
+    }
+    [Native]::SetForegroundWindow($handle) | Out-Null; Start-Sleep -Milliseconds 500
+  }
+  Click 1460 225; Key 0x11, 0x41; Key 0x2E; Click 50 75
   Click 62 21; Shot 'menue-projekt'; Key 0x1B; Key 0x1B
   MoveMouse 205 75; Start-Sleep -Milliseconds 1500; Shot 'tooltip'
   Click 300 275; Shot 'spur-gewaehlt'

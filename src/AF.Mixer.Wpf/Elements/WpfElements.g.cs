@@ -92,7 +92,7 @@ public abstract class WpfElement : Avalonia.Controls.Control, IWpfElement
     public sealed override void Render(AvaloniaContext context)
     {
         base.Render(context);
-        using WpfContext drawingContext = WpfContext.Rent(context);
+        using WpfContext drawingContext = WpfContext.Rent(context, this);
         OnRender(drawingContext);
     }
 
@@ -404,7 +404,7 @@ public abstract class WpfControl : Avalonia.Controls.Primitives.TemplatedControl
     public sealed override void Render(AvaloniaContext context)
     {
         base.Render(context);
-        using WpfContext drawingContext = WpfContext.Rent(context);
+        using WpfContext drawingContext = WpfContext.Rent(context, this);
         OnRender(drawingContext);
     }
 
@@ -716,7 +716,7 @@ public abstract class WpfRangeBase : Avalonia.Controls.Primitives.RangeBase, IWp
     public sealed override void Render(AvaloniaContext context)
     {
         base.Render(context);
-        using WpfContext drawingContext = WpfContext.Rent(context);
+        using WpfContext drawingContext = WpfContext.Rent(context, this);
         OnRender(drawingContext);
     }
 
@@ -1365,7 +1365,7 @@ public abstract class WpfDecorator : Avalonia.Controls.Decorator, IWpfElement
     public sealed override void Render(AvaloniaContext context)
     {
         base.Render(context);
-        using WpfContext drawingContext = WpfContext.Rent(context);
+        using WpfContext drawingContext = WpfContext.Rent(context, this);
         OnRender(drawingContext);
     }
 
@@ -1677,7 +1677,7 @@ public abstract class WpfUserControl : Avalonia.Controls.UserControl, IWpfElemen
     public sealed override void Render(AvaloniaContext context)
     {
         base.Render(context);
-        using WpfContext drawingContext = WpfContext.Rent(context);
+        using WpfContext drawingContext = WpfContext.Rent(context, this);
         OnRender(drawingContext);
     }
 

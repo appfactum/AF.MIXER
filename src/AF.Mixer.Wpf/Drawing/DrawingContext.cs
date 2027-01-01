@@ -15,17 +15,21 @@ public sealed class DrawingContext : IDisposable
 
     private readonly Stack<AvaloniaContext.PushedState> _pushedStates = new();
     private AvaloniaContext _target = null!;
+    private Visual? _owner;
     private bool _isRented;
 
     /// <summary>Zeichenfläche von Avalonia, auf die gerade gezeichnet wird.</summary>
     public AvaloniaContext Target => _target;
 
     /// <summary>Liefert die wiederverwendete Zeichenfläche für <paramref name="target"/>.</summary>
-    public static DrawingContext Rent(AvaloniaContext target)
+    /// <param name="target">Zeichenfläche von Avalonia.</param>
+    /// <param name="owner">Element, das sich zeichnet; es wird neu gezeichnet, wenn sich ein verwendetes Bild ändert.</param>
+    public static DrawingContext Rent(AvaloniaContext target, Visual? owner = null)
     {
         DrawingContext context = t_shared is { _isRented: false } shared ? shared : new DrawingContext();
         t_shared ??= context;
         context._target = target;
+        context._owner = owner;
         context._isRented = true;
         return context;
     }
@@ -40,6 +44,7 @@ public sealed class DrawingContext : IDisposable
 
         _isRented = false;
         _target = null!;
+        _owner = null;
     }
 
     /// <summary>Zeichnet ein Rechteck.</summary>
@@ -79,6 +84,11 @@ public sealed class DrawingContext : IDisposable
     {
         if (image is not null)
         {
+            if (image is Imaging.WriteableBitmap changing && _owner is not null)
+            {
+                changing.ShownBy(_owner);
+            }
+
             _target.DrawImage(image, rectangle);
         }
     }

@@ -15,6 +15,8 @@ env:
 jobs:
   lauf:
     runs-on: windows-latest
+    permissions:
+      contents: read
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -31,10 +33,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      # Virtuelle Tonausgabe: Ohne Gerät läuft keine Wiedergabe, und nichts bewegt sich.
+      - uses: LABSN/sound-ci-helpers@v1
+        continue-on-error: true
       - working-directory: quelle
         run: dotnet build src/AF.Mixer.App/AF.Mixer.App.csproj --configuration Release -p:AfMixerBuildInstaller=false
       - shell: powershell
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
           dotnet tool install -g dotnet-stack | Out-Null

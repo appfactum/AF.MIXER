@@ -84,7 +84,7 @@ RENDER = '''
     public sealed override void Render(AvaloniaContext context)
     {
         base.Render(context);
-        using WpfContext drawingContext = WpfContext.Rent(context);
+        using WpfContext drawingContext = WpfContext.Rent(context, this);
         OnRender(drawingContext);
     }
 '''
