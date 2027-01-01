@@ -53,7 +53,8 @@ jobs:
       - name: System vorbereiten
         timeout-minutes: 12
         run: |
-          brew install --quiet --force-bottle cliclick sox switchaudio-osx displayplacer || true
+          # Einzeln: Für Intel gibt es nicht mehr alles fertig gebaut.
+          for program in cliclick switchaudio-osx displayplacer sox; do brew install --quiet --force-bottle $program || true; done
           brew install --quiet --cask blackhole-2ch || true
           sudo killall coreaudiod || true
           sleep 5
