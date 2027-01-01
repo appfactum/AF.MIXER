@@ -30,6 +30,8 @@ public static class Selection
         }
 
         s_isInitialized = true;
+        // WPF rollt die Auswahl nicht von selbst ins Bild; in Avalonia verschöbe das auch die Seite um die Liste herum.
+        SelectingItemsControl.AutoScrollToSelectedItemProperty.OverrideDefaultValue<ListBox>(false);
         // Die Prüfung des neuen Werts läuft vor dem Wechsel, das Ereignis danach.
         ItemsControl.ItemsSourceProperty.OverrideMetadata<SelectingItemsControl>(new StyledPropertyMetadata<IEnumerable?>(coerce: beginChange));
         ItemsControl.ItemsSourceProperty.Changed.AddClassHandler<SelectingItemsControl>((control, _) => endChange(control));

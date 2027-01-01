@@ -100,10 +100,10 @@ if ($window) {
   Click 100 232; Shot 'klangwahl'; Key 0x28; Key 0x28; Shot 'klangwahl-tasten'; Key 0x1B; Shot 'klangwahl-zu'
   Key 0x11, 0x10, 0x50; Start-Sleep -Seconds 2; Shot 'projekt-einstellungen'; Key 0x1B; Start-Sleep -Seconds 1
   Key 0x11, 0x4F; Start-Sleep -Seconds 6; Shot 'datei-oeffnen'; Key 0x1B; Start-Sleep -Seconds 1; Shot 'datei-zu'
-  Key 0x11, 0x45; Start-Sleep -Seconds 2; Shot 'export'; Key 0x1B; Start-Sleep -Seconds 1
+  Key 0x11, 0x45; Start-Sleep -Seconds 2; Shot 'export'; Key 0x1B; Start-Sleep -Seconds 1; Shot 'export-zu'
   Click 760 21 2; Start-Sleep -Seconds 2; Shot 'maximiert'; Click 760 21 2; Start-Sleep -Seconds 2; Shot 'wiederhergestellt'
   Drag 760 21 800 60; Shot 'fenster-verschoben'; Drag 800 60 760 21
-  Click 1232 21; Start-Sleep -Seconds 2; Shot 'hell'
+  Click 1232 21; Start-Sleep -Seconds 2; Shot 'hell'; Click 145 123; Start-Sleep -Seconds 1; Shot 'hell-mixer'; Click 1355 21; Start-Sleep -Seconds 2; Shot 'englisch'; Click 1517 75; Start-Sleep -Seconds 1; Click 62 123; Start-Sleep -Seconds 1; Shot 'experte'
   $process.Refresh(); Note "läuft noch: $(-not $process.HasExited)"
   if (-not $process.HasExited) { $process.CloseMainWindow() | Out-Null; Start-Sleep -Seconds 4; Shot 'schliessen' }
 }

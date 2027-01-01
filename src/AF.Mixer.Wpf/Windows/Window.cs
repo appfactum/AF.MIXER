@@ -192,6 +192,8 @@ public partial class Window : Avalonia.Controls.Window
     {
         Avalonia.Controls.Window? owner = _requestedOwner is { IsVisible: true } requested ? requested : WindowExtensions.ActiveWindow;
         prepare();
+        // Ein Knopf mit IsCancel schließt in WPF jeden Dialog, auch ohne eigenen Befehl (Klick oder Esc).
+        AddHandler(Avalonia.Controls.Button.ClickEvent, closeOnCancel, RoutingStrategies.Bubble, handledEventsToo: true);
         if (owner is null)
         {
             TaskCompletionSource closed = new();
@@ -257,6 +259,14 @@ public partial class Window : Avalonia.Controls.Window
         else if (change.Property == AllowsTransparencyProperty)
         {
             TransparencyLevelHint = AllowsTransparency ? [WindowTransparencyLevel.Transparent] : [WindowTransparencyLevel.None];
+        }
+    }
+
+    private void closeOnCancel(object? sender, RoutedEventArgs click)
+    {
+        if (click.Source is Avalonia.Controls.Button { IsCancel: true } && IsVisible)
+        {
+            DialogResult = false;
         }
     }
 
