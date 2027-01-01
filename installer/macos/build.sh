@@ -37,7 +37,7 @@ for architecture in "$@"; do
   sed "s/@VERSION@/$version/g" "$here/Info.plist" > "$application/Contents/Info.plist"
 
   # Von innen nach außen: erst die Bibliotheken, dann die Hilfsprogramme, zuletzt das Programm.
-  hardened=$([ "$identity" = - ] || echo "--options runtime --timestamp")
+  hardened=$([ "$identity" = - ] && echo "--timestamp=none" || echo "--options runtime --timestamp")
   find "$programs" -name '*.dylib' -exec codesign --force $hardened -s "$identity" {} +
   for helper in AF.Mixer.PluginHost AF.Mixer.StemsHost; do
     codesign --force $hardened --entitlements "$here/entitlements.plist" -s "$identity" "$programs/$helper"
