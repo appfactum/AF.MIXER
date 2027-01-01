@@ -349,14 +349,14 @@ public sealed class V2FilmScenes(MainViewModel main, IFilmAudio audio, Action<Ma
     // Prüfbilder: Drum-Editor mit eigener Länge je Zeile.
     private void lanes()
     {
-        _tour.LengthSeconds = 13.0;
+        _tour.LengthSeconds = 11.0;
         _tour.Open(ExampleProjectKind.LoFi, 128.0);
         TrackViewModel track = _tour.Track(0);
         DrumEditorViewModel editor = main.DrumEditor;
         _tour.Do(0.0, "Drum-Editor", () =>
         {
-            MidiClipDefinition beat = new() { Name = "Beat", LengthBeats = 16.0 };
-            foreach ((int note, int[] steps) in ((int, int[])[])[(36, [0, 7, 10, 16, 22, 26]), (38, [4, 12]), (42, [.. Enumerable.Range(0, 32).Select(index => index * 2)]), (37, [3, 10])])
+            MidiClipDefinition beat = new() { Name = "Beat", LengthBeats = 8.0 };
+            foreach ((int note, int[] steps) in ((int, int[])[])[(36, [0, 10, 16]), (38, [4, 12, 20]), (42, [.. Enumerable.Range(0, 11).Select(index => index * 2)]), (46, [14])])
             {
                 beat.Notes.AddRange(steps.Select(step => new NoteDefinition { NoteNumber = note, StartBeat = step * 0.25, LengthBeats = 0.25, Velocity = step % 4 == 0 ? 0.9 : 0.65 }));
             }
@@ -365,41 +365,22 @@ public sealed class V2FilmScenes(MainViewModel main, IFilmAudio audio, Action<Ma
             main.OpenClipInEditor(track.AddClip(beat, "Edit_CreateClip"));
             main.ActiveView = WorkspaceView.PianoRoll;
         });
-        _tour.Do(1.2, "Längen", () =>
-        {
-            editor.SetRowLength(rowFor(36), 8.0);
-            editor.SetRowLength(rowFor(38), 4.0);
-            editor.SetRowLength(rowFor(37), 3.0);
-        });
-        _tour.Do(3.2, "Nur hier", () =>
-        {
-            int kick = editor.Rows.IndexOf(rowFor(36));
-            editor.ToggleOnlyHere(kick, 58);
-            editor.ToggleOnlyHere(kick, 60);
-            int snare = editor.Rows.IndexOf(rowFor(38));
-            editor.SelectOnly(snare, 12);
-            editor.SetSelectionPasses(new DrumPassCondition(DrumPassRule.EveryNth, 2, 1));
-            editor.Editor.ZoomToFitCommand.Execute(null);
-        });
-        _tour.Do(5.2, "Karte", () =>
+        _tour.Do(1.2, "Felder", () =>
         {
             editor.Editor.ZoomToFitCommand.Execute(null);
-            editor.SetRowStep(rowFor(42), 1.0 / 3.0);
-            editor.CreateDistributeCard(rowFor(42))!.Sliders[0].Value = 12;
-            editor.SetRowLocked(rowFor(38), true);
-            open(editor.CreateRowSwingCard(rowFor(36)));
-            _card!.Sliders[0].Value = 60;
+            editor.Styles[3].SelectCommand.Execute(null);
+            editor.ShowsHints = true;
         });
-        _tour.Do(8.0, "Griff", () =>
+        _tour.Do(4.2, "Probe", () => editor.TryHintAt(rowOf(editor.Hints.First()), editor.Hints.First().Step));
+        _tour.Do(7.2, "Klick", () =>
         {
-            close();
-            editor.SetRowLocked(rowFor(36), true);
-            editor.Styles[5].SelectCommand.Execute(null);
-            editor.SuggestionDensity = DrumDensity.Dense;
-            editor.SuggestCommand.Execute(null);
+            DrumHint hint = editor.Hints.First();
+            int rowIndex = rowOf(hint);
+            editor.BeginPaint(rowIndex, hint.Step, erase: false);
+            editor.EndPaint();
         });
 
-        DrumRowViewModel rowFor(int noteNumber) => editor.Rows.First(row => row.NoteNumber == noteNumber);
+        int rowOf(DrumHint hint) => editor.Rows.IndexOf(editor.Rows.Single(row => row.NoteNumber == hint.NoteNumber));
     }
 
     private void audioCard()
