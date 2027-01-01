@@ -2517,3 +2517,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 248.1 Stil „Nachtzug“ bei laufendem Song im Vollbild: Der Zug fährt flüssig durch, der Ton bleibt ohne Aussetzer.
 - [ ] 248.2 Die Fenster eines Wagens leuchten mit den Noten seiner Spur, die Fahrgäste nicken auf dem Schlag.
 - [ ] 248.3 Kurzer und langer Songtitel, auch mit Umlauten: Das Graffiti ist lesbar und spiegelt sich im Bahnsteig.
+
+## 249. Visualizer: Fernsehwand
+
+- [ ] 249.1 Stil „Fernsehwand“ bei laufendem Song im Vollbild: Alles läuft flüssig, der Ton bleibt ohne Aussetzer.
+- [ ] 249.2 Notenrollen, Ringe und Bildstörungen passen hörbar zum Takt, das Umschalten sitzt auf dem Schlag.
+- [ ] 249.3 Wo der Song deutlich voller wird, erscheint über alle Fernseher der Songtitel; kurze, lange Titel und Umlaute sind lesbar.

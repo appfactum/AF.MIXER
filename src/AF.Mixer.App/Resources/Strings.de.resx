@@ -22773,6 +22773,12 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   <data name="Visualizer_StyleInfo_nighttrain" xml:space="preserve">
     <value>Ein U-Bahn-Zug aus Neonlinien fährt durch eine Station. Jeder Wagen gehört einer Spur, seine Fenster leuchten mit ihren Noten, darunter steht der Songtitel als Graffiti. Alles spiegelt sich im nassen Bahnsteig.</value>
   </data>
+  <data name="Visualizer_Style_tvwall" xml:space="preserve">
+    <value>Fernsehwand</value>
+  </data>
+  <data name="Visualizer_StyleInfo_tvwall" xml:space="preserve">
+    <value>Ein Stapel alter Röhrenfernseher aus Neonlinien. Jeder zeigt eine Spur als Notenrolle, Welle oder Muster und schaltet im Takt um. An den Höhepunkten zeigen alle zusammen ein großes Bild mit dem Songtitel.</value>
+  </data>
   <data name="Visualizer_Style_techno" xml:space="preserve">
     <value>Techno</value>
   </data>

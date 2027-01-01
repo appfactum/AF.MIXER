@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Visualizer: Fernsehwand
+
+- **Neuer Stil „Fernsehwand“:** Neun alte Röhrenfernseher aus Neon-Umrissen, jeder kleine gehört einer Spur. Sie zeigen Notenrollen, Wellenform, Spektrum, Tunnel, Strahlenkränze und einen Sonnenuntergang der 80er und schalten alle zwei Takte mit kurzem Rauschen um.
+- **Alle zusammen:** An den Höhepunkten des Songs und am Ende jeder achttaktigen Runde zeigen alle Fernseher ein gemeinsames Bild, zum Beispiel den Songtitel vor der Sonne. Die Snare stört den Empfang.
+
 ## Visualizer: Nachtzug
 
 - **Neuer Stil „Nachtzug“:** Ein U-Bahn-Zug aus Neon-Umrissen fährt durch eine Station, unter den Fenstern steht der Songtitel als buntes Graffiti. Jeder Wagen gehört einer Spur: Seine Fenster leuchten mit ihren Noten auf, die Fahrgäste nicken im Takt.
