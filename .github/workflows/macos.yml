@@ -83,7 +83,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release --filter "FullyQualifiedName!~Tests.Mac." 2>&1 | grep -v ": warning"
+      - run: |
+          dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release --filter "FullyQualifiedName!~Tests.Mac." 2>&1 | grep -v ": warning"
   ablage:
     needs: lauf
     if: always()
