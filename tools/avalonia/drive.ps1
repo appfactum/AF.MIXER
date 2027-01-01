@@ -45,7 +45,9 @@ function Drag($x1, $y1, $x2, $y2, $shotName = '') {
   [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 800
 }
 function Key([byte[]]$keys) { foreach ($k in $keys) { [Native]::keybd_event($k, 0, 0, [IntPtr]::Zero) }; Start-Sleep -Milliseconds 50; [array]::Reverse($keys); foreach ($k in $keys) { [Native]::keybd_event($k, 0, 2, [IntPtr]::Zero) }; Start-Sleep -Milliseconds 600 }
-function Load($name) { $process.Refresh(); $before = $process.TotalProcessorTime; $start = Get-Date; Start-Sleep -Seconds 6; $process.Refresh(); $share = ($process.TotalProcessorTime - $before).TotalSeconds / ((Get-Date) - $start).TotalSeconds * 100; Note ("Last {0}: {1:0.0} % eines Kerns, {2:0} MB" -f $name, $share, ($process.WorkingSet64 / 1MB)) }
+function Load($name) { $process.Refresh(); $before = $process.TotalProcessorTime; $start = Get-Date; Start-Sleep -Seconds 6; $process.Refresh(); $share = ($process.TotalProcessorTime - $before).TotalSeconds / ((Get-Date) - $start).TotalSeconds * 100; Note ("Last {0}: {1:0.0} % eines Kerns, {2:0} MB" -f $name, $share, ($process.WorkingSet64 / 1MB))
+  # Hängt die Oberfläche, sagt die Aufrufkette, woran.
+  if ($share -gt 80 -and (Get-Command dotnet-stack -ErrorAction SilentlyContinue)) { for ($pass = 1; $pass -le 3; $pass++) { dotnet-stack report -p $process.Id | Out-File (Join-Path $Output "stapel-$name-$pass.txt") -Encoding utf8; Start-Sleep -Milliseconds 300 } } }
 
 $folder = Join-Path $env:APPDATA 'AF.MIXER'
 New-Item -ItemType Directory -Force $folder | Out-Null

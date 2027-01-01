@@ -37,6 +37,8 @@ jobs:
         timeout-minutes: 15
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
+          dotnet tool install -g dotnet-stack | Out-Null
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
           $program = Get-ChildItem quelle\src\AF.Mixer.App\bin\Release -Recurse -Filter AF.Mixer.exe | Select-Object -First 1
           "{0:0} MB" -f ((Get-ChildItem $program.DirectoryName -Recurse | Measure-Object Length -Sum).Sum / 1MB)
           powershell -ExecutionPolicy Bypass -File skript\tools\avalonia\drive.ps1 -Program $program.FullName -Output "$pwd\bilder\${{ matrix.fassung }}"
