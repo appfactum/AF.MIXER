@@ -60,9 +60,12 @@ jobs:
           screen=$(displayplacer list | sed -n 's/^Persistent screen id: //p' | head -1)
           displayplacer "id:$screen res:1920x1080 scaling:off" || displayplacer list | head -60
           # Mitschneiden von Programmen ohne Nachfrage (nur auf diesem Prüfrechner).
-          for program in /bin/bash /usr/local/opt/runner/provisioner/provisioner /opt/off/opt/runner/provisioner/provisioner "$(which dotnet)"; do
-            sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "INSERT OR REPLACE INTO access VALUES('kTCCServiceAudioCapture','$program',1,2,4,1,NULL,NULL,0,'UNUSED',NULL,0,1687786159,NULL,NULL,'UNUSED',1687786159);" || true
-          done
+          copy="INSERT OR REPLACE INTO access SELECT 'kTCCServiceAudioCapture', client, client_type, 2, auth_reason, auth_version, csreq, policy_id, indirect_object_identifier_type, indirect_object_identifier, indirect_object_code_identity, flags, last_modified, pid, pid_version, boot_uuid, last_reminded FROM access WHERE service IN ('kTCCServiceMicrophone', 'kTCCServiceScreenCapture');"
+          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "$copy" || true
+          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "$copy" || true
+          sudo killall tccd || true
+          mkdir -p "$PWD/bilder/macos-${{ matrix.architektur }}"
+          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "SELECT service, client, auth_value FROM access" > "$PWD/bilder/macos-${{ matrix.architektur }}/erlaubnisse.txt" || true
           hdiutil attach -quiet pakete/AF.MIXER-*-macos-${{ matrix.architektur }}.dmg
           cp -R "/Volumes/AF.MIXER/AF.MIXER.app" /Applications/
           codesign --verify --deep --strict --verbose=1 /Applications/AF.MIXER.app
@@ -84,9 +87,20 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: |
-          dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release --filter "FullyQualifiedName!~Tests.Mac." 2>&1 | grep -v ": warning"
+          mkdir -p bilder/macos-tests
+          dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release --filter "FullyQualifiedName!~Tests.Mac." \
+            --blame-hang-timeout 4m --blame-hang-dump-type none --logger "console;verbosity=normal" 2>&1 | grep -v ": warning" > bilder/macos-tests/tests-alle.txt
+          result=${PIPESTATUS[0]}
+          grep -E "^ +Failed |Total tests|Passed:|hang|Aborted" bilder/macos-tests/tests-alle.txt
+          exit $result
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilder-tests
+          path: bilder
+          retention-days: 3
   ablage:
-    needs: lauf
+    needs: [lauf, tests]
     if: always()
     runs-on: ubuntu-latest
     permissions:

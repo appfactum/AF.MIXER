@@ -9,6 +9,7 @@ import array
 import json
 import math
 import pathlib
+import shutil
 import subprocess
 import sys
 import time
@@ -101,6 +102,9 @@ def motion(name, x, y, width, height):
 
 
 def sound(name, seconds=6):
+    if shutil.which("sox") is None:
+        note("Ton: sox fehlt")
+        return
     recorder = subprocess.run(["sox", "-q", "-t", "coreaudio", "BlackHole 2ch", "-t", "f32", "-r", "48000", "-c", "2", "-", "trim", "0", str(seconds)], capture_output=True)
     samples = array.array("f", recorder.stdout[: len(recorder.stdout) // 8 * 8])
     if not samples:

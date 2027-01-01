@@ -8,7 +8,7 @@ system_profiler SPAudioDataType > "$output/ton.txt"
 SwitchAudioSource -s "BlackHole 2ch" | tee -a "$output/ton.txt"
 SwitchAudioSource -t system -s "BlackHole 2ch"
 python3 tools/macos/drive.py "$application" "$output"
-sh tests/native/build.sh "$(mktemp -d)" 2>&1 | grep -E "error|warning: unk" | head -20
+sh tests/native/build.sh "$(mktemp -d)" > "$output/testplugin.txt" 2>&1
 mkdir -p tests/AF.Mixer.Tests/bin/Release/net10.0
 cp "$application/Contents/MacOS/libmp3lame.dylib" tests/AF.Mixer.Tests/bin/Release/net10.0/
 dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release --filter "FullyQualifiedName~Tests.Mac." --logger "console;verbosity=detailed" > "$output/tests-mac.txt" 2>&1

@@ -87,7 +87,10 @@ internal sealed class ForeignDataObject(IDataTransfer transfer) : IDataObject
 /// <summary>Ziehen und Ablegen mit den Aufrufen von WPF.</summary>
 public static class DragDropExtensions
 {
-    private static readonly DataFormat<string> s_marker = DataFormat.CreateInProcessFormat<string>("AF.Mixer.Drag");
+    // macOS zieht nur, was auch in der Zwischenablage stehen könnte; ohne solchen Eintrag bricht es das ganze Programm ab.
+    private static readonly DataFormat<string> s_marker = OperatingSystem.IsMacOS()
+        ? DataFormat.CreateStringApplicationFormat("AF.Mixer.Drag")
+        : DataFormat.CreateInProcessFormat<string>("AF.Mixer.Drag");
     private static DataObject? s_current;
 
     extension(DragDrop)
