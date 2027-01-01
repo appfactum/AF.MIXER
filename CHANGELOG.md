@@ -2,6 +2,11 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## Visualizer: Nachtzug
+
+- **Neuer Stil „Nachtzug“:** Ein U-Bahn-Zug aus Neon-Umrissen fährt durch eine Station, unter den Fenstern steht der Songtitel als buntes Graffiti. Jeder Wagen gehört einer Spur: Seine Fenster leuchten mit ihren Noten auf, die Fahrgäste nicken im Takt.
+- **Station:** Zug und Schriftzug spiegeln sich im nassen Bahnsteig, über dem Dach stehen Neonröhren als Spektrum, und die Snare schlägt Funken aus den Schienen.
+
 ## Visualizer: Flipper
 
 - **Neuer Stil „Flipper“:** Ein Flippertisch aus Neonröhren in einer dunklen Spielhalle. Die Kugel spielt die Melodie: Auf jedem Ton trifft sie einen Bumper, eine Schleuder oder eine Zielscheibe, hohe Töne liegen oben auf dem Tisch. In Pausen schlagen die Flipperfinger sie im Takt zurück.

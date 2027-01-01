@@ -2511,3 +2511,9 @@ Der Editor folgt im nächsten Schritt; bis dahin zeigt das Instrumentfenster die
 - [ ] 247.1 Stil „Flipper“ bei laufendem Song im Vollbild: Die Kugel trifft hörbar auf den Tönen der Melodie, alles läuft flüssig, der Ton bleibt ohne Aussetzer.
 - [ ] 247.2 In einer Pause der Melodie schlagen die Flipperfinger die Kugel im Takt zurück.
 - [ ] 247.3 Die Leuchttafel zeigt den Songtitel lesbar, der Punktestand steigt und stimmt nach einem Sprung im Song wieder.
+
+## 248. Visualizer: Nachtzug
+
+- [ ] 248.1 Stil „Nachtzug“ bei laufendem Song im Vollbild: Der Zug fährt flüssig durch, der Ton bleibt ohne Aussetzer.
+- [ ] 248.2 Die Fenster eines Wagens leuchten mit den Noten seiner Spur, die Fahrgäste nicken auf dem Schlag.
+- [ ] 248.3 Kurzer und langer Songtitel, auch mit Umlauten: Das Graffiti ist lesbar und spiegelt sich im Bahnsteig.

@@ -194,6 +194,19 @@ internal sealed class NeonTubes(TiltedSpace space = default) : IDisposable
         clear();
     }
 
+    /// <summary>Zeichnet die gesammelten Röhren nur als verschwommenes Spiegelbild und vergisst sie.</summary>
+    /// <param name="painter">Zeichner.</param>
+    /// <param name="area">Bereich.</param>
+    /// <param name="softness">Weite des Verlaufs.</param>
+    /// <param name="opacity">Deckkraft.</param>
+    public void DrawReflection(VisualPainter painter, SKRect area, float softness, float opacity)
+    {
+        painter.IsAdditive = true;
+        painter.Blurred(softness, area, () => drawHalo(painter, 1.7f, opacity));
+        painter.IsAdditive = false;
+        clear();
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {

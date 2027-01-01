@@ -22766,6 +22766,12 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="Visualizer_StyleInfo_pinball" xml:space="preserve">
     <value>A pinball table made of neon tubes. The ball hits a target on every note of the melody, high notes sit at the top. The playfield lamps show the other tracks, the backbox shows title and score.</value>
   </data>
+  <data name="Visualizer_Style_nighttrain" xml:space="preserve">
+    <value>Night train</value>
+  </data>
+  <data name="Visualizer_StyleInfo_nighttrain" xml:space="preserve">
+    <value>A subway train made of neon lines passes through a station. Each car belongs to a track, its windows light up with the notes, with the song title below as graffiti. Everything is reflected in the wet platform.</value>
+  </data>
   <data name="Visualizer_Style_techno" xml:space="preserve">
     <value>Techno</value>
   </data>

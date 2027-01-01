@@ -22,7 +22,9 @@ internal sealed class GraffitiLettering : IDisposable
     private readonly List<Line> _lines = [];
 
     /// <summary>Formt den Titel; nach drei Zeilen rücken die Wörter enger zusammen.</summary>
-    public GraffitiLettering(string title)
+    /// <param name="title">Titel.</param>
+    /// <param name="maximumLines">So viele Zeilen sind erlaubt.</param>
+    public GraffitiLettering(string title, int maximumLines = MaximumLines)
     {
         List<string> words = [.. title.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)];
         if (words.Count == 0)
@@ -31,7 +33,7 @@ internal sealed class GraffitiLettering : IDisposable
         }
 
         int seed = 1;
-        foreach (string text in linesOf(words))
+        foreach (string text in linesOf(words, maximumLines))
         {
             Line line = shapeLine(text, ref seed);
             if (line.Letters.Count > 0)
@@ -40,6 +42,9 @@ internal sealed class GraffitiLettering : IDisposable
             }
         }
     }
+
+    /// <summary>Breite geteilt durch Höhe der breitesten Zeile.</summary>
+    public float Ratio => _lines.Count == 0 ? 1f : _lines.Max(line => line.Bounds.Width / line.Bounds.Height);
 
     /// <summary>Sprüht den Schriftzug mittig in einen Bereich.</summary>
     public void Draw(SKCanvas canvas, SKRect area, VisualColors colors)
@@ -89,11 +94,11 @@ internal sealed class GraffitiLettering : IDisposable
     }
 
     // Kurze Titel stehen in einer Zeile. Sonst die Aufteilung, bei der die längste Zeile am kürzesten ist.
-    private static List<string> linesOf(List<string> words)
+    private static List<string> linesOf(List<string> words, int maximumLines)
     {
         const int ShortTitle = 11;
         int length = words.Sum(word => word.Length + 1) - 1;
-        int lineCount = Math.Min(Math.Min(MaximumLines, words.Count), length <= ShortTitle ? 1 : length <= 26 ? 2 : 3);
+        int lineCount = Math.Min(Math.Min(maximumLines, words.Count), length <= ShortTitle ? 1 : length <= 26 ? 2 : 3);
         int limit = Math.Max(words.Max(word => word.Length), length / lineCount);
         while (true)
         {

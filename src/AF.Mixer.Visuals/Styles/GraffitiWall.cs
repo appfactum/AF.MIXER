@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using SkiaSharp;
 
 namespace AF.Mixer.Visuals.Styles;
@@ -12,31 +11,15 @@ internal static class GraffitiWall
     /// <summary>Unterkante der Wand im Bild.</summary>
     public const float Foot = 620f;
 
-    private const int MaximumPictures = 4;
     private const int PixelWidth = (int)VisualStyle.Width;
     private const int PixelHeight = (int)VisualStyle.Height;
 
     private static readonly SKSamplingOptions Sharp = new(SKFilterMode.Linear);
 
-    private static readonly ConcurrentDictionary<Key, Lazy<SKImage>> s_pictures = new();
+    private static readonly TitlePictures s_pictures = new(4, create);
 
     /// <summary>Das Bild zu Titel und Farben; mehrere Zeichen-Threads teilen es sich.</summary>
-    public static SKImage For(string title, VisualColors colors)
-    {
-        Key key = new(title, colors.Dark, colors.Middle, colors.Of(0), colors.Of(1), colors.Of(2), colors.Of(3), colors.Of(4));
-        if (s_pictures.TryGetValue(key, out Lazy<SKImage>? known))
-        {
-            return known.Value;
-        }
-
-        // Ein anderer Thread kann ein altes Bild gerade noch zeichnen: Freigegeben wird es erst von der Speicherbereinigung.
-        if (s_pictures.Count >= MaximumPictures)
-        {
-            s_pictures.Clear();
-        }
-
-        return s_pictures.GetOrAdd(key, _ => new Lazy<SKImage>(() => create(title, colors))).Value;
-    }
+    public static SKImage For(string title, VisualColors colors) => s_pictures.For(title, colors);
 
     private static SKImage create(string title, VisualColors colors)
     {
@@ -220,6 +203,4 @@ internal static class GraffitiWall
             }
         }
     }
-
-    private readonly record struct Key(string Title, SKColor Dark, SKColor Middle, SKColor First, SKColor Second, SKColor Third, SKColor Fourth, SKColor Fifth);
 }

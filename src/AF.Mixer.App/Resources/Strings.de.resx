@@ -22767,6 +22767,12 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   <data name="Visualizer_StyleInfo_pinball" xml:space="preserve">
     <value>Ein Flippertisch aus Neonröhren. Auf jedem Ton der Melodie trifft die Kugel ein Ziel, hohe Töne liegen oben. Die Lampen im Spielfeld zeigen die anderen Spuren, auf der Leuchttafel stehen Titel und Punkte.</value>
   </data>
+  <data name="Visualizer_Style_nighttrain" xml:space="preserve">
+    <value>Nachtzug</value>
+  </data>
+  <data name="Visualizer_StyleInfo_nighttrain" xml:space="preserve">
+    <value>Ein U-Bahn-Zug aus Neonlinien fährt durch eine Station. Jeder Wagen gehört einer Spur, seine Fenster leuchten mit ihren Noten, darunter steht der Songtitel als Graffiti. Alles spiegelt sich im nassen Bahnsteig.</value>
+  </data>
   <data name="Visualizer_Style_techno" xml:space="preserve">
     <value>Techno</value>
   </data>
