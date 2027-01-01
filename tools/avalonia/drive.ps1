@@ -63,8 +63,9 @@ if ($window) {
   $handle = [IntPtr][long]($window -split '\|')[0]
   Start-Sleep -Seconds 6
   # Avalonia-Fenster haben unter Windows einen unsichtbaren Rand von 8 Punkten; der sichtbare Teil soll gleich liegen.
-  $border = if ($window -match 'x916') { 8 } else { 0 }
-  [Native]::SetWindowPos($handle, [IntPtr]::Zero, -$border, -$border, 1600 + 2 * $border, 950 + 2 * $border, 0x40) | Out-Null
+  $border = if ($window -match '1456x') { 8 } else { 0 }
+  $top = if ($window -match 'x916') { 8 } else { 0 }
+  [Native]::SetWindowPos($handle, [IntPtr]::Zero, -$border, -$top, 1600 + 2 * $border, 950 + $border + $top, 0x40) | Out-Null
   [Native]::SetForegroundWindow($handle) | Out-Null
   Start-Sleep -Seconds 3; MoveMouse 760 700; Shot 'hauptfenster'; Load 'Ruhe'
   Click 62 21; Shot 'menue-projekt'; Key 0x1B; Key 0x1B
@@ -102,7 +103,7 @@ if ($window) {
   Key 0x11, 0x4F; Start-Sleep -Seconds 6; Shot 'datei-oeffnen'; Key 0x1B; Start-Sleep -Seconds 1; Shot 'datei-zu'
   Key 0x11, 0x45; Start-Sleep -Seconds 2; Shot 'export'; Key 0x1B; Start-Sleep -Seconds 1; Shot 'export-zu'
   Click 760 21 2; Start-Sleep -Seconds 2; Shot 'maximiert'; Click 760 21 2; Start-Sleep -Seconds 2; Shot 'wiederhergestellt'
-  Drag 760 21 800 60; Shot 'fenster-verschoben'; Drag 800 60 760 21
+  Drag 760 21 800 60; Shot 'fenster-verschoben'; MoveMouse 800 60; Drag 800 60 760 21; MoveMouse 1420 21; Start-Sleep -Milliseconds 800; MoveMouse 1535 21; Start-Sleep -Seconds 2; Shot 'maximieren-auswahl'; MoveMouse 800 500; Start-Sleep -Seconds 1; Drag 1599 500 1500 500; Shot 'schmaler'; Drag 1499 500 1599 500
   Click 1232 21; Start-Sleep -Seconds 2; Shot 'hell'; Click 145 123; Start-Sleep -Seconds 1; Shot 'hell-mixer'; Click 1355 21; Start-Sleep -Seconds 2; Shot 'englisch'; Click 1517 75; Start-Sleep -Seconds 1; Click 62 123; Start-Sleep -Seconds 1; Shot 'experte'
   $process.Refresh(); Note "läuft noch: $(-not $process.HasExited)"
   if (-not $process.HasExited) { $process.CloseMainWindow() | Out-Null; Start-Sleep -Seconds 4; Shot 'schliessen' }

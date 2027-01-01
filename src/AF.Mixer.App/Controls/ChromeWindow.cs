@@ -31,6 +31,8 @@ public class ChromeWindow : Window
     public static readonly StyledProperty<Thickness> FramePaddingProperty = DependencyProperty.Register<ChromeWindow, Thickness>(
         nameof(FramePadding), new PropertyMetadata(default(Thickness)));
 
+    private static readonly Avalonia.Styling.ControlTheme s_noDecorations = new(typeof(Avalonia.Controls.Chrome.WindowDrawnDecorations));
+
     private const int DwmWindowCornerPreferenceAttribute = 33;
     private const int DwmWindowCornerPreferenceRound = 2;
 
@@ -38,7 +40,10 @@ public class ChromeWindow : Window
     public ChromeWindow()
     {
         this.SetResourceReference(ThemeProperty, "Window.Chrome");
-        WindowDecorations = Avalonia.Controls.WindowDecorations.BorderOnly;
+        // Der Inhalt reicht über die ganze Fläche; Windows behält Schatten, Größenrand, Andocken und Fensteranordnung.
+        // Die Titelzeile zeichnet die Vorlage selbst, deshalb ist die von Avalonia leer.
+        ExtendClientAreaToDecorationsHint = true;
+        WindowDecorationsTheme = s_noDecorations;
         StateChanged += (_, _) => UpdateFramePadding();
         DpiChanged += (_, _) => UpdateFramePadding();
         SourceInitialized += (_, _) =>
