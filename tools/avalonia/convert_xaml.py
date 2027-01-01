@@ -490,6 +490,8 @@ class Converter:
             button.set("IsHitTestVisible", "False")
             button.set("IsChecked", "{Binding IsDropDownOpen, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}")
             button.set(C + "HoverSource.Of", "{Binding RelativeSource={RelativeSource TemplatedParent}}")
+            # Alle Teile lassen die Maus durch; ohne Fläche dahinter bekäme das Auswahlfeld selbst keinen Klick.
+            button.getparent().set("Background", "Transparent")
 
     def template_MenuItem(self, template):
         for text in template.iter(W + "TextBlock"):

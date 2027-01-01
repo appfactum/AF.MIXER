@@ -130,7 +130,22 @@ public class ChromeWindow : Window
         setRole(e, "PART_TitleBar", Avalonia.Input.WindowDecorationsElementRole.TitleBar);
         setRole(e, "PART_MinimizeButton", Avalonia.Input.WindowDecorationsElementRole.MinimizeButton);
         setRole(e, "PART_MaximizeButton", Avalonia.Input.WindowDecorationsElementRole.MaximizeButton);
+        setRole(e, "PART_RestoreButton", Avalonia.Input.WindowDecorationsElementRole.MaximizeButton);
         setRole(e, "PART_CloseButton", Avalonia.Input.WindowDecorationsElementRole.CloseButton);
+
+        // Die Rolle sagt Windows nur, was ein Knopf ist; was er tut, steht hier.
+        onClick(e, "PART_MinimizeButton", () => SystemCommands.MinimizeWindow(this));
+        onClick(e, "PART_MaximizeButton", () => SystemCommands.MaximizeWindow(this));
+        onClick(e, "PART_RestoreButton", () => SystemCommands.RestoreWindow(this));
+        onClick(e, "PART_CloseButton", () => SystemCommands.CloseWindow(this));
+    }
+
+    private static void onClick(Avalonia.Controls.Primitives.TemplateAppliedEventArgs templateArguments, string partName, Action action)
+    {
+        if (templateArguments.NameScope.Find(partName) is ButtonBase button)
+        {
+            button.Click += (_, _) => action();
+        }
     }
 
     private static void setRole(Avalonia.Controls.Primitives.TemplateAppliedEventArgs templateArguments, string partName, Avalonia.Input.WindowDecorationsElementRole role)

@@ -12,6 +12,9 @@ public static class Native {
   [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, IntPtr extra);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr w, IntPtr a, int x, int y, int cx, int cy, uint f);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr w);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr w, int c);
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr w);
+  [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr w);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr w);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr w, out uint p);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr w, StringBuilder t, int n);
@@ -76,7 +79,7 @@ if ($window) {
   Click 620 350 2; Shot 'doppelklick-spur'; Key 0x1B
   Drag 1420 440 700 370 'klang-ziehen'; Shot 'klang-abgelegt'
   Click 84 75; Start-Sleep -Seconds 1; Shot 'wiedergabe'; Load 'Wiedergabe'; Click 124 75
-  Click 145 123; Start-Sleep -Seconds 1; Shot 'mixer'
+  Click 145 123; Start-Sleep -Seconds 1; Shot 'mixer'; Click 1128 222; Shot 'anzeige-liste'; Click 1100 300; Start-Sleep -Milliseconds 500; Shot 'anzeige-gewaehlt'
   Click 242 123; Start-Sleep -Seconds 1; Shot 'spielplatz'
   Click 330 123; Start-Sleep -Seconds 1; Shot 'automation'
   Click 412 123; Start-Sleep -Seconds 1; Shot 'routing'
@@ -115,8 +118,11 @@ if ($window) {
   Click 1420 184; Start-Sleep -Seconds 1; Shot 'loops'
   Click 1485 184; Start-Sleep -Seconds 1; Shot 'dateien'
   Click 1545 184; Start-Sleep -Seconds 1; Shot 'plugins'
+  Click 1410 184; Click 1385 328; Shot 'filter-liste'; Click 1385 425; Shot 'filter-gewaehlt'
+  Click 1535 21; Start-Sleep -Seconds 1; Note "maximiert: $([Native]::IsZoomed($handle))"; Click 1855 21; Start-Sleep -Seconds 1; Note "wieder normal: $(-not [Native]::IsZoomed($handle))"
+  Click 1490 21; Start-Sleep -Seconds 1; Note "minimiert: $([Native]::IsIconic($handle))"; [Native]::ShowWindow($handle, 9) | Out-Null; Start-Sleep -Seconds 1; [Native]::SetForegroundWindow($handle) | Out-Null
   $process.Refresh(); Note "läuft noch: $(-not $process.HasExited)"
-  if (-not $process.HasExited) { $process.CloseMainWindow() | Out-Null; Start-Sleep -Seconds 4; Shot 'schliessen' }
+  if (-not $process.HasExited) { Click 1580 21; Start-Sleep -Seconds 4; Shot 'schliessen'; $process.Refresh(); Note "geschlossen mit X: $($process.HasExited)"; if (-not $process.HasExited) { $process.CloseMainWindow() | Out-Null; Start-Sleep -Seconds 4 } }
 }
 $diagnose = "$env:LOCALAPPDATA\AF.MIXER\diagnose.txt"
 if (Test-Path $diagnose) { Copy-Item $diagnose (Join-Path $Output 'diagnose.txt') }

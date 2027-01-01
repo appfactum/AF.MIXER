@@ -151,10 +151,24 @@ public static partial class Mouse
     // nicht ausdrücklich festhalten, wird das zurückgenommen; die Schaltflächen von Avalonia brauchen es.
     private static void releaseImplicitCapture(PointerPressedEventArgs pressed)
     {
-        if (Captured is null && pressed.Pointer.Captured is AF.Mixer.Wpf.IWpfElement)
+        if (Captured is null && pressed.Pointer.Captured is AF.Mixer.Wpf.IWpfElement and Visual element && !isPartOfPressable(element))
         {
             pressed.Pointer.Capture(null);
         }
+    }
+
+    // Bilder und Symbole in einer Schaltfläche: Ohne das Festhalten käme dort kein Klick an.
+    private static bool isPartOfPressable(Visual element)
+    {
+        for (Visual? parent = element.GetVisualParent(); parent is not null; parent = parent.GetVisualParent())
+        {
+            if (parent is Button or ComboBox or Avalonia.Controls.Primitives.Thumb)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static MouseButtonState stateOf(int virtualKey, bool? isTrackedAsPressed)

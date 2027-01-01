@@ -1478,7 +1478,7 @@
     <Setter Property="FocusAdorner" Value="{StaticResource FocusVisual.Accent}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ComboBox">
-        <wpf:WpfGrid>
+        <wpf:WpfGrid Background="Transparent">
           <ToggleButton Theme="{StaticResource ToggleButton.ComboBox}" IsChecked="{Binding IsDropDownOpen, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
                         IsHitTestVisible="False" wpf:HoverSource.Of="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
           <ContentPresenter Margin="10,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}"
@@ -1536,7 +1536,7 @@
     <Setter Property="ItemContainerTheme" Value="{StaticResource ComboBoxItem.Compact}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ComboBox">
-        <wpf:WpfGrid>
+        <wpf:WpfGrid Background="Transparent">
           <ToggleButton Theme="{StaticResource ToggleButton.ComboBoxCompact}"
                         IsChecked="{Binding IsDropDownOpen, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" IsHitTestVisible="False"
                         wpf:HoverSource.Of="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
