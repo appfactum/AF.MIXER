@@ -15,8 +15,11 @@ namespace System.Windows.Media
             return new DpiScale(scale, scale);
         }
 
-        /// <summary>Übergeordnetes Element; über die Grenze eines Popups hinweg null, wie in WPF.</summary>
-        public static AvaloniaObject? GetParent(AvaloniaObject element) => (element as Visual)?.GetVisualParent();
+        /// <summary>
+        /// Übergeordnetes Element; über die Grenze eines Popups hinweg null, wie in WPF. Ein Fenster liegt in Avalonia noch
+        /// in einer Hülle, die wieder auf das Fenster verweist – ohne diese Grenze liefe die Suche nach oben im Kreis.
+        /// </summary>
+        public static AvaloniaObject? GetParent(AvaloniaObject element) => element is TopLevel ? null : (element as Visual)?.GetVisualParent();
 
         /// <summary>Anzahl der Kinder.</summary>
         public static int GetChildrenCount(AvaloniaObject element) => element is Visual visual ? childrenOf(visual).Count : 0;

@@ -31,7 +31,8 @@ internal static class SlotClipping
     {
         Rect available = slot.Deflate(child.Margin);
         Rect bounds = child.Bounds;
-        bool isTooLarge = bounds.Width > Math.Max(0.0, available.Width) + Tolerance || bounds.Height > Math.Max(0.0, available.Height) + Tolerance;
+        bool isTooLarge = bounds.Width > Math.Max(0.0, available.Width) + Tolerance || bounds.Height > Math.Max(0.0, available.Height) + Tolerance
+            || (!child.ClipToBounds && hasOverflowingContent(child, bounds.Size));
         if (isTooLarge)
         {
             // Ohne Platz ist nichts zu sehen; eine leere Form beschnitte in Avalonia gar nicht.
@@ -45,6 +46,35 @@ internal static class SlotClipping
             child.ClearValue(Visual.ClipProperty);
             child.ClearValue(s_hasSlotClipProperty);
         }
+    }
+
+    // Ein Stapel meldet in Avalonia nur den Platz, den er bekommen hat; was nicht passt, ragt trotzdem heraus.
+    private static bool hasOverflowingContent(Control element, Size size)
+    {
+        if (element is Decorator { Child: Control content })
+        {
+            return isOverflowing(content, size);
+        }
+
+        if (element is Panel and not Canvas)
+        {
+            foreach (Control child in ((Panel)element).Children)
+            {
+                if (child.IsVisible && isOverflowing(child, size))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool isOverflowing(Control content, Size size)
+    {
+        Rect bounds = content.Bounds;
+        return bounds.Bottom > size.Height + Tolerance || bounds.Right > size.Width + Tolerance
+            || (content is StackPanel or Grid or DockPanel && !content.ClipToBounds && hasOverflowingContent(content, bounds.Size));
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_PreviousArrange")]

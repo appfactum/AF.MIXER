@@ -100,15 +100,19 @@ public sealed class BrandHero : WpfElement
     protected override void OnRender(DrawingContext drawingContext)
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
-        double width = ActualWidth;
-        double height = ActualHeight;
+        Paint(drawingContext, ActualWidth, ActualHeight, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+    }
+
+    /// <summary>Zeichnet das Markenbild in der angegebenen Größe (auch ohne Fenster, für den Startbildschirm).</summary>
+    public void Paint(DrawingContext drawingContext, double width, double height, double pixelsPerDip)
+    {
+        ArgumentNullException.ThrowIfNull(drawingContext);
         if (width < 120.0 || height < 80.0)
         {
             return;
         }
 
         double time = IsAnimated ? _clock.Elapsed.TotalSeconds : 0.0;
-        double pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         BrandPalette palette = _palette;
 
         // Grund: Lichtschein oben links, zum Rand hin die Grundfläche.

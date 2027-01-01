@@ -49,95 +49,43 @@ public static class BusyIndicatorHost
 
             const double PanelWidth = 420.0;
             const double PanelHeight = 132.0;
-            const double LineWidth = PanelWidth - 48.0;
-            Rectangle runner = new()
-            {
-                Width = 96.0,
-                Height = 3.0,
-                RadiusX = 1.5,
-                RadiusY = 1.5,
-                Fill = new SolidColorBrush(palette.Accent),
-                HorizontalAlignment = HorizontalAlignment.Left,
-                RenderTransform = new TranslateTransform(isAnimated ? -96.0 : (LineWidth - 96.0) / 2.0, 0.0),
-            };
-            Grid track = new() { Height = 3.0, Width = LineWidth, ClipToBounds = true, Margin = new Thickness(0, 16, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
-            track.Children.Add(new Rectangle { Fill = new SolidColorBrush(palette.Edge), RadiusX = 1.5, RadiusY = 1.5 });
-            track.Children.Add(runner);
-            StackPanel content = new() { Margin = new Thickness(24, 22, 24, 22) };
-            content.Children.Add(new TextBlock
-            {
-                Text = title,
-                FontFamily = new FontFamily("Space Grotesk, Inter, Segoe UI"),
-                FontSize = 17.0,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = new SolidColorBrush(palette.Text),
-                TextTrimming = TextTrimming.CharacterEllipsis,
-            });
-            content.Children.Add(new TextBlock
-            {
-                Text = detail,
-                FontFamily = new FontFamily("Inter, Segoe UI"),
-                FontSize = 12.5,
-                Margin = new Thickness(0, 6, 0, 0),
-                Foreground = new SolidColorBrush(palette.TextSecondary),
-                TextTrimming = TextTrimming.CharacterEllipsis,
-            });
-            content.Children.Add(track);
-            Window window = new()
-            {
-                Title = title,
-                Width = PanelWidth,
-                Height = PanelHeight,
-                WindowStyle = WindowStyle.None,
-                ResizeMode = ResizeMode.NoResize,
-                ShowInTaskbar = false,
-                ShowActivated = false,
-                Topmost = true,
-                Focusable = false,
-                IsHitTestVisible = false,
-                Background = new SolidColorBrush(palette.SurfaceRaised),
-                Content = new Border { BorderBrush = new SolidColorBrush(palette.Edge), BorderThickness = new Thickness(1), Child = content },
-            };
-            if (ownerBounds is { IsEmpty: false, Width: > 0, Height: > 0 })
-            {
-                window.WindowStartupLocation = WindowStartupLocation.Manual;
-                window.Left = ownerBounds.Left + ((ownerBounds.Width - PanelWidth) / 2.0);
-                window.Top = ownerBounds.Top + ((ownerBounds.Height - PanelHeight) / 2.0);
-            }
-            else
-            {
-                window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            }
-
-            AutomationProperties.SetName(window, title + " – " + detail);
-            if (isAnimated)
-            {
-                // Die Linie läuft von links nach rechts durch und beginnt von vorn.
-                DoubleAnimation run = new(-96.0, LineWidth, new Duration(TimeSpan.FromMilliseconds(1300)))
+            const double Inset = 24.0;
+            const double LineWidth = PanelWidth - (Inset * 2.0);
+            const double RunnerWidth = 96.0;
+            FormattedText createText(string text, string fontFamily, double size, FontWeight weight, Color color, double scale)
+                => new(text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+                    new Typeface(new FontFamily(fontFamily), FontStyles.Normal, weight, FontStretches.Normal), size, new SolidColorBrush(color), scale)
                 {
-                    IsEndless = true,
-                    EasesInOut = true,
+                    MaxTextWidth = LineWidth,
+                    MaxLineCount = 1,
+                    Trimming = TextTrimming.CharacterEllipsis,
                 };
-                ((TranslateTransform)runner.RenderTransform!).BeginAnimation(TranslateTransform.XProperty, run);
-            }
-
-            Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
-            Stopwatch shownSince = Stopwatch.StartNew();
-            window.Show();
-
-            // Auf das Ende warten, ohne die eigene Nachrichtenschleife anzuhalten.
-            DispatcherTimer watch = new() { Interval = TimeSpan.FromMilliseconds(40) };
-            watch.Tick += (_, _) =>
-            {
-                if (session.Closed.IsSet && shownSince.Elapsed >= MinimumTime)
+            long shownSince = Stopwatch.GetTimestamp();
+            ThreadedPictureWindow.Run(
+                title + " – " + detail,
+                new Size(PanelWidth, PanelHeight),
+                ownerBounds,
+                (drawingContext, scale) =>
                 {
-                    watch.Stop();
-                    window.Close();
-                    dispatcher.InvokeShutdown();
-                }
-            };
-            watch.Start();
-            dispatcher.MainLoop(CancellationToken.None);
+                    drawingContext.DrawRectangle(new SolidColorBrush(palette.SurfaceRaised), new Pen(new SolidColorBrush(palette.Edge), 1.0),
+                        new Rect(0.5, 0.5, PanelWidth - 1.0, PanelHeight - 1.0));
+                    FormattedText titleText = createText(title, "Space Grotesk, Inter, Segoe UI", 17.0, FontWeights.SemiBold, palette.Text, scale);
+                    drawingContext.DrawText(titleText, new Point(Inset, 23.0));
+                    FormattedText detailText = createText(detail, "Inter, Segoe UI", 12.5, FontWeights.Normal, palette.TextSecondary, scale);
+                    double detailTop = 23.0 + titleText.Height + 6.0;
+                    drawingContext.DrawText(detailText, new Point(Inset, detailTop));
+
+                    // Die Linie läuft von links nach rechts durch und beginnt von vorn.
+                    Rect track = new(Inset, detailTop + detailText.Height + 16.0, LineWidth, 3.0);
+                    drawingContext.DrawRoundedRectangle(new SolidColorBrush(palette.Edge), null, track, 1.5, 1.5);
+                    double progress = Stopwatch.GetElapsedTime(shownSince).TotalMilliseconds / 1300.0 % 1.0;
+                    double eased = 0.5 - (0.5 * Math.Cos(progress * Math.PI));
+                    double offset = isAnimated ? -RunnerWidth + ((LineWidth + RunnerWidth) * eased) : (LineWidth - RunnerWidth) / 2.0;
+                    drawingContext.PushClip(new RectangleGeometry(track));
+                    drawingContext.DrawRoundedRectangle(new SolidColorBrush(palette.Accent), null, new Rect(track.X + offset, track.Y, RunnerWidth, 3.0), 1.5, 1.5);
+                    drawingContext.Pop();
+                },
+                () => session.Closed.IsSet && Stopwatch.GetElapsedTime(shownSince) >= MinimumTime);
         }
 #pragma warning disable CA1031 // Die Anzeige ist Beiwerk: kein Fehler hier darf das Öffnen eines Projekts stören.
         catch (Exception exception)

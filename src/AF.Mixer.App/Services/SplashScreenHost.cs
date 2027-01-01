@@ -16,11 +16,7 @@ public static class SplashScreenHost
     /// <summary>So lange bleibt der Startbildschirm mindestens stehen (sonst blitzt er auf schnellen Rechnern nur auf).</summary>
     private static readonly TimeSpan _minimumTime = TimeSpan.FromMilliseconds(1200);
 
-    private static readonly object _gate = new();
-    private static Dispatcher? _dispatcher;
-    private static Window? _window;
-    private static Stopwatch? _shownSince;
-    private static bool _isClosed;
+    private static readonly ManualResetEventSlim _closeRequested = new(false);
 
     /// <summary>Öffnet den Startbildschirm (kehrt sofort zurück).</summary>
     /// <param name="palette">Farben des Farbschemas und der Akzentfarbe.</param>
@@ -39,53 +35,7 @@ public static class SplashScreenHost
     }
 
     /// <summary>Schließt den Startbildschirm, sobald die Mindestzeit um ist. Mehrfach aufrufbar.</summary>
-    public static void Close()
-    {
-        Dispatcher? dispatcher;
-        TimeSpan remaining;
-        lock (_gate)
-        {
-            if (_isClosed)
-            {
-                return;
-            }
-
-            _isClosed = true;
-            dispatcher = _dispatcher;
-            remaining = _minimumTime - (_shownSince?.Elapsed ?? _minimumTime);
-        }
-
-        if (dispatcher is null)
-        {
-            // Noch nicht geöffnet: Run() sieht _isClosed und öffnet gar nicht erst.
-            return;
-        }
-
-        dispatcher.BeginInvoke(() =>
-        {
-            if (remaining <= TimeSpan.Zero)
-            {
-                Finish(dispatcher);
-                return;
-            }
-
-            DispatcherTimer timer = new() { Interval = remaining };
-            timer.Tick += (_, _) =>
-            {
-                timer.Stop();
-                Finish(dispatcher);
-            };
-            timer.Start();
-        });
-    }
-
-    // Im Thread des Startbildschirms: Fenster schließen, dann seine Nachrichtenschleife beenden.
-    private static void Finish(Dispatcher dispatcher)
-    {
-        _window?.Close();
-        _window = null;
-        dispatcher.InvokeShutdown();
-    }
+    public static void Close() => _closeRequested.Set();
 
     private static void Run(BrandPalette palette, string statusText, string versionText, bool isAnimated)
     {
@@ -99,33 +49,20 @@ public static class SplashScreenHost
                 VersionText = versionText,
                 IsAnimated = isAnimated,
             };
-            Window window = new()
+            if (_closeRequested.IsSet)
             {
-                Title = "AF.MIXER",
-                Width = 720,
-                Height = 400,
-                WindowStyle = WindowStyle.None,
-                ResizeMode = ResizeMode.NoResize,
-                WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                ShowInTaskbar = false,
-                Background = new SolidColorBrush(palette.Surface),
-                Content = hero,
-            };
-            AutomationProperties.SetName(window, "AF.MIXER – " + statusText);
-            lock (_gate)
-            {
-                if (_isClosed)
-                {
-                    return;
-                }
-
-                _window = window;
-                _dispatcher = Dispatcher.CurrentDispatcher;
-                _shownSince = Stopwatch.StartNew();
+                return;
             }
 
-            window.Show();
-            Dispatcher.CurrentDispatcher.MainLoop(CancellationToken.None);
+            const double Width = 720.0;
+            const double Height = 400.0;
+            long shownSince = Stopwatch.GetTimestamp();
+            ThreadedPictureWindow.Run(
+                "AF.MIXER – " + statusText,
+                new Size(Width, Height),
+                default,
+                (drawingContext, scale) => hero.Paint(drawingContext, Width, Height, scale),
+                () => _closeRequested.IsSet && Stopwatch.GetElapsedTime(shownSince) >= _minimumTime);
         }
 #pragma warning disable CA1031 // Der Startbildschirm ist Zierde: kein Fehler hier darf den Programmstart verhindern.
         catch (Exception exception)

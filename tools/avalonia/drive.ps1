@@ -55,7 +55,7 @@ New-Item -ItemType Directory -Force $folder | Out-Null
 Remove-Item "$env:LOCALAPPDATA\AF.MIXER\diagnose.txt" -ErrorAction SilentlyContinue
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $process = Start-Process $Program -PassThru
-Start-Sleep -Milliseconds 900; Shot 'start'
+foreach ($moment in 1..4) { Start-Sleep -Milliseconds 900; Shot "start-$moment" }
 $window = $null
 while ($clock.Elapsed.TotalSeconds -lt 60 -and -not $window) { Start-Sleep -Milliseconds 100; $window = [Native]::Windows($process.Id) | Where-Object { $_ -match 'x' -and [int](($_ -split '\|')[2] -split '[,x]')[2] -gt 900 } | Select-Object -First 1 }
 Note ("Hauptfenster nach {0:0} ms: {1}" -f $clock.ElapsedMilliseconds, $window)
