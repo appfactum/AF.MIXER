@@ -55,8 +55,7 @@ public sealed unsafe partial class AvFoundationVideoEncoder : IVideoEncoder
         private const nint StatusFailed = 3;
         private const nint StatusCompleted = 2;
 
-        private static readonly nint s_library = ObjectiveC.LoadFramework("AVFoundation");
-
+        private readonly nint _library = ObjectiveC.LoadFramework("AVFoundation");
         private readonly VideoFormat _format;
         private readonly ExportedWaveReader _wave;
         private readonly byte[] _soundBlock;
@@ -195,11 +194,11 @@ public sealed unsafe partial class AvFoundationVideoEncoder : IVideoEncoder
         }
 
         // Werte aus der Bibliothek selbst lesen: Ihr Inhalt ist nicht zugesichert.
-        private static nint constant(string name) => *(nint*)NativeLibrary.GetExport(s_library, name);
+        private nint constant(string name) => *(nint*)NativeLibrary.GetExport(_library, name);
 
         private static nint number(int value) => ObjectiveC.Send(ObjectiveC.Class("NSNumber"), "numberWithInt:", value);
 
-        private static nint dictionary(params ReadOnlySpan<(string Key, nint Value)> entries)
+        private nint dictionary(params ReadOnlySpan<(string Key, nint Value)> entries)
         {
             nint result = ObjectiveC.Send(ObjectiveC.Class("NSMutableDictionary"), "dictionary");
             foreach ((string key, nint value) in entries)
@@ -210,7 +209,7 @@ public sealed unsafe partial class AvFoundationVideoEncoder : IVideoEncoder
             return result;
         }
 
-        private static nint pictureSettings(VideoFormat format) => dictionary(
+        private nint pictureSettings(VideoFormat format) => dictionary(
             ("AVVideoCodecKey", constant("AVVideoCodecTypeH264")),
             ("AVVideoWidthKey", number(format.Width)),
             ("AVVideoHeightKey", number(format.Height)),
@@ -223,7 +222,7 @@ public sealed unsafe partial class AvFoundationVideoEncoder : IVideoEncoder
                 ("AVVideoExpectedSourceFrameRateKey", number(format.FramesPerSecond)),
                 ("AVVideoProfileLevelKey", constant("AVVideoProfileLevelH264HighAutoLevel")))));
 
-        private static nint soundSettings(int sampleRate) => dictionary(
+        private nint soundSettings(int sampleRate) => dictionary(
             ("AVFormatIDKey", number((int)Aac)),
             ("AVSampleRateKey", number(sampleRate)),
             ("AVNumberOfChannelsKey", number(2)),

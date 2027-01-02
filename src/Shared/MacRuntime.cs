@@ -28,7 +28,16 @@ internal static unsafe partial class ObjectiveC
     public static nint LoadFramework(string name) => NativeLibrary.Load("/System/Library/Frameworks/" + name + ".framework/" + name);
 
     /// <summary>Klasse nach Namen; 0, wenn es sie in dieser Fassung von macOS nicht gibt.</summary>
-    public static nint Class(string name) => s_classes.GetOrAdd(name, static className => objc_getClass(className));
+    /// <remarks>Fehlschläge merkt sie sich nicht: Das Framework kann noch geladen werden.</remarks>
+    public static nint Class(string name)
+    {
+        if (!s_classes.TryGetValue(name, out nint found) && (found = objc_getClass(name)) != 0)
+        {
+            s_classes[name] = found;
+        }
+
+        return found;
+    }
 
     /// <summary>Selektor nach Namen.</summary>
     public static nint Selector(string name) => s_selectors.GetOrAdd(name, static selectorName => sel_registerName(selectorName));

@@ -6,6 +6,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root="$here/../.."
 out="$1"
 if [ "$(uname)" = Darwin ]; then
+  mkdir -p "$out"
   # Bundles wie im echten Leben: Info.plist nennt die Programmdatei. Die CLAP-Testplugins bleiben einzelne Dateien.
   bundle() {
     mkdir -p "$out/$1.vst3/Contents/MacOS"
