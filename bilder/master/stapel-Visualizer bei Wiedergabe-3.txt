@@ -1,0 +1,154 @@
+﻿Thread (0x2484):
+  CPU_TIME
+  WindowsBase!System.Windows.Freezable.RemoveContextInformation(class System.Windows.DependencyObject,class System.Windows.DependencyProperty)
+  WindowsBase!System.Windows.Freezable.RemoveInheritanceContext(class System.Windows.DependencyObject,class System.Windows.DependencyProperty)
+  PresentationCore!System.Windows.UIElement.RenderClose(class System.Windows.Media.IDrawingContent)
+  PresentationCore!System.Windows.UIElement.Arrange(value class System.Windows.Rect)
+  PresentationCore!System.Windows.ContextLayoutManager.UpdateLayout()
+  PresentationCore!System.Windows.ContextLayoutManager.UpdateLayoutCallback(class System.Object)
+  PresentationCore!System.Windows.Media.MediaContext.FireInvokeOnRenderCallbacks()
+  PresentationCore!System.Windows.Media.MediaContext.RenderMessageHandlerCore(class System.Object)
+  PresentationCore!System.Windows.Media.MediaContext.AnimatedRenderMessageHandler(class System.Object)
+  WindowsBase!System.Windows.Threading.ExceptionWrapper.InternalRealCall(class System.Delegate,class System.Object,int32)
+  WindowsBase!System.Windows.Threading.ExceptionWrapper.TryCatchWhen(class System.Object,class System.Delegate,class System.Object,int32,class System.Delegate)
+  WindowsBase!System.Windows.Threading.DispatcherOperation.InvokeImpl()
+  WindowsBase!MS.Internal.CulturePreservingExecutionContext.CallbackWrapper(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+  WindowsBase!System.Windows.Threading.DispatcherOperation.Invoke()
+  WindowsBase!System.Windows.Threading.Dispatcher.ProcessQueue()
+  WindowsBase!MS.Win32.HwndWrapper.WndProc(int,int32,int,int,bool&)
+  WindowsBase!System.Windows.Threading.ExceptionWrapper.InternalRealCall(class System.Delegate,class System.Object,int32)
+  WindowsBase!System.Windows.Threading.ExceptionWrapper.TryCatchWhen(class System.Object,class System.Delegate,class System.Object,int32,class System.Delegate)
+  WindowsBase!MS.Win32.HwndSubclass.SubclassWndProc(int,int32,int,int)
+  ?!?
+  WindowsBase!System.Windows.Threading.Dispatcher.PushFrameImpl(class System.Windows.Threading.DispatcherFrame)
+  PresentationFramework!System.Windows.Application.RunDispatcher(class System.Object)
+  PresentationFramework!System.Windows.Application.RunInternal(class System.Windows.Window)
+  AF.Mixer!AF.Mixer.App.App.Main()
+
+Thread (0x2450):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x23D4):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitOneNoCheck(int32,bool,class System.Object,value class WaitHandleWaitSourceMap)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+GateThread.GateThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x2600):
+  [Native Frames]
+  AF.Mixer.Visuals!AF.Mixer.Visuals.VisualPainter.Glow(float32,float32,float32,value class SkiaSharp.SKColor,float32)
+  AF.Mixer.Visuals!AF.Mixer.Visuals.Styles.NeonKeysStyle.drawSpace(class AF.Mixer.Visuals.VisualPainter,class AF.Mixer.Visuals.VisualScene)
+  AF.Mixer.Visuals!AF.Mixer.Visuals.VisualPainter.Render(class SkiaSharp.SKCanvas,int32,int32,class AF.Mixer.Visuals.VisualStyle,class AF.Mixer.Visuals.VisualScene)
+  System.Threading.Tasks.Parallel!System.Threading.Tasks.Parallel+<>c__DisplayClass19_0`2[System.__Canon,System.Int32].<ForWorker>b__1(value class System.Threading.Tasks.RangeWorker&,int64,bool&)
+  System.Threading.Tasks.Parallel!System.Threading.Tasks.TaskReplicator+Replica.Execute()
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(class System.Threading.Thread,class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+  System.Private.CoreLib!System.Threading.Tasks.Task.ExecuteWithThreadLocal(class System.Threading.Tasks.Task&,class System.Threading.Thread)
+  System.Private.CoreLib!System.Threading.ThreadPoolWorkQueue.Dispatch()
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0xF3C):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitOne(int32)
+  AF.Mixer.Audio!AF.Mixer.Audio.AudioSessionMonitor.Run()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x1F58):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitOneNoCheck(int32,bool,class System.Object,value class WaitHandleWaitSourceMap)
+  System.Private.CoreLib!System.Threading.TimerQueue.TimerThread()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x24E0):
+  [Native Frames]
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorkerLoop(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorker(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler+<>c__DisplayClass13_0.<.ctor>b__0()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x2658):
+  [Native Frames]
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorkerLoop(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorker(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler+<>c__DisplayClass13_0.<.ctor>b__0()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x1C50):
+  [Native Frames]
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorkerLoop(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorker(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler+<>c__DisplayClass13_0.<.ctor>b__0()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0xDD4):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitOne(int32)
+  NAudio.Wasapi!NAudio.Wave.WasapiRecorder.CaptureThread()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x259C):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitMultiple(value class System.ReadOnlySpan`1<class System.Threading.WaitHandle>,bool,int32)
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitAny(class System.Threading.WaitHandle[],int32,bool)
+  NAudio.Wasapi!NAudio.Wave.WasapiPlayer.PlayThread()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x1C98):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitAnyMultiple(value class System.ReadOnlySpan`1<class Microsoft.Win32.SafeHandles.SafeWaitHandle>,int32)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WaitThread.WaitThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0xD0):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.PortableThreadPool+IOCompletionPoller.Poll()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x2078):
+  [Native Frames]
+  AF.Mixer.Visuals!AF.Mixer.Visuals.VisualPainter.Glow(float32,float32,float32,value class SkiaSharp.SKColor,float32)
+  AF.Mixer.Visuals!AF.Mixer.Visuals.Styles.NeonKeysStyle.drawSpace(class AF.Mixer.Visuals.VisualPainter,class AF.Mixer.Visuals.VisualScene)
+  AF.Mixer.Visuals!AF.Mixer.Visuals.VisualPainter.Render(class SkiaSharp.SKCanvas,int32,int32,class AF.Mixer.Visuals.VisualStyle,class AF.Mixer.Visuals.VisualScene)
+  System.Threading.Tasks.Parallel!System.Threading.Tasks.Parallel+<>c__DisplayClass19_0`2[System.__Canon,System.Int32].<ForWorker>b__1(value class System.Threading.Tasks.RangeWorker&,int64,bool&)
+  System.Threading.Tasks.Parallel!System.Threading.Tasks.TaskReplicator+Replica.Execute()
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+  System.Private.CoreLib!System.Threading.Tasks.Task.ExecuteWithThreadLocal(class System.Threading.Tasks.Task&,class System.Threading.Thread)
+  System.Private.CoreLib!System.Threading.Tasks.Task.InternalRunSynchronously(class System.Threading.Tasks.TaskScheduler,bool)
+  System.Threading.Tasks.Parallel!System.Threading.Tasks.TaskReplicator.Run(class ReplicatableUserAction`1<!!0>,class System.Threading.Tasks.ParallelOptions,bool)
+  System.Threading.Tasks.Parallel!System.Threading.Tasks.Parallel.ForWorker(!!1,!!1,class System.Threading.Tasks.ParallelOptions,class System.Action`1<!!1>,class System.Action`2<!!1,class System.Threading.Tasks.ParallelLoopState>,class System.Func`4<!!1,class System.Threading.Tasks.ParallelLoopState,!!0,!!0>,class System.Func`1<!!0>,class System.Action`1<!!0>)
+  AF.Mixer.Visuals!AF.Mixer.Visuals.VisualSurface.Render(class AF.Mixer.Visuals.VisualStyle,class AF.Mixer.Visuals.VisualScene,int32,int32,value class System.Span`1<unsigned int8>)
+  AF.Mixer.Visuals!AF.Mixer.Visuals.VisualRenderWorker.run()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x24D0):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x1BE8):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x1B78):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+

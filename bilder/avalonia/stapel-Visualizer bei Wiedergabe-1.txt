@@ -1,0 +1,146 @@
+﻿Thread (0x14B8):
+  [Native Frames]
+  Avalonia.Win32!Avalonia.Win32.Win32DispatcherImpl.RunLoop(value class System.Threading.CancellationToken)
+  Avalonia.Base!Avalonia.Threading.DispatcherFrame.Run(class Avalonia.Threading.IControlledDispatcherImpl)
+  Avalonia.Base!Avalonia.Threading.Dispatcher.PushFrame(class Avalonia.Threading.DispatcherFrame)
+  Avalonia.Base!Avalonia.Threading.Dispatcher.MainLoop(value class System.Threading.CancellationToken)
+  Avalonia.Controls!Avalonia.Controls.ApplicationLifetimes.ClassicDesktopStyleApplicationLifetime.StartCore(class System.String[])
+  Avalonia.Controls!Avalonia.Controls.ApplicationLifetimes.ClassicDesktopStyleApplicationLifetime.Start(class System.String[])
+  Avalonia.Controls!Avalonia.ClassicDesktopStyleApplicationLifetimeExtensions.StartWithClassicDesktopLifetime(class Avalonia.AppBuilder,class System.String[],class System.Action`1<class Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime>)
+  AF.Mixer!AF.Mixer.App.Program.Main(class System.String[])
+
+Thread (0x720):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x450):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitOneNoCheck(int32,bool,class System.Object,value class WaitHandleWaitSourceMap)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+GateThread.GateThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x204C):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x850):
+  [Native Frames]
+  Avalonia.Skia!Avalonia.Skia.SurfaceRenderTarget.Blit(class Avalonia.Platform.IDrawingContextImpl)
+  Avalonia.Base!Avalonia.Rendering.Composition.Server.ServerCompositionTarget.Render()
+  Avalonia.Base!Avalonia.Rendering.Composition.Server.ServerCompositor.RenderCore(bool)
+  Avalonia.Base!Avalonia.Rendering.DefaultRenderLoop.TimerTick(value class System.TimeSpan)
+  Avalonia.Win32!Avalonia.Win32.WinRT.Composition.WinUiCompositorConnection+RunLoopHandler.Invoke(class Avalonia.Win32.WinRT.IAsyncAction,value class Avalonia.Win32.WinRT.AsyncStatus)
+  Avalonia.Win32!Avalonia.Win32.WinRT.Impl.__MicroComIAsyncActionCompletedHandlerVTable.Invoke(void*,void*,value class Avalonia.Win32.WinRT.AsyncStatus)
+  ?!?
+  Avalonia.Win32!Avalonia.Win32.WinRT.Composition.WinUiCompositorConnection.RunLoop()
+  Avalonia.Win32!Avalonia.Win32.WinRT.Composition.WinUiCompositorConnection+<>c__DisplayClass10_0.<TryCreateAndRegisterCore>b__0()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x214):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitOne(int32)
+  AF.Mixer.Audio!AF.Mixer.Audio.AudioSessionMonitor.Run()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x1448):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitOneNoCheck(int32,bool,class System.Object,value class WaitHandleWaitSourceMap)
+  System.Private.CoreLib!System.Threading.TimerQueue.TimerThread()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x1770):
+  CPU_TIME
+  System.Private.CoreLib!System.Threading.Thread.Sleep(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorkerLoop(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorker(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler+<>c__DisplayClass13_0.<.ctor>b__0()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x4EC):
+  CPU_TIME
+  System.Private.CoreLib!System.Threading.Thread.Sleep(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorkerLoop(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorker(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler+<>c__DisplayClass13_0.<.ctor>b__0()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x1364):
+  CPU_TIME
+  AF.Mixer.Dsp!AF.Mixer.Dsp.Instruments.Pads.PadsInstrument.MixPads(int32,value class System.Span`1<float32>,value class System.Span`1<float32>,value class AF.Mixer.Dsp.Effects.EffectTiming&)
+  AF.Mixer.Dsp!AF.Mixer.Dsp.Instruments.Pads.PadsInstrument.RenderBlock(value class System.ReadOnlySpan`1<value class AF.Mixer.Dsp.MidiEvent>,value class System.Span`1<float32>,value class System.Span`1<float32>,value class AF.Mixer.Dsp.Effects.EffectTiming&)
+  AF.Mixer.Engine!AF.Mixer.Engine.Nodes.InstrumentNode.Process(required_modifier System.Runtime.InteropServices.InAttribute value class AF.Mixer.Engine.Graph.ProcessContext&)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.ExecuteNode(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorkerLoop(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.RunWorker(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler+<>c__DisplayClass13_0.<.ctor>b__0()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x1B18):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitOne(int32)
+  NAudio.Wasapi!NAudio.Wave.WasapiRecorder.CaptureThread()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0x2220):
+  CPU_TIME
+  AF.Mixer.Dsp!AF.Mixer.Dsp.Effects.ReverbEffect.ProcessCore(value class System.Span`1<float32>,value class System.Span`1<float32>,required_modifier System.Runtime.InteropServices.InAttribute value class AF.Mixer.Dsp.Effects.EffectTiming&)
+  AF.Mixer.Dsp!AF.Mixer.Dsp.Instruments.Keys.KeysInstrument.RenderBlock(value class System.Span`1<float32>,value class System.Span`1<float32>)
+  AF.Mixer.Engine!AF.Mixer.Engine.Nodes.InstrumentNode.Process(required_modifier System.Runtime.InteropServices.InAttribute value class AF.Mixer.Engine.Graph.ProcessContext&)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.ExecuteNode(int32)
+  AF.Mixer.Engine!AF.Mixer.Engine.Graph.GraphScheduler.ProcessBlock(class AF.Mixer.Engine.Graph.CompiledAudioGraph,value class AF.Mixer.Engine.Graph.ProcessContext&)
+  AF.Mixer.Engine!AF.Mixer.Engine.Playback.PlaybackEngine.RenderInterleaved(value class System.Span`1<float32>)
+  NAudio.Wasapi!NAudio.Wave.WasapiPlayer.FillBuffer(class NAudio.CoreAudioApi.AudioRenderClient,class NAudio.Wave.IWaveProvider,int32)
+  NAudio.Wasapi!NAudio.Wave.WasapiPlayer.PlayThread()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+
+Thread (0xB54):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.WaitHandle.WaitAnyMultiple(value class System.ReadOnlySpan`1<class Microsoft.Win32.SafeHandles.SafeWaitHandle>,int32)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WaitThread.WaitThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0xCBC):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.PortableThreadPool+IOCompletionPoller.Poll()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0xB44):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0xE60):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0xDD0):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+  System.Private.CoreLib!System.Threading.Thread.StartCallback()
+
+Thread (0x1054):
+  [Native Frames]
+  System.Private.CoreLib!System.Threading.Thread.Sleep(int32)
+  AF.Mixer.Visuals!AF.Mixer.Visuals.VisualRenderWorker.run()
+  System.Private.CoreLib!System.Threading.Thread+StartHelper.Callback(class System.Object)
+  System.Private.CoreLib!System.Threading.ExecutionContext.RunInternal(class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)
+

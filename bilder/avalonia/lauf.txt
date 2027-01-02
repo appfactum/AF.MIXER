@@ -1,0 +1,118 @@
+﻿01 start-1: 
+02 start-2: 
+03 start-3: 
+04 start-4: 131422|AF.MIXER – Wird geladen|600,340,720x400
+Hauptfenster nach 11320 ms: 589848|AF.MIXER Instrument Showcase – AF.MIXER|232,62,1456x908
+05 hauptfenster: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Last Ruhe: 127.5 % eines Kerns, 518 MB
+06 spielt: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung Arrangement: 4 4 4 4 4 4 Promille
+Bewegung Mixer: 0 0 0 0 1 1 Promille
+Bewegung Anzeige: 56 46 45 50 59 55 Promille
+Last Wiedergabe im Arrangement: 272.4 % eines Kerns, 596 MB
+07 visualizer-spielt: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung Visualizer: 160 119 150 231 167 179 Promille
+Last Visualizer bei Wiedergabe: 213.2 % eines Kerns, 694 MB
+08 visualizer-stil-1: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung Visualizer Stil 1: 461 439 316 542 530 522 Promille
+09 visualizer-stil-2: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung Visualizer Stil 2: 248 237 267 267 271 241 Promille
+10 visualizer-stil-3: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung Visualizer Stil 3: 554 622 619 587 604 616 Promille
+11 visualizer-stil-4: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung Visualizer Stil 4: 731 341 711 365 715 315 Promille
+Fenster NEBULA: 917574|AF Nebula – AF Nebula|12,0,1576x1040
+12 instrument-NEBULA: 917574|AF Nebula – AF Nebula|0,0,1480x1040  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung NEBULA: 60 61 73 59 65 66 Promille
+Last NEBULA: 325.9 % eines Kerns, 995 MB
+Fenster MATERIA: 196966|AF Materia – AF Materia|70,0,1460x1040
+13 instrument-MATERIA: 196966|AF Materia – AF Materia|0,0,1480x1040  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung MATERIA: 24 45 139 70 56 22 Promille
+Last MATERIA: 331.5 % eines Kerns, 1102 MB
+Fenster VECTOR: 327754|AF Vector – AF Vector|50,0,1500x1040
+14 instrument-VECTOR: 327754|AF Vector – AF Vector|0,0,1480x1040  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung VECTOR: 23 42 50 45 52 48 Promille
+Last VECTOR: 343.1 % eines Kerns, 1123 MB
+Fenster PRISMA: 524362|AF Prisma – AF Prisma|50,0,1500x1040
+15 instrument-PRISMA: 524362|AF Prisma – AF Prisma|0,0,1480x1040  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung PRISMA: 19 0 28 32 32 30 Promille
+Last PRISMA: 333.2 % eines Kerns, 1275 MB
+Fenster SCHWARM: 655710|AF Schwarm – AF Schwarm|132,25,1336x908
+16 instrument-SCHWARM: 655710|AF Schwarm – AF Schwarm|0,0,1480x1040  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Bewegung SCHWARM: 110 130 127 97 117 89 Promille
+Last SCHWARM: 318.7 % eines Kerns, 1394 MB
+17 menue-projekt: 786782||41,39,364x472  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+18 tooltip: 852318||191,97,246x72  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+19 spur-gewaehlt: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+20 fader-ziehen: 917854||329,587,60x20  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+21 fader-danach: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+22 clip-rechtsklick: 983390||1100,290,296x318  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+23 doppelklick-spur: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+24 klang-ziehen: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+25 klang-abgelegt: 852042||700,374,346x132  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+26 wiedergabe: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Last Wiedergabe: 336.5 % eines Kerns, 1214 MB
+27 mixer: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+28 anzeige-liste: 917578||994,230,274x184  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+29 anzeige-gewaehlt: 983114||1100,304,354x162  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+30 spielplatz: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+31 automation: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+32 routing: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+33 routing-2: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+34 visualizer: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+Last Visualizer: 159.3 % eines Kerns, 1177 MB
+35 instrument: 1114186|Drums – AF Pads|152,45,1296x868  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+36 instrument-vorn: 1114186|Drums – AF Pads|0,0,1296x868  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+37 einstellungen: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+38 rueckgaengig: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+39 befehlssuche: 590288||891,95,420x179  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+40 arrangement-taste: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+41 arrangement: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+42 drum-editor: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+43 drum-gemalt: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+44 drum-menue: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+45 piano-roll: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+46 klangwahl: 917576||21,253,230x289  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+47 klangwahl-tasten: 917576||21,253,230x289  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+48 klangwahl-zu: 983112||21,259,337x87  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+49 projekt-einstellungen: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+50 datei-oeffnen: 1376326|Projekt öffnen|0,0,960x540  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+51 datei-zu: 131596||21,259,337x87  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+52 export: 197132|Exportieren|362,213,876x532  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+53 export-zu: 262668||21,259,337x87  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+54 maximiert: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,-8,1936x1048
+55 wiederhergestellt: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+56 fenster-verschoben: 589848|AF.MIXER Instrument Showcase – AF.MIXER|32,39,1616x958
+57 maximieren-auswahl: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+58 schmaler: 328346||1340,514,301x87  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+59 hell: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+60 hell-mixer: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+61 englisch: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+62 experte: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+63 einstellung-1: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+64 einstellung-2: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+65 einstellung-3: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+66 einstellung-4: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+67 einstellung-5: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+68 einstellung-6: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+69 einstellung-7: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+70 einstellung-8: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+71 einstellung-9: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+72 einstellung-10: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+73 einstellung-11: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+74 einstellung-12: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+75 sysex: 393816||13,144,336x87  459418|MIDI devices and SysEx|302,135,996x688  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+76 suche: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+77 suche-leer: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+78 loops: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+79 dateien: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+80 plugins: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+81 filter-liste: 1638470||1326,337,122x300  589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+82 filter-gewaehlt: 589848|AF.MIXER Instrument Showcase – AF.MIXER|-8,0,1616x958
+maximiert: True
+wieder normal: True
+minimiert: True
+lÃ¤uft noch: True
+83 schliessen: 
+geschlossen mit X: True
+Ende: 0
