@@ -13,7 +13,9 @@ public sealed class MacWindowTests(Xunit.Abstractions.ITestOutputHelper output)
     public void Vst3Editor_OpensReactsToAClickAndCloses()
     {
         string plugin = Path.Combine(PluginTestEnvironment.Folder ?? string.Empty, "AFWindow.vst3");
-        Assert.True(PluginTestEnvironment.IsAvailable && Directory.Exists(plugin));
+        output.WriteLine($"folder {PluginTestEnvironment.Folder}, host {PluginTestEnvironment.HostPath}");
+        Assert.True(PluginTestEnvironment.IsAvailable, "no test plug-ins or no host");
+        Assert.True(Directory.Exists(plugin), plugin);
         PluginTestEnvironment.Prepare();
         PluginDescription description = PluginScanner.ScanFileAsync(PluginFormat.Vst3, plugin, CancellationToken.None).GetAwaiter().GetResult().Plugins[0];
         Assert.True(description.HasEditor);

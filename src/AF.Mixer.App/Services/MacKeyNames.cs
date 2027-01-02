@@ -22,11 +22,11 @@ internal static partial class MacKeyNames
             _ => "⌫",
         };
 
-        // Vor Mausgriffen bleibt ein Trennzeichen stehen: ⌘-Klick.
+        // Vor einem Wort bleibt ein Trennzeichen stehen: ⌘-Klick.
         return sign + (match.Groups["mouse"].Success ? "-" : string.Empty);
     }
 
     // „Alt“ und „Umschalt“ nur als Teil eines Kürzels; allein stehen sie so auch auf Mac-Tastaturen.
-    [GeneratedRegex(@"\b(?<name>Strg|Ctrl|Umschalt|Shift|Alt)\s?\+\s?(?=\S)(?<mouse>(?=(?:Klick|Ziehen|Mausrad|Rad|Pfeil|Doppel|click|drag|wheel|scroll|arrow|mouse|double)))?|\b(?<name>Strg|Ctrl|Entf)\b")]
+    [GeneratedRegex(@"\b(?<name>Strg|Ctrl|Umschalt|Shift|Alt)\s?\+\s?(?=\S)(?<mouse>(?=\p{L}\p{Ll})(?!(?:Strg|Ctrl|Umschalt|Shift|Alt|Entf|Esc)\b))?|\b(?<name>Strg|Ctrl|Entf)\b")]
     private static partial Regex keyName();
 }
