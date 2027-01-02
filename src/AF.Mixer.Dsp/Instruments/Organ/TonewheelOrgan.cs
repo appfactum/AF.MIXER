@@ -65,6 +65,8 @@ public sealed class TonewheelOrgan : IInstrument
     private readonly FractionalDelayLine _scannerDelay = new();
     private readonly OrganLeslie _leslie = new();
     private readonly ComboOrgan _combo = new();
+    private readonly NoteExpressionTable _expressionTable = new();
+    private readonly bool[] _isKeyBent = new bool[ManualCount * KeyCount];
     private readonly SpringReverb _springReverb = new();
     private double _bypassToneState;
     private double _bypassToneStateSecond;
@@ -97,6 +99,10 @@ public sealed class TonewheelOrgan : IInstrument
     private double _preampDrive = 1.0;
     private double _preampCompensation = 1.0;
     private int _unsettledCount;
+
+    // Kontakte verstimmter Tasten: Sie hängen nicht am Tonrad, sondern an einem eigenen Zeiger.
+    private int _bentContactCount;
+    private double _bentPercussion;
 
     /// <summary>Erzeugt die Orgel.</summary>
     public TonewheelOrgan(TonewheelOrganParameters parameters)
@@ -198,6 +204,10 @@ public sealed class TonewheelOrgan : IInstrument
                     }
                 }
 
+                _expressionTable.Reset();
+                break;
+            case MidiEventType.NotePitch when _expressionTable.Handle(midiEvent):
+                BendNote(midiEvent.NoteNumber);
                 break;
             case MidiEventType.ModulationWheel:
                 _leslie.Speed = midiEvent.Velocity >= 0.5f ? RotarySpeed.Fast : RotarySpeed.Slow;
@@ -279,6 +289,10 @@ public sealed class TonewheelOrgan : IInstrument
                     }
 
                     SynthesizeWheels(out upperBus, out lowerBus, out pedalBus);
+                    if (_bentContactCount > 0)
+                    {
+                        SynthesizeBentContacts(parameters.IsPercussionThirdHarmonic ? 4 : 3, ref upperBus, ref lowerBus, ref pedalBus);
+                    }
                 }
 
                 upperBus *= upperVolume;
@@ -349,6 +363,10 @@ public sealed class TonewheelOrgan : IInstrument
     public void Reset()
     {
         Array.Clear(_isKeyHeld);
+        Array.Clear(_isKeyBent);
+        _expressionTable.Reset();
+        _bentContactCount = 0;
+        _bentPercussion = 0.0;
         Array.Clear(_wheelGains);
         Array.Clear(_busActivity);
         Array.Clear(_manualContacts);
@@ -483,9 +501,15 @@ public sealed class TonewheelOrgan : IInstrument
 
     private double PercussionSignal(int percussionOffset)
     {
-        double percussionSignal = 0.0;
+        double percussionSignal = _bentContactCount > 0 ? _bentPercussion : 0.0;
         for (int index = 0; index < _upperHeldCount; index++)
         {
+            // Verstimmte Tasten haben ihren Anteil schon selbst geliefert (obere Tasten liegen vorn in der Liste).
+            if (_isKeyBent[_upperHeldKeys[index]])
+            {
+                continue;
+            }
+
             int wheelNumber = WheelForNote(_upperHeldKeys[index] + percussionOffset);
             percussionSignal += _wheelSines[wheelNumber];
         }
@@ -502,10 +526,11 @@ public sealed class TonewheelOrgan : IInstrument
         }
 
         _isKeyHeld[keyIndex] = true;
+        _isKeyBent[keyIndex] = false;
         TonewheelOrganParameters parameters = _parameters;
         if (parameters.Model != OrganModel.Tonewheel)
         {
-            _combo.Press(manual, noteNumber);
+            _combo.Press(manual, noteNumber, _expressionTable.PitchRatio(noteNumber));
             return;
         }
 
@@ -540,6 +565,7 @@ public sealed class TonewheelOrgan : IInstrument
                 AddContact(manual, noteNumber, noteNumber + offset, SlotFor(manual, drawbar), weight, travelSeconds * ContactOrder[drawbar * 4]);
             }
 
+            BendNewKey(manual, noteNumber);
             return;
         }
 
@@ -549,6 +575,104 @@ public sealed class TonewheelOrgan : IInstrument
         {
             AddContact(manual, noteNumber, noteNumber + DrawbarSemitoneOffsets[drawbarIndex], SlotFor(manual, drawbarIndex), 1.0, travelSeconds * ContactOrder[drawbarIndex]);
         }
+
+        BendNewKey(manual, noteNumber);
+    }
+
+    private void BendNewKey(OrganManual manual, int noteNumber)
+    {
+        if (_expressionTable.Pitch(noteNumber) != 0.0)
+        {
+            BendKey(manual, noteNumber, _expressionTable.PitchRatio(noteNumber));
+        }
+    }
+
+    // Tonhöhe einer Note (MIDI 2.0): auf jedem Manual, auf dem die Taste liegt.
+    private void BendNote(int noteNumber)
+    {
+        double pitchRatio = _expressionTable.PitchRatio(noteNumber);
+        _combo.SetPitch(noteNumber, pitchRatio);
+        for (int manualIndex = 0; manualIndex < ManualCount; manualIndex++)
+        {
+            int keyIndex = (manualIndex * KeyCount) + noteNumber;
+            if (_isKeyHeld[keyIndex] && (pitchRatio != 1.0 || _isKeyBent[keyIndex]))
+            {
+                BendKey((OrganManual)manualIndex, noteNumber, pitchRatio);
+            }
+        }
+    }
+
+    // Die Tonräder drehen für alle Tasten gleich. Eine verstimmte Taste bekommt deshalb eigene Zeiger, die genau in der
+    // Stellung ihrer Räder beginnen – der Wechsel ist nicht zu hören. Dort bleibt sie bis zum Loslassen.
+    private void BendKey(OrganManual manual, int noteNumber, double pitchRatio)
+    {
+        bool isNewlyBent = false;
+        for (int contactIndex = 0; contactIndex < _contactCount; contactIndex++)
+        {
+            ref Contact contact = ref _contacts[contactIndex];
+            if (contact.NoteNumber != noteNumber || contact.Manual != manual || !contact.IsClosing)
+            {
+                continue;
+            }
+
+            int wheelNumber = contact.WheelIndex % WheelSlots;
+            if (!contact.IsBent)
+            {
+                contact.IsBent = true;
+                contact.Sine = _wheelSines[wheelNumber];
+                contact.Cosine = _wheelCosines[wheelNumber];
+                _bentContactCount++;
+                isNewlyBent = true;
+            }
+
+            (contact.RotationSine, contact.RotationCosine) = Math.SinCos(2.0 * Math.PI * Math.Min(0.485, _wheelIncrements[wheelNumber] * pitchRatio));
+        }
+
+        if (isNewlyBent)
+        {
+            _isKeyBent[((int)manual * KeyCount) + noteNumber] = true;
+            RebuildWheelGains();
+        }
+    }
+
+    // Verstimmte Kontakte ein Sample weiterdrehen und auf ihre Sammelschienen geben.
+    private void SynthesizeBentContacts(int percussionDrawbar, ref double upperBus, ref double lowerBus, ref double pedalBus)
+    {
+        double percussion = 0.0;
+        for (int contactIndex = 0; contactIndex < _contactCount; contactIndex++)
+        {
+            ref Contact contact = ref _contacts[contactIndex];
+            if (!contact.IsBent)
+            {
+                continue;
+            }
+
+            double sine = (contact.Sine * contact.RotationCosine) + (contact.Cosine * contact.RotationSine);
+            contact.Cosine = (contact.Cosine * contact.RotationCosine) - (contact.Sine * contact.RotationSine);
+            contact.Sine = sine;
+            int wheelNumber = contact.WheelIndex % WheelSlots;
+            double third = sine * (3.0 - (4.0 * sine * sine));
+            double sample = _wheelLevels[wheelNumber] * (sine + (_wheelHarmonicContent[wheelNumber] * third)) * contact.CurrentGain * contact.Weight * _drawbarLevels[contact.Slot];
+            switch (contact.Manual)
+            {
+                case OrganManual.Upper:
+                    upperBus += sample;
+                    if (contact.Slot == percussionDrawbar && contact.IsClosing)
+                    {
+                        percussion += sine;
+                    }
+
+                    break;
+                case OrganManual.Lower:
+                    lowerBus += sample;
+                    break;
+                default:
+                    pedalBus += sample;
+                    break;
+            }
+        }
+
+        _bentPercussion = percussion;
     }
 
     private static int SlotFor(OrganManual manual, int drawbarIndex) => ((int)manual * TonewheelOrganParameters.DrawbarCount) + drawbarIndex;
@@ -597,7 +721,11 @@ public sealed class TonewheelOrgan : IInstrument
         {
             ref Contact contact = ref _contacts[contactIndex];
             double gain = contact.CurrentGain * contact.Weight * _drawbarLevels[contact.Slot];
-            _wheelGains[contact.WheelIndex] += gain;
+            if (!contact.IsBent)
+            {
+                _wheelGains[contact.WheelIndex] += gain;
+            }
+
             _busActivity[(int)contact.Manual] += gain;
         }
 
@@ -714,7 +842,11 @@ public sealed class TonewheelOrgan : IInstrument
                 ? Math.Min(targetGain, previousGain + gainStep)
                 : Math.Max(targetGain, previousGain - gainStep);
             double change = (contact.CurrentGain - previousGain) * contact.Weight * _drawbarLevels[contact.Slot];
-            _wheelGains[contact.WheelIndex] += change;
+            if (!contact.IsBent)
+            {
+                _wheelGains[contact.WheelIndex] += change;
+            }
+
             _busActivity[(int)contact.Manual] += change;
 
             if (contact.IsClosing && contact.BounceSamples <= 0 && contact.CurrentGain >= contact.TargetGain)
@@ -727,6 +859,7 @@ public sealed class TonewheelOrgan : IInstrument
                 _wheelGains[contact.WheelIndex] = Math.Max(0.0, _wheelGains[contact.WheelIndex]);
                 _manualContacts[(int)contact.Manual]--;
                 _unsettledCount--;
+                _bentContactCount -= contact.IsBent ? 1 : 0;
                 _contacts[contactIndex] = _contacts[--_contactCount];
                 contactIndex--;
             }
@@ -851,6 +984,17 @@ public sealed class TonewheelOrgan : IInstrument
             _wheelSines[wheelNumber] = sine * scale;
             _wheelCosines[wheelNumber] = cosine * scale;
         }
+
+        for (int contactIndex = 0; _bentContactCount > 0 && contactIndex < _contactCount; contactIndex++)
+        {
+            ref Contact contact = ref _contacts[contactIndex];
+            if (contact.IsBent)
+            {
+                double scale = 1.0 / Math.Sqrt((contact.Sine * contact.Sine) + (contact.Cosine * contact.Cosine));
+                contact.Sine *= scale;
+                contact.Cosine *= scale;
+            }
+        }
     }
 
     private double ApplyScanner(double inputSample, double depthSeconds, bool isChorus, double phaseStep)
@@ -889,5 +1033,10 @@ public sealed class TonewheelOrgan : IInstrument
         public bool IsTouching;
         public bool IsClosing;
         public bool IsSettled;
+        public bool IsBent;
+        public double Sine;
+        public double Cosine;
+        public double RotationCosine;
+        public double RotationSine;
     }
 }

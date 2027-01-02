@@ -22,6 +22,8 @@ internal sealed class KeysString
     private float _targetGain;
     private double _periodSamples = 100.0;
     private double _fundamentalHz = 440.0;
+    private double _lowPass;
+    private double _decaySeconds = 1.0;
     private double _sampleRate = 48_000.0;
 
     /// <summary>Periode in Samples.</summary>
@@ -74,6 +76,31 @@ internal sealed class KeysString
     /// <summary>Stimmt die Saite (Frequenz, Verlust-Tiefpass 0 … 0,5, Nachhallzeit in s) und setzt sofort.</summary>
     public void Tune(double frequencyHz, double lowPass, double decaySeconds)
     {
+        SetPeriod(frequencyHz, lowPass);
+        SetLoss(lowPass, decaySeconds, immediate: true);
+    }
+
+    /// <summary>
+    /// Stimmt die klingende Saite um (Tonhöhe je Note). Der Allpass bekommt den Zustand, den er bei der neuen Länge hätte;
+    /// so gleitet der Ton ohne Knacken.
+    /// </summary>
+    public void Retune(double frequencyHz)
+    {
+        SetPeriod(frequencyHz, _lowPass);
+        float fraction = (1f - _allpassCoefficient) / (1f + _allpassCoefficient);
+        int previousIndex = (_writeIndex - 1 - _integerDelay) & _mask;
+        float newer = _buffer[previousIndex];
+        float older = _buffer[(previousIndex - 1) & _mask];
+        float second = _buffer[(previousIndex - 2) & _mask];
+        _allpassInput = newer;
+
+        // Der Bruchteil liegt zwischen 0,6 und 1,6 Samples.
+        _allpassOutput = fraction <= 1f ? newer + ((older - newer) * fraction) : older + ((second - older) * (fraction - 1f));
+        SetLoss(_lowPass, _decaySeconds);
+    }
+
+    private void SetPeriod(double frequencyHz, double lowPass)
+    {
         _fundamentalHz = Math.Clamp(frequencyHz, 20.0, _sampleRate * 0.4);
         _periodSamples = _sampleRate / _fundamentalHz;
         double omega = 2.0 * Math.PI * _fundamentalHz / _sampleRate;
@@ -84,7 +111,6 @@ internal sealed class KeysString
         double fraction = remaining - integer;
         _integerDelay = Math.Min(integer, _mask - 2);
         _allpassCoefficient = (float)((1.0 - fraction) / (1.0 + fraction));
-        SetLoss(lowPass, decaySeconds, immediate: true);
     }
 
     /// <summary>Ändert Verlust und Nachhallzeit (Dämpfer); weich über einige Millisekunden, außer sofort.</summary>
@@ -92,6 +118,8 @@ internal sealed class KeysString
     {
         double omega = 2.0 * Math.PI * _fundamentalHz / _sampleRate;
         double a = Math.Clamp(lowPass, 0.0, 0.5);
+        _lowPass = a;
+        _decaySeconds = decaySeconds;
         double magnitude = Math.Sqrt(Math.Pow((1.0 - a) + (a * Math.Cos(omega)), 2.0) + Math.Pow(a * Math.Sin(omega), 2.0));
         double gain = Math.Pow(10.0, -3.0 / (Math.Max(0.005, decaySeconds) * _fundamentalHz)) / Math.Max(1e-6, magnitude);
         _targetGain = (float)Math.Min(0.99995, gain);

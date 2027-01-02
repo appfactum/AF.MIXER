@@ -78,8 +78,9 @@ internal sealed class KeysLayerEngine
     private int _configuredTuning;
     private bool _isTuningDirty = true;
 
-    public KeysLayerEngine(uint seed)
+    public KeysLayerEngine(uint seed, NoteExpressionTable expression)
     {
+        Expression = expression;
         _voices = new KeysVoice[VoiceCount];
         for (int index = 0; index < VoiceCount; index++)
         {
@@ -94,6 +95,9 @@ internal sealed class KeysLayerEngine
         public int SamplesLeft;
         public bool IsReleased;
     }
+
+    /// <summary>Ausdruck einzelner Noten, gemeinsam für beide Schichten.</summary>
+    private NoteExpressionTable Expression { get; }
 
     /// <summary>Pedalstellungen (vom Instrument gesetzt).</summary>
     public double SustainPedal { get; set; }
@@ -238,6 +242,21 @@ internal sealed class KeysLayerEngine
         }
     }
 
+    /// <summary>Ausdruck einer Note hat sich geändert: klingende Stimmen dieser Taste gleiten mit.</summary>
+    public void UpdateExpression(int noteNumber)
+    {
+        double pitchRatio = Expression.PitchRatio(noteNumber);
+        float volume = Expression.Volume(noteNumber);
+        float pan = Expression.Pan(noteNumber);
+        foreach (KeysVoice voice in _voices)
+        {
+            if (voice.IsActive && voice.PlayedNote == noteNumber && !voice.IsRetiring)
+            {
+                voice.SetExpression(pitchRatio, volume, pan, isImmediate: false);
+            }
+        }
+    }
+
     /// <summary>Sostenuto gedrückt: gerade gehaltene Tasten bleiben frei; losgelassen: Halten endet.</summary>
     public void SetSostenuto(bool isDown)
     {
@@ -351,6 +370,7 @@ internal sealed class KeysLayerEngine
         // Die Stimme merkt sich die gespielte Taste (für Loslassen und Pedale); gestimmt ist sie auf die klingende.
         target.IsKeyHeld = _keyDown[noteNumber];
         target.PlayedNote = noteNumber;
+        target.SetExpression(Expression.PitchRatio(noteNumber), Expression.Volume(noteNumber), Expression.Pan(noteNumber), isImmediate: true);
     }
 
     private KeysVoice FindVoice(out bool isStolen)

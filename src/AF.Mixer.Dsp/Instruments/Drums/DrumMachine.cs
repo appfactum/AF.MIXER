@@ -89,6 +89,7 @@ public sealed class DrumKitParameters
 public sealed class DrumMachine : IInstrument
 {
     private readonly DrumSound[] _sounds;
+    private readonly NoteExpressionTable _expression = new();
     private DrumKitParameters _parameters;
 
     /// <summary>Erzeugt die Drum-Machine mit einem Kit.</summary>
@@ -158,6 +159,17 @@ public sealed class DrumMachine : IInstrument
                 sound.Choke();
             }
 
+            _expression.Reset();
+            return;
+        }
+
+        if (_expression.Handle(midiEvent))
+        {
+            if (SoundForNote(midiEvent.NoteNumber) is DrumSoundKind expressedKind && _sounds[(int)expressedKind] is { IsActive: true } sounding && sounding.NoteNumber == midiEvent.NoteNumber)
+            {
+                sounding.SetExpression(_expression, isImmediate: false);
+            }
+
             return;
         }
 
@@ -172,6 +184,9 @@ public sealed class DrumMachine : IInstrument
         {
             _sounds[(int)DrumSoundKind.OpenHiHat].Choke();
         }
+
+        triggeredSound.NoteNumber = midiEvent.NoteNumber;
+        triggeredSound.SetExpression(_expression, isImmediate: true);
 
         // Pedal-Hi-Hat (44) ist kürzer als die geschlossene Hi-Hat (42).
         triggeredSound.Trigger(midiEvent.Velocity, midiEvent.NoteNumber == 44 ? 0.6 : 1.0, midiEvent.Pan);
@@ -201,6 +216,8 @@ public sealed class DrumMachine : IInstrument
         {
             sound.Choke();
         }
+
+        _expression.Reset();
     }
 
     private void ApplyParameters()
@@ -239,11 +256,37 @@ public sealed class DrumMachine : IInstrument
         // Stereoposition des letzten Schlags (Drum-Editor), zusätzlich zum Panorama des Sounds.
         private double _notePan;
 
+        // Ausdruck der Note (MIDI 2.0): Tonhöhe als Verhältnis, Lautstärke, Panorama; die Pegel gleiten je Block.
+        private double _pitchRatio = 1.0;
+        private double _expressionVolume = 1.0;
+        private double _expressionPan;
+        private bool _hasGains;
+        private double _leftGain;
+        private double _rightGain;
+
+        /// <summary>Note des letzten Schlags.</summary>
+        public int NoteNumber { get; set; } = -1;
+
         protected AnalogDrift Noise { get; } = new(0xD2D2);
 
-        protected double TuneFactor => Math.Pow(2.0, Settings.TuneSemitones / 12.0);
+        protected double TuneFactor => Math.Pow(2.0, Settings.TuneSemitones / 12.0) * _pitchRatio;
 
         public virtual void Prepare(double sampleRate) => SampleRate = sampleRate;
+
+        /// <summary>Übernimmt Tonhöhe, Lautstärke und Panorama der Note; beim Anschlag sofort, sonst gleitend.</summary>
+        public void SetExpression(NoteExpressionTable expression, bool isImmediate)
+        {
+            double pitchRatio = expression.PitchRatio(NoteNumber);
+            bool hasNewPitch = pitchRatio != _pitchRatio;
+            _pitchRatio = pitchRatio;
+            _expressionVolume = expression.Volume(NoteNumber);
+            _expressionPan = expression.Pan(NoteNumber);
+            _hasGains &= !isImmediate;
+            if (hasNewPitch && !isImmediate)
+            {
+                ApplyPitch();
+            }
+        }
 
         public void Trigger(double velocity, double lengthFactor, double notePan = 0.0)
         {
@@ -259,10 +302,19 @@ public sealed class DrumMachine : IInstrument
         public void RenderAdding(Span<float> leftChannel, Span<float> rightChannel, double outputGain)
         {
             double velocityGain = 0.25 + (0.75 * Velocity * Velocity);
-            double soundGain = Settings.Level * velocityGain * outputGain;
-            double pan = Math.Clamp(Settings.Pan + _notePan, -1.0, 1.0);
-            double leftGain = soundGain * Math.Cos((pan + 1.0) * Math.PI / 4.0) * Math.Sqrt(2.0);
-            double rightGain = soundGain * Math.Sin((pan + 1.0) * Math.PI / 4.0) * Math.Sqrt(2.0);
+            double soundGain = Settings.Level * velocityGain * outputGain * _expressionVolume;
+            double pan = Math.Clamp(Settings.Pan + _notePan + _expressionPan, -1.0, 1.0);
+            double endLeftGain = soundGain * Math.Cos((pan + 1.0) * Math.PI / 4.0) * Math.Sqrt(2.0);
+            double endRightGain = soundGain * Math.Sin((pan + 1.0) * Math.PI / 4.0) * Math.Sqrt(2.0);
+
+            // Ein neuer Schlag beginnt mit seinem Pegel, ein klingender gleitet zum neuen.
+            double leftGain = _hasGains ? _leftGain : endLeftGain;
+            double rightGain = _hasGains ? _rightGain : endRightGain;
+            double leftStep = (endLeftGain - leftGain) / Math.Max(1, leftChannel.Length);
+            double rightStep = (endRightGain - rightGain) / Math.Max(1, leftChannel.Length);
+            _leftGain = endLeftGain;
+            _rightGain = endRightGain;
+            _hasGains = true;
             double blockPeak = 0.0;
             for (int frameIndex = 0; frameIndex < leftChannel.Length; frameIndex++)
             {
@@ -270,6 +322,8 @@ public sealed class DrumMachine : IInstrument
                 blockPeak = Math.Max(blockPeak, Math.Abs(sampleValue));
                 leftChannel[frameIndex] += (float)(sampleValue * leftGain);
                 rightChannel[frameIndex] += (float)(sampleValue * rightGain);
+                leftGain += leftStep;
+                rightGain += rightStep;
             }
 
             if (blockPeak < SilenceLevel && IsSilentFromNowOn())
@@ -282,6 +336,9 @@ public sealed class DrumMachine : IInstrument
             => Math.Exp(-1.0 / (Math.Max(0.0005, timeConstantSeconds * Settings.DecayFactor * LengthFactor) * SampleRate));
 
         protected abstract void OnTrigger();
+
+        /// <summary>Setzt alle Frequenzen, die an der Stimmung hängen (beim Anschlag und bei Tonhöhe je Note).</summary>
+        protected abstract void ApplyPitch();
 
         protected abstract double NextSample();
 
@@ -309,7 +366,7 @@ public sealed class DrumMachine : IInstrument
         protected override void OnTrigger()
         {
             bool isPunchy = CircuitStyle == DrumCircuitStyle.Punchy;
-            _baseFrequency = (isPunchy ? 54.0 : 49.0) * TuneFactor;
+            ApplyPitch();
             _pitchSweepRatio = isPunchy ? 3.6 : 1.6;
             _pitchEnvelope = 1.0;
             _pitchDecay = DecayMultiplier(isPunchy ? 0.028 : 0.018);
@@ -320,6 +377,8 @@ public sealed class DrumMachine : IInstrument
             _clickFilter.Configure(BiquadFilterType.BandPass, isPunchy ? 3_500.0 : 1_800.0, 0.8, SampleRate);
             _phase = 0.0;
         }
+
+        protected override void ApplyPitch() => _baseFrequency = (CircuitStyle == DrumCircuitStyle.Punchy ? 54.0 : 49.0) * TuneFactor;
 
         protected override double NextSample()
         {
@@ -359,8 +418,7 @@ public sealed class DrumMachine : IInstrument
         protected override void OnTrigger()
         {
             bool isPunchy = CircuitStyle == DrumCircuitStyle.Punchy;
-            _firstFrequency = (isPunchy ? 185.0 : 238.0) * TuneFactor;
-            _secondFrequency = (isPunchy ? 330.0 : 476.0) * TuneFactor;
+            ApplyPitch();
             _toneAmplitude = 1.0 - (Settings.Tone * 0.6);
             _toneDecay = DecayMultiplier(isPunchy ? 0.07 : 0.05);
             _noiseAmplitude = 0.4 + (Settings.Tone * 0.6);
@@ -369,6 +427,14 @@ public sealed class DrumMachine : IInstrument
             _noiseLowPass.Configure(BiquadFilterType.LowPass, isPunchy ? 9_000.0 : 7_000.0, 0.7, SampleRate);
             _firstPhase = 0.0;
             _secondPhase = 0.0;
+        }
+
+        protected override void ApplyPitch()
+        {
+            bool isPunchy = CircuitStyle == DrumCircuitStyle.Punchy;
+            double tuning = TuneFactor;
+            _firstFrequency = (isPunchy ? 185.0 : 238.0) * tuning;
+            _secondFrequency = (isPunchy ? 330.0 : 476.0) * tuning;
         }
 
         protected override double NextSample()
@@ -404,7 +470,7 @@ public sealed class DrumMachine : IInstrument
 
         protected override void OnTrigger()
         {
-            _bandPass.Configure(BiquadFilterType.BandPass, 1_150.0 * TuneFactor, 1.4, SampleRate);
+            ApplyPitch();
             _elapsedSamples = 0;
             _burstSpacingSamples = (int)(BurstSpacingSeconds * SampleRate);
             _burstEnvelope = 1.0;
@@ -412,6 +478,8 @@ public sealed class DrumMachine : IInstrument
             _tailEnvelope = 0.0;
             _tailDecay = DecayMultiplier(0.14);
         }
+
+        protected override void ApplyPitch() => _bandPass.Configure(BiquadFilterType.BandPass, 1_150.0 * TuneFactor, 1.4, SampleRate);
 
         protected override double NextSample()
         {
@@ -442,6 +510,7 @@ public sealed class DrumMachine : IInstrument
         private double _secondPhase;
         private double _amplitude;
         private double _decay;
+        private double _tuning = 1.0;
 
         public RimshotSound()
             : base(DrumSoundKind.Rimshot)
@@ -455,12 +524,15 @@ public sealed class DrumMachine : IInstrument
             _secondPhase = 0.0;
             _amplitude = 1.0;
             _decay = DecayMultiplier(0.009);
+            ApplyPitch();
         }
+
+        protected override void ApplyPitch() => _tuning = TuneFactor;
 
         protected override double NextSample()
         {
-            _firstPhase += 455.0 * TuneFactor / SampleRate;
-            _secondPhase += 1_667.0 * TuneFactor / SampleRate;
+            _firstPhase += 455.0 * _tuning / SampleRate;
+            _secondPhase += 1_667.0 * _tuning / SampleRate;
             double click = (SineTable.Lookup(_firstPhase) + (SineTable.Lookup(_secondPhase) * 0.8)) * _amplitude;
             _amplitude *= _decay;
             return _highPass.Process(Math.Tanh(click * 2.0)) * 0.8;
@@ -473,6 +545,7 @@ public sealed class DrumMachine : IInstrument
     {
         private readonly double _nominalFrequency;
         private double _phase;
+        private double _tunedFrequency;
         private double _amplitude;
         private double _amplitudeDecay;
         private double _pitchEnvelope;
@@ -498,12 +571,15 @@ public sealed class DrumMachine : IInstrument
             _noiseAmplitude = 0.15 + (Settings.Tone * 0.3);
             _noiseDecay = DecayMultiplier(0.04);
             _noiseFilter.Configure(BiquadFilterType.BandPass, _nominalFrequency * 6.0, 0.8, SampleRate);
+            ApplyPitch();
         }
+
+        protected override void ApplyPitch() => _tunedFrequency = _nominalFrequency * TuneFactor;
 
         protected override double NextSample()
         {
             bool isPunchy = CircuitStyle == DrumCircuitStyle.Punchy;
-            double frequency = _nominalFrequency * TuneFactor * (1.0 + ((isPunchy ? 0.6 : 0.3) * _pitchEnvelope));
+            double frequency = _tunedFrequency * (1.0 + ((isPunchy ? 0.6 : 0.3) * _pitchEnvelope));
             _phase += frequency / SampleRate;
             double body = SineTable.Lookup(_phase) * _amplitude;
             double noise = _noiseFilter.Process(Noise.NextRandomBipolar()) * _noiseAmplitude;
@@ -533,13 +609,19 @@ public sealed class DrumMachine : IInstrument
 
         protected override void OnTrigger()
         {
-            _lowerOscillator.SetFrequency(540.0 * TuneFactor, SampleRate);
-            _upperOscillator.SetFrequency(800.0 * TuneFactor, SampleRate);
-            _bandPass.Configure(BiquadFilterType.BandPass, 2_640.0 * TuneFactor, 1.2, SampleRate);
+            ApplyPitch();
             _fastEnvelope = 0.7;
             _slowEnvelope = 0.3;
             _fastDecay = DecayMultiplier(0.012);
             _slowDecay = DecayMultiplier(0.12);
+        }
+
+        protected override void ApplyPitch()
+        {
+            double tuning = TuneFactor;
+            _lowerOscillator.SetFrequency(540.0 * tuning, SampleRate);
+            _upperOscillator.SetFrequency(800.0 * tuning, SampleRate);
+            _bandPass.Configure(BiquadFilterType.BandPass, 2_640.0 * tuning, 1.2, SampleRate);
         }
 
         protected override double NextSample()
@@ -581,13 +663,7 @@ public sealed class DrumMachine : IInstrument
         {
             bool isCymbal = Kind == DrumSoundKind.Cymbal;
             bool isPunchy = CircuitStyle == DrumCircuitStyle.Punchy;
-            double frequencyScale = TuneFactor * (isCymbal ? 1.15 : 1.0);
-            for (int oscillatorIndex = 0; oscillatorIndex < _oscillators.Length; oscillatorIndex++)
-            {
-                _oscillators[oscillatorIndex].SetFrequency(OscillatorFrequencies[oscillatorIndex] * frequencyScale * (isPunchy ? 1.6 : 1.0), SampleRate);
-            }
-
-            _bandPass.Configure(BiquadFilterType.BandPass, (isCymbal ? 7_000.0 : 10_000.0) * TuneFactor, isCymbal ? 0.6 : 1.0, SampleRate);
+            ApplyPitch();
             _highPass.Configure(BiquadFilterType.HighPass, isCymbal ? 4_500.0 : 7_000.0, 0.7, SampleRate);
             double timeConstant = Kind switch
             {
@@ -598,6 +674,20 @@ public sealed class DrumMachine : IInstrument
             _envelope = 1.0;
             _decay = DecayMultiplier(timeConstant);
             _noiseMix = (isPunchy ? 0.45 : 0.15) + (Settings.Tone * 0.3);
+        }
+
+        protected override void ApplyPitch()
+        {
+            bool isCymbal = Kind == DrumSoundKind.Cymbal;
+            bool isPunchy = CircuitStyle == DrumCircuitStyle.Punchy;
+            double tuning = TuneFactor;
+            double frequencyScale = tuning * (isCymbal ? 1.15 : 1.0);
+            for (int oscillatorIndex = 0; oscillatorIndex < _oscillators.Length; oscillatorIndex++)
+            {
+                _oscillators[oscillatorIndex].SetFrequency(OscillatorFrequencies[oscillatorIndex] * frequencyScale * (isPunchy ? 1.6 : 1.0), SampleRate);
+            }
+
+            _bandPass.Configure(BiquadFilterType.BandPass, (isCymbal ? 7_000.0 : 10_000.0) * tuning, isCymbal ? 0.6 : 1.0, SampleRate);
         }
 
         protected override double NextSample()

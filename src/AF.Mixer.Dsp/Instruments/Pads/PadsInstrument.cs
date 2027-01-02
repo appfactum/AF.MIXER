@@ -32,6 +32,7 @@ public sealed partial class PadsInstrument : IInstrument, ITempoAwareInstrument,
     private readonly int[] _lastRandom = new int[PadsParameters.PadCount];
     private readonly int[] _chosenLayers = new int[PadsParameters.MaximumLayers];
     private readonly int[] _hitCounters = new int[PadsParameters.PadCount];
+    private readonly NoteExpressionTable _expression = new();
     private PadsParameters _parameters;
     private double _sampleRate = 48_000.0;
     private double _outputGain;
@@ -129,7 +130,18 @@ public sealed partial class PadsInstrument : IInstrument, ITempoAwareInstrument,
                     voice.FadeOut(CutMilliseconds, _sampleRate);
                 }
 
+                _expression.Reset();
                 ClearScheduledHits();
+                break;
+            case MidiEventType.NotePitch or MidiEventType.NoteVolume or MidiEventType.NotePan when _expression.Handle(midiEvent):
+                foreach (PadsVoice voice in _voices)
+                {
+                    if (voice.IsActive && voice.NoteNumber == midiEvent.NoteNumber)
+                    {
+                        voice.SetExpression(_expression, isImmediate: false);
+                    }
+                }
+
                 break;
         }
     }
@@ -156,6 +168,7 @@ public sealed partial class PadsInstrument : IInstrument, ITempoAwareInstrument,
             voice.Silence();
         }
 
+        _expression.Reset();
         ResetRandom();
         ClearScheduledHits();
         ResetMixing();
@@ -210,6 +223,7 @@ public sealed partial class PadsInstrument : IInstrument, ITempoAwareInstrument,
         {
             PadsVoice voice = FreeVoice();
             voice.Start(kit, pad, padIndex, layers[_chosenLayers[index]], noteNumber, velocity, order, _sampleRate, modifiers, context);
+            voice.SetExpression(_expression, isImmediate: true);
             voice.IsGrace = isGrace;
             voice.StartFrame = now;
         }

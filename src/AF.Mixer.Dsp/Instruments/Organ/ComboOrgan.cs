@@ -14,6 +14,11 @@ namespace AF.Mixer.Dsp.Instruments.Organ;
 public sealed class ComboOrgan
 {
     private const int PitchCount = 128;
+
+    // Nach den 128 festen Tonhöhen folgen Quellen für verstimmte Tasten (MIDI 2.0), je Taste eine Gruppe.
+    private const int BentKeyCount = 16;
+    private const int SourcesPerBentKey = 8;
+    private const int SourceCount = PitchCount + (BentKeyCount * SourcesPerBentKey);
     private const int BusCount = 4;
     private const int Bus16 = 0;
     private const int Bus8 = 1;
@@ -25,12 +30,15 @@ public sealed class ComboOrgan
     private const double VoxGain = 1.6;
     private const double FarfisaGain = 1.6;
 
-    private readonly double[] _phases = new double[PitchCount];
-    private readonly double[] _increments = new double[PitchCount];
-    private readonly double[] _gains = new double[BusCount * PitchCount];
-    private readonly double[] _targets = new double[BusCount * PitchCount];
-    private readonly bool[] _isActive = new bool[PitchCount];
-    private readonly int[] _activePitches = new int[PitchCount];
+    private readonly double[] _phases = new double[SourceCount];
+    private readonly double[] _increments = new double[SourceCount];
+    private readonly double[] _gains = new double[BusCount * SourceCount];
+    private readonly double[] _targets = new double[BusCount * SourceCount];
+    private readonly bool[] _isActive = new bool[SourceCount];
+    private readonly int[] _activePitches = new int[SourceCount];
+    private readonly int[] _bentKeys = new int[BentKeyCount];
+    private readonly double[] _bentRatios = new double[BentKeyCount];
+    private readonly int[] _bentSourcePitches = new int[BentKeyCount * SourcesPerBentKey];
     private readonly bool[] _isHeld = new bool[ManualCount * PitchCount];
     private readonly int[] _heldKeys = new int[ManualCount * PitchCount];
     private readonly FractionalDelayLine _vibratoDelay = new();
@@ -115,7 +123,10 @@ public sealed class ComboOrgan
     }
 
     /// <summary>Taste gedrückt.</summary>
-    public void Press(OrganManual manual, int noteNumber)
+    /// <param name="manual">Manual.</param>
+    /// <param name="noteNumber">Note.</param>
+    /// <param name="pitchRatio">Verstimmung der Note als Frequenzverhältnis (1 = keine).</param>
+    public void Press(OrganManual manual, int noteNumber, double pitchRatio = 1.0)
     {
         int key = ((int)manual * PitchCount) + noteNumber;
         if ((uint)noteNumber >= PitchCount || _isHeld[key])
@@ -126,7 +137,71 @@ public sealed class ComboOrgan
         _isHeld[key] = true;
         _heldKeys[_heldCount++] = key;
         _areTargetsDirty = true;
+        if (pitchRatio != 1.0)
+        {
+            Bend(key, pitchRatio);
+        }
     }
+
+    /// <summary>Verstimmt eine Note auf allen Manualen, auf denen ihre Taste liegt.</summary>
+    public void SetPitch(int noteNumber, double pitchRatio)
+    {
+        for (int manualIndex = 0; manualIndex < ManualCount; manualIndex++)
+        {
+            int key = (manualIndex * PitchCount) + noteNumber;
+            if ((uint)noteNumber < PitchCount && _isHeld[key])
+            {
+                Bend(key, pitchRatio);
+            }
+        }
+    }
+
+    // Eine Teiler-Orgel hat je Tonhöhe nur eine Quelle. Eine verstimmte Taste bekommt deshalb eigene Quellen, die in der
+    // Phase der gemeinsamen beginnen; die Rampen der Tastenkontakte blenden über.
+    private void Bend(int key, double pitchRatio)
+    {
+        int free = -1;
+        for (int bentIndex = 0; bentIndex < BentKeyCount; bentIndex++)
+        {
+            if (_bentKeys[bentIndex] == key + 1)
+            {
+                _bentRatios[bentIndex] = pitchRatio;
+                int firstSource = bentIndex * SourcesPerBentKey;
+                for (int source = firstSource; source < firstSource + SourcesPerBentKey; source++)
+                {
+                    TuneBentSource(source, pitchRatio);
+                }
+
+                return;
+            }
+
+            if (free < 0 && _bentKeys[bentIndex] == 0 && IsBentGroupSilent(bentIndex))
+            {
+                free = bentIndex;
+            }
+        }
+
+        if (free >= 0 && pitchRatio != 1.0)
+        {
+            _bentKeys[free] = key + 1;
+            _bentRatios[free] = pitchRatio;
+            _bentSourcePitches.AsSpan(free * SourcesPerBentKey, SourcesPerBentKey).Fill(-1);
+            _areTargetsDirty = true;
+        }
+    }
+
+    private bool IsBentGroupSilent(int bentIndex)
+        => !_isActive.AsSpan(PitchCount + (bentIndex * SourcesPerBentKey), SourcesPerBentKey).Contains(true);
+
+    private void TuneBentSource(int source, double pitchRatio)
+    {
+        if (_bentSourcePitches[source] >= 0)
+        {
+            _increments[PitchCount + source] = Math.Min(0.45, _increments[_bentSourcePitches[source]] * pitchRatio);
+        }
+    }
+
+    private int BentIndexOf(int key) => Array.IndexOf(_bentKeys, key + 1);
 
     /// <summary>Taste losgelassen.</summary>
     public void Release(OrganManual manual, int noteNumber)
@@ -147,6 +222,11 @@ public sealed class ComboOrgan
             }
         }
 
+        if (BentIndexOf(key) is var bentIndex and >= 0)
+        {
+            _bentKeys[bentIndex] = 0;
+        }
+
         _areTargetsDirty = true;
     }
 
@@ -154,6 +234,7 @@ public sealed class ComboOrgan
     public void ReleaseAll()
     {
         Array.Clear(_isHeld);
+        Array.Clear(_bentKeys);
         _heldCount = 0;
         _areTargetsDirty = true;
     }
@@ -196,9 +277,9 @@ public sealed class ComboOrgan
             ref double phases = ref MemoryMarshal.GetArrayDataReference(_phases);
             ref double increments = ref MemoryMarshal.GetArrayDataReference(_increments);
             ref double gains16 = ref MemoryMarshal.GetArrayDataReference(_gains);
-            ref double gains8 = ref Unsafe.Add(ref gains16, PitchCount);
-            ref double gains4 = ref Unsafe.Add(ref gains16, 2 * PitchCount);
-            ref double gainsPedal = ref Unsafe.Add(ref gains16, 3 * PitchCount);
+            ref double gains8 = ref Unsafe.Add(ref gains16, SourceCount);
+            ref double gains4 = ref Unsafe.Add(ref gains16, 2 * SourceCount);
+            ref double gainsPedal = ref Unsafe.Add(ref gains16, 3 * SourceCount);
             for (int index = 0; index < _activeCount; index++)
             {
                 int pitch = Unsafe.Add(ref pitches, index);
@@ -254,7 +335,7 @@ public sealed class ComboOrgan
     {
         for (int bus = 0; bus < BusCount; bus++)
         {
-            int index = (bus * PitchCount) + pitch;
+            int index = (bus * SourceCount) + pitch;
             if (_gains[index] != _targets[index])
             {
                 return true;
@@ -289,7 +370,7 @@ public sealed class ComboOrgan
 
     private double Ramp(int bus, int pitch)
     {
-        int index = (bus * PitchCount) + pitch;
+        int index = (bus * SourceCount) + pitch;
         double gain = _gains[index];
         double target = _targets[index];
         if (gain != target)
@@ -305,7 +386,7 @@ public sealed class ComboOrgan
     {
         for (int bus = 0; bus < BusCount; bus++)
         {
-            int index = (bus * PitchCount) + pitch;
+            int index = (bus * SourceCount) + pitch;
             if (_gains[index] != 0.0 || _targets[index] != 0.0)
             {
                 return false;
@@ -330,6 +411,7 @@ public sealed class ComboOrgan
             int key = _heldKeys[index];
             OrganManual manual = (OrganManual)(key / PitchCount);
             int note = key % PitchCount;
+            _currentBentIndex = BentIndexOf(key);
             if (manual == OrganManual.Pedal)
             {
                 AddTarget(BusPedal, note - 12, 1.0);
@@ -373,6 +455,9 @@ public sealed class ComboOrgan
         _isRamping = true;
     }
 
+    // Gruppe der Taste, deren Fußlagen gerade gelegt werden (−1 = nicht verstimmt).
+    private int _currentBentIndex = -1;
+
     private void AddTarget(int bus, int pitch, double level)
     {
         if ((uint)pitch >= PitchCount || level <= 0.0)
@@ -380,12 +465,40 @@ public sealed class ComboOrgan
             return;
         }
 
-        _targets[(bus * PitchCount) + pitch] += level;
+        if (_currentBentIndex >= 0)
+        {
+            pitch = BentSourceFor(pitch);
+        }
+
+        _targets[(bus * SourceCount) + pitch] += level;
         if (!_isActive[pitch])
         {
             _isActive[pitch] = true;
             _activePitches[_activeCount++] = pitch;
         }
+    }
+
+    // Quelle einer verstimmten Taste für eine ihrer Tonhöhen; neu belegte beginnen in der Phase der gemeinsamen Quelle.
+    private int BentSourceFor(int pitch)
+    {
+        Span<int> pitches = _bentSourcePitches.AsSpan(_currentBentIndex * SourcesPerBentKey, SourcesPerBentKey);
+        int position = pitches.IndexOf(pitch);
+        if (position < 0)
+        {
+            position = pitches.IndexOf(-1);
+            if (position < 0)
+            {
+                // Registerwechsel mit mehr Tonhöhen als Plätzen: die gemeinsame Quelle nehmen.
+                return pitch;
+            }
+
+            pitches[position] = pitch;
+            int source = (_currentBentIndex * SourcesPerBentKey) + position;
+            _phases[PitchCount + source] = _phases[pitch];
+            TuneBentSource(source, _bentRatios[_currentBentIndex]);
+        }
+
+        return PitchCount + (_currentBentIndex * SourcesPerBentKey) + position;
     }
 
     // Vox: ∿ = stark gefiltertes Rechteck (flötig, hohl), ∧ = offenes, helles Rechteck mit etwas weniger Bass.

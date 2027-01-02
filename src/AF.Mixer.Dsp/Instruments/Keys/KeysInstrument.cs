@@ -11,8 +11,9 @@ namespace AF.Mixer.Dsp.Instruments.Keys;
 /// </summary>
 public sealed class KeysInstrument : IInstrument, ITempoAwareInstrument
 {
-    private readonly KeysLayerEngine _layerA = new(0x4B45_5941);
-    private readonly KeysLayerEngine _layerB = new(0x4B45_5942);
+    private readonly NoteExpressionTable _expressionTable = new();
+    private readonly KeysLayerEngine _layerA;
+    private readonly KeysLayerEngine _layerB;
     private readonly ReverbEffect _room = new();
     private readonly KeysEarlyReflections _reflections = new();
     private KeysParameters _parameters;
@@ -33,6 +34,8 @@ public sealed class KeysInstrument : IInstrument, ITempoAwareInstrument
     public KeysInstrument(KeysParameters parameters)
     {
         _parameters = parameters ?? throw new ArgumentNullException(nameof(parameters));
+        _layerA = new KeysLayerEngine(0x4B45_5941, _expressionTable);
+        _layerB = new KeysLayerEngine(0x4B45_5942, _expressionTable);
         _layerA.Load(parameters.LayerA, parameters);
         _layerB.Load(parameters.LayerB, parameters);
     }
@@ -121,6 +124,11 @@ public sealed class KeysInstrument : IInstrument, ITempoAwareInstrument
                 _layerB.SoftPedal = 0.0;
                 Array.Clear(_layerAKeys);
                 Array.Clear(_layerBKeys);
+                _expressionTable.Reset();
+                break;
+            case MidiEventType.NotePitch or MidiEventType.NoteVolume or MidiEventType.NotePan when _expressionTable.Handle(midiEvent):
+                _layerA.UpdateExpression(midiEvent.NoteNumber);
+                _layerB.UpdateExpression(midiEvent.NoteNumber);
                 break;
         }
     }
@@ -145,6 +153,7 @@ public sealed class KeysInstrument : IInstrument, ITempoAwareInstrument
         _reflections.Reset();
         Array.Clear(_layerAKeys);
         Array.Clear(_layerBKeys);
+        _expressionTable.Reset();
     }
 
     /// <summary>Formt die Anschlagstärke nach der Kurve.</summary>

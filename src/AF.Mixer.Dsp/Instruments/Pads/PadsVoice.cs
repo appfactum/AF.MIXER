@@ -62,6 +62,9 @@ internal sealed class PadsVoice
     private bool _isModulated;
     private long _elapsed;
     private double _sampleRate = 48_000.0;
+    private double _tunedStep;
+    private double _expressionVolume = 1.0;
+    private double _expressionPan;
     private double _baseStep;
     private double _baseGain;
     private double _basePan;
@@ -173,7 +176,10 @@ internal sealed class PadsVoice
         double semitones = pad.TuneSemitones + (pad.FineCents / 100.0) + layer.PitchSemitones + kit.PitchOffset + modifiers.PitchSemitones
             + _hitOffsets[(int)PadModulationTarget.Pitch];
         _step = Math.Pow(2.0, semitones / 12.0) * layer.Sample.SampleRate / sampleRate;
+        _tunedStep = _step;
         _baseStep = _step;
+        _expressionVolume = 1.0;
+        _expressionPan = 0.0;
         _position = 0.0;
 
         // Pegel und Panorama.
@@ -183,6 +189,8 @@ internal sealed class PadsVoice
         _baseGain = gain;
         _basePan = pan;
         (_leftGain, _rightGain) = Gains(gain, pan);
+        _targetLeftGain = _leftGain;
+        _targetRightGain = _rightGain;
 
         // Hüllkurve.
         _usesEnvelope = usesEnvelope;
@@ -344,7 +352,7 @@ internal sealed class PadsVoice
         double endLfo = LfoValue(endSeconds);
         double level = (_envelopeAmounts[(int)PadModulationTarget.Level] * endEnvelope) + (_lfoAmounts[(int)PadModulationTarget.Level] * endLfo);
         double pan = (_envelopeAmounts[(int)PadModulationTarget.Pan] * endEnvelope) + (_lfoAmounts[(int)PadModulationTarget.Pan] * endLfo);
-        (_targetLeftGain, _targetRightGain) = Gains(level == 0.0 ? _baseGain : _baseGain * AudioMath.DecibelsToGain(level), Math.Clamp(_basePan + pan, -1.0, 1.0));
+        (_targetLeftGain, _targetRightGain) = Gains((level == 0.0 ? _baseGain : _baseGain * AudioMath.DecibelsToGain(level)) * _expressionVolume, Math.Clamp(_basePan + _expressionPan + pan, -1.0, 1.0));
 
         _liveOffsets[(int)PadModulationTarget.Pitch] = _hitOffsets[(int)PadModulationTarget.Pitch] + pitch;
         _liveOffsets[(int)PadModulationTarget.Cutoff] = _hitOffsets[(int)PadModulationTarget.Cutoff] + cutoff;
@@ -424,6 +432,36 @@ internal sealed class PadsVoice
         return (gain * Math.Cos(angle) * Math.Sqrt(2.0), gain * Math.Sin(angle) * Math.Sqrt(2.0));
     }
 
+    /// <summary>Übernimmt Tonhöhe, Lautstärke und Panorama der Note (MIDI 2.0); beim Anschlag sofort, sonst gleitend.</summary>
+    public void SetExpression(NoteExpressionTable expression, bool isImmediate)
+    {
+        _baseStep = _tunedStep * expression.PitchRatio(NoteNumber);
+        double volume = expression.Volume(NoteNumber);
+        double pan = expression.Pan(NoteNumber);
+        bool hasNewGains = volume != _expressionVolume || pan != _expressionPan;
+        _expressionVolume = volume;
+        _expressionPan = pan;
+        if (_isModulated)
+        {
+            // Der nächste Abschnitt rechnet ohnehin neu.
+            UpdateModulation(_elapsed, _elapsed);
+        }
+        else
+        {
+            _step = _baseStep;
+            if (hasNewGains)
+            {
+                (_targetLeftGain, _targetRightGain) = Gains(_baseGain * volume, Math.Clamp(_basePan + pan, -1.0, 1.0));
+            }
+        }
+
+        if (isImmediate && hasNewGains)
+        {
+            _leftGain = _targetLeftGain;
+            _rightGain = _targetRightGain;
+        }
+    }
+
     /// <summary>Was die Modulation gerade auf ein Ziel gibt (in seiner Einheit: Halbtöne, Oktaven, dB, Anteil).</summary>
     public double LiveOffset(PadModulationTarget target) => _liveOffsets[(int)target];
 
@@ -474,7 +512,7 @@ internal sealed class PadsVoice
         int count = Math.Min(leftChannel.Length, rightChannel.Length);
         if (!_isModulated)
         {
-            RenderFrames(leftChannel[..count], rightChannel[..count], _leftGain, _rightGain);
+            RenderFrames(leftChannel[..count], rightChannel[..count], _targetLeftGain, _targetRightGain);
             return;
         }
 

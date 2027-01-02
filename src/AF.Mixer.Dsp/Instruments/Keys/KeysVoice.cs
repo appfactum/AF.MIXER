@@ -51,10 +51,15 @@ internal sealed class KeysVoice
     private const int UnisonPartials = 8;
     private const float SilenceLevel = 2e-6f;
 
+    // Bis kurz unter die halbe Abtastrate: So kippen hochgestimmte Teiltöne nicht ins Hörbare zurück.
+    private const double MaximumIncrement = 0.485;
+
     private readonly float[] _real = new float[OscillatorCapacity];
     private readonly float[] _imaginary = new float[OscillatorCapacity];
     private readonly float[] _cosine = new float[OscillatorCapacity];
     private readonly float[] _sine = new float[OscillatorCapacity];
+    private readonly double[] _increments = new double[OscillatorCapacity];
+    private readonly double[] _stringFrequencies = new double[3];
     private readonly float[] _promptAmplitude = new float[OscillatorCapacity];
     private readonly float[] _afterAmplitude = new float[OscillatorCapacity];
     private readonly float[] _promptDecay = new float[OscillatorCapacity];
@@ -74,6 +79,14 @@ internal sealed class KeysVoice
     private int _stringCount;
     private double _leftGain = 1.0;
     private double _rightGain = 1.0;
+
+    // Ausdruck der Note (MIDI 2.0): Tonhöhe als Verhältnis, Lautstärke mit Panorama je Kanal.
+    private double _pitchRatio = 1.0;
+    private (double Phase, double Bell, double Attack, double Gain) _untunedElectric;
+    private float _expressionLeft = 1f;
+    private float _expressionRight = 1f;
+    private float _targetExpressionLeft = 1f;
+    private float _targetExpressionRight = 1f;
 
     // Hammer und Mechanik.
     private double _knockAmplitude;
@@ -222,6 +235,11 @@ internal sealed class KeysVoice
     public void Start(in KeysStrike strike, bool isStolen)
     {
         _model = strike.Model;
+        _pitchRatio = 1.0;
+        _expressionLeft = 1f;
+        _expressionRight = 1f;
+        _targetExpressionLeft = 1f;
+        _targetExpressionRight = 1f;
         NoteNumber = strike.NoteNumber;
         IsKeyHeld = true;
         IsSostenutoHeld = false;
@@ -287,6 +305,62 @@ internal sealed class KeysVoice
         IsActive = true;
     }
 
+    /// <summary>Übernimmt Tonhöhe, Lautstärke und Panorama der Note (MIDI 2.0); beim Anschlag sofort, sonst gleitend.</summary>
+    public void SetExpression(double pitchRatio, float volume, float pan, bool isImmediate)
+    {
+        _targetExpressionLeft = volume * Math.Min(1f, 1f - pan);
+        _targetExpressionRight = volume * Math.Min(1f, 1f + pan);
+        if (isImmediate)
+        {
+            _expressionLeft = _targetExpressionLeft;
+            _expressionRight = _targetExpressionRight;
+        }
+
+        if (pitchRatio == _pitchRatio || !IsActive)
+        {
+            return;
+        }
+
+        // Die Phasen laufen weiter, nur die Schrittweiten ändern sich.
+        if (_pitchRatio == 1.0)
+        {
+            _untunedElectric = (_phaseIncrement, _bellIncrement, _attackIncrement, _pickupGain);
+        }
+
+        _pitchRatio = pitchRatio;
+        switch (KeysLayerParameters.FamilyOf(_model))
+        {
+            case KeysFamily.Grand:
+            case KeysFamily.Upright:
+                for (int index = 0; index < _oscillatorCount; index++)
+                {
+                    (double sine, double cosine) = Math.SinCos(2.0 * Math.PI * Math.Min(MaximumIncrement, _increments[index] * pitchRatio));
+                    _sine[index] = (float)sine;
+                    _cosine[index] = (float)cosine;
+                }
+
+                break;
+            case KeysFamily.ElectricPiano:
+                _phaseIncrement = Math.Min(MaximumIncrement, _untunedElectric.Phase * pitchRatio);
+                _bellIncrement = Math.Min(MaximumIncrement, _untunedElectric.Bell * pitchRatio);
+                _attackIncrement = Math.Min(MaximumIncrement, _untunedElectric.Attack * pitchRatio);
+                if (_model != KeysModel.Reed)
+                {
+                    // Die Spannung des Tonabnehmers wächst mit der Frequenz; der Pegel der Note soll gleich bleiben.
+                    _pickupGain = _untunedElectric.Gain / pitchRatio;
+                }
+
+                break;
+            default:
+                for (int index = 0; index < _stringCount; index++)
+                {
+                    _strings[index].Retune(_stringFrequencies[index] * pitchRatio);
+                }
+
+                break;
+        }
+    }
+
     /// <summary>Rendert die Stimme und addiert sie (Stereo).</summary>
     public void RenderAdding(Span<float> left, Span<float> right)
     {
@@ -296,12 +370,25 @@ internal sealed class KeysVoice
         }
 
         int frameCount = Math.Min(left.Length, right.Length);
+        Span<float> ownLeft = stackalloc float[ChunkFrames];
+        Span<float> ownRight = stackalloc float[ChunkFrames];
         for (int chunkStart = 0; chunkStart < frameCount; chunkStart += ChunkFrames)
         {
             int length = Math.Min(ChunkFrames, frameCount - chunkStart);
             UpdateDamping(length);
-            Span<float> chunkLeft = left.Slice(chunkStart, length);
-            Span<float> chunkRight = right.Slice(chunkStart, length);
+            scoped Span<float> chunkLeft = left.Slice(chunkStart, length);
+            scoped Span<float> chunkRight = right.Slice(chunkStart, length);
+
+            // Mit eigener Lautstärke oder eigenem Panorama getrennt rechnen und gleitend dazumischen.
+            bool hasOwnGain = _expressionLeft != 1f || _expressionRight != 1f || _targetExpressionLeft != 1f || _targetExpressionRight != 1f;
+            if (hasOwnGain)
+            {
+                ownLeft.Clear();
+                ownRight.Clear();
+                chunkLeft = ownLeft[..length];
+                chunkRight = ownRight[..length];
+            }
+
             switch (KeysLayerParameters.FamilyOf(_model))
             {
                 case KeysFamily.Grand:
@@ -314,6 +401,20 @@ internal sealed class KeysVoice
                 default:
                     RenderStrings(chunkLeft, chunkRight);
                     break;
+            }
+
+            if (hasOwnGain)
+            {
+                float leftStep = (_targetExpressionLeft - _expressionLeft) / length;
+                float rightStep = (_targetExpressionRight - _expressionRight) / length;
+                for (int frame = 0; frame < length; frame++)
+                {
+                    left[chunkStart + frame] += chunkLeft[frame] * (_expressionLeft + (leftStep * frame));
+                    right[chunkStart + frame] += chunkRight[frame] * (_expressionRight + (rightStep * frame));
+                }
+
+                _expressionLeft = _targetExpressionLeft;
+                _expressionRight = _targetExpressionRight;
             }
 
             if (!IsActive)
@@ -671,6 +772,7 @@ internal sealed class KeysVoice
     {
         int index = _oscillatorCount++;
         double increment = 2.0 * Math.PI * frequencyHz / _sampleRate;
+        _increments[index] = frequencyHz / _sampleRate;
         _cosine[index] = (float)Math.Cos(increment);
         _sine[index] = (float)Math.Sin(increment);
         _real[index] = (float)Math.Cos(startPhase);
@@ -910,6 +1012,7 @@ internal sealed class KeysVoice
         _clavLowPass = Math.Clamp(0.34 - (0.26 * strike.Brightness) + (0.18 * mute), 0.02, 0.5);
         _strings[0].Clear();
         _strings[0].Tune(strike.FrequencyHz, _clavLowPass, _clavSustainSeconds);
+        _stringFrequencies[0] = strike.FrequencyHz;
         _stringLevels[0] = 1f;
         _stringIsLute[0] = false;
         _stringCount = 1;
@@ -988,6 +1091,7 @@ internal sealed class KeysVoice
         int index = _stringCount++;
         _strings[index].Clear();
         double decay = isLute ? Math.Min(_stringDecaySeconds, 0.7) : _stringDecaySeconds;
+        _stringFrequencies[index] = frequencyHz;
         _strings[index].Tune(frequencyHz, isLute ? 0.48 : _stringLowPass, decay);
         _stringLevels[index] = (float)level;
         _stringPluckPositions[index] = pluckPosition;
