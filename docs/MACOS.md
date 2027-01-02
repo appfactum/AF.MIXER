@@ -58,3 +58,12 @@ Mit einem Entwicklerzertifikat von Apple entsteht ein beglaubigtes Abbild, das o
 | `src/AF.Mixer.Engine/Export/AvFoundationVideoEncoder.cs` | Videos |
 | `tools/macos/drive.py`, `check.sh` | Bedient das Programm mit Maus und Tastatur, prüft den Ton, startet die Tests |
 | `.github/workflows/macos.yml` | Baut die Abbilder bei jedem Push (Artefakt `macos-pakete`) und prüft sie auf Rechnern mit Apple-Chip und mit Intel |
+
+## Geprüft und noch nicht geprüft
+
+Geprüft auf macOS 15 mit Apple-Chip und mit Intel (Rechner von GitHub): Start und Bedienung, Ton und Eingang an einer virtuellen
+Soundkarte, exklusiver Modus, Wechsel der Abtastrate, MIDI mit virtuellen Geräten, Mitschneiden eines Programms, MP3, AAC, ALAC,
+FLAC und AIFF, Videos, Sprache, Plugin-Fenster mit einem Testplugin.
+
+Noch nicht geprüft: echte Interfaces und MIDI-Geräte, gekaufte Plugins, Audio-CDs, Visualizer auf einem echten Grafikchip,
+Retina-Bildschirme, mehrere Bildschirme und die Nachfragen von macOS nach Mikrofon und Systemaudio.
