@@ -113,10 +113,58 @@ internal struct ClapEventHeader
 
     public const ushort NoteOn = 0;
     public const ushort NoteOff = 1;
+    public const ushort NoteExpression = 4;
     public const ushort ParamValue = 5;
     public const ushort ParamGestureBegin = 7;
     public const ushort ParamGestureEnd = 8;
     public const ushort Midi = 10;
+    public const ushort Midi2 = 12;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct ClapEventNoteExpression
+{
+    public ClapEventHeader Header;
+    public int ExpressionId;
+    public int NoteId;
+    public short PortIndex;
+    public short Channel;
+    public short Key;
+    public double Value;
+
+    public const int Volume = 0;
+    public const int Pan = 1;
+    public const int Tuning = 2;
+    public const int Brightness = 5;
+    public const int Pressure = 6;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct ClapEventMidi2
+{
+    public ClapEventHeader Header;
+    public ushort PortIndex;
+    public fixed uint Data[4];
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct ClapNotePortInfo
+{
+    public uint Id;
+    public uint SupportedDialects;
+    public uint PreferredDialect;
+    public fixed byte Name[256];
+
+    public const uint Clap = 1;
+    public const uint Midi = 2;
+    public const uint Midi2 = 8;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct ClapPluginNotePorts
+{
+    public delegate* unmanaged<ClapPlugin*, byte, uint> Count;
+    public delegate* unmanaged<ClapPlugin*, uint, byte, ClapNotePortInfo*, byte> Get;
 }
 
 [StructLayout(LayoutKind.Sequential)]

@@ -54,7 +54,7 @@ public sealed class GmSynth : PolyphonicInstrument<GmVoice>
 
     internal bool IsCompatible => _parameters.PreparedMode == GmSynthMode.Compatible;
 
-    internal double BendSemitones => GlobalPitchBend * _parameters.BendRangeSemitones;
+    internal double BendSemitones(GmVoice voice) => (GlobalPitchBend * _parameters.BendRangeSemitones) + NotePitch(voice);
 
     internal double ModWheel => ModulationWheelPosition;
 
@@ -312,7 +312,7 @@ public sealed class GmVoice : PolyphonicVoice
         for (int offset = 0; offset < frameCount; offset += ChunkSize)
         {
             int count = Math.Min(ChunkSize, frameCount - offset);
-            double staticSemitones = (parameters.IsDrums ? 0.0 : parameters.TransposeSemitones) + (parameters.FineCents / 100.0) + owner.BendSemitones + _glideSemitones;
+            double staticSemitones = (parameters.IsDrums ? 0.0 : parameters.TransposeSemitones) + (parameters.FineCents / 100.0) + owner.BendSemitones(this) + _glideSemitones;
             foreach (Layer layer in _layers)
             {
                 if (!layer.IsActive)

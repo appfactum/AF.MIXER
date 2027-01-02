@@ -13,7 +13,11 @@ public sealed class NoteRecorder
 
     private readonly Lock _recordingLock = new();
     private readonly List<NoteDefinition> _completedNotes = [];
-    private readonly Dictionary<int, (double StartBeat, double Velocity)> _heldNotes = [];
+    private readonly Dictionary<int, HeldNote> _heldNotes = [];
+    private readonly Dictionary<(int NoteNumber, NoteExpressionKind Kind), double> _keyExpression = [];
+    private readonly Dictionary<int, double> _controllerPositions = [];
+    private readonly List<(int Controller, double Beat, double Value)> _controllerPoints = [];
+    private readonly List<(double Beat, byte[] Data)> _systemExclusives = [];
     private readonly HashSet<int> _notesHeldByPedal = [];
     private bool _isRecording;
     private bool _isSustainPedalDown;
@@ -57,7 +61,19 @@ public sealed class NoteRecorder
             _completedNotes.Clear();
             _heldNotes.Clear();
             _notesHeldByPedal.Clear();
+            _controllerPoints.Clear();
+            _systemExclusives.Clear();
             _recordingStartBeat = Math.Max(0.0, startBeat);
+
+            // Regler, die beim Start schon bewegt sind (Modulationsrad oben), gelten von Anfang an.
+            foreach ((int controller, double value) in _controllerPositions)
+            {
+                if (value != 0.0)
+                {
+                    _controllerPoints.Add((controller, _recordingStartBeat, value));
+                }
+            }
+
             _recordingEndBeat = endBeat is double end && end > _recordingStartBeat ? end : double.PositiveInfinity;
             _ignoresEarlyNotes = ignoresEarlyNotes;
             _isRecording = true;
@@ -65,7 +81,7 @@ public sealed class NoteRecorder
     }
 
     /// <summary>Merkt den Beginn einer Note. Anschläge vor dem Aufnahmestart zählen ab dem Start.</summary>
-    public void NoteOn(int noteNumber, double velocity, double beatPosition)
+    public void NoteOn(int noteNumber, double velocity, double beatPosition, int channel = 0)
     {
         lock (_recordingLock)
         {
@@ -79,19 +95,31 @@ public sealed class NoteRecorder
                 CompleteHeldNote(noteNumber, beatPosition);
             }
 
-            _heldNotes[noteNumber] = (Math.Max(_recordingStartBeat, beatPosition), Math.Clamp(velocity, 0.01, 1.0));
+            HeldNote held = new(Math.Max(_recordingStartBeat, beatPosition), Math.Clamp(velocity, 0.01, 1.0), channel);
+            foreach (NoteExpressionKind kind in Enum.GetValues<NoteExpressionKind>())
+            {
+                // Werte, die vor dem Anschlag kamen (MIDI 2.0 und MPE schicken sie voraus), gehören zum Notenanfang.
+                if (kind != NoteExpressionKind.Pressure && _keyExpression.TryGetValue((noteNumber, kind), out double value) && value != NoteExpressionPoint.NeutralValue(kind))
+                {
+                    held.Expression.Add(new NoteExpressionPoint(kind, 0.0, value));
+                }
+            }
+
+            _heldNotes[noteNumber] = held;
         }
     }
 
     /// <summary>Schließt eine gehaltene Note ab.</summary>
-    public void NoteOff(int noteNumber, double beatPosition)
+    public void NoteOff(int noteNumber, double beatPosition, double releaseVelocity = 0.0)
     {
         lock (_recordingLock)
         {
-            if (!_isRecording || !_heldNotes.ContainsKey(noteNumber))
+            if (!_isRecording || !_heldNotes.TryGetValue(noteNumber, out HeldNote? held))
             {
                 return;
             }
+
+            held.ReleaseVelocity = releaseVelocity;
 
             // Mit gedrücktem Haltepedal klingt die Note weiter: Sie endet erst, wenn das Pedal losgelassen wird.
             // So bleibt der Pedalklang in der Aufnahme erhalten, auch ohne gespeicherte Pedal-Ereignisse.
@@ -102,6 +130,64 @@ public sealed class NoteRecorder
             else
             {
                 CompleteHeldNote(noteNumber, beatPosition);
+            }
+        }
+    }
+
+    /// <summary>Merkt einen Regler einer einzelnen Note (Tonhöhe, Druck, Klangfarbe …).</summary>
+    public void SetNoteExpression(NoteExpressionKind kind, int noteNumber, double value, double beatPosition)
+    {
+        lock (_recordingLock)
+        {
+            _keyExpression[(noteNumber, kind)] = value;
+            if (_isRecording && beatPosition < _recordingEndBeat && _heldNotes.TryGetValue(noteNumber, out HeldNote? held))
+            {
+                held.Expression.Add(new NoteExpressionPoint(kind, Math.Max(0.0, beatPosition - held.StartBeat), value));
+            }
+        }
+    }
+
+    /// <summary>Merkt einen Regler, der bei MPE zu den Noten eines Kanals gehört.</summary>
+    public void SetChannelExpression(NoteExpressionKind kind, int channel, double value, double beatPosition)
+    {
+        lock (_recordingLock)
+        {
+            if (!_isRecording || beatPosition >= _recordingEndBeat)
+            {
+                return;
+            }
+
+            foreach (HeldNote held in _heldNotes.Values)
+            {
+                if (held.Channel == channel)
+                {
+                    held.Expression.Add(new NoteExpressionPoint(kind, Math.Max(0.0, beatPosition - held.StartBeat), value));
+                }
+            }
+        }
+    }
+
+    /// <summary>Merkt einen Regler, der für alle Noten gilt (<see cref="ClipControllerPoint"/>).</summary>
+    public void SetController(int controller, double value, double beatPosition)
+    {
+        lock (_recordingLock)
+        {
+            _controllerPositions[controller] = value;
+            if (_isRecording && beatPosition < _recordingEndBeat)
+            {
+                _controllerPoints.Add((controller, Math.Max(_recordingStartBeat, beatPosition), value));
+            }
+        }
+    }
+
+    /// <summary>Merkt eine System-Exclusive-Nachricht (mit Rahmen F0 … F7).</summary>
+    public void AddSystemExclusive(byte[] message, double beatPosition)
+    {
+        lock (_recordingLock)
+        {
+            if (_isRecording && beatPosition < _recordingEndBeat)
+            {
+                _systemExclusives.Add((Math.Max(_recordingStartBeat, beatPosition), message));
             }
         }
     }
@@ -175,6 +261,7 @@ public sealed class NoteRecorder
                 recordedClip.Notes.Add(completedNote);
             }
 
+            AddControlData(recordedClip, clipStartBeat);
             _completedNotes.Clear();
             return recordedClip;
         }
@@ -196,15 +283,63 @@ public sealed class NoteRecorder
     private void CompleteHeldNote(int noteNumber, double endBeat)
     {
         endBeat = Math.Min(endBeat, _recordingEndBeat);
-        (double startBeat, double velocity) = _heldNotes[noteNumber];
+        HeldNote held = _heldNotes[noteNumber];
         _heldNotes.Remove(noteNumber);
         _notesHeldByPedal.Remove(noteNumber);
         _completedNotes.Add(new NoteDefinition
         {
-            StartBeat = startBeat,
-            LengthBeats = Math.Max(MinimumRecordedLengthBeats, endBeat - startBeat),
+            StartBeat = held.StartBeat,
+            LengthBeats = Math.Max(MinimumRecordedLengthBeats, endBeat - held.StartBeat),
             NoteNumber = noteNumber,
-            Velocity = velocity,
+            Velocity = held.Velocity,
+            ReleaseVelocity = held.ReleaseVelocity > 0.0 ? held.ReleaseVelocity : null,
+            Expression = ThinExpression(held.Expression),
         });
+    }
+
+    private static List<NoteExpressionPoint>? ThinExpression(List<NoteExpressionPoint> points)
+    {
+        if (points.Count == 0)
+        {
+            return null;
+        }
+
+        List<NoteExpressionPoint> thinned = [.. points.GroupBy(point => point.Kind)
+            .SelectMany(group => ClipExpression.Thin([.. group], group.Key == NoteExpressionKind.Pitch ? PitchTolerance : ValueTolerance, point => point.Beat, point => point.Value))
+            .OrderBy(point => point.Beat)];
+        return thinned.TrueForAll(point => point.Value == NoteExpressionPoint.NeutralValue(point.Kind)) ? null : thinned;
+    }
+
+    // Reglerverläufe und System Exclusive ab Clip-Anfang.
+    private void AddControlData(MidiClipDefinition clip, double clipStartBeat)
+    {
+        List<ClipControllerPoint> controllers = [.. _controllerPoints.Where(point => point.Beat < clipStartBeat + clip.LengthBeats)
+            .GroupBy(point => point.Controller)
+            .Where(group => group.Any(point => point.Value != 0.0))
+            .SelectMany(group => ClipExpression.Thin([.. group.Select(point => new ClipControllerPoint(point.Controller, Math.Max(0.0, point.Beat - clipStartBeat), point.Value))], ValueTolerance, point => point.Beat, point => point.Value))
+            .OrderBy(point => point.Beat)];
+        clip.Controllers = controllers.Count > 0 ? controllers : null;
+        List<ClipSystemExclusive> messages = [.. _systemExclusives.Where(message => message.Beat < clipStartBeat + clip.LengthBeats)
+            .Select(message => new ClipSystemExclusive(Math.Max(0.0, message.Beat - clipStartBeat), message.Data))];
+        clip.SystemExclusives = messages.Count > 0 ? messages : null;
+        _controllerPoints.Clear();
+        _systemExclusives.Clear();
+    }
+
+    private const double PitchTolerance = 0.01;
+    private const double ValueTolerance = 1.0 / 512.0;
+
+    /// <summary>Eine gerade gehaltene Note mit ihrem bisherigen Ausdruck.</summary>
+    private sealed class HeldNote(double startBeat, double velocity, int channel)
+    {
+        public double StartBeat { get; } = startBeat;
+
+        public double Velocity { get; } = velocity;
+
+        public int Channel { get; } = channel;
+
+        public double ReleaseVelocity { get; set; }
+
+        public List<NoteExpressionPoint> Expression { get; } = [];
     }
 }

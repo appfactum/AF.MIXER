@@ -53,6 +53,26 @@ jobs:
           name: bilder-${{ matrix.fassung }}
           path: bilder
           retention-days: 1
+  # Methodenplätze der Windows MIDI Services gegen Microsofts Metadaten prüfen (siehe tools/midi).
+  midi-schnittstelle:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $releases = gh api 'repos/microsoft/MIDI/releases?per_page=100' | ConvertFrom-Json
+          $asset = $releases.assets | Where-Object name -match '^Windows\.Devices\.Midi2.*\.nupkg$' | Sort-Object created_at -Descending | Select-Object -First 1
+          if (-not $asset) { $releases.assets.name | Sort-Object -Unique; throw 'Kein NuGet-Paket gefunden.' }
+          $asset.name
+          Invoke-WebRequest $asset.browser_download_url -OutFile midi2.zip
+          Expand-Archive midi2.zip midi2
+          Get-ChildItem midi2 -Recurse -File | ForEach-Object FullName
+          ./tools/midi/pruefe-schnittstelle.ps1 midi2
   ablage:
     needs: lauf
     if: always()

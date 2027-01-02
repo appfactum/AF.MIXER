@@ -87,20 +87,31 @@ public abstract class PolyphonicVoice
 /// können die Summe nachbearbeiten (z. B. Leslie, Tremolo).
 /// </summary>
 /// <typeparam name="TVoice">Stimmentyp.</typeparam>
-public abstract class PolyphonicInstrument<TVoice> : IInstrument
+public abstract class PolyphonicInstrument<TVoice> : IInstrument, IMpeInstrument
     where TVoice : PolyphonicVoice
 {
     private const int ChannelCount = 16;
+    private const int MaximumSamplesPerFrame = 8;
     private readonly double[] _pitchBends = new double[ChannelCount];
     private readonly double[] _pressures = new double[ChannelCount];
     private readonly double[] _slides = new double[ChannelCount];
     private readonly double[] _polyPressures = new double[128];
+    private readonly double[] _notePitches = new double[128];
+    private readonly double[] _noteTimbres = new double[128];
+    private readonly float[] _noteVolumes = new float[128];
+    private readonly float[] _notePans = new float[128];
+    private readonly (float Left, float Right)[] _voiceGains;
     private readonly int[] _heldNotes = new int[128];
     private readonly float[] _heldVelocities = new float[128];
     private int _heldNoteCount;
     private long _startCounter;
     private int _rotationIndex;
     private bool _isSustainPedalDown;
+    private bool _hasNoteMixing;
+    private float[] _voiceLeft = new float[512];
+    private float[] _voiceRight = new float[512];
+    private double[] _otherVoicesLeft = [];
+    private double[] _otherVoicesRight = [];
 
     /// <summary>Legt die Stimmen an.</summary>
     protected PolyphonicInstrument(int voiceCount, Func<TVoice> createVoice)
@@ -110,6 +121,9 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
         {
             Voices[voiceIndex] = createVoice();
         }
+
+        _voiceGains = new (float Left, float Right)[Voices.Length];
+        ResetNoteExpression();
     }
 
     /// <summary>Die Stimmen.</summary>
@@ -129,6 +143,12 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
     /// mit eigenem Tonhöhenrad, Druck und Slide. Aus: alle Kanäle wirken auf alle Noten.
     /// </summary>
     protected virtual bool IsMpeEnabled => false;
+
+    /// <inheritdoc />
+    public bool UsesMpe => IsMpeEnabled;
+
+    /// <inheritdoc />
+    public virtual double MpePitchBendSemitones => 48.0;
 
     /// <summary>Spielweise: polyfon, mono (jede Note schlägt neu an) oder legato (gebundene Noten gleiten ohne Neuanschlag).</summary>
     protected virtual PolyphonicPlayMode PlayMode => PolyphonicPlayMode.Poly;
@@ -175,7 +195,15 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
     protected double NoteSlide(PolyphonicVoice voice)
     {
         ArgumentNullException.ThrowIfNull(voice);
-        return IsMpeEnabled && voice.Channel != 0 ? _slides[voice.Channel] : _slides[0];
+        double timbre = (uint)voice.NoteNumber < 128u ? _noteTimbres[voice.NoteNumber] : -1.0;
+        return timbre >= 0.0 ? timbre : IsMpeEnabled && voice.Channel != 0 ? _slides[voice.Channel] : _slides[0];
+    }
+
+    /// <summary>Verstimmung einer Note in Halbtönen (MIDI 2.0: Tonhöhenrad und Tonhöhe einzelner Noten). Wirkt auch ohne MPE.</summary>
+    protected double NotePitch(PolyphonicVoice voice)
+    {
+        ArgumentNullException.ThrowIfNull(voice);
+        return (uint)voice.NoteNumber < 128u ? _notePitches[voice.NoteNumber] : 0.0;
     }
 
     /// <summary>Anzahl gerade klingender Stimmen (für Anzeige und Tests, nicht für den Echtzeit-Thread).</summary>
@@ -185,6 +213,18 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
     public virtual void Prepare(double sampleRate, int maximumBlockSize)
     {
         SampleRate = sampleRate;
+        if (_voiceLeft.Length < maximumBlockSize)
+        {
+            _voiceLeft = new float[maximumBlockSize];
+            _voiceRight = new float[maximumBlockSize];
+        }
+
+        if (VoiceBus is not null && _otherVoicesLeft.Length < maximumBlockSize * MaximumSamplesPerFrame)
+        {
+            _otherVoicesLeft = new double[maximumBlockSize * MaximumSamplesPerFrame];
+            _otherVoicesRight = new double[maximumBlockSize * MaximumSamplesPerFrame];
+        }
+
         foreach (TVoice voice in Voices)
         {
             voice.Prepare(sampleRate);
@@ -226,6 +266,7 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
                 _heldNoteCount = 0;
                 Array.Clear(_pressures);
                 Array.Clear(_polyPressures);
+                ResetNoteExpression();
                 foreach (TVoice voice in Voices)
                 {
                     voice.IsKeyHeld = false;
@@ -259,6 +300,20 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
             case MidiEventType.Slide:
                 _slides[ExpressionChannel(midiEvent.Channel)] = Math.Clamp(midiEvent.Velocity, 0f, 1f);
                 break;
+            case MidiEventType.NotePitch when (uint)midiEvent.NoteNumber < 128u:
+                _notePitches[midiEvent.NoteNumber] = Math.Clamp(midiEvent.Velocity, -MidiEvent.MaximumNotePitch, MidiEvent.MaximumNotePitch);
+                break;
+            case MidiEventType.NoteTimbre when (uint)midiEvent.NoteNumber < 128u:
+                _noteTimbres[midiEvent.NoteNumber] = Math.Clamp(midiEvent.Velocity, -1f, 1f);
+                break;
+            case MidiEventType.NoteVolume when (uint)midiEvent.NoteNumber < 128u:
+                _noteVolumes[midiEvent.NoteNumber] = Math.Clamp(midiEvent.Velocity, 0f, 1f);
+                _hasNoteMixing = true;
+                break;
+            case MidiEventType.NotePan when (uint)midiEvent.NoteNumber < 128u:
+                _notePans[midiEvent.NoteNumber] = Math.Clamp(midiEvent.Velocity, -1f, 1f);
+                _hasNoteMixing = true;
+                break;
         }
     }
 
@@ -271,11 +326,18 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
         leftOutput.Clear();
         rightOutput.Clear();
         OnRenderStarting(frameCount);
-        foreach (TVoice voice in Voices)
+        if (_hasNoteMixing)
         {
-            if (voice.IsActive)
+            RenderMixedVoices(leftOutput, rightOutput);
+        }
+        else
+        {
+            foreach (TVoice voice in Voices)
             {
-                voice.RenderAdding(leftOutput, rightOutput);
+                if (voice.IsActive)
+                {
+                    voice.RenderAdding(leftOutput, rightOutput);
+                }
             }
         }
 
@@ -292,6 +354,7 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
         Array.Clear(_pressures);
         Array.Clear(_slides);
         Array.Clear(_polyPressures);
+        ResetNoteExpression();
         BreathPosition = 0.0;
         foreach (TVoice voice in Voices)
         {
@@ -301,6 +364,12 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
             voice.NoteNumber = -1;
         }
     }
+
+    /// <summary>
+    /// Eigene Summe der Stimmen (links, rechts, Samples je Ausgangsframe), wenn die Stimmen nicht in die übergebenen Puffer
+    /// schreiben, sondern mit höherer Abtastrate in eine gemeinsame; null = Stimmen schreiben direkt.
+    /// </summary>
+    protected virtual (double[] Left, double[] Right, int SamplesPerFrame)? VoiceBus => null;
 
     /// <summary>Nachbearbeitung der Stimmensumme (Effekte des Instruments). Standard: nichts.</summary>
     protected virtual void ProcessOutput(Span<float> leftChannel, Span<float> rightChannel)
@@ -330,6 +399,98 @@ public abstract class PolyphonicInstrument<TVoice> : IInstrument
     /// <summary>Wird bei jedem Anschlag aufgerufen, bevor die Stimme startet (z. B. für Perkussion der Orgel).</summary>
     protected virtual void OnNoteStarting(int noteNumber, float velocity, bool isAnyKeyHeld)
     {
+    }
+
+    private void ResetNoteExpression()
+    {
+        Array.Clear(_notePitches);
+        Array.Fill(_noteTimbres, -1.0);
+        Array.Fill(_noteVolumes, 1f);
+        Array.Clear(_notePans);
+        Array.Fill(_voiceGains, (1f, 1f));
+        _hasNoteMixing = false;
+    }
+
+    // Einzelne Noten mit eigener Lautstärke oder eigenem Panorama: Stimme für Stimme rechnen und knackfrei einblenden.
+    private void RenderMixedVoices(Span<float> leftOutput, Span<float> rightOutput)
+    {
+        for (int voiceIndex = 0; voiceIndex < Voices.Length; voiceIndex++)
+        {
+            TVoice voice = Voices[voiceIndex];
+            (float previousLeft, float previousRight) = _voiceGains[voiceIndex];
+            float volume = 1f;
+            float pan = 0f;
+            if ((uint)voice.NoteNumber < 128u)
+            {
+                volume = _noteVolumes[voice.NoteNumber];
+                pan = _notePans[voice.NoteNumber];
+            }
+
+            float targetLeft = volume * Math.Min(1f, 1f - pan);
+            float targetRight = volume * Math.Min(1f, 1f + pan);
+            _voiceGains[voiceIndex] = (targetLeft, targetRight);
+            if (!voice.IsActive)
+            {
+                continue;
+            }
+
+            if (previousLeft == 1f && previousRight == 1f && targetLeft == 1f && targetRight == 1f)
+            {
+                voice.RenderAdding(leftOutput, rightOutput);
+                continue;
+            }
+
+            if (VoiceBus is var (busLeft, busRight, samplesPerFrame))
+            {
+                int sampleCount = Math.Min(busLeft.Length, leftOutput.Length * samplesPerFrame);
+                Span<double> left = busLeft.AsSpan(0, sampleCount);
+                Span<double> right = busRight.AsSpan(0, sampleCount);
+                left.CopyTo(_otherVoicesLeft);
+                right.CopyTo(_otherVoicesRight);
+                left.Clear();
+                right.Clear();
+                voice.RenderAdding(leftOutput, rightOutput);
+                AddOthersWithRamp(left, _otherVoicesLeft, previousLeft, targetLeft);
+                AddOthersWithRamp(right, _otherVoicesRight, previousRight, targetRight);
+                continue;
+            }
+
+            for (int offset = 0; offset < leftOutput.Length; offset += _voiceLeft.Length)
+            {
+                int length = Math.Min(_voiceLeft.Length, leftOutput.Length - offset);
+                Span<float> left = _voiceLeft.AsSpan(0, length);
+                Span<float> right = _voiceRight.AsSpan(0, length);
+                left.Clear();
+                right.Clear();
+                voice.RenderAdding(left, right);
+                AddWithRamp(left, leftOutput.Slice(offset, length), previousLeft, targetLeft);
+                AddWithRamp(right, rightOutput.Slice(offset, length), previousRight, targetRight);
+                previousLeft = targetLeft;
+                previousRight = targetRight;
+            }
+        }
+    }
+
+    private static void AddOthersWithRamp(Span<double> voice, ReadOnlySpan<double> others, float startGain, float endGain)
+    {
+        double step = (double)(endGain - startGain) / Math.Max(1, voice.Length);
+        double gain = startGain;
+        for (int index = 0; index < voice.Length; index++)
+        {
+            gain += step;
+            voice[index] = others[index] + (voice[index] * gain);
+        }
+    }
+
+    private static void AddWithRamp(ReadOnlySpan<float> source, Span<float> destination, float startGain, float endGain)
+    {
+        float step = (endGain - startGain) / source.Length;
+        float gain = startGain;
+        for (int frame = 0; frame < source.Length; frame++)
+        {
+            gain += step;
+            destination[frame] += source[frame] * gain;
+        }
     }
 
     private void StartNote(int noteNumber, float velocity, int channel, bool notifyStart = true)

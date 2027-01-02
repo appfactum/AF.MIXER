@@ -117,10 +117,13 @@ public static class NoteEditing
             }
 
             note.LengthBeats = partLength;
+            List<NoteExpressionPoint>? expression = note.Expression;
+            note.Expression = ClipExpression.Part(expression, 0.0, partLength);
             for (int partIndex = 1; partIndex < partCount; partIndex++)
             {
                 NoteDefinition part = note.Clone();
                 part.StartBeat = note.StartBeat + (partIndex * partLength);
+                part.Expression = ClipExpression.Part(expression, partIndex * partLength, partLength);
                 clip.Notes.Add(part);
                 selection.Add(part);
             }

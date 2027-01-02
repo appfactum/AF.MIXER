@@ -82,7 +82,7 @@ public sealed class Sampler : PolyphonicInstrument<SamplerVoice>, ITempoAwareIns
     internal double GlideSeconds => _isMonophonic ? _glideSeconds : 0.0;
 
     /// <summary>Tonhöhenrad in Halbtönen.</summary>
-    internal double BendSemitones => GlobalPitchBend * _tone.PitchBendSemitones;
+    internal double BendSemitones(SamplerVoice voice) => (GlobalPitchBend * _tone.PitchBendSemitones) + NotePitch(voice);
 
     /// <summary>Modulationsrad 0 … 1.</summary>
     internal double ModWheel => ModulationWheelPosition;
@@ -480,7 +480,7 @@ public sealed class SamplerVoice : PolyphonicVoice
     {
         bool isHeld = IsKeyHeld || IsSustainedByPedal;
         Sampler? owner = Owner;
-        if (owner is null || (owner.IsToneNeutral && owner.BendSemitones == 0.0 && _glideSemitones == 0.0 && _glideTarget == 0.0))
+        if (owner is null || (owner.IsToneNeutral && owner.BendSemitones(this) == 0.0 && _glideSemitones == 0.0 && _glideTarget == 0.0))
         {
             // Kurzer Weg: nichts auf der Seite Klang wirkt.
             for (int layerIndex = 0; layerIndex < _layerCount; layerIndex++)
@@ -506,7 +506,7 @@ public sealed class SamplerVoice : PolyphonicVoice
 
             // Modulation am Anfang des Stücks, dann alle Quellen um das Stück weiter.
             double lfo = LfoValue(tone, owner, offset);
-            double pitch = owner.BendSemitones + _glideSemitones + (24.0 * Modulation(tone, SamplerModTarget.Pitch, lfo, owner));
+            double pitch = owner.BendSemitones(this) + _glideSemitones + (24.0 * Modulation(tone, SamplerModTarget.Pitch, lfo, owner));
             double cutoffOctaves = (tone.FilterEnvelopeOctaves * _filterEnvelope) + (tone.FilterKeyTracking * (NoteNumber - 60) / 12.0)
                 + (6.0 * Modulation(tone, SamplerModTarget.Cutoff, lfo, owner));
             double resonance = Math.Clamp(tone.Resonance + Modulation(tone, SamplerModTarget.Resonance, lfo, owner), 0.0, 1.0);

@@ -63,6 +63,7 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
     private double _envelope;
     private double _velocity = 0.8;
     private double _pitchBend;
+    private readonly double[] _notePitches = new double[128];
     private double _modulationWheel;
     private double _pressure;
     private double _expression = 1.0;
@@ -242,6 +243,7 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
             case MidiEventType.AllNotesOff:
                 Array.Clear(_pressedKeys);
                 Array.Clear(_pedalKeys);
+                Array.Clear(_notePitches);
                 _isPedalDown = false;
                 _hasNewNote = false;
                 closeGate();
@@ -249,6 +251,9 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                 break;
             case MidiEventType.PitchBend:
                 _pitchBend = midiEvent.Velocity * PitchBendSemitones;
+                break;
+            case MidiEventType.NotePitch:
+                _notePitches[note] = midiEvent.Velocity;
                 break;
             case MidiEventType.ModulationWheel:
                 _modulationWheel = Math.Clamp(midiEvent.Velocity, 0f, 1f);
@@ -260,6 +265,28 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                 _expression = Math.Clamp(midiEvent.Velocity, 0f, 1f);
                 break;
         }
+    }
+
+    // Verstimmung der Taste, zu der ein Zielton gehört; Oktavlagen folgen ihrer Taste.
+    private double notePitchOf(double targetPitch)
+    {
+        int note = Math.Clamp((int)Math.Round(targetPitch), 0, 127);
+        for (int octave = 0; octave <= 2; octave++)
+        {
+            int below = note - (12 * octave);
+            int above = note + (12 * octave);
+            if (below >= 0 && _pressedKeys[below])
+            {
+                return _notePitches[below];
+            }
+
+            if (above < 128 && _pressedKeys[above])
+            {
+                return _notePitches[above];
+            }
+        }
+
+        return _notePitches[note];
     }
 
     /// <inheritdoc />
@@ -818,7 +845,7 @@ public sealed partial class SwarmSynthesizer : IInstrument, ITempoAwareInstrumen
                     pan += (magnetPan + (voice.Side * 0.18) - pan) * pull * 0.8;
                 }
 
-                voice.Pitch = Math.Clamp(pitch + _pitchBend, 8.0, 124.0);
+                voice.Pitch = Math.Clamp(pitch + _pitchBend + notePitchOf(voice.TargetPitch), 8.0, 124.0);
                 // Am Rand weich begrenzt: Die äußeren Stimmen bleiben nebeneinander, statt sich zu stapeln.
                 voice.Pan = AudioMath.SoftKnee(pan, 0.75, 1.0);
 

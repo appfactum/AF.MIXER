@@ -64,7 +64,7 @@ public sealed class FileDialogService : IFileDialogService
     // Nur vorhandene Ordner vorschlagen (sonst öffnet Windows einen beliebigen).
     private static string ExistingOrEmpty(string? directory) => directory is { Length: > 0 } && Directory.Exists(directory) ? directory : string.Empty;
 
-    private string MidiFilter => $"{_localizationService["File_FilterMidi"]} (*.mid;*.midi;*.smf;*.kar;*.rmi)|*.mid;*.midi;*.smf;*.kar;*.rmi|{_localizationService["File_FilterAll"]} (*.*)|*.*";
+    private string MidiFilter => $"{_localizationService["File_FilterMidi"]} (*.mid;*.midi;*.midi2;*.smf;*.kar;*.rmi)|*.mid;*.midi;*.midi2;*.smf;*.kar;*.rmi|{_localizationService["File_FilterAll"]} (*.*)|*.*";
 
     /// <inheritdoc />
     public string? ShowOpenMidiFileDialog()
@@ -84,11 +84,37 @@ public sealed class FileDialogService : IFileDialogService
         SaveFileDialog saveFileDialog = new()
         {
             Title = _localizationService["File_SaveMidiDialogTitle"],
-            Filter = $"{_localizationService["File_FilterMidi"]} (*.mid)|*.mid",
+            Filter = $"{_localizationService["File_FilterMidi"]} (*.mid)|*.mid|{_localizationService["File_FilterMidi2"]} (*.midi2)|*.midi2",
             DefaultExt = ".mid",
             AddExtension = true,
             FileName = SanitizeFileName(suggestedFileName),
             InitialDirectory = ExistingOrEmpty(initialDirectory),
+        };
+        return saveFileDialog.ShowDialog(DialogOwner()) == true ? saveFileDialog.FileName : null;
+    }
+
+    /// <inheritdoc />
+    public string? ShowOpenSystemExclusiveDialog()
+    {
+        OpenFileDialog openFileDialog = new()
+        {
+            Title = _localizationService["Sysex_SendFile"],
+            Filter = $"{_localizationService["File_FilterSysex2"]} (*.syx)|*.syx|{_localizationService["File_FilterAll"]} (*.*)|*.*",
+            CheckFileExists = true,
+        };
+        return openFileDialog.ShowDialog(DialogOwner()) == true ? openFileDialog.FileName : null;
+    }
+
+    /// <inheritdoc />
+    public string? ShowSaveSystemExclusiveDialog(string suggestedFileName)
+    {
+        SaveFileDialog saveFileDialog = new()
+        {
+            Title = _localizationService["Sysex_Save"],
+            Filter = $"{_localizationService["File_FilterSysex2"]} (*.syx)|*.syx",
+            DefaultExt = ".syx",
+            AddExtension = true,
+            FileName = SanitizeFileName(suggestedFileName),
         };
         return saveFileDialog.ShowDialog(DialogOwner()) == true ? saveFileDialog.FileName : null;
     }
@@ -337,6 +363,22 @@ public sealed class DialogService : IDialogService
     /// <inheritdoc />
     public void ShowKeyboardShortcuts(IReadOnlyList<ShortcutListEntry> shortcuts)
         => new KeyboardShortcutsWindow(shortcuts) { Owner = FileDialogService.DialogOwner() }.ShowDialog();
+
+    /// <inheritdoc />
+    public void ShowSystemExclusive(ViewModels.Midi.SystemExclusiveViewModel systemExclusive)
+    {
+        if (_systemExclusiveWindow is { } open)
+        {
+            open.Activate();
+            return;
+        }
+
+        _systemExclusiveWindow = new SystemExclusiveWindow { DataContext = systemExclusive, Owner = FileDialogService.DialogOwner() };
+        _systemExclusiveWindow.Closed += (_, _) => _systemExclusiveWindow = null;
+        _systemExclusiveWindow.Show();
+    }
+
+    private SystemExclusiveWindow? _systemExclusiveWindow;
 
     /// <inheritdoc />
     public void ShowAbout() => new AboutWindow { Owner = FileDialogService.DialogOwner() }.ShowDialog();

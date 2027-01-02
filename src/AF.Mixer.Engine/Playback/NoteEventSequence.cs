@@ -12,12 +12,16 @@ public sealed class NoteEventSequence
 {
     private readonly TimedNoteEvent[] _events;
     private int _readCursor;
+    private readonly bool _hasControllers;
     private UInt128 _soundingNotes;
+    private bool _mustChaseControllers;
 
     /// <summary>Baut die Ereignisliste aus den Clips einer Spur.</summary>
     public NoteEventSequence(IEnumerable<MidiClipDefinition> clips)
     {
         List<TimedNoteEvent> collectedEvents = [];
+        Dictionary<int, HashSet<NoteExpressionKind>> expressedKeys = [];
+        List<(double Beat, NoteDefinition Note)> playedNotes = [];
         foreach (MidiClipDefinition clip in clips)
         {
             double clipEndBeat = clip.StartBeat + clip.LengthBeats;
@@ -44,21 +48,54 @@ public sealed class NoteEventSequence
                     }
 
                     collectedEvents.Add(new TimedNoteEvent(repeatStart, MidiEventType.NoteOn, note.NoteNumber, velocity, pan));
-                    collectedEvents.Add(new TimedNoteEvent(repeatEnd, MidiEventType.NoteOff, note.NoteNumber, 0f, 0f));
+                    collectedEvents.Add(new TimedNoteEvent(repeatEnd, MidiEventType.NoteOff, note.NoteNumber, (float)Math.Clamp(note.ReleaseVelocity ?? 0.0, 0.0, 1.0), 0f));
+                }
+
+                playedNotes.Add((noteStartBeat, note));
+                if (note.Expression is { Count: > 0 } expression)
+                {
+                    AddExpression(collectedEvents, expression, note.NoteNumber, noteStartBeat, noteEndBeat);
+                    if (!expressedKeys.TryGetValue(note.NoteNumber, out HashSet<NoteExpressionKind>? kinds))
+                    {
+                        expressedKeys[note.NoteNumber] = kinds = [];
+                    }
+
+                    kinds.UnionWith(expression.Select(point => point.Kind));
+                }
+            }
+
+            _hasControllers |= AddControllers(collectedEvents, clip);
+        }
+
+        // Regler einzelner Noten gelten für die Taste weiter: Jede Note auf so einer Taste beginnt deshalb mit klaren Werten.
+        foreach ((double beat, NoteDefinition note) in playedNotes)
+        {
+            if (!expressedKeys.TryGetValue(note.NoteNumber, out HashSet<NoteExpressionKind>? kinds))
+            {
+                continue;
+            }
+
+            foreach (NoteExpressionKind kind in kinds)
+            {
+                if (note.Expression?.Exists(point => point.Kind == kind && point.Beat <= 1e-9) != true)
+                {
+                    collectedEvents.Add(new TimedNoteEvent(beat, EventTypeOf(kind), note.NoteNumber, (float)NoteExpressionPoint.NeutralValue(kind), 0f));
                 }
             }
         }
 
-        // Gleichzeitige Ereignisse: zuerst Loslassen, dann Parameter-Locks, dann Anschlagen – so bleibt keine Note
-        // hängen und die Locks gelten für den folgenden Anschlag.
+        // Gleichzeitige Ereignisse: zuerst Loslassen, dann Regler und Parameter-Locks, dann Anschlagen – so bleibt keine
+        // Note hängen und die Werte gelten für den folgenden Anschlag.
         _events = [.. collectedEvents
             .OrderBy(timedEvent => timedEvent.Beat)
             .ThenBy(timedEvent => timedEvent.EventType switch
             {
+                _ when timedEvent.IsRest => 0,
                 MidiEventType.NoteOff => 0,
-                MidiEventType.ParameterLock => 1,
-                _ => 2,
+                MidiEventType.NoteOn => 2,
+                _ => 1,
             })];
+        _mustChaseControllers = _hasControllers;
     }
 
     /// <summary>
@@ -95,6 +132,77 @@ public sealed class NoteEventSequence
         }
 
         return count;
+    }
+
+    /// <summary>Ereignis, mit dem ein Regler einer einzelnen Note an das Instrument geht.</summary>
+    internal static MidiEventType EventTypeOf(NoteExpressionKind kind) => kind switch
+    {
+        NoteExpressionKind.Pitch => MidiEventType.NotePitch,
+        NoteExpressionKind.Pressure => MidiEventType.PolyPressure,
+        NoteExpressionKind.Timbre => MidiEventType.NoteTimbre,
+        NoteExpressionKind.Volume => MidiEventType.NoteVolume,
+        _ => MidiEventType.NotePan,
+    };
+
+    /// <summary>Ereignis, mit dem ein Regler des Clips an das Instrument geht.</summary>
+    internal static MidiEventType EventTypeOf(int controller) => controller switch
+    {
+        ClipControllerPoint.PitchBend => MidiEventType.PitchBend,
+        ClipControllerPoint.ChannelPressure => MidiEventType.ChannelPressure,
+        1 => MidiEventType.ModulationWheel,
+        2 => MidiEventType.Breath,
+        11 => MidiEventType.Expression,
+        64 => MidiEventType.SustainPedal,
+        66 => MidiEventType.SostenutoPedal,
+        67 => MidiEventType.SoftPedal,
+        74 => MidiEventType.Slide,
+        _ => MidiEventType.ControlChange,
+    };
+
+    private static void AddExpression(List<TimedNoteEvent> events, List<NoteExpressionPoint> expression, int noteNumber, double startBeat, double endBeat)
+    {
+        foreach (NoteExpressionPoint point in expression)
+        {
+            double beat = startBeat + Math.Max(0.0, point.Beat);
+            if (beat <= endBeat && double.IsFinite(point.Value))
+            {
+                MidiEventType eventType = EventTypeOf(point.Kind);
+                events.Add(new TimedNoteEvent(beat, eventType, noteNumber, Math.Clamp((float)point.Value, MidiEvent.MinimumValue(eventType), MidiEvent.MaximumValue(eventType)), 0f));
+            }
+        }
+    }
+
+    // Reglerverläufe und System Exclusive; true, wenn der Clip Regler bewegt.
+    private static bool AddControllers(List<TimedNoteEvent> events, MidiClipDefinition clip)
+    {
+        foreach (ClipSystemExclusive message in clip.SystemExclusives ?? [])
+        {
+            if (message.Beat >= 0.0 && message.Beat < clip.LengthBeats)
+            {
+                events.Add(new TimedNoteEvent(clip.StartBeat + message.Beat, MidiEventType.ControlChange, 0, 0f, 0f) { SystemExclusive = message.Data });
+            }
+        }
+
+        if (clip.Controllers is not { Count: > 0 } controllers)
+        {
+            return false;
+        }
+
+        foreach (ClipControllerPoint point in controllers)
+        {
+            if (point.Beat >= 0.0 && point.Beat < clip.LengthBeats && double.IsFinite(point.Value) && (uint)point.Controller < ClipControllerPoint.ControllerCount)
+            {
+                MidiEventType eventType = EventTypeOf(point.Controller);
+                events.Add(new TimedNoteEvent(clip.StartBeat + point.Beat, eventType, point.Controller, Math.Clamp((float)point.Value, MidiEvent.MinimumValue(eventType), 1f), 0f));
+            }
+        }
+
+        foreach (int controller in controllers.Select(point => point.Controller).Distinct().Where(ClipControllerPoint.ReturnsToRest))
+        {
+            events.Add(new TimedNoteEvent(clip.StartBeat + clip.LengthBeats, EventTypeOf(controller), controller, 0f, 0f) { IsRest = true });
+        }
+
+        return true;
     }
 
     private static void AddLocks(List<TimedNoteEvent> events, double beat, int noteNumber, NoteParameterLocks locks)
@@ -136,7 +244,57 @@ public sealed class NoteEventSequence
 
         _readCursor = lowerBound;
         _soundingNotes = UInt128.Zero;
+        _mustChaseControllers = _hasControllers;
     }
+
+    // Nach einem Sprung: jeder Regler bekommt den Wert, den er an dieser Stelle hätte.
+    private void ChaseControllers(InstrumentNode instrumentNode)
+    {
+        _mustChaseControllers = false;
+        UInt128 finished = UInt128.Zero;
+        int finishedWheels = 0;
+        for (int eventIndex = _readCursor - 1; eventIndex >= 0; eventIndex--)
+        {
+            ref readonly TimedNoteEvent timedEvent = ref _events[eventIndex];
+            if (timedEvent.SystemExclusive is not null || !IsController(timedEvent.EventType))
+            {
+                continue;
+            }
+
+            bool isWheel = timedEvent.NoteNumber >= 128;
+            UInt128 controllerBit = noteBit(timedEvent.NoteNumber);
+            int wheelBit = isWheel ? 1 << (timedEvent.NoteNumber - 128) : 0;
+            if (isWheel ? (finishedWheels & wheelBit) != 0 : (finished & controllerBit) != UInt128.Zero)
+            {
+                continue;
+            }
+
+            finishedWheels |= wheelBit;
+            finished |= isWheel ? UInt128.Zero : controllerBit;
+            instrumentNode.TryQueueEvent(new MidiEvent(0, timedEvent.EventType, timedEvent.NoteNumber, timedEvent.Velocity));
+        }
+    }
+
+    /// <summary>
+    /// Bringt Räder und Druck in die Ruhelage, wenn die Clips sie bewegen (Stopp, Sprung): sonst bliebe das Instrument
+    /// verstimmt (Audio-Thread).
+    /// </summary>
+    internal void QueueRestPositions(InstrumentNode instrumentNode)
+    {
+        if (!_hasControllers)
+        {
+            return;
+        }
+
+        instrumentNode.TryQueueEvent(new MidiEvent(0, MidiEventType.PitchBend, ClipControllerPoint.PitchBend, 0f));
+        instrumentNode.TryQueueEvent(new MidiEvent(0, MidiEventType.ChannelPressure, ClipControllerPoint.ChannelPressure, 0f));
+        instrumentNode.TryQueueEvent(new MidiEvent(0, MidiEventType.ModulationWheel, 1, 0f));
+        instrumentNode.TryQueueEvent(new MidiEvent(0, MidiEventType.SustainPedal, 64, 0f));
+    }
+
+    private static bool IsController(MidiEventType eventType) => eventType is MidiEventType.ControlChange or MidiEventType.PitchBend or MidiEventType.ChannelPressure
+        or MidiEventType.ModulationWheel or MidiEventType.Breath or MidiEventType.Expression or MidiEventType.SustainPedal or MidiEventType.SostenutoPedal
+        or MidiEventType.SoftPedal or MidiEventType.Slide;
 
     /// <summary>
     /// Reicht alle Ereignisse im Bereich [<paramref name="startSample"/>, <paramref name="startSample"/>+<paramref name="frameCount"/>)
@@ -145,12 +303,24 @@ public sealed class NoteEventSequence
     public void QueueEventsForBlock(long startSample, int frameCount, TempoMap tempoMap, double sampleRate, InstrumentNode instrumentNode)
     {
         ArgumentNullException.ThrowIfNull(tempoMap);
+        if (_mustChaseControllers)
+        {
+            ChaseControllers(instrumentNode);
+        }
+
         double blockEndBeat = tempoMap.SampleToBeat(startSample + frameCount, sampleRate);
         while (_readCursor < _events.Length && _events[_readCursor].Beat < blockEndBeat)
         {
             ref readonly TimedNoteEvent timedEvent = ref _events[_readCursor];
             long eventSample = tempoMap.BeatToSample(timedEvent.Beat, sampleRate);
             int sampleOffset = (int)Math.Clamp(eventSample - startSample, 0, frameCount - 1);
+            if (timedEvent.SystemExclusive is { } systemExclusive)
+            {
+                instrumentNode.TryQueueSystemExclusive(sampleOffset, systemExclusive);
+                _readCursor++;
+                continue;
+            }
+
             instrumentNode.TryQueueEvent(new MidiEvent(sampleOffset, timedEvent.EventType, timedEvent.NoteNumber, timedEvent.Velocity, timedEvent.Channel, timedEvent.Pan));
             if (timedEvent.EventType == MidiEventType.NoteOn)
             {
@@ -203,5 +373,12 @@ public sealed class NoteEventSequence
 
     private static UInt128 noteBit(int noteNumber) => UInt128.One << (noteNumber & 127);
 
-    private readonly record struct TimedNoteEvent(double Beat, MidiEventType EventType, int NoteNumber, float Velocity, float Pan, int Channel = 0);
+    private readonly record struct TimedNoteEvent(double Beat, MidiEventType EventType, int NoteNumber, float Velocity, float Pan, int Channel = 0)
+    {
+        /// <summary>System-Exclusive-Nachricht statt eines Noten-Ereignisses.</summary>
+        public byte[]? SystemExclusive { get; init; }
+
+        /// <summary>Rückkehr eines Reglers in die Ruhelage am Ende eines Clips.</summary>
+        public bool IsRest { get; init; }
+    }
 }

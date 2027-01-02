@@ -177,6 +177,11 @@ public sealed class PluginInstrument : IInstrument, IBlockInstrument, ILatencyRe
                 MidiEventType.PitchBend => new PluginEvent(offset, PluginEvent.PitchBend, 0, midiEvent.Velocity),
                 MidiEventType.ChannelPressure => new PluginEvent(offset, PluginEvent.ChannelPressure, 0, midiEvent.Velocity),
                 MidiEventType.PolyPressure => new PluginEvent(offset, PluginEvent.PolyPressure, (short)midiEvent.NoteNumber, midiEvent.Velocity),
+                MidiEventType.NotePitch => new PluginEvent(offset, PluginEvent.NotePitch, (short)midiEvent.NoteNumber, midiEvent.Velocity),
+                MidiEventType.NoteTimbre => new PluginEvent(offset, PluginEvent.NoteTimbre, (short)midiEvent.NoteNumber, midiEvent.Velocity),
+                MidiEventType.NoteVolume => new PluginEvent(offset, PluginEvent.NoteVolume, (short)midiEvent.NoteNumber, midiEvent.Velocity),
+                MidiEventType.NotePan => new PluginEvent(offset, PluginEvent.NotePan, (short)midiEvent.NoteNumber, midiEvent.Velocity),
+                MidiEventType.ControlChange => new PluginEvent(offset, PluginEvent.Controller, (short)midiEvent.NoteNumber, midiEvent.Velocity),
                 _ => new PluginEvent(offset, PluginEvent.Controller, 1, midiEvent.Velocity),
             };
         }

@@ -1,129 +1,241 @@
-﻿using AF.Mixer.ViewModels.Services;
+using AF.Mixer.Audio.Midi;
+using AF.Mixer.Midi;
+using AF.Mixer.ViewModels.Midi;
+using AF.Mixer.ViewModels.Services;
 using NAudio;
 using NAudio.Midi;
 
 namespace AF.Mixer.Audio;
 
 /// <summary>
-/// Öffnet alle MIDI-Eingänge über NAudio (Windows-Multimedia-MIDI) und meldet Noten.
-/// Ausgewertet wird die rohe MIDI-Nachricht – unabhängig vom Kanal, damit jedes Keyboard sofort spielt; der Kanal
-/// wird mitgeliefert, damit MPE-Controller jeder Note ihr eigenes Tonhöhenrad und ihren eigenen Druck geben können.
-/// Ein Note-On mit Anschlagstärke 0 gilt nach MIDI-Standard als Loslassen.
+/// Öffnet alle MIDI-Eingänge und meldet Noten, Regler und System Exclusive. Ab Windows 11 25H2 über die Windows MIDI
+/// Services (MIDI 1.0 und 2.0), sonst über die Windows-Multimedia-Schnittstelle (MIDI 1.0). Beide Wege laufen durch
+/// denselben Decoder, damit jedes Keyboard sofort und mit voller Auflösung spielt.
 /// </summary>
 public sealed class MidiInputService : IMidiInputService
 {
-    private const int NoteOffStatus = 0x80;
-    private const int NoteOnStatus = 0x90;
-    private const int PolyPressureStatus = 0xA0;
-    private const int ControlChangeStatus = 0xB0;
-    private const int ChannelPressureStatus = 0xD0;
-    private const int PitchBendStatus = 0xE0;
-    private const int ModulationWheelController = 1;
-    private const int BreathController = 2;
-    private const int ExpressionController = 11;
-    private const int SlideController = 74;
-    private const int ChannelMask = 0x0F;
-    private const int SustainPedalController = 64;
-    private const int SostenutoPedalController = 66;
-    private const int SoftPedalController = 67;
-    private const int StatusTypeMask = 0xF0;
-    private const int DataByteMask = 0x7F;
-    private const double MaximumMidiVelocity = 127.0;
+    private const int ChangeSettleMilliseconds = 700;
 
-    private readonly List<MidiIn> _openInputs = [];
-    private readonly List<string> _openDeviceNames = [];
+    private readonly Lock _gate = new();
+    private readonly List<LegacyInput> _legacyInputs = [];
+    private readonly Timer _settleTimer;
+    private IReadOnlyList<WindowsMidiPort> _servicePorts = [];
+    private IReadOnlyList<MidiPortInformation> _ports = [];
+    private bool _isWatching;
+
+    /// <summary>Erzeugt den Dienst; Geräte öffnet erst <see cref="RefreshAndOpenAllDevices"/>.</summary>
+    public MidiInputService() => _settleTimer = new Timer(_ => OnEndpointsSettled());
 
     /// <inheritdoc />
     public event EventHandler<MidiInputMessage>? MessageReceived;
 
     /// <inheritdoc />
-    public IReadOnlyList<string> OpenDeviceNames => [.. _openDeviceNames];
+    public event EventHandler<MidiSystemExclusiveInput>? SystemExclusiveReceived;
+
+    /// <inheritdoc />
+    public event EventHandler? DevicesChanged;
+
+    /// <inheritdoc />
+    public IReadOnlyList<MidiPortInformation> Ports => Volatile.Read(ref _ports);
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> OpenDeviceNames => [.. Ports.Select(port => port.Name)];
+
+    /// <inheritdoc />
+    public bool UsesMidi2Services => WindowsMidiServices.Shared is not null;
 
     /// <inheritdoc />
     public IReadOnlyList<string> RefreshAndOpenAllDevices()
     {
-        CloseAllInputs();
+        lock (_gate)
+        {
+            CloseLegacyInputs();
+            List<MidiPortInformation> ports = [];
+            WindowsMidiServices? services = WindowsMidiServices.Shared;
+            if (services is not null)
+            {
+                if (!_isWatching)
+                {
+                    _isWatching = true;
+                    services.EndpointsChanged += (_, _) => _settleTimer.Change(ChangeSettleMilliseconds, Timeout.Infinite);
+                }
+
+                OpenServiceInputs(services, ports);
+            }
+
+            if (services is null || services.IsHybrid)
+            {
+                OpenLegacyInputs(ports);
+            }
+
+            Volatile.Write(ref _ports, ports);
+            return [.. ports.Select(port => port.Name)];
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _settleTimer.Dispose();
+        lock (_gate)
+        {
+            CloseLegacyInputs();
+            if (_isWatching)
+            {
+                WindowsMidiServices.Shared?.StopListening();
+            }
+        }
+    }
+
+    private void OpenServiceInputs(WindowsMidiServices services, List<MidiPortInformation> ports)
+    {
+        services.StopListening();
+        _servicePorts = services.FindPorts();
+        services.Forget(_servicePorts.Select(port => port.EndpointIdentifier).ToHashSet(StringComparer.Ordinal));
+        foreach (IGrouping<string, WindowsMidiPort> endpoint in _servicePorts.Where(port => port.IsInput).GroupBy(port => port.EndpointIdentifier))
+        {
+            // Je Gruppe ein Decoder; Gruppen ohne eigenen Anschluss gehören zum ersten.
+            UmpInputDecoder[] decoders = new UmpInputDecoder[16];
+            foreach (WindowsMidiPort port in endpoint)
+            {
+                for (int group = port.FirstGroup; group < Math.Min(16, port.FirstGroup + port.GroupCount); group++)
+                {
+                    decoders[group] ??= CreateDecoder(port.Name);
+                }
+            }
+
+            string firstName = endpoint.First().Name;
+            for (int group = 0; group < decoders.Length; group++)
+            {
+                decoders[group] ??= CreateDecoder(firstName);
+            }
+
+            bool isOpen = services.Listen(endpoint.Key, words =>
+            {
+                while (UniversalMidiPacket.TryRead(ref words, out UniversalMidiPacket packet))
+                {
+                    decoders[packet.Group].Process(packet);
+                }
+            });
+            if (isOpen)
+            {
+                ports.AddRange(endpoint.Select(port => new MidiPortInformation(port.Name, port.IsMidi2)));
+            }
+        }
+    }
+
+    private void OpenLegacyInputs(List<MidiPortInformation> ports)
+    {
         for (int deviceIndex = 0; deviceIndex < MidiIn.NumberOfDevices; deviceIndex++)
         {
             try
             {
                 string deviceName = MidiIn.DeviceInfo(deviceIndex).ProductName;
-                MidiIn midiInput = new(deviceIndex);
-                midiInput.MessageReceived += OnMidiMessageReceived;
-                midiInput.Start();
-                _openInputs.Add(midiInput);
-                _openDeviceNames.Add(deviceName);
+                _legacyInputs.Add(new LegacyInput(new MidiIn(deviceIndex), CreateDecoder(deviceName)));
+                ports.Add(new MidiPortInformation(deviceName, IsMidi2: false));
             }
             catch (MmException)
             {
                 // Gerät ist von einer anderen Anwendung belegt – überspringen, die übrigen funktionieren weiter.
             }
         }
-
-        return [.. _openDeviceNames];
     }
 
-    /// <inheritdoc />
-    public void Dispose() => CloseAllInputs();
+    private UmpInputDecoder CreateDecoder(string deviceName) => new(
+        deviceName,
+        message => MessageReceived?.Invoke(this, message),
+        message => SystemExclusiveReceived?.Invoke(this, new MidiSystemExclusiveInput(deviceName, message)));
 
-    private void CloseAllInputs()
+    private void CloseLegacyInputs()
     {
-        foreach (MidiIn midiInput in _openInputs)
+        foreach (LegacyInput input in _legacyInputs)
         {
-            midiInput.MessageReceived -= OnMidiMessageReceived;
+            input.Dispose();
+        }
+
+        _legacyInputs.Clear();
+    }
+
+    // Windows meldet beim Anstecken mehrere Änderungen kurz nacheinander: erst danach vergleichen, und nur bei echten
+    // Unterschieden neu öffnen lassen.
+    private void OnEndpointsSettled()
+    {
+        if (WindowsMidiServices.Shared is { } services && !services.FindPorts().SequenceEqual(_servicePorts))
+        {
+            DevicesChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Ein Eingang der Windows-Multimedia-Schnittstelle.</summary>
+    private sealed class LegacyInput : IDisposable
+    {
+        private readonly MidiIn _input;
+        private readonly UmpInputDecoder _decoder;
+        private readonly List<byte> _openMessage = [];
+
+        public LegacyInput(MidiIn input, UmpInputDecoder decoder)
+        {
+            _input = input;
+            _decoder = decoder;
+            input.MessageReceived += OnMessageReceived;
+            input.SysexMessageReceived += OnSystemExclusiveReceived;
+            input.Start();
+        }
+
+        public void Dispose()
+        {
+            _input.MessageReceived -= OnMessageReceived;
+            _input.SysexMessageReceived -= OnSystemExclusiveReceived;
             try
             {
-                midiInput.Stop();
+                _input.Stop();
             }
             catch (MmException)
             {
                 // Beim Schließen ignorieren: Das Gerät wurde eventuell schon abgezogen.
             }
 
-            midiInput.Dispose();
+            _input.Dispose();
         }
 
-        _openInputs.Clear();
-        _openDeviceNames.Clear();
-    }
-
-    private void OnMidiMessageReceived(object? sender, MidiInMessageEventArgs messageEventArguments)
-    {
-        string deviceName = sender is MidiIn midiInput && _openInputs.IndexOf(midiInput) is int inputIndex and >= 0 && inputIndex < _openDeviceNames.Count
-            ? _openDeviceNames[inputIndex]
-            : string.Empty;
-        int rawMessage = messageEventArguments.RawMessage;
-        int statusType = rawMessage & StatusTypeMask;
-        int noteNumber = (rawMessage >> 8) & DataByteMask;
-        int velocityValue = (rawMessage >> 16) & DataByteMask;
-        int channel = rawMessage & ChannelMask;
-        MidiInputMessage? message = ParseMessage(statusType, noteNumber, velocityValue, channel, deviceName);
-        if (message is MidiInputMessage parsed)
+        private void OnMessageReceived(object? sender, MidiInMessageEventArgs messageEventArguments)
         {
-            MessageReceived?.Invoke(this, parsed);
+            int rawMessage = messageEventArguments.RawMessage;
+            _decoder.Process(UniversalMidiPacket.FromMidi1(rawMessage & 0xFF, (rawMessage >> 8) & 0x7F, (rawMessage >> 16) & 0x7F));
         }
-    }
 
-    /// <summary>Übersetzt die Bytes einer MIDI-Nachricht (Status ohne Kanal, zwei Datenbytes).</summary>
-    internal static MidiInputMessage? ParseMessage(int statusType, int data1, int data2, int channel, string deviceName)
-    {
-        double value = data2 / MaximumMidiVelocity;
-        return statusType switch
+        // Lange Nachrichten kommen in Stücken von Puffergröße an.
+        private void OnSystemExclusiveReceived(object? sender, MidiInSysexMessageEventArgs messageEventArguments)
         {
-            NoteOnStatus when data2 > 0 => new MidiInputMessage(MidiInputMessageKind.NoteOn, data1, value, deviceName, channel),
-            NoteOffStatus or NoteOnStatus => new MidiInputMessage(MidiInputMessageKind.NoteOff, data1, 0.0, deviceName, channel),
-            ControlChangeStatus when data1 == SustainPedalController => new MidiInputMessage(MidiInputMessageKind.SustainPedal, 0, value, deviceName, channel),
-            ControlChangeStatus when data1 == SostenutoPedalController => new MidiInputMessage(MidiInputMessageKind.SostenutoPedal, 0, value, deviceName, channel),
-            ControlChangeStatus when data1 == SoftPedalController => new MidiInputMessage(MidiInputMessageKind.SoftPedal, 0, value, deviceName, channel),
-            ControlChangeStatus when data1 == ModulationWheelController => new MidiInputMessage(MidiInputMessageKind.ModulationWheel, 0, value, deviceName, channel),
-            ControlChangeStatus when data1 == BreathController => new MidiInputMessage(MidiInputMessageKind.Breath, 0, value, deviceName, channel),
-            ControlChangeStatus when data1 == ExpressionController => new MidiInputMessage(MidiInputMessageKind.Expression, 0, value, deviceName, channel),
-            ControlChangeStatus when data1 == SlideController => new MidiInputMessage(MidiInputMessageKind.Slide, 0, value, deviceName, channel),
-            ChannelPressureStatus => new MidiInputMessage(MidiInputMessageKind.ChannelPressure, 0, data1 / MaximumMidiVelocity, deviceName, channel),
-            PolyPressureStatus => new MidiInputMessage(MidiInputMessageKind.PolyPressure, data1, value, deviceName, channel),
-            ControlChangeStatus => new MidiInputMessage(MidiInputMessageKind.ControlChange, data1, value, deviceName, channel),
-            PitchBendStatus => new MidiInputMessage(MidiInputMessageKind.PitchBend, 0, Math.Clamp((((data2 << 7) | data1) - 8192) / 8192.0, -1.0, 1.0), deviceName, channel),
-            _ => null,
-        };
+            byte[] bytes = messageEventArguments.SysexBytes;
+            if (bytes.Length == 0)
+            {
+                return;
+            }
+
+            if (bytes[0] == 0xF0)
+            {
+                _openMessage.Clear();
+            }
+
+            _openMessage.AddRange(bytes);
+            if (_openMessage[0] != 0xF0 || _openMessage.Count > SystemExclusiveAssembler.MaximumBytes)
+            {
+                _openMessage.Clear();
+                return;
+            }
+
+            if (_openMessage[^1] != 0xF7)
+            {
+                return;
+            }
+
+            ReadOnlySpan<uint> words = SystemExclusivePackets.FromSevenBit(CollectionsMarshal.AsSpan(_openMessage));
+            _openMessage.Clear();
+            while (UniversalMidiPacket.TryRead(ref words, out UniversalMidiPacket packet))
+            {
+                _decoder.Process(packet);
+            }
+        }
     }
 }

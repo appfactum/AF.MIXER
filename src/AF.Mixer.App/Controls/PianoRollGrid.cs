@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using AF.Mixer.Model;
 using AF.Mixer.App.Views;
 using AF.Mixer.ViewModels;
 
@@ -66,6 +67,7 @@ public sealed class PianoRollGrid : TimelineElementBase
     private bool _opensCardOnClick;
     private Point _lastErasePoint;
     private const double MinimumVelocityOpacity = 0.45;
+    private const double MinimumExpressionWidth = 8.0;
     private const double OutsideClipOpacity = 0.25;
     private const double MinimumSubdivisionSpacingPixels = 6.0;
     private const double SelectionFrameOpacity = 0.15;
@@ -608,6 +610,7 @@ public sealed class PianoRollGrid : TimelineElementBase
         (double firstVisibleBeat, double lastVisibleBeat) = VisibleBeatRange();
         Pen noteBorderPen = CreateFrozenPen(WithOpacity(TextBrush, 0.35), 1.0);
         Pen selectedNoteBorderPen = CreateFrozenPen(SelectedNoteBorderBrush, 2.0);
+        Pen? expressionPen = null;
         double cornerRadius = Math.Min(BlockCornerRadius, rowHeight / 4.0);
 
         foreach (PianoNoteViewModel note in editor.Notes)
@@ -629,6 +632,52 @@ public sealed class PianoRollGrid : TimelineElementBase
                 noteRectangle,
                 cornerRadius,
                 cornerRadius);
+            if (note.Definition.Expression is { Count: > 0 } expression && noteWidth > MinimumExpressionWidth)
+            {
+                DrawExpression(drawingContext, expression, noteRectangle, note.LengthBeats, expressionPen ??= CreateFrozenPen(WithOpacity(TextBrush, 0.8), 1.2));
+            }
+        }
+    }
+
+    // Ausdruck einer Note als feine Linie in der Note: die Tonhöhe, ohne sie Druck, Klangfarbe oder Lautstärke.
+    private static void DrawExpression(DrawingContext drawingContext, List<NoteExpressionPoint> expression, Rect noteRectangle, double lengthBeats, Pen pen)
+    {
+        NoteExpressionKind kind = expression.Exists(point => point.Kind == NoteExpressionKind.Pitch) ? NoteExpressionKind.Pitch : expression[0].Kind;
+        bool isBipolar = kind is NoteExpressionKind.Pitch or NoteExpressionKind.Pan;
+        double range = 1.0;
+        foreach (NoteExpressionPoint point in expression)
+        {
+            if (point.Kind == kind && kind == NoteExpressionKind.Pitch)
+            {
+                // Mindestens zwei Halbtöne Ausschlag, große Gleitbewegungen passen ganz hinein.
+                range = Math.Max(Math.Max(range, 2.0), Math.Abs(point.Value));
+            }
+        }
+
+        double height = noteRectangle.Height - 4.0;
+        Point? previous = null;
+        double lastHeight = noteRectangle.Top + 2.0 + (height * (isBipolar ? 0.5 : 1.0));
+        foreach (NoteExpressionPoint point in expression)
+        {
+            if (point.Kind != kind || point.Beat > lengthBeats)
+            {
+                continue;
+            }
+
+            double normalized = isBipolar ? 0.5 + (Math.Clamp(point.Value / range, -1.0, 1.0) * 0.5) : Math.Clamp(point.Value, 0.0, 1.0);
+            lastHeight = noteRectangle.Top + 2.0 + (height * (1.0 - normalized));
+            Point current = new(noteRectangle.Left + 1.0 + ((noteRectangle.Width - 2.0) * Math.Max(0.0, point.Beat) / lengthBeats), lastHeight);
+            if (previous is { } start)
+            {
+                drawingContext.DrawLine(pen, start, current);
+            }
+
+            previous = current;
+        }
+
+        if (previous is { } end)
+        {
+            drawingContext.DrawLine(pen, end, new Point(noteRectangle.Right - 1.0, lastHeight));
         }
     }
 

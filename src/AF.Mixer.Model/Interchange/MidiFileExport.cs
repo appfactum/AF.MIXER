@@ -142,7 +142,8 @@ public static class MidiFileExport
         };
     }
 
-    private static MidiFileTrack CreateConductorTrack(ProjectDocument project, string name, double startBeat)
+    /// <summary>Spur mit Name, Tempo, Taktart und Tonart ab einer Stelle im Projekt.</summary>
+    internal static MidiFileTrack CreateConductorTrack(ProjectDocument project, string name, double startBeat)
     {
         MidiFileTrack conductor = new();
         conductor.Events.Add(new MidiFileEvent(0, MidiFileEventKind.TrackName, Text: name));
@@ -219,6 +220,52 @@ public static class MidiFileExport
     // Wie NoteEventSequence: Swing, Wirbel, Wahrscheinlichkeit und Stumm wie in der Wiedergabe.
     private static void AddClipNotes(MidiFileTrack midiTrack, MidiClipDefinition clip, double clipStartInFile, int channel)
     {
+        foreach (ClipControllerPoint point in clip.Controllers ?? [])
+        {
+            if (point.Beat >= 0.0 && point.Beat < clip.LengthBeats)
+            {
+                long tick = ToTicks(clipStartInFile + point.Beat);
+                midiTrack.Events.Add(point.Controller switch
+                {
+                    ClipControllerPoint.PitchBend => new MidiFileEvent(tick, MidiFileEventKind.PitchBend, channel, Math.Clamp((int)Math.Round((point.Value + 1.0) * 8192.0), 0, 16_383)),
+                    ClipControllerPoint.ChannelPressure => new MidiFileEvent(tick, MidiFileEventKind.ChannelPressure, channel, ToSevenBit(point.Value)),
+                    _ => new MidiFileEvent(tick, MidiFileEventKind.ControlChange, channel, point.Controller, ToSevenBit(point.Value)),
+                });
+            }
+        }
+
+        foreach (ClipSystemExclusive message in clip.SystemExclusives ?? [])
+        {
+            if (message.Beat >= 0.0 && message.Beat < clip.LengthBeats && message.Data.Length > 1)
+            {
+                // In der Datei steht das F0 als Ereigniskennung, die Daten enden mit F7.
+                midiTrack.Events.Add(new MidiFileEvent(ToTicks(clipStartInFile + message.Beat), MidiFileEventKind.SystemExclusive, Payload: message.Data[1..]));
+            }
+        }
+
+        foreach (PlayedNote played in PlayedNotes(clip))
+        {
+            NoteDefinition note = played.Note;
+            int noteNumber = Math.Clamp(note.NoteNumber, 0, 127);
+            long startTick = ToTicks(clipStartInFile + played.StartBeat);
+            long endTick = Math.Max(startTick + 1, ToTicks(clipStartInFile + played.EndBeat));
+            midiTrack.Events.Add(new MidiFileEvent(startTick, MidiFileEventKind.NoteOn, channel, noteNumber, Math.Clamp(ToSevenBit(note.Velocity), 1, 127)));
+            midiTrack.Events.Add(new MidiFileEvent(endTick, MidiFileEventKind.NoteOff, channel, noteNumber, note.ReleaseVelocity is double release ? ToSevenBit(release) : 64));
+            foreach (NoteExpressionPoint point in note.Expression ?? [])
+            {
+                // Standard-MIDI-Dateien kennen nur den Druck einzelner Noten; alles andere steht in der Clip-Datei (.midi2).
+                long tick = ToTicks(clipStartInFile + played.StartBeat + point.Beat);
+                if (point.Kind == NoteExpressionKind.Pressure && played.IsFirstRepeat && tick < endTick)
+                {
+                    midiTrack.Events.Add(new MidiFileEvent(tick, MidiFileEventKind.PolyPressure, channel, noteNumber, ToSevenBit(point.Value)));
+                }
+            }
+        }
+    }
+
+    /// <summary>Die Noten eines Clips, wie sie erklingen: mit Swing, Wirbel, Wahrscheinlichkeit und ohne stumme.</summary>
+    internal static IEnumerable<PlayedNote> PlayedNotes(MidiClipDefinition clip)
+    {
         foreach (NoteDefinition note in clip.Notes)
         {
             if (note.StartBeat >= clip.LengthBeats || !NoteTiming.Sounds(clip, note, clip.StartBeat + note.StartBeat))
@@ -233,22 +280,27 @@ public static class MidiFileExport
                 continue;
             }
 
-            int velocity = Math.Clamp((int)Math.Round(note.Velocity * 127.0), 1, 127);
             int repeatCount = NoteTiming.RepeatCount(note);
             double repeatLength = (noteEnd - noteStart) / repeatCount;
             for (int repeatIndex = 0; repeatIndex < repeatCount; repeatIndex++)
             {
                 double repeatStart = noteStart + (repeatIndex * repeatLength);
                 double repeatEnd = repeatIndex == repeatCount - 1 ? noteEnd : repeatStart + (repeatLength * 0.9);
-                long startTick = ToTicks(clipStartInFile + repeatStart);
-                long endTick = Math.Max(startTick + 1, ToTicks(clipStartInFile + repeatEnd));
-                midiTrack.Events.Add(new MidiFileEvent(startTick, MidiFileEventKind.NoteOn, channel, Math.Clamp(note.NoteNumber, 0, 127), velocity));
-                midiTrack.Events.Add(new MidiFileEvent(endTick, MidiFileEventKind.NoteOff, channel, Math.Clamp(note.NoteNumber, 0, 127), 64));
+                yield return new PlayedNote(note, repeatStart, repeatEnd, repeatIndex == 0);
             }
         }
     }
+
+    private static int ToSevenBit(double value) => Math.Clamp((int)Math.Round(value * 127.0), 0, 127);
 
     private static long ToTicks(double beats) => (long)Math.Round(Math.Max(0.0, beats) * TicksPerQuarter);
 
     private static int MicrosecondsPerQuarter(double beatsPerMinute) => (int)Math.Round(60_000_000.0 / Math.Max(1.0, beatsPerMinute));
 }
+
+/// <summary>Ein Anschlag, wie er erklingt.</summary>
+/// <param name="Note">Note im Clip.</param>
+/// <param name="StartBeat">Beginn ab Clip-Anfang.</param>
+/// <param name="EndBeat">Ende ab Clip-Anfang.</param>
+/// <param name="IsFirstRepeat">Erster Schlag eines Wirbels (sonst immer wahr).</param>
+internal readonly record struct PlayedNote(NoteDefinition Note, double StartBeat, double EndBeat, bool IsFirstRepeat);

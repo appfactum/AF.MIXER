@@ -16,6 +16,7 @@ internal static unsafe class Vst3Iids
     public static readonly byte* Component = Make(0xE831FF31, 0xF2D54301, 0x928EBBEE, 0x25697802);
     public static readonly byte* AudioProcessor = Make(0x42043F99, 0xB7DA453C, 0xA569E79D, 0x9AAEC33D);
     public static readonly byte* EditController = Make(0xDCD7BBE3, 0x7742448D, 0xA874AACC, 0x979C759E);
+    public static readonly byte* MidiMapping = Make(0xDF0FF9F7, 0x49B74669, 0xB63AB732, 0x7ADBF5E5);
     public static readonly byte* ComponentHandler = Make(0x93A0BEA3, 0x0BD045DB, 0x8E890B0C, 0xC1E46AC6);
     public static readonly byte* PlugView = Make(0x5BC32507, 0xD06049EA, 0xA6151B52, 0x2B755B29);
     public static readonly byte* PlugFrame = Make(0x367FAF01, 0xAFA94693, 0x8D4DA2A0, 0xED0882A3);
@@ -220,8 +221,28 @@ internal struct Vst3Event
     [FieldOffset(36)]
     public float OffTuning;
 
+    // PolyPressureEvent (Kanal und Tonhöhe wie oben)
+    [FieldOffset(28)]
+    public float Pressure;
+    [FieldOffset(32)]
+    public int PressureNoteId;
+
+    // NoteExpressionValueEvent
+    [FieldOffset(24)]
+    public uint ExpressionTypeId;
+    [FieldOffset(28)]
+    public int ExpressionNoteId;
+    [FieldOffset(32)]
+    public double ExpressionValue;
+
     public const ushort NoteOnType = 0;
     public const ushort NoteOffType = 1;
+    public const ushort PolyPressureType = 3;
+    public const ushort NoteExpressionValueType = 4;
+    public const uint VolumeExpression = 0;
+    public const uint PanExpression = 1;
+    public const uint TuningExpression = 2;
+    public const uint BrightnessExpression = 5;
 }
 
 [StructLayout(LayoutKind.Explicit, Size = 112)]

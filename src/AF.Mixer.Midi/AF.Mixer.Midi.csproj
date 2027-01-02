@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- MIDI 1.0 und 2.0: Universal MIDI Packets, Übersetzung, System Exclusive, MIDI-CI und Clip-Dateien. Ohne Abhängigkeiten. -->
+  <PropertyGroup>
+    <RootNamespace>AF.Mixer.Midi</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

@@ -465,6 +465,7 @@ public sealed partial class MainViewModel
         Define("transport.capture", "Menu_Transport", "Record_Capture", "Help_Capture", CaptureCommand, ShortcutKey.Shift("R"));
         Define("transport.punch", "Menu_Transport", "Record_Punch", "Help_Punch", TogglePunchCommand, ShortcutKey.Alt("P"));
         Define("control.midiLearn", "Menu_Transport", "MidiLearn_Title", "Help_MidiLearn", ToggleMidiLearnCommand, ShortcutKey.ControlShift("M"));
+        Define("control.sysex", "Menu_Transport", "Sysex_Title", "Help_Sysex", ShowSystemExclusiveCommand);
         Define("transport.computerKeyboard", "Menu_Transport", "Menu_ComputerKeyboard", "Help_ComputerKeyboard", ToggleComputerKeyboardCommand, ShortcutKey.ControlShift("K"));
 
         // Optionen und Hilfe
@@ -646,6 +647,9 @@ public sealed partial class MainViewModel
         if (!clip.IsAudio)
         {
             entries.Add(ClipMidiExportEntry(clip));
+            entries.Add(MenuEntryViewModel.Action(
+                _localizationService["ClipMenu_RemoveExpression"],
+                new RelayCommand(() => clip.Track.EditClip(clip, RemoveExpression, "Edit_RemoveExpression"), () => Model.ClipExpression.HasExpression(clip.Definition)), string.Empty, "Help_ClipMenuRemoveExpression"));
         }
 
         entries.Add(MenuEntryViewModel.Separator());

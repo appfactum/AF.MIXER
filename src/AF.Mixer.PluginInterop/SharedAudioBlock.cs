@@ -30,6 +30,18 @@ public readonly record struct PluginEvent(int Offset, short Type, short Number, 
 
     /// <summary>Polyfoner Aftertouch (Number = Taste, Value 0 … 1).</summary>
     public const short PolyPressure = 6;
+
+    /// <summary>Tonhöhe einer Note (Number = Taste, Value = Halbtöne).</summary>
+    public const short NotePitch = 7;
+
+    /// <summary>Klangfarbe einer Note (Number = Taste, Value 0 … 1, negativ = ohne Angabe).</summary>
+    public const short NoteTimbre = 8;
+
+    /// <summary>Lautstärke einer Note (Number = Taste, Value 0 … 1, 1 = unverändert).</summary>
+    public const short NoteVolume = 9;
+
+    /// <summary>Panorama einer Note (Number = Taste, Value −1 … +1).</summary>
+    public const short NotePan = 10;
 }
 
 /// <summary>Parameteränderung (16 Byte).</summary>

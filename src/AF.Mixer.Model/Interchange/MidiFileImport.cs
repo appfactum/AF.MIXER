@@ -5,7 +5,14 @@ namespace AF.Mixer.Model.Interchange;
 /// <param name="LengthBeats">Dauer.</param>
 /// <param name="NoteNumber">MIDI-Note.</param>
 /// <param name="Velocity">Anschlag 0–1.</param>
-public sealed record ImportedMidiNote(double StartBeat, double LengthBeats, int NoteNumber, double Velocity);
+public sealed record ImportedMidiNote(double StartBeat, double LengthBeats, int NoteNumber, double Velocity)
+{
+    /// <summary>Loslass-Anschlag 0–1; null ohne Angabe.</summary>
+    public double? ReleaseVelocity { get; init; }
+
+    /// <summary>Ausdruck dieser Note; null ohne.</summary>
+    public List<NoteExpressionPoint>? Expression { get; init; }
+}
 
 /// <summary>Eine Instrumentspur aus einer MIDI-Datei (je Spur und Kanal eine).</summary>
 /// <param name="Name">Name (Spurname der Datei; leer, wenn die Datei keinen nennt).</param>
@@ -35,6 +42,15 @@ public sealed record ImportedMidiTrack(string Name, int Channel, int Program, bo
 
     /// <summary>Bereich des Pitch-Bend-Rads in Halbtönen (RPN 0); null ohne Angabe.</summary>
     public int? BendRangeSemitones { get; init; }
+
+    /// <summary>Gruppe 0 … 15 (nur MIDI-2.0-Clip-Dateien).</summary>
+    public int Group { get; init; }
+
+    /// <summary>Verläufe von Tonhöhenrad, Modulationsrad, Pedalen und Druck, in Schlägen ab Dateianfang.</summary>
+    public IReadOnlyList<ClipControllerPoint> Controllers { get; init; } = [];
+
+    /// <summary>System-Exclusive-Nachrichten.</summary>
+    public IReadOnlyList<ClipSystemExclusive> SystemExclusives { get; init; } = [];
 
     /// <summary>Programmwechsel nach dem ersten: Position in Schlägen und neues Programm.</summary>
     public IReadOnlyList<(double Beat, int Program)> ProgramChanges { get; init; } = [];
@@ -107,7 +123,11 @@ public sealed record MidiImportResult(
                 LengthBeats = note.LengthBeats,
                 NoteNumber = note.NoteNumber,
                 Velocity = note.Velocity,
+                ReleaseVelocity = note.ReleaseVelocity,
+                Expression = note.Expression is null ? null : [.. note.Expression],
             })],
+            Controllers = track.Controllers.Count > 0 ? [.. track.Controllers] : null,
+            SystemExclusives = track.SystemExclusives.Count > 0 ? [.. track.SystemExclusives] : null,
         };
     }
 }
@@ -122,7 +142,18 @@ public static class MidiFileImport
 
     /// <summary>Liest eine Datei.</summary>
     /// <exception cref="InvalidDataException">Wenn die Datei keine gültige Standard-MIDI-Datei ist.</exception>
-    public static MidiImportResult Load(string filePath) => Import(StandardMidiFile.Load(filePath));
+    public static MidiImportResult Load(string filePath)
+    {
+        Span<byte> start = stackalloc byte[8];
+        using (FileStream stream = File.OpenRead(filePath))
+        {
+            start = start[..stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false)];
+        }
+
+        return AF.Mixer.Midi.MidiClipFile.IsClipFile(start)
+            ? MidiClipInterchange.Import(AF.Mixer.Midi.MidiClipFile.Load(filePath))
+            : Import(StandardMidiFile.Load(filePath));
+    }
 
     /// <summary>Wertet eine gelesene Datei aus.</summary>
     public static MidiImportResult Import(StandardMidiFile file)
@@ -268,6 +299,9 @@ public static class MidiFileImport
         Dictionary<int, int> bendRangeByChannel = [];
         HashSet<int> channelsWithNotes = [];
         Dictionary<(int Channel, int Note), Queue<(long Tick, int Velocity)>> openNotes = [];
+        Dictionary<int, List<ClipControllerPoint>> controllersByChannel = [];
+        Dictionary<(int Channel, int Note), List<(long Tick, double Value)>> pressures = [];
+        List<ClipSystemExclusive> systemExclusives = [];
         long lastTick = 0;
         foreach (MidiFileEvent midiEvent in track.Events.Select((midiEvent, index) => (midiEvent, index))
                      .OrderBy(entry => entry.midiEvent.Tick)
@@ -276,6 +310,7 @@ public static class MidiFileImport
                      .Select(entry => entry.midiEvent))
         {
             lastTick = Math.Max(lastTick, midiEvent.Tick);
+            CollectControlData(midiEvent, ticksPerQuarter, controllersByChannel, pressures, systemExclusives);
             switch (midiEvent.Kind)
             {
                 case MidiFileEventKind.ProgramChange:
@@ -355,7 +390,9 @@ public static class MidiFileImport
             }
         }
 
+        AttachPressures(notesByChannel, pressures, ticksPerQuarter);
         bool hasSeveralChannels = notesByChannel.Count > 1;
+        int firstChannel = notesByChannel.Count > 0 ? notesByChannel.Keys.Min() : -1;
         foreach ((int channel, List<ImportedMidiNote> notes) in notesByChannel.OrderBy(entry => entry.Key))
         {
             // In Format 0 ist der Spurname meist der Songtitel; dann bleibt der Name leer (die Oberfläche nennt den Kanal).
@@ -378,7 +415,85 @@ public static class MidiFileImport
                 Chorus = firstController.TryGetValue((channel, 93), out int chorus) ? chorus : null,
                 BendRangeSemitones = bendRangeByChannel.TryGetValue(channel, out int bendRange) ? bendRange : null,
                 ProgramChanges = programChanges.TryGetValue(channel, out List<(double Beat, int Program)>? laterChanges) ? laterChanges : [],
+                Controllers = controllersByChannel.TryGetValue(channel, out List<ClipControllerPoint>? controllers) ? ThinControllers(controllers) : [],
+                SystemExclusives = channel == firstChannel ? systemExclusives : [],
             };
+        }
+    }
+
+    /// <summary>Verläufe ohne überflüssige Werte; Regler, die immer in Ruhelage bleiben, entfallen.</summary>
+    internal static List<ClipControllerPoint> ThinControllers(List<ClipControllerPoint> controllers) =>
+    [
+        .. controllers.GroupBy(point => point.Controller)
+            .Where(group => group.Any(point => Math.Abs(point.Value) > 1e-4))
+            .SelectMany(group => ClipExpression.Thin([.. group.OrderBy(point => point.Beat)], 1e-4, point => point.Beat, point => point.Value))
+            .OrderBy(point => point.Beat),
+    ];
+
+    private static void CollectControlData(
+        MidiFileEvent midiEvent,
+        double ticksPerQuarter,
+        Dictionary<int, List<ClipControllerPoint>> controllers,
+        Dictionary<(int Channel, int Note), List<(long Tick, double Value)>> pressures,
+        List<ClipSystemExclusive> systemExclusives)
+    {
+        (int Controller, double Value)? point = midiEvent.Kind switch
+        {
+            MidiFileEventKind.PitchBend => (ClipControllerPoint.PitchBend, Math.Clamp((midiEvent.Data1 - 8192) / 8192.0, -1.0, 1.0)),
+            MidiFileEventKind.ChannelPressure => (ClipControllerPoint.ChannelPressure, midiEvent.Data1 / 127.0),
+            MidiFileEventKind.ControlChange when midiEvent.Data1 is 1 or 2 or 11 or 64 or 66 or 67 or 74 => (midiEvent.Data1, midiEvent.Data2 / 127.0),
+            _ => null,
+        };
+        if (point is var (controller, value))
+        {
+            if (!controllers.TryGetValue(midiEvent.Channel, out List<ClipControllerPoint>? points))
+            {
+                controllers[midiEvent.Channel] = points = [];
+            }
+
+            points.Add(new ClipControllerPoint(controller, midiEvent.Tick / ticksPerQuarter, value));
+        }
+        else if (midiEvent.Kind == MidiFileEventKind.PolyPressure)
+        {
+            if (!pressures.TryGetValue((midiEvent.Channel, midiEvent.Data1), out List<(long Tick, double Value)>? values))
+            {
+                pressures[(midiEvent.Channel, midiEvent.Data1)] = values = [];
+            }
+
+            values.Add((midiEvent.Tick, midiEvent.Data2 / 127.0));
+        }
+        else if (midiEvent.Kind == MidiFileEventKind.SystemExclusive && midiEvent.Payload is { Length: > 1 } payload && payload[^1] == 0xF7)
+        {
+            systemExclusives.Add(new ClipSystemExclusive(midiEvent.Tick / ticksPerQuarter, [0xF0, .. payload]));
+        }
+    }
+
+    // Druck einzelner Tasten gehört zu der Note, die gerade klingt.
+    private static void AttachPressures(Dictionary<int, List<ImportedMidiNote>> notesByChannel, Dictionary<(int Channel, int Note), List<(long Tick, double Value)>> pressures, double ticksPerQuarter)
+    {
+        foreach (((int channel, int noteNumber), List<(long Tick, double Value)> values) in pressures)
+        {
+            if (!notesByChannel.TryGetValue(channel, out List<ImportedMidiNote>? notes))
+            {
+                continue;
+            }
+
+            for (int noteIndex = 0; noteIndex < notes.Count; noteIndex++)
+            {
+                ImportedMidiNote note = notes[noteIndex];
+                if (note.NoteNumber != noteNumber)
+                {
+                    continue;
+                }
+
+                List<NoteExpressionPoint> points = [.. values.Select(entry => (Beat: (entry.Tick / ticksPerQuarter) - note.StartBeat, entry.Value))
+                    .Where(entry => entry.Beat >= -1e-9 && entry.Beat < note.LengthBeats)
+                    .Select(entry => new NoteExpressionPoint(NoteExpressionKind.Pressure, Math.Max(0.0, entry.Beat), entry.Value))];
+                if (points.Count > 0)
+                {
+                    notes[noteIndex] = note with { Expression = points };
+                }
+            }
         }
     }
 

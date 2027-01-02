@@ -25,5 +25,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AF.Mixer.PluginInterop\AF.Mixer.PluginInterop.csproj" />
+    <ProjectReference Include="..\AF.Mixer.Midi\AF.Mixer.Midi.csproj" />
   </ItemGroup>
 </Project>

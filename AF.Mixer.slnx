@@ -4,6 +4,7 @@
     <Project Path="src/AF.Mixer.Audio/AF.Mixer.Audio.csproj" />
     <Project Path="src/AF.Mixer.Dsp/AF.Mixer.Dsp.csproj" />
     <Project Path="src/AF.Mixer.Engine/AF.Mixer.Engine.csproj" />
+    <Project Path="src/AF.Mixer.Midi/AF.Mixer.Midi.csproj" />
     <Project Path="src/AF.Mixer.Model/AF.Mixer.Model.csproj" />
     <Project Path="src/AF.Mixer.PluginHost/AF.Mixer.PluginHost.csproj" />
     <Project Path="src/AF.Mixer.StemsHost/AF.Mixer.StemsHost.csproj" />

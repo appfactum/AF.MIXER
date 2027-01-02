@@ -710,6 +710,7 @@ public sealed partial class MainViewModel
     {
         ApplyRecordingOffset();
         playbackEngine.RefreshCueMix();
+        RefreshMidiOutputs();
         OnRecordingAudioStarted();
         RefreshAudioInputMenus();
         Routing?.Refresh();

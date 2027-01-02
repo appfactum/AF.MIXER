@@ -64,6 +64,8 @@ public sealed partial class MonoSynthesizer : IInstrument, ITempoAwareInstrument
     private double _aftertouch;
     private double _modWheel;
     private double _pitchBend;
+    private readonly double[] _notePitches = new double[128];
+    private int _expressionNote;
     private double _breath;
     private double _randomPerNote;
     private double _keyNote = 60.0;
@@ -188,6 +190,7 @@ public sealed partial class MonoSynthesizer : IInstrument, ITempoAwareInstrument
                 break;
             case MidiEventType.AllNotesOff:
                 _heldNotes.Clear();
+                Array.Clear(_notePitches);
                 _isVoiceKeyDown = false;
                 _filterEnvelope.ReleaseNote();
                 _amplitudeEnvelope.ReleaseNote();
@@ -197,6 +200,9 @@ public sealed partial class MonoSynthesizer : IInstrument, ITempoAwareInstrument
                 break;
             case MidiEventType.PitchBend:
                 _pitchBend = Math.Clamp(midiEvent.Velocity, -1f, 1f);
+                break;
+            case MidiEventType.NotePitch:
+                _notePitches[midiEvent.NoteNumber & 127] = midiEvent.Velocity;
                 break;
             case MidiEventType.ChannelPressure:
             case MidiEventType.PolyPressure:
@@ -307,6 +313,7 @@ public sealed partial class MonoSynthesizer : IInstrument, ITempoAwareInstrument
             // ---- Tonhöhen ----
             AdvanceGlide(parameters.GlideCurve);
             double commonPitch = (_pitchBend * parameters.PitchBendRangeSemitones)
+                + _notePitches[_expressionNote]
                 + (_modWheel * modMix * parameters.ModWheelPitchSemitones)
                 + (Destination(MonoModulationDestination.Pitch) * 24.0)
                 + nextVoicePitch();
@@ -551,6 +558,7 @@ public sealed partial class MonoSynthesizer : IInstrument, ITempoAwareInstrument
     // Neue Zielnoten je Oszillator (Duo: Osc 1 tiefste, Osc 2/3 höchste Taste) – mit oder ohne Gleiten.
     private void SetTargets(int primaryNote, bool shouldGlide)
     {
+        _expressionNote = primaryNote & 127;
         MonoSynthParameters parameters = _parameters;
         int lowest = parameters.IsDuoMode ? _heldNotes.LowestNoteNumber : primaryNote;
         int highest = parameters.IsDuoMode ? _heldNotes.HighestNoteNumber : primaryNote;

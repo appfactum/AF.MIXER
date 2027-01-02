@@ -111,6 +111,9 @@ public sealed class MateriaSynthesizer : PolyphonicInstrument<MateriaVoice>, ITe
     /// <inheritdoc />
     protected override bool IsMpeEnabled => _parameters.IsMpeEnabled;
 
+    /// <inheritdoc />
+    public override double MpePitchBendSemitones => _parameters.MpePitchBendRange;
+
     /// <summary>
     /// Bereitet Parameter für den Echtzeit-Thread vor: löst den Morph des Pads auf, begrenzt alle Werte und sammelt die
     /// aktiven Plätze der Matrix. Außerhalb des Echtzeit-Threads aufrufen.
@@ -201,7 +204,7 @@ public sealed class MateriaSynthesizer : PolyphonicInstrument<MateriaVoice>, ITe
         _globalSteps.Restart();
     }
 
-    internal double PitchBendSemitones(MateriaVoice voice) => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange);
+    internal double PitchBendSemitones(MateriaVoice voice) => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange) + NotePitch(voice);
 
     internal double PressureOf(MateriaVoice voice) => NotePressure(voice);
 

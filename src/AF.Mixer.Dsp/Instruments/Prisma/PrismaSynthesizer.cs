@@ -132,6 +132,9 @@ public sealed partial class PrismaSynthesizer : PolyphonicInstrument<PrismaVoice
     /// <inheritdoc />
     protected override bool IsMpeEnabled => _parameters.IsMpeEnabled;
 
+    /// <inheritdoc />
+    public override double MpePitchBendSemitones => _parameters.MpePitchBendRange;
+
     /// <summary>
     /// Bereitet Parameter für den Echtzeit-Thread vor: löst den Morph des Pads auf, begrenzt alle Werte und lädt
     /// die Aufnahmen. Außerhalb des Echtzeit-Threads aufrufen.
@@ -272,7 +275,7 @@ public sealed partial class PrismaSynthesizer : PolyphonicInstrument<PrismaVoice
         _globalSteps.Restart();
     }
 
-    internal double PitchBendSemitones(PrismaVoice voice) => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange);
+    internal double PitchBendSemitones(PrismaVoice voice) => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange) + NotePitch(voice);
 
     internal double PressureOf(PrismaVoice voice) => NotePressure(voice);
 

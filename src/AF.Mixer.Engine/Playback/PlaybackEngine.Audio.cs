@@ -767,11 +767,13 @@ public sealed partial class PlaybackEngine
         NoteDefinition[] trialNotes = clip.TrialNotes ?? [];
         List<NoteDefinition> clipNotes = clip.Notes;
         int clipNoteCount = clipNotes.Count;
-        if (clip.LengthBeats <= 0 || clipNoteCount + trialNotes.Length == 0)
+        bool hasControlData = clip.Controllers is { Count: > 0 } || clip.SystemExclusives is { Count: > 0 };
+        if (clip.LengthBeats <= 0 || (clipNoteCount + trialNotes.Length == 0 && !hasControlData))
         {
             return;
         }
 
+        UInt128 expressedKeys = ExpressedKeys(clipNotes, clipNoteCount);
         double loopSamples = clip.LengthBeats * samplesPerBeat;
         long blockEndSample = blockStartSample + blockFrameCount;
         int eventCount = 0;
@@ -781,6 +783,11 @@ public sealed partial class PlaybackEngine
         for (long cycle = Math.Max(0, firstCycle); cycle <= lastCycle; cycle++)
         {
             double cycleStart = startSample + (cycle * loopSamples);
+            if (hasControlData)
+            {
+                eventCount = QueueLoopedControlData(track, clip, cycleStart, samplesPerBeat, events, eventCount, blockStartSample, blockEndSample);
+            }
+
             for (int noteIndex = 0; noteIndex < clipNoteCount + trialNotes.Length; noteIndex++)
             {
                 NoteDefinition note = noteIndex < clipNoteCount ? clipNotes[noteIndex] : trialNotes[noteIndex - clipNoteCount];
@@ -791,6 +798,11 @@ public sealed partial class PlaybackEngine
 
                 double playedStartBeat = NoteTiming.PlayedStartBeat(clip, note);
                 double playedEndBeat = Math.Min(playedStartBeat + note.LengthBeats, clip.LengthBeats);
+                if ((expressedKeys & (UInt128.One << (note.NoteNumber & 127))) != UInt128.Zero)
+                {
+                    eventCount = AddLoopedExpression(note, cycleStart + (playedStartBeat * samplesPerBeat), playedEndBeat - playedStartBeat, samplesPerBeat, events, eventCount, blockStartSample, blockEndSample);
+                }
+
                 int repeatCount = NoteTiming.RepeatCount(note);
                 double repeatLength = (playedEndBeat - playedStartBeat) / repeatCount;
                 for (int repeatIndex = 0; repeatIndex < repeatCount; repeatIndex++)
@@ -801,7 +813,7 @@ public sealed partial class PlaybackEngine
                     long offSample = (long)Math.Round(cycleStart + (repeatEnd * samplesPerBeat));
                     if (offSample >= blockStartSample && offSample < blockEndSample && eventCount < events.Length)
                     {
-                        events[eventCount++] = new MidiEvent((int)(offSample - blockStartSample), MidiEventType.NoteOff, note.NoteNumber, 0f);
+                        events[eventCount++] = new MidiEvent((int)(offSample - blockStartSample), MidiEventType.NoteOff, note.NoteNumber, (float)Math.Clamp(note.ReleaseVelocity ?? 0.0, 0.0, 1.0));
                     }
 
                     if (onSample >= blockStartSample && onSample < blockEndSample && eventCount < events.Length)
@@ -841,6 +853,82 @@ public sealed partial class PlaybackEngine
         {
             track.InstrumentNode.TryQueueEvent(events[index]);
         }
+    }
+
+    // Tasten, auf denen mindestens eine Note eigenen Ausdruck trägt (Bit je Note).
+    private static UInt128 ExpressedKeys(List<NoteDefinition> notes, int noteCount)
+    {
+        UInt128 keys = UInt128.Zero;
+        for (int noteIndex = 0; noteIndex < noteCount; noteIndex++)
+        {
+            if (notes[noteIndex].Expression is { Count: > 0 })
+            {
+                keys |= UInt128.One << (notes[noteIndex].NoteNumber & 127);
+            }
+        }
+
+        return keys;
+    }
+
+    // Ausdruck einer Note in Schleife; am Anfang stehen klare Werte für alles, was die Note selbst nicht festlegt.
+    private static int AddLoopedExpression(NoteDefinition note, double noteStartSample, double lengthBeats, double samplesPerBeat, MidiEvent[] events, int eventCount, long blockStartSample, long blockEndSample)
+    {
+        long onSample = (long)Math.Round(noteStartSample);
+        if (onSample >= blockStartSample && onSample < blockEndSample)
+        {
+            for (NoteExpressionKind kind = NoteExpressionKind.Pitch; kind <= NoteExpressionKind.Pan && eventCount < events.Length; kind++)
+            {
+                events[eventCount++] = new MidiEvent((int)(onSample - blockStartSample), NoteEventSequence.EventTypeOf(kind), note.NoteNumber, (float)NoteExpressionPoint.NeutralValue(kind));
+            }
+        }
+
+        if (note.Expression is not { } expression)
+        {
+            return eventCount;
+        }
+
+        for (int pointIndex = 0; pointIndex < expression.Count && eventCount < events.Length; pointIndex++)
+        {
+            NoteExpressionPoint point = expression[pointIndex];
+            long pointSample = (long)Math.Round(noteStartSample + (Math.Max(0.0, point.Beat) * samplesPerBeat));
+            if (point.Beat <= lengthBeats && pointSample >= blockStartSample && pointSample < blockEndSample)
+            {
+                events[eventCount++] = new MidiEvent((int)(pointSample - blockStartSample), NoteEventSequence.EventTypeOf(point.Kind), note.NoteNumber, (float)point.Value);
+            }
+        }
+
+        return eventCount;
+    }
+
+    // Reglerverläufe und System Exclusive eines Clips in Schleife.
+    private static int QueueLoopedControlData(TrackRuntime track, MidiClipDefinition clip, double cycleStart, double samplesPerBeat, MidiEvent[] events, int eventCount, long blockStartSample, long blockEndSample)
+    {
+        if (clip.Controllers is { } controllers)
+        {
+            for (int pointIndex = 0; pointIndex < controllers.Count && eventCount < events.Length; pointIndex++)
+            {
+                ClipControllerPoint point = controllers[pointIndex];
+                long pointSample = (long)Math.Round(cycleStart + (point.Beat * samplesPerBeat));
+                if (point.Beat < clip.LengthBeats && pointSample >= blockStartSample && pointSample < blockEndSample)
+                {
+                    events[eventCount++] = new MidiEvent((int)(pointSample - blockStartSample), NoteEventSequence.EventTypeOf(point.Controller), point.Controller, (float)point.Value);
+                }
+            }
+        }
+
+        if (clip.SystemExclusives is { } messages)
+        {
+            for (int messageIndex = 0; messageIndex < messages.Count; messageIndex++)
+            {
+                long messageSample = (long)Math.Round(cycleStart + (messages[messageIndex].Beat * samplesPerBeat));
+                if (messageSample >= blockStartSample && messageSample < blockEndSample)
+                {
+                    track.InstrumentNode.TryQueueSystemExclusive((int)(messageSample - blockStartSample), messages[messageIndex].Data);
+                }
+            }
+        }
+
+        return eventCount;
     }
 
     // Bei einem Sprung der Position (Schleife, Springen) behalten laufende Launcher-Clips ihre Phase.

@@ -26564,4 +26564,151 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="Edit_DrumSuggestion" xml:space="preserve">
     <value>New drum suggestion</value>
   </data>
+  <data name="Sysex_Title" xml:space="preserve">
+    <value>MIDI devices and SysEx</value>
+  </data>
+  <data name="Sysex_Hint" xml:space="preserve">
+    <value>Receive, send and save system exclusive messages, load DX7 sounds from the device, and ask MIDI 2.0 devices for their capabilities.</value>
+  </data>
+  <data name="Sysex_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Sysex_Messages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="Sysex_Empty" xml:space="preserve">
+    <value>Nothing received yet. Start a dump on the device – messages appear here by themselves.</value>
+  </data>
+  <data name="Sysex_Output" xml:space="preserve">
+    <value>Send to</value>
+  </data>
+  <data name="Sysex_SendFile" xml:space="preserve">
+    <value>Send file …</value>
+  </data>
+  <data name="Sysex_SendSelected" xml:space="preserve">
+    <value>Send again</value>
+  </data>
+  <data name="Sysex_Save" xml:space="preserve">
+    <value>Save …</value>
+  </data>
+  <data name="Sysex_Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Sysex_Identify" xml:space="preserve">
+    <value>Ask for identity</value>
+  </data>
+  <data name="Sysex_LoadVoices" xml:space="preserve">
+    <value>Load into FM synth</value>
+  </data>
+  <data name="Sysex_Insert" xml:space="preserve">
+    <value>Insert into clip</value>
+  </data>
+  <data name="Sysex_Custom" xml:space="preserve">
+    <value>Your own message (hex)</value>
+  </data>
+  <data name="Sysex_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Sysex_InvalidText" xml:space="preserve">
+    <value>Enter complete messages from F0 to F7.</value>
+  </data>
+  <data name="Sysex_Devices" xml:space="preserve">
+    <value>MIDI 2.0 devices</value>
+  </data>
+  <data name="Sysex_Discover" xml:space="preserve">
+    <value>Search devices</value>
+  </data>
+  <data name="Sysex_Searching" xml:space="preserve">
+    <value>Asking all connected devices …</value>
+  </data>
+  <data name="Sysex_DevicesHint" xml:space="preserve">
+    <value>Devices with MIDI-CI answer with their name, profiles and properties.</value>
+  </data>
+  <data name="Sysex_Profiles" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Sysex_Properties" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="Sysex_WholeDevice" xml:space="preserve">
+    <value>whole device</value>
+  </data>
+  <data name="Sysex_SendFailed" xml:space="preserve">
+    <value>“{0}” is not available.</value>
+  </data>
+  <data name="Sysex_FileEmpty" xml:space="preserve">
+    <value>The file contains no SysEx messages.</value>
+  </data>
+  <data name="Sysex_FileSent" xml:space="preserve">
+    <value>{0}: {1} messages sent.</value>
+  </data>
+  <data name="Sysex_Saved" xml:space="preserve">
+    <value>Saved: {0}</value>
+  </data>
+  <data name="Sysex_VoicesLoaded" xml:space="preserve">
+    <value>{0} DX7 sounds loaded into the FM synth.</value>
+  </data>
+  <data name="Sysex_Inserted" xml:space="preserve">
+    <value>Inserted at the playhead. It is sent to the track's MIDI output during playback.</value>
+  </data>
+  <data name="Sysex_InsertNeedsClip" xml:space="preserve">
+    <value>Select a track with a note clip at the playhead first.</value>
+  </data>
+  <data name="Edit_InsertSysex" xml:space="preserve">
+    <value>Insert SysEx</value>
+  </data>
+  <data name="Edit_RemoveExpression" xml:space="preserve">
+    <value>Remove expression</value>
+  </data>
+  <data name="ClipMenu_RemoveExpression" xml:space="preserve">
+    <value>Remove expression and controller data</value>
+  </data>
+  <data name="Help_ClipMenuRemoveExpression" xml:space="preserve">
+    <value>Removes pitch, pressure and timbre of single notes as well as recorded wheel and pedal movements. The notes stay.</value>
+  </data>
+  <data name="Settings_Midi2On" xml:space="preserve">
+    <value>MIDI 2.0 is active through Windows.</value>
+  </data>
+  <data name="Settings_Midi2Off" xml:space="preserve">
+    <value>This Windows offers MIDI 1.0 only. MIDI 2.0 needs Windows 11 25H2 or later.</value>
+  </data>
+  <data name="Output_NoMidi" xml:space="preserve">
+    <value>No MIDI output</value>
+  </data>
+  <data name="Output_MidiChannel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Inspector_MidiOutput" xml:space="preserve">
+    <value>MIDI output</value>
+  </data>
+  <data name="Help_MidiOutput" xml:space="preserve">
+    <value>The track also plays this device: notes, controllers and SysEx at the exact time. MIDI 2.0 devices get full resolution and the expression of single notes.</value>
+  </data>
+  <data name="Help_Sysex" xml:space="preserve">
+    <value>Opens the window for system exclusive messages and MIDI 2.0 devices.</value>
+  </data>
+  <data name="Help_Sysex_List" xml:space="preserve">
+    <value>Received (←) and sent (→) messages, newest first. Select one to see its content and to save, send or load it.</value>
+  </data>
+  <data name="Help_Sysex_Send" xml:space="preserve">
+    <value>Sends to the chosen MIDI output.</value>
+  </data>
+  <data name="Help_Sysex_Save" xml:space="preserve">
+    <value>Saves the selected message, or all received ones if none is selected, as a .syx file.</value>
+  </data>
+  <data name="Help_Sysex_LoadVoices" xml:space="preserve">
+    <value>Loads DX7 sounds from the message into the selected FM track, or into a new one.</value>
+  </data>
+  <data name="Help_Sysex_Insert" xml:space="preserve">
+    <value>Places the message in the clip at the playhead of the selected track.</value>
+  </data>
+  <data name="Help_Sysex_Discover" xml:space="preserve">
+    <value>Asks all devices through MIDI-CI for manufacturer, profiles and properties.</value>
+  </data>
+  <data name="File_FilterMidi2" xml:space="preserve">
+    <value>MIDI 2.0 clip</value>
+  </data>
+  <data name="File_FilterSysex2" xml:space="preserve">
+    <value>SysEx files</value>
+  </data>
 </root>

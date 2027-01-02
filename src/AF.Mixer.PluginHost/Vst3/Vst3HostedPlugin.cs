@@ -304,7 +304,16 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
     private readonly Vst3PlugFrame _frame = new();
     private readonly SingleProducerQueue<PluginParameterChange> _guiEdits = new(4_096);
     private readonly SingleProducerQueue<PluginParameterChange> _toController = new(8_192);
+    private const int AfterTouchController = 128;
+    private const int PitchBendController = 129;
+    private const int MappedControllers = 130;
+    private const uint UnmappedParameter = uint.MaxValue;
+
     private readonly bool[] _heldKeys = new bool[128];
+    private readonly int[] _noteIds = new int[128];
+    private readonly NoteExpressionMemory _expression = new();
+    private readonly uint[] _controllerParameters = new uint[MappedControllers];
+    private int _nextNoteId;
     private readonly int[] _inputChannelCounts = new int[MaximumBuses];
     private readonly int[] _outputChannelCounts = new int[MaximumBuses];
     private readonly int _inputBusCount;
@@ -398,6 +407,8 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
         {
             Com.CallPointer(_controller, 16, _handler.Pointer);
         }
+
+        ReadControllerMapping();
 
         SynchronizeControllerWithComponent();
 
@@ -793,7 +804,28 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
                 case PluginEvent.NoteOff:
                     AddNote(pluginEvent.Offset, pluginEvent.Type == PluginEvent.NoteOn, pluginEvent.Number, pluginEvent.Value);
                     break;
+                case PluginEvent.NotePitch or PluginEvent.NoteTimbre or PluginEvent.NoteVolume or PluginEvent.NotePan:
+                    _expression.Set(pluginEvent.Type, pluginEvent.Number, pluginEvent.Value);
+                    if (_heldKeys[pluginEvent.Number & 127])
+                    {
+                        AddExpression(pluginEvent.Offset, pluginEvent.Type, pluginEvent.Number, pluginEvent.Value);
+                    }
+
+                    break;
+                case PluginEvent.PolyPressure when _heldKeys[pluginEvent.Number & 127]:
+                    AddPressure(pluginEvent.Offset, pluginEvent.Number, pluginEvent.Value);
+                    break;
+                case PluginEvent.Controller:
+                    AddController(pluginEvent.Number, Math.Clamp(pluginEvent.Offset, 0, frames - 1), pluginEvent.Value);
+                    break;
+                case PluginEvent.ChannelPressure:
+                    AddController(AfterTouchController, Math.Clamp(pluginEvent.Offset, 0, frames - 1), pluginEvent.Value);
+                    break;
+                case PluginEvent.PitchBend:
+                    AddController(PitchBendController, Math.Clamp(pluginEvent.Offset, 0, frames - 1), (pluginEvent.Value + 1.0) * 0.5);
+                    break;
                 case PluginEvent.AllNotesOff:
+                    _expression.Reset();
                     for (short key = 0; key < 128; key++)
                     {
                         if (_heldKeys[key])
@@ -1081,6 +1113,66 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
         _context->TimeSigDenominator = denominator;
     }
 
+    // VST3 kennt keine MIDI-Controller: Das Plugin nennt zu jedem den Parameter, den er bewegt.
+    private void ReadControllerMapping()
+    {
+        Array.Fill(_controllerParameters, UnmappedParameter);
+        IntPtr mapping = _controller == IntPtr.Zero ? IntPtr.Zero : Com.Query(_controller, Vst3Iids.MidiMapping);
+        if (mapping == IntPtr.Zero)
+        {
+            return;
+        }
+
+        for (short controller = 0; controller < MappedControllers; controller++)
+        {
+            uint parameter = UnmappedParameter;
+            if (((delegate* unmanaged<IntPtr, int, short, short, uint*, int>)Com.Method(mapping, 3))(mapping, 0, 0, controller, &parameter) == Vst3Result.Ok)
+            {
+                _controllerParameters[controller] = parameter;
+            }
+        }
+
+        Com.Release(mapping);
+    }
+
+    private void AddController(int controller, int offset, double value)
+    {
+        if ((uint)controller < MappedControllers && _controllerParameters[controller] != UnmappedParameter)
+        {
+            double normalized = Math.Clamp(value, 0.0, 1.0);
+            _inputChanges.Add(_controllerParameters[controller], offset, normalized);
+            _toController.TryEnqueue(new PluginParameterChange(_controllerParameters[controller], offset, normalized));
+        }
+    }
+
+    private void AddPressure(int offset, short key, float value)
+    {
+        Vst3Event item = default;
+        item.SampleOffset = Math.Max(0, offset);
+        item.Type = Vst3Event.PolyPressureType;
+        item.Pitch = key;
+        item.Pressure = value;
+        item.PressureNoteId = _noteIds[key & 127];
+        _events.Add(item);
+    }
+
+    // Ausdruck einer Note als normierter Wert: Lautstärke 0,25 = unverändert, Tonhöhe 0,5 = unverstimmt bei ±120 Halbtönen.
+    private void AddExpression(int offset, short type, short key, float value)
+    {
+        Vst3Event item = default;
+        item.SampleOffset = Math.Max(0, offset);
+        item.Type = Vst3Event.NoteExpressionValueType;
+        (item.ExpressionTypeId, item.ExpressionValue) = type switch
+        {
+            PluginEvent.NotePitch => (Vst3Event.TuningExpression, Math.Clamp(0.5 + (value / 240.0), 0.0, 1.0)),
+            PluginEvent.NoteTimbre => (Vst3Event.BrightnessExpression, value < 0f ? 0.5 : value),
+            PluginEvent.NoteVolume => (Vst3Event.VolumeExpression, value * 0.25),
+            _ => (Vst3Event.PanExpression, (value + 1.0) * 0.5),
+        };
+        item.ExpressionNoteId = _noteIds[key & 127];
+        _events.Add(item);
+    }
+
     private void AddNote(int offset, bool isOn, short key, float velocity)
     {
         if ((uint)key >= 128)
@@ -1098,15 +1190,23 @@ internal sealed unsafe class Vst3HostedPlugin : HostedPlugin
         if (isOn)
         {
             item.OnVelocity = velocity;
-            item.OnNoteId = -1;
+            _noteIds[key] = _nextNoteId = (_nextNoteId + 1) & 0x3FFF_FFFF;
+            item.OnNoteId = _noteIds[key];
         }
         else
         {
             item.OffVelocity = velocity;
-            item.OffNoteId = -1;
+            item.OffNoteId = _noteIds[key];
         }
 
         _events.Add(item);
+        for (short type = NoteExpressionMemory.Kinds.First; isOn && type <= NoteExpressionMemory.Kinds.Last; type++)
+        {
+            if (_expression.TryGet(type, key, out float value))
+            {
+                AddExpression(offset, type, key, value);
+            }
+        }
     }
 
     private void OnEditedFromEditor(uint id, double value, int gesture)

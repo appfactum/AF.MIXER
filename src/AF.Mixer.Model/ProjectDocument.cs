@@ -423,6 +423,12 @@ public sealed class TrackDefinition
     /// <summary>MIDI-Eingang dieser Spur (Gerätename); leer = alle Eingänge.</summary>
     public string MidiInputDevice { get; set; } = string.Empty;
 
+    /// <summary>MIDI-Ausgang, auf dem diese Spur mitspielt (Name des Anschlusses); leer = keiner.</summary>
+    public string MidiOutputDevice { get; set; } = string.Empty;
+
+    /// <summary>Kanal des MIDI-Ausgangs 0 bis 15.</summary>
+    public int MidiOutputChannel { get; set; }
+
     /// <summary>Erster Eingangskanal des Audio-Interfaces (Audiospuren); −1 = keiner.</summary>
     public int AudioInputChannel { get; set; }
 
@@ -510,6 +516,14 @@ public sealed class MidiClipDefinition
     /// <summary>Noten, Startzeiten relativ zum Clip-Anfang.</summary>
     public List<NoteDefinition> Notes { get; set; } = [];
 
+    /// <summary>Verläufe von Reglern, die für alle Noten gelten (Tonhöhenrad, Modulationsrad, Pedale …); null = keine.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<ClipControllerPoint>? Controllers { get; set; }
+
+    /// <summary>System-Exclusive-Nachrichten, die beim Abspielen an den MIDI-Ausgang der Spur gehen; null = keine.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<ClipSystemExclusive>? SystemExclusives { get; set; }
+
     /// <summary>Audio-Inhalt; gesetzt bei Audio-Clips (dann ohne Noten), sonst null.</summary>
     public AudioClipContent? Audio { get; set; }
 
@@ -563,6 +577,8 @@ public sealed class MidiClipDefinition
         StartBeat = StartBeat,
         LengthBeats = LengthBeats,
         Notes = [.. Notes.Select(note => note.Clone())],
+        Controllers = Controllers is null ? null : [.. Controllers],
+        SystemExclusives = SystemExclusives is null ? null : [.. SystemExclusives],
         Audio = Audio?.Clone(),
         Rondo = Rondo?.Clone(),
         DrumLanes = DrumLanes is null ? null : [.. DrumLanes.Select(lane => lane.Clone())],
@@ -657,6 +673,14 @@ public sealed class NoteDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DrumPassCondition? PassCondition { get; set; }
 
+    /// <summary>Loslass-Anschlag 0 bis 1; null = ohne Angabe.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? ReleaseVelocity { get; set; }
+
+    /// <summary>Ausdruck nur dieser Note im Verlauf (MIDI 2.0, MPE): Tonhöhe, Druck, Klangfarbe …; null = keiner.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<NoteExpressionPoint>? Expression { get; set; }
+
     /// <summary>Kopie der Note.</summary>
     public NoteDefinition Clone()
     {
@@ -680,6 +704,8 @@ public sealed class NoteDefinition
         Locks = source.Locks?.Clone();
         Glides = source.Glides;
         PassCondition = source.PassCondition;
+        ReleaseVelocity = source.ReleaseVelocity;
+        Expression = source.Expression is null ? null : [.. source.Expression];
     }
 
     /// <summary>Ende relativ zum Clip in Schlägen.</summary>

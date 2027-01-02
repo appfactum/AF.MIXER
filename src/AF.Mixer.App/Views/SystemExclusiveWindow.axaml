@@ -1,0 +1,116 @@
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:AF.Mixer.App.Services"
+                       xmlns:controls="using:AF.Mixer.App.Controls" xmlns:midi="clr-namespace:AF.Mixer.ViewModels.Midi;assembly=AF.Mixer.ViewModels"
+                       xmlns:wpf="clr-namespace:AF.Mixer.Wpf;assembly=AF.Mixer.Wpf" x:Class="AF.Mixer.App.Views.SystemExclusiveWindow"
+                       Theme="{DynamicResource Window.Chrome.Dialog}" Title="{loc:Loc Sysex_Title}" Width="980" Height="680" MinWidth="760" MinHeight="480"
+                       ResizeMode="CanResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- MIDI-Geräte und SysEx: links die Nachrichten, rechts Senden und gefundene MIDI-2.0-Geräte. -->
+  <Grid Margin="20,16,20,20" ColumnDefinitions="*,320" RowDefinitions="*,Auto">
+    <wpf:WpfDockPanel Margin="0,0,20,0">
+      <wpf:WpfDockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Button DockPanel.Dock="Right" Theme="{StaticResource Button.MenuText}" Content="{loc:Loc Sysex_Clear}" Command="{Binding ClearCommand}" />
+        <TextBlock Text="{loc:Loc Sysex_Messages}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+      </wpf:WpfDockPanel>
+      <!-- Was mit der gewählten Nachricht geht -->
+      <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+        <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Sysex_Save}" Command="{Binding SaveCommand}" Margin="0,0,8,0" loc:ContextHelp.Key="Help_Sysex_Save" />
+        <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Sysex_SendSelected}" Command="{Binding SendSelectedCommand}" Margin="0,0,8,0" loc:ContextHelp.Key="Help_Sysex_Send" />
+        <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Sysex_Insert}" Command="{Binding InsertIntoClipCommand}" Margin="0,0,8,0" loc:ContextHelp.Key="Help_Sysex_Insert" />
+        <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Sysex_LoadVoices}" Command="{Binding LoadVoicesCommand}" loc:ContextHelp.Key="Help_Sysex_LoadVoices" />
+      </WrapPanel>
+      <Border DockPanel.Dock="Bottom" Theme="{StaticResource Border.RaisedGroup}" Height="120" Padding="10,8" Margin="0,10,0,0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <SelectableTextBlock Text="{Binding SelectedHexText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Small}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.Text.Secondary}" />
+        </ScrollViewer>
+      </Border>
+      <Grid>
+        <ListBox Theme="{StaticResource ListBox.Plain}" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}"
+                 AutomationProperties.Name="{loc:Loc Sysex_Messages}" loc:ContextHelp.Key="Help_Sysex_List">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type midi:SystemExclusiveEntry}">
+              <Grid ColumnDefinitions="76,22,*,150,64">
+                <TextBlock Text="{Binding TimeText}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Small}" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <TextBlock Grid.Column="1" Text="{Binding DirectionSymbol}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Description}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="3" Text="{Binding DeviceName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0"
+                           Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <TextBlock Grid.Column="4" Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{DynamicResource Brush.Text.Secondary}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="{loc:Loc Sysex_Empty}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   MaxWidth="320" IsHitTestVisible="False" IsVisible="{Binding !Entries.Count}" />
+      </Grid>
+    </wpf:WpfDockPanel>
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <!-- Senden -->
+        <TextBlock Text="{loc:Loc Sysex_Output}" Theme="{StaticResource Text.BodyStrong}" Margin="0,0,0,8" />
+        <Button Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True"
+                AutomationProperties.Name="{loc:Loc Sysex_Output}" loc:ContextHelp.Key="Help_Sysex_Send">
+          <Button.ContextMenu>
+            <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding OutputMenu}" />
+          </Button.ContextMenu>
+          <TextBlock Text="{Binding OutputText}" TextTrimming="CharacterEllipsis" />
+        </Button>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Sysex_SendFile}" Command="{Binding SendFileCommand}" Margin="0,0,8,0" loc:ContextHelp.Key="Help_Sysex_Send" />
+          <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Sysex_Identify}" Command="{Binding IdentifyCommand}" loc:ContextHelp.Key="Help_Sysex_Send" />
+        </WrapPanel>
+        <TextBlock Text="{loc:Loc Sysex_Custom}" Theme="{StaticResource Text.Small}" Margin="0,14,0,4" />
+        <TextBox Theme="{StaticResource TextBox.Field}" Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="F0 43 20 09 F7"
+                 FontFamily="{StaticResource FontFamily.Mono}" AutomationProperties.Name="{loc:Loc Sysex_Custom}" />
+        <TextBlock Text="{loc:Loc Sysex_InvalidText}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding IsMessageTextInvalid}" />
+        <Button Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Sysex_Send}" Command="{Binding SendTextCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                loc:ContextHelp.Key="Help_Sysex_Send" />
+        <!-- Geräte mit MIDI-CI -->
+        <wpf:WpfDockPanel Margin="0,24,0,8">
+          <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Secondary}" Content="{loc:Loc Sysex_Discover}" Command="{Binding DiscoverCommand}"
+                  loc:ContextHelp.Key="Help_Sysex_Discover" />
+          <TextBlock Text="{loc:Loc Sysex_Devices}" Theme="{StaticResource Text.BodyStrong}" VerticalAlignment="Center" />
+        </wpf:WpfDockPanel>
+        <TextBlock Text="{loc:Loc Sysex_DevicesHint}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" IsVisible="{Binding !HasDevices}" />
+        <ItemsControl ItemsSource="{Binding Devices}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type midi:InquiredDeviceEntry}">
+              <Border Theme="{StaticResource Border.RaisedGroup}" Padding="12,10" Margin="0,0,0,8">
+                <StackPanel>
+                  <TextBlock Text="{Binding Title}" Theme="{StaticResource Text.BodyStrong}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Detail}" Theme="{StaticResource Text.Small}" TextWrapping="Wrap" />
+                  <StackPanel IsVisible="{Binding HasProfiles}" Margin="0,8,0,0">
+                    <TextBlock Text="{loc:Loc Sysex_Profiles}" Theme="{StaticResource Text.Small}" />
+                    <ItemsControl ItemsSource="{Binding Profiles}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type midi:InquiredProfileViewModel}">
+                          <CheckBox Content="{Binding Title}" IsChecked="{Binding IsEnabled}" Margin="0,4,0,0" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                  <ItemsControl ItemsSource="{Binding Properties}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Margin="0,8,0,0">
+                          <TextBlock Text="{Binding Key}" Theme="{StaticResource Text.Small}" />
+                          <SelectableTextBlock Text="{Binding Value}" FontFamily="{StaticResource FontFamily.Mono}" FontSize="{DynamicResource FontSize.Small}" TextWrapping="Wrap"
+                                               MaxLines="8" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+    <wpf:WpfDockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,16,0,0">
+      <Button DockPanel.Dock="Right" Theme="{StaticResource Button.Primary}" Content="{loc:Loc Dialog_Close}" IsCancel="True" MinWidth="96" Click="CloseButton_Click"
+              loc:ContextHelp.Key="Help_DialogClose" />
+      <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text.Secondary}" />
+    </wpf:WpfDockPanel>
+  </Grid>
+</controls:ChromeWindow>

@@ -124,7 +124,7 @@ public sealed partial class WavetableSynthesizer : PolyphonicInstrument<WaveVoic
         => _parameters.ResolvedTables is { } tables && (uint)oscillatorIndex < (uint)tables.Length ? tables[oscillatorIndex] : null;
 
     internal double PitchBendSemitones(WaveVoice voice)
-        => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange);
+        => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange) + NotePitch(voice);
 
     /// <summary>Startnote fürs Gleiten (NaN = ohne Gleiten); merkt sich die neue Note.</summary>
     internal double TakeGlideStart(int noteNumber)

@@ -47,6 +47,24 @@ public enum MidiEventType
     /// (<see cref="ParameterLockKind"/>), <see cref="MidiEvent.Velocity"/> = Wert. Andere Instrumente ignorieren ihn.
     /// </summary>
     ParameterLock,
+
+    /// <summary>Jeder andere Regler: <see cref="MidiEvent.NoteNumber"/> = Reglernummer, <see cref="MidiEvent.Velocity"/> = 0 bis 1.</summary>
+    ControlChange,
+
+    /// <summary>
+    /// Tonhöhe einer einzelnen Note (MIDI 2.0): <see cref="MidiEvent.Velocity"/> = Verstimmung in Halbtönen. Gilt für die
+    /// Taste, bis ein neuer Wert oder <see cref="AllNotesOff"/> kommt.
+    /// </summary>
+    NotePitch,
+
+    /// <summary>Klangfarbe einer einzelnen Note (MIDI 2.0): 0 bis 1; negativ = wieder der Regler des Kanals.</summary>
+    NoteTimbre,
+
+    /// <summary>Lautstärke einer einzelnen Note (MIDI 2.0): 0 bis 1 (1 = unverändert).</summary>
+    NoteVolume,
+
+    /// <summary>Panorama einer einzelnen Note (MIDI 2.0): −1 bis +1.</summary>
+    NotePan,
 }
 
 /// <summary>Arten von Parameter-Locks (<see cref="MidiEventType.ParameterLock"/>).</summary>
@@ -80,4 +98,22 @@ public static class ParameterLockKind
 /// <param name="Velocity">Anschlagstärke 0 bis 1; bei Reglern die Stellung 0 bis 1 (Tonhöhenrad −1 bis +1).</param>
 /// <param name="Channel">MIDI-Kanal 0 bis 15 (0 = Kanal 1). Nur bei MPE von Bedeutung: dort hat jede Note ihren eigenen Kanal.</param>
 /// <param name="Pan">Stereoposition der Note −1 … +1 (Drum-Editor); Instrumente ohne Unterstützung ignorieren sie.</param>
-public readonly record struct MidiEvent(int SampleOffset, MidiEventType EventType, int NoteNumber, float Velocity, int Channel = 0, float Pan = 0f);
+public readonly record struct MidiEvent(int SampleOffset, MidiEventType EventType, int NoteNumber, float Velocity, int Channel = 0, float Pan = 0f)
+{
+    /// <summary>Größte Verstimmung einer einzelnen Note in Halbtönen.</summary>
+    public const float MaximumNotePitch = 127f;
+
+    /// <summary>True für Regler, die zu einer einzelnen Taste gehören.</summary>
+    public bool IsNoteExpression => EventType is MidiEventType.PolyPressure or MidiEventType.NotePitch or MidiEventType.NoteTimbre or MidiEventType.NoteVolume or MidiEventType.NotePan;
+
+    /// <summary>Kleinster erlaubter Wert eines Reglers.</summary>
+    public static float MinimumValue(MidiEventType eventType) => eventType switch
+    {
+        MidiEventType.NotePitch => -MaximumNotePitch,
+        MidiEventType.PitchBend or MidiEventType.NoteTimbre or MidiEventType.NotePan => -1f,
+        _ => 0f,
+    };
+
+    /// <summary>Größter erlaubter Wert eines Reglers.</summary>
+    public static float MaximumValue(MidiEventType eventType) => eventType == MidiEventType.NotePitch ? MaximumNotePitch : 1f;
+}

@@ -202,7 +202,7 @@ public sealed class SettingsPageViewModel : ObservableObject
         [SettingsCategory.Hints] = ["Settings_ExtendedToolTips", "Settings_OfferLearningPaths", "Settings_ResetDoctorHints", "Settings_ShowShortcutHints", "Settings_ShowTips", "Settings_ShowToolTips", "Settings_SmartDoctor", "Settings_SmartDoctorHint"],
         [SettingsCategory.Accessibility] = ["Settings_AccessibilityHint", "Settings_AnnounceClipping", "Settings_HighContrast", "Settings_ReduceMotion"],
         [SettingsCategory.Audio] = ["Latency_Title", "Settings_AudioInput", "Settings_ChangeAudioDevice", "Settings_LoopFolders", "Settings_RecordingOffset", "Settings_TestTone"],
-        [SettingsCategory.Midi] = ["Midi_NoDevices", "Settings_MidiHint", "Mackie_Title", "MidiLearn_Title", "Settings_MidiLearnHint"],
+        [SettingsCategory.Midi] = ["Midi_NoDevices", "Settings_MidiHint", "Sysex_Title", "Sysex_Hint", "Settings_Midi2On", "Mackie_Title", "MidiLearn_Title", "Settings_MidiLearnHint"],
         [SettingsCategory.Shortcuts] = ["Settings_ShortcutRecord", "Settings_ShortcutsHint", "Settings_KeymapTemplate", "Keymap_Ableton", "Keymap_ProTools", "Keymap_Logic"],
         [SettingsCategory.Plugins] = ["Settings_PluginFolders", "Settings_PluginProblems", "Settings_PluginRescanAll", "Settings_PluginScan", "Settings_PluginScanOnStart", "Settings_PluginStandardFolders", "Settings_PluginsIntro"],
         [SettingsCategory.Advanced] = ["Settings_Engine", "Settings_File", "Settings_LoudnessTarget", "Settings_Precompute", "Settings_PrecomputeInterval", "Settings_DiagnosticsLog", "Settings_SoundFolders"],
@@ -750,6 +750,15 @@ public sealed class SettingsPageViewModel : ObservableObject
 
     /// <summary>MIDI-Eingänge.</summary>
     public IReadOnlyList<string> MidiDeviceNames => _main.MidiDeviceNames;
+
+    /// <summary>MIDI-Eingänge mit ihren Fähigkeiten.</summary>
+    public IReadOnlyList<Services.MidiPortInformation> MidiInputPorts => _main.MidiInputPorts;
+
+    /// <summary>Ob Windows MIDI 2.0 anbietet.</summary>
+    public string Midi2StatusText => _localizationService[_main.UsesMidi2Services ? "Settings_Midi2On" : "Settings_Midi2Off"];
+
+    /// <summary>Öffnet das Fenster „MIDI-Geräte und SysEx“.</summary>
+    public IRelayCommand ShowSystemExclusiveCommand => _main.ShowSystemExclusiveCommand;
 
     /// <summary>True ohne MIDI-Eingänge.</summary>
     public bool HasNoMidiDevices => _main.MidiDeviceNames.Count == 0;

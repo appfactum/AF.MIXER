@@ -33,6 +33,8 @@ public static class ClipSplitting
             note.LengthBeats = Math.Min(note.LengthBeats, offsetBeats - note.StartBeat);
         }
 
+        ClipExpression.Split(front, back, offsetBeats);
+
         if (front.Audio is AudioClipContent frontAudio && back.Audio is AudioClipContent backAudio)
         {
             // Rückwärts klingt das Ende der Aufnahme zuerst: Dort rückt die Dateistelle des vorderen Teils weiter.

@@ -20,6 +20,8 @@ typedef struct {
    double phase[128];
    int active[128];
    float velocity[128];
+   double tuning[128];   /* Halbtöne, aus Note Expression */
+   double bend;          /* Halbtöne, aus einer MIDI-2.0-Nachricht */
 } test_plugin_t;
 
 static const char *gain_features[] = {CLAP_PLUGIN_FEATURE_AUDIO_EFFECT, CLAP_PLUGIN_FEATURE_UTILITY, NULL};
@@ -57,7 +59,13 @@ static void handle_event(test_plugin_t *tp, const clap_event_header_t *h) {
       if (pv->param_id == 1) tp->crash = pv->value;
    } else if (h->type == CLAP_EVENT_NOTE_ON) {
       const clap_event_note_t *n = (const clap_event_note_t *)h;
-      if (n->key >= 0 && n->key < 128) { tp->active[n->key] = 1; tp->velocity[n->key] = (float)n->velocity; tp->phase[n->key] = 0; }
+      if (n->key >= 0 && n->key < 128) { tp->active[n->key] = 1; tp->velocity[n->key] = (float)n->velocity; tp->phase[n->key] = 0; tp->tuning[n->key] = 0; }
+   } else if (h->type == CLAP_EVENT_NOTE_EXPRESSION) {
+      const clap_event_note_expression_t *e = (const clap_event_note_expression_t *)h;
+      if (e->expression_id == CLAP_NOTE_EXPRESSION_TUNING && e->key >= 0 && e->key < 128 && tp->active[e->key]) tp->tuning[e->key] = e->value;
+   } else if (h->type == CLAP_EVENT_MIDI2) {
+      const clap_event_midi2_t *m = (const clap_event_midi2_t *)h;
+      if ((m->data[0] & 0xF0F00000u) == 0x40E00000u) tp->bend = ((double)m->data[1] - 2147483648.0) / 2147483648.0 * 2.0;
    } else if (h->type == CLAP_EVENT_NOTE_OFF) {
       const clap_event_note_t *n = (const clap_event_note_t *)h;
       if (n->key >= 0 && n->key < 128) tp->active[n->key] = 0;
@@ -75,7 +83,7 @@ static clap_process_status tp_process(const clap_plugin_t *p, const clap_process
       double l = 0, r = 0;
       if (tp->is_synth) {
          for (int k = 0; k < 128; ++k) if (tp->active[k]) {
-            double freq = 440.0 * pow(2.0, (k - 69) / 12.0);
+            double freq = 440.0 * pow(2.0, (k - 69 + tp->tuning[k] + tp->bend) / 12.0);
             double s = sin(tp->phase[k]) * tp->velocity[k] * 0.2 * tp->gain;
             tp->phase[k] += 2 * M_PI * freq / tp->sample_rate;
             l += s; r += s;
@@ -88,6 +96,18 @@ static clap_process_status tp_process(const clap_plugin_t *p, const clap_process
    }
    return CLAP_PROCESS_CONTINUE;
 }
+
+/* note ports */
+static uint32_t np_count(const clap_plugin_t *p, bool is_input) { (void)p; return is_input ? 1 : 0; }
+static bool np_get(const clap_plugin_t *p, uint32_t index, bool is_input, clap_note_port_info_t *info) {
+   (void)p;
+   if (index != 0 || !is_input) return false;
+   memset(info, 0, sizeof(*info));
+   info->supported_dialects = CLAP_NOTE_DIALECT_CLAP | CLAP_NOTE_DIALECT_MIDI2;
+   info->preferred_dialect = CLAP_NOTE_DIALECT_CLAP;
+   return true;
+}
+static const clap_plugin_note_ports_t note_ports_ext = {np_count, np_get};
 
 /* params */
 static uint32_t pr_count(const clap_plugin_t *p) { return ((test_plugin_t *)p->plugin_data)->is_synth ? 1 : 2; }
@@ -129,6 +149,7 @@ static const clap_plugin_latency_t latency_ext = {lat_get};
 static const void *tp_ext(const clap_plugin_t *p, const char *id) {
    (void)p;
    if (!strcmp(id, CLAP_EXT_PARAMS)) return &params_ext;
+   if (!strcmp(id, CLAP_EXT_NOTE_PORTS) && ((test_plugin_t *)p->plugin_data)->is_synth) return &note_ports_ext;
    if (!strcmp(id, CLAP_EXT_STATE)) return &state_ext;
    if (!strcmp(id, CLAP_EXT_AUDIO_PORTS)) return &ports_ext;
    if (!strcmp(id, CLAP_EXT_LATENCY)) return &latency_ext;

@@ -37,6 +37,10 @@ public sealed class InstrumentNode : AudioNode
     private float _replacementLevelTrim = 1f;
     private float _pendingLevelTrim = float.NaN;
     private int _noteOnCount;
+    private const int MaximumSystemExclusivePerBlock = 32;
+    private readonly (int SampleOffset, byte[]? Data)[] _pendingSystemExclusive = new (int, byte[]?)[MaximumSystemExclusivePerBlock];
+    private int _pendingSystemExclusiveCount;
+    private Playback.MidiOutputFeed? _outputFeed;
 
     /// <summary>Erzeugt den Knoten für ein Instrument.</summary>
     public InstrumentNode(string name, IInstrument instrument)
@@ -110,6 +114,16 @@ public sealed class InstrumentNode : AudioNode
     {
         get => Volatile.Read(ref _liveSequence);
         set => Volatile.Write(ref _liveSequence, value);
+    }
+
+    /// <summary>
+    /// Warteschlange zum MIDI-Ausgang der Spur (beliebiger Thread); null = kein Ausgang. Bekommt alles, was auch das
+    /// Instrument spielt, also nach MIDI-Effekten und Arpeggiator.
+    /// </summary>
+    public Playback.MidiOutputFeed? OutputFeed
+    {
+        get => Volatile.Read(ref _outputFeed);
+        set => Volatile.Write(ref _outputFeed, value);
     }
 
     /// <summary>MIDI-Effekte dieser Spur – nur zum Ablesen für die Displays.</summary>
@@ -214,6 +228,18 @@ public sealed class InstrumentNode : AudioNode
         return true;
     }
 
+    /// <summary>Merkt eine System-Exclusive-Nachricht für den MIDI-Ausgang vor (Audio-Thread); false ohne Ausgang oder Platz.</summary>
+    public bool TryQueueSystemExclusive(int sampleOffset, byte[] message)
+    {
+        if (OutputFeed is null || _pendingSystemExclusiveCount >= MaximumSystemExclusivePerBlock)
+        {
+            return false;
+        }
+
+        _pendingSystemExclusive[_pendingSystemExclusiveCount++] = (sampleOffset, message);
+        return true;
+    }
+
     /// <summary>
     /// Wie <see cref="TryQueueEvent"/>, für live gespielte Ereignisse: Ist eine <see cref="LiveSequence"/> gesetzt, halten
     /// Tasten deren Töne, statt selbst zu klingen.
@@ -313,6 +339,7 @@ public sealed class InstrumentNode : AudioNode
         queueLiveSequence(in context);
         ReadOnlySpan<MidiEvent> blockEvents = ApplyArpeggiator(context, frameCount);
         CountNoteOns(blockEvents);
+        FeedMidiOutput(blockEvents, in context);
         if (_isSuspended)
         {
             // Vorausberechnet: Ereignisse übernehmen (Zustand bleibt stimmig), aber nicht rechnen.
@@ -358,6 +385,36 @@ public sealed class InstrumentNode : AudioNode
         ApplyLevelTrim(leftChannel, rightChannel, frameCount);
         OutputTap.Write(leftChannel, rightChannel);
         _pendingEventCount = 0;
+    }
+
+    private void FeedMidiOutput(ReadOnlySpan<MidiEvent> blockEvents, in ProcessContext context)
+    {
+        if (OutputFeed is not { } feed)
+        {
+            _pendingSystemExclusiveCount = 0;
+            return;
+        }
+
+        feed.BeginBlock(context.FrameCount, context.SampleRate);
+        int messageIndex = 0;
+        for (int eventIndex = 0; eventIndex <= blockEvents.Length; eventIndex++)
+        {
+            int eventOffset = eventIndex < blockEvents.Length ? blockEvents[eventIndex].SampleOffset : int.MaxValue;
+            while (messageIndex < _pendingSystemExclusiveCount && _pendingSystemExclusive[messageIndex].SampleOffset <= eventOffset)
+            {
+                (int sampleOffset, byte[]? data) = _pendingSystemExclusive[messageIndex];
+                _pendingSystemExclusive[messageIndex++] = default;
+                feed.TryWrite(new MidiEvent(sampleOffset, MidiEventType.ControlChange, 0, 0f), data);
+            }
+
+            if (eventIndex < blockEvents.Length && blockEvents[eventIndex].EventType != MidiEventType.ParameterLock)
+            {
+                feed.TryWrite(in blockEvents[eventIndex]);
+            }
+        }
+
+        _pendingSystemExclusiveCount = 0;
+        feed.EndBlock();
     }
 
     private void CountNoteOns(ReadOnlySpan<MidiEvent> blockEvents)

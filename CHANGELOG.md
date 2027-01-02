@@ -2,6 +2,16 @@
 
 Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abschnitt 10.
 
+## MIDI 2.0 und System Exclusive (Avalonia-Fassung)
+
+- **MIDI 2.0:** Ab Windows 11 25H2 spricht AF.MIXER MIDI-Geräte über die Windows MIDI Services an: Anschlag in 16 Bit, Regler in 32 Bit, Tonhöhe, Druck, Klangfarbe, Lautstärke und Panorama für jede einzelne Note. Ältere Windows-Fassungen nutzen weiter den bisherigen Weg.
+- **Aufnehmen und Abspielen:** Ausdruck einzelner Noten und Reglerverläufe landen im Clip und sind in der Piano-Roll als Linie in der Note zu sehen.
+- **MIDI-Ausgang je Spur:** Spuren spielen zusätzlich auf Hardware, zeitgenau und mit voller Auflösung.
+- **System Exclusive:** Neues Fenster „MIDI-Geräte und SysEx“ zum Empfangen, Senden und Sichern, mit Übernahme von DX7-Klängen in den FM Synth und MIDI-CI (Profile und Eigenschaften).
+- **Plugins:** Note Expression für CLAP und VST3; VST3-Instrumente reagieren jetzt auch auf Modulationsrad, Tonhöhenrad und Pedale.
+- **Dateien:** MIDI-Clip-Dateien (.midi2) lesen und schreiben; .mid-Dateien behalten Tonhöhenrad, Pedale, Druck und SysEx.
+- Einzelheiten: docs/MIDI.md.
+
 ## Browser: Auswahlfelder bleiben gefüllt
 
 - **Behoben:** Im Browser waren die Auswahlfelder „Instrument“ und „Art“ nach einem Besuch im Spielplatz leer, die Felder der Loops nach einem Wechsel der Sprache. Die Auswahl bleibt jetzt stehen.

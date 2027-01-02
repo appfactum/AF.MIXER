@@ -19,6 +19,9 @@ public sealed unsafe class PluginLayoutTests
         Assert.Equal(64, sizeof(ClapProcess));
         Assert.Equal(32, sizeof(ClapAudioBuffer));
         Assert.Equal(40, sizeof(ClapEventNote));
+        Assert.Equal(40, sizeof(ClapEventNoteExpression));
+        Assert.Equal(36, sizeof(ClapEventMidi2));
+        Assert.Equal(268, sizeof(ClapNotePortInfo));
         Assert.Equal(56, sizeof(ClapEventParamValue));
         Assert.Equal(104, sizeof(ClapEventTransport));
         Assert.Equal(1320, sizeof(ClapParamInfo));
@@ -297,6 +300,42 @@ public sealed class PluginSandboxTests
         }
 
         Assert.True(energy > 1.0, $"energy {energy}");
+    }
+
+    [Theory]
+    [InlineData(0.0, 0.0, 440.0)]
+    [InlineData(12.0, 0.0, 880.0)]
+    [InlineData(-5.0, 1.0, 369.994)]
+    public void ClapInstrument_GetsNoteExpressionAndMidi2Controllers(double noteSemitones, double wheel, double expectedHertz)
+    {
+        if (!PluginTestEnvironment.IsAvailable)
+        {
+            return;
+        }
+
+        PluginDescription plugin = PluginTestEnvironment.Describe(PluginFormat.Clap, "af.test.synth");
+        using PluginSandbox sandbox = new(plugin, isOffline: true);
+        sandbox.EnsureStarted(48_000, Frames);
+        float[] silence = new float[Frames];
+        float[] left = new float[Frames];
+        float[] right = new float[Frames];
+        List<float> samples = [];
+        int blocks = 48_000 / Frames;
+        for (int block = 0; block < blocks + 2; block++)
+        {
+            // Die Verstimmung kommt vor dem Anschlag, wie sie AF.MIXER schickt; das Rad läuft in 32 Bit (Testplugin: ±2 Halbtöne).
+            PluginEvent[] events = block == 0
+                ? [new PluginEvent(0, PluginEvent.NotePitch, 69, (float)noteSemitones), new PluginEvent(0, PluginEvent.NoteOn, 69, 1f), new PluginEvent(0, PluginEvent.PitchBend, 0, (float)wheel)]
+                : [];
+            sandbox.Process(silence, silence, left, right, events, [], new PluginTransport(120, 0, block * Frames, true, 4, 4));
+            if (block >= 2)
+            {
+                samples.AddRange(left);
+            }
+        }
+
+        int crossings = Enumerable.Range(1, samples.Count - 1).Count(index => samples[index - 1] < 0f && samples[index] >= 0f);
+        Assert.Equal(expectedHertz, crossings * 48_000.0 / samples.Count, 2.0);
     }
 
     [Fact]

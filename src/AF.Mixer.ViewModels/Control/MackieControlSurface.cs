@@ -47,7 +47,7 @@ public sealed class MackieControlSurface
     }
 
     /// <summary>True, wenn eine Nachricht von diesem Pult kommt.</summary>
-    public bool IsSurfaceDevice(string deviceName) => InputDeviceName.Length > 0 && deviceName == InputDeviceName;
+    public bool IsSurfaceDevice(string deviceName) => InputDeviceName.Length > 0 && Midi.MidiDeviceNames.IsInput(InputDeviceName, deviceName);
 
     /// <summary>Verarbeitet eine Eingabe des Pults (UI-Thread).</summary>
     public void HandleInput(MidiInputMessage message)

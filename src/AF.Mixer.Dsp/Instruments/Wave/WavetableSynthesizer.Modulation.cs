@@ -13,6 +13,9 @@ public sealed partial class WavetableSynthesizer
     /// <inheritdoc />
     protected override bool IsMpeEnabled => _parameters.IsMpeEnabled;
 
+    /// <inheritdoc />
+    public override double MpePitchBendSemitones => _parameters.MpePitchBendRange;
+
     internal double ModWheel => ModulationWheelPosition;
 
     /// <summary>Die Stimmen (für Tests und Anzeigen; nicht im Echtzeit-Thread verändern).</summary>

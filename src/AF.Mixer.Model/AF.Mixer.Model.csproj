@@ -4,4 +4,7 @@
     <RootNamespace>AF.Mixer.Model</RootNamespace>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AF.Mixer.Midi\AF.Mixer.Midi.csproj" />
+  </ItemGroup>
 </Project>

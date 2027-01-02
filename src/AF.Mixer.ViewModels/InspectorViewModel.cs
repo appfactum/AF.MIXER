@@ -112,6 +112,39 @@ public sealed class InspectorViewModel : ObservableObject
     /// <summary>Gewählter MIDI-Eingang als Text.</summary>
     public string MidiInputText => _track is null || _track.MidiInputDevice.Length == 0 ? _localizationService["Input_AllMidi"] : _track.MidiInputDevice;
 
+    /// <summary>Auswahl des MIDI-Ausgangs: Gerät und Kanal.</summary>
+    public IReadOnlyList<MenuEntryViewModel> MidiOutputMenu
+    {
+        get
+        {
+            List<MenuEntryViewModel> entries =
+            [
+                MenuEntryViewModel.Action(_localizationService["Output_NoMidi"], new RelayCommand(() => SetMidiOutput(string.Empty)), string.Empty, "Help_MidiOutput", () => _track?.MidiOutputDevice.Length == 0),
+            ];
+            entries.AddRange(_main.MidiOutputDeviceNames.Select(deviceName => MenuEntryViewModel.Action(
+                deviceName, new RelayCommand(() => SetMidiOutput(deviceName)), string.Empty, "Help_MidiOutput", () => _track?.MidiOutputDevice == deviceName)));
+            if (_track?.MidiOutputDevice.Length > 0)
+            {
+                entries.Add(MenuEntryViewModel.Separator());
+                entries.Add(MenuEntryViewModel.Submenu(_localizationService["Output_MidiChannel"], [.. Enumerable.Range(0, 16).Select(channel => MenuEntryViewModel.Item(
+                    (channel + 1).ToString(CultureInfo.InvariantCulture),
+                    new RelayCommand(() =>
+                    {
+                        if (_track is not null)
+                        {
+                            _track.MidiOutputChannel = channel;
+                        }
+                    }),
+                    _track.MidiOutputChannel == channel))]));
+            }
+
+            return entries;
+        }
+    }
+
+    /// <summary>Gewählter MIDI-Ausgang als Text.</summary>
+    public string MidiOutputText => _track?.MidiOutputText ?? _localizationService["Output_NoMidi"];
+
     /// <summary>Hall (Send zum ersten Bus) 0 … 1 – Einstieg.</summary>
     public double ReverbAmount
     {
@@ -236,6 +269,19 @@ public sealed class InspectorViewModel : ObservableObject
         if (eventArguments.PropertyName is nameof(TrackViewModel.MidiInputDevice))
         {
             OnPropertyChanged(nameof(MidiInputText));
+        }
+        else if (eventArguments.PropertyName is nameof(TrackViewModel.MidiOutputText))
+        {
+            OnPropertyChanged(nameof(MidiOutputText));
+            OnPropertyChanged(nameof(MidiOutputMenu));
+        }
+    }
+
+    private void SetMidiOutput(string deviceName)
+    {
+        if (_track is not null)
+        {
+            _track.MidiOutputDevice = deviceName;
         }
     }
 

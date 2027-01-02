@@ -213,7 +213,7 @@ public static partial class LoopLibrary
         return OfflineRenderer.RenderLoop(project, loop.LengthBeats, sampleRate);
     }
 
-    private static readonly string[] MidiExtensions = [".mid", ".midi"];
+    private static readonly string[] MidiExtensions = [".mid", ".midi", ".midi2"];
 
     /// <summary>True für Audiodateien, die als Clip auf eine Audiospur passen (WAV, MP3, FLAC, AIFF, OGG, M4A).</summary>
     public static bool IsAudioFile(string filePath)

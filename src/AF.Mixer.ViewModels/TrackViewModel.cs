@@ -1328,7 +1328,44 @@ public sealed partial class TrackViewModel : ObservableObject, IDisposable
     public string MidiInputText => MidiInputDevice.Length == 0 ? _localizationService["Input_AllMidi"] : MidiInputDevice;
 
     /// <summary>True, wenn die Spur Nachrichten dieses MIDI-Geräts annimmt.</summary>
-    public bool AcceptsMidiDevice(string deviceName) => MidiInputDevice.Length == 0 || deviceName.Length == 0 || string.Equals(MidiInputDevice, deviceName, StringComparison.Ordinal);
+    public bool AcceptsMidiDevice(string deviceName) => MidiInputDevice.Length == 0 || deviceName.Length == 0 || Midi.MidiDeviceNames.IsInput(MidiInputDevice, deviceName);
+
+    /// <summary>MIDI-Ausgang, auf dem die Spur mitspielt (leer = keiner).</summary>
+    public string MidiOutputDevice
+    {
+        get => _trackRuntime.Definition.MidiOutputDevice;
+        set => ChangeMidiOutput(value ?? string.Empty, MidiOutputChannel);
+    }
+
+    /// <summary>Kanal des MIDI-Ausgangs 0 bis 15.</summary>
+    public int MidiOutputChannel
+    {
+        get => Math.Clamp(_trackRuntime.Definition.MidiOutputChannel, 0, 15);
+        set => ChangeMidiOutput(MidiOutputDevice, Math.Clamp(value, 0, 15));
+    }
+
+    /// <summary>MIDI-Ausgang als Text („Kein MIDI-Ausgang“ oder Gerätename mit Kanal).</summary>
+    public string MidiOutputText => MidiOutputDevice.Length == 0
+        ? _localizationService["Output_NoMidi"]
+        : MidiOutputDevice + " · " + string.Format(_localizationService.CurrentCulture, _localizationService["MidiLearn_Channel"], MidiOutputChannel + 1);
+
+    /// <summary>MIDI-Ausgang oder dessen Kanal geändert.</summary>
+    public event EventHandler? MidiOutputChanged;
+
+    private void ChangeMidiOutput(string deviceName, int channel)
+    {
+        if (_trackRuntime.Definition.MidiOutputDevice == deviceName && _trackRuntime.Definition.MidiOutputChannel == channel)
+        {
+            return;
+        }
+
+        _trackRuntime.Definition.MidiOutputDevice = deviceName;
+        _trackRuntime.Definition.MidiOutputChannel = channel;
+        OnPropertyChanged(nameof(MidiOutputDevice));
+        OnPropertyChanged(nameof(MidiOutputChannel));
+        OnPropertyChanged(nameof(MidiOutputText));
+        MidiOutputChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>Aufnahmebereitschaft oder MIDI-Eingang geändert.</summary>
     public event EventHandler? InputRoutingChanged;

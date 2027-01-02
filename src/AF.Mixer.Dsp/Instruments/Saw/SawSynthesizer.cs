@@ -126,6 +126,9 @@ public sealed class SawSynthesizer : PolyphonicInstrument<SawVoice>, ITempoAware
     /// <inheritdoc />
     protected override bool IsMpeEnabled => _parameters.IsMpeEnabled;
 
+    /// <inheritdoc />
+    public override double MpePitchBendSemitones => _parameters.MpePitchBendRange;
+
     /// <summary>
     /// Bereitet Parameter für den Echtzeit-Thread vor: löst den Morph des Pads auf und begrenzt alle Werte. Außerhalb des
     /// Echtzeit-Threads aufrufen.
@@ -205,7 +208,7 @@ public sealed class SawSynthesizer : PolyphonicInstrument<SawVoice>, ITempoAware
         }
     }
 
-    internal double PitchBendSemitones(SawVoice voice) => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange);
+    internal double PitchBendSemitones(SawVoice voice) => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange) + NotePitch(voice);
 
     internal double PressureOf(SawVoice voice) => NotePressure(voice);
 
@@ -300,6 +303,9 @@ public sealed class SawSynthesizer : PolyphonicInstrument<SawVoice>, ITempoAware
 
         PrepareRhythm(parameters, frames);
     }
+
+    /// <inheritdoc />
+    protected override (double[] Left, double[] Right, int SamplesPerFrame)? VoiceBus => (_mixLeft, _mixRight, _factor);
 
     /// <inheritdoc />
     protected override void ProcessOutput(Span<float> leftChannel, Span<float> rightChannel)

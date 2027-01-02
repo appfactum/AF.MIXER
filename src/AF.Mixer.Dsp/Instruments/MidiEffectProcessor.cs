@@ -162,6 +162,18 @@ public sealed class MidiEffectProcessor
 
                     break;
 
+                case MidiEventType.PolyPressure or MidiEventType.NotePitch or MidiEventType.NoteTimbre or MidiEventType.NoteVolume or MidiEventType.NotePan when settings.IsEnabled:
+                {
+                    // Regler einer einzelnen Taste folgen den Noten, die aus der Taste entstehen.
+                    int count = MapNote(midiEvent.NoteNumber, settings, notes);
+                    for (int index = 0; index < count && written < output.Length; index++)
+                    {
+                        output[written++] = midiEvent with { NoteNumber = notes[index] };
+                    }
+
+                    break;
+                }
+
                 default:
                     if (written < output.Length)
                     {

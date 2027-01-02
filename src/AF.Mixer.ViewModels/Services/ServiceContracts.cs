@@ -264,6 +264,12 @@ public interface IFileDialogService
     /// <summary>Fragt nach einem Speicherort für eine MIDI-Datei; null bei Abbruch.</summary>
     string? ShowSaveMidiFileDialog(string suggestedFileName, string? initialDirectory = null);
 
+    /// <summary>Fragt nach einer System-Exclusive-Datei (.syx); null bei Abbruch.</summary>
+    string? ShowOpenSystemExclusiveDialog() => null;
+
+    /// <summary>Fragt nach einem Speicherort für eine System-Exclusive-Datei; null bei Abbruch.</summary>
+    string? ShowSaveSystemExclusiveDialog(string suggestedFileName) => null;
+
     /// <summary>Fragt nach einem Speicherort für ein Video (.mp4); null bei Abbruch.</summary>
     string? ShowSaveVideoFileDialog(string suggestedFileName, string? initialDirectory) => null;
 
@@ -355,6 +361,11 @@ public interface IDialogService
     /// </summary>
     void RunOnUiThread(Action uiAction);
 
+    /// <summary>Zeigt das Fenster „MIDI-Geräte und SysEx“ (nicht modal; ein zweiter Aufruf holt es nach vorn).</summary>
+    void ShowSystemExclusive(Midi.SystemExclusiveViewModel systemExclusive)
+    {
+    }
+
     /// <summary>
     /// Zeigt eine Anzeige „bitte warten“ für einen Vorgang, der die Oberfläche eine Weile beschäftigt (Projekt öffnen,
     /// Spur löschen, Rückgängig – alles, was das Projekt neu aufbaut).
@@ -413,6 +424,21 @@ public enum MidiInputMessageKind
 
     /// <summary>Jeder andere Regler (Control Change): <see cref="MidiInputMessage.NoteNumber"/> = Reglernummer, Wert 0 bis 1.</summary>
     ControlChange,
+
+    /// <summary>Programmwechsel: <see cref="MidiInputMessage.NoteNumber"/> = Programm 0 bis 127.</summary>
+    ProgramChange,
+
+    /// <summary>Tonhöhe einer einzelnen Note (MIDI 2.0, MPE); Wert = Verstimmung in Halbtönen.</summary>
+    NotePitch,
+
+    /// <summary>Klangfarbe einer einzelnen Note; Wert 0 bis 1, −1 = wieder der Regler des Kanals.</summary>
+    NoteTimbre,
+
+    /// <summary>Lautstärke einer einzelnen Note; Wert 0 bis 1.</summary>
+    NoteVolume,
+
+    /// <summary>Panorama einer einzelnen Note; Wert −1 bis +1.</summary>
+    NotePan,
 }
 
 /// <summary>Eine Nachricht von einem MIDI-Eingang.</summary>
@@ -422,6 +448,16 @@ public enum MidiInputMessageKind
 /// <param name="DeviceName">Name des MIDI-Geräts (leer, wenn unbekannt).</param>
 /// <param name="Channel">MIDI-Kanal 0 bis 15 (für MPE).</param>
 public readonly record struct MidiInputMessage(MidiInputMessageKind Kind, int NoteNumber, double Value, string DeviceName = "", int Channel = 0);
+
+/// <summary>Eine empfangene System-Exclusive-Nachricht.</summary>
+/// <param name="DeviceName">Name des MIDI-Geräts.</param>
+/// <param name="Message">Nachricht.</param>
+public sealed record MidiSystemExclusiveInput(string DeviceName, AF.Mixer.Midi.SystemExclusiveMessage Message);
+
+/// <summary>Ein MIDI-Anschluss und was er kann.</summary>
+/// <param name="Name">Name.</param>
+/// <param name="IsMidi2">True, wenn das Gerät MIDI 2.0 spricht.</param>
+public sealed record MidiPortInformation(string Name, bool IsMidi2);
 
 /// <summary>
 /// Empfängt Noten von allen angeschlossenen MIDI-Eingängen. Einsteigerfreundlich: Jedes Keyboard funktioniert
@@ -437,11 +473,31 @@ public interface IMidiInputService : IDisposable
 
     /// <summary>Wird bei jeder Note ausgelöst – im Thread des MIDI-Treibers, nicht im UI-Thread.</summary>
     event EventHandler<MidiInputMessage>? MessageReceived;
+
+    /// <summary>Wird bei jeder vollständigen System-Exclusive-Nachricht ausgelöst – im Thread des MIDI-Treibers.</summary>
+    event EventHandler<MidiSystemExclusiveInput>? SystemExclusiveReceived
+    {
+        add { }
+        remove { }
+    }
+
+    /// <summary>Ein Gerät wurde angeschlossen, abgezogen oder hat seine Angaben geändert (beliebiger Thread).</summary>
+    event EventHandler? DevicesChanged
+    {
+        add { }
+        remove { }
+    }
+
+    /// <summary>Die geöffneten Eingänge mit ihren Fähigkeiten.</summary>
+    IReadOnlyList<MidiPortInformation> Ports => [.. OpenDeviceNames.Select(name => new MidiPortInformation(name, IsMidi2: false))];
+
+    /// <summary>True, wenn Windows die Geräte über seine MIDI-2.0-Dienste anspricht.</summary>
+    bool UsesMidi2Services => false;
 }
 
 /// <summary>
-/// MIDI-Ausgang für Controller-Rückmeldungen (Motorfader, Leuchttasten, Display einer Mackie Control). Öffnet
-/// höchstens ein Gerät.
+/// MIDI-Ausgänge: ein fest geöffnetes Gerät für Controller-Rückmeldungen (Motorfader, Leuchttasten, Display einer Mackie
+/// Control) und beliebig viele Anschlüsse, an die Spuren und System Exclusive gehen.
 /// </summary>
 public interface IMidiOutputService : IDisposable
 {
@@ -462,6 +518,26 @@ public interface IMidiOutputService : IDisposable
 
     /// <summary>Sendet eine SysEx-Nachricht (mit F0 … F7).</summary>
     void SendSystemExclusive(byte[] message);
+
+    /// <summary>Alle Ausgänge mit ihren Fähigkeiten (neu gesucht).</summary>
+    IReadOnlyList<MidiPortInformation> Ports => [.. DeviceNames.Select(name => new MidiPortInformation(name, IsMidi2: false))];
+
+    /// <summary>
+    /// Sendet Universal MIDI Packets an einen Ausgang (öffnet ihn bei Bedarf). Geräte mit MIDI 1.0 bekommen die
+    /// übersetzten Nachrichten. Von jedem Thread aus aufrufbar.
+    /// </summary>
+    /// <param name="portName">Name des Ausgangs.</param>
+    /// <param name="words">Ein oder mehrere vollständige Pakete.</param>
+    /// <param name="dueTimestamp">Zeitpunkt (<see cref="Stopwatch.GetTimestamp"/>), 0 = sofort; nur mit <see cref="SchedulesMessages"/>.</param>
+    /// <returns>False, wenn der Ausgang fehlt oder belegt ist.</returns>
+    bool SendPackets(string portName, ReadOnlySpan<uint> words, long dueTimestamp = 0) => false;
+
+    /// <summary>Sendet eine SysEx-Nachricht (mit F0 … F7) an einen Ausgang (öffnet ihn bei Bedarf).</summary>
+    /// <returns>False, wenn der Ausgang fehlt oder belegt ist.</returns>
+    bool SendSystemExclusiveTo(string portName, byte[] message, long dueTimestamp = 0) => false;
+
+    /// <summary>True, wenn der Ausgang Nachrichten selbst zum angegebenen Zeitpunkt sendet.</summary>
+    bool SchedulesMessages => false;
 }
 
 /// <summary>MIDI-Ausgang ohne Gerät (Tests, Systeme ohne MIDI).</summary>

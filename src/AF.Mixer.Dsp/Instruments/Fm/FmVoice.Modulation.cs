@@ -217,7 +217,8 @@ public sealed partial class FmVoice
         // Tonhöhe: Matrix (1 = 12 Halbtöne), Tonhöhenrad, MPE-Rad der Note.
         _modulationPitchOctaves = destinations[(int)FmModulationDestination.Pitch]
             + (globalBend * patch.PitchBendRange / 12.0)
-            + (noteBend * patch.MpePitchBendRange / 12.0);
+            + (noteBend * patch.MpePitchBendRange / 12.0)
+            + (synthesizer.NotePitchOf(this) / 12.0);
 
         if (_usesOperatorPitchDestinations)
         {

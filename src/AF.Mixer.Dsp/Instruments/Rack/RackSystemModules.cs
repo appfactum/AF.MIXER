@@ -23,6 +23,7 @@ public sealed class RackMidiProcessor : RackModuleProcessor
     private readonly int _bendOutput;
     private int _heldCount;
     private int _note = -1;
+    private int _expressionNote;
     private double _targetVolts;
     private double _currentVolts;
     private bool _hasPlayed;
@@ -33,6 +34,7 @@ public sealed class RackMidiProcessor : RackModuleProcessor
     private double _modWheel;
     private double _aftertouch;
     private double _pitchBend;
+    private readonly double[] _notePitches = new double[128];
     private double _glideCoefficient = 1.0;
 
     /// <summary>Erzeugt das Modul.</summary>
@@ -84,6 +86,7 @@ public sealed class RackMidiProcessor : RackModuleProcessor
                 break;
             case MidiEventType.AllNotesOff:
                 _heldCount = 0;
+                Array.Clear(_notePitches);
                 selectNote(isNewKey: false);
                 break;
             case MidiEventType.ModulationWheel:
@@ -91,6 +94,9 @@ public sealed class RackMidiProcessor : RackModuleProcessor
                 break;
             case MidiEventType.PitchBend:
                 _pitchBend = Math.Clamp(midiEvent.Velocity, -1f, 1f);
+                break;
+            case MidiEventType.NotePitch:
+                _notePitches[midiEvent.NoteNumber & 127] = midiEvent.Velocity;
                 break;
             case MidiEventType.ChannelPressure:
             case MidiEventType.PolyPressure:
@@ -111,6 +117,7 @@ public sealed class RackMidiProcessor : RackModuleProcessor
         _modWheel = 0.0;
         _aftertouch = 0.0;
         _pitchBend = 0.0;
+        Array.Clear(_notePitches);
     }
 
     /// <inheritdoc />
@@ -129,7 +136,7 @@ public sealed class RackMidiProcessor : RackModuleProcessor
         double[] trigger = Outputs[_triggerOutput];
         double[] mod = Outputs[_modOutput];
         double[] bend = Outputs[_bendOutput];
-        double bendVolts = _pitchBend * Parameter(_bendRange) / 12.0;
+        double bendVolts = ((_pitchBend * Parameter(_bendRange)) + _notePitches[_expressionNote]) / 12.0;
         double velocityVolts = _velocity * RackVolts.GateHigh;
         double modVolts = Math.Max(_modWheel, _aftertouch) * RackVolts.GateHigh;
         double bendOutput = _pitchBend * RackVolts.AudioPeak;
@@ -218,6 +225,8 @@ public sealed class RackMidiProcessor : RackModuleProcessor
             _gapSamples = RetriggerGapSamples;
         }
 
+        // Auch nach dem Loslassen gilt die Verstimmung der letzten Note weiter, solange sie ausklingt.
+        _expressionNote = selected & 127;
         Volatile.Write(ref _note, selected);
     }
 }

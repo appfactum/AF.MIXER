@@ -65,6 +65,9 @@ public sealed class FmSynthesizer : PolyphonicInstrument<FmVoice>, ITempoAwareIn
 
     internal double NoteBendOf(FmVoice voice) => NotePitchBend(voice);
 
+    internal double NotePitchOf(FmVoice voice) => NotePitch(voice);
+
+    /// <summary>Druck auf die Note einer Stimme.</summary>
     internal double NotePressureOf(FmVoice voice) => NotePressure(voice);
 
     internal double NoteSlideOf(FmVoice voice) => NoteSlide(voice);
@@ -74,6 +77,9 @@ public sealed class FmSynthesizer : PolyphonicInstrument<FmVoice>, ITempoAwareIn
 
     /// <inheritdoc />
     protected override bool IsMpeEnabled => _patch.IsMpeEnabled;
+
+    /// <inheritdoc />
+    public override double MpePitchBendSemitones => _patch.MpePitchBendRange;
 
     /// <inheritdoc />
     protected override PolyphonicPlayMode PlayMode => _patch.PlayMode;

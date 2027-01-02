@@ -216,7 +216,7 @@ public sealed partial class PolySynthesizer : PolyphonicInstrument<PolyVoice>, I
         _vocoder.Reset();
     }
 
-    internal double PitchBendSemitones(PolyVoice voice) => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange);
+    internal double PitchBendSemitones(PolyVoice voice) => (GlobalPitchBend * _parameters.PitchBendRange) + (NotePitchBend(voice) * _parameters.MpePitchBendRange) + NotePitch(voice);
 
     /// <inheritdoc />
     protected override void OnRenderStarting(int frameCount)
@@ -227,6 +227,9 @@ public sealed partial class PolySynthesizer : PolyphonicInstrument<PolyVoice>, I
         AnalyzeVoice(frameCount);
         PrepareBlock(frameCount);
     }
+
+    /// <inheritdoc />
+    protected override (double[] Left, double[] Right, int SamplesPerFrame)? VoiceBus => (_mixLeft, _mixRight, _factor);
 
     /// <inheritdoc />
     protected override void ProcessOutput(Span<float> leftChannel, Span<float> rightChannel)

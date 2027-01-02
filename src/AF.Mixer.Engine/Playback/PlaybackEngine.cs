@@ -660,8 +660,7 @@ public sealed partial class PlaybackEngine : IDisposable
     /// </summary>
     public bool SendLiveController(TrackRuntime track, MidiEventType controllerType, double controllerValue, int noteNumber = 0, int channel = 0)
     {
-        double minimum = controllerType == MidiEventType.PitchBend ? -1.0 : 0.0;
-        LiveNoteMessage controllerMessage = new(track.TrackIndex, controllerType, Math.Clamp(noteNumber, 0, 127), (float)Math.Clamp(controllerValue, minimum, 1.0), channel & 15);
+        LiveNoteMessage controllerMessage = new(track.TrackIndex, controllerType, Math.Clamp(noteNumber, 0, 127), Math.Clamp((float)controllerValue, MidiEvent.MinimumValue(controllerType), MidiEvent.MaximumValue(controllerType)), channel & 15);
         return _liveNoteQueue.TryEnqueue(in controllerMessage);
     }
 
@@ -1225,6 +1224,7 @@ public sealed partial class PlaybackEngine : IDisposable
         foreach (TrackRuntime track in _tracks)
         {
             track.InstrumentNode.TryQueueEvent(new MidiEvent(0, MidiEventType.AllNotesOff, 0, 0f));
+            track.EventSequence.QueueRestPositions(track.InstrumentNode);
         }
     }
 

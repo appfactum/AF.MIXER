@@ -23,7 +23,7 @@ public sealed partial class MainViewModel
 
     /// <summary>True für .mid, .midi, .smf, .kar und .rmi.</summary>
     public static bool IsMidiFile(string filePath)
-        => Path.GetExtension(filePath).ToUpperInvariant() is ".MID" or ".MIDI" or ".SMF" or ".KAR" or ".RMI";
+        => Path.GetExtension(filePath).ToUpperInvariant() is ".MID" or ".MIDI" or ".MIDI2" or ".SMF" or ".KAR" or ".RMI";
 
     /// <summary>
     /// Instrument für ein General-MIDI-Programm: Klavier → AF Keys, Orgel → AF Organ, Bass und Lead → AF Mono, Flächen →
@@ -207,7 +207,15 @@ public sealed partial class MainViewModel
     {
         try
         {
-            MidiFileExport.FromProject(_project).Save(filePath);
+            if (IsMidiClipFile(filePath))
+            {
+                MidiClipInterchange.FromProject(_project).Save(filePath);
+            }
+            else
+            {
+                MidiFileExport.FromProject(_project).Save(filePath);
+            }
+
             StatusText = string.Format(_localizationService.CurrentCulture, _localizationService["Status_MidiExported"], Path.GetFileName(filePath));
             return true;
         }
@@ -224,7 +232,15 @@ public sealed partial class MainViewModel
         ArgumentNullException.ThrowIfNull(clip);
         try
         {
-            MidiFileExport.FromClip(_project, clip.Track.Runtime.Definition, clip.Definition).Save(filePath);
+            if (IsMidiClipFile(filePath))
+            {
+                MidiClipInterchange.FromClip(_project, clip.Track.Runtime.Definition, clip.Definition).Save(filePath);
+            }
+            else
+            {
+                MidiFileExport.FromClip(_project, clip.Track.Runtime.Definition, clip.Definition).Save(filePath);
+            }
+
             StatusText = string.Format(_localizationService.CurrentCulture, _localizationService["Status_MidiExported"], Path.GetFileName(filePath));
             return true;
         }
@@ -234,6 +250,9 @@ public sealed partial class MainViewModel
             return false;
         }
     }
+
+    // Die Endung entscheidet: .midi2 = Clip-Datei von MIDI 2.0 mit voller Auflösung.
+    private static bool IsMidiClipFile(string filePath) => string.Equals(Path.GetExtension(filePath), AF.Mixer.Midi.MidiClipFile.Extension, StringComparison.OrdinalIgnoreCase);
 
     private void ImportMidiFromDialog()
     {

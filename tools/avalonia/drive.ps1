@@ -138,6 +138,8 @@ if ($window) {
   Key 0x1B; Key 0x11, 0xBC; Start-Sleep -Seconds 1
   $row = 181; foreach ($page in 1..12) { Click 110 $row; Shot "einstellung-$page"; $row += 35 }
   Click 30 140; Click 62 123; Start-Sleep -Seconds 1
+  # Fenster „MIDI-Geräte und SysEx“ über die Befehlssuche
+  Key 0x11, 0x4B; foreach ($letter in 0x53, 0x59, 0x53, 0x45, 0x58) { Key $letter }; Key 0x0D; Start-Sleep -Seconds 2; Shot 'sysex'; Key 0x1B; Start-Sleep -Seconds 1
   Click 1460 225; foreach ($letter in 0x42, 0x41, 0x53, 0x53) { Key $letter }; Start-Sleep -Seconds 1; Shot 'suche'
   Key 0x11, 0x41; Key 0x2E; Shot 'suche-leer'
   Click 1420 184; Start-Sleep -Seconds 1; Shot 'loops'

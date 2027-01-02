@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using AF.Mixer.Midi;
 using AF.Mixer.PluginInterop;
 
 namespace AF.Mixer.PluginHost.Clap;
@@ -105,6 +106,7 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
     private static readonly byte* ExtState = NativeText.Permanent("clap.state");
     private static readonly byte* ExtAudioPorts = NativeText.Permanent("clap.audio-ports");
     private static readonly byte* ExtLatency = NativeText.Permanent("clap.latency");
+    private static readonly byte* ExtNotePorts = NativeText.Permanent("clap.note-ports");
     private static readonly byte* ExtGui = NativeText.Permanent("clap.gui");
 
     private static readonly ClapHostLog* HostLog;
@@ -128,6 +130,8 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
     private readonly ConcurrentQueue<Action> _mainThreadWork = new();
     private readonly SingleProducerQueue<PluginParameterChange> _editsFromAudio = new(4_096);
     private readonly bool[] _heldKeys = new bool[128];
+    private readonly NoteExpressionMemory _expression = new();
+    private readonly uint _noteDialects = ClapNotePortInfo.Clap | ClapNotePortInfo.Midi;
 
     // Verarbeitung
     private readonly ClapProcess* _process;
@@ -208,6 +212,13 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
         _state = (ClapPluginState*)_plugin->GetExtension(_plugin, ExtState);
         _audioPorts = (ClapPluginAudioPorts*)_plugin->GetExtension(_plugin, ExtAudioPorts);
         _latency = (ClapPluginLatency*)_plugin->GetExtension(_plugin, ExtLatency);
+        ClapPluginNotePorts* notePorts = (ClapPluginNotePorts*)_plugin->GetExtension(_plugin, ExtNotePorts);
+        ClapNotePortInfo notePort = default;
+        if (notePorts != null && notePorts->Count(_plugin, 1) > 0 && notePorts->Get(_plugin, 0, 1, &notePort) != 0 && notePort.SupportedDialects != 0)
+        {
+            _noteDialects = notePort.SupportedDialects;
+        }
+
         _gui = (ClapPluginGui*)_plugin->GetExtension(_plugin, ExtGui);
 
         _process = Alloc<ClapProcess>();
@@ -776,7 +787,16 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
                 case PluginEvent.NoteOff:
                     AddNote(pluginEvent.Offset, pluginEvent.Type == PluginEvent.NoteOn, pluginEvent.Number, pluginEvent.Value);
                     break;
+                case PluginEvent.NotePitch or PluginEvent.NoteTimbre or PluginEvent.NoteVolume or PluginEvent.NotePan:
+                    _expression.Set(pluginEvent.Type, pluginEvent.Number, pluginEvent.Value);
+                    if (_heldKeys[pluginEvent.Number & 127])
+                    {
+                        AddExpression(pluginEvent.Offset, pluginEvent.Type, pluginEvent.Number, pluginEvent.Value);
+                    }
+
+                    break;
                 case PluginEvent.AllNotesOff:
+                    _expression.Reset();
                     for (short key = 0; key < 128; key++)
                     {
                         if (_heldKeys[key])
@@ -786,13 +806,20 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
                     }
 
                     break;
+                case PluginEvent.Controller when SpeaksMidi2:
+                    AddMidi2(pluginEvent.Offset, UniversalMidiPacket.ControlChange(0, pluginEvent.Number, MidiScaling.FromUnit32(pluginEvent.Value)));
+                    break;
+                case PluginEvent.PitchBend when SpeaksMidi2:
+                    AddMidi2(pluginEvent.Offset, UniversalMidiPacket.PitchBend(0, MidiScaling.FromBipolar32(pluginEvent.Value)));
+                    break;
+                case PluginEvent.ChannelPressure when SpeaksMidi2:
+                    AddMidi2(pluginEvent.Offset, UniversalMidiPacket.ChannelPressure(0, MidiScaling.FromUnit32(pluginEvent.Value)));
+                    break;
+                case PluginEvent.PolyPressure when SpeaksMidi2:
+                    AddMidi2(pluginEvent.Offset, UniversalMidiPacket.PolyPressure(0, pluginEvent.Number, MidiScaling.FromUnit32(pluginEvent.Value)));
+                    break;
                 case PluginEvent.Controller:
-                    ClapEventMidi* midi = (ClapEventMidi*)NextEventSlot();
-                    *midi = default;
-                    midi->Header = Header((uint)sizeof(ClapEventMidi), pluginEvent.Offset, ClapEventHeader.Midi);
-                    midi->Data[0] = 0xB0;
-                    midi->Data[1] = (byte)Math.Clamp((int)pluginEvent.Number, 0, 127);
-                    midi->Data[2] = (byte)Math.Clamp((int)Math.Round(pluginEvent.Value * 127), 0, 127);
+                    AddMidi(pluginEvent.Offset, 0xB0, (byte)Math.Clamp((int)pluginEvent.Number, 0, 127), (byte)Math.Clamp((int)Math.Round(pluginEvent.Value * 127), 0, 127));
                     break;
                 case PluginEvent.PitchBend:
                     int bend = Math.Clamp((int)Math.Round((pluginEvent.Value + 1.0) * 8192.0), 0, 16_383);
@@ -818,6 +845,55 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
         midi->Data[2] = data2;
     }
 
+    // Regler in voller Auflösung, wenn das Plugin MIDI 2.0 versteht.
+    private bool SpeaksMidi2 => (_noteDialects & ClapNotePortInfo.Midi2) != 0;
+
+    // Noten im CLAP-eigenen Format, sonst als MIDI 2.0 oder MIDI 1.0.
+    private bool SpeaksClapNotes => (_noteDialects & ClapNotePortInfo.Clap) != 0 || (_noteDialects & (ClapNotePortInfo.Midi | ClapNotePortInfo.Midi2)) == 0;
+
+    private void AddMidi2(int offset, in UniversalMidiPacket packet)
+    {
+        ClapEventMidi2* midi = (ClapEventMidi2*)NextEventSlot();
+        *midi = default;
+        midi->Header = Header((uint)sizeof(ClapEventMidi2), offset, ClapEventHeader.Midi2);
+        midi->Data[0] = packet.Word0;
+        midi->Data[1] = packet.Word1;
+    }
+
+    private void AddExpression(int offset, short type, short key, float value)
+    {
+        if (!SpeaksClapNotes)
+        {
+            if (SpeaksMidi2)
+            {
+                AddMidi2(offset, type switch
+                {
+                    PluginEvent.NotePitch => UniversalMidiPacket.PerNotePitchBend(0, key, MidiScaling.FromBipolar32(value / 48.0)),
+                    PluginEvent.NoteTimbre => UniversalMidiPacket.RegisteredPerNoteController(0, key, PerNoteControllers.Brightness, MidiScaling.FromUnit32(value < 0f ? 0.5 : value)),
+                    PluginEvent.NoteVolume => UniversalMidiPacket.RegisteredPerNoteController(0, key, PerNoteControllers.Expression, MidiScaling.FromUnit32(value)),
+                    _ => UniversalMidiPacket.RegisteredPerNoteController(0, key, PerNoteControllers.Pan, MidiScaling.FromBipolar32(value)),
+                });
+            }
+
+            return;
+        }
+
+        ClapEventNoteExpression* expression = (ClapEventNoteExpression*)NextEventSlot();
+        *expression = default;
+        expression->Header = Header((uint)sizeof(ClapEventNoteExpression), offset, ClapEventHeader.NoteExpression);
+        (expression->ExpressionId, expression->Value) = type switch
+        {
+            PluginEvent.NotePitch => (ClapEventNoteExpression.Tuning, Math.Clamp(value, -120.0, 120.0)),
+            PluginEvent.NoteTimbre => (ClapEventNoteExpression.Brightness, value < 0f ? 0.5 : value),
+            PluginEvent.NoteVolume => (ClapEventNoteExpression.Volume, Math.Max(1e-4, value)),
+            _ => (ClapEventNoteExpression.Pan, (value + 1.0) * 0.5),
+        };
+        expression->NoteId = -1;
+        expression->PortIndex = 0;
+        expression->Channel = 0;
+        expression->Key = key;
+    }
+
     private void AddNote(int offset, bool isOn, short key, float velocity)
     {
         if ((uint)key >= 128)
@@ -826,6 +902,21 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
         }
 
         _heldKeys[key] = isOn;
+        if (!SpeaksClapNotes)
+        {
+            if (SpeaksMidi2)
+            {
+                AddMidi2(offset, isOn ? UniversalMidiPacket.NoteOn(0, key, MidiScaling.FromUnit16(velocity)) : UniversalMidiPacket.NoteOff(0, key, MidiScaling.FromUnit16(velocity)));
+            }
+            else
+            {
+                AddMidi(offset, (byte)(isOn ? 0x90 : 0x80), (byte)key, (byte)Math.Clamp((int)Math.Round(velocity * 127), isOn ? 1 : 0, 127));
+            }
+
+            AddHeldExpression(offset, isOn, key);
+            return;
+        }
+
         ClapEventNote* note = (ClapEventNote*)NextEventSlot();
         *note = default;
         note->Header = Header((uint)sizeof(ClapEventNote), offset, isOn ? ClapEventHeader.NoteOn : ClapEventHeader.NoteOff);
@@ -834,6 +925,18 @@ internal sealed unsafe class ClapHostedPlugin : HostedPlugin
         note->Channel = 0;
         note->Key = key;
         note->Velocity = velocity;
+        AddHeldExpression(offset, isOn, key);
+    }
+
+    private void AddHeldExpression(int offset, bool isOn, short key)
+    {
+        for (short type = NoteExpressionMemory.Kinds.First; isOn && type <= NoteExpressionMemory.Kinds.Last; type++)
+        {
+            if (_expression.TryGet(type, key, out float value))
+            {
+                AddExpression(offset, type, key, value);
+            }
+        }
     }
 
     private static ClapEventHeader Header(uint size, int offset, ushort type)

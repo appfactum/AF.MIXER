@@ -134,7 +134,7 @@ public static class ProjectComparison
         long noteHash = 17;
         foreach (NoteDefinition note in clip.Notes)
         {
-            noteHash = unchecked((noteHash * 31) + HashCode.Combine(Math.Round(note.StartBeat, 4), Math.Round(note.LengthBeats, 4), note.NoteNumber, Math.Round(note.Velocity, 3)));
+            noteHash = unchecked((noteHash * 31) + HashCode.Combine(Math.Round(note.StartBeat, 4), Math.Round(note.LengthBeats, 4), note.NoteNumber, Math.Round(note.Velocity, 3), note.Expression?.Count ?? 0));
         }
 
         return string.Create(CultureInfo.InvariantCulture, $"{clip.StartBeat:0.####}|{clip.LengthBeats:0.####}|{clip.Name}|{clip.Notes.Count}|{noteHash}|{AudioSignature(clip.Audio)}");

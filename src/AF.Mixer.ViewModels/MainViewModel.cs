@@ -263,6 +263,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _localizationService.CultureChanged += (_, _) => refreshVoiceViews();
         _localizationService.CultureChanged += (_, _) => _playground?.RefreshTexts();
         _midiInputService.MessageReceived += (_, midiMessage) => HandleMidiInput(midiMessage);
+        InitializeMidiDevices();
         FmPresetLibrary.FolderPath = FmPresetFolderFor(ProjectsFolder);
         FmPresetLibrary.Changed += (_, _) => RefreshFmSoundMenus();
         MonoPresetLibrary.FolderPath = MonoPresetFolderFor(ProjectsFolder);
@@ -844,6 +845,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             previousTrack.ClipsEdited -= OnTrackClipsEdited;
             previousTrack.SoundChanged -= OnTrackSoundChanged;
             previousTrack.InputRoutingChanged -= OnTrackInputRoutingChanged;
+            previousTrack.MidiOutputChanged -= OnTrackMidiOutputChanged;
             previousTrack.RecordArmedWithoutSource -= OnTrackRecordArmedWithoutSource;
             previousTrack.RecordingSourceChanged -= OnTrackRecordingSourceChanged;
             previousTrack.Dispose();
@@ -857,6 +859,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             trackViewModel.ClipsEdited += OnTrackClipsEdited;
             trackViewModel.SoundChanged += OnTrackSoundChanged;
             trackViewModel.InputRoutingChanged += OnTrackInputRoutingChanged;
+            trackViewModel.MidiOutputChanged += OnTrackMidiOutputChanged;
             trackViewModel.RecordArmedWithoutSource += OnTrackRecordArmedWithoutSource;
             trackViewModel.RecordingSourceChanged += OnTrackRecordingSourceChanged;
             TrackViewModel trackForRecording = trackViewModel;
@@ -922,6 +925,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         restoreRondoClip(rondoClip);
         ReattachRecordingWindows();
         RefreshMidiMappings();
+        RefreshMidiOutputs();
         MarkSaved();
         StartAudio();
     }
@@ -940,7 +944,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 HandleLiveNote(true, midiMessage.NoteNumber, midiMessage.Value, midiMessage.DeviceName, midiMessage.Channel);
                 break;
             case MidiInputMessageKind.NoteOff:
-                HandleLiveNote(false, midiMessage.NoteNumber, 0.0, midiMessage.DeviceName, midiMessage.Channel);
+                HandleLiveNote(false, midiMessage.NoteNumber, midiMessage.Value, midiMessage.DeviceName, midiMessage.Channel);
                 break;
             case MidiInputMessageKind.PitchBend:
                 HandleLiveController(MidiEventType.PitchBend, midiMessage.Value, midiMessage.DeviceName, 0, midiMessage.Channel);
@@ -972,6 +976,21 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             case MidiInputMessageKind.ModulationWheel:
                 HandleLiveController(MidiEventType.ModulationWheel, midiMessage.Value, midiMessage.DeviceName);
                 break;
+            case MidiInputMessageKind.ControlChange:
+                HandleLiveController(MidiEventType.ControlChange, midiMessage.Value, midiMessage.DeviceName, midiMessage.NoteNumber, midiMessage.Channel);
+                break;
+            case MidiInputMessageKind.NotePitch:
+                HandleLiveController(MidiEventType.NotePitch, midiMessage.Value, midiMessage.DeviceName, midiMessage.NoteNumber, midiMessage.Channel);
+                break;
+            case MidiInputMessageKind.NoteTimbre:
+                HandleLiveController(MidiEventType.NoteTimbre, midiMessage.Value, midiMessage.DeviceName, midiMessage.NoteNumber, midiMessage.Channel);
+                break;
+            case MidiInputMessageKind.NoteVolume:
+                HandleLiveController(MidiEventType.NoteVolume, midiMessage.Value, midiMessage.DeviceName, midiMessage.NoteNumber, midiMessage.Channel);
+                break;
+            case MidiInputMessageKind.NotePan:
+                HandleLiveController(MidiEventType.NotePan, midiMessage.Value, midiMessage.DeviceName, midiMessage.NoteNumber, midiMessage.Channel);
+                break;
         }
     }
 
@@ -998,10 +1017,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (controllerType == MidiEventType.SustainPedal && _noteRecorder.IsRecording)
-        {
-            _noteRecorder.SetSustainPedal(controllerValue >= 0.5, playbackEngine.EstimateAudiblePositionBeats());
-        }
+        RecordController(recordTarget, controllerType, controllerValue, noteNumber, channel, playbackEngine.EstimateAudiblePositionBeats());
     }
 
     /// <summary>Fügt eine Spur mit einem Instrument hinzu (das Projekt wird neu aufgebaut).</summary>
@@ -1233,11 +1249,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         double audibleBeat = playbackEngine.EstimateAudiblePositionBeats();
         if (isNoteOn)
         {
-            _noteRecorder.NoteOn(noteNumber, velocity, audibleBeat);
+            _noteRecorder.NoteOn(noteNumber, velocity, audibleBeat, channel);
         }
         else
         {
-            _noteRecorder.NoteOff(noteNumber, audibleBeat);
+            _noteRecorder.NoteOff(noteNumber, audibleBeat, velocity);
         }
     }
 
@@ -1439,6 +1455,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         StopAudioOutputSafely();
         _audioOutputService.Dispose();
+        _systemExclusive?.Leave();
+        _midiOutputPump?.Dispose();
         _midiInputService.Dispose();
         _mackie?.Reset();
         _midiOutputService.Dispose();
@@ -2454,6 +2472,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         _midiDeviceNames = openDeviceNames;
+        Midi.MidiDeviceNames.KnownInputs = openDeviceNames;
         OnPropertyChanged(nameof(MidiDeviceNames));
         MidiInputSummary = openDeviceNames.Count == 0
             ? _localizationService["Midi_NoDevices"]

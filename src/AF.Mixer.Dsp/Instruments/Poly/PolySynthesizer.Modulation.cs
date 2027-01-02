@@ -21,6 +21,9 @@ public sealed partial class PolySynthesizer
     /// <inheritdoc />
     protected override bool IsMpeEnabled => _parameters.IsMpeEnabled;
 
+    /// <inheritdoc />
+    public override double MpePitchBendSemitones => _parameters.MpePitchBendRange;
+
     /// <summary>
     /// Bereitet Parameter für den Echtzeit-Thread vor: löst den Morph des Pads auf und begrenzt alle Werte. Außerhalb des
     /// Echtzeit-Threads aufrufen.

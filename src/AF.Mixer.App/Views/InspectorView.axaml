@@ -71,6 +71,13 @@
                 <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{loc:Loc Inspector_MidiInput}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text=": " /><Run Text="{Binding MidiInputText, Mode=OneWay}" /></TextBlock>
               </Button>
             </wpf:WpfDockPanel>
+            <Button HorizontalContentAlignment="Stretch" Theme="{StaticResource Button.Dropdown}" HorizontalAlignment="Stretch" loc:DropDownMenu.OpensOnClick="True" Margin="0,6,0,0"
+                    loc:ContextHelp.Title="{loc:Loc Inspector_MidiOutput}" AutomationProperties.Name="{loc:Loc Inspector_MidiOutput}" loc:ContextHelp.Key="Help_MidiOutput">
+              <Button.ContextMenu>
+                <ContextMenu Theme="{StaticResource ContextMenu.Bound}" ItemsSource="{Binding MidiOutputMenu}" />
+              </Button.ContextMenu>
+              <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{loc:Loc Inspector_MidiOutput}" Foreground="{DynamicResource Brush.Text.Secondary}" /><Run Text=": " /><Run Text="{Binding MidiOutputText, Mode=OneWay}" /></TextBlock>
+            </Button>
           </StackPanel>
           <!--
                ===== Audiospur: Eingang (alle Stufen), Aufnahmebereit und Mithören (ab Standard, wie bei Instrumentspuren;

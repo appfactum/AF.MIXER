@@ -36,6 +36,16 @@ public interface ITransportAwareInstrument
     void SetTransport(double startBeat, bool isPlaying);
 }
 
+/// <summary>Instrument, das MPE versteht: Kanäle 2 bis 16 gehören dann je einer Note.</summary>
+public interface IMpeInstrument
+{
+    /// <summary>MPE ist eingeschaltet.</summary>
+    bool UsesMpe { get; }
+
+    /// <summary>Bereich des Tonhöhenrads einer Note in Halbtönen.</summary>
+    double MpePitchBendSemitones { get; }
+}
+
 /// <summary>Instrument, das die Tonart des Songs kennt (z. B. für Intervalle, die zur Tonleiter passen).</summary>
 public interface ISongScaleInstrument
 {
