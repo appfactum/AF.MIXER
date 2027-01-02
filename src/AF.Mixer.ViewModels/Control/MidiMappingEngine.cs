@@ -38,7 +38,7 @@ public readonly record struct MidiControlInput(MidiMappingSource Source, int Num
         {
             MidiInputMessageKind.NoteOn => new(MidiMappingSource.Note, message.NoteNumber, message.Channel, message.DeviceName, Math.Clamp(message.Value, 0.0, 1.0), (int)Math.Round(message.Value * 127.0), true),
             MidiInputMessageKind.NoteOff => new(MidiMappingSource.Note, message.NoteNumber, message.Channel, message.DeviceName, 0.0, 0, false),
-            MidiInputMessageKind.PitchBend => new(MidiMappingSource.PitchBend, 0, message.Channel, message.DeviceName, (Math.Clamp(message.Value, -1.0, 1.0) + 1.0) / 2.0, (int)Math.Round((message.Value * 8192.0) + 8192.0), message.Value >= 0.0),
+            MidiInputMessageKind.PitchBend => new(MidiMappingSource.PitchBend, 0, message.Channel, message.DeviceName, (Math.Clamp(message.Value, -1.0, 1.0) + 1.0) / 2.0, Math.Min(16_383, (int)Math.Round((message.Value * 8192.0) + 8192.0)), message.Value >= 0.0),
             _ => null,
         };
     }
@@ -86,7 +86,7 @@ public sealed class MidiMappingEngine
         return mapping.Source == input.Source
             && (mapping.Source == MidiMappingSource.PitchBend || mapping.Number == input.Number)
             && (mapping.Channel < 0 || mapping.Channel == input.Channel)
-            && (mapping.DeviceName.Length == 0 || mapping.DeviceName == input.DeviceName);
+            && (mapping.DeviceName.Length == 0 || Midi.MidiDeviceNames.IsInput(mapping.DeviceName, input.DeviceName));
     }
 
     /// <summary>Modus beim Lernen: Tasten schalten bzw. lösen aus, Regler stellen absolut.</summary>

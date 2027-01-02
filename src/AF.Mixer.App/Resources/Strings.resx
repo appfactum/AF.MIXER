@@ -26670,7 +26670,7 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
     <value>MIDI 2.0 is active through Windows.</value>
   </data>
   <data name="Settings_Midi2Off" xml:space="preserve">
-    <value>This Windows offers MIDI 1.0 only. MIDI 2.0 needs Windows 11 25H2 or later.</value>
+    <value>MIDI 1.0 is active. MIDI 2.0 needs Windows 11 25H2 or later with Windows MIDI Services switched on.</value>
   </data>
   <data name="Output_NoMidi" xml:space="preserve">
     <value>No MIDI output</value>

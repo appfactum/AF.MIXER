@@ -26671,7 +26671,7 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
     <value>MIDI 2.0 ist über Windows aktiv.</value>
   </data>
   <data name="Settings_Midi2Off" xml:space="preserve">
-    <value>Dieses Windows bietet nur MIDI 1.0. MIDI 2.0 braucht Windows 11 25H2 oder neuer.</value>
+    <value>MIDI 1.0 ist aktiv. MIDI 2.0 braucht Windows 11 25H2 oder neuer mit eingeschalteten Windows MIDI Services.</value>
   </data>
   <data name="Output_NoMidi" xml:space="preserve">
     <value>Kein MIDI-Ausgang</value>
