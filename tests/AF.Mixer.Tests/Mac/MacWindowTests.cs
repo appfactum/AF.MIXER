@@ -32,7 +32,7 @@ public sealed class MacWindowTests(Xunit.Abstractions.ITestOutputHelper output)
         }
 
         // Das Fenster steht in der Mitte: Breite 360, ein Klick auf drei Viertel setzt Gain dorthin.
-        string size = LinuxTestTools.Output("/usr/bin/osascript", "-e 'tell application \"Finder\" to get bounds of window of desktop'").Trim();
+        string size = LinuxTestTools.Output("/usr/bin/osascript", "-e \"tell application \\\"Finder\\\" to get bounds of window of desktop\"").Trim();
         output.WriteLine("desktop " + size);
         int[] bounds = [.. size.Split(", ", StringSplitOptions.RemoveEmptyEntries).Select(part => int.Parse(part, CultureInfo.InvariantCulture))];
         if (bounds.Length == 4 && LinuxTestTools.Output("cliclick", "p").Length > 0)

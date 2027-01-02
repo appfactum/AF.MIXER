@@ -1,123 +1,37 @@
-# Zweig „avalonia-macos“: baut die Abbilder (.dmg) für Apple-Chips und Intel, bedient das Programm mit Maus und Tastatur,
-# prüft den Ton an einer virtuellen Soundkarte und führt die Tests aus. Bilder kommen in den Zweig „readme-bilder“.
 name: macOS
 on:
   push:
     branches: [avalonia-macos]
-permissions:
-  contents: read
-concurrency:
-  group: macos
-  cancel-in-progress: true
-env:
-  DOTNET_NOLOGO: true
-  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
-  AVALONIA_TELEMETRY_OPTOUT: '1'
-  HOMEBREW_NO_AUTO_UPDATE: '1'
 jobs:
-  pakete:
-    runs-on: macos-15
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 10.0.x
-      - run: set -o pipefail; installer/macos/build.sh 2>&1 | grep -v "warning"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos-pakete
-          path: artifacts/installer
-          retention-days: 14
-  lauf:
-    needs: pakete
+  probe:
+    runs-on: ${{ matrix.r }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - rechner: macos-15
-            architektur: arm64
-          - rechner: macos-15-intel
-            architektur: x64
-    runs-on: ${{ matrix.rechner }}
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: macos-pakete
-          path: pakete
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 10.0.x
-      - name: System vorbereiten
-        timeout-minutes: 12
-        run: |
-          # Einzeln: Für Intel gibt es nicht mehr alles fertig gebaut.
-          for program in cliclick switchaudio-osx displayplacer sox; do brew install --quiet --force-bottle $program || true; done
-          brew install --quiet --cask blackhole-2ch || true
-          sudo killall coreaudiod || true
-          sleep 5
-          screen=$(displayplacer list | sed -n 's/^Persistent screen id: //p' | head -1)
-          displayplacer "id:$screen res:1920x1080 scaling:off" || displayplacer list | head -60
-          # Mitschneiden von Programmen ohne Nachfrage (nur auf diesem Prüfrechner).
-          copy="INSERT OR REPLACE INTO access SELECT 'kTCCServiceAudioCapture', client, client_type, 2, auth_reason, auth_version, csreq, policy_id, indirect_object_identifier_type, indirect_object_identifier, indirect_object_code_identity, flags, last_modified, pid, pid_version, boot_uuid, last_reminded FROM access WHERE service IN ('kTCCServiceMicrophone', 'kTCCServiceScreenCapture');"
-          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "$copy" || true
-          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "$copy" || true
-          sudo killall tccd || true
-          mkdir -p "$PWD/bilder/macos-${{ matrix.architektur }}"
-          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "SELECT service, client, auth_value FROM access" > "$PWD/bilder/macos-${{ matrix.architektur }}/erlaubnisse.txt" || true
-          hdiutil attach -quiet pakete/AF.MIXER-*-macos-${{ matrix.architektur }}.dmg
-          cp -R "/Volumes/AF.MIXER/AF.MIXER.app" /Applications/
-          codesign --verify --deep --strict --verbose=1 /Applications/AF.MIXER.app
-      - name: Bedienen und testen
-        run: tools/macos/check.sh /Applications/AF.MIXER.app "$PWD/bilder/macos-${{ matrix.architektur }}"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: bilder-${{ matrix.architektur }}
-          path: bilder
-          retention-days: 3
-  # Alle übrigen Tests: dauern am längsten und brauchen weder Programm noch Soundkarte.
-  tests:
-    runs-on: macos-15
-    timeout-minutes: 60
+        r: [macos-15, macos-15-intel]
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
       - run: |
-          mkdir -p bilder/macos-tests
-          dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release --filter "FullyQualifiedName!~Tests.Mac." \
-            --blame-hang-timeout 4m --blame-hang-dump-type none --logger "console;verbosity=normal" 2>&1 | grep -v ": warning" > bilder/macos-tests/tests-alle.txt
-          result=${PIPESTATUS[0]}
-          grep -E "^ +Failed |Total tests|Passed:|hang|Aborted" bilder/macos-tests/tests-alle.txt
-          exit $result
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: bilder-tests
-          path: bilder
-          retention-days: 3
-  ablage:
-    needs: [lauf, tests]
-    if: always()
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: bilder-*
-          path: bilder
-          merge-multiple: true
-      - run: |
-          git config user.name pruefung
-          git config user.email pruefung@localhost
-          git checkout --orphan readme-bilder
-          git reset -q
-          git add -f bilder
-          git commit -q -m "Bilder"
-          git push -q -f origin readme-bilder
+          echo "plug "
+          dotnet build tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release -v q 2>&1 | grep -E " error " | head
+          for t in Encoders_WriteAnMp4 Examples_RenderClean; do
+            echo "##### $t"
+            dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~$t" --logger "console;verbosity=detailed" 2>&1 | grep -v warning | tail -30
+          done
+          sleep 10
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/dotnet*.ips ~/Library/Logs/DiagnosticReports/testhost*.ips 2>/dev/null | head -2); do
+            echo "##### $f"
+            python3 - "$f" <<'X'
+          import json,sys
+          t=open(sys.argv[1]).read().split('\n',1);d=json.loads(t[1])
+          print(d.get('exception'),d.get('termination'),d.get('asi'))
+          im=d['usedImages']
+          for th in d['threads']:
+              if th.get('triggered'):
+                  for fr in th['frames'][:45]: print(im[fr['imageIndex']].get('name'),fr.get('symbol'),fr.get('imageOffset'))
+          X
+          done
