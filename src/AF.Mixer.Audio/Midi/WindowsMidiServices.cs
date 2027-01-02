@@ -20,7 +20,7 @@ internal sealed record WindowsMidiPort(string EndpointIdentifier, string Name, i
 /// Endpunkt, mehrere Programme gleichzeitig. Die Kennungen und die Reihenfolge der Methoden stammen aus der
 /// veröffentlichten Schnittstellenbeschreibung (github.com/microsoft/MIDI), deren Aufbau Microsoft festgeschrieben hat.
 /// </summary>
-internal sealed unsafe class WindowsMidiServices
+internal sealed unsafe partial class WindowsMidiServices
 {
     private const int FirstSupportedBuild = 26_200;
     private const string Namespace = "Windows.Devices.Midi2.";
@@ -102,16 +102,24 @@ internal sealed unsafe class WindowsMidiServices
         {
             foreach (string gone in _connections.Keys.Where(identifier => !presentEndpoints.Contains(identifier)).ToArray())
             {
-                Connection connection = _connections[gone];
-                _connections.Remove(gone);
-                connection.Received = null;
-                Guid identifier = connection.Identifier;
-                ((delegate* unmanaged[Stdcall]<IntPtr, Guid, int>)WinRtInterop.Method(_session, 12))(_session, identifier);
-                WinRtInterop.Release(connection.Raw);
-                WinRtInterop.Release(connection.Instance);
+                disconnect(gone);
             }
         }
     }).GetAwaiter().GetResult();
+
+    // Nur mit gehaltener Sperre aufrufen.
+    private void disconnect(string endpointIdentifier)
+    {
+        if (!_connections.Remove(endpointIdentifier, out Connection? connection))
+        {
+            return;
+        }
+
+        connection.Received = null;
+        ((delegate* unmanaged[Stdcall]<IntPtr, Guid, int>)WinRtInterop.Method(_session, 12))(_session, connection.Identifier);
+        WinRtInterop.Release(connection.Raw);
+        WinRtInterop.Release(connection.Instance);
+    }
 
     /// <summary>Sendet vollständige Pakete sofort oder zum Zeitpunkt <paramref name="dueTimestamp"/>; false, wenn der Endpunkt nicht erreichbar ist.</summary>
     public bool Send(string endpointIdentifier, ReadOnlySpan<uint> words, long dueTimestamp)
@@ -228,20 +236,37 @@ internal sealed unsafe class WindowsMidiServices
     private List<WindowsMidiPort> ReadPorts()
     {
         List<WindowsMidiPort> ports = [];
-        IntPtr vector = IntPtr.Zero;
-        if (((delegate* unmanaged[Stdcall]<IntPtr, int, int, IntPtr*, int>)WinRtInterop.Method(_information, 9))(_information, SortByName, StandardEndpoints, &vector) < 0)
+        foreach (IntPtr endpoint in findEndpoints(StandardEndpoints))
         {
-            return ports;
-        }
+            // Die Seite des virtuellen Anschlusses, die andere Programme sehen, ist für AF.MIXER selbst kein Gerät.
+            if (!isOwnClientEndpoint(endpoint))
+            {
+                AddPorts(ports, endpoint);
+            }
 
-        foreach (IntPtr endpoint in WinRtInterop.ReadVector(vector))
-        {
-            AddPorts(ports, endpoint);
             WinRtInterop.Release(endpoint);
         }
 
-        WinRtInterop.Release(vector);
+        if (Volatile.Read(ref _virtualEndpoint) is { Length: > 0 } virtualEndpoint)
+        {
+            ports.Add(new WindowsMidiPort(virtualEndpoint, VirtualPortName, 0, 1, IsInput: true, IsOutput: true, IsMidi2: true));
+        }
+
         return ports;
+    }
+
+    // Die Endpunkte gibt der Aufrufer frei.
+    private List<IntPtr> findEndpoints(int filter)
+    {
+        IntPtr vector = IntPtr.Zero;
+        if (((delegate* unmanaged[Stdcall]<IntPtr, int, int, IntPtr*, int>)WinRtInterop.Method(_information, 9))(_information, SortByName, filter, &vector) < 0)
+        {
+            return [];
+        }
+
+        List<IntPtr> endpoints = WinRtInterop.ReadVector(vector);
+        WinRtInterop.Release(vector);
+        return endpoints;
     }
 
     private static void AddPorts(List<WindowsMidiPort> ports, IntPtr endpoint)
@@ -319,7 +344,6 @@ internal sealed unsafe class WindowsMidiServices
         }
 
         Connection connection = new(instance, raw);
-        connection.MaximumWords = Math.Max(4, (int)((delegate* unmanaged[Stdcall]<IntPtr, uint>)WinRtInterop.Method(raw, 3))(raw));
         connection.Callback = new NativeCallback(connection, rawCallback, (delegate* unmanaged[Stdcall]<IntPtr, Guid, Guid, ulong, uint, uint*, int>)&OnMessagesReceived);
 
         // Den Rückruf setzt man vor dem Öffnen: danach nimmt Windows ihn nicht mehr an.
@@ -332,9 +356,7 @@ internal sealed unsafe class WindowsMidiServices
             return null;
         }
 
-        IntPtr source = WinRtInterop.Query(instance, Identifier("c0de", "cc001000F030"));
-        connection.Identifier = WinRtInterop.GetGuid(source, 12);
-        WinRtInterop.Release(source);
+        connection.ReadIdentifier();
         _connections[endpointIdentifier] = connection;
         return connection;
     }
@@ -402,11 +424,19 @@ internal sealed unsafe class WindowsMidiServices
 
         public IntPtr Raw { get; } = raw;
 
-        public Guid Identifier { get; set; }
+        public Guid Identifier { get; private set; }
 
-        public int MaximumWords { get; set; }
+        public int MaximumWords { get; } = Math.Max(4, (int)((delegate* unmanaged[Stdcall]<IntPtr, uint>)WinRtInterop.Method(raw, 3))(raw));
 
         public NativeCallback? Callback { get; set; }
+
+        // Die Kennung der Verbindung, die zum Trennen nötig ist.
+        public void ReadIdentifier()
+        {
+            IntPtr source = WinRtInterop.Query(Instance, WindowsMidiServices.Identifier("c0de", "cc001000f030"));
+            Identifier = WinRtInterop.GetGuid(source, 12);
+            WinRtInterop.Release(source);
+        }
 
         public PacketsReceived? Received
         {

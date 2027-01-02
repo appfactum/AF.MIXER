@@ -34,6 +34,30 @@ public sealed partial class MainViewModel
     /// <summary>Windows spricht die Geräte über seine MIDI-2.0-Dienste an.</summary>
     public bool UsesMidi2Services => _midiInputService.UsesMidi2Services;
 
+    /// <summary>AF.MIXER erscheint anderen Programmen als MIDI-Gerät; gilt für alle Projekte.</summary>
+    public bool IsVirtualMidiPortOn
+    {
+        get => _settings.UsesVirtualMidiPort;
+        set
+        {
+            if (value != _settings.UsesVirtualMidiPort)
+            {
+                _settings.UsesVirtualMidiPort = value;
+                SaveSettings();
+                applyVirtualMidiPort();
+                RefreshMidiInputs();
+                RefreshMidiOutputs();
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>Windows hat den virtuellen Anschluss nicht angelegt.</summary>
+    public bool HasVirtualMidiPortFailed { get; private set; }
+
+    private void applyVirtualMidiPort()
+        => HasVirtualMidiPortFailed = !_midiInputService.SetVirtualPort(_settings.UsesVirtualMidiPort, SystemExclusiveViewModel.SoftwareVersion) && _settings.UsesVirtualMidiPort;
+
     /// <summary>
     /// Fügt eine System-Exclusive-Nachricht (mit F0 … F7) an der Abspielposition in den Clip der gewählten Spur ein; false
     /// ohne Noten-Clip an dieser Stelle.
@@ -132,8 +156,8 @@ public sealed partial class MainViewModel
         _midiOutputPump?.SetFeeds(feeds);
     }
 
-    // Regler während der Aufnahme: als Ausdruck der Noten oder als Verlauf des Clips (Thread des MIDI-Eingangs).
-    private void RecordController(TrackViewModel recordTarget, MidiEventType controllerType, double value, int noteNumber, int channel, double beat)
+    // Regler für Aufnahme und nachträgliche Aufnahme: als Ausdruck der Noten oder als Verlauf des Clips (Thread des MIDI-Eingangs).
+    private static void RecordController(Recording.ILivePerformanceRecorder recorder, TrackViewModel recordTarget, MidiEventType controllerType, double value, int noteNumber, int channel, double beat)
     {
         NoteExpressionKind? noteKind = controllerType switch
         {
@@ -146,7 +170,7 @@ public sealed partial class MainViewModel
         };
         if (noteKind is { } kind)
         {
-            _noteRecorder.SetNoteExpression(kind, noteNumber, value, beat);
+            recorder.SetNoteExpression(kind, noteNumber, value, beat);
             return;
         }
 
@@ -156,13 +180,13 @@ public sealed partial class MainViewModel
             switch (controllerType)
             {
                 case MidiEventType.PitchBend:
-                    _noteRecorder.SetChannelExpression(NoteExpressionKind.Pitch, channel, value * mpe.MpePitchBendSemitones, beat);
+                    recorder.SetChannelExpression(NoteExpressionKind.Pitch, channel, value * mpe.MpePitchBendSemitones, beat);
                     return;
                 case MidiEventType.ChannelPressure:
-                    _noteRecorder.SetChannelExpression(NoteExpressionKind.Pressure, channel, value, beat);
+                    recorder.SetChannelExpression(NoteExpressionKind.Pressure, channel, value, beat);
                     return;
                 case MidiEventType.Slide:
-                    _noteRecorder.SetChannelExpression(NoteExpressionKind.Timbre, channel, value, beat);
+                    recorder.SetChannelExpression(NoteExpressionKind.Timbre, channel, value, beat);
                     return;
             }
         }
@@ -171,18 +195,18 @@ public sealed partial class MainViewModel
         {
             case MidiEventType.SustainPedal:
                 // Das Haltepedal verlängert die aufgenommenen Noten; ein eigener Verlauf würde doppelt wirken.
-                _noteRecorder.SetSustainPedal(value >= 0.5, beat);
+                recorder.SetSustainPedal(value >= 0.5, beat);
                 break;
             case MidiEventType.PitchBend:
-                _noteRecorder.SetController(ClipControllerPoint.PitchBend, value, beat);
+                recorder.SetController(ClipControllerPoint.PitchBend, value, beat);
                 break;
             case MidiEventType.ChannelPressure:
-                _noteRecorder.SetController(ClipControllerPoint.ChannelPressure, value, beat);
+                recorder.SetController(ClipControllerPoint.ChannelPressure, value, beat);
                 break;
             default:
                 if (MidiEventEncoder.ControllerOf(new MidiEvent(0, controllerType, noteNumber, (float)value)) is int controller)
                 {
-                    _noteRecorder.SetController(controller, value, beat);
+                    recorder.SetController(controller, value, beat);
                 }
 
                 break;

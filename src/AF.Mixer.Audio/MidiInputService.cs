@@ -45,6 +45,11 @@ public sealed class MidiInputService : IMidiInputService
     public bool UsesMidi2Services => WindowsMidiServices.Shared is not null;
 
     /// <inheritdoc />
+    public bool SetVirtualPort(bool isOpen, string softwareVersion) => WindowsMidiServices.Shared is { } services
+        ? services.SetVirtualPort(isOpen, softwareVersion)
+        : !isOpen;
+
+    /// <inheritdoc />
     public IReadOnlyList<string> RefreshAndOpenAllDevices()
     {
         lock (_gate)
@@ -141,10 +146,15 @@ public sealed class MidiInputService : IMidiInputService
         }
     }
 
-    private UmpInputDecoder CreateDecoder(string deviceName) => new(
-        deviceName,
-        message => MessageReceived?.Invoke(this, message),
-        message => SystemExclusiveReceived?.Invoke(this, new MidiSystemExclusiveInput(deviceName, message)));
+    private UmpInputDecoder CreateDecoder(string deviceName)
+    {
+        UmpInputDecoder? decoder = null;
+        decoder = new UmpInputDecoder(
+            deviceName,
+            message => MessageReceived?.Invoke(this, message),
+            message => SystemExclusiveReceived?.Invoke(this, new MidiSystemExclusiveInput(deviceName, message) { InquiryHost = decoder }));
+        return decoder;
+    }
 
     private void CloseLegacyInputs()
     {

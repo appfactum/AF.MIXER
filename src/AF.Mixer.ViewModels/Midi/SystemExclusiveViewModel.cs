@@ -38,7 +38,7 @@ public sealed record SystemExclusiveEntry(DateTime Time, bool IsOutgoing, string
 public sealed class InquiredProfileViewModel(DeviceProfile profile, string scopeText, Action<bool> setEnabled) : ObservableObject
 {
     /// <summary>Kennung und Geltungsbereich.</summary>
-    public string Title => profile.IdentifierText + " · " + scopeText;
+    public string Title => (MpeProfile.Matches(profile.Identifier) ? "MPE" : profile.IdentifierText) + " · " + scopeText;
 
     /// <summary>Eingeschaltet; das Gerät bestätigt die Änderung, danach wird die Anzeige neu aufgebaut.</summary>
     public bool IsEnabled
@@ -59,10 +59,14 @@ public sealed class InquiredProfileViewModel(DeviceProfile profile, string scope
 /// <param name="Detail">Anschluss, Kennung, Fähigkeiten.</param>
 /// <param name="Profiles">Profile.</param>
 /// <param name="Properties">Eigenschaften: Name und Inhalt.</param>
-public sealed record InquiredDeviceEntry(string Title, string Detail, IReadOnlyList<InquiredProfileViewModel> Profiles, IReadOnlyList<KeyValuePair<string, string>> Properties)
+/// <param name="RequestReportCommand">Holt den Stand der Regler; null, wenn das Gerät das nicht kann.</param>
+public sealed record InquiredDeviceEntry(string Title, string Detail, IReadOnlyList<InquiredProfileViewModel> Profiles, IReadOnlyList<KeyValuePair<string, string>> Properties, IRelayCommand? RequestReportCommand)
 {
     /// <summary>Es gibt Profile.</summary>
     public bool HasProfiles => Profiles.Count > 0;
+
+    /// <summary>Das Gerät schickt auf Wunsch den Stand seiner Regler.</summary>
+    public bool CanReport => RequestReportCommand is not null;
 }
 
 /// <summary>
@@ -105,6 +109,9 @@ public sealed class SystemExclusiveViewModel : ObservableObject
         LoadVoicesCommand = new RelayCommand(LoadVoices, () => SelectedVoiceCount > 0);
         InsertIntoClipCommand = new RelayCommand(InsertIntoClip, () => SelectedEntry?.Message.Format == SystemExclusiveFormat.SevenBit);
     }
+
+    /// <summary>Softwarestand, wie ihn andere Geräte sehen.</summary>
+    internal static string SoftwareVersion => typeof(SystemExclusiveViewModel).Assembly.GetName().Version?.ToString(3) ?? "2.0.0";
 
     /// <summary>Die letzten Nachrichten, neueste zuerst.</summary>
     public ObservableCollection<SystemExclusiveEntry> Entries { get; } = [];
@@ -240,7 +247,7 @@ public sealed class SystemExclusiveViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(input);
         if (input.Message.IsCapabilityInquiry)
         {
-            SessionFor(input.DeviceName).Handle(input.Message);
+            SessionFor(input.DeviceName).Handle(input.Message, input.InquiryHost);
         }
 
         _dialogs.RunOnUiThread(() => Add(new SystemExclusiveEntry(DateTime.Now, IsOutgoing: false, input.DeviceName, input.Message)));
@@ -286,7 +293,7 @@ public sealed class SystemExclusiveViewModel : ObservableObject
         {
             if (!_sessions.TryGetValue(inputName, out CapabilityInquirySession? session))
             {
-                session = new CapabilityInquirySession(message => SendToPartner(inputName, message), typeof(SystemExclusiveViewModel).Assembly.GetName().Version?.ToString(3) ?? "2.0.0");
+                session = new CapabilityInquirySession(message => SendToPartner(inputName, message), SoftwareVersion, packets => _output.SendPackets(MidiDeviceNames.Resolve(inputName, _output.DeviceNames), packets));
                 session.DevicesChanged += (_, _) => QueueDeviceRefresh();
                 _sessions[inputName] = session;
             }
@@ -348,7 +355,8 @@ public sealed class SystemExclusiveViewModel : ObservableObject
                     device.DisplayName,
                     string.Join(" · ", parts.Where(part => part.Length > 0)),
                     [.. device.Profiles.Select(profile => new InquiredProfileViewModel(profile, ScopeText(profile.DeviceIdentifier), isEnabled => session.SetProfile(device, profile, isEnabled)))],
-                    [.. device.Properties.Where(property => property.Key != "ResourceList").OrderBy(property => property.Key, StringComparer.Ordinal)]));
+                    [.. device.Properties.Where(property => property.Key != "ResourceList").OrderBy(property => property.Key, StringComparer.Ordinal)],
+                    device.SupportsMessageReport ? new RelayCommand(() => session.RequestReport(device)) : null));
             }
         }
 

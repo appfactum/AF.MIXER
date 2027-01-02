@@ -13,13 +13,17 @@ AF.MIXER erkennt den Weg beim Start; installiert werden muss nichts. Einstellung
 
 - **Volle Auflösung:** Anschlag in 16 Bit, Regler, Tonhöhenrad und Druck in 32 Bit, vom Gerät bis ins Instrument und in den Clip.
 - **Ausdruck einzelner Noten:** Tonhöhe, Druck, Klangfarbe, Lautstärke und Panorama je Taste. Das gilt auch für MPE-Geräte, die ihre Zone ansagen; am Klang muss dafür nichts eingeschaltet werden.
-- **Instrumente:** FM Synth, AF Wave, AF Poly, Supersaw, AF Materia, AF Vector, AF Nebula, AF Prisma, AF Sampler und AF GMSynth spielen alles davon. AF Mono, AF.Rack und AF Schwarm folgen der Tonhöhe. AF Keys, AF Organ, AF Pads und die Drum Machine haben feste Tonhöhen.
+- **Instrumente:** FM Synth, AF Wave, AF Poly, Supersaw, AF Materia, AF Vector, AF Nebula, AF Prisma, AF Sampler und AF GMSynth spielen alles davon. AF Keys, AF Pads und die Drum Machine folgen Tonhöhe, Lautstärke und Panorama; AF Mono, AF Organ, AF.Rack und AF Schwarm der Tonhöhe.
 - **Plugins:** CLAP bekommt den Ausdruck als Note Expression und Regler in 32 Bit, wenn das Plugin MIDI 2.0 anbietet. VST3 bekommt Note Expression, Druck je Taste und die Regler, die das Plugin nennt (IMidiMapping).
 - **MIDI-Ausgang je Spur:** Inspektor → MIDI-Ausgang. Die Spur spielt das Gerät zusätzlich zu ihrem Instrument, nach MIDI-Effekten und Arpeggiator. Geräte mit MIDI 1.0 bekommen übersetzte Nachrichten.
 
+## Virtueller Anschluss
+
+Einstellungen → MIDI → „Virtueller MIDI-Anschluss“. Andere Programme sehen dann „AF.MIXER“ als MIDI-2.0-Gerät, ältere auch als MIDI-1.0-Anschluss. In AF.MIXER heißt er „AF.MIXER (virtual)“: Was andere Programme senden, kommt dort als Eingang an; eine Spur mit diesem MIDI-Ausgang spielt das andere Programm. Der Anschluss besteht, solange AF.MIXER läuft, und braucht die Windows MIDI Services.
+
 ## Aufnehmen und bearbeiten
 
-Die Aufnahme speichert Ausdruck je Note, Reglerverläufe und – wenn die Spur einen MIDI-Ausgang hat – System Exclusive im Clip. In der Piano-Roll erscheint der Ausdruck als Linie in der Note. Rechtsklick auf den Clip → „Ausdruck und Reglerverläufe entfernen“ lässt nur die Noten übrig. Räder, Druck und Pedale kehren am Clip-Ende in die Ruhelage zurück. Das Haltepedal verlängert wie bisher die Noten.
+Die Aufnahme speichert Ausdruck je Note, Reglerverläufe und – wenn die Spur einen MIDI-Ausgang hat – System Exclusive im Clip. In der Piano-Roll erscheint der Ausdruck als Linie in der Note. Rechtsklick auf den Clip → „Ausdruck und Reglerverläufe entfernen“ lässt nur die Noten übrig. Räder, Druck und Pedale kehren am Clip-Ende in die Ruhelage zurück. Das Haltepedal verlängert wie bisher die Noten. Die nachträgliche Aufnahme (Umschalt+R) übernimmt dasselbe, außer System Exclusive.
 
 ## Dateien
 
@@ -35,13 +39,14 @@ Einstellungen → MIDI → Öffnen, Menü Transport oder Befehlssuche.
 - Datei, eigene Nachricht oder Geräteabfrage senden.
 - DX7-Klänge aus einem Dump direkt in den FM Synth laden.
 - Nachricht an der Abspielposition in den Clip legen.
-- MIDI-CI: Geräte suchen, Profile ein- und ausschalten, Eigenschaften ansehen. AF.MIXER antwortet seinerseits auf solche Fragen.
+- MIDI-CI: Geräte suchen, Profile ein- und ausschalten, Eigenschaften ansehen. Kann ein Gerät über seinen Zustand berichten, holt „Reglerstand holen“ die aktuellen Stellungen.
+- AF.MIXER antwortet seinerseits: Es bietet auf Kanal 1 das Profil MPE an (ein Gerät kann MPE damit selbst einschalten), nennt Name und Fassung und berichtet auf Anfrage, welche Regler und Noten es an diesem Anschluss zuletzt empfangen hat.
 
 ## Grenzen
 
-- Die nachträgliche Aufnahme (Umschalt+R) übernimmt nur Noten.
-- Ein eigener virtueller MIDI-Anschluss („AF.MIXER“ als Gerät für andere Programme) gehört nicht dazu.
-- MIDI-CI: AF.MIXER bietet selbst keine Profile an und beantwortet keine Berichte über den Zustand (Process Inquiry).
+- Den virtuellen Anschluss gibt es nur mit den Windows MIDI Services (Windows 11 25H2 oder neuer).
+- MIDI-CI: Von den Standardprofilen bietet AF.MIXER nur MPE an. Der Bericht über den Zustand umfasst keine Systemnachrichten und keine RPN/NRPN.
+- AF Organ kennt keine Lautstärke und kein Panorama je Note: Alle Tasten laufen über dieselben Sammelschienen.
 
 ## Für Entwickler
 

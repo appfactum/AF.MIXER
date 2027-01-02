@@ -139,7 +139,7 @@ public sealed class ComboOrgan
         _areTargetsDirty = true;
         if (pitchRatio != 1.0)
         {
-            Bend(key, pitchRatio);
+            bend(key, pitchRatio);
         }
     }
 
@@ -151,14 +151,14 @@ public sealed class ComboOrgan
             int key = (manualIndex * PitchCount) + noteNumber;
             if ((uint)noteNumber < PitchCount && _isHeld[key])
             {
-                Bend(key, pitchRatio);
+                bend(key, pitchRatio);
             }
         }
     }
 
     // Eine Teiler-Orgel hat je Tonhöhe nur eine Quelle. Eine verstimmte Taste bekommt deshalb eigene Quellen, die in der
     // Phase der gemeinsamen beginnen; die Rampen der Tastenkontakte blenden über.
-    private void Bend(int key, double pitchRatio)
+    private void bend(int key, double pitchRatio)
     {
         int free = -1;
         for (int bentIndex = 0; bentIndex < BentKeyCount; bentIndex++)
@@ -169,13 +169,13 @@ public sealed class ComboOrgan
                 int firstSource = bentIndex * SourcesPerBentKey;
                 for (int source = firstSource; source < firstSource + SourcesPerBentKey; source++)
                 {
-                    TuneBentSource(source, pitchRatio);
+                    tuneBentSource(source, pitchRatio);
                 }
 
                 return;
             }
 
-            if (free < 0 && _bentKeys[bentIndex] == 0 && IsBentGroupSilent(bentIndex))
+            if (free < 0 && _bentKeys[bentIndex] == 0 && isBentGroupSilent(bentIndex))
             {
                 free = bentIndex;
             }
@@ -190,10 +190,10 @@ public sealed class ComboOrgan
         }
     }
 
-    private bool IsBentGroupSilent(int bentIndex)
+    private bool isBentGroupSilent(int bentIndex)
         => !_isActive.AsSpan(PitchCount + (bentIndex * SourcesPerBentKey), SourcesPerBentKey).Contains(true);
 
-    private void TuneBentSource(int source, double pitchRatio)
+    private void tuneBentSource(int source, double pitchRatio)
     {
         if (_bentSourcePitches[source] >= 0)
         {
@@ -201,7 +201,7 @@ public sealed class ComboOrgan
         }
     }
 
-    private int BentIndexOf(int key) => Array.IndexOf(_bentKeys, key + 1);
+    private int bentIndexOf(int key) => Array.IndexOf(_bentKeys, key + 1);
 
     /// <summary>Taste losgelassen.</summary>
     public void Release(OrganManual manual, int noteNumber)
@@ -222,7 +222,7 @@ public sealed class ComboOrgan
             }
         }
 
-        if (BentIndexOf(key) is var bentIndex and >= 0)
+        if (bentIndexOf(key) is var bentIndex and >= 0)
         {
             _bentKeys[bentIndex] = 0;
         }
@@ -411,7 +411,7 @@ public sealed class ComboOrgan
             int key = _heldKeys[index];
             OrganManual manual = (OrganManual)(key / PitchCount);
             int note = key % PitchCount;
-            _currentBentIndex = BentIndexOf(key);
+            _currentBentIndex = bentIndexOf(key);
             if (manual == OrganManual.Pedal)
             {
                 AddTarget(BusPedal, note - 12, 1.0);
@@ -467,7 +467,7 @@ public sealed class ComboOrgan
 
         if (_currentBentIndex >= 0)
         {
-            pitch = BentSourceFor(pitch);
+            pitch = bentSourceFor(pitch);
         }
 
         _targets[(bus * SourceCount) + pitch] += level;
@@ -479,7 +479,7 @@ public sealed class ComboOrgan
     }
 
     // Quelle einer verstimmten Taste für eine ihrer Tonhöhen; neu belegte beginnen in der Phase der gemeinsamen Quelle.
-    private int BentSourceFor(int pitch)
+    private int bentSourceFor(int pitch)
     {
         Span<int> pitches = _bentSourcePitches.AsSpan(_currentBentIndex * SourcesPerBentKey, SourcesPerBentKey);
         int position = pitches.IndexOf(pitch);
@@ -495,7 +495,7 @@ public sealed class ComboOrgan
             pitches[position] = pitch;
             int source = (_currentBentIndex * SourcesPerBentKey) + position;
             _phases[PitchCount + source] = _phases[pitch];
-            TuneBentSource(source, _bentRatios[_currentBentIndex]);
+            tuneBentSource(source, _bentRatios[_currentBentIndex]);
         }
 
         return PitchCount + (_currentBentIndex * SourcesPerBentKey) + position;

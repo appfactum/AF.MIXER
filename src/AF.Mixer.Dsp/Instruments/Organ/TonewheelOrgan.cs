@@ -207,7 +207,7 @@ public sealed class TonewheelOrgan : IInstrument
                 _expressionTable.Reset();
                 break;
             case MidiEventType.NotePitch when _expressionTable.Handle(midiEvent):
-                BendNote(midiEvent.NoteNumber);
+                bendNote(midiEvent.NoteNumber);
                 break;
             case MidiEventType.ModulationWheel:
                 _leslie.Speed = midiEvent.Velocity >= 0.5f ? RotarySpeed.Fast : RotarySpeed.Slow;
@@ -291,7 +291,7 @@ public sealed class TonewheelOrgan : IInstrument
                     SynthesizeWheels(out upperBus, out lowerBus, out pedalBus);
                     if (_bentContactCount > 0)
                     {
-                        SynthesizeBentContacts(parameters.IsPercussionThirdHarmonic ? 4 : 3, ref upperBus, ref lowerBus, ref pedalBus);
+                        synthesizeBentContacts(parameters.IsPercussionThirdHarmonic ? 4 : 3, ref upperBus, ref lowerBus, ref pedalBus);
                     }
                 }
 
@@ -565,7 +565,7 @@ public sealed class TonewheelOrgan : IInstrument
                 AddContact(manual, noteNumber, noteNumber + offset, SlotFor(manual, drawbar), weight, travelSeconds * ContactOrder[drawbar * 4]);
             }
 
-            BendNewKey(manual, noteNumber);
+            bendNewKey(manual, noteNumber);
             return;
         }
 
@@ -576,19 +576,19 @@ public sealed class TonewheelOrgan : IInstrument
             AddContact(manual, noteNumber, noteNumber + DrawbarSemitoneOffsets[drawbarIndex], SlotFor(manual, drawbarIndex), 1.0, travelSeconds * ContactOrder[drawbarIndex]);
         }
 
-        BendNewKey(manual, noteNumber);
+        bendNewKey(manual, noteNumber);
     }
 
-    private void BendNewKey(OrganManual manual, int noteNumber)
+    private void bendNewKey(OrganManual manual, int noteNumber)
     {
         if (_expressionTable.Pitch(noteNumber) != 0.0)
         {
-            BendKey(manual, noteNumber, _expressionTable.PitchRatio(noteNumber));
+            bendKey(manual, noteNumber, _expressionTable.PitchRatio(noteNumber));
         }
     }
 
     // Tonhöhe einer Note (MIDI 2.0): auf jedem Manual, auf dem die Taste liegt.
-    private void BendNote(int noteNumber)
+    private void bendNote(int noteNumber)
     {
         double pitchRatio = _expressionTable.PitchRatio(noteNumber);
         _combo.SetPitch(noteNumber, pitchRatio);
@@ -597,14 +597,14 @@ public sealed class TonewheelOrgan : IInstrument
             int keyIndex = (manualIndex * KeyCount) + noteNumber;
             if (_isKeyHeld[keyIndex] && (pitchRatio != 1.0 || _isKeyBent[keyIndex]))
             {
-                BendKey((OrganManual)manualIndex, noteNumber, pitchRatio);
+                bendKey((OrganManual)manualIndex, noteNumber, pitchRatio);
             }
         }
     }
 
     // Die Tonräder drehen für alle Tasten gleich. Eine verstimmte Taste bekommt deshalb eigene Zeiger, die genau in der
     // Stellung ihrer Räder beginnen – der Wechsel ist nicht zu hören. Dort bleibt sie bis zum Loslassen.
-    private void BendKey(OrganManual manual, int noteNumber, double pitchRatio)
+    private void bendKey(OrganManual manual, int noteNumber, double pitchRatio)
     {
         bool isNewlyBent = false;
         for (int contactIndex = 0; contactIndex < _contactCount; contactIndex++)
@@ -636,7 +636,7 @@ public sealed class TonewheelOrgan : IInstrument
     }
 
     // Verstimmte Kontakte ein Sample weiterdrehen und auf ihre Sammelschienen geben.
-    private void SynthesizeBentContacts(int percussionDrawbar, ref double upperBus, ref double lowerBus, ref double pedalBus)
+    private void synthesizeBentContacts(int percussionDrawbar, ref double upperBus, ref double lowerBus, ref double pedalBus)
     {
         double percussion = 0.0;
         for (int contactIndex = 0; contactIndex < _contactCount; contactIndex++)

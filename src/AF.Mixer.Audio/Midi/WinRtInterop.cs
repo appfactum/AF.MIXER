@@ -29,6 +29,51 @@ internal static unsafe partial class WinRtInterop
         }
     }
 
+    /// <summary>Legt ein Objekt einer WinRT-Klasse an und liefert die gewünschte Schnittstelle; Null bei Fehlern.</summary>
+    public static IntPtr Activate(string className, Guid interfaceIdentifier)
+    {
+        IntPtr name = CreateString(className);
+        try
+        {
+            return RoActivateInstance(name, out IntPtr instance) >= 0 ? As(instance, interfaceIdentifier) : IntPtr.Zero;
+        }
+        finally
+        {
+            _ = WindowsDeleteString(name);
+        }
+    }
+
+    /// <summary>Tauscht eine Schnittstelle gegen eine andere desselben Objekts und gibt die erste frei.</summary>
+    public static IntPtr As(IntPtr instance, Guid interfaceIdentifier)
+    {
+        IntPtr queried = Query(instance, interfaceIdentifier);
+        Release(instance);
+        return queried;
+    }
+
+    /// <summary>Setzt eine Eigenschaft vom Typ Zeichenkette; true bei Erfolg.</summary>
+    public static bool PutString(IntPtr instance, int slot, string value)
+    {
+        IntPtr text = CreateString(value);
+        try
+        {
+            return PutObject(instance, slot, text);
+        }
+        finally
+        {
+            _ = WindowsDeleteString(text);
+        }
+    }
+
+    /// <summary>Setzt eine Eigenschaft mit einer Schnittstelle; true bei Erfolg.</summary>
+    public static bool PutObject(IntPtr instance, int slot, IntPtr value) => ((delegate* unmanaged[Stdcall]<IntPtr, IntPtr, int>)Method(instance, slot))(instance, value) >= 0;
+
+    /// <summary>Setzt ein Byte oder einen Wahrheitswert; true bei Erfolg.</summary>
+    public static bool PutByte(IntPtr instance, int slot, byte value) => ((delegate* unmanaged[Stdcall]<IntPtr, byte, int>)Method(instance, slot))(instance, value) >= 0;
+
+    /// <summary>Setzt eine Ganzzahl oder Aufzählung (32 Bit); true bei Erfolg.</summary>
+    public static bool PutInt32(IntPtr instance, int slot, int value) => ((delegate* unmanaged[Stdcall]<IntPtr, int, int>)Method(instance, slot))(instance, value) >= 0;
+
     /// <summary>Adresse einer Methode in der Methodentabelle.</summary>
     public static void* Method(IntPtr instance, int slot) => (*(void***)instance)[slot];
 
@@ -128,7 +173,8 @@ internal static unsafe partial class WinRtInterop
         return items;
     }
 
-    private static IntPtr CreateString(string text)
+    /// <summary>Legt eine WinRT-Zeichenkette an; freigeben mit <see cref="DeleteString"/>.</summary>
+    public static IntPtr CreateString(string text)
     {
         fixed (char* characters = text)
         {
@@ -137,6 +183,12 @@ internal static unsafe partial class WinRtInterop
             return created;
         }
     }
+
+    /// <summary>Gibt eine WinRT-Zeichenkette frei.</summary>
+    public static void DeleteString(IntPtr text) => _ = WindowsDeleteString(text);
+
+    [LibraryImport("combase.dll")]
+    private static partial int RoActivateInstance(IntPtr className, out IntPtr instance);
 
     [LibraryImport("combase.dll")]
     private static partial int RoGetActivationFactory(IntPtr className, in Guid interfaceIdentifier, out IntPtr factory);

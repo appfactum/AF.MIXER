@@ -10,6 +10,10 @@ Neueste Etappe oben. Die Reihenfolge der kommenden Etappen steht im Konzept, Abs
 - **System Exclusive:** Neues Fenster „MIDI-Geräte und SysEx“ zum Empfangen, Senden und Sichern, mit Übernahme von DX7-Klängen in den FM Synth und MIDI-CI (Profile und Eigenschaften).
 - **Plugins:** Note Expression für CLAP und VST3; VST3-Instrumente reagieren jetzt auch auf Modulationsrad, Tonhöhenrad und Pedale.
 - **Dateien:** MIDI-Clip-Dateien (.midi2) lesen und schreiben; .mid-Dateien behalten Tonhöhenrad, Pedale, Druck und SysEx.
+- **AF.MIXER als MIDI-Gerät:** Auf Wunsch sehen andere Programme einen virtuellen Anschluss „AF.MIXER“ (Einstellungen → MIDI, ab Windows 11 25H2).
+- **Ausdruck in allen Instrumenten:** Auch AF Keys, AF Organ, AF Pads und die Drum Machine folgen der Tonhöhe einzelner Noten.
+- **Nachträgliche Aufnahme:** Umschalt+R übernimmt jetzt auch Ausdruck, Räder, Druck und Haltepedal.
+- **MIDI-CI:** AF.MIXER bietet das Profil MPE an und berichtet anderen Geräten über den Stand der Regler; umgekehrt holt „Reglerstand holen“ die Stellungen eines Geräts.
 - Einzelheiten: docs/MIDI.md.
 
 ## Browser: Auswahlfelder bleiben gefüllt

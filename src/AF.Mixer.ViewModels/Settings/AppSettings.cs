@@ -349,6 +349,9 @@ public sealed class AppSettings
     /// <summary>Stem-Trennung des AF Sampler: Modell, Rechengerät, Ablage der Stems.</summary>
     public StemSettings Stems { get; set; } = new();
 
+    /// <summary>AF.MIXER erscheint anderen Programmen als MIDI-Gerät (nur mit den Windows MIDI Services).</summary>
+    public bool UsesVirtualMidiPort { get; set; }
+
     /// <summary>Vorzähler vor der Aufnahme in Takten (0 = aus). Standard: 1 Takt.</summary>
     public int CountInBars { get; set; } = 1;
 

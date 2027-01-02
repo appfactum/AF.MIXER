@@ -202,7 +202,7 @@ public sealed class SettingsPageViewModel : ObservableObject
         [SettingsCategory.Hints] = ["Settings_ExtendedToolTips", "Settings_OfferLearningPaths", "Settings_ResetDoctorHints", "Settings_ShowShortcutHints", "Settings_ShowTips", "Settings_ShowToolTips", "Settings_SmartDoctor", "Settings_SmartDoctorHint"],
         [SettingsCategory.Accessibility] = ["Settings_AccessibilityHint", "Settings_AnnounceClipping", "Settings_HighContrast", "Settings_ReduceMotion"],
         [SettingsCategory.Audio] = ["Latency_Title", "Settings_AudioInput", "Settings_ChangeAudioDevice", "Settings_LoopFolders", "Settings_RecordingOffset", "Settings_TestTone"],
-        [SettingsCategory.Midi] = ["Midi_NoDevices", "Settings_MidiHint", "Sysex_Title", "Sysex_Hint", "Settings_Midi2On", "Mackie_Title", "MidiLearn_Title", "Settings_MidiLearnHint"],
+        [SettingsCategory.Midi] = ["Midi_NoDevices", "Settings_MidiHint", "Sysex_Title", "Sysex_Hint", "Settings_Midi2On", "VirtualPort_Title", "VirtualPort_Hint", "Mackie_Title", "MidiLearn_Title", "Settings_MidiLearnHint"],
         [SettingsCategory.Shortcuts] = ["Settings_ShortcutRecord", "Settings_ShortcutsHint", "Settings_KeymapTemplate", "Keymap_Ableton", "Keymap_ProTools", "Keymap_Logic"],
         [SettingsCategory.Plugins] = ["Settings_PluginFolders", "Settings_PluginProblems", "Settings_PluginRescanAll", "Settings_PluginScan", "Settings_PluginScanOnStart", "Settings_PluginStandardFolders", "Settings_PluginsIntro"],
         [SettingsCategory.Advanced] = ["Settings_Engine", "Settings_File", "Settings_LoudnessTarget", "Settings_Precompute", "Settings_PrecomputeInterval", "Settings_DiagnosticsLog", "Settings_SoundFolders"],
@@ -759,6 +759,27 @@ public sealed class SettingsPageViewModel : ObservableObject
 
     /// <summary>Öffnet das Fenster „MIDI-Geräte und SysEx“.</summary>
     public IRelayCommand ShowSystemExclusiveCommand => _main.ShowSystemExclusiveCommand;
+
+    /// <summary>AF.MIXER erscheint anderen Programmen als MIDI-Gerät.</summary>
+    public bool IsVirtualMidiPortOn
+    {
+        get => _main.IsVirtualMidiPortOn;
+        set
+        {
+            _main.IsVirtualMidiPortOn = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(VirtualMidiPortHint));
+            OnPropertyChanged(nameof(MidiInputPorts));
+            OnPropertyChanged(nameof(MidiDeviceNames));
+            OnPropertyChanged(nameof(HasNoMidiDevices));
+        }
+    }
+
+    /// <summary>Den virtuellen Anschluss gibt es nur mit den Windows MIDI Services.</summary>
+    public bool CanUseVirtualMidiPort => _main.UsesMidi2Services;
+
+    /// <summary>Erklärung, Voraussetzung oder Fehler.</summary>
+    public string VirtualMidiPortHint => _localizationService[!CanUseVirtualMidiPort ? "VirtualPort_NeedsServices" : _main.HasVirtualMidiPortFailed ? "VirtualPort_Failed" : "VirtualPort_Hint"];
 
     /// <summary>True ohne MIDI-Eingänge.</summary>
     public bool HasNoMidiDevices => _main.MidiDeviceNames.Count == 0;

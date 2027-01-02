@@ -76,7 +76,7 @@ internal sealed class KeysString
     /// <summary>Stimmt die Saite (Frequenz, Verlust-Tiefpass 0 … 0,5, Nachhallzeit in s) und setzt sofort.</summary>
     public void Tune(double frequencyHz, double lowPass, double decaySeconds)
     {
-        SetPeriod(frequencyHz, lowPass);
+        setPeriod(frequencyHz, lowPass);
         SetLoss(lowPass, decaySeconds, immediate: true);
     }
 
@@ -86,7 +86,7 @@ internal sealed class KeysString
     /// </summary>
     public void Retune(double frequencyHz)
     {
-        SetPeriod(frequencyHz, _lowPass);
+        setPeriod(frequencyHz, _lowPass);
         float fraction = (1f - _allpassCoefficient) / (1f + _allpassCoefficient);
         int previousIndex = (_writeIndex - 1 - _integerDelay) & _mask;
         float newer = _buffer[previousIndex];
@@ -99,7 +99,7 @@ internal sealed class KeysString
         SetLoss(_lowPass, _decaySeconds);
     }
 
-    private void SetPeriod(double frequencyHz, double lowPass)
+    private void setPeriod(double frequencyHz, double lowPass)
     {
         _fundamentalHz = Math.Clamp(frequencyHz, 20.0, _sampleRate * 0.4);
         _periodSamples = _sampleRate / _fundamentalHz;

@@ -6,9 +6,9 @@ namespace AF.Mixer.ViewModels.Midi;
 /// <summary>
 /// Macht aus Universal MIDI Packets eines Anschlusses die Eingangsnachrichten von AF.MIXER. Gemeinsamer Weg für MIDI 1.0
 /// und 2.0: Alles läuft in voller Auflösung durch; Tonhöhe, Klangfarbe und Lautstärke einzelner Noten sowie MPE-Zonen
-/// werden zu Reglern der jeweiligen Taste. Je Anschluss ein Decoder, aufgerufen nur aus dessen Empfangs-Thread.
+/// werden zu Reglern der jeweiligen Taste. Für MIDI-CI stellt er die MPE-Zone um und berichtet den Stand der Regler. Je Anschluss ein Decoder, aufgerufen nur aus dessen Empfangs-Thread.
 /// </summary>
-public sealed class UmpInputDecoder
+public sealed class UmpInputDecoder : ICapabilityInquiryHost
 {
     private const int ChannelCount = 16;
     private const int NoteCount = 128;
@@ -21,6 +21,7 @@ public sealed class UmpInputDecoder
     private readonly Action<SystemExclusiveMessage> _systemExclusiveReceived;
     private readonly MidiTranslator _translator = new();
     private readonly SystemExclusiveAssembler _assembler = new();
+    private readonly ChannelStateMemory _state = new();
     private readonly double[] _noteBends = new double[ChannelCount * NoteCount];
     private readonly double[] _notePitchOffsets = new double[ChannelCount * NoteCount];
     private readonly double[] _noteVolumes = new double[ChannelCount * NoteCount];
@@ -33,6 +34,7 @@ public sealed class UmpInputDecoder
     private readonly UInt128[] _activeNotes = new UInt128[ChannelCount];
     private int _lowerZoneMembers;
     private int _upperZoneMembers;
+    private bool _isProfileZone;
 
     /// <summary>Erzeugt einen Decoder.</summary>
     /// <param name="deviceName">Name des Anschlusses, wie ihn die Nachrichten tragen.</param>
@@ -49,6 +51,36 @@ public sealed class UmpInputDecoder
         Array.Fill(_noteVolumes, 1.0);
         Array.Fill(_noteExpressions, 1.0);
     }
+
+    /// <inheritdoc />
+    public int MpeMemberChannels => _lowerZoneMembers;
+
+    /// <inheritdoc />
+    public void SetMpeZone(int memberChannels)
+    {
+        for (int channel = 0; channel < ChannelCount; channel++)
+        {
+            for (UInt128 notes = _activeNotes[channel]; notes != UInt128.Zero; notes &= notes - 1)
+            {
+                int note = (int)UInt128.TrailingZeroCount(notes);
+                _state.Process(UniversalMidiPacket.NoteOff(channel, note));
+                Send(MidiInputMessageKind.NoteOff, note, 0.5, channel);
+                ResetNote(channel, note);
+            }
+
+            _activeNotes[channel] = UInt128.Zero;
+        }
+
+        Array.Clear(_channelBends);
+        Array.Fill(_channelSlides, -1.0);
+        Array.Fill(_channelBendRanges, DefaultNoteBendSemitones);
+        _lowerZoneMembers = Math.Clamp(memberChannels, 0, ChannelCount - 1);
+        _upperZoneMembers = Math.Min(_upperZoneMembers, Math.Max(0, ChannelCount - 2 - _lowerZoneMembers));
+        _isProfileZone = _lowerZoneMembers > 0;
+    }
+
+    /// <inheritdoc />
+    public uint[] Report(in MessageReportRequest request) => _state.Report(request);
 
     /// <summary>Verarbeitet ein Paket.</summary>
     public void Process(in UniversalMidiPacket packet)
@@ -77,6 +109,7 @@ public sealed class UmpInputDecoder
 
     private void ProcessChannelVoice(in UniversalMidiPacket packet)
     {
+        _state.Process(packet);
         int channel = packet.Channel;
         int number = packet.Data1 & 0x7F;
         uint value = packet.Word1;
@@ -220,6 +253,12 @@ public sealed class UmpInputDecoder
         {
             case UniversalMidiPacket.PitchBendRangeIndex:
                 _channelBendRanges[channel] = range;
+                if (_isProfileZone && channel == MpeProfile.ManagerChannel)
+                {
+                    // Beim MPE-Profil gilt der Bereich des Hauptkanals für alle Notenkanäle.
+                    Array.Fill(_channelBendRanges, range, 1, _lowerZoneMembers);
+                }
+
                 break;
             case UniversalMidiPacket.PerNotePitchBendRangeIndex:
                 _perNoteBendRanges[channel] = range;
@@ -229,6 +268,7 @@ public sealed class UmpInputDecoder
                 int members = Math.Min((int)(value >> 25), ChannelCount - 1);
                 if (channel == 0)
                 {
+                    _isProfileZone = false;
                     _lowerZoneMembers = members;
                     _upperZoneMembers = Math.Min(_upperZoneMembers, Math.Max(0, ChannelCount - 2 - members));
                 }

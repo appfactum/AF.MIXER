@@ -67,6 +67,50 @@ public sealed class RecordingToolsTests
     }
 
     [Fact]
+    public void Retrospective_KeepsExpressionControllersAndPedal()
+    {
+        double now = 0.0;
+        RetrospectiveRecorder recorder = new(() => now);
+        recorder.SetController(1, 0.25, 0.0);
+        now = 1.0;
+        recorder.SetNoteExpression(NoteExpressionKind.Timbre, 60, 0.7, 0.0);
+        recorder.NoteOn(60, 0.8, 0.0, isPlaying: false, channel: 3);
+        now = 1.5;
+        recorder.SetNoteExpression(NoteExpressionKind.Pitch, 60, 2.0, 0.0);
+        recorder.SetChannelExpression(NoteExpressionKind.Pressure, 3, 0.5, 0.0);
+        recorder.SetChannelExpression(NoteExpressionKind.Pressure, 4, 0.9, 0.0);
+        recorder.SetController(ClipControllerPoint.PitchBend, -0.5, 0.0);
+        recorder.SetSustainPedal(true, 0.0);
+        now = 2.0;
+        recorder.NoteOff(60, 0.0, 0.3);
+        now = 3.0;
+        recorder.SetSustainPedal(false, 0.0);
+        now = 3.5;
+        recorder.SetController(1, 1.0, 0.0);
+
+        MidiClipDefinition clip = recorder.Capture(MeterMap.Constant(4, 4), TempoMap.Constant(120.0), playheadBeat: 0.0, "x")!;
+        NoteDefinition note = Assert.Single(clip.Notes);
+        Assert.Equal((0.0, 4.0, 0.3), (note.StartBeat, note.LengthBeats, note.ReleaseVelocity));
+        Assert.Equal(
+            [(NoteExpressionKind.Timbre, 0.0, 0.7), (NoteExpressionKind.Pitch, 1.0, 2.0), (NoteExpressionKind.Pressure, 1.0, 0.5)],
+            note.Expression!.Select(point => (point.Kind, point.Beat, point.Value)));
+        Assert.Equal([(1, 0.0, 0.25), (ClipControllerPoint.PitchBend, 1.0, -0.5)], clip.Controllers!.Select(point => (point.Controller, point.Beat, point.Value)));
+
+        // Im laufenden Song zählen die Schläge; das Modulationsrad steht noch oben.
+        now = 10.0;
+        recorder.NoteOn(62, 0.8, 6.0, isPlaying: true);
+        now = 10.5;
+        recorder.SetNoteExpression(NoteExpressionKind.Pitch, 62, -1.0, 7.0);
+        recorder.SetController(1, 0.0, 7.5);
+        now = 11.0;
+        recorder.NoteOff(62, 8.0);
+        clip = recorder.Capture(MeterMap.Constant(4, 4), TempoMap.Constant(120.0), 0.0, "x")!;
+        Assert.Equal(4.0, clip.StartBeat);
+        Assert.Equal((1.0, -1.0), (clip.Notes[0].Expression![0].Beat, clip.Notes[0].Expression![0].Value));
+        Assert.Equal([(1, 0.0, 1.0), (1, 3.5, 0.0), (ClipControllerPoint.PitchBend, 0.0, -0.5)], clip.Controllers!.OrderBy(point => point.Controller).ThenBy(point => point.Beat).Select(point => (point.Controller, point.Beat, point.Value)));
+    }
+
+    [Fact]
     public void Retrospective_PlayingKeepsSongPositionsAndSplitsPhrasesAtPausesAndLoops()
     {
         double now = 0.0;

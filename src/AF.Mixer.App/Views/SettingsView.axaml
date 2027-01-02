@@ -543,6 +543,15 @@
                 <TextBlock Text="{Binding Midi2StatusText}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
               </StackPanel>
             </controls:Plate>
+            <!-- Virtueller Anschluss: AF.MIXER als MIDI-Gerät für andere Programme -->
+            <controls:Plate Theme="{StaticResource Border.SettingsCard}" loc:ContextHelp.Key="Help_VirtualMidiPort">
+              <StackPanel>
+                <TextBlock Text="{loc:Loc VirtualPort_Title}" Theme="{StaticResource Text.CardTitle}" />
+                <CheckBox Theme="{StaticResource CheckBox.SettingSwitch}" Content="{loc:Loc VirtualPort_Switch}" IsChecked="{Binding IsVirtualMidiPortOn}"
+                          IsEnabled="{Binding CanUseVirtualMidiPort}" />
+                <TextBlock Text="{Binding VirtualMidiPortHint}" Theme="{StaticResource Text.SettingHint}" TextWrapping="Wrap" Margin="0,6,0,0" />
+              </StackPanel>
+            </controls:Plate>
             <!-- System Exclusive und MIDI-2.0-Geräte -->
             <controls:Plate Theme="{StaticResource Border.SettingsCard}" loc:ContextHelp.Key="Help_Sysex">
               <StackPanel>

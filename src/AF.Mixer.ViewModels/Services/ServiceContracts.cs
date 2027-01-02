@@ -452,7 +452,11 @@ public readonly record struct MidiInputMessage(MidiInputMessageKind Kind, int No
 /// <summary>Eine empfangene System-Exclusive-Nachricht.</summary>
 /// <param name="DeviceName">Name des MIDI-Geräts.</param>
 /// <param name="Message">Nachricht.</param>
-public sealed record MidiSystemExclusiveInput(string DeviceName, AF.Mixer.Midi.SystemExclusiveMessage Message);
+public sealed record MidiSystemExclusiveInput(string DeviceName, AF.Mixer.Midi.SystemExclusiveMessage Message)
+{
+    /// <summary>Was sich an diesem Anschluss über MIDI-CI berichten und umstellen lässt; null = nichts.</summary>
+    public AF.Mixer.Midi.ICapabilityInquiryHost? InquiryHost { get; init; }
+}
 
 /// <summary>Ein MIDI-Anschluss und was er kann.</summary>
 /// <param name="Name">Name.</param>
@@ -493,6 +497,13 @@ public interface IMidiInputService : IDisposable
 
     /// <summary>True, wenn Windows die Geräte über seine MIDI-2.0-Dienste anspricht.</summary>
     bool UsesMidi2Services => false;
+
+    /// <summary>
+    /// Bietet AF.MIXER anderen Programmen als MIDI-Gerät an (virtueller Anschluss) oder nimmt ihn zurück. Danach
+    /// <see cref="RefreshAndOpenAllDevices"/> aufrufen.
+    /// </summary>
+    /// <returns>True, wenn der gewünschte Zustand erreicht ist; einen Anschluss gibt es nur über die Windows MIDI Services.</returns>
+    bool SetVirtualPort(bool isOpen, string softwareVersion) => !isOpen;
 }
 
 /// <summary>

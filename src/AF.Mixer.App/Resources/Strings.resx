@@ -26711,4 +26711,28 @@ AF Mono can sing along: tab “Voice”, set the pitch to “Voice” and hold a
   <data name="File_FilterSysex2" xml:space="preserve">
     <value>SysEx files</value>
   </data>
+  <data name="Sysex_RequestReport" xml:space="preserve">
+    <value>Get controller positions</value>
+  </data>
+  <data name="Help_Sysex_RequestReport" xml:space="preserve">
+    <value>Asks the device for the current positions of its controllers. AF.MIXER takes them over as if they had just been moved.</value>
+  </data>
+  <data name="VirtualPort_Title" xml:space="preserve">
+    <value>AF.MIXER as a MIDI device</value>
+  </data>
+  <data name="VirtualPort_Switch" xml:space="preserve">
+    <value>Virtual MIDI port</value>
+  </data>
+  <data name="VirtualPort_Hint" xml:space="preserve">
+    <value>Other programs see “AF.MIXER” as a MIDI input and output. In AF.MIXER the port is called “AF.MIXER (virtual)”: as an input it plays tracks, as a MIDI output a track sends to the other program.</value>
+  </data>
+  <data name="VirtualPort_NeedsServices" xml:space="preserve">
+    <value>Needs Windows 11 25H2 or later with Windows MIDI Services switched on.</value>
+  </data>
+  <data name="VirtualPort_Failed" xml:space="preserve">
+    <value>Windows did not create the port. Switch it off and on again; if that does not help, restart Windows.</value>
+  </data>
+  <data name="Help_VirtualMidiPort" xml:space="preserve">
+    <value>Offers AF.MIXER to other programs as a MIDI 2.0 device while it is running.</value>
+  </data>
 </root>

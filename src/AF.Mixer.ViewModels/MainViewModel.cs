@@ -295,6 +295,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         SamplerPresetLibrary.FolderPath = SamplerPresetFolderFor(ProjectsFolder);
         SamplerPresetLibrary.Changed += (_, _) => RefreshFmSoundMenus();
         _audioOutputService.DevicesChanged += (_, changeKind) => _dialogService.RunOnUiThread(() => RequestAudioRestart(changeKind));
+        applyVirtualMidiPort();
         RefreshMidiInputs();
         _project = DemoProjectFactory.CreateInstrumentShowcase();
         loadProjectCore(_project, projectFilePath: null);
@@ -1017,7 +1018,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        RecordController(recordTarget, controllerType, controllerValue, noteNumber, channel, playbackEngine.EstimateAudiblePositionBeats());
+        double beat = playbackEngine.EstimateAudiblePositionBeats();
+        RecordController(_noteRecorder, recordTarget, controllerType, controllerValue, noteNumber, channel, beat);
+        RecordController(_retrospectiveRecorder, recordTarget, controllerType, controllerValue, noteNumber, channel, beat);
     }
 
     /// <summary>Fügt eine Spur mit einem Instrument hinzu (das Projekt wird neu aufgebaut).</summary>
@@ -1242,7 +1245,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         if (!_noteRecorder.IsRecording)
         {
-            RememberLiveNote(isNoteOn, noteNumber, velocity, playbackEngine);
+            RememberLiveNote(isNoteOn, noteNumber, velocity, channel, playbackEngine);
             return;
         }
 

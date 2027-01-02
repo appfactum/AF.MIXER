@@ -26,6 +26,9 @@ public sealed record InquiredDevice(uint Muid, DeviceIdentity Identity, Capabili
     /// <summary>Profile.</summary>
     public IReadOnlyList<DeviceProfile> Profiles { get; init; } = [];
 
+    /// <summary>Das Gerät schickt auf Wunsch den Stand seiner Regler.</summary>
+    public bool SupportsMessageReport { get; init; }
+
     /// <summary>Gelesene Eigenschaften: Name der Ressource und Inhalt (JSON).</summary>
     public IReadOnlyDictionary<string, string> Properties { get; init; } = new Dictionary<string, string>();
 
@@ -63,7 +66,8 @@ public sealed record InquiredDevice(uint Muid, DeviceIdentity Identity, Capabili
 
 /// <summary>
 /// Gespräch über MIDI-CI mit den Geräten an einem Anschluss. Fragt als Auslöser Hersteller, Profile und Eigenschaften ab
-/// und antwortet als Gegenstelle auf dieselben Fragen. Thread-sicher; gesendet wird über die übergebene Funktion.
+/// und antwortet als Gegenstelle auf dieselben Fragen. Selbst bietet AF.MIXER das Profil MPE an und berichtet über den Stand
+/// der Regler (Process Inquiry). Thread-sicher; gesendet wird über die übergebene Funktion.
 /// </summary>
 public sealed class CapabilityInquirySession
 {
@@ -71,13 +75,16 @@ public sealed class CapabilityInquirySession
     public const int MaximumMessageBytes = 64 * 1024;
 
     private const int NotSupportedStatus = 0x01;
+    private const int UnsupportedProfileStatus = 0x04;
     private const int MalformedStatus = 0x41;
+    private const int FullReport = 0x7F;
     private const int MaximumPropertyBytes = 8 * 1024 * 1024;
     private const string OwnDeviceInfo = "{\"manufacturerId\":[125,0,0],\"familyId\":[1,0],\"modelId\":[1,0],\"versionId\":[2,0,0,0],\"manufacturer\":\"Heiko Mueller, Softwareentwicklung\",\"family\":\"AF.MIXER\",\"model\":\"AF.MIXER\",\"version\":";
     private static readonly string[] knownResources = ["DeviceInfo", "ChannelList", "ProgramList"];
 
     private readonly Lock _gate = new();
     private readonly Action<byte[]> _send;
+    private readonly Action<uint[]>? _sendPackets;
     private readonly string _softwareVersion;
     private readonly Dictionary<uint, InquiredDevice> _devices = [];
     private readonly Dictionary<(uint Muid, int Request), PendingRequest> _requests = [];
@@ -87,9 +94,11 @@ public sealed class CapabilityInquirySession
     /// <summary>Erzeugt ein Gespräch.</summary>
     /// <param name="send">Sendet eine Nachricht mit Rahmen F0 … F7.</param>
     /// <param name="softwareVersion">Eigener Softwarestand (für „DeviceInfo“).</param>
-    public CapabilityInquirySession(Action<byte[]> send, string softwareVersion)
+    /// <param name="sendPackets">Sendet Kanalnachrichten an dasselbe Gerät; ohne sie gibt es keine Berichte über den Zustand.</param>
+    public CapabilityInquirySession(Action<byte[]> send, string softwareVersion, Action<uint[]>? sendPackets = null)
     {
         _send = send;
+        _sendPackets = sendPackets;
         _softwareVersion = softwareVersion;
         Muid = NewMuid();
     }
@@ -112,6 +121,8 @@ public sealed class CapabilityInquirySession
     /// <summary>Angaben zu einem Gerät haben sich geändert (Thread des MIDI-Eingangs).</summary>
     public event EventHandler? DevicesChanged;
 
+    private CapabilityCategories OwnCategories => CapabilityCategories.Profiles | CapabilityCategories.Properties | (_sendPackets is null ? CapabilityCategories.None : CapabilityCategories.ProcessInquiry);
+
     private static DeviceIdentity OwnIdentity => new([SystemExclusiveMessage.NonCommercialManufacturer, 0, 0], 1, 1, [2, 0, 0, 0]);
 
     /// <summary>Fragt, welche Geräte da sind; die Antworten füllen <see cref="Devices"/>.</summary>
@@ -124,7 +135,7 @@ public sealed class CapabilityInquirySession
             _inboundBodies.Clear();
         }
 
-        Send(CapabilityInquiryType.Discovery, CapabilityInquiry.BroadcastMuid, CapabilityInquiry.DiscoveryPayload(OwnIdentity, CapabilityCategories.Profiles | CapabilityCategories.Properties, MaximumMessageBytes, 0, isReply: false));
+        Send(CapabilityInquiryType.Discovery, CapabilityInquiry.BroadcastMuid, CapabilityInquiry.DiscoveryPayload(OwnIdentity, OwnCategories, MaximumMessageBytes, 0, isReply: false));
     }
 
     /// <summary>Meldet die eigene Kennung ab (beim Schließen des Anschlusses).</summary>
@@ -144,6 +155,16 @@ public sealed class CapabilityInquirySession
         // Kanalzahl: ein Kanal bei einem Kanalprofil, sonst 0.
         byte[] payload = [.. profile.Identifier, (byte)(isEnabled && profile.DeviceIdentifier < 16 ? 1 : 0), 0];
         Send(isEnabled ? CapabilityInquiryType.SetProfileOn : CapabilityInquiryType.SetProfileOff, device.Muid, payload, profile.DeviceIdentifier);
+    }
+
+    /// <summary>
+    /// Bittet ein Gerät um den Stand seiner Regler. Die Werte kommen als gewöhnliche Kanalnachrichten an und wirken wie
+    /// eben bewegt; gehaltene Noten werden nicht angefordert.
+    /// </summary>
+    public void RequestReport(InquiredDevice device)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        Send(CapabilityInquiryType.MessageReport, device.Muid, [FullReport, 0, 0, (byte)ReportedChannelMessages.All, 0]);
     }
 
     /// <summary>Liest eine Eigenschaft eines Geräts; der Inhalt erscheint in <see cref="InquiredDevice.Properties"/>.</summary>
@@ -187,7 +208,9 @@ public sealed class CapabilityInquirySession
     }
 
     /// <summary>Verarbeitet eine empfangene Nachricht; false, wenn sie nicht zu MIDI-CI gehört.</summary>
-    public bool Handle(SystemExclusiveMessage message)
+    /// <param name="message">Die Nachricht.</param>
+    /// <param name="host">Was sich am Anschluss berichten und umstellen lässt; null = nichts.</param>
+    public bool Handle(SystemExclusiveMessage message, ICapabilityInquiryHost? host = null)
     {
         ArgumentNullException.ThrowIfNull(message);
         if (!message.IsCapabilityInquiry || CapabilityInquiry.Parse(message.Data) is not { } inquiry)
@@ -216,7 +239,7 @@ public sealed class CapabilityInquirySession
         {
             case CapabilityInquiryType.Discovery:
                 int outputPath = CapabilityInquiry.ReadDiscovery(inquiry.Payload)?.OutputPath ?? 0;
-                Send(CapabilityInquiryType.DiscoveryReply, inquiry.Source, CapabilityInquiry.DiscoveryPayload(OwnIdentity, CapabilityCategories.Profiles | CapabilityCategories.Properties, MaximumMessageBytes, outputPath, isReply: true));
+                Send(CapabilityInquiryType.DiscoveryReply, inquiry.Source, CapabilityInquiry.DiscoveryPayload(OwnIdentity, OwnCategories, MaximumMessageBytes, outputPath, isReply: true));
                 break;
             case CapabilityInquiryType.DiscoveryReply:
                 AcceptDevice(inquiry);
@@ -232,8 +255,23 @@ public sealed class CapabilityInquirySession
                 ReadEndpoint(inquiry);
                 break;
             case CapabilityInquiryType.ProfileInquiry:
-                // AF.MIXER bietet selbst keine Profile an.
-                Send(CapabilityInquiryType.ProfileInquiryReply, inquiry.Source, [0, 0, 0, 0], inquiry.DeviceIdentifier);
+                answerProfileInquiry(inquiry, host);
+                break;
+            case CapabilityInquiryType.SetProfileOn or CapabilityInquiryType.SetProfileOff:
+                switchOwnProfile(inquiry, host);
+                break;
+            case CapabilityInquiryType.ProfileDetailsInquiry:
+                answerProfileDetails(inquiry, host);
+                break;
+            case CapabilityInquiryType.ProcessCapabilities when host is not null && _sendPackets is not null:
+                // Bit 0: Bericht über den Stand der Regler.
+                Send(CapabilityInquiryType.ProcessCapabilitiesReply, inquiry.Source, [1]);
+                break;
+            case CapabilityInquiryType.MessageReport when host is not null && _sendPackets is not null && inquiry.Payload.Length >= 5:
+                sendReport(inquiry, host, _sendPackets);
+                break;
+            case CapabilityInquiryType.ProcessCapabilitiesReply when inquiry.Payload.Length > 0:
+                Change(inquiry.Source, device => device with { SupportsMessageReport = (inquiry.Payload[0] & 1) != 0 });
                 break;
             case CapabilityInquiryType.ProfileInquiryReply:
                 ReadProfiles(inquiry);
@@ -308,6 +346,96 @@ public sealed class CapabilityInquirySession
         {
             Send(CapabilityInquiryType.PropertyCapabilities, inquiry.Source, [1, 0, 0]);
         }
+
+        if (discovery.Categories.HasFlag(CapabilityCategories.ProcessInquiry))
+        {
+            Send(CapabilityInquiryType.ProcessCapabilities, inquiry.Source, []);
+        }
+    }
+
+    // MPE liegt auf Kanal 1. Wer den ganzen Funktionsblock fragt, bekommt erst die Antwort des Kanals, dann die des Blocks.
+    private void answerProfileInquiry(CapabilityInquiryMessage inquiry, ICapabilityInquiryHost? host)
+    {
+        bool asksEverything = inquiry.DeviceIdentifier == CapabilityInquiry.FunctionBlock;
+        if (host is not null && (asksEverything || inquiry.DeviceIdentifier == MpeProfile.ManagerChannel))
+        {
+            byte[] payload = host.MpeMemberChannels > 0 ? [1, 0, .. MpeProfile.Identifier, 0, 0] : [0, 0, 1, 0, .. MpeProfile.Identifier];
+            Send(CapabilityInquiryType.ProfileInquiryReply, inquiry.Source, payload, MpeProfile.ManagerChannel);
+            if (!asksEverything)
+            {
+                return;
+            }
+        }
+
+        Send(CapabilityInquiryType.ProfileInquiryReply, inquiry.Source, [0, 0, 0, 0], inquiry.DeviceIdentifier);
+    }
+
+    private void switchOwnProfile(CapabilityInquiryMessage inquiry, ICapabilityInquiryHost? host)
+    {
+        if (host is null || inquiry.DeviceIdentifier != MpeProfile.ManagerChannel || !MpeProfile.Matches(inquiry.Payload))
+        {
+            refuseProfile(inquiry);
+            return;
+        }
+
+        int previousChannels = host.MpeMemberChannels > 0 ? host.MpeMemberChannels + 1 : 0;
+        bool turnsOn = inquiry.Type == CapabilityInquiryType.SetProfileOn;
+        int channels = previousChannels;
+        if (turnsOn)
+        {
+            // Die Kanalzahl zählt den Hauptkanal mit; ältere Geräte nennen keine, dann gilt die größte Zone.
+            int requested = inquiry.Payload.Length >= 7 ? (int)CapabilityInquiry.ReadNumber(inquiry.Payload.AsSpan(5, 2)) : 0;
+            channels = requested < 2 ? MpeProfile.MaximumChannels : Math.Min(requested, MpeProfile.MaximumChannels);
+        }
+
+        host.SetMpeZone(turnsOn ? channels - 1 : 0);
+        Send(
+            turnsOn ? CapabilityInquiryType.ProfileEnabled : CapabilityInquiryType.ProfileDisabled,
+            CapabilityInquiry.BroadcastMuid,
+            [.. MpeProfile.Identifier, (byte)channels, 0],
+            MpeProfile.ManagerChannel);
+    }
+
+    private void answerProfileDetails(CapabilityInquiryMessage inquiry, ICapabilityInquiryHost? host)
+    {
+        const int ChannelCountTarget = 0;
+        const int FeaturesTarget = 1;
+        int target = inquiry.Payload.Length > CapabilityInquiry.ProfileIdentifierBytes ? inquiry.Payload[CapabilityInquiry.ProfileIdentifierBytes] : -1;
+        if (host is null || inquiry.DeviceIdentifier != MpeProfile.ManagerChannel || !MpeProfile.Matches(inquiry.Payload) || target is not (ChannelCountTarget or FeaturesTarget))
+        {
+            refuseProfile(inquiry);
+            return;
+        }
+
+        int channels = host.MpeMemberChannels > 0 ? host.MpeMemberChannels + 1 : 0;
+        ReadOnlySpan<byte> details = target == ChannelCountTarget ? [(byte)channels, 0, MpeProfile.MaximumChannels, 0] : MpeProfile.SupportedFeatures;
+        Send(CapabilityInquiryType.ProfileDetailsReply, inquiry.Source, [.. MpeProfile.Identifier, (byte)target, (byte)details.Length, 0, .. details], inquiry.DeviceIdentifier);
+    }
+
+    // Ablehnung mit der Kennung des Profils in den Einzelheiten.
+    private void refuseProfile(CapabilityInquiryMessage inquiry)
+    {
+        byte[] payload = CapabilityInquiry.AcknowledgePayload(inquiry.Type, UnsupportedProfileStatus);
+        inquiry.Payload.AsSpan(0, Math.Min(CapabilityInquiry.ProfileIdentifierBytes, inquiry.Payload.Length)).CopyTo(payload.AsSpan(3));
+        Send(CapabilityInquiryType.NotAcknowledge, inquiry.Source, payload, inquiry.DeviceIdentifier);
+    }
+
+    // Process Inquiry: Anfang mit den Arten, die wirklich kommen, dann die Werte als Kanalnachrichten, dann das Ende.
+    private void sendReport(CapabilityInquiryMessage inquiry, ICapabilityInquiryHost host, Action<uint[]> sendPackets)
+    {
+        MessageReportRequest request = new(
+            inquiry.Payload[0],
+            (ReportedChannelMessages)inquiry.Payload[3] & ReportedChannelMessages.All,
+            (ReportedNoteMessages)inquiry.Payload[4] & ReportedNoteMessages.All,
+            inquiry.DeviceIdentifier < 16 ? inquiry.DeviceIdentifier : null);
+        Send(CapabilityInquiryType.MessageReportReply, inquiry.Source, [0, 0, (byte)request.ChannelMessages, (byte)request.NoteMessages], inquiry.DeviceIdentifier);
+        uint[] report = host.Report(request);
+        if (report.Length > 0)
+        {
+            sendPackets(report);
+        }
+
+        Send(CapabilityInquiryType.MessageReportEnd, inquiry.Source, [], inquiry.DeviceIdentifier);
     }
 
     private void RemoveDevice(uint muid)

@@ -26712,4 +26712,28 @@ AF Mono kann mitsingen: Reiter „Stimme“, Tonhöhe auf „Stimme“ stellen u
   <data name="File_FilterSysex2" xml:space="preserve">
     <value>SysEx-Dateien</value>
   </data>
+  <data name="Sysex_RequestReport" xml:space="preserve">
+    <value>Reglerstand holen</value>
+  </data>
+  <data name="Help_Sysex_RequestReport" xml:space="preserve">
+    <value>Fragt das Gerät nach den aktuellen Stellungen seiner Regler. AF.MIXER übernimmt sie, als wären sie gerade bewegt worden.</value>
+  </data>
+  <data name="VirtualPort_Title" xml:space="preserve">
+    <value>AF.MIXER als MIDI-Gerät</value>
+  </data>
+  <data name="VirtualPort_Switch" xml:space="preserve">
+    <value>Virtueller MIDI-Anschluss</value>
+  </data>
+  <data name="VirtualPort_Hint" xml:space="preserve">
+    <value>Andere Programme sehen „AF.MIXER“ als MIDI-Ein- und -Ausgang. In AF.MIXER heißt der Anschluss „AF.MIXER (virtual)“: Als Eingang spielt er Spuren, als MIDI-Ausgang einer Spur sendet sie an das andere Programm.</value>
+  </data>
+  <data name="VirtualPort_NeedsServices" xml:space="preserve">
+    <value>Braucht Windows 11 25H2 oder neuer mit eingeschalteten Windows MIDI Services.</value>
+  </data>
+  <data name="VirtualPort_Failed" xml:space="preserve">
+    <value>Windows hat den Anschluss nicht angelegt. Aus- und wieder einschalten; hilft das nicht, Windows neu starten.</value>
+  </data>
+  <data name="Help_VirtualMidiPort" xml:space="preserve">
+    <value>Bietet AF.MIXER anderen Programmen als MIDI-2.0-Gerät an, solange es läuft.</value>
+  </data>
 </root>

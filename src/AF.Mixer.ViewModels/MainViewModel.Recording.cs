@@ -224,16 +224,16 @@ public sealed partial class MainViewModel
         : string.Format(_localizationService.CurrentCulture, _localizationService[bars == 1 ? "Record_OneBar" : "Record_Bars"], bars);
 
     // Live gespielte Noten ohne laufende Aufnahme: für die nachträgliche Aufnahme merken.
-    private void RememberLiveNote(bool isNoteOn, int noteNumber, double velocity, PlaybackEngine playbackEngine)
+    private void RememberLiveNote(bool isNoteOn, int noteNumber, double velocity, int channel, PlaybackEngine playbackEngine)
     {
         double beat = playbackEngine.EstimateAudiblePositionBeats();
         if (isNoteOn)
         {
-            _retrospectiveRecorder.NoteOn(noteNumber, velocity, beat, playbackEngine.IsPlaying && !playbackEngine.IsCountingIn);
+            _retrospectiveRecorder.NoteOn(noteNumber, velocity, beat, playbackEngine.IsPlaying && !playbackEngine.IsCountingIn, channel);
         }
         else
         {
-            _retrospectiveRecorder.NoteOff(noteNumber, beat);
+            _retrospectiveRecorder.NoteOff(noteNumber, beat, velocity);
         }
     }
 

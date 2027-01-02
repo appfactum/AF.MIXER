@@ -6,7 +6,7 @@ namespace AF.Mixer.ViewModels.Recording;
 /// Sammelt live gespielte Noten während der Aufnahme und macht daraus einen Clip.
 /// Thread-sicher: Noten kommen aus dem MIDI-Thread, Start und Ende aus dem UI-Thread.
 /// </summary>
-public sealed class NoteRecorder
+public sealed class NoteRecorder : ILivePerformanceRecorder
 {
     /// <summary>Kürzeste aufgenommene Note in Schlägen (1/64), damit sehr kurze Anschläge sichtbar bleiben.</summary>
     public const double MinimumRecordedLengthBeats = 1.0 / 16.0;
@@ -134,7 +134,7 @@ public sealed class NoteRecorder
         }
     }
 
-    /// <summary>Merkt einen Regler einer einzelnen Note (Tonhöhe, Druck, Klangfarbe …).</summary>
+    /// <inheritdoc />
     public void SetNoteExpression(NoteExpressionKind kind, int noteNumber, double value, double beatPosition)
     {
         lock (_recordingLock)
@@ -147,7 +147,7 @@ public sealed class NoteRecorder
         }
     }
 
-    /// <summary>Merkt einen Regler, der bei MPE zu den Noten eines Kanals gehört.</summary>
+    /// <inheritdoc />
     public void SetChannelExpression(NoteExpressionKind kind, int channel, double value, double beatPosition)
     {
         lock (_recordingLock)
@@ -167,7 +167,7 @@ public sealed class NoteRecorder
         }
     }
 
-    /// <summary>Merkt einen Regler, der für alle Noten gilt (<see cref="ClipControllerPoint"/>).</summary>
+    /// <inheritdoc />
     public void SetController(int controller, double value, double beatPosition)
     {
         lock (_recordingLock)
@@ -192,7 +192,7 @@ public sealed class NoteRecorder
         }
     }
 
-    /// <summary>Haltepedal gedrückt oder losgelassen.</summary>
+    /// <inheritdoc />
     public void SetSustainPedal(bool isDown, double beatPosition)
     {
         lock (_recordingLock)
@@ -297,7 +297,8 @@ public sealed class NoteRecorder
         });
     }
 
-    private static List<NoteExpressionPoint>? ThinExpression(List<NoteExpressionPoint> points)
+    /// <summary>Dünnt den Ausdruck einer Note aus; null, wenn er nur aus Ruhewerten besteht.</summary>
+    internal static List<NoteExpressionPoint>? ThinExpression(List<NoteExpressionPoint> points)
     {
         if (points.Count == 0)
         {
@@ -313,17 +314,23 @@ public sealed class NoteRecorder
     // Reglerverläufe und System Exclusive ab Clip-Anfang.
     private void AddControlData(MidiClipDefinition clip, double clipStartBeat)
     {
-        List<ClipControllerPoint> controllers = [.. _controllerPoints.Where(point => point.Beat < clipStartBeat + clip.LengthBeats)
-            .GroupBy(point => point.Controller)
-            .Where(group => group.Any(point => point.Value != 0.0))
-            .SelectMany(group => ClipExpression.Thin([.. group.Select(point => new ClipControllerPoint(point.Controller, Math.Max(0.0, point.Beat - clipStartBeat), point.Value))], ValueTolerance, point => point.Beat, point => point.Value))
-            .OrderBy(point => point.Beat)];
-        clip.Controllers = controllers.Count > 0 ? controllers : null;
+        clip.Controllers = BuildControllers(_controllerPoints.Where(point => point.Beat < clipStartBeat + clip.LengthBeats)
+            .Select(point => new ClipControllerPoint(point.Controller, Math.Max(0.0, point.Beat - clipStartBeat), point.Value)));
         List<ClipSystemExclusive> messages = [.. _systemExclusives.Where(message => message.Beat < clipStartBeat + clip.LengthBeats)
             .Select(message => new ClipSystemExclusive(Math.Max(0.0, message.Beat - clipStartBeat), message.Data))];
         clip.SystemExclusives = messages.Count > 0 ? messages : null;
         _controllerPoints.Clear();
         _systemExclusives.Clear();
+    }
+
+    /// <summary>Reglerverläufe eines Clips: je Regler ausgedünnt, ohne Regler, die nie bewegt wurden; null, wenn keiner übrig ist.</summary>
+    internal static List<ClipControllerPoint>? BuildControllers(IEnumerable<ClipControllerPoint> points)
+    {
+        List<ClipControllerPoint> controllers = [.. points.GroupBy(point => point.Controller)
+            .Where(group => group.Any(point => point.Value != 0.0))
+            .SelectMany(group => ClipExpression.Thin([.. group], ValueTolerance, point => point.Beat, point => point.Value))
+            .OrderBy(point => point.Beat)];
+        return controllers.Count > 0 ? controllers : null;
     }
 
     private const double PitchTolerance = 0.01;
