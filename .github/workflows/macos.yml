@@ -20,7 +20,7 @@ jobs:
           dotnet build tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release -v q 2>&1 | grep -E " error " | head
           for t in Encoders_WriteAnMp4 Examples_RenderClean; do
             echo "##### $t"
-            dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~$t" --logger "console;verbosity=detailed" 2>&1 | grep -v warning | tail -30
+            perl -e 'alarm 420; exec @ARGV' dotnet test tests/AF.Mixer.Tests/AF.Mixer.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~$t" --logger "console;verbosity=detailed" 2>&1 | grep -v warning | tail -30 || true
           done
           sleep 10
           for f in $(ls -t ~/Library/Logs/DiagnosticReports/dotnet*.ips ~/Library/Logs/DiagnosticReports/testhost*.ips 2>/dev/null | head -2); do

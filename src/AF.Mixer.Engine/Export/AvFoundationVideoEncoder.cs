@@ -66,6 +66,7 @@ public sealed unsafe partial class AvFoundationVideoEncoder : IVideoEncoder
         private readonly nint _soundFormat;
         private long _frameNumber;
         private long _soundPosition;
+        private bool _isSoundFinished;
         private bool _isDisposed;
 
         public Writer(string outputFilePath, string waveFilePath, VideoFormat format)
@@ -161,7 +162,7 @@ public sealed unsafe partial class AvFoundationVideoEncoder : IVideoEncoder
                 }
             }
 
-            _ = ObjectiveC.Send(_sound, "markAsFinished");
+            finishSound();
 
             // Die Fassung ohne Rückruf wartet, bis die Datei fertig ist.
             _ = ObjectiveC.Ask(_writer, "finishWriting");
@@ -252,7 +253,7 @@ public sealed unsafe partial class AvFoundationVideoEncoder : IVideoEncoder
         {
             long end = Math.Min(_wave.FrameCount, untilFrame * _wave.SampleRate / _format.FramesPerSecond);
             bool hasWritten = false;
-            while (_soundPosition < end && ObjectiveC.Ask(_sound, "isReadyForMoreMediaData"))
+            while (!_isSoundFinished && _soundPosition < end && ObjectiveC.Ask(_sound, "isReadyForMoreMediaData"))
             {
                 int frameCount = (int)Math.Min(end - _soundPosition, _soundBlock.Length / ExportedWaveReader.FrameByteCount);
                 Span<byte> samples = _soundBlock.AsSpan(0, frameCount * ExportedWaveReader.FrameByteCount);
@@ -262,7 +263,22 @@ public sealed unsafe partial class AvFoundationVideoEncoder : IVideoEncoder
                 hasWritten = true;
             }
 
+            if (_soundPosition >= _wave.FrameCount)
+            {
+                // Ist der Ton kürzer als das Bild, wartete der Encoder sonst endlos auf weiteren.
+                finishSound();
+            }
+
             return hasWritten;
+        }
+
+        private void finishSound()
+        {
+            if (!_isSoundFinished)
+            {
+                _isSoundFinished = true;
+                _ = ObjectiveC.Send(_sound, "markAsFinished");
+            }
         }
 
         private void appendSound(ReadOnlySpan<byte> samples, int frameCount)
